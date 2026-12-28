@@ -1311,9 +1311,9 @@ jobs:
 
   # The merge's Mac proof of the Mac-only tests a change reaches without
   # editing them (docs/testing/edited-tests.md): verify.yml's own Unit tests
-  # (Mac), whole, on one of GitHub's Macs, since that job takes no list of
-  # files. pi.dev serving a newer model only warns, as in a batch: no change
-  # is at fault. unplaced-jobs.yml asks again for a Mac GitHub never placed.
+  # (Mac) on one of GitHub's Macs, running those files alone; a request's list
+  # is empty, which runs every listed one. pi.dev serving a newer model only
+  # warns, as in a batch: no change is at fault. unplaced-jobs.yml asks again for a Mac GitHub never placed.
   mac-tests:
     needs: journeys-list
     if: ${{ !cancelled() && !inputs.edited_rounds && (inputs.mac_tests || needs.journeys-list.result == 'success' && needs.journeys-list.outputs.mac-tests != '') }}
@@ -1328,6 +1328,7 @@ jobs:
       ref: ${{ github.sha }}
       hosted: true
       lanes: '["mac-unit"]'
+      mac_unit_files: ${{ needs.journeys-list.outputs.mac-tests }}
       live_catalog: warn
 
   # Cancels the running journeys call when code-checks fails, by entering its

@@ -30,14 +30,15 @@ and a merge reads that job too (INF-1295,
 the captain's pick "on GitHub's Mac,
 before the merge").
 `journeys-list` names those files (`node scripts/unit-repeats.ts --reach --mac`) and `mac-tests` calls `verify.yml` for its Mac unit lane alone,
-which runs every file of `scripts/mac-unit-tests.ts` once in 20 to 25 minutes;
+which runs those files once and no other (`mac_unit_files`);
 a change that reaches none starts no Mac.
 When GitHub never gives that job a Mac,
 `unplaced-jobs.yml` asks again (`docs/testing.md`,
 "A job GitHub never placed").
 A version whose check reads no change,
 such as a `tmp/` branch,
-requests `ci.yml` on that branch with `mac_tests`.
+requests `ci.yml` on that branch with `mac_tests`,
+which runs every file of `scripts/mac-unit-tests.ts` in about 25 minutes.
 A Mac-listed file that opens the installed Google Chrome (`INSTALLED_CHROME_FILES` in `scripts/mac-unit-tests.ts`),
 edited or not,
 runs no local round,
@@ -68,7 +69,8 @@ It reads the Windows-only tests from the commit's own `.github/windows-tests/` b
 so a test file the commit adds there is named as left to the Windows job,
 whose cases skip on Linux,
 and the other files still run their three rounds.
-The rounds of a file hosted Linux cannot prove are still owed on a Mac, and an unedited Mac-listed reader's round to a `ci.yml` request on its branch with `mac_tests`.
+The rounds of a file hosted Linux cannot prove are still owed on a Mac.
+An unedited Mac-listed reader's round comes from the branch check once the branch is rebased and pushed, since a `ci.yml` older than the job takes no `mac_tests`.
 A change that needs its rounds before its own branch is pushed,
 as when a careful review reads that proof first,
 pushes the exact commit to a short-lived `tmp/` branch (`docs/testing.md`,

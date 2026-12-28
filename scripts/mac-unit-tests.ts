@@ -154,12 +154,20 @@ export const LIVE_CATALOG_PROBE = "src/core/pi/piCatalogProbe.test.ts";
 /**
  * The Mac unit lane's files for one live catalog mode: "gate" is every listed
  * file, "warn" leaves the live catalog probe for its own step, and "only" is
- * that step's file.
+ * that step's file. A run that names files, as a branch check does, keeps only
+ * those; one that is not listed is refused, since the lane would never run it.
  */
-export function macUnitFiles(liveCatalog: "gate" | "warn" | "only"): readonly string[] {
+export function macUnitFiles(
+  liveCatalog: "gate" | "warn" | "only",
+  named: readonly string[] = [],
+): readonly string[] {
   if (liveCatalog === "only") return [LIVE_CATALOG_PROBE];
-  if (liveCatalog === "warn") return MAC_UNIT_FILES.filter((file) => file !== LIVE_CATALOG_PROBE);
-  return MAC_UNIT_FILES;
+  const listed: ReadonlySet<string> = new Set(MAC_UNIT_FILES);
+  const unlisted = named.filter((file) => !listed.has(file));
+  if (unlisted.length > 0)
+    throw new Error(`scripts/mac-unit-tests.ts does not list ${unlisted.join(", ")}`);
+  const files = named.length > 0 ? named : MAC_UNIT_FILES;
+  return liveCatalog === "warn" ? files.filter((file) => file !== LIVE_CATALOG_PROBE) : files;
 }
 
 function liveCatalogMode(args: readonly string[]): "gate" | "warn" | "only" {
@@ -170,7 +178,14 @@ function liveCatalogMode(args: readonly string[]): "gate" | "warn" | "only" {
   throw new Error(`--live-catalog takes gate, warn or only, not ${mode ?? "nothing"}`);
 }
 
+function namedFiles(args: readonly string[]): string[] {
+  const at = args.indexOf("--named");
+  return at === -1 ? [] : (args[at + 1] ?? "").split(/\s+/).filter(Boolean);
+}
+
 // Shell command substitution in verify.yml passes these exact file filters to
 // the existing runner, preserving each file's cohort, isolation and setup.
-if (import.meta.main)
-  console.log(macUnitFiles(liveCatalogMode(process.argv.slice(2))).join("\n"));
+if (import.meta.main) {
+  const args = process.argv.slice(2);
+  console.log(macUnitFiles(liveCatalogMode(args), namedFiles(args)).join("\n"));
+}

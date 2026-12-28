@@ -55,11 +55,6 @@ vi.setConfig({ testTimeout: 10_000 });
 
 /** Which verification a release waits for and inherits (release.yml, verify.yml). */
 
-// The Mac unit lane's command, keeping its log for an outside pull request's
-// confirm (docs/testing.md, "An outside contributor's pull request").
-const MAC_UNIT_RUN =
-  'set -o pipefail\nmac_tests="$(node scripts/mac-unit-tests.ts --live-catalog "$LIVE_CATALOG")"\npnpm test $mac_tests 2>&1 | tee "$RUNNER_TEMP/lane-tests.log"\n';
-
 describe("the signed channel workflow", () => {
   const release = loadYamlFile(".github/workflows/release.yml") as Workflow;
   const verify = loadYamlFile(".github/workflows/verify.yml") as Workflow;
@@ -263,7 +258,7 @@ describe("the signed channel workflow", () => {
       [...new Set(mainGate)].toSorted(),
     );
     expect(runsIn("linux-checks").filter((run) => run?.startsWith("pnpm test"))).toEqual([]);
-    const macUnit = MAC_UNIT_RUN;
+    const macUnit = (lane.steps ?? []).find((candidate) => candidate.id === "unit")?.run;
     // INF-10880: the Mac's unit files in a job of their own, from source, so
     // neither they nor the replay gate and package wait for the other.
     expect(runsIn("mac")).toEqual(expect.arrayContaining(["pnpm build", "pnpm replay:gate"]));
@@ -493,8 +488,6 @@ describe("the signed channel workflow", () => {
   // the real runner rather than matching strings in test source. --filesOnly
   // never imports a test or enables the opt-in Keychain probes.
   it("keeps the complete Linux suite and selects only the reviewed Mac files", () => {
-    const unit = (lane.steps ?? []).find((candidate) => candidate.id === "unit");
-    expect(unit?.run).toBe(MAC_UNIT_RUN);
     // Linux runs its tests in groups that name projects and shards alone,
     // never a file (INF-2646; their coverage is held above).
     const linuxTests = verifyLinuxTests({}).flatMap(({ runs }) =>
@@ -549,6 +542,51 @@ describe("the signed channel workflow", () => {
   }, 15_000);
 
   /**
+   * INF-1295's ask is the reached Mac-only tests on GitHub's Mac before a merge. Kun's review of it:
+   * the whole Mac list would hold nearly every merge about 25 minutes, so the lane runs the files a
+   * call names. Runs the two steps' own scripts, with a pnpm that writes down what it was given.
+   */
+  it("runs only the Mac files a call names, never the whole suite when that leaves none", () => {
+    const probe = "src/core/pi/piCatalogProbe.test.ts";
+    const dir = scratchDir("mac-lane-");
+    writeFileSync(join(dir, "pnpm"), '#!/bin/sh\necho "$@" >> "$RUNNER_TEMP/ran"\n', {
+      mode: 0o755,
+    });
+    const ran = (id: string, named: string) => {
+      const found = (lane.steps ?? []).find((candidate) => candidate.id === id);
+      const context = {
+        inputs: { live_catalog: "warn", mac_unit_files: named },
+        matrix: { lane: "mac-unit" },
+        steps: { install: { outcome: "success" } },
+      };
+      if (workflowValue(String(found?.if), context) !== true) return "skipped";
+      writeFileSync(join(dir, "ran"), "");
+      const env = Object.fromEntries(
+        Object.entries(found?.env ?? {}).map(([name, value]) => [
+          name,
+          String(workflowValue(String(value), context) ?? ""),
+        ]),
+      );
+      execFileSync("bash", ["-e", "-c", found?.run ?? ""], {
+        cwd: root,
+        env: { ...process.env, ...env, RUNNER_TEMP: dir, PATH: `${dir}:${process.env.PATH}` },
+      });
+      return readFileSync(join(dir, "ran"), "utf8").trim();
+    };
+    const [one, other] = ["src/core/workspace/git.test.ts", "src/core/files/fileReach.test.ts"];
+    expect(ran("unit", `${one} ${other}`)).toBe(`test ${one} ${other}`);
+    expect(ran("live-catalog", `${one} ${other}`)).toBe("skipped");
+    expect(ran("unit", `${one} ${probe}`)).toBe(`test ${one}`);
+    expect(ran("live-catalog", `${one} ${probe}`)).toBe(`test ${probe}`);
+    expect(ran("unit", probe)).toBe("");
+    // A request, as the nightly sync's, names none.
+    expect(ran("unit", "")).toBe(
+      `test ${MAC_UNIT_FILES.filter((file) => file !== probe).join(" ")}`,
+    );
+    expect(ran("live-catalog", "")).toBe(`test ${probe}`);
+  });
+
+  /**
    * The captain's pick in the daily velocity review of 2026-12-22, "a live
    * pi.dev catalog failure no longer holds a batch": batch #2436 waited 49.6
    * minutes on src/core/pi/piCatalogProbe.test.ts when pi.dev began serving a
@@ -574,7 +612,8 @@ describe("the signed channel workflow", () => {
     const probeStepRuns = (inputs: Record<string, unknown>) =>
       workflowValue(String(live?.if), {
         matrix: { lane: "mac-unit" },
-        inputs,
+        // The files a call names are the case above; here each call runs them all.
+        inputs: { ...inputs, mac_unit_files: "" },
         steps: { install: { outcome: "success" } },
       });
     // Every call of verify.yml in the project's workflows, with what it passes.

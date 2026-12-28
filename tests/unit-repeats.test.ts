@@ -389,6 +389,12 @@ describe("a Mac-only test a change reaches", () => {
     expect(selection.toMacJob).toEqual([]);
     expect(selectLinuxReach([native]).mac).toEqual([]);
   });
+
+  // Kun's review of INF-1295: most fork changes edit a row of FORK.md, and half of a day's merges would have asked
+  // GitHub for a Mac through that page alone.
+  it("is not reached by a change's own row in FORK.md", () => {
+    expect(selectLinuxReach([["FORK", "md"].join(".")]).mac).toEqual([]);
+  });
 });
 
 // INF-17739, the captain's pick "Repeat on GitHub, start now": edited tests repeat in the branch check on hosted Linux,

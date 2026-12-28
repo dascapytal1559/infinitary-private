@@ -522,7 +522,9 @@ describe.runIf(process.platform === "darwin")("building the fork", { timeout: 30
         { env: hostEnv() },
       );
       writeFileSync(
-        join(repo, "FORK.md"),
+        // A bare file name here would read as this project's own page, and every change to that page would run this
+        // file on a Mac (scripts/unit-reach.ts).
+        `${repo}/FORK.md`,
         "\n## Every departure from upstream\n\n| File | Does | Why | Area |\n| --- | --- | --- | --- |\n| Project suns | Draws them | He asked | Home page |\n",
       );
       mkdirSync(join(repo, "release-notes", "changes"), { recursive: true });

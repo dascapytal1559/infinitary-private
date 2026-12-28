@@ -218,6 +218,12 @@ describe("the branch check's Mac-only tests", () => {
       lanes: JSON.stringify(["mac-unit"]),
       live_catalog: "warn",
     });
+    // The lane then runs those files alone (release-workflows-verification.test.ts).
+    expect(
+      workflowValue(String(call?.with?.mac_unit_files), {
+        needs: { "journeys-list": { outputs: { "mac-tests": native } } },
+      }),
+    ).toBe(native);
     expect(starts("push", "success", native)).toBe(true);
     expect(starts("push", "success", "")).toBe(false);
     expect(starts("push", "failure", native)).toBe(false);
