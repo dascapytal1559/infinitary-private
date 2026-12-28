@@ -47,11 +47,14 @@
 }
 
 /* The computer tabs with the word over the scores at the end of their line,
-   which draws the hairline the strip draws alone. */
+   which draws the hairline the strip draws alone. The hairline lies in its
+   padding, not a border: the tabs reach 1px below the strip to cover it, and
+   over a border that pixel would overflow the line. */
 .fm-computer-tabs-line {
   display: flex;
   align-items: last baseline;
-  border-bottom: 1px solid var(--line-1);
+  padding-bottom: 1px;
+  box-shadow: inset 0 -1px 0 var(--line-1);
 }
 
 .fm-computer-tabs-line > .fm-tab-strip {
