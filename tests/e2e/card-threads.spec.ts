@@ -360,7 +360,7 @@ test("the thread collapses into its card and opens again, by keys, its controls 
   await expect(cue).toBeFocused();
 
   mockProvider?.releaseThreadAnswer();
-  await expect(thread.getByText("Changed the title and the text")).toBeVisible({
+  await expect(thread.getByText("Changed the title, the text and text 2")).toBeVisible({
     timeout: 30_000,
   });
   await expect(shownCard(page, THREAD_ACK_REVISED_TITLE)).toBeVisible();
@@ -694,7 +694,7 @@ test("a reply keeps the card shown with its thread while another card waits; an 
   await expect(shownCard(page, THREAD_CARD_TITLE)).toHaveCount(0);
   await expect(pager(page, 2)).toBeVisible();
   await expect(thread.getByText(THREAD_ACK_TEXT)).toBeVisible();
-  await expect(thread.getByText("Changed the title and the text")).toBeVisible();
+  await expect(thread.getByText("Changed the title, the text and text 2")).toBeVisible();
   // INF-1623: the revision's own answer lands after its revised line; it
   // names the reply, which the acknowledgement left waiting.
   await expect(thread.getByText(THREAD_ACK_ANSWER)).toBeVisible();

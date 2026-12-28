@@ -82,7 +82,7 @@ test("a thread read above keeps its place as the answer lands, and its jump down
   mockProvider?.releaseThreadAnswer();
   const answer = thread
     .locator('[data-thread-message="crewmate"]')
-    .filter({ hasText: "Changed the title and the text" });
+    .filter({ hasText: "Changed the title, the text and text 2" });
   await expect(answer).toHaveCount(1, { timeout: 30_000 });
   await expect(jump).toHaveText(threadJumpWords(1));
   expect(await list.evaluate((node) => node.scrollTop)).toBe(0);
