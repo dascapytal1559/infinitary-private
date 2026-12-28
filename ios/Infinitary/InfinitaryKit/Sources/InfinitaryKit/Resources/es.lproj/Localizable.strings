@@ -3241,6 +3241,7 @@
 "knowledgePanelKeptUntil" = "Se conserva hasta";
 "knowledgePanelKeyHint" = "Flechas: seleccionar · Shift + flechas: girar · Enter: inspeccionar · Inicio: restablecer";
 "knowledgePanelMethod" = "Método";
+"knowledgePanelModel" = "Modelo";
 "knowledgePanelNearbyReach" = "Hasta dónde llega lo cercano";
 "knowledgePanelNext" = "Siguiente";
 "knowledgePanelNoChecks" = "Nadie lo ha comprobado todavía.";
@@ -7333,6 +7334,14 @@
 "settingsDevicesWorkRemovalUnfinished" = "Su trabajo todavía no puede empezar: una eliminación anterior en %1$@ no ha terminado.";
 "settingsDevicesWorkStarting" = "Su trabajo en %1$@ está empezando.";
 "settingsDevicesWorksOnce" = "funciona una vez · quedan %1$@";
+"settingsExceptionsEmpty" = "Aún no hay excepciones.";
+"settingsExceptionsHeading" = "Excepciones";
+"settingsExceptionsHint" = "Tu primer oficial indica el modelo de cada regla para ese trabajo y añade o quita reglas cuando se lo pides.";
+"settingsExceptionsModelFor" = "Modelo para %1$@";
+"settingsExceptionsNoLevel" = "No está en ninguno de tus niveles.";
+"settingsExceptionsNotServed" = "Ninguna cuenta con sesión iniciada ofrece este modelo.";
+"settingsExceptionsSpent" = "Sin cupo hasta %1$@. El trabajo que lo nombra espera.";
+"settingsExceptionsSpentUnknown" = "Sin cupo. El trabajo que lo nombra espera.";
 "settingsFirstMatesLabel" = "Tus primeros oficiales";
 "settingsFirstMatesListedAsWork" = "%1$@ indica que este ordenador ejecuta trabajo, pero aquí no se ejecuta ninguno";
 "settingsFirstMatesRunsWork" = "Esta computadora acepta trabajo para él";
@@ -8079,6 +8088,7 @@
 "settingsModelsSaving" = "Guardando…";
 "settingsModelsStartingLevelsSummary" = "ningún nivel elegido: se usan los niveles iniciales";
 "settingsModelsSummaryAlwaysUse" = "%1$@ fijados ✱";
+"settingsModelsSummaryExceptions" = "excepciones %1$@";
 "settingsModelsSummaryNew" = "nuevos: %1$@";
 "settingsModelsSummaryNotInUse" = "sin usar: %1$@";
 "settingsOffPanelFromProject" = "De %1$@";

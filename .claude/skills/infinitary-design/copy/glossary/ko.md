@@ -103,6 +103,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | End access (on a secret's row) | 접근 끝내기 | Ends what Allow for this task allowed. |
 | end-to-end encrypted (a phone's card notifications) | 종단간 암호화 | The ask after joining says only that phone can read them; say what it means, never "sealed". |
 | evidence | 근거 | "Differing evidence" is 엇갈리는 근거 |
+| exception (a Models board rule that names a model for a kind of work) | 예외 | The lane after the levels. |
 | exclusive full screen (a game's display mode) | 독점 전체 화면 | As games name it in their display settings. |
 | exempt (from a host's rule set) | 면제 | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | 추가 사용량 | |

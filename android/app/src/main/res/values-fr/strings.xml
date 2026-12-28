@@ -3884,6 +3884,7 @@
     <string name="knowledgePanelKeptUntil">Conservée jusqu’à</string>
     <string name="knowledgePanelKeyHint">Flèches : sélectionner · Maj + flèches : pivoter · Entrée : inspecter · Début : réinitialiser</string>
     <string name="knowledgePanelMethod">Méthode</string>
+    <string name="knowledgePanelModel">Modèle</string>
     <plurals name="knowledgePanelMoreFindings">
         <item quantity="one">Et %1$s de plus dans Constats.</item>
         <item quantity="many">Et %1$s de plus dans Constats.</item>
@@ -8726,6 +8727,14 @@
     <string name="settingsDevicesWorkRemovalUnfinished">Son travail ne peut pas encore démarrer : un retrait précédent sur %1$s n’est pas terminé.</string>
     <string name="settingsDevicesWorkStarting">Son travail sur %1$s démarre.</string>
     <string name="settingsDevicesWorksOnce">fonctionne une fois · reste %1$s</string>
+    <string name="settingsExceptionsEmpty">Aucune exception pour le moment.</string>
+    <string name="settingsExceptionsHeading">Exceptions</string>
+    <string name="settingsExceptionsHint">Ton second nomme le modèle de chaque règle pour ce travail, et ajoute ou retire des règles à ta demande.</string>
+    <string name="settingsExceptionsModelFor">Modèle pour %1$s</string>
+    <string name="settingsExceptionsNoLevel">Dans aucun de tes niveaux.</string>
+    <string name="settingsExceptionsNotServed">Aucun compte connecté ne propose ce modèle.</string>
+    <string name="settingsExceptionsSpent">Plus de quota jusqu’à %1$s. Le travail qui le nomme attend.</string>
+    <string name="settingsExceptionsSpentUnknown">Plus de quota. Le travail qui le nomme attend.</string>
     <string name="settingsFirstMatesLabel">Vos seconds</string>
     <string name="settingsFirstMatesListedAsWork">%1$s indique que cet ordinateur exécute du travail ; aucun ne tourne ici</string>
     <string name="settingsFirstMatesRunsWork">Cet ordinateur prend du travail pour lui</string>
@@ -9582,6 +9591,7 @@
     <string name="settingsModelsSaving">Enregistrement…</string>
     <string name="settingsModelsStartingLevelsSummary">aucun niveau choisi – niveaux de départ utilisés</string>
     <string name="settingsModelsSummaryAlwaysUse">%1$s épinglés ✱</string>
+    <string name="settingsModelsSummaryExceptions">exceptions %1$s</string>
     <string name="settingsModelsSummaryNew">nouveaux : %1$s</string>
     <string name="settingsModelsSummaryNotInUse">inutilisés : %1$s</string>
     <string name="settingsOffPanelFromProject">De %1$s</string>

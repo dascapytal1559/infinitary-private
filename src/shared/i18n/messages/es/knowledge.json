@@ -190,6 +190,7 @@
   "knowledgePanelKeptUntil": "Se conserva hasta",
   "knowledgePanelKeyHint": "Flechas: seleccionar · Shift + flechas: girar · Enter: inspeccionar · Inicio: restablecer",
   "knowledgePanelMethod": "Método",
+  "knowledgePanelModel": "Modelo",
   "knowledgePanelMoreFindings": {
     "plural": "count",
     "one": "Y {count} más en Hallazgos.",

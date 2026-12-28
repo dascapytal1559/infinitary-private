@@ -4012,6 +4012,7 @@
     <string name="knowledgePanelKeptUntil">Хранится до</string>
     <string name="knowledgePanelKeyHint">Стрелки: выбор · Shift + стрелки: вращение · Enter: подробности · Home: сброс</string>
     <string name="knowledgePanelMethod">Метод</string>
+    <string name="knowledgePanelModel">Модель</string>
     <plurals name="knowledgePanelMoreFindings">
         <item quantity="one">И ещё %1$s в разделе «Выводы».</item>
         <item quantity="few">И ещё %1$s в разделе «Выводы».</item>
@@ -9004,6 +9005,14 @@
     <string name="settingsDevicesWorkRemovalUnfinished">Работа пока не может начаться: прежнее удаление на компьютере %1$s ещё не завершено.</string>
     <string name="settingsDevicesWorkStarting">Работа на компьютере %1$s запускается.</string>
     <string name="settingsDevicesWorksOnce">действует один раз · осталось %1$s</string>
+    <string name="settingsExceptionsEmpty">Исключений пока нет.</string>
+    <string name="settingsExceptionsHeading">Исключения</string>
+    <string name="settingsExceptionsHint">Первый помощник называет модель правила для такой работы, а по вашей просьбе добавляет или удаляет правила.</string>
+    <string name="settingsExceptionsModelFor">Модель для «%1$s»</string>
+    <string name="settingsExceptionsNoLevel">Нет ни на одном из ваших уровней.</string>
+    <string name="settingsExceptionsNotServed">Ни один вошедший аккаунт не предоставляет эту модель.</string>
+    <string name="settingsExceptionsSpent">Лимит исчерпан до %1$s. Работа с этой моделью ждёт.</string>
+    <string name="settingsExceptionsSpentUnknown">Лимит исчерпан. Работа с этой моделью ждёт.</string>
     <string name="settingsFirstMatesLabel">Ваши старпомы</string>
     <string name="settingsFirstMatesListedAsWork">Старпом на компьютере %1$s числит этот компьютер среди тех, что выполняют работу; здесь ничего не выполняется</string>
     <string name="settingsFirstMatesRunsWork">Этот компьютер берёт для него работу</string>
@@ -9882,6 +9891,7 @@
     <string name="settingsModelsSaving">Сохраняю…</string>
     <string name="settingsModelsStartingLevelsSummary">уровни не выбраны — используются начальные</string>
     <string name="settingsModelsSummaryAlwaysUse">закреплено: %1$s ✱</string>
+    <string name="settingsModelsSummaryExceptions">исключения: %1$s</string>
     <string name="settingsModelsSummaryNew">новых: %1$s</string>
     <string name="settingsModelsSummaryNotInUse">не используется: %1$s</string>
     <string name="settingsOffPanelFromProject">Из %1$s</string>

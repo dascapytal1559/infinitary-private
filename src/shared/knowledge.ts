@@ -268,6 +268,14 @@ export function servedUntil(until: KnowledgeDirectionUntil | undefined): { until
   return until ? { until: `${until.key} is done` } : {};
 }
 
+/**
+ * The model the captain wants for the work a direction describes, as a
+ * provider and model id (`provider/id`). The app never applies it itself:
+ * the first mate names it when it starts such work. A direction that has one
+ * is an exception on the Models board.
+ */
+const directionModelSchema = z.string().trim().min(1).max(200);
+
 /** Directions are instructions or advice, never ordinary findings or permissions. */
 export const knowledgeDirectionRowSchema = z.object({
   id: z.string(),
@@ -286,6 +294,8 @@ export const knowledgeDirectionRowSchema = z.object({
   heard: knowledgeDirectionHeardSchema.optional(),
   /** The task whose finish retires the direction; absent when nothing but a change retires it. */
   until: knowledgeDirectionUntilSchema.optional(),
+  /** Absent on a direction that names no model. */
+  model: directionModelSchema.optional(),
 });
 export type KnowledgeDirectionRow = z.infer<typeof knowledgeDirectionRowSchema>;
 
@@ -326,6 +336,7 @@ export const knowledgeDirectionSchema = knowledgeDirectionRowSchema.extend({
       at: z.number(),
       heard: knowledgeDirectionHeardSchema.optional(),
       until: knowledgeDirectionUntilSchema.optional(),
+      model: directionModelSchema.optional(),
     }),
   ),
   page: z.number().int().nonnegative(),
@@ -354,6 +365,8 @@ export const DIRECTION_TITLE_MAX = 80;
 const directionChangeTitleSchema = z.string().min(1).max(DIRECTION_TITLE_MAX).optional();
 /** The captain's verbatim words; a revise without them keeps the current ones, null clears them. */
 const directionChangeWordsSchema = z.string().min(1).max(4000).nullable().optional();
+/** A revise without it keeps the current one; null clears it, as add has none to clear. */
+const directionChangeModelSchema = directionModelSchema.nullable().optional();
 const directionChangeReasonSchema = z.string().min(1).max(400);
 const directionChangeRevisionSchema = z.number().int().positive().optional();
 /**
@@ -380,6 +393,7 @@ export const knowledgeDirectionChangeSchema = z.discriminatedUnion("op", [
      */
     scope: scopeSchema.optional(),
     until: directionChangeUntilSchema,
+    model: directionChangeModelSchema,
     reason: directionChangeReasonSchema,
     heard: knowledgeDirectionHeardSchema.optional(),
   }),
@@ -393,6 +407,7 @@ export const knowledgeDirectionChangeSchema = z.discriminatedUnion("op", [
     /** A new scope, as add takes it; the id and history stay. Absent keeps the current one. */
     scope: scopeSchema.optional(),
     until: directionChangeUntilSchema,
+    model: directionChangeModelSchema,
     expectedRevision: directionChangeRevisionSchema,
     reason: directionChangeReasonSchema,
     heard: knowledgeDirectionHeardSchema.optional(),

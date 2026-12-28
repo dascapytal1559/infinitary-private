@@ -1079,6 +1079,8 @@ declare module "@infinitary/contracts" {
     heard?: PanelKnowledgeDirectionHeard;
     /** The task whose finish retires the direction, by id and key; absent when none does. */
     until?: PanelKnowledgeDirectionUntil;
+    /** The provider and model id the person wants for the work it describes; absent when it names none. */
+    model?: string;
   };
 
   /** The task a direction is kept until: the app retires the direction when that task is done. */
@@ -1112,6 +1114,7 @@ declare module "@infinitary/contracts" {
       at: number;
       heard?: PanelKnowledgeDirectionHeard;
       until?: PanelKnowledgeDirectionUntil;
+      model?: string;
     }[];
     page: number;
     total: number;

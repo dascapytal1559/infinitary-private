@@ -326,7 +326,14 @@ export function reviewerChooser(
       askReviewerChoice(
         models,
         taskId,
-        { ...input, directions: directions.applying(repoId).map((row) => row.text) },
+        {
+          ...input,
+          // A rule may name its reviewer in the model field rather than its words.
+          directions: directions
+            .applying(repoId)
+            // i18n-exempt: read by the decision model, never shown to a person
+            .map((row) => (row.model ? `${row.text}\nModel: ${row.model}` : row.text)),
+        },
         new AbortController().signal,
       ),
   };

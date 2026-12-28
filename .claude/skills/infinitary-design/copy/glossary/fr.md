@@ -108,6 +108,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | end-to-end encrypted (a phone's card notifications) | chiffrées de bout en bout | The ask after joining says only that phone can read them; say what it means, never "sealed". |
 | error (never said) | what happened | "Fusion impossible", "n’a pas pu", never "erreur". |
 | evidence | éléments | "Éléments divergents", "Ouvrez ses éléments"; plain and countable. |
+| exception (a Models board rule that names a model for a kind of work) | exception | The lane after the levels. |
 | exclusive full screen (a game's display mode) | plein écran exclusif | As games name it in their display settings. |
 | exempt (from a host's rule set) | exemptée | GitHub's French docs; the rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | utilisation supplémentaire | |

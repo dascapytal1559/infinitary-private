@@ -1,6 +1,7 @@
 import type { CrewSpeed } from "@shared/crewSpeed";
 import type { DecisionModelId, DecisionsSettings, DecisionsView } from "@shared/decisions";
 import type { DecisionUseRequest } from "@shared/decisionUses";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { levelWordInSentence } from "@shared/levelWords";
 import type { ModelSlotsView, ReasoningPick, Slot } from "@shared/modelSlots";
@@ -10,6 +11,7 @@ import { allowanceProviderOf, restoredPins, servedModelKey } from "@shared/quota
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../design";
 import { DecisionsGroup } from "./DecisionsGroup";
+import { ExceptionsLane, useExceptions } from "./ExceptionsLane";
 import { LiveVoiceGroup } from "./LiveVoiceGroup";
 import { ModelLevels } from "./ModelLevels";
 import { MODELS_WORDS } from "./modelsWords";
@@ -117,6 +119,7 @@ export function ModelsSection({
   /** Read from Live voice's own view, so Decisions' Gemini row speaks of the key Live voice shows. */
   const [liveVoiceGeminiKept, setLiveVoiceGeminiKept] = useState(false);
   const resetButton = useRef<HTMLButtonElement>(null);
+  const exceptions = useExceptions();
   const group = useFocusThroughSave(saving);
   useEffect(() => {
     if (!open || !focusAccountId) return;
@@ -170,12 +173,16 @@ export function ModelsSection({
     return model ? [model] : [];
   });
   const newCount = models.filter((model) => model.isNew).length;
+  const excepted = exceptions?.length
+    ? m.settingsModelsSummaryExceptions({ count: formatNumber(exceptions.length) })
+    : "";
   const summary = slots?.usingDefaults
-    ? MODELS_WORDS.startingLevelsSummary
+    ? [MODELS_WORDS.startingLevelsSummary, excepted].filter(Boolean).join(" · ")
     : [
         ...SLOTS.map((slot) =>
           inLevel(slot) > 0 ? `${levelWordInSentence(slot)} ${inLevel(slot)}` : "",
         ),
+        excepted,
         notInUse > 0 ? m.settingsModelsSummaryNotInUse({ count: String(notInUse) }) : "",
         alwaysUse.length
           ? m.settingsModelsSummaryAlwaysUse({ count: String(alwaysUse.length) })
@@ -271,6 +278,11 @@ export function ModelsSection({
             onSetSlotMembership={onSetSlotMembership}
             onSetReasoning={onSetReasoning}
             onSetSpeed={onSetSpeed}
+            exceptions={
+              exceptions && (
+                <ExceptionsLane exceptions={exceptions} models={models} byName={byName} />
+              )
+            }
           />
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <Button

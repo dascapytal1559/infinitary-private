@@ -298,8 +298,9 @@ export class StandingDirections {
           ...(row.words ? { words: row.words } : {}),
           retired: row.retired,
           createdAt: row.createdAt,
-          history: rows.map(({ heard, until, ...revision }) => ({
+          history: rows.map(({ heard, until, model, ...revision }) => ({
             ...revision,
+            ...(model ? { model } : {}),
             ...(heard && !unheard ? { heard } : {}),
             ...(until ? { until } : {}),
           })),
@@ -402,6 +403,8 @@ export class StandingDirections {
         : asked
           ? { taskId: asked.task, key: asked.key ?? asked.task }
           : previous?.until;
+    const askedModel = change.op === "retire" ? undefined : change.model;
+    const model = askedModel === null ? undefined : (askedModel ?? previous?.model);
     const heard = change.heard ?? null;
     const at = this.handle.now();
     const next: DirectionRow = {
@@ -422,12 +425,18 @@ export class StandingDirections {
         refuse("The direction changed. Read it again before writing.");
       store.saveDirection(next, change.op === "add" ? "publish" : change.op, reason, heard, {
         ...(until ? { until } : {}),
+        ...(model ? { model } : {}),
       });
     });
     this.handle.changed();
     return {
       op: change.op,
-      direction: this.row({ ...next, heard, ...(until ? { until } : {}) }),
+      direction: this.row({
+        ...next,
+        heard,
+        ...(until ? { until } : {}),
+        ...(model ? { model } : {}),
+      }),
       ...(previous ? { wasHeard: Boolean(previous.heard) } : {}),
     };
   }
@@ -569,7 +578,11 @@ export class StandingDirections {
   }
 
   private row(
-    row: DirectionRow & { heard?: DirectionMark; until?: KnowledgeDirectionUntil },
+    row: DirectionRow & {
+      heard?: DirectionMark;
+      until?: KnowledgeDirectionUntil;
+      model?: string;
+    },
   ): KnowledgeDirectionRow {
     return {
       id: row.id,
@@ -591,6 +604,7 @@ export class StandingDirections {
       updatedAt: row.updatedAt,
       ...(row.heard ? { heard: row.heard } : {}),
       ...(row.until ? { until: row.until } : {}),
+      ...(row.model ? { model: row.model } : {}),
     };
   }
 }
@@ -658,6 +672,12 @@ function directionRules(rows: readonly KnowledgeDirectionRow[]): string[] {
           "One with until applies now and stands until that task is done, when the app retires it: a change task when its change ships, a side-effect task or one assigned to the first mate by closing done after its own waits, such as a tag holding a build or an outside event. If it closes any other way, the direction stands.",
         ]
       : []),
+    ...(rows.some((row) => row.model)
+      ? [
+          // i18n-exempt: served to the first mate and crew, which stays English
+          "One with model names the model the captain wants for the work it describes. The app does not apply it by itself: name it as the model when you start such work.",
+        ]
+      : []),
   ];
 }
 
@@ -669,6 +689,7 @@ function servedDirection(row: KnowledgeDirectionRow) {
     origin: row.origin,
     authority: row.authority,
     revision: row.revision,
+    ...(row.model ? { model: row.model } : {}),
     text: row.text,
   };
 }

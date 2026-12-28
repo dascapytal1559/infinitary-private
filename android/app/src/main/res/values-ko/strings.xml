@@ -3628,6 +3628,7 @@
     <string name="knowledgePanelKeptUntil">유지 기한</string>
     <string name="knowledgePanelKeyHint">화살표: 선택 · Shift + 화살표: 돌리기 · Enter: 자세히 보기 · Home: 재설정</string>
     <string name="knowledgePanelMethod">방법</string>
+    <string name="knowledgePanelModel">모델</string>
     <plurals name="knowledgePanelMoreFindings">
         <item quantity="other">발견에 %1$s개 더 있어요.</item>
     </plurals>
@@ -8170,6 +8171,14 @@
     <string name="settingsDevicesWorkRemovalUnfinished">아직 작업을 시작할 수 없어요. %1$s에서 이전 제거가 끝나지 않았어요.</string>
     <string name="settingsDevicesWorkStarting">%1$s의 작업을 시작하고 있어요.</string>
     <string name="settingsDevicesWorksOnce">한 번만 사용 가능 · %1$s 남음</string>
+    <string name="settingsExceptionsEmpty">아직 예외가 없습니다.</string>
+    <string name="settingsExceptionsHeading">예외</string>
+    <string name="settingsExceptionsHint">해당 작업에는 일등 항해사가 각 규칙의 모델을 지정하며, 요청하면 규칙을 추가하거나 삭제합니다.</string>
+    <string name="settingsExceptionsModelFor">%1$s의 모델</string>
+    <string name="settingsExceptionsNoLevel">어느 레벨에도 없습니다.</string>
+    <string name="settingsExceptionsNotServed">로그인한 계정 중 이 모델을 제공하는 곳이 없습니다.</string>
+    <string name="settingsExceptionsSpent">%1$s까지 사용량이 남아 있지 않습니다. 이 모델을 지정한 작업은 기다립니다.</string>
+    <string name="settingsExceptionsSpentUnknown">남은 사용량이 없습니다. 이 모델을 지정한 작업은 기다립니다.</string>
     <string name="settingsFirstMatesLabel">내 일등항해사</string>
     <string name="settingsFirstMatesListedAsWork">%1$s은(는) 이 컴퓨터를 작업을 실행하는 컴퓨터로 표시하지만, 여기서는 아무 작업도 실행되지 않아요</string>
     <string name="settingsFirstMatesRunsWork">이 컴퓨터가 작업을 맡아요</string>
@@ -8982,6 +8991,7 @@
     <string name="settingsModelsSaving">저장하는 중…</string>
     <string name="settingsModelsStartingLevelsSummary">고른 수준 없음 - 처음 수준 사용 중</string>
     <string name="settingsModelsSummaryAlwaysUse">%1$s개 고정 ✱</string>
+    <string name="settingsModelsSummaryExceptions">예외 %1$s</string>
     <string name="settingsModelsSummaryNew">%1$s개 새로 추가됨</string>
     <string name="settingsModelsSummaryNotInUse">%1$s개 사용 안 함</string>
     <string name="settingsOffPanelFromProject">%1$s에서</string>

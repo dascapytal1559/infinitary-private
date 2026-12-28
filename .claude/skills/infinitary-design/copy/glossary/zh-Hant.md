@@ -104,6 +104,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | escalation (never said) | 更強的模型 | Never 升級處理. |
 | estimate / estimated (cost) | 估計 | As in 估計美元. |
 | evidence / source | 證據 / 來源 | A finding's support and what it cites. |
+| exception (a Models board rule that names a model for a kind of work) | 例外 | The lane after the levels. |
 | exclusive full screen (a game's display mode) | 獨佔全螢幕 | As games name it in their display settings. |
 | exempt (from a host's rule set) | 不受……約束 | 「不受規則集 X 約束」; the rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | 額外用量 | |

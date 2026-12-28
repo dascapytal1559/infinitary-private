@@ -494,6 +494,11 @@ export const slotModelViewSchema = z.object({
   isNew: z.boolean().optional(),
   /** The computer the model runs on, when it is not this Mac's. */
   place: z.string().min(1).max(64).optional(),
+  /**
+   * Present while its allowance is spent on every account that serves it, so
+   * work naming it waits; `resetsAt` when a reading says when that ends.
+   */
+  spent: z.object({ resetsAt: z.number().optional() }).optional(),
 });
 export type SlotModelView = z.infer<typeof slotModelViewSchema>;
 

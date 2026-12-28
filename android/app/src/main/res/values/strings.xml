@@ -3756,6 +3756,7 @@
     <string name="knowledgePanelKeptUntil">Kept until</string>
     <string name="knowledgePanelKeyHint">Arrows: select · Shift + arrows: orbit · Enter: inspect · Home: reset</string>
     <string name="knowledgePanelMethod">Method</string>
+    <string name="knowledgePanelModel">Model</string>
     <plurals name="knowledgePanelMoreFindings">
         <item quantity="one">And %1$s more in Findings.</item>
         <item quantity="other">And %1$s more in Findings.</item>
@@ -8448,6 +8449,14 @@
     <string name="settingsDevicesWorkRemovalUnfinished">Its work cannot start yet: an earlier removal on %1$s has not finished.</string>
     <string name="settingsDevicesWorkStarting">Its work on %1$s is starting.</string>
     <string name="settingsDevicesWorksOnce">works once · %1$s left</string>
+    <string name="settingsExceptionsEmpty">No exceptions yet.</string>
+    <string name="settingsExceptionsHeading">Exceptions</string>
+    <string name="settingsExceptionsHint">Your first mate names each rule\'s model for that work, and adds or removes rules when you ask.</string>
+    <string name="settingsExceptionsModelFor">Model for %1$s</string>
+    <string name="settingsExceptionsNoLevel">In none of your levels.</string>
+    <string name="settingsExceptionsNotServed">No signed-in account serves this model.</string>
+    <string name="settingsExceptionsSpent">No allowance left until %1$s. Work that names it waits.</string>
+    <string name="settingsExceptionsSpentUnknown">No allowance left. Work that names it waits.</string>
     <string name="settingsFirstMatesLabel">Your first mates</string>
     <string name="settingsFirstMatesListedAsWork">%1$s lists this computer as one that runs work; none runs here</string>
     <string name="settingsFirstMatesRunsWork">This computer takes work for it</string>
@@ -9282,6 +9291,7 @@
     <string name="settingsModelsSaving">Saving…</string>
     <string name="settingsModelsStartingLevelsSummary">no levels chosen - using the starting levels</string>
     <string name="settingsModelsSummaryAlwaysUse">%1$s pinned ✱</string>
+    <string name="settingsModelsSummaryExceptions">exceptions %1$s</string>
     <string name="settingsModelsSummaryNew">%1$s new</string>
     <string name="settingsModelsSummaryNotInUse">%1$s not in use</string>
     <string name="settingsOffPanelFromProject">From %1$s</string>

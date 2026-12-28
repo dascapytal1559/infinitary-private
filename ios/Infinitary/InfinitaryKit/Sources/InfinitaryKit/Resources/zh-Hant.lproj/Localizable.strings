@@ -3241,6 +3241,7 @@
 "knowledgePanelKeptUntil" = "保留至";
 "knowledgePanelKeyHint" = "方向鍵：選取 · Shift + 方向鍵：旋轉 · Enter：檢閱 · Home：重設";
 "knowledgePanelMethod" = "方法";
+"knowledgePanelModel" = "模型";
 "knowledgePanelNearbyReach" = "「附近」的範圍";
 "knowledgePanelNext" = "下一頁";
 "knowledgePanelNoChecks" = "還沒有人查證過它。";
@@ -7333,6 +7334,14 @@
 "settingsDevicesWorkRemovalUnfinished" = "它的工作暫時無法開始：%1$@ 上先前的一次移除還沒有完成。";
 "settingsDevicesWorkStarting" = "%1$@ 上的工作正在啟動。";
 "settingsDevicesWorksOnce" = "只能用一次 · 剩餘 %1$@";
+"settingsExceptionsEmpty" = "目前沒有例外。";
+"settingsExceptionsHeading" = "例外";
+"settingsExceptionsHint" = "做這類工作時，大副會指定規則的模型；需要增刪規則時，告訴大副即可。";
+"settingsExceptionsModelFor" = "%1$@使用的模型";
+"settingsExceptionsNoLevel" = "不在任何級別中。";
+"settingsExceptionsNotServed" = "沒有已登入的帳號提供此模型。";
+"settingsExceptionsSpent" = "額度已用完，%1$@ 恢復。指定它的工作會等待。";
+"settingsExceptionsSpentUnknown" = "額度已用完。指定它的工作會等待。";
 "settingsFirstMatesLabel" = "你的大副";
 "settingsFirstMatesListedAsWork" = "%1$@ 將這台電腦列為執行工作的電腦，但這裡沒有執行任何工作";
 "settingsFirstMatesRunsWork" = "這台電腦為它接工作";
@@ -8079,6 +8088,7 @@
 "settingsModelsSaving" = "正在儲存…";
 "settingsModelsStartingLevelsSummary" = "未選擇等級 - 使用初始等級";
 "settingsModelsSummaryAlwaysUse" = "已釘選 %1$@ 個 ✱";
+"settingsModelsSummaryExceptions" = "例外 %1$@";
 "settingsModelsSummaryNew" = "%1$@ 個新模型";
 "settingsModelsSummaryNotInUse" = "%1$@ 個未使用";
 "settingsOffPanelFromProject" = "來自 %1$@";

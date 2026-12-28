@@ -11496,6 +11496,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskId: string().min(1),
     key: string().min(1)
   });
+  const directionModelSchema = string().trim().min(1).max(200);
   const knowledgeDirectionRowSchema = object({
     id: string(),
     kind: literal("direction"),
@@ -11512,7 +11513,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** Where the captain's words for the current revision were heard; absent when they were not. */
     heard: knowledgeDirectionHeardSchema.optional(),
     /** The task whose finish retires the direction; absent when nothing but a change retires it. */
-    until: knowledgeDirectionUntilSchema.optional()
+    until: knowledgeDirectionUntilSchema.optional(),
+    /** Absent on a direction that names no model. */
+    model: directionModelSchema.optional()
   });
   const knowledgeDirectionsArgsSchema = knowledgeConceptsArgsSchema;
   discriminatedUnion("state", [
@@ -11546,7 +11549,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         evidence: string(),
         at: number$1(),
         heard: knowledgeDirectionHeardSchema.optional(),
-        until: knowledgeDirectionUntilSchema.optional()
+        until: knowledgeDirectionUntilSchema.optional(),
+        model: directionModelSchema.optional()
       })
     ),
     page: number$1().int().nonnegative(),
@@ -11561,6 +11565,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const DIRECTION_TITLE_MAX = 80;
   const directionChangeTitleSchema = string().min(1).max(DIRECTION_TITLE_MAX).optional();
   const directionChangeWordsSchema = string().min(1).max(4e3).nullable().optional();
+  const directionChangeModelSchema = directionModelSchema.nullable().optional();
   const directionChangeReasonSchema = string().min(1).max(400);
   const directionChangeRevisionSchema = number$1().int().positive().optional();
   const directionChangeUntilSchema = strictObject({ task: string().trim().min(1).max(64), key: string().min(1).optional() }).nullable().optional();
@@ -11579,6 +11584,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
        */
       scope: scopeSchema.optional(),
       until: directionChangeUntilSchema,
+      model: directionChangeModelSchema,
       reason: directionChangeReasonSchema,
       heard: knowledgeDirectionHeardSchema.optional()
     }),
@@ -11592,6 +11598,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       /** A new scope, as add takes it; the id and history stay. Absent keeps the current one. */
       scope: scopeSchema.optional(),
       until: directionChangeUntilSchema,
+      model: directionChangeModelSchema,
       expectedRevision: directionChangeRevisionSchema,
       reason: directionChangeReasonSchema,
       heard: knowledgeDirectionHeardSchema.optional()
@@ -20261,7 +20268,12 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     isNew: boolean().optional(),
     /** The computer the model runs on, when it is not this Mac's. */
-    place: string().min(1).max(64).optional()
+    place: string().min(1).max(64).optional(),
+    /**
+     * Present while its allowance is spent on every account that serves it, so
+     * work naming it waits; `resetsAt` when a reading says when that ends.
+     */
+    spent: object({ resetsAt: number$1().optional() }).optional()
   });
   object({
     /** The listed rows (docs/model-lists.md): what the board shows. */

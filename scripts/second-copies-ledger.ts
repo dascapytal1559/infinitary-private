@@ -505,6 +505,11 @@ export const LEDGER: Ledger = {
             "a panel's feed and task record are the home's one record, named from the home's newest allowance reading, whose names already cover every computer's Claude sign-ins, as the published views are",
             1,
           ),
+          stands(
+            "one record",
+            "the Models board is the home's one list of models, so its Exceptions lane marks a model spent from the home's newest allowance reading, the one Settings' account rows show",
+            1,
+          ),
         ],
         "src/core/dispatcher/signInActions.ts": [stands("owns", OWN_WIRING, 1)],
         "src/core/firstLaunch.ts": [stands("owns", OWN_WIRING, 1)],

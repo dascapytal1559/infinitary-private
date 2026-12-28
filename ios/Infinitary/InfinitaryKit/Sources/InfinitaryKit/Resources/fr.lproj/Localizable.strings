@@ -3241,6 +3241,7 @@
 "knowledgePanelKeptUntil" = "Conservée jusqu’à";
 "knowledgePanelKeyHint" = "Flèches : sélectionner · Maj + flèches : pivoter · Entrée : inspecter · Début : réinitialiser";
 "knowledgePanelMethod" = "Méthode";
+"knowledgePanelModel" = "Modèle";
 "knowledgePanelNearbyReach" = "Étendue du voisinage";
 "knowledgePanelNext" = "Suivant";
 "knowledgePanelNoChecks" = "Personne ne l’a encore vérifié.";
@@ -7333,6 +7334,14 @@
 "settingsDevicesWorkRemovalUnfinished" = "Son travail ne peut pas encore démarrer : un retrait précédent sur %1$@ n’est pas terminé.";
 "settingsDevicesWorkStarting" = "Son travail sur %1$@ démarre.";
 "settingsDevicesWorksOnce" = "fonctionne une fois · reste %1$@";
+"settingsExceptionsEmpty" = "Aucune exception pour le moment.";
+"settingsExceptionsHeading" = "Exceptions";
+"settingsExceptionsHint" = "Ton second nomme le modèle de chaque règle pour ce travail, et ajoute ou retire des règles à ta demande.";
+"settingsExceptionsModelFor" = "Modèle pour %1$@";
+"settingsExceptionsNoLevel" = "Dans aucun de tes niveaux.";
+"settingsExceptionsNotServed" = "Aucun compte connecté ne propose ce modèle.";
+"settingsExceptionsSpent" = "Plus de quota jusqu’à %1$@. Le travail qui le nomme attend.";
+"settingsExceptionsSpentUnknown" = "Plus de quota. Le travail qui le nomme attend.";
 "settingsFirstMatesLabel" = "Vos seconds";
 "settingsFirstMatesListedAsWork" = "%1$@ indique que cet ordinateur exécute du travail ; aucun ne tourne ici";
 "settingsFirstMatesRunsWork" = "Cet ordinateur prend du travail pour lui";
@@ -8079,6 +8088,7 @@
 "settingsModelsSaving" = "Enregistrement…";
 "settingsModelsStartingLevelsSummary" = "aucun niveau choisi – niveaux de départ utilisés";
 "settingsModelsSummaryAlwaysUse" = "%1$@ épinglés ✱";
+"settingsModelsSummaryExceptions" = "exceptions %1$@";
 "settingsModelsSummaryNew" = "nouveaux : %1$@";
 "settingsModelsSummaryNotInUse" = "inutilisés : %1$@";
 "settingsOffPanelFromProject" = "De %1$@";

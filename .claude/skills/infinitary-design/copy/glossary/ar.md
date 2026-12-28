@@ -112,6 +112,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | error (never said) | تعذّر … | A line says what could not be done ("تعذّر فتح هذه اللوحة."). |
 | estimated (Usage) | تقديري | |
 | evidence | الأدلة | "أدلة متعارضة" for differing evidence. |
+| exception (a Models board rule that names a model for a kind of work) | استثناء | The lane after the levels. |
 | exclusive full screen (a game's display mode) | ملء الشاشة الحصري | As games name it in their display settings. |
 | exempt (from a host's rule set) | معفى | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | الاستخدام الإضافي | |

@@ -4012,6 +4012,7 @@
     <string name="knowledgePanelKeptUntil">Obowiązuje do</string>
     <string name="knowledgePanelKeyHint">Strzałki: zaznacz · Shift + strzałki: obróć · Enter: zbadaj · Home: przywróć</string>
     <string name="knowledgePanelMethod">Metoda</string>
+    <string name="knowledgePanelModel">Model</string>
     <plurals name="knowledgePanelMoreFindings">
         <item quantity="one">I jeszcze %1$s w sekcji „Ustalenia”.</item>
         <item quantity="few">I jeszcze %1$s w sekcji „Ustalenia”.</item>
@@ -9004,6 +9005,14 @@
     <string name="settingsDevicesWorkRemovalUnfinished">Jego praca nie może się jeszcze uruchomić: wcześniejsze usuwanie na komputerze %1$s jeszcze się nie zakończyło.</string>
     <string name="settingsDevicesWorkStarting">Jego praca na komputerze %1$s właśnie się uruchamia.</string>
     <string name="settingsDevicesWorksOnce">działa raz · zostało %1$s</string>
+    <string name="settingsExceptionsEmpty">Nie ma jeszcze wyjątków.</string>
+    <string name="settingsExceptionsHeading">Wyjątki</string>
+    <string name="settingsExceptionsHint">Twój pierwszy oficer wskazuje model reguły dla tej pracy, a na prośbę dodaje lub usuwa reguły.</string>
+    <string name="settingsExceptionsModelFor">Model dla: %1$s</string>
+    <string name="settingsExceptionsNoLevel">Nie należy do żadnego z twoich poziomów.</string>
+    <string name="settingsExceptionsNotServed">Żadne zalogowane konto nie udostępnia tego modelu.</string>
+    <string name="settingsExceptionsSpent">Brak limitu do %1$s. Praca, która go wskazuje, czeka.</string>
+    <string name="settingsExceptionsSpentUnknown">Brak limitu. Praca, która go wskazuje, czeka.</string>
     <string name="settingsFirstMatesLabel">Twoi pierwsi oficerowie</string>
     <string name="settingsFirstMatesListedAsWork">Pierwszy oficer na komputerze %1$s ma ten komputer na liście wykonujących pracę; żadna praca tu nie działa</string>
     <string name="settingsFirstMatesRunsWork">Ten komputer przyjmuje dla niego pracę</string>
@@ -9882,6 +9891,7 @@
     <string name="settingsModelsSaving">Zapisuję…</string>
     <string name="settingsModelsStartingLevelsSummary">nie wybrano poziomów – używane są poziomy początkowe</string>
     <string name="settingsModelsSummaryAlwaysUse">przypięte: %1$s ✱</string>
+    <string name="settingsModelsSummaryExceptions">wyjątki %1$s</string>
     <string name="settingsModelsSummaryNew">nowe: %1$s</string>
     <string name="settingsModelsSummaryNotInUse">nieużywane: %1$s</string>
     <string name="settingsOffPanelFromProject">Z %1$s</string>

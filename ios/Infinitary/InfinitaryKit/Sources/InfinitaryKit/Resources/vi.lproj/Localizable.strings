@@ -3241,6 +3241,7 @@
 "knowledgePanelKeptUntil" = "Giữ đến khi";
 "knowledgePanelKeyHint" = "Phím mũi tên: chọn · Shift + mũi tên: xoay · Enter: xem chi tiết · Home: đặt lại";
 "knowledgePanelMethod" = "Phương pháp";
+"knowledgePanelModel" = "Model";
 "knowledgePanelNearbyReach" = "Phạm vi vùng lân cận";
 "knowledgePanelNext" = "Tiếp theo";
 "knowledgePanelNoChecks" = "Chưa có ai kiểm tra mục này.";
@@ -7333,6 +7334,14 @@
 "settingsDevicesWorkRemovalUnfinished" = "Chưa thể khởi chạy công việc: lần gỡ bỏ trước đó trên %1$@ chưa hoàn tất.";
 "settingsDevicesWorkStarting" = "Công việc trên %1$@ đang khởi chạy.";
 "settingsDevicesWorksOnce" = "dùng một lần · còn %1$@";
+"settingsExceptionsEmpty" = "Chưa có ngoại lệ nào.";
+"settingsExceptionsHeading" = "Ngoại lệ";
+"settingsExceptionsHint" = "Thuyền phó chỉ định model của mỗi quy tắc cho công việc đó, và thêm hoặc xóa quy tắc khi bạn yêu cầu.";
+"settingsExceptionsModelFor" = "Model cho %1$@";
+"settingsExceptionsNoLevel" = "Không thuộc cấp nào của bạn.";
+"settingsExceptionsNotServed" = "Không tài khoản đã đăng nhập nào cung cấp model này.";
+"settingsExceptionsSpent" = "Hết hạn mức đến %1$@. Công việc chỉ định nó sẽ chờ.";
+"settingsExceptionsSpentUnknown" = "Hết hạn mức. Công việc chỉ định nó sẽ chờ.";
 "settingsFirstMatesLabel" = "Các thuyền phó của bạn";
 "settingsFirstMatesListedAsWork" = "%1$@ ghi máy tính này là máy chạy công việc; nhưng không có công việc nào chạy ở đây";
 "settingsFirstMatesRunsWork" = "Máy tính này nhận công việc cho thuyền phó đó";
@@ -8079,6 +8088,7 @@
 "settingsModelsSaving" = "Đang lưu…";
 "settingsModelsStartingLevelsSummary" = "chưa chọn mức — đang dùng các mức ban đầu";
 "settingsModelsSummaryAlwaysUse" = "%1$@ đã ghim ✱";
+"settingsModelsSummaryExceptions" = "ngoại lệ %1$@";
 "settingsModelsSummaryNew" = "%1$@ mới";
 "settingsModelsSummaryNotInUse" = "%1$@ không dùng";
 "settingsOffPanelFromProject" = "Từ %1$@";

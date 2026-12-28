@@ -138,6 +138,13 @@ export function DirectionInspector({
               <Markdown source={note.text} say={say} />
             </div>
             <Said words={note.words} />
+            {note.model ? (
+              <Block title={m.knowledgePanelModel()}>
+                <p className="fm-kb-count" data-knowledge-model="">
+                  {note.model}
+                </p>
+              </Block>
+            ) : null}
             <details className="fm-kb-details">
               <summary>{m.knowledgePanelDetails()}</summary>
               <Block title={m.knowledgePanelAppliesTo()}>
@@ -203,6 +210,7 @@ export function DirectionInspector({
                   say={say}
                 />
                 <Said words={revision.words} />
+                {revision.model ? <p className="fm-kb-count">{revision.model}</p> : null}
                 <p>{directionOrigin(revision.origin)}</p>
                 <p data-knowledge-direction-heard={revision.heard?.from ?? "none"}>
                   {directionHeard(revision.heard)}

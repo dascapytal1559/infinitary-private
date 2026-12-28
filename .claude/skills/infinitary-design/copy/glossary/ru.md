@@ -120,6 +120,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | end-to-end encrypted (a phone's card notifications) | защищены сквозным шифрованием | The ask after joining says only that phone can read them; say what it means, never "sealed". |
 | estimated (Usage) | оценка | "≈ оценка" |
 | evidence | свидетельства | "Противоречивые свидетельства" |
+| exception (a Models board rule that names a model for a kind of work) | исключение | The lane after the levels. |
 | exclusive full screen (a game's display mode) | эксклюзивный полноэкранный режим | As games name it in their display settings. |
 | exempt (from a host's rule set) | освобождён | The rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | дополнительное использование | |

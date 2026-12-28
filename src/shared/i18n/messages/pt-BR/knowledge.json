@@ -190,6 +190,7 @@
   "knowledgePanelKeptUntil": "Mantida até",
   "knowledgePanelKeyHint": "Setas: selecionar · Shift + setas: girar · Enter: inspecionar · Home: redefinir",
   "knowledgePanelMethod": "Método",
+  "knowledgePanelModel": "Modelo",
   "knowledgePanelMoreFindings": {
     "plural": "count",
     "one": "E mais {count} em Constatações.",

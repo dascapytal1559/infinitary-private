@@ -3241,6 +3241,7 @@
 "knowledgePanelKeptUntil" = "محفوظة حتى";
 "knowledgePanelKeyHint" = "الأسهم: تحديد · Shift + الأسهم: تدوير · Enter: فحص · Home: إعادة ضبط";
 "knowledgePanelMethod" = "الطريقة";
+"knowledgePanelModel" = "النموذج";
 "knowledgePanelNearbyReach" = "مدى المحيط";
 "knowledgePanelNext" = "التالي";
 "knowledgePanelNoChecks" = "لم يتحقق منها أحد بعد.";
@@ -7333,6 +7334,14 @@
 "settingsDevicesWorkRemovalUnfinished" = "لا يمكن أن يبدأ عمله بعد: لم تنتهِ إزالة سابقة على %1$@.";
 "settingsDevicesWorkStarting" = "عمله على %1$@ يبدأ الآن.";
 "settingsDevicesWorksOnce" = "يعمل مرة واحدة · متبقٍّ %1$@";
+"settingsExceptionsEmpty" = "لا استثناءات بعد.";
+"settingsExceptionsHeading" = "الاستثناءات";
+"settingsExceptionsHint" = "يسمّي مساعدك الأول نموذج كل قاعدة لذلك العمل، ويضيف القواعد أو يزيلها عندما تطلب.";
+"settingsExceptionsModelFor" = "نموذج %1$@";
+"settingsExceptionsNoLevel" = "ليس في أي من مستوياتك.";
+"settingsExceptionsNotServed" = "لا يوفر هذا النموذج أي حساب مسجَّل الدخول.";
+"settingsExceptionsSpent" = "لا حصة متبقية حتى %1$@. ينتظر العمل الذي يسمّيه.";
+"settingsExceptionsSpentUnknown" = "لا حصة متبقية. ينتظر العمل الذي يسمّيه.";
 "settingsFirstMatesLabel" = "نواب القبطان لديك";
 "settingsFirstMatesListedAsWork" = "يُدرج %1$@ هذا الكمبيوتر كجهاز يشغّل العمل، لكن لا عمل يعمل هنا";
 "settingsFirstMatesRunsWork" = "يأخذ هذا الحاسوب العمل له";
@@ -8079,6 +8088,7 @@
 "settingsModelsSaving" = "جارٍ الحفظ…";
 "settingsModelsStartingLevelsSummary" = "لم تُختر مستويات - تُستخدم المستويات الأولية";
 "settingsModelsSummaryAlwaysUse" = "%1$@ مثبّتة ✱";
+"settingsModelsSummaryExceptions" = "الاستثناءات %1$@";
 "settingsModelsSummaryNew" = "جديدة: %1$@";
 "settingsModelsSummaryNotInUse" = "غير مستخدمة: %1$@";
 "settingsOffPanelFromProject" = "من %1$@";

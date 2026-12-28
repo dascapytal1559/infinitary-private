@@ -108,6 +108,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | end-to-end encrypted (a phone's card notifications) | エンドツーエンドで暗号化 | The ask after joining says only that phone can read them; say what it means, never "sealed". |
 | estimate / estimated (cost) | 推定 | As in 推定値 and 推定（米ドル）; the command search keeps 見積もり as a search word. |
 | evidence / source | 根拠 / 出典 | A finding's support and what it cites. |
+| exception (a Models board rule that names a model for a kind of work) | 例外 | The lane after the levels. |
 | exclusive full screen (a game's display mode) | 排他的フルスクリーン | As games name it in their display settings. |
 | exempt (from a host's rule set) | 免除 | 「適用を免除されている」; the rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | 追加使用量 | |

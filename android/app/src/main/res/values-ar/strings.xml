@@ -4268,6 +4268,7 @@
     <string name="knowledgePanelKeptUntil">محفوظة حتى</string>
     <string name="knowledgePanelKeyHint">الأسهم: تحديد · Shift + الأسهم: تدوير · Enter: فحص · Home: إعادة ضبط</string>
     <string name="knowledgePanelMethod">الطريقة</string>
+    <string name="knowledgePanelModel">النموذج</string>
     <plurals name="knowledgePanelMoreFindings">
         <item quantity="zero">و%1$s أخرى في النتائج.</item>
         <item quantity="one">و%1$s أخرى في النتائج.</item>
@@ -9560,6 +9561,14 @@
     <string name="settingsDevicesWorkRemovalUnfinished">لا يمكن أن يبدأ عمله بعد: لم تنتهِ إزالة سابقة على %1$s.</string>
     <string name="settingsDevicesWorkStarting">عمله على %1$s يبدأ الآن.</string>
     <string name="settingsDevicesWorksOnce">يعمل مرة واحدة · متبقٍّ %1$s</string>
+    <string name="settingsExceptionsEmpty">لا استثناءات بعد.</string>
+    <string name="settingsExceptionsHeading">الاستثناءات</string>
+    <string name="settingsExceptionsHint">يسمّي مساعدك الأول نموذج كل قاعدة لذلك العمل، ويضيف القواعد أو يزيلها عندما تطلب.</string>
+    <string name="settingsExceptionsModelFor">نموذج %1$s</string>
+    <string name="settingsExceptionsNoLevel">ليس في أي من مستوياتك.</string>
+    <string name="settingsExceptionsNotServed">لا يوفر هذا النموذج أي حساب مسجَّل الدخول.</string>
+    <string name="settingsExceptionsSpent">لا حصة متبقية حتى %1$s. ينتظر العمل الذي يسمّيه.</string>
+    <string name="settingsExceptionsSpentUnknown">لا حصة متبقية. ينتظر العمل الذي يسمّيه.</string>
     <string name="settingsFirstMatesLabel">نواب القبطان لديك</string>
     <string name="settingsFirstMatesListedAsWork">يُدرج %1$s هذا الكمبيوتر كجهاز يشغّل العمل، لكن لا عمل يعمل هنا</string>
     <string name="settingsFirstMatesRunsWork">يأخذ هذا الحاسوب العمل له</string>
@@ -10482,6 +10491,7 @@
     <string name="settingsModelsSaving">جارٍ الحفظ…</string>
     <string name="settingsModelsStartingLevelsSummary">لم تُختر مستويات - تُستخدم المستويات الأولية</string>
     <string name="settingsModelsSummaryAlwaysUse">%1$s مثبّتة ✱</string>
+    <string name="settingsModelsSummaryExceptions">الاستثناءات %1$s</string>
     <string name="settingsModelsSummaryNew">جديدة: %1$s</string>
     <string name="settingsModelsSummaryNotInUse">غير مستخدمة: %1$s</string>
     <string name="settingsOffPanelFromProject">من %1$s</string>

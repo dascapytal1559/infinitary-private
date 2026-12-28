@@ -21,7 +21,10 @@ import { Button, focusWithRing } from "../design";
  * English written for the first mate, so the window words its own from what
  * it reads again: the task Keep until names, then the rule as it is now.
  */
-async function refusalWords(change: KnowledgeDirectionChange, caught: unknown): Promise<string> {
+export async function refusalWords(
+  change: KnowledgeDirectionChange,
+  caught: unknown,
+): Promise<string> {
   const worded = await refusalCause(change).catch(() => undefined);
   if (worded) return worded;
   console.warn("[knowledge] a rule change was refused:", caught);

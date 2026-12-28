@@ -118,6 +118,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | end-to-end encrypted (a phone's card notifications) | szyfrowane end-to-end | The ask after joining says only that phone can read them; say what it means, never "sealed". |
 | estimated (Usage) | szacunek | "≈ szacunek" |
 | evidence | dowody | "Sprzeczne dowody" |
+| exception (a Models board rule that names a model for a kind of work) | wyjątek | The lane after the levels. |
 | exclusive full screen (a game's display mode) | pełny ekran na wyłączność | As games name it in their display settings. |
 | exempt (from a host's rule set) | zwolniony | "zwolnione z zestawu reguł"; the rule set applies none of its rules to that sign-in. |
 | extra usage (Claude's credits past the allowance) | dodatkowe użycie | |

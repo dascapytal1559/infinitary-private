@@ -3628,6 +3628,7 @@
     <string name="knowledgePanelKeptUntil">保留至</string>
     <string name="knowledgePanelKeyHint">方向键：选择 · Shift + 方向键：旋转 · Enter：查看 · Home：重置</string>
     <string name="knowledgePanelMethod">方法</string>
+    <string name="knowledgePanelModel">模型</string>
     <plurals name="knowledgePanelMoreFindings">
         <item quantity="other">还有 %1$s 条在“发现”中。</item>
     </plurals>
@@ -8170,6 +8171,14 @@
     <string name="settingsDevicesWorkRemovalUnfinished">它的工作暂时无法开始：%1$s 上之前的一次移除还没有完成。</string>
     <string name="settingsDevicesWorkStarting">%1$s 上的工作正在启动。</string>
     <string name="settingsDevicesWorksOnce">仅可使用一次 · 剩余 %1$s</string>
+    <string name="settingsExceptionsEmpty">还没有例外。</string>
+    <string name="settingsExceptionsHeading">例外</string>
+    <string name="settingsExceptionsHint">做这类工作时，大副会指定规则的模型；需要增删规则时，告诉大副即可。</string>
+    <string name="settingsExceptionsModelFor">%1$s使用的模型</string>
+    <string name="settingsExceptionsNoLevel">不在任何级别中。</string>
+    <string name="settingsExceptionsNotServed">没有已登录的账户提供此模型。</string>
+    <string name="settingsExceptionsSpent">额度已用完，%1$s 恢复。指定它的工作会等待。</string>
+    <string name="settingsExceptionsSpentUnknown">额度已用完。指定它的工作会等待。</string>
     <string name="settingsFirstMatesLabel">你的大副</string>
     <string name="settingsFirstMatesListedAsWork">%1$s 将这台电脑列为运行工作的电脑，但这里没有运行任何工作</string>
     <string name="settingsFirstMatesRunsWork">这台电脑为它接工作</string>
@@ -8982,6 +8991,7 @@
     <string name="settingsModelsSaving">正在保存…</string>
     <string name="settingsModelsStartingLevelsSummary">未选择级别 - 使用初始级别</string>
     <string name="settingsModelsSummaryAlwaysUse">已固定 %1$s 个 ✱</string>
+    <string name="settingsModelsSummaryExceptions">例外 %1$s</string>
     <string name="settingsModelsSummaryNew">%1$s 个新模型</string>
     <string name="settingsModelsSummaryNotInUse">%1$s 个未使用</string>
     <string name="settingsOffPanelFromProject">来自 %1$s</string>

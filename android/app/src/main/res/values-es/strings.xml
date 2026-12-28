@@ -3884,6 +3884,7 @@
     <string name="knowledgePanelKeptUntil">Se conserva hasta</string>
     <string name="knowledgePanelKeyHint">Flechas: seleccionar · Shift + flechas: girar · Enter: inspeccionar · Inicio: restablecer</string>
     <string name="knowledgePanelMethod">Método</string>
+    <string name="knowledgePanelModel">Modelo</string>
     <plurals name="knowledgePanelMoreFindings">
         <item quantity="one">Y %1$s más en Hallazgos.</item>
         <item quantity="many">Y %1$s más en Hallazgos.</item>
@@ -8726,6 +8727,14 @@
     <string name="settingsDevicesWorkRemovalUnfinished">Su trabajo todavía no puede empezar: una eliminación anterior en %1$s no ha terminado.</string>
     <string name="settingsDevicesWorkStarting">Su trabajo en %1$s está empezando.</string>
     <string name="settingsDevicesWorksOnce">funciona una vez · quedan %1$s</string>
+    <string name="settingsExceptionsEmpty">Aún no hay excepciones.</string>
+    <string name="settingsExceptionsHeading">Excepciones</string>
+    <string name="settingsExceptionsHint">Tu primer oficial indica el modelo de cada regla para ese trabajo y añade o quita reglas cuando se lo pides.</string>
+    <string name="settingsExceptionsModelFor">Modelo para %1$s</string>
+    <string name="settingsExceptionsNoLevel">No está en ninguno de tus niveles.</string>
+    <string name="settingsExceptionsNotServed">Ninguna cuenta con sesión iniciada ofrece este modelo.</string>
+    <string name="settingsExceptionsSpent">Sin cupo hasta %1$s. El trabajo que lo nombra espera.</string>
+    <string name="settingsExceptionsSpentUnknown">Sin cupo. El trabajo que lo nombra espera.</string>
     <string name="settingsFirstMatesLabel">Tus primeros oficiales</string>
     <string name="settingsFirstMatesListedAsWork">%1$s indica que este ordenador ejecuta trabajo, pero aquí no se ejecuta ninguno</string>
     <string name="settingsFirstMatesRunsWork">Esta computadora acepta trabajo para él</string>
@@ -9582,6 +9591,7 @@
     <string name="settingsModelsSaving">Guardando…</string>
     <string name="settingsModelsStartingLevelsSummary">ningún nivel elegido: se usan los niveles iniciales</string>
     <string name="settingsModelsSummaryAlwaysUse">%1$s fijados ✱</string>
+    <string name="settingsModelsSummaryExceptions">excepciones %1$s</string>
     <string name="settingsModelsSummaryNew">nuevos: %1$s</string>
     <string name="settingsModelsSummaryNotInUse">sin usar: %1$s</string>
     <string name="settingsOffPanelFromProject">De %1$s</string>
