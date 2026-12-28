@@ -808,7 +808,15 @@ export class LiveVoiceModels {
         : {}),
       ...(style.wait === "longer" ? { longerWait: true } : {}),
     };
-    return { ...(await this.openAt(pick, setup, events, carry, fields)), style };
+    const opened = await this.openAt(pick, setup, events, carry, fields);
+    const session: VoiceSession = {
+      ...opened.session,
+      sendAudio: (pcm) => {
+        opened.session.sendAudio(pcm);
+        events.sent?.(pcm);
+      },
+    };
+    return { ...opened, session, style };
   }
 
   private openAt(

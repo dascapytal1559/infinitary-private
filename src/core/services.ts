@@ -1682,6 +1682,7 @@ async function buildServices(
       fork.stop(updateChecker);
       // Each shared card's owner connection to the share service.
       cardLinkInput.stop();
+      homeCalls.callSounds.stop();
       const usageStopped = usageRoutes.stop(() =>
         usage.usageReporter.stop().then(() => org.telemetry.stop()),
       );

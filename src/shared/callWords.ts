@@ -1,8 +1,11 @@
 import { z } from "zod";
+import type { CardFileSaved } from "./cardFiles";
+import type { FileViewAnswer } from "./fileViewer";
 
 /**
  * The words of the captain's calls with the first mate, as the first mate's
- * computer keeps them for Conversation (docs/live-voice/kept-words.md).
+ * computer keeps them for Conversation (docs/live-voice/kept-words.md), and
+ * what a call's line says of its sound (docs/live-voice/kept-sound.md).
  */
 
 export const callIdSchema = z.string().min(1).max(64);
@@ -16,6 +19,11 @@ export const keptCallSchema = z.object({
   lengthMs: z.number(),
   /** How many pieces it kept, so an open line knows when to read again. */
   pieces: z.number().int(),
+  /**
+   * Its sound, once the call is over: whether there is a file to play, and
+   * whether some of the call is missing from it. Absent when none is kept.
+   */
+  sound: z.object({ plays: z.boolean(), incomplete: z.boolean() }).optional(),
 });
 export type KeptCall = z.infer<typeof keptCallSchema>;
 
@@ -36,7 +44,11 @@ export type CallWordsApi = {
   calls: (since: number) => Promise<{ calls: KeptCall[] }>;
   /** One call's words, both sides in order. */
   callWords: (callId: string) => Promise<{ pieces: KeptCallPiece[] }>;
-  /** Removes one call's words for good. */
+  /** Opens one call's sound in the file viewer. */
+  viewCallSound: (callId: string) => Promise<FileViewAnswer>;
+  /** Saves one call's sound into this computer's Downloads. */
+  saveCallSound: (callId: string) => Promise<CardFileSaved>;
+  /** Removes one call's words and sound for good. */
   deleteCall: (callId: string) => Promise<{ ok: true }>;
   /** The kept words changed: read them again. */
   onCalls: (listener: () => void) => () => void;

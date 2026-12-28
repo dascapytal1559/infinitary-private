@@ -603,6 +603,17 @@ export function registerIpc(options: IpcOptions): void {
       mark: markDownload,
     }),
   );
+  // A call's sound (docs/live-voice/kept-sound.md), viewed and saved the same way through `inf:calls:sound`.
+  handleInvoke("inf:calls:view-sound", rendererSource, (_event, callId) =>
+    fileViews.openCall(callId),
+  );
+  handleInvoke("inf:calls:save-sound", rendererSource, (_event, callId) =>
+    saveIntoDownloads({
+      folder: app.getPath("downloads"),
+      read: (offset) => shell.dispatch("inf:calls:sound", [callId, offset]),
+      mark: markDownload,
+    }),
+  );
   // Save all: every file of the card into one new folder in Downloads, named for the task.
   handleInvoke("inf:cards:save-files", rendererSource, async (_event, cardId, fileIds, name) => {
     const files: Parameters<SavedCardFileStore["remember"]>[1] = [];

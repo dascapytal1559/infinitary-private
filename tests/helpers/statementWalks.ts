@@ -20,6 +20,7 @@ export const BOUNDED_TABLES: Record<string, string> = {
     "ScheduleStore.trim keeps each schedule's settled runs to 30 days and RUN_RETENTION_CAP",
   ask_thread_carries:
     "filled once by its migration with the messages open at the update to one thread per message; nothing adds a row after",
+  call_sounds: "CallSounds.sweep deletes each call's row after SOUND_KEEP_MS",
   card_drafts:
     "rows only for cards in front of the captain: its triggers delete a card's rows when the card is resolved, closed after it ended there, or removed",
   project_icons: "ProjectIconStore keeps at most one row per project and group",

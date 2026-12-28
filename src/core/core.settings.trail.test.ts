@@ -159,6 +159,29 @@ describe("the trail a change leaves, driven through the core with no Electron in
     core.services.settings.setLiveVoice({ version: 1, pick: null, approvals: {} });
   });
 
+  // INF-1126's plan, part keep-sound: "Add a switch ..., off when it ships, with a catalog line so
+  // the first mate can set it".
+  it("lets the first mate switch the sound of calls on, as one named change", async () => {
+    const change = createAppTools({
+      dispatch: core.dispatch,
+      actor: () => ({ kind: "firstmate", wake: "captain" }),
+    }).find((tool) => tool.name === "app_change");
+    if (!change) throw new Error("Missing app_change");
+    const operations = () => core.services.tasks.list().filter((task) => task.kind === "operation");
+    const before = operations().length;
+    const evidence = "The captain approved keeping both voices of each call.";
+    expect(await core.dispatch("inf:settings:live-voice:sound", [])).toEqual({ on: false });
+    await change.run({ action: "live-voice-sound", value: { on: true }, evidence });
+    expect(await core.dispatch("inf:settings:live-voice:sound", [])).toEqual({ on: true });
+    await change.run({ action: "live-voice-sound", value: { on: true }, evidence });
+    expect(
+      operations()
+        .slice(before)
+        .map((task) => task.title),
+    ).toEqual(["keep the sound of calls"]);
+    core.services.settings.setLiveVoiceSound(false);
+  });
+
   it("records overlapping Settings writes once per actual change, as one settled run", async () => {
     const initial = await core.dispatch("inf:settings:notifications:get", []);
     const operations = () => core.services.tasks.list().filter((task) => task.kind === "operation");

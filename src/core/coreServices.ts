@@ -31,6 +31,7 @@ import type { AdvocateGuess } from "./advocate/advocateGuess";
 import type { AxiChannel } from "./axi/channel";
 import type { Batches } from "./batches/batches";
 import type { HomeBrowserDoor } from "./browsers/homeBrowserDoor";
+import type { CallSounds } from "./call/callSounds";
 import type { Calls } from "./call/calls";
 import type { CallWords } from "./call/callWords";
 import type { LiveVoiceModels } from "./call/liveVoiceModels";
@@ -492,6 +493,8 @@ export type CoreServices = {
   calls: Calls;
   /** This fork's kept call words (FORK.md, "Call words"). */
   callWords: CallWords;
+  /** This fork's kept call sound (FORK.md, "Call sound"). */
+  callSounds: CallSounds;
   /** The crew's pictures from a Codex plan and the Image generation list (docs/image-generation.md). */
   images: HomeImages;
   /** The crew's videos from a Grok subscription and the Video generation list (docs/video-generation.md). */

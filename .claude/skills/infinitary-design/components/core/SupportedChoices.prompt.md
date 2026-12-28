@@ -9,6 +9,7 @@ Only a ready choice can be picked.
 
 **The rows.**
 The list is a section of its own beside Models, never a box inside it: a `SectionLabel`, a one-line intro at `--text-sm`, then one `--bg-1` box with a `--line-1` hairline and no box inside it.
+A setting of the section's own, such as Live voice's Keep the sound of calls, is a `SettingRow` under that box, `ROW_GAP` from it.
 In the box a `radiogroup` named by the group's label, its first row the choice the feature makes without a pick ("Calls off", or Decisions' "Auto"), so leaving it is a choice in the list and not a menu item.
 A provider that is ready opens with a `--line-1` hairline above it, its name in the label style and "ready" beside it in mono at `--text-xs` in `--ok`.
 Rows sit two to a line, one to a line where the box is 640 px or narrower; an open picker and a ready provider take the whole line.

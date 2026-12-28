@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { wavHead } from "@core/call/callSoundFile";
 import { CARD_FILE_PIECE_BYTES, type CardFilePiece } from "@shared/cardFiles";
 import { fileViewFileUrl, fileViewUrl } from "@shared/fileViewer";
 import { describe, expect, it } from "vitest";
@@ -121,6 +122,29 @@ describe("opening a view of a file a panel kept", () => {
   it("opens nothing where the window has no kept-file read", async () => {
     const views = new FileViews(cardFiles({ "report-id": REPORT }).read, () => PINS, minted());
     expect(await views.openKept("reports", "report-id")).toEqual({ refused: "unreadable" });
+  });
+});
+
+// INF-1126's plan, part keep-sound: "Play on the call's line opens the app's file viewer, from
+// another computer's window too", so its bytes come only through the home's own read.
+describe("opening a view of a call's sound", () => {
+  it("reads it through the call's own read alone, judged by its own bytes", async () => {
+    const cards = cardFiles({});
+    const kept = cardFiles({});
+    const second = Buffer.concat([wavHead(16_000), Buffer.alloc(64_000)]);
+    const calls = cardFiles({ "played-call": second, "broken-call": NOTE });
+    const views = new FileViews(
+      cards.read,
+      () => PINS,
+      minted(),
+      kept.read,
+      (callId, offset) => calls.read("", callId, offset),
+    );
+    // A second of two sides at 16 kHz and 16 bits, and its 44-byte header.
+    expect(await views.openCall("played-call")).toMatchObject({ kind: "sound", bytes: 64_044 });
+    expect(await views.openCall("broken-call")).toEqual({ refused: "not-viewable" });
+    expect(await views.openCall("deleted-call")).toEqual({ refused: "unreadable" });
+    expect([cards.reads, kept.reads]).toEqual([[], []]);
   });
 });
 

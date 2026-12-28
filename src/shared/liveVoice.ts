@@ -659,7 +659,7 @@ export const callBrowserSchema = z.strictObject({
 
 /**
  * What a call says to the one window or phone that started it, unnumbered
- * and never kept (docs/live-voice.md, "Audio"): its state, a piece of the
+ * and never sent again (docs/live-voice.md, "Audio"): its state, a piece of the
  * voice's speech, the cut when the captain talks over it, and the words
  * heard and said, for a caption. A listener whose connection lists
  * `call-turns` also hears each turn as it changes and the reply each piece

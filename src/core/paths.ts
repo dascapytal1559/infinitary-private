@@ -108,6 +108,8 @@ export type AppPaths = {
    * `VoiceSamples`, so hearing one again costs nothing.
    */
   voiceSamplesDir: string;
+  /** Each call's sound (docs/live-voice/kept-sound.md), written only by `CallSounds`, on by the person's switch alone. */
+  callsDir: string;
   /**
    * The task channel's keys (docs/axi-commands.md, "The channel"): 0700,
    * one 0600 file per task granted a command, emptied each time the app
@@ -255,6 +257,7 @@ export function appPathsFor(userData: string): AppPaths {
     updateFailureRecordPath: join(userData, "logs", "update-failures.jsonl"),
     callTracesDir: join(userData, "logs", "call-traces"),
     voiceSamplesDir: join(userData, "voice-samples"),
+    callsDir: join(userData, "calls"),
     taskChannelDir: join(userData, "task-channel"),
     gitEndpointDir: join(userData, "git-endpoint"),
     phoneDoorDir: join(userData, PHONE_DOOR_FOLDER),

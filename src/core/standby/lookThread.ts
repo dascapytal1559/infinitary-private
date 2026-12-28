@@ -6,7 +6,7 @@ import { DATABASE_SIDECARS } from "../files/heldTogether";
 import {
   CLAUDE_FOLDERS,
   CLAUDE_PREFIX,
-  RECORD_ROOTS,
+  COPIED_ROOTS,
   SIGN_IN_PLACES,
   SKIPPED_IN_TASK,
 } from "../homeMove/record";
@@ -27,7 +27,7 @@ export type RecordPlaces = {
 export function recordPlaces(userData: string, claudeDir: string | null): RecordPlaces {
   return {
     userData,
-    roots: RECORD_ROOTS,
+    roots: COPIED_ROOTS,
     claude: claudeDir
       ? CLAUDE_FOLDERS.map((folder, index) => ({
           dir: path.join(

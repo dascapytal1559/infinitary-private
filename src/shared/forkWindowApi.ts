@@ -41,6 +41,9 @@ export type ForkDevicesApi = {
 
 export type ForkModelsApi = {
   setLevelReasoning: (slot: Slot, level: ReasoningChoice | null) => Promise<ModelSlotsView>;
+  /** Whether each call's sound is kept (docs/live-voice/kept-sound.md). */
+  liveVoiceSound: () => Promise<{ on: boolean }>;
+  setLiveVoiceSound: (on: boolean) => Promise<{ on: boolean }>;
 };
 
 export type ForkProjectsApi = {

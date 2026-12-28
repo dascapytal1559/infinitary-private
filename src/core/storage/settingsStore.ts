@@ -677,6 +677,19 @@ export class SettingsStore extends ForkSettingsRows {
     this.set("live-voice-style", style);
   }
 
+  /**
+   * Whether each call's sound is kept (docs/live-voice/kept-sound.md), a
+   * fork's row of its own. Off until the person switches it on, and off when
+   * the row cannot be read.
+   */
+  getLiveVoiceSound(): boolean {
+    return this.get("live-voice-sound") === true;
+  }
+
+  setLiveVoiceSound(on: boolean): void {
+    this.set("live-voice-sound", on);
+  }
+
   /** The live voice models whose test call came back without speech or work, as `source/model`. */
   getLiveVoiceRefusals(): string[] {
     const parsed = z.array(z.string()).safeParse(this.get("live-voice-refusals"));

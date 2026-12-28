@@ -6,11 +6,12 @@ import { create } from "zustand";
 import { Button } from "../design/core/Button";
 import { focusWithRing } from "../design/focus";
 import { SpokenMark } from "../design/voice/CallControls";
+import { CallSoundPlay } from "./conversationCallSound";
 
 /**
  * Conversation's folded line for one call (docs/live-voice/kept-words.md):
- * opened, both sides' words in order with their times, and Delete, which
- * asks once.
+ * opened, both sides' words in order with their times, Play where its sound
+ * is kept (docs/live-voice/kept-sound.md), and Delete, which asks once.
  */
 
 /** The lines the captain opened, kept while a card opened from the conversation stands in front. */
@@ -83,6 +84,7 @@ export function CallLine({ call }: { call: KeptCall }) {
   const head = useRef<HTMLButtonElement>(null);
   const keep = useRef<HTMLButtonElement>(null);
   const trash = useRef<HTMLButtonElement>(null);
+  const play = useRef<HTMLButtonElement>(null);
   /** Where the keyboard goes once the row it asked from is drawn again. */
   const focusNext = useRef<"keep" | "delete" | null>(null);
   useLayoutEffect(() => {
@@ -195,7 +197,11 @@ export function CallLine({ call }: { call: KeptCall }) {
         <div className="conversation-call-actions" onKeyDown={asking ? keepOnEscape : undefined}>
           {asking ? (
             <>
-              <span>{m.shellConversationCallDeleteAsk()}</span>
+              <span>
+                {call.sound?.plays
+                  ? m.shellConversationCallDeleteAskSound()
+                  : m.shellConversationCallDeleteAsk()}
+              </span>
               <Button size="sm" variant="danger" disabled={deleting} onClick={remove}>
                 {m.shellConversationCallDelete()}
               </Button>
@@ -204,9 +210,17 @@ export function CallLine({ call }: { call: KeptCall }) {
               </Button>
             </>
           ) : (
-            <Button ref={trash} size="sm" variant="ghost" onClick={() => ask(true)}>
-              {m.shellConversationCallDelete()}
-            </Button>
+            <>
+              {call.sound?.incomplete && (
+                <span className="conversation-call-incomplete">
+                  {m.shellConversationCallSoundIncomplete()}
+                </span>
+              )}
+              {call.sound?.plays && <CallSoundPlay call={call} button={play} />}
+              <Button ref={trash} size="sm" variant="ghost" onClick={() => ask(true)}>
+                {m.shellConversationCallDelete()}
+              </Button>
+            </>
           )}
           {failed && <span role="alert">{m.shellConversationCallDeleteFailed()}</span>}
         </div>

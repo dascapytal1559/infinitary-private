@@ -130,6 +130,7 @@ export const PANEL_CHANGES = {
   "crew-slots-reset": true,
   "model-pins": true,
   "decision-model": true,
+  "live-voice-sound": true,
   "live-voice-style": true,
   "call-end": [
     "window",

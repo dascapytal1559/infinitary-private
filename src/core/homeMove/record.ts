@@ -46,7 +46,8 @@ export const KEPT_JOBS_RECORD = "kept/jobs.json";
  * crew's conversations, cards, evidence and kept answers, integrations'
  * settings, plugins, the personal workspace and the files its panels kept
  * (a panel's store names them), the first mate's and the
- * supervision's conversations, attachments, the record of kept jobs - and
+ * supervision's conversations, attachments, the record of kept jobs, the
+ * sound of the person's calls - and
  * the home's identity and device list, so every device trusts the new home
  * with no new link.
  *
@@ -98,6 +99,7 @@ export const RECORD_ROOTS = [
   "sign-in-again.json",
   KEPT_JOBS_RECORD,
   "kept/left-out.json",
+  "calls",
 ] as const;
 
 /**
@@ -106,6 +108,23 @@ export const RECORD_ROOTS = [
  * no takeover.
  */
 export const COPY_ONLY_ROOTS: readonly string[] = ["devices/take-over.json"];
+
+/**
+ * The sound of the person's calls (docs/live-voice/kept-sound.md), kept on
+ * the first mate's computer alone: a move carries it, and a copy on another
+ * computer holds none of it.
+ */
+export const MOVE_ONLY_ROOTS: readonly string[] = ["calls"];
+
+/** What a copy on another computer holds of the record. */
+export const COPIED_ROOTS: readonly string[] = RECORD_ROOTS.filter(
+  (root) => !MOVE_ONLY_ROOTS.includes(root),
+);
+
+/** Whether a record path is one a move alone carries. */
+export function onlyMoves(path: string): boolean {
+  return MOVE_ONLY_ROOTS.some((root) => path === root || path.startsWith(`${root}/`));
+}
 
 /**
  * A task's files that belong to the computer its record is on, with the

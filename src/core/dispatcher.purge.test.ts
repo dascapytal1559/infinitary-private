@@ -4,12 +4,15 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { giveToAnother, takeBack } from "../../tests/helpers/anothersFolders";
 import { fakeHost } from "../../tests/helpers/bootedCore";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
+import { wavHead } from "./call/callSoundFile";
 import { type Core, startCore } from "./index";
 import { appendOverflow, capWithOverflow, overflowFilePath, withPastedFiles } from "./overflow";
 import { type AppPaths, appPathsFor } from "./paths";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
 import { removeUnlocking } from "./removePastRefusals";
 import { removeAll } from "./removeWhole";
+import { keepCallSound } from "./storage/callSoundsTable";
+import { keepCallWord } from "./storage/callWordsTable";
 import { KNOWLEDGE_DB_FILE } from "./storage/knowledgeStore";
 import { KeptFilesStore } from "./tasks/keptFilesStore";
 import { seedTask } from "./tasks/seedTask";
@@ -267,6 +270,46 @@ describe("a purge past every set of folders that refuse removal", () => {
       expect(left()).toEqual(refusing.filter((place) => place === "a task's folder"));
     },
   );
+
+  // INF-1126's plan, part keep-sound: "Delete and Purge task data remove both", a call's words
+  // and its sound. One folder's own case, since the sets above would double with a tenth place.
+  it("removes a call's words past a sound that refuses, says so, and takes the sound next time", async () => {
+    const { callWords, callSounds, recordDatabase } = core.services;
+    const callId = "0b7e6a52-3c1d-4f7e-9a80-5d2f1c9e4b36";
+    const startedAt = Date.now();
+    keepCallWord(recordDatabase, {
+      callId,
+      piece: `${callId}.1`,
+      startedAt,
+      lengthMs: 4_000,
+      atMs: 1_200,
+      seq: 1,
+      who: "captain",
+      callTurn: `${callId}.1`,
+      words: "How many rivets hold row 12?",
+      cut: false,
+    });
+    keepCallSound(recordDatabase, callId, startedAt);
+    const file = join(paths.callsDir, `${callId}.wav`);
+    mkdirSync(paths.callsDir, { recursive: true });
+    writeFileSync(file, Buffer.concat([wavHead(16_000), Buffer.alloc(64_000)]));
+    expect([callWords.list(0).length, (await callSounds.lines()).size]).toEqual([1, 1]);
+
+    giveToAnother(paths.callsDir);
+    const refusal = await core.dispatch("inf:retention:purge", []).then(
+      () => undefined,
+      (caught: Error) => caught.message,
+    );
+    const stayed = existsSync(file);
+    takeBack(userData);
+    await core.dispatch("inf:retention:purge", []);
+
+    expect(refusal).toContain(paths.callsDir);
+    expect(stayed).toBe(true);
+    expect(callWords.list(0)).toEqual([]);
+    expect(existsSync(file)).toBe(false);
+    expect((await callSounds.lines()).size).toBe(0);
+  });
 });
 
 /*

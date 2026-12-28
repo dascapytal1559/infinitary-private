@@ -431,10 +431,21 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:conversation:take-back": ({ askId }) => services.firstmate.takeBack(askId),
     "inf:conversation:last-turn": () => services.tasks.capture.lastTurn(),
     "inf:conversation:thread": (request) => services.tasks.capture.conversation(request),
-    // This fork's own (FORK.md, "Call words").
-    "inf:calls:list": (since) => ({ calls: services.callWords.list(since) }),
+    // This fork's own (FORK.md, "Call words" and "Call sound").
+    "inf:calls:list": async (since) => {
+      const sounds = await services.callSounds.lines();
+      return {
+        calls: services.callWords.list(since).map((call) => {
+          const sound = sounds.get(call.callId);
+          return sound ? { ...call, sound } : call;
+        }),
+      };
+    },
     "inf:calls:words": (callId) => ({ pieces: services.callWords.words(callId) }),
-    "inf:calls:delete": (callId) => {
+    "inf:calls:sound": (callId, offset) => services.callSounds.piece(callId, offset),
+    "inf:calls:delete": async (callId) => {
+      // The sound first: one that refuses leaves the line, and its Delete, to try again from.
+      await services.callSounds.delete(callId);
       services.callWords.delete(callId);
       return { ok: true as const };
     },
@@ -1088,6 +1099,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       // sent from here on is kept, and so is the file its long text went to.
       refusals.push(...(await removeOverflowFiles()));
       services.activity.clear();
+      refusals.push(...(await services.callSounds.purge()));
       services.callWords.purge();
       refusals.push(...((await services.knowledge?.purge()) ?? []));
       refusals.push(...(await services.personal.purge()));
@@ -1424,6 +1436,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
     "inf:settings:live-voice:set": (sent) => services.liveVoice.set(sent),
     "inf:settings:live-voice:style": (sent) => services.liveVoice.setStyle(sent),
+    // This fork's own (FORK.md, "Call sound").
+    "inf:settings:live-voice:sound": () => ({ on: services.settings.getLiveVoiceSound() }),
+    "inf:settings:live-voice:sound:set": ({ on }) => {
+      services.settings.setLiveVoiceSound(on);
+      return { on: services.settings.getLiveVoiceSound() };
+    },
     "inf:live-voice:sample": (pick) => services.voiceSamples.hear(pick),
     "inf:live-voice:key:set": (key) => services.liveVoice.setKey(key),
     "inf:live-voice:key:remove": () => services.liveVoice.removeKey(),

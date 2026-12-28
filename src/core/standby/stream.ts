@@ -42,10 +42,11 @@ import { type StepRunner, unstepped } from "../freeze/passSteps";
 import {
   CLAUDE_FOLDERS,
   CLAUDE_PREFIX,
+  COPIED_ROOTS,
   hashFile,
   KEPT_JOBS_RECORD,
   listRecordInTurns,
-  RECORD_ROOTS,
+  onlyMoves,
   SKIPPED_IN_TASK,
   signInStays,
   type WalkOptions,
@@ -848,7 +849,7 @@ export class StandbyStream {
       const path = inData.split(sep).join("/");
       const sidecar = DATABASE_SIDECARS.find((suffix) => path.endsWith(suffix));
       const bare = sidecar ? path.slice(0, -sidecar.length) : path;
-      if (!RECORD_ROOTS.some((root) => bare === root || bare.startsWith(`${root}/`))) return null;
+      if (!COPIED_ROOTS.some((root) => bare === root || bare.startsWith(`${root}/`))) return null;
       const parts = path.split("/");
       if (parts[0] === "crewmates" && parts.length >= 3 && SKIPPED_IN_TASK.has(parts[2] ?? ""))
         return null;
@@ -875,7 +876,7 @@ export class StandbyStream {
     };
     at(this.host.userData, false);
     at(join(this.host.userData, "devices"), false);
-    for (const root of RECORD_ROOTS) {
+    for (const root of COPIED_ROOTS) {
       const dir = join(this.host.userData, ...root.split("/"));
       try {
         if (lstatSync(dir).isDirectory()) at(dir, true, root === "crewmates");
@@ -1352,6 +1353,7 @@ export class StandbyStream {
 
   /** Whether the copy on that computer takes the record's file at `path`. */
   private carries(follower: Follower, path: string): boolean {
+    if (onlyMoves(path)) return false;
     return path !== KEPT_JOBS_RECORD || (this.host.speaksKeptJobs?.(follower.deviceId) ?? false);
   }
 

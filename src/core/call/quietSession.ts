@@ -208,6 +208,8 @@ export async function openQuietVoice(input: {
   let releaseAt: number | undefined;
   let reading = 0;
   const lead: Buffer[] = [];
+  /** The pieces a lead-in was joined from, as the call gave them. */
+  const joined = new WeakMap<Buffer, readonly Buffer[]>();
   let ordinaryWait = STANDARD_MS;
   let extended = false;
   let continued = false;
@@ -369,6 +371,9 @@ export async function openQuietVoice(input: {
       },
       ending: () => {
         if (number === current) ending = true;
+      },
+      sent: (pcm) => {
+        for (const piece of joined.get(pcm) ?? [pcm]) events.sent?.(piece);
       },
     };
   };
@@ -613,7 +618,11 @@ export async function openQuietVoice(input: {
           if (holding || releaseAt !== undefined) heldTurn = true;
           if (filtering || extended) alignWait();
           if (filtering) {
-            if (lead.length) forward(Buffer.concat(lead).subarray(-LEAD_BYTES));
+            if (lead.length) {
+              const before = Buffer.concat(lead).subarray(-LEAD_BYTES);
+              joined.set(before, [...lead]);
+              forward(before);
+            }
             lead.length = 0;
             forward(pcm);
           }

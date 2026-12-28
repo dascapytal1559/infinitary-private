@@ -136,6 +136,14 @@ export function keptCalls(db: AppDatabase, since: number): KeptCall[] {
   ).all(Math.max(0, since - CALL_SPAN_MS)) as KeptCall[];
 }
 
+/** Whether the call has any words, so a line of its own. */
+export function callHasWords(db: AppDatabase, callId: string): boolean {
+  // i18n-exempt: SQL, never shown to a person
+  return (
+    prepared(db, "SELECT 1 FROM call_words WHERE call_id = ? LIMIT 1").get(callId) !== undefined
+  );
+}
+
 export function keptCallPieces(db: AppDatabase, callId: string): KeptCallPiece[] {
   const rows = prepared(
     db,

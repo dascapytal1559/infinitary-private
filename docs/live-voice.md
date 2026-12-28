@@ -585,7 +585,7 @@ past the voice's level meter (`CallPlayback`;
 and that hum is the sound the wait hears reach the device.
 Many USB speakers, sound adapters and headsets switch their amplifier off in quiet stretches and take a quarter to half a second to switch it on again, which cut the first word of each reply; the hum keeps them on, and sits under what small speakers reproduce.
 Keep the hum under about 50 dB below full scale: louder, the echo canceller treats it as the voice talking during the call's first seconds and drops the person's first words, which a 40 dB hum did to a sentence spoken right after the call went live.
-A call's audio is only ever in memory (D-13); the one sound kept is a voice reading the app's own line (`docs/live-voice/hear-it.md`).
+A call's audio is only ever in memory (D-13) unless the person keeps it ([Kept sound](live-voice/kept-sound.md)).
 The main process allows the window's microphone during a call even with dictation off (`src/main/callsHere.ts`).
 On a Mac the first call can be the first time macOS asks for the microphone, so the sentence it shows names calls as well as dictation (`docs/composer.md`, "Voice").
 

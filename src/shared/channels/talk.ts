@@ -2,11 +2,13 @@ import { z } from "zod";
 import { sentPictureOwnerSchema, sentPictureReadSchema } from "../attachments";
 import { batchAnswerSchema, batchControlSchema, batchesViewSchema } from "../batches";
 import { callIdSchema, keptCallPieceSchema, keptCallSchema } from "../callWords";
+import { cardFilePieceSchema, cardFileSavedSchema } from "../cardFiles";
 import { cardNotesSchema } from "../cardNotes";
 import { CARD_REPLY_MAX_CHARS, CONVERSE_TEXT_MAX_CHARS, taskMoveFromSchema } from "../cards";
 import { pastedFilesSchema } from "../composer";
 import { conversationPageRequestSchema, conversationPageSchema } from "../conversation";
 import { crewSendResultSchema } from "../crewTranscript";
+import { fileViewAnswerSchema } from "../fileViewer";
 import {
   firstmateTurnSchema,
   interruptFirstmateRequestSchema,
@@ -172,6 +174,29 @@ export const talkChannels = {
     reach: "views",
     request: z.tuple([callIdSchema]),
     response: z.object({ pieces: z.array(keptCallPieceSchema) }),
+  },
+  /** A piece of one call's sound, for the file viewer and Save (docs/live-voice/kept-sound.md). */
+  "inf:calls:sound": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([callIdSchema, z.number().int().nonnegative()]),
+    response: cardFilePieceSchema,
+  },
+  // The window's Play and Save on a call's sound: the app's own viewer, and
+  // Downloads on the computer whose window asked, each byte through
+  // `inf:calls:sound`; the view's frame is served until `inf:cards:view-close`.
+  "inf:calls:view-sound": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([callIdSchema]),
+    response: fileViewAnswerSchema,
+  },
+  "inf:calls:save-sound": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([callIdSchema]),
+    response: cardFileSavedSchema,
   },
   "inf:calls:delete": {
     effect: "change",
