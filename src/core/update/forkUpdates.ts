@@ -187,11 +187,7 @@ export function forkResourcesOf(
   app: Pick<HostAppInfo, "packaged"> & Partial<Pick<HostAppInfo, "resourcesDir">>,
   env: NodeJS.ProcessEnv,
 ): string | undefined {
-  return (
-    (!app.packaged && settingFrom(env, "UPDATE_FORK_RESOURCES")?.trim()) ||
-    app.resourcesDir ||
-    undefined
-  );
+  return (!app.packaged && settingFrom(env, "UPDATE_FORK_RESOURCES")?.trim()) || app.resourcesDir;
 }
 
 /**
@@ -201,16 +197,15 @@ export function forkResourcesOf(
  * past the last early exit of its start, and only in the program that runs the
  * crew or in a window with no first mate of its own computer behind it.
  */
-export function noteForkStarted(
+export async function noteForkStarted(
   app: Pick<HostAppInfo, "packaged" | "resourcesDir" | "userDataDir">,
-  env: NodeJS.ProcessEnv = process.env,
-): void {
-  const resources = forkResourcesOf(app, env);
+): Promise<void> {
+  const resources = forkResourcesOf(app, process.env);
   const build = resources ? readForkBuild(resources, app.userDataDir) : null;
   if (!build) return;
   const builds = buildsOf(app.userDataDir);
-  mkdirSync(builds, { recursive: true });
-  writeFileSync(join(builds, "running.json"), `${JSON.stringify({ commit: build.commit })}\n`);
+  await mkdir(builds, { recursive: true });
+  await writeFile(join(builds, "running.json"), `${JSON.stringify({ commit: build.commit })}\n`);
 }
 
 /** Where the fork build at `resourcesDir` was built to install, or null for any other app. */
