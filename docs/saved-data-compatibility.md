@@ -617,13 +617,6 @@ An earlier build of this fork let a replied card wait for other work, and saved 
 The wait is gone, and nothing reads or writes the column; the slot stays, since a profile that ran it refuses to open in a build whose list lacks it.
 A card saved that way reads as waiting for its author's close-out, so the next start returns it to Waiting on you as an ordinary card, as it returns every such card.
 
-## A combined card of merged changes
-
-An earlier build of this fork listed every change that merged on its own on one host note, saved in `cards` under the id `card-landed-` and when it went up, or the bare `card-landed`.
-Nothing writes or updates that card now.
-One still open at the next start stays up as an ordinary host note: its lines still open their stories, since its body carries its own styles and words, and Got it closes that card alone.
-Each note it listed was its own open row all along, so it is back on the stack as its own card with its own Got it (`src/core/orchestrator/combinedCard.saved.test.ts`).
-
 ## Side-by-side views
 
 Showing the views side by side on wide windows (`docs/renderer.md`, "Side-by-side views") is the `side-by-side-views` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row and shows one view.

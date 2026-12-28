@@ -3,7 +3,7 @@
  * one host note, `card-landed-…`, and drew each change's own note only there.
  * The ask that took that card out also asks that one still open when the new
  * version installs stays readable and closable
- * (docs/saved-data-compatibility.md, "A combined card of merged changes").
+ * (docs/saved-data/combined-card-of-merged-changes.md).
  */
 import type { Card } from "@shared/cards";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";

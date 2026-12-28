@@ -538,9 +538,7 @@ describe("a crewmate's published story shows on a note and merges from its card"
           .timeline(taskId)
           .filter((event) => event.kind === "card_raised" && event.ref === shown.id),
       ).toHaveLength(1);
-      const others = supervisor.cards.snapshot().filter(
-        (card) => card.id !== shown.id,
-      );
+      const others = supervisor.cards.snapshot().filter((card) => card.id !== shown.id);
       expect(others.map((card) => card.id)).toEqual(pick ? [] : [answerCard]);
       for (const card of others) expect(card.body).not.toContain(SENTENCE);
     },
@@ -578,9 +576,7 @@ describe("a crewmate's published story shows on a note and merges from its card"
     // also carries the sentence, as what the line is worded from (docs/i18n.md, "Saved facts").
     const shownWords = shown.body.replace(new RegExp(` ${SAID_MARK}="[^"]*"`, "g"), "");
     expect(shownWords.split(SENTENCE)).toHaveLength(2);
-    expect(
-      supervisor.cards.snapshot().filter((card) => card.id !== shown.id),
-    ).toEqual([]);
+    expect(supervisor.cards.snapshot().filter((card) => card.id !== shown.id)).toEqual([]);
   });
 
   // INF-2533 and INF-2678: a merge made where the project lives while a
