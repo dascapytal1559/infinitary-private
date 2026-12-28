@@ -80,6 +80,14 @@ on:
         required: false
         type: boolean
         default: false
+      # A version whose check reads no change, such as an upstream sync's
+      # check-only branch at goodnight, asks for its Mac proof by name (FORK.md,
+      # "Where the goodnight checks run").
+      mac_tests:
+        description: Also run Unit tests (Mac) on GitHub's Mac, whatever the change reaches
+        required: false
+        type: boolean
+        default: false
       # A branch pushed before the branch check ran three rounds needs no new
       # push: this runs them on its version, from this run's own scripts, and
       # marks that version with the result (docs/testing/edited-tests.md,
@@ -1128,6 +1136,9 @@ jobs:
       # The Windows-only test files the change reaches, which windows-tests
       # runs; empty when it reaches none.
       windows-tests: ${{ steps.windows-tests.outputs.tests }}
+      # The test files the change reaches whose Mac proof is GitHub's Mac, for
+      # mac-tests; empty when it reaches none.
+      mac-tests: ${{ steps.mac-tests.outputs.tests }}
       # 'false' when none of the change's files are on that check's list.
       linux-secrets: ${{ steps.own-files.outputs.linux-secrets }}
       share-page: ${{ steps.own-files.outputs.share-page }}
@@ -1188,6 +1199,11 @@ jobs:
         id: windows-tests
         if: ${{ steps.base.outputs.batch == '' }}
         run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --windows
+      # The selected test files no Mac a person uses runs, for mac-tests.
+      - name: Tests the change reaches that GitHub's Mac proves
+        id: mac-tests
+        if: ${{ steps.base.outputs.batch == '' }}
+        run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --mac
       # journeys.yml's own chooser's steps, on the list above, with the inputs
       # the `journeys` job's call passes it.
       - id: place
@@ -1293,6 +1309,27 @@ jobs:
       ref: ${{ github.sha }}
       tests: ${{ needs.journeys-list.outputs.windows-tests }}
 
+  # The merge's Mac proof of the Mac-only tests a change reaches without
+  # editing them (docs/testing/edited-tests.md): verify.yml's own Unit tests
+  # (Mac), whole, on one of GitHub's Macs, since that job takes no list of
+  # files. pi.dev serving a newer model only warns, as in a batch: no change
+  # is at fault. unplaced-jobs.yml asks again for a Mac GitHub never placed.
+  mac-tests:
+    needs: journeys-list
+    if: ${{ !cancelled() && !inputs.edited_rounds && (inputs.mac_tests || needs.journeys-list.result == 'success' && needs.journeys-list.outputs.mac-tests != '') }}
+    name: ${{ github.event_name == 'push' && 'Branch push · Mac-only tests a change reaches' || 'Manual request · Mac-only tests a change reaches' }}
+    # The called workflow's asks, which GitHub refuses a call to fall short of.
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/verify.yml
+    with:
+      trigger: ${{ github.event_name == 'push' && 'Branch push' || 'Manual request' }}
+      ref: ${{ github.sha }}
+      hosted: true
+      lanes: '["mac-unit"]'
+      live_catalog: warn
+
   # Cancels the running journeys call when code-checks fails, by entering its
   # concurrency group with cancel-in-progress (as contributor-stop.yml cancels
   # a failed contributor run's calls).
@@ -1312,7 +1349,7 @@ jobs:
   # (scripts/linux-package-status.ts), last like hold-for-journeys, so the
   # check watch wakes a waiting crewmate once.
   hold-for-packages:
-    needs: [code-checks, journeys-list, reached-tests, reached-tests-parts, reached-tests-wide-parts, browser-tests, build, journeys, windows-tests]
+    needs: [code-checks, journeys-list, reached-tests, reached-tests-parts, reached-tests-wide-parts, browser-tests, build, journeys, windows-tests, mac-tests]
     if: ${{ !cancelled() && needs.journeys-list.outputs.packages != '' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     name: ${{ github.event_name == 'push' && 'Branch push · Hold for the Linux packages the change requests' || 'Manual request · Hold for the Linux packages the change requests' }}
     runs-on: ${{ fromJSON(vars.LINUX_QUEUES || '{}').light_gate || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
@@ -1355,7 +1392,7 @@ jobs:
   # doesn't wait for a machine only to read that; without that word it reads
   # the status again first, so a covering request's success stays.
   hold-for-journeys:
-    needs: [code-checks, journeys-list, reached-tests, reached-tests-parts, reached-tests-wide-parts, browser-tests, build, journeys, windows-tests]
+    needs: [code-checks, journeys-list, reached-tests, reached-tests-parts, reached-tests-wide-parts, browser-tests, build, journeys, windows-tests, mac-tests]
     if: ${{ !cancelled() && needs.journeys-list.outputs.journeys != '' && needs.journeys.outputs.proved != 'true' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     name: ${{ github.event_name == 'push' && 'Branch push · Hold for the journeys the change requests' || 'Manual request · Hold for the journeys the change requests' }}
     # Two API calls with no checkout, as journeys.yml's mark job.

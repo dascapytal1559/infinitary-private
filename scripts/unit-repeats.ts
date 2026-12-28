@@ -45,8 +45,9 @@ import {
  * (INF-17739, the captain's pick "Repeat on GitHub, start now", which replaces his INF-2273 override for these
  * files). Only a file Linux cannot prove also keeps three local rounds: a Mac-listed one, a Windows-only one or one of
  * `LINUX_SKIPS`. An unedited direct importer or literal path reader (INF-2394 measure 3) runs once in the branch
- * check, a probe included, or once locally when it is Mac-listed. A file that opens the installed Chrome runs no local
- * round: GitHub's `Unit tests (Mac)` job owns its Mac cases, and the output names it (INSTALLED_CHROME_FILES). A data
+ * check, a probe included: a Mac-listed one in that check's `Unit tests (Mac)` job on GitHub's Mac, never locally
+ * (INF-1295). That job also owns the Mac cases of a file that opens the installed Chrome, edited or not, which runs no
+ * local round either (INSTALLED_CHROME_FILES). The output names every file it leaves to that job. A data
  * file counts as part of the module importing it (INF-2426), and so does served text such as the generated runbook
  * fallback (INF-2925).
  *
@@ -61,6 +62,8 @@ import {
  *     REACH_PARTS_AT_ONCE, as the job matrix that runs them)
  *   node scripts/unit-repeats.ts --reach [--base <ref>] --windows   (the journeys list job: the selected files
  *     windows.yml's tests job runs, as its `tests` output, for the branch check's Windows job)
+ *   node scripts/unit-repeats.ts --reach [--base <ref>] --mac   (the journeys list job: the selected files left to
+ *     GitHub's `Unit tests (Mac)`, as its `tests` output, for the branch check's Mac job)
  *   node scripts/unit-repeats.ts --owed --root <checkout> [--base <ref>] --all-parts | --part <index>/<count> [--end-history] --run
  *     (ci.yml's `edited_rounds` request, for another checkout's version: only the edited files' rounds and the
  *     unedited probes, what a branch check from before INF-17739 left to local rounds, so its branch needs no new push)
@@ -83,8 +86,9 @@ export const REPEATS = 3;
 export type Selection = { repeat: string[]; onMac: string[] };
 export type LocalSelection = Selection & { once: string[] };
 /**
- * What a local run leaves to the branch check: the edited files' rounds, and the unedited readers' one round; and to
- * GitHub's Mac job: every selected file that opens the installed Chrome.
+ * What a local run leaves to the branch check: the edited files' rounds, the unedited readers' one round, and to its
+ * Mac job every selected file `leftToGitHubMac` names. `once` is empty in a whole selection: only a run narrowed to a
+ * kept pass fills it, with edited files a later change reaches (scripts/unit-repeats-pass.ts).
  */
 export type LocalPick = LocalSelection & {
   hostedRounds: string[];
@@ -111,6 +115,15 @@ export const LINUX_SKIPS: Readonly<Record<string, string>> = {
 };
 
 const WINDOWS_ONLY: ReadonlySet<string> = new Set(windowsOnlyTests(ROOT));
+
+/**
+ * Whether GitHub's `Unit tests (Mac)` job, and no Mac a person uses, proves this selected file on a Mac: a Mac-listed
+ * file the change did not edit, or one that opens the installed Chrome, edited or not. An edited Mac-listed file keeps
+ * its three local rounds, since that job runs each file once (INF-1295).
+ */
+export function leftToGitHubMac(file: string, edited: boolean): boolean {
+  return OPENS_CHROME.has(file) || (!edited && MAC_LISTED.has(file));
+}
 
 /**
  * The Windows-only test files: this script's own list, and that of the version under `root`, which may add one of its
@@ -143,17 +156,19 @@ export function selectLocalUnits(
 ): LocalPick {
   const edited = selectRepeats(changed, (file) => existsSync(join(root, file)));
   const readers = directUnitReach(changed, unitFiles(root), root, lockfilePatch);
-  const once = readers.filter((file) => MAC_LISTED.has(file) && !OPENS_CHROME.has(file));
   const repeat = edited.repeat.filter(
     (file) => linuxCannotProve(file, root) !== undefined && !OPENS_CHROME.has(file),
   );
   return {
     repeat,
-    once,
-    onMac: [...edited.onMac.filter((file) => !OPENS_CHROME.has(file)), ...once].sort(),
+    once: [],
+    onMac: edited.onMac.filter((file) => !leftToGitHubMac(file, true)),
     hostedRounds: edited.repeat.filter((file) => !repeat.includes(file)),
     toBranchCheck: readers.filter((file) => !MAC_LISTED.has(file)),
-    toMacJob: [...edited.repeat, ...readers].filter((file) => OPENS_CHROME.has(file)).sort(),
+    toMacJob: [
+      ...edited.repeat.filter((file) => leftToGitHubMac(file, true)),
+      ...readers.filter((file) => leftToGitHubMac(file, false)),
+    ].sort(),
   };
 }
 
@@ -171,9 +186,9 @@ export function selectLocalUnits(
  * every change adds a release note, which tests/release-notes.test.ts reads,
  * so leaving probes to a local round kept every change in the Mac's line.
  * Two kinds of unedited reader stay with another run, listed apart with
- * where each runs: a Mac-listed one with the crewmate's local round, and a
- * browser file with the browser step when the change touches the renderer or
- * its browser tests, since that step then runs every browser file.
+ * where each runs: a Mac-listed one with this check's own `Unit tests (Mac)`
+ * job, and a browser file with the browser step when the change touches the
+ * renderer or its browser tests, since that step then runs every browser file.
  */
 export const REACH_PROJECTS = ["pure", "unit", "unit-isolated", "integration", "probe", "browser"];
 
@@ -182,6 +197,8 @@ export const REACH_PROJECTS = ["pure", "unit", "unit-isolated", "integration", "
  * stay in the Linux run too, for any case they hold that runs anywhere, but their Windows cases skip on Linux, so the branch
  * check also runs them through that job on Windows: bf9c0f3b05 broke readPolicy.registry.integration.test.ts, whose
  * branch check passed with every Windows case skipped, and held a batch (INF-16142's fix 3).
+ * `mac` holds the selected files whose only Mac proof is GitHub's `Unit tests (Mac)` job (`leftToGitHubMac`), so the
+ * branch check starts that job when there is one.
  */
 export type LinuxReach = {
   /** Unedited readers: once. */
@@ -190,6 +207,7 @@ export type LinuxReach = {
   repeat: string[];
   elsewhere: { file: string; where: string }[];
   windows: string[];
+  mac: string[];
 };
 
 export function selectLinuxReach(
@@ -201,12 +219,13 @@ export function selectLinuxReach(
   // This list leaves out a rename's old path, which that step reads too, so
   // at worst a browser file runs in both steps, and never in neither.
   const browserStep = prRuns(changed).browser;
-  const reach: LinuxReach = { run: [], repeat: [], elsewhere: [], windows: [] };
+  const reach: LinuxReach = { run: [], repeat: [], elsewhere: [], windows: [], mac: [] };
   const windowsListed = windowsOnly(root);
   const edited = new Set(selectRepeats(changed, (file) => existsSync(join(root, file))).repeat);
   const readers = directUnitReach(changed, unitFiles(root), root, lockfilePatch);
   for (const file of [...new Set([...edited, ...readers])].toSorted()) {
     if (windowsListed.has(file)) reach.windows.push(file);
+    if (leftToGitHubMac(file, edited.has(file))) reach.mac.push(file);
     // Linux runs every file, a Mac-listed one's portable cases included
     // (scripts/mac-unit-tests.ts), so an edited one runs here too: #1420's
     // edited tests/run-temp-root.test.ts is Mac-listed and failed on Linux.
@@ -216,7 +235,7 @@ export function selectLinuxReach(
         file,
         where: OPENS_CHROME.has(file)
           ? (linuxCannotProve(file) as string)
-          : "needs a Mac: the crewmate's local round",
+          : "needs a Mac: the branch check's Unit tests (Mac) job",
       });
     else if (file.startsWith("tests/browser/") && browserStep)
       reach.elsewhere.push({
@@ -229,8 +248,8 @@ export function selectLinuxReach(
 }
 
 /** What a branch check from before INF-17739 left to local rounds: the edited files' rounds and the unedited probes. */
-export function owedRounds({ run, repeat, windows }: LinuxReach): LinuxReach {
-  return { run: run.filter((file) => PROBE_LISTED.has(file)), repeat, elsewhere: [], windows };
+export function owedRounds({ run, repeat, windows, mac }: LinuxReach): LinuxReach {
+  return { run: run.filter((file) => PROBE_LISTED.has(file)), repeat, elsewhere: [], windows, mac };
 }
 
 /**
@@ -626,7 +645,7 @@ export function runRepetitions(
   return 0;
 }
 
-/** Run affected readers once before the edited-file rounds, stopping on any failure. */
+/** The `once` files' one round before the edited files' three, stopping on any failure. */
 export function runLocalUnits(
   selection: LocalSelection,
   shard: string | undefined,
@@ -637,13 +656,13 @@ export function runLocalUnits(
   const command =
     selection.once.length > 0 ? repetitionArgs(selection.once, shard, workers) : undefined;
   if (command) {
-    report(["Direct importers and path readers: one local round."]);
+    report(["Edited files whose rounds passed before: one local round."]);
     const status = run(command);
     if (status !== 0) {
-      report(["Direct importers and path readers failed; later rounds did not run."]);
+      report(["Edited files whose rounds passed before failed; later rounds did not run."]);
       return status ?? 1;
     }
-    report(["Direct importers and path readers passed."]);
+    report(["Edited files whose rounds passed before passed."]);
   }
   return runRepetitions(selection.repeat, shard, run, report, workers);
 }
@@ -691,7 +710,7 @@ export function summaryLines(
   whole?: LocalPick,
 ): string[] {
   if (whole && whole !== selection) return sincePassLines(selection, whole);
-  const { repeat, once, onMac } = selection;
+  const { repeat, onMac } = selection;
   const lines =
     repeat.length === 0
       ? [`No surviving Vitest file this change adds or edits since ${base} needs local rounds.`]
@@ -701,11 +720,6 @@ export function summaryLines(
             : `Local Vitest shard ${shard} runs ${REPEATS} total rounds from these candidates, since ${base}; together the shards cover every file:`,
           ...repeat.map((file) => `- \`${file}\` (${linuxCannotProve(file)})`),
         ];
-  lines.push(
-    "",
-    "Unedited direct importers and literal path readers that need a Mac run once locally (no transitive reach):",
-    ...once.map((file) => `- \`${file}\``),
-  );
   if (onMac.length > 0)
     lines.push(
       "",
@@ -733,9 +747,9 @@ function githubLines({ hostedRounds, toBranchCheck, toMacJob }: LocalPick): stri
       ? []
       : [
           "",
-          "Left out here and not proved on a Mac by this run: these files open the installed Google Chrome, which runs only on GitHub's Macs:",
+          "Left out here and not proved on a Mac by this run: these files need a Mac, and either the change did not edit them or they open the installed Google Chrome, so they run on GitHub's Mac:",
           ...list(toMacJob),
-          "Their Mac proof is the `Unit tests (Mac)` job. Where no run at this version has it, request `verify.yml` with `mac_only: true`, `ref` as the full commit, `task` and `reason`.",
+          "Their Mac proof is the branch check's own `Unit tests (Mac)` job, which the push starts. A version whose check has no such job, as on a `tmp/` branch, requests `ci.yml` on that branch with `mac_tests: true`.",
         ]),
   ];
 }
@@ -743,8 +757,6 @@ function githubLines({ hostedRounds, toBranchCheck, toMacJob }: LocalPick): stri
 /** A run narrowed to a kept pass, in words that say why each file runs again. */
 function sincePassLines({ repeat, once, onMac }: LocalSelection, whole: LocalPick): string[] {
   const list = (files: readonly string[]) => files.map((file) => `- \`${file}\``);
-  const edited = once.filter((file) => whole.repeat.includes(file));
-  const readers = once.filter((file) => !whole.repeat.includes(file));
   const lines = [
     ...(repeat.length === 0
       ? ["No edited test file changed since the kept pass or is new to its three-round files, so none runs its rounds again."]
@@ -752,16 +764,13 @@ function sincePassLines({ repeat, once, onMac }: LocalSelection, whole: LocalPic
           `These edited files changed since the kept pass or are new to its three-round files, so they run ${REPEATS} total local rounds:`,
           ...list(repeat),
         ]),
-    "",
-    ...(edited.length === 0
+    ...(once.length === 0
       ? []
       : [
-          "These edited files are as their rounds passed but read a file that changed since, so they run once:",
-          ...list(edited),
           "",
+          "These edited files are as their rounds passed but read a file that changed since, so they run once:",
+          ...list(once),
         ]),
-    "These unedited readers changed, read a file that changed since the kept pass, or are new to its selection, so they run once:",
-    ...list(readers),
   ];
   if (onMac.length > 0)
     lines.push(
@@ -817,7 +826,7 @@ async function main(): Promise<void> {
   if (owed || args.includes("--reach")) {
     const whole = selectLinuxReach(changed, root, lockfilePatch);
     const reach = owed ? owedRounds(whole) : whole;
-    const { run, repeat, elsewhere, windows } = reach;
+    const { run, repeat, elsewhere, windows, mac } = reach;
     if (args.includes("--windows")) {
       console.log(
         windows.length > 0
@@ -825,6 +834,15 @@ async function main(): Promise<void> {
           : "The change reaches no Windows-only test file.",
       );
       if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `tests=${windows.join(" ")}\n`);
+      return;
+    }
+    if (args.includes("--mac")) {
+      console.log(
+        mac.length > 0
+          ? `The change reaches ${mac.length} test file${mac.length === 1 ? "" : "s"} that GitHub's Mac proves, so Unit tests (Mac) runs beside this check: ${mac.join(" ")}`
+          : "The change reaches no test file that GitHub's Mac proves.",
+      );
+      if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `tests=${mac.join(" ")}\n`);
       return;
     }
     const selected = [...run, ...repeat];

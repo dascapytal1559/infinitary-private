@@ -24,13 +24,26 @@ each machine ends its checkout's history at the version under test,
 as the swept batch's checkout does (`endHistoryAtHead`),
 so a test that copies the project from its checkout finds every file it needs.
 Three passing rounds still fail an edited test whose slowest one came too near its time limit (`docs/testing/near-limit-tests.md`).
-A local round also runs each unedited Mac-listed file that reads a changed file, once.
+An unedited Mac-listed file that reads a changed file runs no local round:
+the branch check's own `Unit tests (Mac)` job proves it on GitHub's Mac,
+and a merge reads that job too (INF-1295,
+the captain's pick "on GitHub's Mac,
+before the merge").
+`journeys-list` names those files (`node scripts/unit-repeats.ts --reach --mac`) and `mac-tests` calls `verify.yml` for its Mac unit lane alone,
+which runs every file of `scripts/mac-unit-tests.ts` once in 20 to 25 minutes;
+a change that reaches none starts no Mac.
+When GitHub never gives that job a Mac,
+`unplaced-jobs.yml` asks again (`docs/testing.md`,
+"A job GitHub never placed").
+A version whose check reads no change,
+such as a `tmp/` branch,
+requests `ci.yml` on that branch with `mac_tests`.
 A Mac-listed file that opens the installed Google Chrome (`INSTALLED_CHROME_FILES` in `scripts/mac-unit-tests.ts`),
 edited or not,
 runs no local round,
 because a Chrome that crashes puts a macOS crash window on the screen of whoever uses that Mac.
-The output names each one as left out and says how to request its Mac proof,
-the `Unit tests (Mac)` job.
+The same job is its Mac proof,
+and the output names each file it leaves to that job.
 Any other local run skips its Chrome cases (`docs/task-browser.md`).
 `pnpm test:repeats --base origin/main --workers <declared workers>` runs only those local rounds,
 names the files it leaves to the branch check,
@@ -55,7 +68,7 @@ It reads the Windows-only tests from the commit's own `.github/windows-tests/` b
 so a test file the commit adds there is named as left to the Windows job,
 whose cases skip on Linux,
 and the other files still run their three rounds.
-The rounds of a file hosted Linux cannot prove, and an unedited Mac-listed reader's round, are still owed on a Mac.
+The rounds of a file hosted Linux cannot prove are still owed on a Mac, and an unedited Mac-listed reader's round to a `ci.yml` request on its branch with `mac_tests`.
 A change that needs its rounds before its own branch is pushed,
 as when a careful review reads that proof first,
 pushes the exact commit to a short-lived `tmp/` branch (`docs/testing.md`,

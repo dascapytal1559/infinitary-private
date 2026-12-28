@@ -111,7 +111,9 @@ After every sync:
   request `verify.yml` with `linux_only`,
   `ref` set to the commit,
   the task and a reason,
-  and wait for it to pass;
+  request `ci.yml` on that branch with `mac_tests`,
+  whose `Unit tests (Mac)` runs the Mac-only tests on GitHub's Mac,
+  and wait for both to pass;
   a red run keeps the sync out of `main`.
   The sync merges on that pass alone,
   and a sync that is waiting or red holds no other task's merge.
