@@ -512,13 +512,19 @@ export async function openNotifiedCard(get: ShellGet): Promise<void> {
 /**
  * Brings a card to the front that this window may not hold yet: the answer
  * to the press that raised it, or the click on its notification, can come
- * before the card does, so the cards are read again first.
+ * before the card does, so the cards are read again first. A read left out
+ * for a stack that changed meanwhile is asked again: a push sent before the
+ * card was raised can land after the press's answer, as can this window's own
+ * redraw, and neither holds the card. False when the owner's list lacks it.
  */
-export async function openCardJustRaised(get: ShellGet, cardId: string): Promise<void> {
+export async function openCardJustRaised(get: ShellGet, cardId: string): Promise<boolean> {
   const since = pressesSoFar();
-  if (get().focusCard(cardId, since)) return;
-  await readCardsAgain(get);
-  get().focusCard(cardId, since);
+  let read = false;
+  while (!get().focusCard(cardId, since)) {
+    if (read) return false;
+    read = await readCardsAgain(get);
+  }
+  return true;
 }
 
 type AsideState = Pick<ShellState, "cards"> &
