@@ -796,15 +796,10 @@ extension PhoneJourney {
         }) { $0 == "1.1.0" }
         XCTAssertEqual(version, "1.1.0")
 
+        // INF-330's approved plan, part phone-card: the gear brings Settings back on the page it was hidden on, here
+        // the runbook's own page.
         tapOnPhone(app.buttons["phone-settings"], repeatDiscarded: false)
-        let books = app.buttons["phone-settings-runbooks"]
-        XCTAssertTrue(books.waitForPresence(timeout: 20), app.debugDescription)
-        waitForSteadyTarget(books)
-        tapOnPhone(books, repeatDiscarded: false)
-        settingsScroll(to: row)
-        waitForSteadyTarget(row)
-        tapOnPhone(row, repeatDiscarded: false)
-        XCTAssertTrue(remove.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(remove.waitForPresence(timeout: 20), app.debugDescription)
         settingsShows(settingsPart("runbook-from-standup-notes"), "version 1.1.0")
         XCTAssertTrue(update.waitForAbsence(timeout: 10), app.debugDescription)
         waitForSteadyTarget(remove)

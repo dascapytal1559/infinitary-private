@@ -35,7 +35,8 @@ import XCTest
                                       phone: try PhoneIdentity.loadOrCreate())
         let card = try PhoneCard(.object(fields))
         return PhoneCardPane(card: card, session: session, bodies: nil, desk: PhoneCardDesk(id: card.id, session: session),
-                             onSeen: {}, onRead: {}, onHide: {}, onSent: {}, shown: false, visible: false, replyLeaves: false,
+                             onSeen: {}, onRead: {}, onHide: {}, onSent: {},
+                             placed: .init(shown: false, visible: false), inDeck: false, replyLeaves: false,
                              row: PhoneCardRow(), onTask: { _ in }, onCrewmate: { _, _ in }, onDraft: { _ in }).kind
     }
 
