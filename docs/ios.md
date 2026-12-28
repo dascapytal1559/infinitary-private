@@ -1711,7 +1711,12 @@ rows,
 search and tap are the Mac's (`src/panels/now/rows.ts`),
 ported in `PhoneTaskList`.
 Its five groups come from `src/shared/nowPanel.ts`, generated as a finite native lookup with eight inputs, so the phone does not own another grouping rule.
-A task handed to the first mate lists under Working, reads Working · With your first mate, offers no Start or Queue and counts as working in the Filter and the widget, as on the Mac (INF-8452); one only assigned to the first mate waits in Backlog and says your first mate does it when you press Start.
+A task handed to the first mate lists under Working,
+reads Working · With your first mate,
+offers no Start or Queue and counts as working in the Filter and the widget,
+as on the Mac (INF-8452);
+while it waits on another task it lists under Queued with that wait and counts as working nowhere (`PhoneTask.handedStatus`);
+one only assigned to the first mate waits in Backlog and says your first mate does it when you press Start.
 The phone keeps a working parent and its live parts together, hides dropped rows and closed ordinary operations from the groups, and keeps them searchable.
 Only the groups with tasks show.
 The scroll view keeps group headers and rows as individual lazy items, using one flat sequence with stable row identities rather than a single tall stack per group, so an update can remeasure the rows at the current position.

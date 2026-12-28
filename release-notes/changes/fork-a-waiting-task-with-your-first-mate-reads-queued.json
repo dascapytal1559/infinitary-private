@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-a-waiting-task-with-your-first-mate-reads-queued",
+      "kind": "fix",
+      "title": "A waiting task with your first mate reads Queued",
+      "body": "A task your first mate holds that still waits on another task now shows under Queued with what it waits for, and the working count leaves it out until that wait ends.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

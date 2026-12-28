@@ -245,7 +245,12 @@ A Starting tile in Queued refuses Back to backlog and Start now with "It is star
 Dragging a tile to Queued that nothing holds is a Start.
 A Start tells the first mate first (`captain-start`, `docs/inbox.md`): it applies the standing directions that bear on the task, then starts it.
 A task assigned to the first mate is the exception (`docs/task-graph.md`, "A task assigned to the first mate"): its Start hands it to the first mate at once, with no Starting label and no crewmate, since the first mate does the work with its own tools.
-The view's `firstmate` fact (`assigned` or `handed`) moves a handed one to Working, read as With your first mate, with Start and the Queued moves off (`taskMovesOf`); one not yet handed stays in Backlog, read as Your first mate does it when you press Start.
+The view's `firstmate` fact (`assigned` or `handed`) moves a handed one to Working,
+read as With your first mate,
+with Start and the Queued moves off (`taskMovesOf`),
+or to Queued while it waits on other work (`handedStatus`);
+one not yet handed stays in Backlog,
+read as Your first mate does it when you press Start.
 Either way its tile and its Tasks row carry the dim word first mate, after blocked and held.
 Dragging a task that waits to Queued tells the first mate the same way and starts nothing; the ready sweep starts it when its wait ends.
 A queued task the ready sweep starts for the first time shows Starting too, while the first mate applies the standing directions that bear on it (`docs/task-graph.md`, "A queued task's go").

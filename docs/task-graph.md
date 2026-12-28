@@ -325,6 +325,12 @@ One filed with nothing open to wait for - an after-merge step with none, or one 
 The hand-off opens no session and leaves the task open with no start time, so no crewmate shows for it; its timeline gets a status line marked `handedToFirstmate`, and its start policy turns `on-request`, so the sweep hands it once.
 A start the first mate did not make itself - the captain's Start or the sweep - wakes it with the task's key and goal (`firstmate-task-handed`, `src/core/orchestrator/startWakes.ts`); the first mate's own `start_now` answers it directly.
 The task view carries `firstmate`, `assigned` before the hand-off and `handed` after, so Tasks shows a handed task under Working, read as With your first mate, with Start and the Queued moves off, though it stays open with no session.
+While a handed task waits on other work,
+such as a wait linked after the hand-off,
+it lists under Queued with that wait and counts as working nowhere (`handedStatus`,
+`src/shared/taskPresentation.ts`);
+Start and the Queued moves stay off,
+and it lists under Working again once the wait ends.
 A second start from any other path is refused (`HostOps.startRefusal`), answering that the task is with the first mate already; a start that reaches a task handed already, such as one dragged to Queued, puts it back on request, so the sweep never reads it as ready again.
 Once handed, nothing waits for its start (`TaskGraph.awaitsStart`): work linked to wait on it waits on the first mate, so it gets no wake or Heartbeat row about work nobody has started, and a crewmate whose checks wait on it is told it is with the first mate.
 

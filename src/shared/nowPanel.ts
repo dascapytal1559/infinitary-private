@@ -1,7 +1,7 @@
 import { putOffStep } from "./heldStep";
 import * as m from "./i18n/messages.generated.ts";
 import { stepAsksCaptain } from "./requiredActions.ts";
-import { taskStatusOf } from "./taskPresentation";
+import { handedStatus, taskStatusOf } from "./taskPresentation";
 import type { TaskView } from "./tasks";
 
 /**
@@ -96,7 +96,7 @@ export type NowGroupInput = Pick<
   | "startAttempt"
   | "activity"
 > &
-  Partial<Pick<TaskView, "backlogSince" | "workPosture" | "firstmate">>;
+  Partial<Pick<TaskView, "backlogSince" | "workPosture" | "firstmate" | "flags">>;
 
 /**
  * Whether a task waits on the captain now, so it lists under Waiting on you
@@ -149,9 +149,7 @@ export function nowGroupOf(task: NowGroupInput): NowGroup | null {
     case "active":
       return task.backlogSince !== undefined ? "backlog" : "working";
     case "open":
-      // Handed to the first mate, which works on it: Working, though it never went active.
-      if (task.firstmate === "handed") return "working";
-      return task.startPolicy === "on-request" ? "backlog" : "queued";
+      return handedStatus(task) ?? (task.startPolicy === "on-request" ? "backlog" : "queued");
   }
 }
 
@@ -221,7 +219,7 @@ export type WorkingLight = "now" | "idle";
 export function workingLightOf(task: NowGroupInput): WorkingLight | null {
   if (!countsAsWorking(task)) return null;
   const posture = task.workPosture;
-  // Open work counts as working only while the first mate holds it.
+  // Open work counts as working only while the first mate works on it (`handedStatus`).
   if (task.status === "open") return "now";
   if (posture) return posture.state === "active" && posture.reason !== "checks" ? "now" : "idle";
   return task.activity === "running" || task.activity === "starting" ? "now" : "idle";

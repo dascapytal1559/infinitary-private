@@ -1,3 +1,4 @@
+import { nowGroupOf, workingCountsOf } from "@shared/nowPanel";
 import { recordAttentionOf } from "@shared/recordAttention";
 import { taskStatusOf } from "@shared/taskPresentation";
 import { type TaskPlace, taskDetailSchema } from "@shared/tasks";
@@ -106,6 +107,43 @@ describe("the task protocol (task-system P3)", () => {
     const board = Object.fromEntries(protocol.board().tasks.map((task) => [task.id, task]));
     expect(board.waiting?.waits?.map((wait) => wait.label)).toEqual(["Waiting for Start"]);
     expect(board.handed?.waits).toEqual([]);
+  });
+
+  // The captain: "there still seems to be disagreement between infi's working
+  // and our statuses". Two tasks given a wait after their hand-off were the
+  // difference: the app counted them as working while they waited.
+  it("queues a handed task while it waits on another, and works on it once that closes", () => {
+    const { tasks, protocol } = taskProtocolFixture();
+    const seed = (id: string, title: string, doer?: "firstmate") =>
+      seedTask(tasks, {
+        id,
+        title,
+        ...(doer ? { shape: { kind: "unclear" as const, doer } } : {}),
+        status: "queued",
+        startPolicy: "on-request",
+      });
+    seed("servers", "Stop the three old servers");
+    seed("confirm", "Confirm the old servers have stopped", "firstmate");
+    seed("rule", "Turn on the weekly review rule", "firstmate");
+    for (const id of ["confirm", "rule"]) tasks.starts.handToFirstmate(id, "captain");
+    const read = () => {
+      const board = protocol.board().tasks;
+      const of = (id: string) => {
+        const row = board.find((task) => task.id === id);
+        if (!row) throw new Error(`No row ${id}`);
+        return [nowGroupOf(row), taskStatusOf(row).mark, row.moves?.["start-task"]?.ok];
+      };
+      return {
+        confirm: of("confirm"),
+        rule: of("rule"),
+        working: workingCountsOf(board).working,
+      };
+    };
+    const working = ["working", "working", false];
+    tasks.graph.link("servers", "confirm", "blocks", "firstmate");
+    expect(read()).toEqual({ confirm: ["queued", "queued", false], rule: working, working: 1 });
+    tasks.close("servers", { status: "done", reason: "finished", actor: "firstmate" });
+    expect(read()).toEqual({ confirm: working, rule: working, working: 2 });
   });
 
   it("publishes actual placement together on the board and task-change stream", () => {
