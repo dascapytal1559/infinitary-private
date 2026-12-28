@@ -744,6 +744,18 @@ export class StoppedBeforeStartError extends Error {
   }
 }
 
+/**
+ * A prompt refused because the session still runs another turn: no model
+ * took it, so its owner sends its input again after that turn.
+ */
+export class StillWorkingError extends Error {
+  constructor() {
+    // i18n-exempt: an internal signal the crew's turn catches; no person reads it.
+    super("This session is still working on its current turn.");
+    this.name = "StillWorkingError";
+  }
+}
+
 export type SessionFactory = {
   readonly backend: SessionBackend;
   readonly controlProfile: ControlProfile;

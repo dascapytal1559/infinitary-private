@@ -11,7 +11,8 @@ export type TurnPause = {
    * Its conversation did not open there again (`NotOpenThere`), or it is a
    * review whose turn lost its builder's computer (`ReviewReads.refreshReview`), or its
    * computer refused its words for want of its person's yes
-   * (`LocalYesRefusal`), or it holds for an update no pause of this Mac's
+   * (`LocalYesRefusal`), or its session still ran another turn
+   * (`StillWorkingError`), or it holds for an update no pause of this Mac's
    * follows (`CrewUpdates.letGoHeld`): no update paused it, and the let-go,
    * the wait for a model or the task's Waiting for a yes line says why.
    */
