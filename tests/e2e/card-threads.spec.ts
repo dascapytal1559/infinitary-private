@@ -1023,6 +1023,14 @@ test("command search follows the chosen revision list and a row expands its own 
     await focusOn(more);
     await more.press("Enter");
     await expect(more).toHaveAttribute("aria-expanded", "true");
+    // Each press takes its own button away; the one that replaced it holds the keyboard
+    // (AGENTS.md, "Every feature works from the keyboard").
+    await expect(more).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await expect(more).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(more).toHaveAttribute("aria-expanded", "true");
     const links = row.locator("[data-revision-link]");
     await focusOn(links.first());
     await links.first().press("Enter");

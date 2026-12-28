@@ -7,6 +7,7 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -265,6 +266,19 @@ export function RevisionLine({ message, after }: { message: CardMessage; after?:
   const navigation = useRevisionNavigation();
   const [expanded, setExpanded] = useState(false);
   const [missing, setMissing] = useState(false);
+  const line = useRef<HTMLDivElement>(null);
+  const folded = useRef<"key" | "pointer" | null>(null);
+  // "N more" stands within the line and "Show fewer" at its end, so each press takes its own
+  // button away; the one that replaced it takes the keyboard's place.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the press's own render moves focus
+  useLayoutEffect(() => {
+    const by = folded.current;
+    folded.current = null;
+    const fold = by && line.current?.querySelector<HTMLElement>("[data-revision-more]");
+    if (!fold) return;
+    if (by === "key") focusWithRing(fold, { preventScroll: true });
+    else fold.focus({ preventScroll: true });
+  }, [expanded]);
   const author = useContext(WaitingAuthor);
   const revision = message.revision;
   const released = revision?.released === true;
@@ -280,7 +294,11 @@ export function RevisionLine({ message, after }: { message: CardMessage; after?:
       className="revision-link"
       data-revision-more={message.id}
       aria-expanded={expanded}
-      onClick={() => setExpanded(!expanded)}
+      onClick={(e) => {
+        if (document.activeElement === e.currentTarget)
+          folded.current = e.detail === 0 ? "key" : "pointer";
+        setExpanded(!expanded);
+      }}
     >
       {words}
     </button>
@@ -289,7 +307,11 @@ export function RevisionLine({ message, after }: { message: CardMessage; after?:
   // turn ends (`CardRelease`). The first mate's own can show at once, so it says nothing.
   const waits = !released && (message.contributor?.actor ?? author) === "crewmate";
   return (
-    <div className="revision-line" {...(released ? { "data-revision-links": message.id } : {})}>
+    <div
+      ref={line}
+      className="revision-line"
+      {...(released ? { "data-revision-links": message.id } : {})}
+    >
       <span>
         <span data-revision-line="">
           {parts.map((part, at) => {

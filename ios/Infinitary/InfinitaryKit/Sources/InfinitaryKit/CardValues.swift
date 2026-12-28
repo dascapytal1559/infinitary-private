@@ -165,7 +165,7 @@ public struct PhoneCard: Decodable, Identifiable, Sendable, Equatable {
     }
     public var author: String { value["author"].text! }
     /// Whether a thread line's new version is still held from this card until its crewmate's turn ends, as the Mac's
-    /// `RevisionLinks` reads it. The first mate's own version can show at once, and nothing more reaches a past or
+    /// `RevisionLine` reads it. The first mate's own version can show at once, and nothing more reaches a past or
     /// ended card.
     public func waitsForCrewmate(_ line: PhoneJSON) -> Bool {
         guard !isPast, value["ended"] == .null, line["revision"]["released"] == .bool(false) else { return false }

@@ -834,9 +834,7 @@ export function LatestLine({
   if (!last) return null;
   const waitingText = working ? doing : waiting?.text;
   const who = WHO[last.who];
-  const count = messageCountWords(
-    (total ?? messages.length) - (messages.length - threadEntries(messages).length),
-  );
+  const count = messageCountWords(total ?? threadEntries(messages).length);
   return (
     <button
       type="button"

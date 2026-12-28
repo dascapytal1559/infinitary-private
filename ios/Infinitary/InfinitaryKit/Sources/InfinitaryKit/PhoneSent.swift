@@ -74,11 +74,8 @@ extension ReadOnlySession {
 public enum PhoneThreadEntries {
     public static let change = "change"
 
-    public static func list(_ lines: [PhoneJSON]) -> [PhoneJSON] { placed(lines).map(\.message) }
-
-    /// Each message with its own line's place in `lines`, the answer's for a joined pair.
-    static func placed(_ lines: [PhoneJSON]) -> [(at: Int, message: PhoneJSON)] {
-        var entries: [(at: Int, message: PhoneJSON)] = []
+    public static func list(_ lines: [PhoneJSON]) -> [PhoneJSON] {
+        var entries: [PhoneJSON] = []
         var change: PhoneJSON?
         for (at, line) in lines.enumerated() {
             let next = at + 1 < lines.count ? lines[at + 1]["who"].text : nil
@@ -88,9 +85,9 @@ public enum PhoneThreadEntries {
             }
             if let made = change, case .object(var fields) = line {
                 fields[Self.change] = made
-                entries.append((at, .object(fields)))
+                entries.append(.object(fields))
             } else {
-                entries.append((at, line))
+                entries.append(line)
             }
             change = nil
         }
