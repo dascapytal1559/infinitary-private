@@ -587,7 +587,11 @@ export class AskEnding {
         response === "close" ? this.candidate(thread, card) : this.about(thread, card);
       if (!answers || this.host.shownAt(card) < thread.ask.at) continue;
       if (this.waitingReply(card, thread, pending)) continue;
-      accepted.push(this.host.tasks.capture.acceptAnswer(thread.ask.id, card.id));
+      const { id, answerCardId, acceptedAt } = thread.ask;
+      this.host.tasks.capture.acceptAnswer(id, card.id);
+      const before =
+        answerCardId && acceptedAt !== null ? { card: answerCardId, at: acceptedAt } : undefined;
+      accepted.push({ ask: id, ...(before ? { before } : {}) });
     }
     return accepted;
   }

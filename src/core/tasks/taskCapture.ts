@@ -556,17 +556,10 @@ export class TaskCapture {
     return this.writer.asks.listNotEnded(running);
   }
 
-  /** The captain accepted a card as the answer to this message; answers what it replaced. */
-  acceptAnswer(askId: string, cardId: string): AcceptedAsk {
+  /** The captain accepted a card as the answer to this message. */
+  acceptAnswer(askId: string, cardId: string): void {
     const at = this.writer.now();
-    const held = this.getAsk(askId);
     this.writer.write(() => this.writer.asks.setAccepted(askId, cardId, at))();
-    return {
-      ask: askId,
-      ...(held?.answerCardId && held.acceptedAt !== null
-        ? { before: { card: held.answerCardId, at: held.acceptedAt } }
-        : {}),
-    };
   }
 
   /**
