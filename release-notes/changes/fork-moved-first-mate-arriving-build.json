@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-moved-first-mate-arriving-build",
+      "kind": "fix",
+      "title": "The fork's own updater",
+      "body": "After your first mate moves to another Mac, it starts on the build it moved with, even when an earlier move left an older copy there.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

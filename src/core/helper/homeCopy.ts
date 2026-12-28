@@ -4,6 +4,7 @@ import { access, mkdir, mkdtemp, rename, rm } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { hostEnv } from "@core/hostEnv";
+import { forkCommitOf } from "@core/update/forkUpdates";
 import {
   DIRECT_MAC_INSTALLATION,
   MAC_INSTALLATION_ATTRIBUTE,
@@ -106,9 +107,11 @@ async function exists(path: string): Promise<boolean> {
 
 /**
  * A copy already there that the first mate keeps: one newer than the kept
- * copy, which it updated itself, and one of the same version whose
- * installation is confirmed. Placing the kept copy over a newer one would take
- * the record back to a version older than it.
+ * copy, which it updated itself, and the same build whose installation is
+ * confirmed. Placing the kept copy over a newer one would take the record back
+ * to a version older than it. Builds of the fork from different commits share
+ * a version (FORK.md, "Updating itself"), so an earlier move's leftover can be
+ * an older build that refuses the record this move brought.
  */
 async function keeps(placed: string, kept: string, system: HomeCopySystem): Promise<boolean> {
   if (!(await exists(placed))) return false;
@@ -116,7 +119,8 @@ async function keeps(placed: string, kept: string, system: HomeCopySystem): Prom
   const ours = await system.version(kept);
   if (!there || !ours) return false;
   if (isNewerVersion(there, ours)) return true;
-  return there === ours && (await system.receipt(placed)) !== "unknown";
+  if (there !== ours || forkCommitOf(placed) !== forkCommitOf(kept)) return false;
+  return (await system.receipt(placed)) !== "unknown";
 }
 
 /**

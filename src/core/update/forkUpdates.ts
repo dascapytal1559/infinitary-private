@@ -222,6 +222,11 @@ export function isForkBuild(resourcesDir: string): boolean {
   return forkBuildIn(resourcesDir) !== null;
 }
 
+/** The commit the bundle at `app` was built from, or null for any other app: builds of the fork share a version. */
+export function forkCommitOf(app: string): string | null {
+  return forkBuildIn(resourcesOf(app))?.commit ?? null;
+}
+
 /**
  * What a build of the fork says of itself to the computers it updates
  * (FORK.md, "Work computers follow the home's commit"): its release's commit,
