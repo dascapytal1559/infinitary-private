@@ -10,9 +10,11 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { dockBody, expandDock, nowFrame, nowRow, nowRowGroup, recordCard } from "./rails";
+import { focusFrameAfterStage, shownEntry } from "./stack";
 import {
   boardEntry,
   boardFocusOn,
+  boardFrameElement,
   boardTile,
   boardViewTab,
   focusedTileKey,
@@ -307,6 +309,15 @@ test("typed words find finished work by any part of its record, each row saying 
     await test.step("Find on the task board lists the same finds in Earlier matches", async () => {
       await pressWindowKey(app, "b", ["meta"]);
       const find = boardEntry(page).locator("[data-board-find]");
+      // As in task-board-pages.spec: once the board draws, the stage prepares
+      // the card behind it in a new process. Born after the board took focus,
+      // that page hands the window's focus to the window's own page as the
+      // fill below types, and the word can be lost with no error. The board is
+      // drawn first, since the entry it replaces has a prepared card of its
+      // own. No subscription leaves the main message disabled, so focus comes
+      // into the board from the shown entry.
+      await expect(find).toBeVisible();
+      await focusFrameAfterStage(page, boardFrameElement(page), shownEntry(page));
       await focusOn(find);
       await expect.poll(() => boardFocusOn(page, find)).toBe(true);
       await find.fill(EARLIER_WORD);

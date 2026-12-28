@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "search-test-find-keeps-its-word",
+      "reason": "Test-only: the Tasks search journey waits for the card prepared behind the task board, then brings focus into the board, before it types into Find, so its word is never lost. The Tasks panel and the task board behave as before."
+    }
+  ]
+}
