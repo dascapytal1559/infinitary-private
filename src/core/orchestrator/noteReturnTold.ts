@@ -74,10 +74,11 @@ export function notesBackTold(core: CrewCore, taskId: string, back: NotesBack | 
   for (const press of back?.presses ?? []) core.options.inbox.recordOnce(taskId, told(press));
 }
 
-// i18n-exempt: served to the crewmate's model, never shown to a person
 export function noteBackNote(cards: readonly Pick<Card, "id" | "title">[]): string {
   const named = cards.map((card) => `"${card.title}" (${card.id})`).join(", ");
   return cards.length === 1
-    ? `The captain brought back your note ${named}, so their Got it on it no longer stands: it is open again under its own id with its thread, and you may update it under that id. It asks nothing of you by itself.`
-    : `The captain brought back your notes ${named}, so their Got it on them no longer stands: each is open again under its own id with its thread, and you may update it under that id. They ask nothing of you by themselves.`;
+    ? // i18n-exempt: served to the crewmate's model, never shown to a person
+      `The captain brought back your note ${named}, so their Got it on it no longer stands: it is open again under its own id with its thread, and you may update it under that id. It asks nothing of you by itself.`
+    : // i18n-exempt: served to the crewmate's model, never shown to a person
+      `The captain brought back your notes ${named}, so their Got it on them no longer stands: each is open again under its own id with its thread, and you may update it under that id. They ask nothing of you by themselves.`;
 }

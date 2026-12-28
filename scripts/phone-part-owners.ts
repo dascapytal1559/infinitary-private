@@ -45,6 +45,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneConversation.swift",
     // Which newest message the revert icon and Edit may name on every part's strip (MessageComposer.swift).
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTakeBack.swift",
+    // Which press of Got it keeps its revert icon on every part's strip (MessageComposer.swift).
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneNoteReturn.swift",
     "ios/Infinitary/InfinitaryKit/Sources/CLibtailscale/include/tailscale.h",
     "ios/Infinitary/InfinitaryKit/Sources/CLibtailscale/shim.c",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTailscale.swift",

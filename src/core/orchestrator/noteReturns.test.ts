@@ -69,7 +69,7 @@ describe("a note closed with Got it, brought back", () => {
     expect(h.accepted()).toBe(h.id);
     expect(h.cards.past(h.id)?.bringBack).toBe(true);
 
-    expect(h.supervisor.bringBackNote(h.id)).toEqual({ card: h.id });
+    expect(h.supervisor.cardActions.bringBackNote(h.id)).toEqual({ card: h.id });
 
     expect(h.note()).toMatchObject({ id: h.id, title: NOTE.title, body: NOTE.body });
     expect(h.cards.thread(h.id).messages.map((line) => line.text)).toContain(REPLY);
@@ -81,7 +81,7 @@ describe("a note closed with Got it, brought back", () => {
     const h = await crewmateWithNote();
     h.supervisor.pressNote(h.id);
     clock.now += NOTE_UNDO_WINDOW_MS * 60 * 24;
-    expect(h.supervisor.bringBackNote(h.id)).toEqual({ card: h.id });
+    expect(h.supervisor.cardActions.bringBackNote(h.id)).toEqual({ card: h.id });
     expect(h.note()?.id).toBe(h.id);
   });
 
@@ -92,7 +92,7 @@ describe("a note closed with Got it, brought back", () => {
     await expect(h.emitCard.run(update)).rejects.toThrow("only the captain can bring it back");
     expect(h.note()).toBeUndefined();
 
-    h.supervisor.bringBackNote(h.id);
+    h.supervisor.cardActions.bringBackNote(h.id);
     await h.emitCard.run(update);
     // A new version of a card in front of the captain is drawn once its author's turn ends.
     await h.endTurn();
@@ -102,7 +102,7 @@ describe("a note closed with Got it, brought back", () => {
   it("takes back the word of the press its crewmate has not read, and says nothing more", async () => {
     const h = await crewmateWithNote();
     h.supervisor.pressNote(h.id);
-    h.supervisor.bringBackNote(h.id);
+    h.supervisor.cardActions.bringBackNote(h.id);
     await h.endTurn();
     await h.supervisor.steer.steerCrewmate(h.taskId, "Check the old meter too.");
     await settle();
@@ -120,7 +120,7 @@ describe("a note closed with Got it, brought back", () => {
     await h.endTurn();
     const turns = h.crewmate.promptCalls.length;
 
-    h.supervisor.bringBackNote(h.id);
+    h.supervisor.cardActions.bringBackNote(h.id);
     await settle();
     expect(h.crewmate.promptCalls).toHaveLength(turns);
 
@@ -137,7 +137,7 @@ describe("a note closed with Got it, brought back", () => {
   it("leaves the words sent with Got it sent, in the note's thread and with its crewmate", async () => {
     const h = await crewmateWithNote();
     h.supervisor.pressNote(h.id, undefined, { answers: withAnythingElse([], REPLY) });
-    h.supervisor.bringBackNote(h.id);
+    h.supervisor.cardActions.bringBackNote(h.id);
     expect(h.cards.thread(h.id).messages.map((line) => line.text)).toContain(REPLY);
     await h.endTurn();
     const lane = h.inbox.allFor(h.taskId).map((row) => JSON.stringify(row));
@@ -158,7 +158,7 @@ describe("a note closed with Got it, brought back", () => {
       converseAboutCard: (cardId, text) => void toFirstmate.push([cardId, text]),
     });
 
-    expect(h.supervisor.bringBackNote(h.id)).toEqual({ card: h.id });
+    expect(h.supervisor.cardActions.bringBackNote(h.id)).toEqual({ card: h.id });
     clock.now += NOTE_UNDO_WINDOW_MS;
     h.supervisor.watch.reconcileIdle(clock.now);
     await settle();
@@ -182,18 +182,18 @@ describe("a note closed with Got it, brought back", () => {
     const second = h.cards.snapshot().find((card) => card.title.startsWith("The spare")) as Card;
     h.supervisor.pressNote(second.id);
     expect(h.accepted()).toBe(second.id);
-    h.supervisor.bringBackNote(second.id);
+    h.supervisor.cardActions.bringBackNote(second.id);
     expect(h.accepted()).toBe(h.id);
   });
 
   it("closes again on the next Got it, and comes back again", async () => {
     const h = await crewmateWithNote();
     h.supervisor.pressNote(h.id);
-    h.supervisor.bringBackNote(h.id);
+    h.supervisor.cardActions.bringBackNote(h.id);
     h.supervisor.pressNote(h.id);
     expect(h.note()).toBeUndefined();
     expect(h.accepted()).toBe(h.id);
-    expect(h.supervisor.bringBackNote(h.id)).toEqual({ card: h.id });
+    expect(h.supervisor.cardActions.bringBackNote(h.id)).toEqual({ card: h.id });
     expect(h.accepted()).toBeNull();
   });
 
@@ -209,7 +209,7 @@ describe("a note closed with Got it, brought back", () => {
         );
     h.supervisor.pressNote(h.id);
     expect(presses()).toEqual([{ label: "Got it", bringBack: true, takenBack: undefined }]);
-    h.supervisor.bringBackNote(h.id);
+    h.supervisor.cardActions.bringBackNote(h.id);
     expect(presses()).toEqual([{ label: "Got it", bringBack: undefined, takenBack: true }]);
     clock.now += 1_000;
     h.supervisor.pressNote(h.id);
@@ -230,10 +230,10 @@ describe("a note closed with Got it, brought back", () => {
       ],
     });
     h.supervisor.cardActions.act(decision, "kwh");
-    expect(h.supervisor.bringBackNote(decision)).toEqual({
+    expect(h.supervisor.cardActions.bringBackNote(decision)).toEqual({
       refusal: "Only a note you closed with Got it comes back. This card closed another way.",
     });
-    expect(h.supervisor.bringBackNote("card-nowhere")).toEqual({
+    expect(h.supervisor.cardActions.bringBackNote("card-nowhere")).toEqual({
       refusal: "This note is no longer kept, so it can't come back.",
     });
   });
@@ -257,7 +257,7 @@ describe("a note closed with Got it, brought back", () => {
     h.supervisor.pressNote(id);
     await settle();
     expect(h.tasks.get(taskId)?.status).toBe("done");
-    expect(h.supervisor.bringBackNote(id)).toEqual({
+    expect(h.supervisor.cardActions.bringBackNote(id)).toEqual({
       refusal: "Only a note you closed with Got it comes back. This card closed another way.",
     });
     expect(h.supervisor.cards.past(id)?.bringBack).toBeUndefined();

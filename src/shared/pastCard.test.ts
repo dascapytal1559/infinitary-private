@@ -136,7 +136,7 @@ describe("pastCardEndingSaid", () => {
 });
 
 // INF-15156: a past note saves the button pressed in English, as
-// `CardService.readNote` does, and a French window read "Vous avez choisi Got it".
+// `NoteReads.read` does, and a French window read "Vous avez choisi Got it".
 describe("a past note's button", () => {
   const read = { how: "chose" as const, at: 1, actionId: "note-done", by: "captain" as const };
 
