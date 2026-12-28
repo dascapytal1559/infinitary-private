@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-sent-back-row-stays-open",
+      "kind": "fix",
+      "title": "The sent back row stays open",
+      "body": "On a merge card, the row that says why a change was sent back from its batch now stays open while you read it, instead of closing each time the card's checks are read again.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
