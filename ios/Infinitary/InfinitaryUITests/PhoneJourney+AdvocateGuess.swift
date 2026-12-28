@@ -53,7 +53,14 @@ extension PhoneJourney {
         XCTAssertTrue(unsure.waitForPresence(timeout: 20), "The answered card lost its mark\n\(app.debugDescription)")
         picture("advocate-card-past")
         try await turnAdvocateGuess(to: "0", from: "1")
-        XCTAssertTrue(unsure.waitForAbsence(timeout: 20), "Turned off, the mark stayed")
+        // Opening Settings let the past card go, so it is shown again: only the switch can keep its marks away now.
+        _ = try await home("advocate-past")
+        XCTAssertTrue(cardHeading(title).waitForPresence(timeout: 20), app.debugDescription)
+        waitForShownBodyRevealed()
+        try await staysTrue(1, "Turned off, a mark stayed on the answered card") {
+            !unsure.exists && !(book.value as? String ?? "").contains("advocate")
+        }
+        picture("advocate-card-past-off")
     }
 
     /// Turns the switch in Settings → Appearance and checks the computer saved it.

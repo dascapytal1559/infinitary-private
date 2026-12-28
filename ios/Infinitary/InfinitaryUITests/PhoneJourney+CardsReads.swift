@@ -97,6 +97,9 @@ extension PhoneJourney {
         XCTAssertFalse(line("count: \(later)").exists, "A past card reads nothing live")
         picture("4-past-card-as-written")
 
+        // A past card stays in front of every card that arrives until it is put aside on the phone itself.
+        tapOnPhone(app.buttons["put-aside-card"])
+        XCTAssertTrue(cardHeading(title).waitForAbsence(timeout: 10), app.debugDescription)
         try await advocateGuess()
     }
 }
