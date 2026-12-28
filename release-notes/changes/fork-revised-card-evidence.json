@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-revised-card-evidence",
+      "reason": "The card tests and documentation cover how only a fresh press on the revision records a choice. No app behavior changes."
+    }
+  ]
+}

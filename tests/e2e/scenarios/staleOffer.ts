@@ -6,7 +6,7 @@ import { calledTool } from "../providerRequest";
  * its card up with its report, then revises the same card in the same turn
  * and keeps working, held until the spec releases it or the app closes. The
  * stage keeps showing the first offer while the stored head is the second,
- * so a click on the stage chooses from an offer the card row no longer holds.
+ * so a press must reveal the revision without choosing either offer.
  */
 export const STALE_OFFER_PROMPT_MARKER = "revise the offer after reporting";
 
@@ -15,7 +15,8 @@ export const STALE_OFFER_TITLE = "Retry on the queue flush";
 export const STALE_OFFER_REVISED_TITLE = "Retry on the clock instead";
 
 export const STALE_OFFER_CHOICE_LABEL = "Retry on the flush";
-export const STALE_OFFER_CHOICE_ID = "retry-flush";
+export const REVISED_CHOICE_ID = "retry-clock";
+export const REVISED_CHOICE_LABEL = "Retry on the clock";
 /** A line of the first offer's body: card words a count-only export never prints. */
 export const STALE_OFFER_BODY_LINE =
   "Ten runs in a row passed with the retry waiting on the flush.";
@@ -26,7 +27,7 @@ export const staleOffer: Scenario =
     if (isFirstmate || !wantsStream) return undefined;
     if (!isFirstmate && body.includes(STALE_OFFER_PROMPT_MARKER) && wantsStream) {
       if (latestUserTail.includes("the user chose")) {
-        return { text: "Retrying on the queue flush, as chosen." };
+        return { text: "Retrying on the clock, as chosen." };
       }
       if (!calledTool(latestUserTail, "emit_card")) {
         return {
@@ -38,7 +39,7 @@ export const staleOffer: Scenario =
                 title: STALE_OFFER_TITLE,
                 body: `<p>Retrying on the queue flush removes the race.</p><p>${STALE_OFFER_BODY_LINE}</p>`,
                 actions: [
-                  { id: STALE_OFFER_CHOICE_ID, label: STALE_OFFER_CHOICE_LABEL, default: true },
+                  { id: "retry-flush", label: STALE_OFFER_CHOICE_LABEL, default: true },
                   { id: "leave-it", label: "Leave it as it is" },
                 ],
               },
@@ -66,7 +67,7 @@ export const staleOffer: Scenario =
                 title: STALE_OFFER_REVISED_TITLE,
                 body: "<p>Retrying on the clock is simpler than waiting on the flush.</p><p>The clock path passed the same ten runs.</p>",
                 actions: [
-                  { id: "retry-clock", label: "Retry on the clock", default: true },
+                  { id: REVISED_CHOICE_ID, label: REVISED_CHOICE_LABEL, default: true },
                   { id: "leave-it", label: "Leave it as it is" },
                 ],
               },

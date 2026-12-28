@@ -123,7 +123,7 @@ export async function plannerWithPlanCard(
   });
   await tick();
   const emitCard = bindTool(EMIT_CARD_TOOL, h.specs.at(-1) as CrewmateSpec);
-  const planCard = (fields: Record<string, unknown>) =>
+  const emitPlan = (fields: Record<string, unknown>) =>
     emitCard.run({
       id: "gemini-plan",
       title: "Build the Gemini sign-in in three parts",
@@ -135,12 +135,18 @@ export async function plannerWithPlanCard(
       ],
       ...fields,
     } as never);
-  await planCard(declared);
+  await emitPlan(declared);
   crewmate.emit({ type: "turn_end", taskId });
   crewmate.finishPrompt();
   await tick();
   const plan = h.cardStore.listOpen().find((card) => card.taskId === taskId);
   if (!plan) throw new Error("the plan card is not up");
+  // A revision is stored before it is shown. Plan approvals must press the version they describe.
+  const planCard = async (fields: Record<string, unknown>) => {
+    const answer = await emitPlan(fields);
+    h.supervisor.cards.showOpenCard(plan.id);
+    return answer;
+  };
   const steps = () => h.tasks.list().filter((row) => row.delivery?.captainAction);
   return { ...h, crewmate, taskId, plan, steps, planCard };
 }

@@ -825,7 +825,7 @@ describe("CrewSupervisor: a card reaches the stage at its author's close-out", (
     expect(back?.at).toBeGreaterThan(replied + 185 * S);
   });
 
-  it("a click on a card waiting at the back chooses from the version it showed", async () => {
+  it("a press on a rewritten card at the back reveals the revision before it can be chosen", async () => {
     const crewmate = fakeCrewmate();
     const harness = setup(crewmate);
     const { cardId, stable } = await onTheStage(harness, crewmate, {
@@ -850,9 +850,15 @@ describe("CrewSupervisor: a card reaches the stage at its author's close-out", (
       ],
     });
     await tick();
-    expect(() => harness.supervisor.cardActions.act(cardId, "middle")).toThrow();
-    expect(() => harness.supervisor.cardActions.act(cardId, "right")).not.toThrow();
+    const press = (choice: string) => harness.supervisor.cardActions.act(cardId, choice);
+    expect(() => press("middle")).toThrow("This choice is not offered");
+    expect(() => press("right")).toThrow("This action changed");
     await tick();
+    expect(harness.cardStore.chosenAction(cardId)).toBeUndefined();
+    expect(staged(harness, cardId)?.title).toBe("Pick one, revised");
+    expect(() => press("middle")).not.toThrow();
+    await tick();
+    expect(harness.cardStore.chosenAction(cardId)).toBe("middle");
     expect(harness.cards().some((card) => card.id === cardId)).toBe(false);
   });
 
