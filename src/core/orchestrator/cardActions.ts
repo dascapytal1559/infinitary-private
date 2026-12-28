@@ -1429,8 +1429,6 @@ export class CardActions {
    * The captain's choice on a reviewer's own Review finding card goes to the
    * builder the review reads, with the review history that now holds it;
    * the builder's next report returns to the reviewer (`Reviews.returnToReview`).
-   * No turn of the reviewer's starts here to end its declared wait
-   * (`TaskTurns.clearDeclaration`), so its last answered question ends it.
    */
   private reviewChoice(
     card: Card,
@@ -1440,10 +1438,7 @@ export class CardActions {
     kept?: KeptCarried,
   ): void {
     const review = this.core.options.tasks.get(reviewId);
-    if (review?.delivery?.captainWait && !this.core.ladder.openQuestions().has(reviewId)) {
-      this.core.options.tasks.delivery.clearCaptainWait(reviewId);
-      this.core.ladder.syncCaptainGate(reviewId, this.core.now());
-    }
+    this.core.ladder.endAnsweredReviewWait(reviewId, this.core.now());
     const builder = review?.parentId ? this.core.options.tasks.get(review.parentId) : undefined;
     if (!builder || TaskService.isClosed(builder)) return;
     const wake: TypedWake = {

@@ -1187,6 +1187,9 @@ export class CrewTurns {
       });
       // A declared wait places the captain gate before the sort reads it.
       if (declared?.wait) this.core.ladder.syncCaptainGate(task.id, this.core.now());
+      // The captain can answer a reviewer's card before the turn that asked ends.
+      if (declared?.wait?.cardId && this.core.reviewBuilderOf(tasks.get(task.id)))
+        this.core.ladder.endAnsweredReviewWait(task.id, this.core.now());
       return reportEventId;
     };
     // One commit for all a turn's end writes: each commit runs every listener

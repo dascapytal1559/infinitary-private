@@ -15,8 +15,11 @@ fakeCrewTimersEachTest();
 
 const HEAD = "0123456789abcdef0123456789abcdef01234567";
 
-/** An idle reviewer that put `questions` to the captain, one card each, and declared its wait. */
-async function waitingReview(questions: readonly string[]) {
+/**
+ * A reviewer that put `questions` to the captain, one card each, and declared
+ * its wait: idle, or still in the turn that asked them.
+ */
+async function waitingReview(questions: readonly string[], stillWriting = false) {
   const builder = fakeCrewmate();
   const reviewer = fakeCrewmate();
   const { supervisor, tasks, db, specs, workspace } = setup(builder, {
@@ -50,7 +53,7 @@ async function waitingReview(questions: readonly string[]) {
     if (!card) throw new Error(`no card "${title}" is up`);
     return card.id;
   };
-  const ask = async (titles: readonly string[]) => {
+  const putUp = async (titles: readonly string[]) => {
     for (const title of titles)
       (specs[1] as CrewmateSpec).onCard?.({
         id: title.toLowerCase().replaceAll(" ", "-"),
@@ -64,11 +67,17 @@ async function waitingReview(questions: readonly string[]) {
     await specs[1]?.onReport?.("The question is on its card.", undefined, {
       wait: { reason: "Choose what happens to the old database", cardId: cardId(titles[0] ?? "") },
     });
-    await reportTurn(reviewer, reviewId, "The question is on its card.");
   };
-  await ask(questions);
+  const endTurn = () => reportTurn(reviewer, reviewId, "The question is on its card.");
+  const ask = async (titles: readonly string[]) => {
+    await putUp(titles);
+    await endTurn();
+  };
+  await putUp(questions);
+  if (!stillWriting) await endTurn();
   return {
     ask,
+    endTurn,
     cardId,
     answer: async (title: string) => {
       supervisor.cardActions.act(cardId(title), "keep");
@@ -108,6 +117,24 @@ describe("a reviewer's declared wait once the captain answers", () => {
     const named = env.cardId("Keep the old database");
     const other = env.cardId("Remove the old apps");
     await env.answer("Keep the old database");
+    expect(env.waitsOn()).toEqual({ wait: named, gate: other });
+    await env.answer("Remove the old apps");
+    expect(env.waiting()).toBe(false);
+  });
+
+  it("never starts when the answer came before the turn that asked ended", async () => {
+    const env = await waitingReview(["Keep the old database"], true);
+    await env.answer("Keep the old database");
+    await env.endTurn();
+    expect(env.waiting()).toBe(false);
+  });
+
+  it("starts at that turn's end while another of its questions is open", async () => {
+    const env = await waitingReview(["Keep the old database", "Remove the old apps"], true);
+    const named = env.cardId("Keep the old database");
+    const other = env.cardId("Remove the old apps");
+    await env.answer("Keep the old database");
+    await env.endTurn();
     expect(env.waitsOn()).toEqual({ wait: named, gate: other });
     await env.answer("Remove the old apps");
     expect(env.waiting()).toBe(false);
