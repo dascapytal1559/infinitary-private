@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-ubuntu-limit-tests-own-clock",
+      "reason": "Two Mac tests of the time limits on updating an Ubuntu computer now move the limits' clock themselves instead of racing real time; nothing in the app changes."
+    }
+  ]
+}
