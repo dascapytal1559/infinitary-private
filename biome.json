@@ -325,6 +325,7 @@
         "!src/core/update/goLive.integration.test.ts",
         "!tests/command-guard.integration.test.ts",
         "!tests/fork-change-log.test.ts",
+        "!tests/fork-merge-rows.test.ts",
         "!tests/fork-release-phone.test.ts",
         "!tests/fork-phone-power-check.test.ts",
         "!tests/fork-phone-key.test.ts",

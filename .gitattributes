@@ -29,6 +29,9 @@ resources/runbooks/architecture/skills/advanced-architecture/parts/map-page.html
 # The stand-ins of release.yml and batch-checks.yml (docs/testing/job-order.md).
 .github/workflows/*.generated.yml linguist-generated
 
+# Merges the fork's tables of features by row, where the repository sets the driver up (fork/merge-rows.sh).
+FORK.md merge=fork-rows
+
 # wsl.yml runs this script in Linux from its checkout on Windows, where git
 # can write the CRLF line endings bash refuses.
 scripts/wsl-computer.sh text eol=lf
