@@ -476,7 +476,8 @@ Only the home picks, on this Mac and for every computer, so a computer that runs
 
 ## An account's score
 
-Settings and the phone's Intelligence page show each account's score, and mark the account a new ordinary task would get (`AccountScores` in `src/core/routing/accountScores.ts`; drawn as `docs/subscriptions-tab.md`, "An account's score on its row", says).
+Settings and the phone's Intelligence page show each account's score, and mark the account a new ordinary task would get.
+`AccountScores` in `src/core/computers/accountScores.ts` owns it, and `docs/subscriptions-tab.md`, "An account's score on its row", says how it is drawn.
 Only the home works it out, for its own accounts and for each computer that runs work, and no rule is written a second time for it:
 
 - Every number is `AccountSelector.standings`, the score and hold the pick itself reads for each model, active tasks set aside included ("Spend priority" and "Which account serves" above).

@@ -5,14 +5,14 @@ import { freshDatabase } from "../../../tests/helpers/database";
 import { AT, CODEX, GROK, row, snapshot } from "../../../tests/helpers/placedWorkRecord";
 import { buildModelsCatalog } from "../quota/catalog";
 import type { QuotaService } from "../quota/quotaService";
+import { AccountSelector } from "../routing/accountRouter";
+import { PlacedWorkScores } from "../routing/placedWork";
+import { Router } from "../routing/router";
 import { DecisionStore } from "../storage/decisionStore";
 import { SettingsStore } from "../storage/settingsStore";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
-import { AccountSelector } from "./accountRouter";
 import { AccountScores } from "./accountScores";
-import { PlacedWorkScores } from "./placedWork";
-import { Router } from "./router";
 
 const READ_AT = AT - 60_000;
 const DAY = 86_400_000;
@@ -156,7 +156,7 @@ function world(input: {
     },
     /** Every account's score once a change has settled, by account. */
     settled: async (): Promise<Record<string, AccountScore>> => {
-      scores.moved();
+      scores.landed(snapshot(AT, []));
       await vi.advanceTimersByTimeAsync(600);
       return Object.fromEntries(
         (scores.lay(snapshot(AT, []))?.accountScores ?? []).map((score) => [

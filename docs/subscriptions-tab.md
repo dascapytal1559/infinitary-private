@@ -72,7 +72,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 With a computer that runs work, AI subscriptions is one list box whose top edge is a tab strip, one tab per computer: the first mate's computer first, then each computer that runs work in Devices order, each named by its place label (`ComputerAccountGroups` in `src/renderer/src/settings/DeviceSignIns.tsx`).
 With none there is no strip, and the first mate's computer's list and its Custom API connections draw as they always did.
-The strip is the shared `TabStrip` (design skill `components/core/TabStrip`), with "Score" over the score column at the right of its line; the as-of time and Refresh stay above the box and still read every computer.
+The strip is the shared `TabStrip` (design skill `components/core/TabStrip`), with "Score" over the score column at the right of its line.
+The as-of time and Refresh stay above the box and still read every computer.
 A tab's panel is that computer's `AccountGroup` as it draws alone, inside the box: another computer's opens with "Its own sign-ins.
 A task that runs on … uses only these." and its away or waiting note, then its rows, custom connections and Add account foot; the first mate's computer's own Custom API connections sit under its rows.
 Every panel stays mounted and the others are hidden, so a sign-in step, a rename or a refusal open in one survives a switch.

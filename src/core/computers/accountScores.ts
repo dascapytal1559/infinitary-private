@@ -2,10 +2,10 @@ import { type AccountScore, shownScore } from "@shared/accountScores";
 import { parseOfferingKey } from "@shared/modelSlots";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { WorkShape } from "@shared/routingPolicy";
-import type { AccountSelectors } from "../computers/accountChoice";
 import { takeOwnTurn } from "../ownTurns";
-import type { AccountStanding, ModelStanding } from "./accountRouter";
-import type { PlacedWorkScores } from "./placedWork";
+import type { AccountStanding, ModelStanding } from "../routing/accountRouter";
+import type { PlacedWorkScores } from "../routing/placedWork";
+import type { AccountSelectors } from "./accountChoice";
 
 /** An ordinary new task: the first mate asks for medium when nothing about the work says more or less. */
 const ORDINARY_TASK: WorkShape = { kind: "unclear", intelligence: "medium" };
@@ -23,8 +23,8 @@ export type AccountScoresOptions = {
   placements: () => readonly { ref: { provider: string; id: string } }[];
   /** The model work of this shape would route to there now, recording nothing (`TaskPlacement.ladderChoice`); null is the home. */
   modelFor: (deviceId: string | null, shape: WorkShape) => Promise<string | undefined>;
-  /** What is shown of the scores changed, so open pages are sent them. */
-  changed: () => void;
+  /** What is shown of the scores changed, so open pages are sent the last reading with them. */
+  changed: (snapshot: QuotaSnapshotView) => void;
   now: () => number;
 };
 
@@ -37,6 +37,8 @@ export type AccountScoresOptions = {
  */
 export class AccountScores {
   private scores: AccountScore[] = [];
+  /** The last reading that landed, which a change of the scores alone is sent with. */
+  private snapshot: QuotaSnapshotView | undefined;
   private shown = "[]";
   private readAt = Number.NEGATIVE_INFINITY;
   private stale = true;
@@ -63,7 +65,14 @@ export class AccountScores {
     return this.lay(snapshot);
   }
 
-  /** A reading, sign-in or level changed. */
+  /** A new reading: it goes out with the last scores, and they are read again. */
+  landed(snapshot: QuotaSnapshotView): QuotaSnapshotView {
+    this.snapshot = snapshot;
+    this.moved();
+    return this.lay(snapshot);
+  }
+
+  /** A sign-in, a level or a computer's reading changed. */
   moved(): void {
     this.stale = true;
     this.settle();
@@ -123,7 +132,7 @@ export class AccountScores {
     const shown = shownKey(scores);
     if (shown === this.shown) return;
     this.shown = shown;
-    this.options.changed();
+    if (this.snapshot) this.options.changed(this.lay(this.snapshot));
   }
 
   private async on(deviceId: string | null, takesWork: boolean): Promise<AccountScore[]> {

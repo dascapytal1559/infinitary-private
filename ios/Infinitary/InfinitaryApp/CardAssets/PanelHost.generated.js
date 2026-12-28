@@ -22274,6 +22274,39 @@ ${FRAME_KEYBOARD_SCRIPT}
       }
     };
   }
+  const accountScoreSchema = object({
+    /** The computer that runs work the account is on; absent for the home's own. */
+    deviceId: string().optional(),
+    accountId: string(),
+    /**
+     * The highest score any of its models would get; absent when there is
+     * none to rank by: no current reading, or held back for the first mate.
+     */
+    score: number$1().nonnegative().optional(),
+    /** The account a new ordinary task on that computer would get. */
+    next: literal(true).optional(),
+    /** Near the first mate's reserve, so another account takes crew work. */
+    keptForFirstMate: literal(true).optional(),
+    /** Its allowance is used up, by its reading or by the provider's own refusal. */
+    spent: literal(true).optional(),
+    /** No level uses its models: only a task that names one gets this account. */
+    namedOnly: literal(true).optional(),
+    /** The allowance the score comes from, by its window's id on the account's reading. */
+    windowId: string().optional(),
+    /** The running and just-placed tasks counted against it. */
+    tasks: number$1().int().nonnegative(),
+    /** The percentage points those tasks set aside of that allowance. */
+    points: number$1().nonnegative(),
+    /** A different score its models with an allowance of their own get, by that window's id. */
+    others: array(
+      object({
+        windowId: string(),
+        score: number$1().nonnegative(),
+        /** No level uses those models. */
+        namedOnly: literal(true).optional()
+      })
+    ).optional()
+  });
   const panelSignInNameSchema = object({
     signIn: string().min(1),
     name: string().min(1)
@@ -22431,7 +22464,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      * those emails, so it never reaches a panel. Absent from an older home and
      * from a computer's own snapshot.
      */
-    panelSignInNames: array(panelSignInNameSchema).optional()
+    panelSignInNames: array(panelSignInNameSchema).optional(),
+    /**
+     * Where each account stands for the next crewmate, on every computer, laid
+     * on by the home (`AccountScores`; docs/quota.md, "An account's score").
+     * Absent from an older home and from a computer's own snapshot.
+     */
+    accountScores: array(accountScoreSchema).optional()
   });
   function panelQuotaSnapshot(view) {
     if (!view) return null;
