@@ -33,7 +33,6 @@ import { standsAtEnd, useWindowedRows } from "../design/core/windowedRows";
 import { focusWithRing } from "../design/focus";
 import { SpokenMark } from "../design/voice/CallControls";
 import { changesOff } from "../devices/viewWords";
-import { noteToRevert, useRevertEnds } from "./bringBackNote";
 import { CallLine, useKeptCalls } from "./conversationCalls";
 import {
   type ConversationLoaded,
@@ -42,6 +41,7 @@ import {
   keptConversationVisit,
   useConversationReads,
 } from "./conversationVisit";
+import { noteToRevert, useRevertEnds } from "./gotItMinute";
 import { BringBackControl, MateMark } from "./LastTurn";
 import { conversationHeading } from "./lastTurnWords";
 import { conversationFocus, focusHoldsBack, useProjectFocus } from "./projectFocus";

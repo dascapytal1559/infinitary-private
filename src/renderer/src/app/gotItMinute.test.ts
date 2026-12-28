@@ -7,7 +7,7 @@
 import type { ConversationRound } from "@shared/conversation";
 import { NOTE_UNDO_WINDOW_MS } from "@shared/noteReturn";
 import { describe, expect, it } from "vitest";
-import { newestNoteToRevert, nextRevertEnd, noteToRevert } from "./bringBackNote";
+import { newestNoteToRevert, nextRevertEnd, noteToRevert } from "./gotItMinute";
 
 const PRESSED = Date.UTC(2026, 11, 28, 10, 0);
 

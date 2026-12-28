@@ -22,8 +22,9 @@ import { useOverflowTitle } from "../design/core/overflowTitle";
 import { useWholeWords } from "../design/core/wholeWords";
 import { SpokenMark } from "../design/voice/CallControls";
 import { changesOff } from "../devices/viewWords";
-import { noteToRevert, revertGotIt, useRevertEnds } from "./bringBackNote";
+import { revertGotIt } from "./bringBackNote";
 import { useConversationReads } from "./conversationVisit";
+import { noteToRevert, useRevertEnds } from "./gotItMinute";
 import { useCommandKeys } from "./keyHints";
 import {
   fadeKey,

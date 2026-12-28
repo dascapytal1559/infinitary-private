@@ -29,10 +29,10 @@ import {
   waitsForUpdate,
 } from "../devices/viewWords";
 import { secretsMoveRefusal } from "../settings/secretsMove";
-import { newestNoteToRevert } from "./bringBackNote";
 import { searchableCard } from "./cardSearchRows";
 import { cardStage } from "./cardStage";
 import { callRefusal, mainMessageRefusal } from "./composer";
+import { newestNoteToRevert } from "./gotItMinute";
 import { shownCardSections } from "./sectionSearchRows";
 import {
   cardFindable,
