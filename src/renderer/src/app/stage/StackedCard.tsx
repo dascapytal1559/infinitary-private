@@ -41,8 +41,10 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useArmedAction } from "../../call/callController";
+import { AdvocateButtonMark, advocateCorner } from "../../cards/AdvocateButtonMark";
 import { PointAtButton } from "../../cards/AnnotationControls";
 import { AskedLine } from "../../cards/AskedLine";
+import { useCardAdvocate } from "../../cards/advocateGuessView";
 import { afterMergeParts } from "../../cards/afterMergeStrip";
 import { pressQueuedNote } from "../../cards/annotationBridge";
 import { answersLine } from "../../cards/answersLine";
@@ -253,6 +255,7 @@ export function StackedCard({
   // The button a call's voice got ready here, lit while it waits for the
   // captain's yes to its read-back (docs/live-voice.md, "Buttons held for the click").
   const armed = useArmedAction(card.id);
+  const advocate = useCardAdvocate(card.id, card.offerId);
   // A button done only on that Mac - one that opens one of its Settings
   // sections, or hands the captain a task's browser - says so on rest,
   // before the click; the click sends nothing (`actOnCard`).
@@ -599,6 +602,7 @@ export function StackedCard({
                     }
                   : {}),
                 ...(lit ? { boxShadow: "0 0 0 2px var(--accent), var(--glow-accent)" } : {}),
+                ...advocateCorner(advocate.mark, action.id),
                 ...half?.style,
               }}
               pending={pending?.actionId === action.id}
@@ -641,6 +645,7 @@ export function StackedCard({
             >
               {half?.words ?? words}
               <LinkButtonVotes cardId={card.id} actionId={action.id} />
+              <AdvocateButtonMark mark={advocate.mark} actionId={action.id} theme={theme} />
             </Button>
           );
           // Critique, Advise and Review carefully carry their model menu where the
@@ -1075,6 +1080,7 @@ export function StackedCard({
           <HtmlCardBody
             cardId={cardTakesReplies(card) ? card.id : undefined}
             linkCardId={card.id}
+            advocate={advocate.body}
             {...afterMergeParts(card)}
             body={body}
             reveal={bodyEntrance.reveal}

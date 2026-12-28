@@ -1,5 +1,6 @@
 import type { AddedPanelView, AddedUpdateAnswer } from "./addedItems";
 import type { AdminOffer, AdminResult, AdminSource } from "./adminStep";
+import type { AdvocateGuessView } from "./advocateGuess";
 import type { ApprovalMode, CrewActionsView } from "./approvalMode";
 import type { ChosenFile, DroppedPath, SentPictureOwner, SentPictureRead } from "./attachments";
 import type {
@@ -1161,6 +1162,10 @@ export type FirstmateApi = SignInsApi & {
     forkFeatures: () => Promise<InvokeResponse<"inf:fork:features">>;
     /** Stars or unstars one fork feature on the first mate's computer. */
     setForkStar: (name: string, starred: boolean) => Promise<InvokeResponse<"inf:fork:star">>;
+    /** The Advocate's guess switch and the marks it shows, kept on the first mate's computer. */
+    advocateGuess: () => Promise<AdvocateGuessView>;
+    setAdvocateGuess: (on: boolean) => Promise<AdvocateGuessView>;
+    onAdvocateGuess: (listener: (view: AdvocateGuessView) => void) => () => void;
     getRunbooks: () => Promise<RunbookView[]>;
     runbookAbout: (id: string) => Promise<RunbookAbout>;
     runbookFiles: (id?: string) => Promise<string[]>;

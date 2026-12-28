@@ -660,6 +660,11 @@ Which crew the crew animation keeps in full light (`docs/crew-orbits.md`, "Spotl
 The appearance it hands a view carries `crewSpotlight` only for a view whose hello lists the `crew-spotlight` change (`unreadLook`).
 A computer that controls another keeps it in its own `appearance.json`, as it keeps the crew motion.
 
+## The advocate's guess
+
+Whether the advocate's guesses are on (`docs/card-authoring.md`, "The advocate's mark") is the `advocate-guess` settings row, written `true` only while they are, so a profile that never turned them on holds nothing new and an older build ignores the row.
+The marks themselves are another program's file, which the app never writes.
+
 ## Theme following the computer
 
 The light and dark picks (`docs/themes.md`, "Following the computer") are the `theme-follow` settings row, written only while the window follows, so a profile that never turned it on needs no migration and an older build ignores the row.

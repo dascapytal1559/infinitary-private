@@ -323,6 +323,18 @@ import SwiftUI
         view.callAsyncJavaScript("window.phoneCard?.privateSites(sites)", arguments: ["sites": sites], in: nil, in: .page, completionHandler: nil)
     }
 
+    /// The advocate's mark for this version of the card (docs/card-authoring.md, "The advocate's mark"), taken as the Private
+    /// sites list is: with the mount, then on each change.
+    @ObservationIgnored private var sentAdvocate: PhoneJSON = .null
+    private var advocate: PhoneJSON { part == .body ? session.advocateGuess?.frameValue(for: card) ?? .null : .null }
+    func updateAdvocate() {
+        let value = advocate
+        guard value != sentAdvocate else { return }
+        sentAdvocate = value
+        guard mounted, let view, let sent = try? value.foundation else { return }
+        view.callAsyncJavaScript("window.phoneCard?.advocate(value)", arguments: ["value": sent], in: nil, in: .page, completionHandler: nil)
+    }
+
     /// The device's Text Size: a body not yet mounted takes it with its mount, and a shown one redraws at it in place.
     func updateTextScale(_ scale: Double) {
         guard scale != textScale else { return }
@@ -522,11 +534,12 @@ import SwiftUI
             "fill": fill, "actions": .array(part != .body ? [] : actions), "width": card.value["width"] == .null ? .string("wide") : card.value["width"],
             "keys": .array(keys.map(PhoneJSON.string)), "privateSites": .array(session.privateSites.map(PhoneJSON.string))])
         sentSites = session.privateSites
+        sentAdvocate = advocate
         if part == .body, case .object(var fields) = input {
             if votes { fields["votes"] = .bool(true) }
             var facts: [String: PhoneJSON] = ["actions": .array(card.actions)]
             for key in ["reviewTaskId", "risk"] where card.value[key] != .null { facts[key] = card.value[key] }
-            fields["card"] = .object(facts)
+            fields["card"] = .object(facts); fields["advocate"] = sentAdvocate
             fields["marks"] = card.value["changes"]["marks"] == .null ? .array([]) : card.value["changes"]["marks"]
             input = .object(fields)
         }
@@ -831,7 +844,7 @@ struct CardWebView: UIViewRepresentable {
     func updateUIView(_ slot: CardWebSlot, context: Context) {
         host.updateTheme(scheme == .dark ? "dark" : "light", colorTheme: PhoneDrawnTheme.shown(colorTheme, dark: scheme == .dark))
         host.updateTextScale(PhoneTextSize.scale(for: typeSize))
-        host.updatePrivateSites()
+        host.updatePrivateSites(); host.updateAdvocate()
         host.revealIfShown()
     }
     static func dismantleUIView(_ slot: CardWebSlot, coordinator: ()) {

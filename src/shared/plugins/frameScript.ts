@@ -575,6 +575,8 @@ ${FRAME_CAPTURE_SCRIPT}  // A window this page is or made, however deep. A sende
         keyWatch.takeRecords();
       }
       rewriteLinks();
+    } else if (data.type === "advocate") {
+      hearAdvocate(data);
     } else if (data.type === "lit") {
       keys.lit = typeof data.key === "string" ? data.key : null;
       markLit();

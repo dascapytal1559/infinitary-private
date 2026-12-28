@@ -18,7 +18,9 @@ import { useCutWords } from "../design/core/overflowTitle";
 import { TaskPriorityMark } from "../design/core/TaskPriorityMark";
 import { PhoneRisk } from "../phone/PhoneRisk";
 import { usePhoneLayout } from "../phone/phoneLayout";
+import { AdvocateButtonMark, advocateCorner } from "./AdvocateButtonMark";
 import { NoteAnchor } from "./AnnotationControls";
+import { useCardAdvocate } from "./advocateGuessView";
 import { afterMergeParts } from "./afterMergeStrip";
 import { CardFiles } from "./CardFiles";
 import { CardRefusedLink } from "./CardRefusedLink";
@@ -199,6 +201,7 @@ export function PastCardColumn({
     .filter(Boolean)
     .join(" · ");
   const endingCut = useCutWords(strip);
+  const advocate = useCardAdvocate(past.id, past.offerId);
   // The find field stands where the ending's line was while it is open.
   const findField = useCardFindField();
   // The risk chart the card showed, at the title's top right as it stood
@@ -386,12 +389,14 @@ export function PastCardColumn({
                       opacity: 1,
                       color: chosen ? "var(--fg-1)" : "var(--fg-3)",
                       borderColor: chosen ? "var(--accent)" : "var(--line-1)",
+                      ...advocateCorner(advocate.mark, action.id),
                     }}
                   >
                     {chosen
                       ? `✓ ${wordedCardText(action.label, past.body, action.labelSaid)}`
                       : wordedCardText(action.label, past.body, action.labelSaid)}
                     <LinkButtonVotes cardId={past.id} actionId={action.id} />
+                    <AdvocateButtonMark mark={advocate.mark} actionId={action.id} theme={theme} />
                   </Button>
                 );
               });
@@ -409,6 +414,7 @@ export function PastCardColumn({
       <div data-past-card={past.id}>
         <HtmlCardBody
           linkCardId={past.id}
+          advocate={advocate.body}
           body={past.body}
           {...afterMergeParts(past)}
           theme={theme}

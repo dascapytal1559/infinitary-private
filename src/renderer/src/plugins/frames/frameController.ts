@@ -7,7 +7,7 @@ import {
   PERSONAL_STORE_VALUE_MAX_BYTES,
   personalStoreRequestSchema,
 } from "@shared/personal/storeRequest";
-import type { FrameAnnotationTarget } from "@shared/plugins/bridge";
+import type { FrameAdvocate, FrameAnnotationTarget } from "@shared/plugins/bridge";
 import {
   ACTION_VALUE_MAX_BYTES,
   FRAME_BRIDGE_VERSION,
@@ -204,6 +204,8 @@ export type FrameMountSpec = DocumentSpec & {
    * covers (src/shared/linkify.ts). Pushed after `keys` and on every change.
    */
   privateSites?: readonly string[];
+  /** The advocate's mark for the card's exact version (docs/card-authoring.md, "The advocate's mark"); absent, the body has none. */
+  advocate?: FrameAdvocate;
   /**
    * The one of those keys a rest elsewhere in the window lights (INF-237),
    * or null: pushed with the keys and again to every new document.
@@ -390,6 +392,7 @@ const browserTimers: WatchdogTimers = {
 };
 
 const V = FRAME_BRIDGE_VERSION;
+const NO_ADVOCATE: FrameAdvocate = { on: false, mark: null };
 
 /** How a maximized card's body lays out: a centered reading column, or a preview's own measure. */
 export type Maximized = "reading" | "preview";
@@ -603,6 +606,12 @@ export class FrameController {
       this.port.post({ fm: V, type: "sites", sites: [...sites] });
   }
 
+  /** Pushes the advocate's mark; a document not yet born gets it on its `ready`. */
+  setAdvocate(advocate: FrameAdvocate | undefined): void {
+    this.spec = { ...this.spec, advocate };
+    if (this.ready) this.port.post({ fm: V, type: "advocate", ...(advocate ?? NO_ADVOCATE) });
+  }
+
   /** Pushes the key a rest elsewhere lights; a document not yet born gets it on its `ready`. */
   setLitKey(key: string | null): void {
     if ((this.spec.litKey ?? null) === key) return;
@@ -736,6 +745,9 @@ export class FrameController {
         }
         if (this.spec.taskKeys) {
           this.port.post({ fm: V, type: "tasks", keys: [...this.spec.taskKeys] });
+        }
+        if (this.spec.advocate?.on) {
+          this.port.post({ fm: V, type: "advocate", ...this.spec.advocate });
         }
         if (this.spec.litKey) this.port.post({ fm: V, type: "lit", key: this.spec.litKey });
         if (this.spec.entryRefs) {

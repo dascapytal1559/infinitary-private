@@ -805,6 +805,10 @@ a failed read leaves it empty,
 and `PhoneCardOpens.generated.json` holds a seeded sample of the Mac's typed case table (`src/shared/linkify.privateSitesCases.ts`) with the table's own answer,
 which the kit's `opens` replays so it cannot drift from the Mac,
 whose check covers every case of the table.
+The advocate's mark (`docs/card-authoring.md`, "The advocate's mark") comes from the home the same way:
+the phone lists `advocate-guess`, reads the switch and the marks at each reach (`ReadOnlySession.advocateGuess`) and follows the `inf:advocate-guess` push.
+The body's page draws the marks on its options with the Mac's own bridge, handed the words in the phone's language, and `PhoneAdvocateButtonMark` draws the footer's.
+Appearance's Advocate's guess is the home's one switch, shown only while the home offers it.
 A line someone other than the card's answerer wrote carries the same small line as on the Mac, "Revised by …" or "Written by …", and ", after the card closed" on a clarification (`PhoneCardWords.contributor`, generated from `contributorWords`; `docs/card-threads.md`, "Shared cards").
 The body's change bars mark the parts the revised line counts, and the body's task keys open their records: every key of a task the phone holds links, the card's own task's included, as on the Mac (`docs/card-authoring.md`, "Task keys").
 A card that takes replies takes notes on its body as the Mac's do (INF-3296; `docs/card-threads.md`, "Pointing at a card"), once the home is on major 16 or later or lists `card-annotations`.
@@ -3032,6 +3036,8 @@ its button whole wherever the bars are back),
 `cards-copy` (a tap on a card's Copy putting its whole block of text to take out on the clipboard,
 pasted into the card's reply field to read it,
 outside request #501),
+`cards-advocate` (the advocate's mark drawn on a guessed option and button once its switch in Appearance is on,
+gone from a rewritten card and once it is off),
 four keyboard parts (`keyboard-pinned`,
 `keyboard-scrolling`:
 the message box and a card's reply with the keyboard up,

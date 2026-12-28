@@ -27,6 +27,7 @@ import type {
   UsageWrappedQuery,
 } from "@shared/usageReadArgs";
 import type { UsageWrapped, UsageWrappedRefusal } from "@shared/usageWrapped";
+import type { AdvocateGuess } from "./advocate/advocateGuess";
 import type { AxiChannel } from "./axi/channel";
 import type { Batches } from "./batches/batches";
 import type { HomeBrowserDoor } from "./browsers/homeBrowserDoor";
@@ -477,6 +478,8 @@ export type CoreServices = {
   webSearchKeys: SearchKeys;
   /** The Apple push key behind direct phone pushes, kept in Secrets (docs/phone-push.md, "Direct pushes"). */
   phonePushKeys: PhonePushKeys;
+  /** The Advocate's guess switch and the marks its program writes (docs/card-authoring.md, "The advocate's mark"). */
+  advocateGuess: AdvocateGuess;
   /** Live voice models in Settings, and the one call with the first mate (docs/live-voice.md). */
   liveVoice: LiveVoiceModels;
   voiceSamples: VoiceSamples;

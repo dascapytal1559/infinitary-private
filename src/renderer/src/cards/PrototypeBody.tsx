@@ -16,6 +16,7 @@ import { splitSettleFacts } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { wordSaidBody } from "@shared/i18n/said";
 import type {
+  FrameAdvocate,
   FrameAnswers,
   FramePicture,
   FrameQuestioned,
@@ -157,6 +158,8 @@ type BodyProps = {
     body: React.MutableRefObject<RevealBody | null>;
     returnFocus: () => boolean;
   };
+  /** The advocate's mark for the version shown (docs/card-authoring.md, "The advocate's mark"); absent, the body draws none. */
+  advocate?: FrameAdvocate;
   body: string;
   theme: FrameTheme;
   title: string;
@@ -706,6 +709,7 @@ function cardFrameSpec(
     onLiveChange: interaction,
     addresses: true,
     privateSites,
+    ...(props.advocate ? { advocate: props.advocate } : {}),
     onResize: takeHeight,
     ...(props.onFactsLine ? { onFactsLine: props.onFactsLine } : {}),
     // A drawing counts at the frame's own width, once the frame is back at

@@ -5,7 +5,7 @@ import { isPlayableBody } from "../../../src/shared/cardBodyShape";
 import { takesTaskFacts } from "../../../src/shared/cardStanding";
 import { decodedPiece, readCardLibraryPieces } from "../../../src/shared/cardLibraryRead";
 import { cardDataName, cardDataNames, cardLibraryName, demoSources, isReadableLogSource, logSources, parseCardLibraryFileName, playableSoundKind, soundSources, viewablePictures } from "../../../src/shared/cardPictures";
-import { ACTION_VALUE_MAX_BYTES, frameMessageSchema, frameRequestSchema, type FrameAnswers, type FrameMessage } from "../../../src/shared/plugins/bridge";
+import { ACTION_VALUE_MAX_BYTES, type FrameAdvocate, frameAdvocateSchema, frameMessageSchema, frameRequestSchema, type FrameAnswers, type FrameMessage } from "../../../src/shared/plugins/bridge";
 import { FRAME_SANDBOX, frameCsp } from "../../../src/shared/plugins/containment";
 import { buildFrameDocument, type FrameTheme } from "../../../src/shared/plugins/frameDocument";
 import { cardLibraryNames, guardFrameScripts } from "../../../src/shared/plugins/frameBodyGuard";
@@ -49,6 +49,7 @@ declare global {
       fill(answers: unknown): boolean;
       reads(value: CardReads): void; push(channel: string, payload: unknown): void; resync(): void;
       privateSites(sites: string[]): void;
+      advocate(value: unknown): void;
       votes(value: unknown): void; preview(value: Preview): Promise<void>; stylesheet(): string;
     };
   }
@@ -87,6 +88,11 @@ type Input = {
    * links and opens from the body, as on the Mac (src/shared/linkify.ts); `phoneCard.privateSites` hands each change.
    */
   privateSites?: string[];
+  /**
+   * The advocate's mark for the version shown, its words in the phone's language (docs/card-authoring.md, "The
+   * advocate's mark"); `phoneCard.advocate` hands each change.
+   */
+  advocate?: unknown;
 } & CardReads;
 /**
  * The Share panel's finished page (docs/card-links.md, "Sharing from a phone"): the copy the computer built, drawn as the
@@ -169,6 +175,8 @@ let handedBack: { index: number; state: string } | undefined;
 let bodyDrawn = false;
 let linked: string[] = [];
 let privateSites: string[] = [];
+let advocate: FrameAdvocate = { on: false, mark: null };
+const advocateFrom = (value: unknown): FrameAdvocate => frameAdvocateSchema.safeParse(value).data ?? { on: false, mark: null };
 /** The body whose first drawing had this page's accessibility tree rebuilt (`rebuildsAccessibility`). */
 let rebuiltFor: string | undefined;
 /**
@@ -283,6 +291,7 @@ window.addEventListener("message", (event: MessageEvent) => {
     // A Text Size change while the body loaded reaches it before it draws.
     send({ type: "text-scale", scale });
     send({ type: "sites", sites: privateSites });
+    if (advocate.on) send({ type: "advocate", ...advocate });
     if (linked.length > 0) send({ type: "tasks", keys: linked });
     // INF-1562: a picture comes over the connection and waits while the computer is out of reach, so the body draws
     // and takes its height without it; WebKit's fonts.ready alone would wait for every picture.
@@ -468,6 +477,7 @@ async function draw(given: Input, mount: number): Promise<void> {
   const value = worded.body === given.body ? given : { ...given, body: worded.body, ...(given.marks ? { marks: given.marks.map(worded.at) } : {}) };
   input = value;
   privateSites = value.privateSites ?? [];
+  advocate = advocateFrom(value.advocate);
   previewRevision = undefined;
   if (!value.votes) voteInput = undefined;
   scale = textScale(value.textScale);
@@ -637,6 +647,11 @@ window.phoneCard = {
   privateSites(sites) {
     privateSites = sites.filter((site) => typeof site === "string");
     if (documentID) send({ type: "sites", sites: privateSites });
+  },
+  // The switch or this card's guess changed at the computer.
+  advocate(value) {
+    advocate = advocateFrom(value);
+    if (documentID) send({ type: "advocate", ...advocate });
   },
   // The shared card's counts changed, or first came: the frame draws them beside its options.
   votes(value) {

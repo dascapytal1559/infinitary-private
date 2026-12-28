@@ -1144,6 +1144,8 @@ export const pastCardSchema = z.strictObject({
    * the task's whole detail just for it (INF-7602).
    */
   taskKey: z.string().optional(),
+  /** The version shown, by which its advocate's mark is found (`advocate-guess`). */
+  offerId: z.string().optional(),
   author: cardAuthorSchema,
   title: z.string(),
   meta: z.string(),

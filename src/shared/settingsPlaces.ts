@@ -239,6 +239,12 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
   { section: "appearance", item: "side-by-side-views", title: m.settingsAppearanceSideBySide },
   {
     section: "appearance",
+    item: "advocate-guess",
+    title: m.settingsAppearanceAdvocateGuess,
+    words: m.settingsPlaceWordsAdvocateGuess,
+  },
+  {
+    section: "appearance",
     item: "panel-spacing",
     title: m.settingsAppearancePanelSpacing,
     words: m.settingsPlaceWordsPanelSpacing,

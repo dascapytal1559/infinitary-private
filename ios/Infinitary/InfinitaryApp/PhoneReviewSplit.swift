@@ -12,6 +12,8 @@ struct PhoneReviewSplit: View {
     let sending: Bool
     /// Whether the keyboard's chord opens this button's menu.
     let keys: Bool
+    /// The advocate's guess in words when it is this button, else empty.
+    let guessed: String
     let pick: PhoneReviewPick?
     /// Reads what the menu lists, each time it opens.
     let read: @MainActor () async throws -> PhoneJSON
@@ -37,6 +39,12 @@ struct PhoneReviewSplit: View {
         return parts.before + parts.name + parts.after
     }
 
+    private var spokenState: String? {
+        let state = armed ? PhoneMessages.uiCallArmed() : sending ? PhoneMessages.phoneCommonSending() : ""
+        let parts = [state, guessed].filter { !$0.isEmpty }
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
+    }
+
     var body: some View {
         let menu = PhoneReviewMenu(label: label, actionID: id, pick: pick, read: read, choose: choose)
         HStack(spacing: 0) {
@@ -58,7 +66,7 @@ struct PhoneReviewSplit: View {
         .accessibilityHidden(true)
         .overlay {
             HStack(spacing: 0) {
-                PhoneMenuPress(label: spoken, value: armed ? PhoneMessages.uiCallArmed() : sending ? PhoneMessages.phoneCommonSending() : nil,
+                PhoneMenuPress(label: spoken, value: spokenState,
                                identifier: "card-action-\(id)", menu: menu, press: press) { pressed = $0 }
                 PhoneMenuPress(label: PhoneMessages.cardReviewModelChevron(button: label), value: pick?.shown ?? PhoneMessages.recordModelMenuAuto(),
                                identifier: "review-model-\(id)", menu: menu, handle: chevron) { _ in }

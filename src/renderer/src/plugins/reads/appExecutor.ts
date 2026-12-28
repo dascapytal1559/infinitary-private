@@ -124,6 +124,9 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   // The captain's Private sites list: no read names it; a card's links follow it directly.
   "inf:browser:private-sites": (_channel, listener) =>
     window.infinitary.browser.onPrivateSites(listener),
+  // The Advocate's guess switch and its marks: no read names it; cards and Settings follow it directly.
+  "inf:advocate-guess": (_channel, listener) =>
+    window.infinitary.settings.onAdvocateGuess(listener),
   // Counts of votes and notes from cards' links: no read names it; the card corner subscribes directly.
   "inf:card-link-input": (_channel, listener) => window.infinitary.cardLinks.onInput(listener),
   // The release notes the app showed: no read names it; the shell store subscribes directly.

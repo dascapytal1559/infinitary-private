@@ -45,6 +45,7 @@
  * carries no script of its own.
  */
 import { LINE_TAGS, MUTED_CLASS, OPTION_BREAK, OWN_MARK } from "../cardOptionMarks";
+import { FRAME_ADVOCATE_SCRIPT } from "./frameAdvocateScript";
 import { FRAME_QUESTION_SCRIPT } from "./frameQuestionScript";
 import { FRAME_TAG_SCRIPT } from "./frameTagScript";
 
@@ -645,6 +646,7 @@ ${FRAME_QUESTION_SCRIPT}
     if ((applied.length > 0 || unshown) && form.on) readForm();
   }
 ${FRAME_TAG_SCRIPT}
+${FRAME_ADVOCATE_SCRIPT}
   // The field under a Something else row: the app's own, with no name, so
   // its words ride the row's question as "written" and never a question of
   // their own. One line that grows to three (the frame stylesheet).

@@ -119,6 +119,9 @@ const requests = {
   // #660: the captain's Private sites list, by which a card's plain http addresses link (src/shared/linkify.ts); the
   // push of the same name hands each change.
   privateSites: "inf:browser:private-sites",
+  // The fork's own: the Advocate's guess switch and its marks (docs/card-authoring.md, "The advocate's mark"); the push
+  // `inf:advocate-guess` hands each change.
+  advocateGuess: "inf:settings:advocate-guess:get", advocateGuessSet: "inf:settings:advocate-guess:set",
 };
 for (const channel of Object.values(requests)) {
   if (contract.requests[channel]?.reach !== "views") throw new Error(`The phone cannot ask ${channel}`);
@@ -320,6 +323,10 @@ try {
   // The phone lists it, so its home sends the look's crew spotlight, and reads it once its home lists it too.
   const crewSpotlightChange = "crew-spotlight";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${crewSpotlightChange}.md`))) throw new Error(`No contract change ${crewSpotlightChange}`);
+  // The phone lists it, so its home sends a past card's version, and offers the switch once its home lists it too.
+  const { ADVOCATE_GUESS_CHANGE, ADVOCATE_COLORS } = await runner.import<typeof import("../src/shared/advocateGuess.ts")>(join(REPO_ROOT, "src/shared/advocateGuess.ts"));
+  const advocateGuessPush = "inf:advocate-guess";
+  if (!contract.pushes[advocateGuessPush]) throw new Error(`The home pushes no ${advocateGuessPush}`);
   const automationSeveralTimesChange = "automation-several-times";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${automationSeveralTimesChange}.md`))) throw new Error(`No contract change ${automationSeveralTimesChange}`);
   // The phone names a rule's id beside its schedule in a preview only to a home that lists it.
@@ -549,6 +556,11 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     public static let crewGrouping = ${JSON.stringify(crewGroupingChange)}
     public static let crewGroupingNone = ${JSON.stringify(crewGroupingNoneChange)}
     public static let crewSpotlight = ${JSON.stringify(crewSpotlightChange)}
+    public static let advocateGuess = ${JSON.stringify(ADVOCATE_GUESS_CHANGE)}
+    public static let advocateGuessPush = ${JSON.stringify(advocateGuessPush)}
+    /// The mark's pink in each mode, as 0xRRGGBB.
+    public static let advocateDark = 0x${ADVOCATE_COLORS.dark.slice(1)}
+    public static let advocateLight = 0x${ADVOCATE_COLORS.light.slice(1)}
     public static let automationSeveralTimes = ${JSON.stringify(automationSeveralTimesChange)}
     public static let automationPreviewRule = ${JSON.stringify(automationPreviewRuleChange)}
     public static let communityFind = ${JSON.stringify(communityFindChange)}

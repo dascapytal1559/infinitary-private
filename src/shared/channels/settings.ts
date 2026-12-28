@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { addedPanelViewSchema, addedUpdateAnswerSchema } from "../addedItems";
+import { advocateGuessViewSchema } from "../advocateGuess";
 import { approvalModeSchema, crewActionsViewSchema } from "../approvalMode";
 import { claudeCrewModeSchema } from "../claudeCrewMode";
 import { appCostLimitViewSchema, costLimitSchema } from "../costLimit";
@@ -430,6 +431,21 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([z.string(), z.boolean()]),
     response: forkFeatureListSchema,
+  },
+  // The Advocate's guess switch and the marks it shows (docs/card-authoring.md, "The advocate's mark").
+  "inf:settings:advocate-guess:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: advocateGuessViewSchema,
+  },
+  "inf:settings:advocate-guess:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.boolean()]),
+    response: advocateGuessViewSchema,
   },
   // The fork's own read: Settings → Programs (docs/programs-list.md).
   "inf:programs:list": {

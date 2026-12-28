@@ -711,6 +711,9 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         ),
       forkFeatures: () => invoke("inf:fork:features"),
       setForkStar: (name, starred) => invoke("inf:fork:star", name, starred),
+      advocateGuess: () => invoke("inf:settings:advocate-guess:get"),
+      setAdvocateGuess: (on) => invoke("inf:settings:advocate-guess:set", on),
+      onAdvocateGuess: (listener) => subscribe("inf:advocate-guess", listener),
       getRunbooks: () => invoke("inf:settings:runbooks:get"),
       runbookAbout: (id) => invoke("inf:settings:runbooks:about", id),
       runbookFiles: (id) =>
