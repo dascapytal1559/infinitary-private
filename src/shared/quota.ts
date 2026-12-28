@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { accountScoreSchema } from "./accountScores";
 import { quotaBudgetSchema } from "./budget";
 import { panelSignInNameSchema } from "./panelSignIns";
 import type {
@@ -387,6 +388,12 @@ export const quotaSnapshotViewSchema = z.object({
    * from a computer's own snapshot.
    */
   panelSignInNames: z.array(panelSignInNameSchema).optional(),
+  /**
+   * Where each account stands for the next crewmate, on every computer, laid
+   * on by the home (`AccountScores`; docs/quota.md, "An account's score").
+   * Absent from an older home and from a computer's own snapshot.
+   */
+  accountScores: z.array(accountScoreSchema).optional(),
 });
 export type QuotaSnapshotView = z.infer<typeof quotaSnapshotViewSchema>;
 

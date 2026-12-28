@@ -63,6 +63,8 @@ export type AccountCandidate = {
    * absent means unmeasurable, which is never ranked as zero.
    */
   spendPriority?: number;
+  /** The window that score came from (`ScopeSignals.decidingWindowId`). */
+  decidingWindowId?: string;
   /**
    * Whether the account scope is projected to last through every reset at
    * its observed burn (INF-898); absent means unknown.
@@ -366,7 +368,10 @@ function reserveRemaining(candidate: AccountCandidate): number | undefined {
 }
 
 /** The first mate's account while its floor keeps it from crew work. */
-function reserved(candidate: AccountCandidate, protect: AccountSelectionInput["protect"]): boolean {
+export function reserved(
+  candidate: AccountCandidate,
+  protect: AccountSelectionInput["protect"],
+): boolean {
   if (candidate.accountId !== protect?.accountId) return false;
   const left = reserveRemaining(candidate);
   return typeof left !== "number" || left <= protect.floorPercent;

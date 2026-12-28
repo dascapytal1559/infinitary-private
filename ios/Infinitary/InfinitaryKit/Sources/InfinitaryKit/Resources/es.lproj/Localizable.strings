@@ -8150,6 +8150,7 @@
 "settingsPanelsWaitsForKnowledge" = "Aparece cuando haya conocimiento";
 "settingsPanelsWaitsForRule" = "Aparece cuando se guarda una regla";
 "settingsPersonalResourcesPolicyRefused" = "La política de tu organización desactiva las instrucciones y habilidades globales en esta computadora, así que siguen desactivadas.";
+"settingsPhoneAccountScores" = "Cada número es la puntuación de una cuenta: cuánto urge usar su asignación.";
 "settingsPhoneAccountsThere" = "Los inicios de sesión se quedan en %1$@. Agrega, pausa o quita una cuenta allí.";
 "settingsPhoneAutomationLead" = "Indicaciones que tu primer oficial recibe según una programación.";
 "settingsPhoneAutomationUnreadable" = "%1$@ · no se puede leer";
@@ -9035,6 +9036,7 @@
 "settingsSubscriptionsFirstmateAccountTag" = "primer oficial";
 "settingsSubscriptionsFirstmateAccountTagTitle" = "Tu primer oficial funciona con esta cuenta";
 "settingsSubscriptionsHeading" = "Suscripciones de IA";
+"settingsSubscriptionsKeptForFirstMate" = "reservada para el primer oficial";
 "settingsSubscriptionsKindSubscription" = "suscripción";
 "settingsSubscriptionsMenuCheckModels" = "Buscar modelos nuevos";
 "settingsSubscriptionsMenuCheckModelsDetail" = "No usa asignación";
@@ -9082,8 +9084,6 @@
 "settingsSubscriptionsNotActive" = "no activa";
 "settingsSubscriptionsNotChosenYet" = "Sin elegir todavía";
 "settingsSubscriptionsNotReady" = "no está lista";
-"settingsSubscriptionsOnPace" = "al ritmo";
-"settingsSubscriptionsOnPaceAll" = "al ritmo ✓";
 "settingsSubscriptionsOneAtATime" = "una a la vez";
 "settingsSubscriptionsOneAtATimeNoneActive" = "una a la vez · ninguna activa";
 "settingsSubscriptionsPaused" = "en pausa";
@@ -9110,6 +9110,17 @@
 "settingsSubscriptionsRetry" = "Reintentar";
 "settingsSubscriptionsRetrying" = "Reintentando...";
 "settingsSubscriptionsRowActions" = "Acciones de %1$@";
+"settingsSubscriptionsScore" = "Puntuación";
+"settingsSubscriptionsScoreFromLabel" = "Puntuación %1$@, según %2$@.";
+"settingsSubscriptionsScoreKeptLabel" = "Sin puntuación: lo que queda se reserva para tu primer oficial.";
+"settingsSubscriptionsScoreLabel" = "Puntuación %1$@.";
+"settingsSubscriptionsScoreNamedOnlyLabel" = "Ningún nivel usa sus modelos, así que solo recibe tareas que indiquen uno de ellos.";
+"settingsSubscriptionsScoreNext" = "siguiente";
+"settingsSubscriptionsScoreNextLabel" = "La siguiente tarea normal va a esta cuenta.";
+"settingsSubscriptionsScoreOther" = "%2$@ da %1$@.";
+"settingsSubscriptionsScoreOtherNamed" = "%2$@ da %1$@, solo para tareas que indiquen su modelo.";
+"settingsSubscriptionsScoreSpentLabel" = "Puntuación %1$@: la asignación está agotada.";
+"settingsSubscriptionsScoreUnreadLabel" = "Sin puntuación mientras no haya una lectura actual de la asignación.";
 "settingsSubscriptionsSentThrough" = "enviado a través de %1$@";
 "settingsSubscriptionsSignIn" = "Iniciar sesión";
 "settingsSubscriptionsSignInAgainState" = "Vuelve a iniciar sesión.";

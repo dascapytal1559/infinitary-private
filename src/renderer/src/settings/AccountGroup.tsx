@@ -1,3 +1,4 @@
+import type { AccountScore } from "@shared/accountScores";
 import type { AccountView } from "@shared/accounts";
 import type { AllowanceReaderCheck } from "@shared/allowanceReader";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
@@ -138,6 +139,7 @@ export function AccountGroup({
   accounts,
   providers,
   quotaRow,
+  score,
   signInNames,
   flows,
   busyProviderId,
@@ -158,6 +160,8 @@ export function AccountGroup({
   /** The providers its computer offers, in catalog order. */
   providers: readonly ProviderView[];
   quotaRow: (account: AccountView) => QuotaProviderView | undefined;
+  /** Where the home says the account stands for the next crewmate (`accountScoreOf`). */
+  score?: (account: AccountView) => AccountScore | undefined;
   /** The home's own list (`QuotaSnapshotView.panelSignInNames`), which names a computer's accounts too. */
   signInNames?: readonly PanelSignInName[] | undefined;
   flows: readonly SignInView[];
@@ -341,6 +345,7 @@ export function AccountGroup({
               account={account}
               providerName={providerName(account.providerId)}
               {...(quotaRow(account) ? { quotaRow: quotaRow(account) } : {})}
+              score={score?.(account)}
               claudeName={claudeAccountName(account, signInNames)}
               isFlagship={more.isFlagship ?? false}
               hasModels={more.hasModels ?? false}

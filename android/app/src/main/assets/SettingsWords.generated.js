@@ -8396,6 +8396,41 @@ var PhoneSettingsWords = (function(exports) {
     }
     return `Ask about this`;
   }
+  function settingsPhoneAccountScores() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل رقم هو درجة حساب: مدى قرب الوقت الذي ينبغي فيه استخدام رصيده.`;
+      case "cs":
+        return `Každé číslo je skóre účtu: jak brzy by se měl využít jeho limit.`;
+      case "de":
+        return `Jede Zahl ist der Score eines Kontos: wie bald sein Kontingent genutzt werden sollte.`;
+      case "es":
+        return `Cada número es la puntuación de una cuenta: cuánto urge usar su asignación.`;
+      case "fr":
+        return `Chaque nombre est le score d’un compte : l’urgence d’utiliser son allocation.`;
+      case "ja":
+        return `数字は各アカウントのスコアで、利用枠をどれだけ早く使うべきかを示します。`;
+      case "ko":
+        return `각 숫자는 계정의 점수로, 사용 한도를 얼마나 빨리 써야 하는지를 나타내요.`;
+      case "pl":
+        return `Każda liczba to wynik konta: jak szybko należy wykorzystać jego limit.`;
+      case "pt-BR":
+        return `Cada número é a pontuação de uma conta: a urgência de usar sua franquia.`;
+      case "ru":
+        return `Каждое число — оценка аккаунта: насколько скоро стоит использовать его лимит.`;
+      case "vi":
+        return `Mỗi con số là điểm của một tài khoản: nên dùng hạn mức của nó sớm đến mức nào.`;
+      case "zh-Hans":
+        return `每个数字是一个账户的分数：表示它的额度应该多快用掉。`;
+      case "zh-Hant":
+        return `每個數字是一個帳號的分數：表示它的額度應該多快用掉。`;
+      case "en-XA":
+        return `[Éáçĥ ñûɱƀéŕ îš áñ áççöûñţ'š šçöŕé: ĥöŵ šööñ îţš áļļöŵáñçé šĥöûļð ƀé ûšéð. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each number is an account's score: how soon its allowance should be used.‬`;
+    }
+    return `Each number is an account's score: how soon its allowance should be used.`;
+  }
   function settingsPhoneAccountsThere(input) {
     const home = input.home;
     switch (currentLanguage()) {
@@ -16787,40 +16822,40 @@ var PhoneSettingsWords = (function(exports) {
     return `Extra usage on`;
   }
   function settingsSubscriptionsCreditsClaudeAvailableUsed(input) {
-    const percent = input.percent;
+    const percent2 = input.percent;
     switch (currentLanguage()) {
       case "ar":
-        return `الاستخدام الإضافي مفعّل · استُخدم ${percent}% من حدّك الشهري`;
+        return `الاستخدام الإضافي مفعّل · استُخدم ${percent2}% من حدّك الشهري`;
       case "cs":
-        return `Využití navíc zapnuto · využito ${percent} % vašeho měsíčního limitu`;
+        return `Využití navíc zapnuto · využito ${percent2} % vašeho měsíčního limitu`;
       case "de":
-        return `Zusätzliche Nutzung an · ${percent} % deines Monatslimits verbraucht`;
+        return `Zusätzliche Nutzung an · ${percent2} % deines Monatslimits verbraucht`;
       case "es":
-        return `Uso adicional activado · ${percent} % de tu límite mensual usado`;
+        return `Uso adicional activado · ${percent2} % de tu límite mensual usado`;
       case "fr":
-        return `Utilisation supplémentaire activée · ${percent} % de votre limite mensuelle utilisés`;
+        return `Utilisation supplémentaire activée · ${percent2} % de votre limite mensuelle utilisés`;
       case "ja":
-        return `追加使用量オン · 月間上限の${percent}%を使用`;
+        return `追加使用量オン · 月間上限の${percent2}%を使用`;
       case "ko":
-        return `추가 사용량 켜짐 · 월 한도의 ${percent}% 사용`;
+        return `추가 사용량 켜짐 · 월 한도의 ${percent2}% 사용`;
       case "pl":
-        return `Dodatkowe użycie włączone · wykorzystano ${percent}% twojego limitu miesięcznego`;
+        return `Dodatkowe użycie włączone · wykorzystano ${percent2}% twojego limitu miesięcznego`;
       case "pt-BR":
-        return `Uso extra ativado · ${percent}% do seu limite mensal usado`;
+        return `Uso extra ativado · ${percent2}% do seu limite mensal usado`;
       case "ru":
-        return `Дополнительное использование включено · израсходовано ${percent} % месячного лимита`;
+        return `Дополнительное использование включено · израсходовано ${percent2} % месячного лимита`;
       case "vi":
-        return `Mức dùng thêm đang bật · đã dùng ${percent}% giới hạn tháng của bạn`;
+        return `Mức dùng thêm đang bật · đã dùng ${percent2}% giới hạn tháng của bạn`;
       case "zh-Hans":
-        return `额外用量已开启 · 已用每月上限的 ${percent}%`;
+        return `额外用量已开启 · 已用每月上限的 ${percent2}%`;
       case "zh-Hant":
-        return `額外用量已開啟 · 已用每月上限的 ${percent}%`;
+        return `額外用量已開啟 · 已用每月上限的 ${percent2}%`;
       case "en-XA":
-        return `[Éẋţŕá ûšáĝé öñ · ${percent}% öƒ ýöûŕ ɱöñţĥļý ļîɱîţ ûšéð ~~~~~~~~~~~~~~~]`;
+        return `[Éẋţŕá ûšáĝé öñ · ${percent2}% öƒ ýöûŕ ɱöñţĥļý ļîɱîţ ûšéð ~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Extra usage on · ‬${percent}‮% of your monthly limit used‬`;
+        return `‮Extra usage on · ‬${percent2}‮% of your monthly limit used‬`;
     }
-    return `Extra usage on · ${percent}% of your monthly limit used`;
+    return `Extra usage on · ${percent2}% of your monthly limit used`;
   }
   function settingsSubscriptionsCreditsClaudeInUse() {
     switch (currentLanguage()) {
@@ -16858,40 +16893,40 @@ var PhoneSettingsWords = (function(exports) {
     return `Answering on extra usage now`;
   }
   function settingsSubscriptionsCreditsClaudeInUseUsed(input) {
-    const percent = input.percent;
+    const percent2 = input.percent;
     switch (currentLanguage()) {
       case "ar":
-        return `يجيب الآن على الاستخدام الإضافي · استُخدم ${percent}% من حدّك الشهري`;
+        return `يجيب الآن على الاستخدام الإضافي · استُخدم ${percent2}% من حدّك الشهري`;
       case "cs":
-        return `Teď odpovídá z využití navíc · využito ${percent} % vašeho měsíčního limitu`;
+        return `Teď odpovídá z využití navíc · využito ${percent2} % vašeho měsíčního limitu`;
       case "de":
-        return `Antwortet gerade über zusätzliche Nutzung · ${percent} % deines Monatslimits verbraucht`;
+        return `Antwortet gerade über zusätzliche Nutzung · ${percent2} % deines Monatslimits verbraucht`;
       case "es":
-        return `Respondiendo ahora con uso adicional · ${percent} % de tu límite mensual usado`;
+        return `Respondiendo ahora con uso adicional · ${percent2} % de tu límite mensual usado`;
       case "fr":
-        return `Répond en ce moment sur l’utilisation supplémentaire · ${percent} % de votre limite mensuelle utilisés`;
+        return `Répond en ce moment sur l’utilisation supplémentaire · ${percent2} % de votre limite mensuelle utilisés`;
       case "ja":
-        return `現在、追加使用量で応答中 · 月間上限の${percent}%を使用`;
+        return `現在、追加使用量で応答中 · 月間上限の${percent2}%を使用`;
       case "ko":
-        return `지금 추가 사용량으로 응답 중 · 월 한도의 ${percent}% 사용`;
+        return `지금 추가 사용량으로 응답 중 · 월 한도의 ${percent2}% 사용`;
       case "pl":
-        return `Odpowiada teraz w ramach dodatkowego użycia · wykorzystano ${percent}% twojego limitu miesięcznego`;
+        return `Odpowiada teraz w ramach dodatkowego użycia · wykorzystano ${percent2}% twojego limitu miesięcznego`;
       case "pt-BR":
-        return `Respondendo agora com uso extra · ${percent}% do seu limite mensal usado`;
+        return `Respondendo agora com uso extra · ${percent2}% do seu limite mensal usado`;
       case "ru":
-        return `Сейчас ответы идут за счёт дополнительного использования · израсходовано ${percent} % месячного лимита`;
+        return `Сейчас ответы идут за счёт дополнительного использования · израсходовано ${percent2} % месячного лимита`;
       case "vi":
-        return `Hiện đang trả lời bằng mức dùng thêm · đã dùng ${percent}% giới hạn tháng của bạn`;
+        return `Hiện đang trả lời bằng mức dùng thêm · đã dùng ${percent2}% giới hạn tháng của bạn`;
       case "zh-Hans":
-        return `正在使用额外用量回答 · 已用每月上限的 ${percent}%`;
+        return `正在使用额外用量回答 · 已用每月上限的 ${percent2}%`;
       case "zh-Hant":
-        return `正在使用額外用量回答 · 已用每月上限的 ${percent}%`;
+        return `正在使用額外用量回答 · 已用每月上限的 ${percent2}%`;
       case "en-XA":
-        return `[Åñšŵéŕîñĝ öñ éẋţŕá ûšáĝé ñöŵ · ${percent}% öƒ ýöûŕ ɱöñţĥļý ļîɱîţ ûšéð ~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Åñšŵéŕîñĝ öñ éẋţŕá ûšáĝé ñöŵ · ${percent2}% öƒ ýöûŕ ɱöñţĥļý ļîɱîţ ûšéð ~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Answering on extra usage now · ‬${percent}‮% of your monthly limit used‬`;
+        return `‮Answering on extra usage now · ‬${percent2}‮% of your monthly limit used‬`;
     }
-    return `Answering on extra usage now · ${percent}% of your monthly limit used`;
+    return `Answering on extra usage now · ${percent2}% of your monthly limit used`;
   }
   function settingsSubscriptionsCreditsClaudeOff() {
     switch (currentLanguage()) {
@@ -17844,6 +17879,41 @@ var PhoneSettingsWords = (function(exports) {
     }
     return `Your first mate runs on this account`;
   }
+  function settingsSubscriptionsKeptForFirstMate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `محجوز لنائب القبطان`;
+      case "cs":
+        return `pro prvního důstojníka`;
+      case "de":
+        return `für ersten Offizier reserviert`;
+      case "es":
+        return `reservada para el primer oficial`;
+      case "fr":
+        return `réservée au second`;
+      case "ja":
+        return `一等航海士用に確保`;
+      case "ko":
+        return `일등항해사용으로 남겨 둠`;
+      case "pl":
+        return `dla pierwszego oficera`;
+      case "pt-BR":
+        return `reservada para o imediato`;
+      case "ru":
+        return `оставлен старпому`;
+      case "vi":
+        return `dành cho thuyền phó`;
+      case "zh-Hans":
+        return `留给大副`;
+      case "zh-Hant":
+        return `留給大副`;
+      case "en-XA":
+        return `[ķéþţ ƒöŕ ƒîŕšţ ɱáţé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮kept for first mate‬`;
+    }
+    return `kept for first mate`;
+  }
   function settingsSubscriptionsKindSubscription() {
     switch (currentLanguage()) {
       case "ar":
@@ -18019,76 +18089,6 @@ var PhoneSettingsWords = (function(exports) {
         return `‮not ready‬`;
     }
     return `not ready`;
-  }
-  function settingsSubscriptionsOnPace() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الوتيرة مناسبة`;
-      case "cs":
-        return `podle plánu`;
-      case "de":
-        return `im Plan`;
-      case "es":
-        return `al ritmo`;
-      case "fr":
-        return `dans le rythme`;
-      case "ja":
-        return `ペースどおり`;
-      case "ko":
-        return `속도 적정`;
-      case "pl":
-        return `w normie`;
-      case "pt-BR":
-        return `no ritmo`;
-      case "ru":
-        return `в норме`;
-      case "vi":
-        return `đúng nhịp`;
-      case "zh-Hans":
-        return `正常`;
-      case "zh-Hant":
-        return `剛好`;
-      case "en-XA":
-        return `[öñ þáçé ~~~]`;
-      case "ar-XB":
-        return `‮on pace‬`;
-    }
-    return `on pace`;
-  }
-  function settingsSubscriptionsOnPaceAll() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الوتيرة مناسبة ✓`;
-      case "cs":
-        return `podle plánu ✓`;
-      case "de":
-        return `im Plan ✓`;
-      case "es":
-        return `al ritmo ✓`;
-      case "fr":
-        return `dans le rythme ✓`;
-      case "ja":
-        return `ペースどおり ✓`;
-      case "ko":
-        return `속도 적정 ✓`;
-      case "pl":
-        return `w normie ✓`;
-      case "pt-BR":
-        return `no ritmo ✓`;
-      case "ru":
-        return `в норме ✓`;
-      case "vi":
-        return `đúng nhịp ✓`;
-      case "zh-Hans":
-        return `正常 ✓`;
-      case "zh-Hant":
-        return `剛好 ✓`;
-      case "en-XA":
-        return `[öñ þáçé ✓ ~~~]`;
-      case "ar-XB":
-        return `‮on pace ✓‬`;
-    }
-    return `on pace ✓`;
   }
   function settingsSubscriptionsOneAtATime() {
     switch (currentLanguage()) {
@@ -18467,6 +18467,629 @@ var PhoneSettingsWords = (function(exports) {
       default:
         return `${count} saved resets · use one on ${site}`;
     }
+  }
+  function settingsSubscriptionsScoreFromLabel(input) {
+    const score = input.score;
+    const window = input.window;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدرجة ${score}، ويحددها ${window}.`;
+      case "cs":
+        return `Skóre ${score}, určuje ho ${window}.`;
+      case "de":
+        return `Score ${score}, bestimmt durch ${window}.`;
+      case "es":
+        return `Puntuación ${score}, según ${window}.`;
+      case "fr":
+        return `Score ${score}, fixé par ${window}.`;
+      case "ja":
+        return `スコア ${score}（${window} で決定）。`;
+      case "ko":
+        return `점수 ${score}, 기준: ${window}.`;
+      case "pl":
+        return `Wynik ${score}, decyduje ${window}.`;
+      case "pt-BR":
+        return `Pontuação ${score}, definida por ${window}.`;
+      case "ru":
+        return `Оценка ${score}, её определяет ${window}.`;
+      case "vi":
+        return `Điểm ${score}, do ${window} quyết định.`;
+      case "zh-Hans":
+        return `分数 ${score}，由 ${window} 决定。`;
+      case "zh-Hant":
+        return `分數 ${score}，由 ${window} 決定。`;
+      case "en-XA":
+        return `[Šçöŕé ${score}, šéţ ƀý ${window}. ~~~~~~]`;
+      case "ar-XB":
+        return `‮Score ‬${score}‮, set by ‬${window}‮.‬`;
+    }
+    return `Score ${score}, set by ${window}.`;
+  }
+  function settingsSubscriptionsScoreKeptLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا درجة: ما تبقى محجوز لنائب القبطان.`;
+      case "cs":
+        return `Bez skóre: zbytek je vyhrazený pro vašeho prvního důstojníka.`;
+      case "de":
+        return `Kein Score: Der Rest bleibt für deinen ersten Offizier reserviert.`;
+      case "es":
+        return `Sin puntuación: lo que queda se reserva para tu primer oficial.`;
+      case "fr":
+        return `Pas de score : ce qui reste est réservé à votre second.`;
+      case "ja":
+        return `スコアなし：残りは一等航海士のために確保されています。`;
+      case "ko":
+        return `점수 없음: 남은 한도는 일등항해사를 위해 남겨 두었어요.`;
+      case "pl":
+        return `Brak wyniku: reszta jest zarezerwowana dla twojego pierwszego oficera.`;
+      case "pt-BR":
+        return `Sem pontuação: o que resta fica reservado para seu imediato.`;
+      case "ru":
+        return `Оценки нет: остаток оставлен вашему старпому.`;
+      case "vi":
+        return `Không có điểm: phần còn lại được dành cho thuyền phó của bạn.`;
+      case "zh-Hans":
+        return `没有分数：剩余额度留给你的大副。`;
+      case "zh-Hant":
+        return `沒有分數：剩餘額度留給你的大副。`;
+      case "en-XA":
+        return `[Ñö šçöŕé: ŵĥáţ îš ļéƒţ îš ķéþţ ƒöŕ ýöûŕ ƒîŕšţ ɱáţé. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No score: what is left is kept for your first mate.‬`;
+    }
+    return `No score: what is left is kept for your first mate.`;
+  }
+  function settingsSubscriptionsScoreLabel(input) {
+    const score = input.score;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدرجة ${score}.`;
+      case "cs":
+        return `Skóre ${score}.`;
+      case "de":
+        return `Score ${score}.`;
+      case "es":
+        return `Puntuación ${score}.`;
+      case "fr":
+        return `Score ${score}.`;
+      case "ja":
+        return `スコア ${score}。`;
+      case "ko":
+        return `점수 ${score}.`;
+      case "pl":
+        return `Wynik ${score}.`;
+      case "pt-BR":
+        return `Pontuação ${score}.`;
+      case "ru":
+        return `Оценка ${score}.`;
+      case "vi":
+        return `Điểm ${score}.`;
+      case "zh-Hans":
+        return `分数 ${score}。`;
+      case "zh-Hant":
+        return `分數 ${score}。`;
+      case "en-XA":
+        return `[Šçöŕé ${score}. ~~~]`;
+      case "ar-XB":
+        return `‮Score ‬${score}‮.‬`;
+    }
+    return `Score ${score}.`;
+  }
+  function settingsSubscriptionsScoreNamedOnlyLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستخدم أي مستوى نماذجه، لذا لا تذهب إليه إلا مهمة تحدد أحدها.`;
+      case "cs":
+        return `Žádná úroveň nepoužívá jeho modely, takže dostane jen úkol, který některý z nich určí.`;
+      case "de":
+        return `Keine Stufe nutzt seine Modelle, daher geht nur eine Aufgabe, die eines davon nennt, an dieses Konto.`;
+      case "es":
+        return `Ningún nivel usa sus modelos, así que solo recibe tareas que indiquen uno de ellos.`;
+      case "fr":
+        return `Aucun niveau n’utilise ses modèles : seule une tâche qui en indique un lui est confiée.`;
+      case "ja":
+        return `どのレベルもこのアカウントのモデルを使わないため、そのモデルを指定したタスクだけが使います。`;
+      case "ko":
+        return `이 계정의 모델을 쓰는 수준이 없어서, 그 모델을 지정한 작업만 실행돼요.`;
+      case "pl":
+        return `Żaden poziom nie używa jego modeli, więc trafi tu tylko zadanie, które wskaże jeden z nich.`;
+      case "pt-BR":
+        return `Nenhum nível usa os modelos dela, então só recebe tarefas que indiquem um deles.`;
+      case "ru":
+        return `Ни один уровень не использует его модели, поэтому он получит только задачу, где указана одна из них.`;
+      case "vi":
+        return `Không mức nào dùng các mô hình của tài khoản này, nên chỉ tác vụ chỉ định một mô hình trong đó mới dùng nó.`;
+      case "zh-Hans":
+        return `没有级别使用它的模型，因此只有指定其中某个模型的任务才会使用它。`;
+      case "zh-Hant":
+        return `沒有等級使用它的模型，因此只有指定其中某個模型的任務才會使用它。`;
+      case "en-XA":
+        return `[Ñö ļéṽéļ ûšéš îţš ɱöðéļš, šö öñļý á ţášķ ţĥáţ ñáɱéš öñé ĝöéš ţö îţ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No level uses its models, so only a task that names one goes to it.‬`;
+    }
+    return `No level uses its models, so only a task that names one goes to it.`;
+  }
+  function settingsSubscriptionsScoreNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التالي`;
+      case "cs":
+        return `další`;
+      case "de":
+        return `nächstes`;
+      case "es":
+        return `siguiente`;
+      case "fr":
+        return `suivant`;
+      case "ja":
+        return `次`;
+      case "ko":
+        return `다음`;
+      case "pl":
+        return `następne`;
+      case "pt-BR":
+        return `próxima`;
+      case "ru":
+        return `следующий`;
+      case "vi":
+        return `kế tiếp`;
+      case "zh-Hans":
+        return `下一个`;
+      case "zh-Hant":
+        return `下一個`;
+      case "en-XA":
+        return `[ñéẋţ ~~]`;
+      case "ar-XB":
+        return `‮next‬`;
+    }
+    return `next`;
+  }
+  function settingsSubscriptionsScoreNextLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المهمة العادية التالية تذهب إلى هذا الحساب.`;
+      case "cs":
+        return `Další běžný úkol dostane tento účet.`;
+      case "de":
+        return `Die nächste gewöhnliche Aufgabe geht an dieses Konto.`;
+      case "es":
+        return `La siguiente tarea normal va a esta cuenta.`;
+      case "fr":
+        return `La prochaine tâche ordinaire ira à ce compte.`;
+      case "ja":
+        return `次の通常のタスクはこのアカウントで動きます。`;
+      case "ko":
+        return `다음 일반 작업은 이 계정에서 실행돼요.`;
+      case "pl":
+        return `Następne zwykłe zadanie trafi na to konto.`;
+      case "pt-BR":
+        return `A próxima tarefa comum vai para esta conta.`;
+      case "ru":
+        return `Следующая обычная задача уйдёт этому аккаунту.`;
+      case "vi":
+        return `Tác vụ thông thường kế tiếp sẽ dùng tài khoản này.`;
+      case "zh-Hans":
+        return `下一个普通任务会使用这个账户。`;
+      case "zh-Hant":
+        return `下一個一般任務會使用這個帳號。`;
+      case "en-XA":
+        return `[Ţĥé ñéẋţ öŕðîñáŕý ţášķ ĝöéš ţö ţĥîš áççöûñţ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The next ordinary task goes to this account.‬`;
+    }
+    return `The next ordinary task goes to this account.`;
+  }
+  function settingsSubscriptionsScoreOther(input) {
+    const score = input.score;
+    const window = input.window;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${window} يعطي ${score}.`;
+      case "cs":
+        return `${window} dává ${score}.`;
+      case "de":
+        return `${window} ergibt ${score}.`;
+      case "es":
+        return `${window} da ${score}.`;
+      case "fr":
+        return `${window} donne ${score}.`;
+      case "ja":
+        return `${window} では ${score}。`;
+      case "ko":
+        return `${window} 기준으로는 ${score}.`;
+      case "pl":
+        return `${window} daje ${score}.`;
+      case "pt-BR":
+        return `${window} dá ${score}.`;
+      case "ru":
+        return `${window} даёт ${score}.`;
+      case "vi":
+        return `${window} cho ${score}.`;
+      case "zh-Hans":
+        return `按 ${window} 计算为 ${score}。`;
+      case "zh-Hant":
+        return `依 ${window} 計算為 ${score}。`;
+      case "en-XA":
+        return `[${window} ĝîṽéš ${score}. ~~~]`;
+      case "ar-XB":
+        return `${window}‮ gives ‬${score}‮.‬`;
+    }
+    return `${window} gives ${score}.`;
+  }
+  function settingsSubscriptionsScoreOtherNamed(input) {
+    const score = input.score;
+    const window = input.window;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${window} يعطي ${score}، للمهام التي تحدد نموذجه فقط.`;
+      case "cs":
+        return `${window} dává ${score}, jen pro úkoly, které určí jeho model.`;
+      case "de":
+        return `${window} ergibt ${score}, nur für Aufgaben, die das Modell nennen.`;
+      case "es":
+        return `${window} da ${score}, solo para tareas que indiquen su modelo.`;
+      case "fr":
+        return `${window} donne ${score}, seulement pour les tâches qui indiquent son modèle.`;
+      case "ja":
+        return `${window} では ${score}（そのモデルを指定したタスクのみ）。`;
+      case "ko":
+        return `${window} 기준으로는 ${score}, 그 모델을 지정한 작업에만 해당해요.`;
+      case "pl":
+        return `${window} daje ${score}, tylko dla zadań, które wskażą ten model.`;
+      case "pt-BR":
+        return `${window} dá ${score}, só para tarefas que indiquem o modelo.`;
+      case "ru":
+        return `${window} даёт ${score}, только для задач, где указана эта модель.`;
+      case "vi":
+        return `${window} cho ${score}, chỉ với tác vụ chỉ định mô hình đó.`;
+      case "zh-Hans":
+        return `按 ${window} 计算为 ${score}，仅适用于指定该模型的任务。`;
+      case "zh-Hant":
+        return `依 ${window} 計算為 ${score}，僅適用於指定該模型的任務。`;
+      case "en-XA":
+        return `[${window} ĝîṽéš ${score}, öñļý ƒöŕ ţášķš ţĥáţ ñáɱé îţš ɱöðéļ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${window}‮ gives ‬${score}‮, only for tasks that name its model.‬`;
+    }
+    return `${window} gives ${score}, only for tasks that name its model.`;
+  }
+  function settingsSubscriptionsScoreSpentLabel(input) {
+    const score = input.score;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدرجة ${score}: نفد الرصيد.`;
+      case "cs":
+        return `Skóre ${score}: limit je vyčerpaný.`;
+      case "de":
+        return `Score ${score}: Das Kontingent ist aufgebraucht.`;
+      case "es":
+        return `Puntuación ${score}: la asignación está agotada.`;
+      case "fr":
+        return `Score ${score} : l’allocation est épuisée.`;
+      case "ja":
+        return `スコア ${score}：利用枠を使い切りました。`;
+      case "ko":
+        return `점수 ${score}: 사용 한도를 다 썼어요.`;
+      case "pl":
+        return `Wynik ${score}: limit jest wyczerpany.`;
+      case "pt-BR":
+        return `Pontuação ${score}: a franquia está esgotada.`;
+      case "ru":
+        return `Оценка ${score}: лимит исчерпан.`;
+      case "vi":
+        return `Điểm ${score}: hạn mức đã hết.`;
+      case "zh-Hans":
+        return `分数 ${score}：额度已用完。`;
+      case "zh-Hant":
+        return `分數 ${score}：額度已用完。`;
+      case "en-XA":
+        return `[Šçöŕé ${score}: ţĥé áļļöŵáñçé îš ûšéð ûþ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Score ‬${score}‮: the allowance is used up.‬`;
+    }
+    return `Score ${score}: the allowance is used up.`;
+  }
+  function settingsSubscriptionsScoreTasks(input) {
+    const count = formatNumber(input.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input.count)) {
+          case "zero":
+            return `لا تُحتسب أي مهمة (${count}).`;
+          case "one":
+            return `تُحتسب ${count} مهمة جارية أو أُسندت للتو.`;
+          case "two":
+            return `تُحتسب ${count} مهمتان جاريتان أو أُسندتا للتو.`;
+          case "few":
+            return `تُحتسب ${count} مهام جارية أو أُسندت للتو.`;
+          case "many":
+            return `تُحتسب ${count} مهمة جارية أو أُسندت للتو.`;
+          default:
+            return `تُحتسب ${count} مهمة جارية أو أُسندت للتو.`;
+        }
+      case "cs":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Počítá se ${count} běžící nebo právě zadaný úkol.`;
+          case "few":
+            return `Počítají se ${count} běžící nebo právě zadané úkoly.`;
+          case "many":
+            return `Počítá se ${count} běžícího nebo právě zadaného úkolu.`;
+          default:
+            return `Počítá se ${count} běžících nebo právě zadaných úkolů.`;
+        }
+      case "de":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} laufende oder gerade vergebene Aufgabe zählt mit.`;
+          default:
+            return `${count} laufende oder gerade vergebene Aufgaben zählen mit.`;
+        }
+      case "es":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Cuenta ${count} tarea en curso o recién asignada.`;
+          case "many":
+            return `Cuentan ${count} de tareas en curso o recién asignadas.`;
+          default:
+            return `Cuentan ${count} tareas en curso o recién asignadas.`;
+        }
+      case "fr":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} tâche en cours ou tout juste attribuée compte.`;
+          case "many":
+            return `${count} de tâches en cours ou tout juste attribuées comptent.`;
+          default:
+            return `${count} tâches en cours ou tout juste attribuées comptent.`;
+        }
+      case "ja":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `実行中または割り当て直後のタスク ${count} 件を含みます。`;
+        }
+      case "ko":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `실행 중이거나 방금 배정된 작업 ${count}개를 반영했어요.`;
+        }
+      case "pl":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Liczy się ${count} trwające lub właśnie przydzielone zadanie.`;
+          case "few":
+            return `Liczą się ${count} trwające lub właśnie przydzielone zadania.`;
+          case "many":
+            return `Liczy się ${count} trwających lub właśnie przydzielonych zadań.`;
+          default:
+            return `Liczy się ${count} trwającego lub właśnie przydzielonego zadania.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} tarefa em andamento ou recém-atribuída conta.`;
+          case "many":
+            return `${count} de tarefas em andamento ou recém-atribuídas contam.`;
+          default:
+            return `${count} tarefas em andamento ou recém-atribuídas contam.`;
+        }
+      case "ru":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Учитывается ${count} выполняемая или только что назначенная задача.`;
+          case "few":
+            return `Учитываются ${count} выполняемые или только что назначенные задачи.`;
+          case "many":
+            return `Учитываются ${count} выполняемых или только что назначенных задач.`;
+          default:
+            return `Учитывается ${count} выполняемой или только что назначенной задачи.`;
+        }
+      case "vi":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `Tính cả ${count} tác vụ đang chạy hoặc vừa được giao.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `已计入 ${count} 个正在运行或刚分配的任务。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `已計入 ${count} 個執行中或剛分配的任務。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `[${count} ŕûññîñĝ öŕ ĵûšţ-þļáçéð ţášķ çöûñţš. ~~~~~~~~~~~~]`;
+          default:
+            return `[${count} ŕûññîñĝ öŕ ĵûšţ-þļáçéð ţášķš çöûñţ. ~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `${count}‮ running or just-placed task counts.‬`;
+          default:
+            return `${count}‮ running or just-placed tasks count.‬`;
+        }
+    }
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `${count} running or just-placed task counts.`;
+      default:
+        return `${count} running or just-placed tasks count.`;
+    }
+  }
+  function settingsSubscriptionsScoreTasksSetAside(input) {
+    const count = formatNumber(input.count);
+    const points = input.points;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input.count)) {
+          case "zero":
+            return `لا تُحتسب أي مهمة (${count})، والمحجوز ${points}.`;
+          case "one":
+            return `تُحتسب ${count} مهمة جارية أو أُسندت للتو وتحجز ${points}.`;
+          case "two":
+            return `تُحتسب ${count} مهمتان جاريتان أو أُسندتا للتو وتحجزان ${points}.`;
+          case "few":
+            return `تُحتسب ${count} مهام جارية أو أُسندت للتو وتحجز ${points}.`;
+          case "many":
+            return `تُحتسب ${count} مهمة جارية أو أُسندت للتو وتحجز ${points}.`;
+          default:
+            return `تُحتسب ${count} مهمة جارية أو أُسندت للتو وتحجز ${points}.`;
+        }
+      case "cs":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Počítá se ${count} běžící nebo právě zadaný úkol a vyhrazuje ${points}.`;
+          case "few":
+            return `Počítají se ${count} běžící nebo právě zadané úkoly a vyhrazují ${points}.`;
+          case "many":
+            return `Počítá se ${count} běžícího nebo právě zadaného úkolu a vyhrazuje ${points}.`;
+          default:
+            return `Počítá se ${count} běžících nebo právě zadaných úkolů a vyhrazuje ${points}.`;
+        }
+      case "de":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} laufende oder gerade vergebene Aufgabe zählt mit und reserviert ${points}.`;
+          default:
+            return `${count} laufende oder gerade vergebene Aufgaben zählen mit und reservieren ${points}.`;
+        }
+      case "es":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Cuenta ${count} tarea en curso o recién asignada, que reserva ${points}.`;
+          case "many":
+            return `Cuentan ${count} de tareas en curso o recién asignadas, que reservan ${points}.`;
+          default:
+            return `Cuentan ${count} tareas en curso o recién asignadas, que reservan ${points}.`;
+        }
+      case "fr":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} tâche en cours ou tout juste attribuée compte et réserve ${points}.`;
+          case "many":
+            return `${count} de tâches en cours ou tout juste attribuées comptent et réservent ${points}.`;
+          default:
+            return `${count} tâches en cours ou tout juste attribuées comptent et réservent ${points}.`;
+        }
+      case "ja":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `実行中または割り当て直後のタスク ${count} 件を含み、${points} を取り置いています。`;
+        }
+      case "ko":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `실행 중이거나 방금 배정된 작업 ${count}개를 반영해 ${points}를 떼어 두었어요.`;
+        }
+      case "pl":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Liczy się ${count} trwające lub właśnie przydzielone zadanie i rezerwuje ${points}.`;
+          case "few":
+            return `Liczą się ${count} trwające lub właśnie przydzielone zadania i rezerwują ${points}.`;
+          case "many":
+            return `Liczy się ${count} trwających lub właśnie przydzielonych zadań i rezerwuje ${points}.`;
+          default:
+            return `Liczy się ${count} trwającego lub właśnie przydzielonego zadania i rezerwuje ${points}.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} tarefa em andamento ou recém-atribuída conta e reserva ${points}.`;
+          case "many":
+            return `${count} de tarefas em andamento ou recém-atribuídas contam e reservam ${points}.`;
+          default:
+            return `${count} tarefas em andamento ou recém-atribuídas contam e reservam ${points}.`;
+        }
+      case "ru":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Учитывается ${count} выполняемая или только что назначенная задача, на неё отложено ${points}.`;
+          case "few":
+            return `Учитываются ${count} выполняемые или только что назначенные задачи, на них отложено ${points}.`;
+          case "many":
+            return `Учитываются ${count} выполняемых или только что назначенных задач, на них отложено ${points}.`;
+          default:
+            return `Учитывается ${count} выполняемой или только что назначенной задачи, на них отложено ${points}.`;
+        }
+      case "vi":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `Tính cả ${count} tác vụ đang chạy hoặc vừa được giao, để dành ${points}.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `已计入 ${count} 个正在运行或刚分配的任务，预留 ${points}。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `已計入 ${count} 個執行中或剛分配的任務，預留 ${points}。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `[${count} ŕûññîñĝ öŕ ĵûšţ-þļáçéð ţášķ çöûñţš áñð šéţš ášîðé ${points}. ~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[${count} ŕûññîñĝ öŕ ĵûšţ-þļáçéð ţášķš çöûñţ áñð šéţ ášîðé ${points}. ~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `${count}‮ running or just-placed task counts and sets aside ‬${points}‮.‬`;
+          default:
+            return `${count}‮ running or just-placed tasks count and set aside ‬${points}‮.‬`;
+        }
+    }
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `${count} running or just-placed task counts and sets aside ${points}.`;
+      default:
+        return `${count} running or just-placed tasks count and set aside ${points}.`;
+    }
+  }
+  function settingsSubscriptionsScoreUnreadLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا درجة من دون قراءة حالية للرصيد.`;
+      case "cs":
+        return `Bez aktuálně načteného limitu není skóre.`;
+      case "de":
+        return `Kein Score ohne aktuellen Kontingentstand.`;
+      case "es":
+        return `Sin puntuación mientras no haya una lectura actual de la asignación.`;
+      case "fr":
+        return `Pas de score sans lecture récente de l’allocation.`;
+      case "ja":
+        return `現在の利用枠の読み取りがないため、スコアはありません。`;
+      case "ko":
+        return `현재 한도 정보가 없어 점수가 없어요.`;
+      case "pl":
+        return `Brak wyniku bez aktualnego odczytu limitu.`;
+      case "pt-BR":
+        return `Sem pontuação enquanto não houver uma leitura atual da franquia.`;
+      case "ru":
+        return `Без свежих данных о лимите оценки нет.`;
+      case "vi":
+        return `Chưa có điểm khi chưa có lần đọc hạn mức hiện tại.`;
+      case "zh-Hans":
+        return `没有当前的额度读数，因此没有分数。`;
+      case "zh-Hant":
+        return `沒有目前的額度讀數，因此沒有分數。`;
+      case "en-XA":
+        return `[Ñö šçöŕé ŵîţĥöûţ á çûŕŕéñţ áļļöŵáñçé ŕéáðîñĝ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No score without a current allowance reading.‬`;
+    }
+    return `No score without a current allowance reading.`;
   }
   function settingsSubscriptionsSentThrough(input) {
     const host = input.host;
@@ -28795,6 +29418,44 @@ ${events}` : prompt;
     limit: costLimitSchema,
     source: _enum(["task", "project", "app"])
   });
+  const accountScoreSchema = object({
+    /** The computer that runs work the account is on; absent for the home's own. */
+    deviceId: string().optional(),
+    accountId: string(),
+    /**
+     * The highest score any of its models would get; absent when there is
+     * none to rank by: no current reading, or held back for the first mate.
+     */
+    score: number().nonnegative().optional(),
+    /** The account a new ordinary task on that computer would get. */
+    next: literal(true).optional(),
+    /** Near the first mate's reserve, so another account takes crew work. */
+    keptForFirstMate: literal(true).optional(),
+    /** Its allowance is used up, by its reading or by the provider's own refusal. */
+    spent: literal(true).optional(),
+    /** No level uses its models: only a task that names one gets this account. */
+    namedOnly: literal(true).optional(),
+    /** The allowance the score comes from, by its window's id on the account's reading. */
+    windowId: string().optional(),
+    /** The running and just-placed tasks counted against it. */
+    tasks: number().int().nonnegative(),
+    /** The percentage points those tasks set aside of that allowance. */
+    points: number().nonnegative(),
+    /** A different score its models with an allowance of their own get, by that window's id. */
+    others: array(
+      object({
+        windowId: string(),
+        score: number().nonnegative(),
+        /** No level uses those models. */
+        namedOnly: literal(true).optional()
+      })
+    ).optional()
+  });
+  function shownScore(score) {
+    const tenths = Math.round(score * 10) / 10;
+    if (tenths === 0) return { value: 0, decimals: 0 };
+    return tenths < 10 ? { value: tenths, decimals: 1 } : { value: Math.round(score), decimals: 0 };
+  }
   const SPEND_PERIODS = ["day", "week", "month"];
   const accountBudgetSchema = object({
     usd: number().finite().positive(),
@@ -29493,7 +30154,13 @@ ${events}` : prompt;
      * those emails, so it never reaches a panel. Absent from an older home and
      * from a computer's own snapshot.
      */
-    panelSignInNames: array(panelSignInNameSchema).optional()
+    panelSignInNames: array(panelSignInNameSchema).optional(),
+    /**
+     * Where each account stands for the next crewmate, on every computer, laid
+     * on by the home (`AccountScores`; docs/quota.md, "An account's score").
+     * Absent from an older home and from a computer's own snapshot.
+     */
+    accountScores: array(accountScoreSchema).optional()
   });
   const catalogModelViewSchema = object({
     /** Quota provider id. */
@@ -36465,6 +37132,7 @@ ${events}` : prompt;
     }
     const isBudgetWindow = (entry) => input.budget === true || entry.window.id === SPEND_WINDOW_ID;
     let spendPriority;
+    let decidingWindowId;
     if (unmeasurableWindowIds.length === 0 && perWindow.length > 0) {
       const long = perWindow.filter(({ window }) => !isSessionWindow(window));
       const scores = (long.length > 0 ? long : perWindow).flatMap((entry) => {
@@ -36474,12 +37142,21 @@ ${events}` : prompt;
         const remainingSeconds = signals.cycleSeconds * signals.timeRemainingPercent / 100;
         const weight = isBudgetWindow(entry) ? 1 : expiryWeight(signals.cycleSeconds, remainingSeconds);
         const timeLeft = Math.max(signals.timeRemainingPercent, LEAST_TIME_REMAINING_PERCENT);
-        return [Math.max(0, remaining) / timeLeft * weight];
+        return [{ id: entry.window.id, score: Math.max(0, remaining) / timeLeft * weight }];
       });
-      let score = scores.length > 0 ? Math.min(...scores) : 1;
-      if (perWindow.some(({ window }) => isSessionWindow(window) && (window.percentRemaining ?? 1) <= 0))
-        score = 0;
-      spendPriority = score;
+      const lowest = scores.reduce(
+        (least, next) => least && least.score <= next.score ? least : next,
+        void 0
+      );
+      spendPriority = lowest?.score ?? 1;
+      decidingWindowId = lowest?.id;
+      const spentSession = perWindow.find(
+        ({ window }) => isSessionWindow(window) && (window.percentRemaining ?? 1) <= 0
+      );
+      if (spentSession) {
+        spendPriority = 0;
+        decidingWindowId = spentSession.window.id;
+      }
     }
     const windowFloor = (entry) => isBudgetWindow(entry) ? CREW_NEAR_FLOOR_PERCENT : 0;
     let triggeredFloor;
@@ -36503,6 +37180,7 @@ ${events}` : prompt;
       pace,
       runway,
       ...spendPriority !== void 0 ? { spendPriority } : {},
+      ...decidingWindowId !== void 0 ? { decidingWindowId } : {},
       ...effectivePercentRemaining !== void 0 ? { nearFloor } : {},
       ...floorPercent !== void 0 ? { floorPercent } : {},
       ...unmeasurableWindowIds.length > 0 ? { unmeasurableWindowIds } : {}
@@ -36573,6 +37251,44 @@ ${events}` : prompt;
     if (days > 0) return hours > 0 ? `${days}d ${hours}h` : `${days}d`;
     if (hours > 0) return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
     return `${minutes}m`;
+  }
+  function accountScoreOf(snapshot, accountId, deviceId) {
+    return snapshot?.accountScores?.find(
+      (score) => score.accountId === accountId && score.deviceId === deviceId
+    );
+  }
+  function figure(score) {
+    const { value, decimals } = shownScore(score);
+    return formatNumber(value, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  }
+  function percent(points) {
+    return formatNumber(points / 100, { style: "percent", maximumFractionDigits: 1 });
+  }
+  function scoreView(score, row) {
+    const windowName = (id) => row?.windows.find((window) => window.id === id)?.label ?? id;
+    const text = score.score === void 0 ? "—" : figure(score.score);
+    const facts = [
+      score.keptForFirstMate ? settingsSubscriptionsScoreKeptLabel() : score.score === void 0 ? settingsSubscriptionsScoreUnreadLabel() : score.spent ? settingsSubscriptionsScoreSpentLabel({ score: text }) : score.windowId === void 0 ? settingsSubscriptionsScoreLabel({ score: text }) : settingsSubscriptionsScoreFromLabel({
+        score: text,
+        window: windowName(score.windowId)
+      }),
+      score.next ? settingsSubscriptionsScoreNextLabel() : void 0,
+      score.namedOnly ? settingsSubscriptionsScoreNamedOnlyLabel() : void 0,
+      score.tasks > 0 ? score.points > 0 ? settingsSubscriptionsScoreTasksSetAside({
+        count: score.tasks,
+        points: percent(score.points)
+      }) : settingsSubscriptionsScoreTasks({ count: score.tasks }) : void 0,
+      ...(score.others ?? []).map((other) => {
+        const words = { window: windowName(other.windowId), score: figure(other.score) };
+        return other.namedOnly ? settingsSubscriptionsScoreOtherNamed(words) : settingsSubscriptionsScoreOther(words);
+      })
+    ];
+    return {
+      text,
+      ...score.next ? { next: settingsSubscriptionsScoreNext() } : {},
+      tone: score.next ? "next" : score.score === void 0 || score.spent || score.score === 0 || score.namedOnly ? "quiet" : "ranked",
+      label: facts.filter(Boolean).join(" ")
+    };
   }
   const SUBSCRIPTIONS_WORDS = {
     /** First-run copy when the machine has no Claude login yet (CD-1=B). */
@@ -36655,11 +37371,11 @@ ${events}` : prompt;
     if (provider === "claude") {
       if (state === "off") return settingsSubscriptionsCreditsClaudeOff();
       if (state === "spent") return settingsSubscriptionsCreditsClaudeSpent();
-      const percent = credits.usedPercent !== void 0 ? formatNumber(Math.round(credits.usedPercent)) : void 0;
+      const percent2 = credits.usedPercent !== void 0 ? formatNumber(Math.round(credits.usedPercent)) : void 0;
       if (credits.inUse) {
-        return percent !== void 0 ? settingsSubscriptionsCreditsClaudeInUseUsed({ percent }) : settingsSubscriptionsCreditsClaudeInUse();
+        return percent2 !== void 0 ? settingsSubscriptionsCreditsClaudeInUseUsed({ percent: percent2 }) : settingsSubscriptionsCreditsClaudeInUse();
       }
-      return percent !== void 0 ? settingsSubscriptionsCreditsClaudeAvailableUsed({ percent }) : settingsSubscriptionsCreditsClaudeAvailable();
+      return percent2 !== void 0 ? settingsSubscriptionsCreditsClaudeAvailableUsed({ percent: percent2 }) : settingsSubscriptionsCreditsClaudeAvailable();
     }
     if (provider === "codex") {
       if (state === "off") return settingsSubscriptionsCreditsCodexOff();
@@ -36720,13 +37436,7 @@ ${events}` : prompt;
     if (row.status === "ok") return row.windows.length > 0 ? "ok" : "no_data";
     return row.status;
   }
-  function runwayVerdict(runway, now, allModels) {
-    if (runway.status === "through_reset") {
-      return {
-        text: allModels ? settingsSubscriptionsOnPaceAll() : settingsSubscriptionsOnPace(),
-        tone: "ok"
-      };
-    }
+  function runwayVerdict(runway, now) {
     if (runway.status === "projected_exhaustion" && runway.projectedExhaustedAtMs !== void 0) {
       return {
         text: settingsSubscriptionsEmptyIn({
@@ -36750,16 +37460,27 @@ ${events}` : prompt;
     }
     if (kind !== "ok" || !row) return void 0;
     const { allModels, scopes } = providerScopes(row, now);
-    if (allModels) return runwayVerdict(allModels.runway, now, true);
+    if (allModels) return runwayVerdict(allModels.runway, now);
     const lowest = scopes.reduce((a, b) => {
       if (!a || b.effectivePercentRemaining === void 0) return b;
       if (a.effectivePercentRemaining === void 0) return a;
       return b.effectivePercentRemaining < a.effectivePercentRemaining ? b : a;
     }, void 0);
-    return lowest ? runwayVerdict(lowest.runway, now, false) : void 0;
+    return lowest ? runwayVerdict(lowest.runway, now) : void 0;
   }
-  function rowView(account, row, now) {
-    return ownFolderSignIn(readRow(account, row, now), account);
+  function rowView(account, row, now, score) {
+    return withScore(ownFolderSignIn(readRow(account, row, now), account), row, score);
+  }
+  function withScore(view, row, score) {
+    if (!score || view.kind === "paused" || view.kind === "auth" || view.kind === "disconnected")
+      return view;
+    const scored = { ...view, score: scoreView(score, row) };
+    if (view.kind !== "ok") return scored;
+    if (score.keptForFirstMate)
+      scored.verdict = { text: settingsSubscriptionsKeptForFirstMate(), tone: "neutral" };
+    else if (score.spent)
+      scored.verdict = { text: settingsSubscriptionsEmptyNow(), tone: "danger" };
+    return scored;
   }
   function ownFolderSignIn(view, account) {
     if (view.signIn || account.detail || !asksOwnFolderSignIn(account)) return view;
@@ -36880,10 +37601,10 @@ ${events}` : prompt;
     }
     return view;
   }
-  function groupRowView(account, row, now, there) {
+  function groupRowView(account, row, now, there, score) {
     const terminalThere = there && (account.claudeLogin === "terminal" || account.antigravityLogin === "terminal");
     const { claudeLogin: _terminal, antigravityLogin: _agyTerminal, ...withoutLogin } = account;
-    return ownFolderSignIn(rowView(terminalThere ? withoutLogin : account, row, now), account);
+    return ownFolderSignIn(rowView(terminalThere ? withoutLogin : account, row, now, score), account);
   }
   function computerTabWhy(rows, away) {
     if (away !== null) return away;
@@ -37929,8 +38650,8 @@ ${AUTOMATION_SHEET_WORDS.taskEventPreview}`;
       return settingsPhoneRunbooksLead();
     }
   };
-  function accountRow(account, quota, providerName, place, firstmate, now, spend, seat) {
-    const view = rowView(account, quotaRowOf(quota, account.id), now);
+  function accountRow(account, quota, providerName, place, firstmate, now, spend, score, seat) {
+    const view = rowView(account, quotaRowOf(quota, account.id), now, score);
     const dimmed = saysNotActive(seat, view);
     if (dimmed) view.verdict = { text: settingsSubscriptionsNotActive(), tone: "neutral" };
     const provider = providerName(account.providerId);
@@ -37946,6 +38667,7 @@ ${AUTOMATION_SHEET_WORDS.taskEventPreview}`;
       sub: joinedRow(view.sub.split(" · ")),
       dot: view.dot,
       dotLabel: view.dotLabel,
+      ...view.score && !dimmed ? { score: view.score } : {},
       marks: [
         // A one-at-a-time provider's account in use shows by its lit stop, in a group.
         ...account.pinned && !isOneActiveProvider(account.providerId) ? [CREW_PREFERRED_MARK] : [],
@@ -38008,6 +38730,7 @@ ${AUTOMATION_SHEET_WORDS.taskEventPreview}`;
         input.firstmateAccount === account.id,
         now,
         snapshot?.spend,
+        accountScoreOf(snapshot, account.id),
         homeSeats.get(account.id)
       )
     );
@@ -38047,6 +38770,7 @@ ${AUTOMATION_SHEET_WORDS.taskEventPreview}`;
             false,
             now,
             snapshot?.spend,
+            accountScoreOf(snapshot, account.id, device.deviceId),
             seats.get(account.id)
           )
         );
@@ -38084,6 +38808,7 @@ ${AUTOMATION_SHEET_WORDS.taskEventPreview}`;
           }
         ] : []
       ],
+      ...every.some((row) => row.score) ? { scores: settingsPhoneAccountScores() } : {},
       foot: PHONE_SETTINGS_WORDS.accountsThere(home)
     };
   }

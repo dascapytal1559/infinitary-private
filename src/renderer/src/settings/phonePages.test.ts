@@ -268,6 +268,51 @@ describe("the phone's Intelligence page with a computer that runs work", () => {
     expect(rows.find((row) => row.id === "acct_cx1")?.marks).toEqual(["✱"]);
     expect(rows.find((row) => row.id === "acct_cx1")?.group).toBeUndefined();
   });
+
+  // The ask: an indicator of each account's score in place of "on pace", on the phone too. The page
+  // draws the home's own scores for each computer, and an older home that sends none reads as before.
+  it("gives each computer's accounts the home's score, and says what the numbers are while one shows", () => {
+    const at = (accountScores?: unknown) =>
+      intelligencePage({
+        accounts: [account("acct_h1", "Personal"), account("acct_h2", "Away", { enabled: false })],
+        snapshot: quotaSnapshotViewSchema.parse({
+          generatedAt: new Date(NOW).toISOString(),
+          fetchedAt: NOW,
+          providers: [],
+          ...(accountScores ? { accountScores } : {}),
+        }),
+        providers,
+        devices: [mini("in-reach")],
+        firstmateAccount: null,
+        home: "Studio",
+        now: NOW,
+      });
+    const scored = at([
+      { accountId: "acct_h1", score: 8.04, next: true, tasks: 0, points: 0 },
+      { accountId: "acct_h2", score: 3, tasks: 0, points: 0 },
+      { deviceId: "mini", accountId: "acct_m1", score: 1.2, tasks: 0, points: 0 },
+    ]);
+    expect(
+      scored.groups.map((group) =>
+        group.rows.map((row) => [row.id, row.score?.next, row.score?.text]),
+      ),
+    ).toEqual([
+      [
+        ["acct_h1", "next", "8.0"],
+        ["acct_h2", undefined, undefined],
+      ],
+      [
+        ["acct_m1", undefined, "1.2"],
+        ["acct_m2", undefined, undefined],
+      ],
+    ]);
+    expect(scored.scores).toBe(
+      "Each number is an account's score: how soon its allowance should be used.",
+    );
+    const older = at();
+    expect(older.groups[0]?.rows[0]?.score).toBeUndefined();
+    expect(older.scores).toBeUndefined();
+  });
 });
 
 /**

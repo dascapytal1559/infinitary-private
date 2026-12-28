@@ -2044,6 +2044,7 @@
   "settingsPanelsWaitsForKnowledge": "ナレッジができると表示されます",
   "settingsPanelsWaitsForRule": "ルールが保存されると表示されます",
   "settingsPersonalResourcesPolicyRefused": "組織のポリシーにより、このコンピューターでは全体の指示とスキルがオフになっているため、オフのままです。",
+  "settingsPhoneAccountScores": "数字は各アカウントのスコアで、利用枠をどれだけ早く使うべきかを示します。",
   "settingsPhoneAccountsThere": "サインインは {home} に保管されます。アカウントの追加、一時停止、削除はそちらで行ってください。",
   "settingsPhoneAutomationActive": {
     "plural": "count",
@@ -3045,6 +3046,7 @@
   "settingsSubscriptionsFirstmateAccountTag": "航海士",
   "settingsSubscriptionsFirstmateAccountTagTitle": "一等航海士はこのアカウントで動いています",
   "settingsSubscriptionsHeading": "AI サブスクリプション",
+  "settingsSubscriptionsKeptForFirstMate": "一等航海士用に確保",
   "settingsSubscriptionsKindSubscription": "サブスクリプション",
   "settingsSubscriptionsMenuCheckModels": "新しいモデルを確認",
   "settingsSubscriptionsMenuCheckModelsDetail": "利用枠を使いません",
@@ -3092,8 +3094,6 @@
   "settingsSubscriptionsNotActive": "非アクティブ",
   "settingsSubscriptionsNotChosenYet": "未選択",
   "settingsSubscriptionsNotReady": "準備中",
-  "settingsSubscriptionsOnPace": "ペースどおり",
-  "settingsSubscriptionsOnPaceAll": "ペースどおり ✓",
   "settingsSubscriptionsOneAtATime": "一度に1つ",
   "settingsSubscriptionsOneAtATimeNoneActive": "一度に1つ · アクティブなし",
   "settingsSubscriptionsPaused": "一時停止中",
@@ -3124,6 +3124,25 @@
     "plural": "count",
     "other": "保存済みのリセット {count} 回分 · {site} で使用"
   },
+  "settingsSubscriptionsScore": "スコア",
+  "settingsSubscriptionsScoreFromLabel": "スコア {score}（{window} で決定）。",
+  "settingsSubscriptionsScoreKeptLabel": "スコアなし：残りは一等航海士のために確保されています。",
+  "settingsSubscriptionsScoreLabel": "スコア {score}。",
+  "settingsSubscriptionsScoreNamedOnlyLabel": "どのレベルもこのアカウントのモデルを使わないため、そのモデルを指定したタスクだけが使います。",
+  "settingsSubscriptionsScoreNext": "次",
+  "settingsSubscriptionsScoreNextLabel": "次の通常のタスクはこのアカウントで動きます。",
+  "settingsSubscriptionsScoreOther": "{window} では {score}。",
+  "settingsSubscriptionsScoreOtherNamed": "{window} では {score}（そのモデルを指定したタスクのみ）。",
+  "settingsSubscriptionsScoreSpentLabel": "スコア {score}：利用枠を使い切りました。",
+  "settingsSubscriptionsScoreTasks": {
+    "plural": "count",
+    "other": "実行中または割り当て直後のタスク {count} 件を含みます。"
+  },
+  "settingsSubscriptionsScoreTasksSetAside": {
+    "plural": "count",
+    "other": "実行中または割り当て直後のタスク {count} 件を含み、{points} を取り置いています。"
+  },
+  "settingsSubscriptionsScoreUnreadLabel": "現在の利用枠の読み取りがないため、スコアはありません。",
   "settingsSubscriptionsSentThrough": "{host} 経由で送信",
   "settingsSubscriptionsSignIn": "サインイン",
   "settingsSubscriptionsSignInAgainState": "もう一度サインインしてください。",

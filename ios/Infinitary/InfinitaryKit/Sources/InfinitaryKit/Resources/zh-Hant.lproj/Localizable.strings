@@ -8150,6 +8150,7 @@
 "settingsPanelsWaitsForKnowledge" = "有知識後顯示";
 "settingsPanelsWaitsForRule" = "儲存規則後顯示";
 "settingsPersonalResourcesPolicyRefused" = "你的組織的政策在這台電腦上關閉了全域指示和技能，所以它們保持關閉。";
+"settingsPhoneAccountScores" = "每個數字是一個帳號的分數：表示它的額度應該多快用掉。";
 "settingsPhoneAccountsThere" = "登入保存在 %1$@ 上。請在那裡加入、暫停或移除帳號。";
 "settingsPhoneAutomationLead" = "依排程傳給你的大副的提示。";
 "settingsPhoneAutomationUnreadable" = "%1$@ · 無法讀取";
@@ -9035,6 +9036,7 @@
 "settingsSubscriptionsFirstmateAccountTag" = "大副";
 "settingsSubscriptionsFirstmateAccountTagTitle" = "你的大副在這個帳號上運作";
 "settingsSubscriptionsHeading" = "AI 訂閱方案";
+"settingsSubscriptionsKeptForFirstMate" = "留給大副";
 "settingsSubscriptionsKindSubscription" = "訂閱方案";
 "settingsSubscriptionsMenuCheckModels" = "檢查新模型";
 "settingsSubscriptionsMenuCheckModelsDetail" = "不佔用額度";
@@ -9082,8 +9084,6 @@
 "settingsSubscriptionsNotActive" = "非目前";
 "settingsSubscriptionsNotChosenYet" = "尚未選擇";
 "settingsSubscriptionsNotReady" = "尚未就緒";
-"settingsSubscriptionsOnPace" = "剛好";
-"settingsSubscriptionsOnPaceAll" = "剛好 ✓";
 "settingsSubscriptionsOneAtATime" = "一次一個";
 "settingsSubscriptionsOneAtATimeNoneActive" = "一次一個 · 無目前帳號";
 "settingsSubscriptionsPaused" = "已暫停";
@@ -9110,6 +9110,17 @@
 "settingsSubscriptionsRetry" = "重試";
 "settingsSubscriptionsRetrying" = "重試中...";
 "settingsSubscriptionsRowActions" = "%1$@ 動作";
+"settingsSubscriptionsScore" = "分數";
+"settingsSubscriptionsScoreFromLabel" = "分數 %1$@，由 %2$@ 決定。";
+"settingsSubscriptionsScoreKeptLabel" = "沒有分數：剩餘額度留給你的大副。";
+"settingsSubscriptionsScoreLabel" = "分數 %1$@。";
+"settingsSubscriptionsScoreNamedOnlyLabel" = "沒有等級使用它的模型，因此只有指定其中某個模型的任務才會使用它。";
+"settingsSubscriptionsScoreNext" = "下一個";
+"settingsSubscriptionsScoreNextLabel" = "下一個一般任務會使用這個帳號。";
+"settingsSubscriptionsScoreOther" = "依 %2$@ 計算為 %1$@。";
+"settingsSubscriptionsScoreOtherNamed" = "依 %2$@ 計算為 %1$@，僅適用於指定該模型的任務。";
+"settingsSubscriptionsScoreSpentLabel" = "分數 %1$@：額度已用完。";
+"settingsSubscriptionsScoreUnreadLabel" = "沒有目前的額度讀數，因此沒有分數。";
 "settingsSubscriptionsSentThrough" = "經由 %1$@ 傳送";
 "settingsSubscriptionsSignIn" = "登入";
 "settingsSubscriptionsSignInAgainState" = "請重新登入。";

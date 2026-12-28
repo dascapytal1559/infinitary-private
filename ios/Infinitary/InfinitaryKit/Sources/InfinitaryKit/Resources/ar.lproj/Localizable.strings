@@ -8150,6 +8150,7 @@
 "settingsPanelsWaitsForKnowledge" = "تظهر عند وجود معرفة";
 "settingsPanelsWaitsForRule" = "تظهر عند حفظ قاعدة";
 "settingsPersonalResourcesPolicyRefused" = "تُوقف سياسة مؤسستك التعليمات والمهارات العامة على هذا الحاسوب، لذا تبقى متوقفة.";
+"settingsPhoneAccountScores" = "كل رقم هو درجة حساب: مدى قرب الوقت الذي ينبغي فيه استخدام رصيده.";
 "settingsPhoneAccountsThere" = "تبقى عمليات تسجيل الدخول على %1$@. أضف حسابًا أو أوقفه مؤقتًا أو أزله هناك.";
 "settingsPhoneAutomationLead" = "رسائل يتلقاها نائب القبطان وفق جدول.";
 "settingsPhoneAutomationUnreadable" = "%1$@ · تتعذّر قراءتها";
@@ -9035,6 +9036,7 @@
 "settingsSubscriptionsFirstmateAccountTag" = "النائب";
 "settingsSubscriptionsFirstmateAccountTagTitle" = "يعمل نائب القبطان على هذا الحساب";
 "settingsSubscriptionsHeading" = "اشتراكات الذكاء الاصطناعي";
+"settingsSubscriptionsKeptForFirstMate" = "محجوز لنائب القبطان";
 "settingsSubscriptionsKindSubscription" = "اشتراك";
 "settingsSubscriptionsMenuCheckModels" = "التحقق من نماذج جديدة";
 "settingsSubscriptionsMenuCheckModelsDetail" = "لا يستهلك من الرصيد";
@@ -9082,8 +9084,6 @@
 "settingsSubscriptionsNotActive" = "غير نشط";
 "settingsSubscriptionsNotChosenYet" = "لم يُختر بعد";
 "settingsSubscriptionsNotReady" = "غير جاهز";
-"settingsSubscriptionsOnPace" = "الوتيرة مناسبة";
-"settingsSubscriptionsOnPaceAll" = "الوتيرة مناسبة ✓";
 "settingsSubscriptionsOneAtATime" = "واحد في كل مرة";
 "settingsSubscriptionsOneAtATimeNoneActive" = "واحد في كل مرة · لا يوجد نشط";
 "settingsSubscriptionsPaused" = "متوقف مؤقتًا";
@@ -9110,6 +9110,17 @@
 "settingsSubscriptionsRetry" = "إعادة المحاولة";
 "settingsSubscriptionsRetrying" = "جارٍ إعادة المحاولة...";
 "settingsSubscriptionsRowActions" = "إجراءات %1$@";
+"settingsSubscriptionsScore" = "الدرجة";
+"settingsSubscriptionsScoreFromLabel" = "الدرجة %1$@، ويحددها %2$@.";
+"settingsSubscriptionsScoreKeptLabel" = "لا درجة: ما تبقى محجوز لنائب القبطان.";
+"settingsSubscriptionsScoreLabel" = "الدرجة %1$@.";
+"settingsSubscriptionsScoreNamedOnlyLabel" = "لا يستخدم أي مستوى نماذجه، لذا لا تذهب إليه إلا مهمة تحدد أحدها.";
+"settingsSubscriptionsScoreNext" = "التالي";
+"settingsSubscriptionsScoreNextLabel" = "المهمة العادية التالية تذهب إلى هذا الحساب.";
+"settingsSubscriptionsScoreOther" = "%2$@ يعطي %1$@.";
+"settingsSubscriptionsScoreOtherNamed" = "%2$@ يعطي %1$@، للمهام التي تحدد نموذجه فقط.";
+"settingsSubscriptionsScoreSpentLabel" = "الدرجة %1$@: نفد الرصيد.";
+"settingsSubscriptionsScoreUnreadLabel" = "لا درجة من دون قراءة حالية للرصيد.";
 "settingsSubscriptionsSentThrough" = "مُرسَل عبر %1$@";
 "settingsSubscriptionsSignIn" = "تسجيل الدخول";
 "settingsSubscriptionsSignInAgainState" = "سجّل الدخول مجددًا.";

@@ -7923,6 +7923,54 @@
       <string>إعادات تعيين محفوظة: %1$ld · استخدم واحدة على %2$@</string>
     </dict>
   </dict>
+  <key>settingsSubscriptionsScoreTasks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا تُحتسب أي مهمة (%1$ld).</string>
+      <key>one</key>
+      <string>تُحتسب %1$ld مهمة جارية أو أُسندت للتو.</string>
+      <key>two</key>
+      <string>تُحتسب %1$ld مهمتان جاريتان أو أُسندتا للتو.</string>
+      <key>few</key>
+      <string>تُحتسب %1$ld مهام جارية أو أُسندت للتو.</string>
+      <key>many</key>
+      <string>تُحتسب %1$ld مهمة جارية أو أُسندت للتو.</string>
+      <key>other</key>
+      <string>تُحتسب %1$ld مهمة جارية أو أُسندت للتو.</string>
+    </dict>
+  </dict>
+  <key>settingsSubscriptionsScoreTasksSetAside</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لا تُحتسب أي مهمة (%1$ld)، والمحجوز %2$@.</string>
+      <key>one</key>
+      <string>تُحتسب %1$ld مهمة جارية أو أُسندت للتو وتحجز %2$@.</string>
+      <key>two</key>
+      <string>تُحتسب %1$ld مهمتان جاريتان أو أُسندتا للتو وتحجزان %2$@.</string>
+      <key>few</key>
+      <string>تُحتسب %1$ld مهام جارية أو أُسندت للتو وتحجز %2$@.</string>
+      <key>many</key>
+      <string>تُحتسب %1$ld مهمة جارية أو أُسندت للتو وتحجز %2$@.</string>
+      <key>other</key>
+      <string>تُحتسب %1$ld مهمة جارية أو أُسندت للتو وتحجز %2$@.</string>
+    </dict>
+  </dict>
   <key>settingsSubscriptionsUseOnCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

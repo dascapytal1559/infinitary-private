@@ -9653,6 +9653,7 @@
     <string name="settingsPanelsWaitsForKnowledge">S’affiche dès qu’il y a des connaissances</string>
     <string name="settingsPanelsWaitsForRule">S’affiche quand une règle est enregistrée</string>
     <string name="settingsPersonalResourcesPolicyRefused">La politique de votre organisation désactive les instructions et compétences globales sur cet ordinateur : elles restent désactivées.</string>
+    <string name="settingsPhoneAccountScores">Chaque nombre est le score d’un compte : l’urgence d’utiliser son allocation.</string>
     <string name="settingsPhoneAccountsThere">Les connexions restent sur %1$s. C’est là que vous ajoutez, mettez en pause ou retirez un compte.</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="one">%1$s active</item>
@@ -10683,6 +10684,7 @@
     <string name="settingsSubscriptionsFirstmateAccountTag">second</string>
     <string name="settingsSubscriptionsFirstmateAccountTagTitle">Votre second fonctionne avec ce compte</string>
     <string name="settingsSubscriptionsHeading">Abonnements d’IA</string>
+    <string name="settingsSubscriptionsKeptForFirstMate">réservée au second</string>
     <string name="settingsSubscriptionsKindSubscription">abonnement</string>
     <string name="settingsSubscriptionsMenuCheckModels">Rechercher de nouveaux modèles</string>
     <string name="settingsSubscriptionsMenuCheckModelsDetail">N’utilise pas l’allocation</string>
@@ -10730,8 +10732,6 @@
     <string name="settingsSubscriptionsNotActive">inactif</string>
     <string name="settingsSubscriptionsNotChosenYet">Pas encore choisi</string>
     <string name="settingsSubscriptionsNotReady">pas prêt</string>
-    <string name="settingsSubscriptionsOnPace">dans le rythme</string>
-    <string name="settingsSubscriptionsOnPaceAll">dans le rythme ✓</string>
     <string name="settingsSubscriptionsOneAtATime">un à la fois</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">un à la fois · aucun actif</string>
     <string name="settingsSubscriptionsPaused">en pause</string>
@@ -10763,6 +10763,27 @@
         <item quantity="many">%1$s réinitialisations enregistrées · à utiliser sur %2$s</item>
         <item quantity="other">%1$s réinitialisations enregistrées · à utiliser sur %2$s</item>
     </plurals>
+    <string name="settingsSubscriptionsScore">Score</string>
+    <string name="settingsSubscriptionsScoreFromLabel">Score %1$s, fixé par %2$s.</string>
+    <string name="settingsSubscriptionsScoreKeptLabel">Pas de score : ce qui reste est réservé à votre second.</string>
+    <string name="settingsSubscriptionsScoreLabel">Score %1$s.</string>
+    <string name="settingsSubscriptionsScoreNamedOnlyLabel">Aucun niveau n’utilise ses modèles : seule une tâche qui en indique un lui est confiée.</string>
+    <string name="settingsSubscriptionsScoreNext">suivant</string>
+    <string name="settingsSubscriptionsScoreNextLabel">La prochaine tâche ordinaire ira à ce compte.</string>
+    <string name="settingsSubscriptionsScoreOther">%2$s donne %1$s.</string>
+    <string name="settingsSubscriptionsScoreOtherNamed">%2$s donne %1$s, seulement pour les tâches qui indiquent son modèle.</string>
+    <string name="settingsSubscriptionsScoreSpentLabel">Score %1$s : l’allocation est épuisée.</string>
+    <plurals name="settingsSubscriptionsScoreTasks">
+        <item quantity="one">%1$s tâche en cours ou tout juste attribuée compte.</item>
+        <item quantity="many">%1$s de tâches en cours ou tout juste attribuées comptent.</item>
+        <item quantity="other">%1$s tâches en cours ou tout juste attribuées comptent.</item>
+    </plurals>
+    <plurals name="settingsSubscriptionsScoreTasksSetAside">
+        <item quantity="one">%1$s tâche en cours ou tout juste attribuée compte et réserve %2$s.</item>
+        <item quantity="many">%1$s de tâches en cours ou tout juste attribuées comptent et réservent %2$s.</item>
+        <item quantity="other">%1$s tâches en cours ou tout juste attribuées comptent et réservent %2$s.</item>
+    </plurals>
+    <string name="settingsSubscriptionsScoreUnreadLabel">Pas de score sans lecture récente de l’allocation.</string>
     <string name="settingsSubscriptionsSentThrough">envoyé via %1$s</string>
     <string name="settingsSubscriptionsSignIn">Se connecter</string>
     <string name="settingsSubscriptionsSignInAgainState">Reconnectez-vous.</string>

@@ -191,7 +191,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Notifications (the phone's Settings row) | Notificaciones | Under This phone. |
 | offline, disconnected (never said) | fuera de alcance | |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Bajo demanda / Difícil / Normal / Simple, Dificultad | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
-| on pace / empty (an allowance) | al ritmo / se agota, agotada | "se agota en 2h", "agotada"; never "vacía". |
+| on pace (a meter's pace) / empty (an allowance) | al ritmo / se agota, agotada | "se agota en 2h", "agotada"; never "vacía". |
 | Only this time (secrets approval button) | Solo esta vez | Gives the secret to one run. |
 | out of reach | fuera de alcance | Never "desconectado" or "sin conexión". |
 | Override (a merge card's state where your words pass a hold) | Excepción | An exception your words make to a hold. |
@@ -255,6 +255,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | sample (a voice's, under Hear it) | muestra | "Escuchar" is Hear it. |
 | Save secret / Don't save (an ask for a secret) | Guardar secreto / No guardar | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | restablecimiento guardado | ChatGPT's saved resets for Codex; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
+| score / next / kept for first mate (an account's row in Settings) | Puntuación / siguiente / reservada para el primer oficial | How soon the account's allowance should be used; next agrees with the account. |
 | Secrets | Secretos | |
 | Secrets approvals (the phone's Settings row) | Aprobaciones de Secretos | Under This phone. |
 | section (of a card) | sección | A heading, folded section, question or figure of a card, as Go to a section lists them. Feminine. |

@@ -6603,6 +6603,46 @@
       <string>%1$ld zapisanego resetu · wykorzystaj jeden na stronie %2$@</string>
     </dict>
   </dict>
+  <key>settingsSubscriptionsScoreTasks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Liczy się %1$ld trwające lub właśnie przydzielone zadanie.</string>
+      <key>few</key>
+      <string>Liczą się %1$ld trwające lub właśnie przydzielone zadania.</string>
+      <key>many</key>
+      <string>Liczy się %1$ld trwających lub właśnie przydzielonych zadań.</string>
+      <key>other</key>
+      <string>Liczy się %1$ld trwającego lub właśnie przydzielonego zadania.</string>
+    </dict>
+  </dict>
+  <key>settingsSubscriptionsScoreTasksSetAside</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Liczy się %1$ld trwające lub właśnie przydzielone zadanie i rezerwuje %2$@.</string>
+      <key>few</key>
+      <string>Liczą się %1$ld trwające lub właśnie przydzielone zadania i rezerwują %2$@.</string>
+      <key>many</key>
+      <string>Liczy się %1$ld trwających lub właśnie przydzielonych zadań i rezerwuje %2$@.</string>
+      <key>other</key>
+      <string>Liczy się %1$ld trwającego lub właśnie przydzielonego zadania i rezerwuje %2$@.</string>
+    </dict>
+  </dict>
   <key>settingsSubscriptionsUseOnCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

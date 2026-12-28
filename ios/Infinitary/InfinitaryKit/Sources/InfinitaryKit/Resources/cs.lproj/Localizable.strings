@@ -8150,6 +8150,7 @@
 "settingsPanelsWaitsForKnowledge" = "Zobrazí se, jakmile budou nějaké znalosti";
 "settingsPanelsWaitsForRule" = "Zobrazí se po uložení pravidla";
 "settingsPersonalResourcesPolicyRefused" = "Politika vaší organizace na tomto počítači vypíná globální pokyny a dovednosti, takže zůstávají vypnuté.";
+"settingsPhoneAccountScores" = "Každé číslo je skóre účtu: jak brzy by se měl využít jeho limit.";
 "settingsPhoneAccountsThere" = "Přihlášení zůstávají na počítači %1$@. Účet tam můžete přidat, pozastavit nebo odebrat.";
 "settingsPhoneAutomationLead" = "Zprávy, které váš první důstojník dostává podle rozvrhu.";
 "settingsPhoneAutomationUnreadable" = "%1$@ · nelze načíst";
@@ -9035,6 +9036,7 @@
 "settingsSubscriptionsFirstmateAccountTag" = "důstojník";
 "settingsSubscriptionsFirstmateAccountTagTitle" = "Váš první důstojník běží na tomto účtu";
 "settingsSubscriptionsHeading" = "Předplatná AI";
+"settingsSubscriptionsKeptForFirstMate" = "pro prvního důstojníka";
 "settingsSubscriptionsKindSubscription" = "předplatné";
 "settingsSubscriptionsMenuCheckModels" = "Zkontrolovat nové modely";
 "settingsSubscriptionsMenuCheckModelsDetail" = "Nečerpá limit";
@@ -9082,8 +9084,6 @@
 "settingsSubscriptionsNotActive" = "neaktivní";
 "settingsSubscriptionsNotChosenYet" = "Zatím nevybráno";
 "settingsSubscriptionsNotReady" = "nepřipraveno";
-"settingsSubscriptionsOnPace" = "podle plánu";
-"settingsSubscriptionsOnPaceAll" = "podle plánu ✓";
 "settingsSubscriptionsOneAtATime" = "vždy jen jeden";
 "settingsSubscriptionsOneAtATimeNoneActive" = "vždy jen jeden · žádný aktivní";
 "settingsSubscriptionsPaused" = "pozastaveno";
@@ -9110,6 +9110,17 @@
 "settingsSubscriptionsRetry" = "Zkusit znovu";
 "settingsSubscriptionsRetrying" = "Nový pokus…";
 "settingsSubscriptionsRowActions" = "Akce účtu %1$@";
+"settingsSubscriptionsScore" = "Skóre";
+"settingsSubscriptionsScoreFromLabel" = "Skóre %1$@, určuje ho %2$@.";
+"settingsSubscriptionsScoreKeptLabel" = "Bez skóre: zbytek je vyhrazený pro vašeho prvního důstojníka.";
+"settingsSubscriptionsScoreLabel" = "Skóre %1$@.";
+"settingsSubscriptionsScoreNamedOnlyLabel" = "Žádná úroveň nepoužívá jeho modely, takže dostane jen úkol, který některý z nich určí.";
+"settingsSubscriptionsScoreNext" = "další";
+"settingsSubscriptionsScoreNextLabel" = "Další běžný úkol dostane tento účet.";
+"settingsSubscriptionsScoreOther" = "%2$@ dává %1$@.";
+"settingsSubscriptionsScoreOtherNamed" = "%2$@ dává %1$@, jen pro úkoly, které určí jeho model.";
+"settingsSubscriptionsScoreSpentLabel" = "Skóre %1$@: limit je vyčerpaný.";
+"settingsSubscriptionsScoreUnreadLabel" = "Bez aktuálně načteného limitu není skóre.";
 "settingsSubscriptionsSentThrough" = "odesláno přes %1$@";
 "settingsSubscriptionsSignIn" = "Přihlásit se";
 "settingsSubscriptionsSignInAgainState" = "Znovu se přihlaste.";

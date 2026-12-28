@@ -9653,6 +9653,7 @@
     <string name="settingsPanelsWaitsForKnowledge">Aparece quando houver conhecimento</string>
     <string name="settingsPanelsWaitsForRule">Aparece quando uma regra é salva</string>
     <string name="settingsPersonalResourcesPolicyRefused">A política da sua organização desativa as instruções e habilidades globais neste computador, então elas continuam desativadas.</string>
+    <string name="settingsPhoneAccountScores">Cada número é a pontuação de uma conta: a urgência de usar sua franquia.</string>
     <string name="settingsPhoneAccountsThere">Os logins ficam em %1$s. Adicione, pause ou remova uma conta lá.</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="one">%1$s ativa</item>
@@ -10683,6 +10684,7 @@
     <string name="settingsSubscriptionsFirstmateAccountTag">imediato</string>
     <string name="settingsSubscriptionsFirstmateAccountTagTitle">Seu imediato roda nesta conta</string>
     <string name="settingsSubscriptionsHeading">Assinaturas de IA</string>
+    <string name="settingsSubscriptionsKeptForFirstMate">reservada para o imediato</string>
     <string name="settingsSubscriptionsKindSubscription">assinatura</string>
     <string name="settingsSubscriptionsMenuCheckModels">Verificar novos modelos</string>
     <string name="settingsSubscriptionsMenuCheckModelsDetail">Não usa a franquia</string>
@@ -10730,8 +10732,6 @@
     <string name="settingsSubscriptionsNotActive">não ativa</string>
     <string name="settingsSubscriptionsNotChosenYet">Ainda não escolhida</string>
     <string name="settingsSubscriptionsNotReady">não está pronta</string>
-    <string name="settingsSubscriptionsOnPace">no ritmo</string>
-    <string name="settingsSubscriptionsOnPaceAll">no ritmo ✓</string>
     <string name="settingsSubscriptionsOneAtATime">uma por vez</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">uma por vez · nenhuma ativa</string>
     <string name="settingsSubscriptionsPaused">pausada</string>
@@ -10763,6 +10763,27 @@
         <item quantity="many">%1$s redefinições salvas · use uma em %2$s</item>
         <item quantity="other">%1$s redefinições salvas · use uma em %2$s</item>
     </plurals>
+    <string name="settingsSubscriptionsScore">Pontuação</string>
+    <string name="settingsSubscriptionsScoreFromLabel">Pontuação %1$s, definida por %2$s.</string>
+    <string name="settingsSubscriptionsScoreKeptLabel">Sem pontuação: o que resta fica reservado para seu imediato.</string>
+    <string name="settingsSubscriptionsScoreLabel">Pontuação %1$s.</string>
+    <string name="settingsSubscriptionsScoreNamedOnlyLabel">Nenhum nível usa os modelos dela, então só recebe tarefas que indiquem um deles.</string>
+    <string name="settingsSubscriptionsScoreNext">próxima</string>
+    <string name="settingsSubscriptionsScoreNextLabel">A próxima tarefa comum vai para esta conta.</string>
+    <string name="settingsSubscriptionsScoreOther">%2$s dá %1$s.</string>
+    <string name="settingsSubscriptionsScoreOtherNamed">%2$s dá %1$s, só para tarefas que indiquem o modelo.</string>
+    <string name="settingsSubscriptionsScoreSpentLabel">Pontuação %1$s: a franquia está esgotada.</string>
+    <plurals name="settingsSubscriptionsScoreTasks">
+        <item quantity="one">%1$s tarefa em andamento ou recém-atribuída conta.</item>
+        <item quantity="many">%1$s de tarefas em andamento ou recém-atribuídas contam.</item>
+        <item quantity="other">%1$s tarefas em andamento ou recém-atribuídas contam.</item>
+    </plurals>
+    <plurals name="settingsSubscriptionsScoreTasksSetAside">
+        <item quantity="one">%1$s tarefa em andamento ou recém-atribuída conta e reserva %2$s.</item>
+        <item quantity="many">%1$s de tarefas em andamento ou recém-atribuídas contam e reservam %2$s.</item>
+        <item quantity="other">%1$s tarefas em andamento ou recém-atribuídas contam e reservam %2$s.</item>
+    </plurals>
+    <string name="settingsSubscriptionsScoreUnreadLabel">Sem pontuação enquanto não houver uma leitura atual da franquia.</string>
     <string name="settingsSubscriptionsSentThrough">enviado por %1$s</string>
     <string name="settingsSubscriptionsSignIn">Fazer login</string>
     <string name="settingsSubscriptionsSignInAgainState">Faça login de novo.</string>

@@ -9053,6 +9053,7 @@
     <string name="settingsPanelsWaitsForKnowledge">ナレッジができると表示されます</string>
     <string name="settingsPanelsWaitsForRule">ルールが保存されると表示されます</string>
     <string name="settingsPersonalResourcesPolicyRefused">組織のポリシーにより、このコンピューターでは全体の指示とスキルがオフになっているため、オフのままです。</string>
+    <string name="settingsPhoneAccountScores">数字は各アカウントのスコアで、利用枠をどれだけ早く使うべきかを示します。</string>
     <string name="settingsPhoneAccountsThere">サインインは %1$s に保管されます。アカウントの追加、一時停止、削除はそちらで行ってください。</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="other">%1$s件が有効</item>
@@ -10025,6 +10026,7 @@
     <string name="settingsSubscriptionsFirstmateAccountTag">航海士</string>
     <string name="settingsSubscriptionsFirstmateAccountTagTitle">一等航海士はこのアカウントで動いています</string>
     <string name="settingsSubscriptionsHeading">AI サブスクリプション</string>
+    <string name="settingsSubscriptionsKeptForFirstMate">一等航海士用に確保</string>
     <string name="settingsSubscriptionsKindSubscription">サブスクリプション</string>
     <string name="settingsSubscriptionsMenuCheckModels">新しいモデルを確認</string>
     <string name="settingsSubscriptionsMenuCheckModelsDetail">利用枠を使いません</string>
@@ -10072,8 +10074,6 @@
     <string name="settingsSubscriptionsNotActive">非アクティブ</string>
     <string name="settingsSubscriptionsNotChosenYet">未選択</string>
     <string name="settingsSubscriptionsNotReady">準備中</string>
-    <string name="settingsSubscriptionsOnPace">ペースどおり</string>
-    <string name="settingsSubscriptionsOnPaceAll">ペースどおり ✓</string>
     <string name="settingsSubscriptionsOneAtATime">一度に1つ</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">一度に1つ · アクティブなし</string>
     <string name="settingsSubscriptionsPaused">一時停止中</string>
@@ -10103,6 +10103,23 @@
     <plurals name="settingsSubscriptionsSavedResets">
         <item quantity="other">保存済みのリセット %1$s 回分 · %2$s で使用</item>
     </plurals>
+    <string name="settingsSubscriptionsScore">スコア</string>
+    <string name="settingsSubscriptionsScoreFromLabel">スコア %1$s（%2$s で決定）。</string>
+    <string name="settingsSubscriptionsScoreKeptLabel">スコアなし：残りは一等航海士のために確保されています。</string>
+    <string name="settingsSubscriptionsScoreLabel">スコア %1$s。</string>
+    <string name="settingsSubscriptionsScoreNamedOnlyLabel">どのレベルもこのアカウントのモデルを使わないため、そのモデルを指定したタスクだけが使います。</string>
+    <string name="settingsSubscriptionsScoreNext">次</string>
+    <string name="settingsSubscriptionsScoreNextLabel">次の通常のタスクはこのアカウントで動きます。</string>
+    <string name="settingsSubscriptionsScoreOther">%2$s では %1$s。</string>
+    <string name="settingsSubscriptionsScoreOtherNamed">%2$s では %1$s（そのモデルを指定したタスクのみ）。</string>
+    <string name="settingsSubscriptionsScoreSpentLabel">スコア %1$s：利用枠を使い切りました。</string>
+    <plurals name="settingsSubscriptionsScoreTasks">
+        <item quantity="other">実行中または割り当て直後のタスク %1$s 件を含みます。</item>
+    </plurals>
+    <plurals name="settingsSubscriptionsScoreTasksSetAside">
+        <item quantity="other">実行中または割り当て直後のタスク %1$s 件を含み、%2$s を取り置いています。</item>
+    </plurals>
+    <string name="settingsSubscriptionsScoreUnreadLabel">現在の利用枠の読み取りがないため、スコアはありません。</string>
     <string name="settingsSubscriptionsSentThrough">%1$s 経由で送信</string>
     <string name="settingsSubscriptionsSignIn">サインイン</string>
     <string name="settingsSubscriptionsSignInAgainState">もう一度サインインしてください。</string>

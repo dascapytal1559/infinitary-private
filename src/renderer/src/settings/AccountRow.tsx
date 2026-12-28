@@ -1,3 +1,4 @@
+import type { AccountScore } from "@shared/accountScores";
 import { ACCOUNT_LABEL_MAX, type AccountView, standingCutOff } from "@shared/accounts";
 import type { AccountBudget } from "@shared/budget";
 import { isCustomApiProvider } from "@shared/customApi";
@@ -23,6 +24,7 @@ import {
   useReaderSheet,
 } from "./AllowanceReaderSheet";
 import { groupRowView } from "./accountRows";
+import type { ScoreView } from "./accountScoreWords";
 import { BudgetLine, BudgetSheet, budgetItem, useBudgetSheet } from "./BudgetSheet";
 import type { ModelCheckLine } from "./modelChecks";
 import { OneActiveStop } from "./OneActiveStop";
@@ -51,6 +53,25 @@ function AccountMark({
     // biome-ignore lint/a11y/noNoninteractiveTabindex: a fact shown on rest is a stop of its own, so the keyboard reads it as the pointer does
     <span role="img" aria-label={words} tabIndex={0} {...rest} {...data} style={style}>
       {children}
+    </span>
+  );
+}
+
+/** The row's score, in the column "Score" heads; what it means shows on rest. */
+function RowScore({ score }: { score: ScoreView }) {
+  const rest = useRestLabel(score.label, { fact: true });
+  return (
+    <span
+      role="img"
+      aria-label={score.label}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: a fact shown on rest is a stop of its own, so the keyboard reads it as the pointer does
+      tabIndex={0}
+      {...rest}
+      className="fm-subs-score"
+      data-account-score={score.tone}
+    >
+      {score.next && <span className="fm-subs-score-next">{score.next}</span>}
+      <span>{score.text}</span>
     </span>
   );
 }
@@ -247,6 +268,7 @@ export function AccountRow({
   account,
   providerName,
   quotaRow,
+  score,
   claudeName,
   isFlagship,
   hasModels,
@@ -284,6 +306,8 @@ export function AccountRow({
   account: AccountView;
   providerName: string;
   quotaRow?: QuotaProviderView;
+  /** Where it stands for the next crewmate, as the home worked it out. */
+  score?: AccountScore | undefined;
   /** What the panels call this Claude account ("Account 1"). */
   claudeName?: string | undefined;
   isFlagship: boolean;
@@ -384,7 +408,7 @@ export function AccountRow({
   const budgetOpen = useBudgetSheet((state) => state.open === account.id);
   // On a computer that runs work, its terminal is not the person's: a row
   // there names that computer's sign-in instead (below).
-  const view = groupRowView(account, quotaRow, Date.now(), place !== undefined);
+  const view = groupRowView(account, quotaRow, Date.now(), place !== undefined, score);
   // Its words say "this computer" of the computer the account is on.
   if (view.stateText)
     view.stateText = place === undefined ? here(view.stateText) : hereAs(view.stateText, place);
@@ -412,7 +436,10 @@ export function AccountRow({
   const repeatedFit = useOverflowTitle(repeated);
 
   const notActive = saysNotActive(seat, view);
-  if (notActive) view.verdict = { text: m.settingsSubscriptionsNotActive(), tone: "neutral" };
+  if (notActive) {
+    view.verdict = { text: m.settingsSubscriptionsNotActive(), tone: "neutral" };
+    delete view.score;
+  }
 
   const own = accountSettingItems(
     account,
@@ -679,6 +706,7 @@ export function AccountRow({
             </Button>
           )}
         </div>
+        {view.score && <RowScore score={view.score} />}
         <span className="fm-subs-menu">
           <RowMenu
             label={m.settingsSubscriptionsRowActions({ account: account.label })}

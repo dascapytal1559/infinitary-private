@@ -224,7 +224,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | notification (the system's) | upozornění | macOS and iOS name the setting "Oznámení", which stays as their row's name. |
 | Notifications (the phone's Settings row) | Oznámení | Under This phone; iOS's own Czech name for the setting. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Na vyžádání / Těžká / Běžná / Jednoduchá, Obtížnost | How hard the task is, agreeing with "obtížnost"; "model pro těžké úkoly", never a reasoning word; On demand is the level the person asks for. |
-| on pace / empty (allowance verdicts) | podle plánu / vyčerpáno | "vyčerpáno za 2 h", "vyčerpáno teď". |
+| on pace (a meter's pace) / empty (an allowance verdict) | podle plánu / vyčerpáno | "vyčerpáno za 2 h", "vyčerpáno teď". |
 | on {place} (a host such as GitHub) | ve službě {place} | |
 | Only this time (secrets approval button) | Jen tentokrát | Gives the secret to one run. |
 | out of reach | mimo dosah | Replaces offline and unreachable. |
@@ -298,6 +298,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | sample (a voice's, under Hear it) | ukázka | "Poslechnout" is Hear it. |
 | Save secret / Don't save (an ask for a secret) | Uložit tajný údaj / Neukládat | The ask card's buttons. |
 | saved reset (a provider's, refills the allowance) | uložený reset | ChatGPT's saved resets for Codex; one is "uplatněn", by Infinitary only when the person chooses it, through Codex. |
+| score / next / kept for first mate (an account's row in Settings) | Skóre / další / pro prvního důstojníka | How soon the account's allowance should be used; next agrees with the account. |
 | Secrets | Tajné údaje | One of them is "tajný údaj", masculine. |
 | Secrets approvals (the phone's Settings row) | Schvalování tajných údajů | Under This phone. |
 | section (of a card) | oddíl | A heading, folded section, question or figure of a card, as Go to a section lists them. Masculine. |

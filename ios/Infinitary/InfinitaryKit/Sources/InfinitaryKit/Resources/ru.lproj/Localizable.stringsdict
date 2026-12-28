@@ -6603,6 +6603,46 @@
       <string>%1$ld сохранённых сброса · используйте один на сайте %2$@</string>
     </dict>
   </dict>
+  <key>settingsSubscriptionsScoreTasks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Учитывается %1$ld выполняемая или только что назначенная задача.</string>
+      <key>few</key>
+      <string>Учитываются %1$ld выполняемые или только что назначенные задачи.</string>
+      <key>many</key>
+      <string>Учитываются %1$ld выполняемых или только что назначенных задач.</string>
+      <key>other</key>
+      <string>Учитывается %1$ld выполняемой или только что назначенной задачи.</string>
+    </dict>
+  </dict>
+  <key>settingsSubscriptionsScoreTasksSetAside</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Учитывается %1$ld выполняемая или только что назначенная задача, на неё отложено %2$@.</string>
+      <key>few</key>
+      <string>Учитываются %1$ld выполняемые или только что назначенные задачи, на них отложено %2$@.</string>
+      <key>many</key>
+      <string>Учитываются %1$ld выполняемых или только что назначенных задач, на них отложено %2$@.</string>
+      <key>other</key>
+      <string>Учитывается %1$ld выполняемой или только что назначенной задачи, на них отложено %2$@.</string>
+    </dict>
+  </dict>
   <key>settingsSubscriptionsUseOnCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

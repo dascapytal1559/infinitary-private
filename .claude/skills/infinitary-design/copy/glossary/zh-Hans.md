@@ -261,6 +261,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | sample (a voice's, under Hear it) | 试听 | "试听" is Hear it. |
 | Save secret / Don't save (an ask for a secret) | 保存机密 / 不保存 | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | 已保存的重置 | ChatGPT's saved resets for Codex, counted with 次; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
+| score / next / kept for first mate (an account's row in Settings) | 分数 / 下一个 / 留给大副 | How soon the account's allowance should be used; next agrees with the account. |
 | Secrets (the Settings section) | 机密 | |
 | Secrets approvals (the phone's Settings row) | 机密批准 | Under This phone. |
 | section (of a card) | 部分 | A heading, folded section, question or figure of a card, as Go to a section lists them. |

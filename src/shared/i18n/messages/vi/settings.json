@@ -2044,6 +2044,7 @@
   "settingsPanelsWaitsForKnowledge": "Hiện ra khi đã có kiến thức",
   "settingsPanelsWaitsForRule": "Hiện ra khi có quy tắc được lưu",
   "settingsPersonalResourcesPolicyRefused": "Chính sách của tổ chức bạn tắt chỉ dẫn và kỹ năng chung trên máy tính này, nên chúng vẫn tắt.",
+  "settingsPhoneAccountScores": "Mỗi con số là điểm của một tài khoản: nên dùng hạn mức của nó sớm đến mức nào.",
   "settingsPhoneAccountsThere": "Thông tin đăng nhập được giữ trên {home}. Hãy thêm, tạm dừng hoặc gỡ tài khoản tại đó.",
   "settingsPhoneAutomationActive": {
     "plural": "count",
@@ -3045,6 +3046,7 @@
   "settingsSubscriptionsFirstmateAccountTag": "thuyền phó",
   "settingsSubscriptionsFirstmateAccountTagTitle": "Thuyền phó của bạn chạy trên tài khoản này",
   "settingsSubscriptionsHeading": "Gói đăng ký AI",
+  "settingsSubscriptionsKeptForFirstMate": "dành cho thuyền phó",
   "settingsSubscriptionsKindSubscription": "gói đăng ký",
   "settingsSubscriptionsMenuCheckModels": "Kiểm tra mô hình mới",
   "settingsSubscriptionsMenuCheckModelsDetail": "Không tốn hạn mức",
@@ -3092,8 +3094,6 @@
   "settingsSubscriptionsNotActive": "không dùng",
   "settingsSubscriptionsNotChosenYet": "Chưa chọn",
   "settingsSubscriptionsNotReady": "chưa sẵn sàng",
-  "settingsSubscriptionsOnPace": "đúng nhịp",
-  "settingsSubscriptionsOnPaceAll": "đúng nhịp ✓",
   "settingsSubscriptionsOneAtATime": "mỗi lần một",
   "settingsSubscriptionsOneAtATimeNoneActive": "mỗi lần một · chưa có cái nào đang dùng",
   "settingsSubscriptionsPaused": "tạm dừng",
@@ -3124,6 +3124,25 @@
     "plural": "count",
     "other": "{count} lượt đặt lại đã lưu · dùng trên {site}"
   },
+  "settingsSubscriptionsScore": "Điểm",
+  "settingsSubscriptionsScoreFromLabel": "Điểm {score}, do {window} quyết định.",
+  "settingsSubscriptionsScoreKeptLabel": "Không có điểm: phần còn lại được dành cho thuyền phó của bạn.",
+  "settingsSubscriptionsScoreLabel": "Điểm {score}.",
+  "settingsSubscriptionsScoreNamedOnlyLabel": "Không mức nào dùng các mô hình của tài khoản này, nên chỉ tác vụ chỉ định một mô hình trong đó mới dùng nó.",
+  "settingsSubscriptionsScoreNext": "kế tiếp",
+  "settingsSubscriptionsScoreNextLabel": "Tác vụ thông thường kế tiếp sẽ dùng tài khoản này.",
+  "settingsSubscriptionsScoreOther": "{window} cho {score}.",
+  "settingsSubscriptionsScoreOtherNamed": "{window} cho {score}, chỉ với tác vụ chỉ định mô hình đó.",
+  "settingsSubscriptionsScoreSpentLabel": "Điểm {score}: hạn mức đã hết.",
+  "settingsSubscriptionsScoreTasks": {
+    "plural": "count",
+    "other": "Tính cả {count} tác vụ đang chạy hoặc vừa được giao."
+  },
+  "settingsSubscriptionsScoreTasksSetAside": {
+    "plural": "count",
+    "other": "Tính cả {count} tác vụ đang chạy hoặc vừa được giao, để dành {points}."
+  },
+  "settingsSubscriptionsScoreUnreadLabel": "Chưa có điểm khi chưa có lần đọc hạn mức hiện tại.",
   "settingsSubscriptionsSentThrough": "gửi qua {host}",
   "settingsSubscriptionsSignIn": "Đăng nhập",
   "settingsSubscriptionsSignInAgainState": "Đăng nhập lại.",

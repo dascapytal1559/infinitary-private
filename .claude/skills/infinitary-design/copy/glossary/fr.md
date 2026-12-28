@@ -258,6 +258,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | sample (a voice's, under Hear it) | extrait | "Écouter" is Hear it. |
 | Save secret / Don't save (an ask for a secret) | Enregistrer le secret / Ne pas enregistrer | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | réinitialisation enregistrée | ChatGPT's saved resets for Codex; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
+| score / next / kept for first mate (an account's row in Settings) | Score / suivant / réservée au second | How soon the account's allowance should be used; next agrees with the account. |
 | Secrets approvals (the phone's Settings row) | Approbations des secrets | Under This phone. |
 | section (of a card) | section | A heading, folded section, question or figure of a card, as Go to a section lists them. Feminine. |
 | send back (a change out of a batch) | renvoyer | "Renvoyer avec un motif". |

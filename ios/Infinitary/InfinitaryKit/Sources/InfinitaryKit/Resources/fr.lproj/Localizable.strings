@@ -8150,6 +8150,7 @@
 "settingsPanelsWaitsForKnowledge" = "S’affiche dès qu’il y a des connaissances";
 "settingsPanelsWaitsForRule" = "S’affiche quand une règle est enregistrée";
 "settingsPersonalResourcesPolicyRefused" = "La politique de votre organisation désactive les instructions et compétences globales sur cet ordinateur : elles restent désactivées.";
+"settingsPhoneAccountScores" = "Chaque nombre est le score d’un compte : l’urgence d’utiliser son allocation.";
 "settingsPhoneAccountsThere" = "Les connexions restent sur %1$@. C’est là que vous ajoutez, mettez en pause ou retirez un compte.";
 "settingsPhoneAutomationLead" = "Des consignes que votre second reçoit selon une planification.";
 "settingsPhoneAutomationUnreadable" = "%1$@ · illisible";
@@ -9035,6 +9036,7 @@
 "settingsSubscriptionsFirstmateAccountTag" = "second";
 "settingsSubscriptionsFirstmateAccountTagTitle" = "Votre second fonctionne avec ce compte";
 "settingsSubscriptionsHeading" = "Abonnements d’IA";
+"settingsSubscriptionsKeptForFirstMate" = "réservée au second";
 "settingsSubscriptionsKindSubscription" = "abonnement";
 "settingsSubscriptionsMenuCheckModels" = "Rechercher de nouveaux modèles";
 "settingsSubscriptionsMenuCheckModelsDetail" = "N’utilise pas l’allocation";
@@ -9082,8 +9084,6 @@
 "settingsSubscriptionsNotActive" = "inactif";
 "settingsSubscriptionsNotChosenYet" = "Pas encore choisi";
 "settingsSubscriptionsNotReady" = "pas prêt";
-"settingsSubscriptionsOnPace" = "dans le rythme";
-"settingsSubscriptionsOnPaceAll" = "dans le rythme ✓";
 "settingsSubscriptionsOneAtATime" = "un à la fois";
 "settingsSubscriptionsOneAtATimeNoneActive" = "un à la fois · aucun actif";
 "settingsSubscriptionsPaused" = "en pause";
@@ -9110,6 +9110,17 @@
 "settingsSubscriptionsRetry" = "Réessayer";
 "settingsSubscriptionsRetrying" = "Nouvel essai...";
 "settingsSubscriptionsRowActions" = "Actions pour %1$@";
+"settingsSubscriptionsScore" = "Score";
+"settingsSubscriptionsScoreFromLabel" = "Score %1$@, fixé par %2$@.";
+"settingsSubscriptionsScoreKeptLabel" = "Pas de score : ce qui reste est réservé à votre second.";
+"settingsSubscriptionsScoreLabel" = "Score %1$@.";
+"settingsSubscriptionsScoreNamedOnlyLabel" = "Aucun niveau n’utilise ses modèles : seule une tâche qui en indique un lui est confiée.";
+"settingsSubscriptionsScoreNext" = "suivant";
+"settingsSubscriptionsScoreNextLabel" = "La prochaine tâche ordinaire ira à ce compte.";
+"settingsSubscriptionsScoreOther" = "%2$@ donne %1$@.";
+"settingsSubscriptionsScoreOtherNamed" = "%2$@ donne %1$@, seulement pour les tâches qui indiquent son modèle.";
+"settingsSubscriptionsScoreSpentLabel" = "Score %1$@ : l’allocation est épuisée.";
+"settingsSubscriptionsScoreUnreadLabel" = "Pas de score sans lecture récente de l’allocation.";
 "settingsSubscriptionsSentThrough" = "envoyé via %1$@";
 "settingsSubscriptionsSignIn" = "Se connecter";
 "settingsSubscriptionsSignInAgainState" = "Reconnectez-vous.";

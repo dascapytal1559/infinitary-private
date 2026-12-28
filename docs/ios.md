@@ -1940,7 +1940,14 @@ On a phone the computer lets only read, every page shows with its switches and b
 Signing in, and making, changing or deleting, stay on the computer, and each page's last line says where.
 
 Intelligence only shows.
-It lists every account in the computer's order, each with its status dot, provider, plan and identity, the marks for the crew's preferred account and the first mate's, every allowance window as the computer's micro meter (what is left, the reset clock's tick, when it resets) and the row's one verdict.
+It lists every account in the computer's order.
+Each has its status dot, provider, plan and identity, then the marks for the crew's preferred account and the first mate's.
+Under them, every allowance window is the computer's micro meter: what is left, the reset clock's tick and when it resets.
+Its score stands at the right of its name, with "next" before the one a new task gets.
+The row's verdict, such as "empty in 1d 4h", sits under the allowances when it has one.
+The score is the home's own (`docs/quota.md`, "An account's score"), and VoiceOver reads its full label.
+A row without one, such as a paused account's or one from a computer that sends no scores, keeps its verdict at the right of its name.
+A line at the page's foot says what the numbers are while any row shows one.
 Where other computers run work, a segmented pick under the summary shows one computer's accounts at a time, as the computer's own tabs do (`docs/subscriptions-tab.md`): the first mate's computer first and chosen as the page opens, then each computer that runs work, named by its place label (`computers` and each group's `label` from `phonePages.ts`).
 A computer whose accounts wait for a sign-in, or that is out of reach, connecting or updating, carries the warn dot in its segment's corner, and VoiceOver reads that segment by its name and why, in the tab's own words (`marked`, from `computerTabWhy`; `PhoneSegment.named`).
 From a keyboard the pick is the page's first stop, and the left and right arrows step it, the ends holding.

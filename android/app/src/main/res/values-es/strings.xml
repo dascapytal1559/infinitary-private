@@ -9653,6 +9653,7 @@
     <string name="settingsPanelsWaitsForKnowledge">Aparece cuando haya conocimiento</string>
     <string name="settingsPanelsWaitsForRule">Aparece cuando se guarda una regla</string>
     <string name="settingsPersonalResourcesPolicyRefused">La política de tu organización desactiva las instrucciones y habilidades globales en esta computadora, así que siguen desactivadas.</string>
+    <string name="settingsPhoneAccountScores">Cada número es la puntuación de una cuenta: cuánto urge usar su asignación.</string>
     <string name="settingsPhoneAccountsThere">Los inicios de sesión se quedan en %1$s. Agrega, pausa o quita una cuenta allí.</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="one">activas: %1$s</item>
@@ -10683,6 +10684,7 @@
     <string name="settingsSubscriptionsFirstmateAccountTag">primer oficial</string>
     <string name="settingsSubscriptionsFirstmateAccountTagTitle">Tu primer oficial funciona con esta cuenta</string>
     <string name="settingsSubscriptionsHeading">Suscripciones de IA</string>
+    <string name="settingsSubscriptionsKeptForFirstMate">reservada para el primer oficial</string>
     <string name="settingsSubscriptionsKindSubscription">suscripción</string>
     <string name="settingsSubscriptionsMenuCheckModels">Buscar modelos nuevos</string>
     <string name="settingsSubscriptionsMenuCheckModelsDetail">No usa asignación</string>
@@ -10730,8 +10732,6 @@
     <string name="settingsSubscriptionsNotActive">no activa</string>
     <string name="settingsSubscriptionsNotChosenYet">Sin elegir todavía</string>
     <string name="settingsSubscriptionsNotReady">no está lista</string>
-    <string name="settingsSubscriptionsOnPace">al ritmo</string>
-    <string name="settingsSubscriptionsOnPaceAll">al ritmo ✓</string>
     <string name="settingsSubscriptionsOneAtATime">una a la vez</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">una a la vez · ninguna activa</string>
     <string name="settingsSubscriptionsPaused">en pausa</string>
@@ -10763,6 +10763,27 @@
         <item quantity="many">%1$s restablecimientos guardados · usa uno en %2$s</item>
         <item quantity="other">%1$s restablecimientos guardados · usa uno en %2$s</item>
     </plurals>
+    <string name="settingsSubscriptionsScore">Puntuación</string>
+    <string name="settingsSubscriptionsScoreFromLabel">Puntuación %1$s, según %2$s.</string>
+    <string name="settingsSubscriptionsScoreKeptLabel">Sin puntuación: lo que queda se reserva para tu primer oficial.</string>
+    <string name="settingsSubscriptionsScoreLabel">Puntuación %1$s.</string>
+    <string name="settingsSubscriptionsScoreNamedOnlyLabel">Ningún nivel usa sus modelos, así que solo recibe tareas que indiquen uno de ellos.</string>
+    <string name="settingsSubscriptionsScoreNext">siguiente</string>
+    <string name="settingsSubscriptionsScoreNextLabel">La siguiente tarea normal va a esta cuenta.</string>
+    <string name="settingsSubscriptionsScoreOther">%2$s da %1$s.</string>
+    <string name="settingsSubscriptionsScoreOtherNamed">%2$s da %1$s, solo para tareas que indiquen su modelo.</string>
+    <string name="settingsSubscriptionsScoreSpentLabel">Puntuación %1$s: la asignación está agotada.</string>
+    <plurals name="settingsSubscriptionsScoreTasks">
+        <item quantity="one">Cuenta %1$s tarea en curso o recién asignada.</item>
+        <item quantity="many">Cuentan %1$s de tareas en curso o recién asignadas.</item>
+        <item quantity="other">Cuentan %1$s tareas en curso o recién asignadas.</item>
+    </plurals>
+    <plurals name="settingsSubscriptionsScoreTasksSetAside">
+        <item quantity="one">Cuenta %1$s tarea en curso o recién asignada, que reserva %2$s.</item>
+        <item quantity="many">Cuentan %1$s de tareas en curso o recién asignadas, que reservan %2$s.</item>
+        <item quantity="other">Cuentan %1$s tareas en curso o recién asignadas, que reservan %2$s.</item>
+    </plurals>
+    <string name="settingsSubscriptionsScoreUnreadLabel">Sin puntuación mientras no haya una lectura actual de la asignación.</string>
     <string name="settingsSubscriptionsSentThrough">enviado a través de %1$s</string>
     <string name="settingsSubscriptionsSignIn">Iniciar sesión</string>
     <string name="settingsSubscriptionsSignInAgainState">Vuelve a iniciar sesión.</string>

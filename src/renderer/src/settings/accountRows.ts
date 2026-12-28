@@ -1,3 +1,4 @@
+import type { AccountScore } from "@shared/accountScores";
 import { type AccountView, asksOwnFolderSignIn, standingCutOff } from "@shared/accounts";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import {
@@ -26,6 +27,7 @@ import {
 import { formatDurationShort, providerScopes, windowSignals } from "@shared/quotaSignals";
 import type { DeviceSignIns } from "@shared/signIns";
 import type { StatusDotTone } from "../design/core/StatusDot";
+import { type ScoreView, scoreView } from "./accountScoreWords";
 import {
   creditsLine,
   EMPTY_QUOTA_TEXT,
@@ -121,6 +123,8 @@ export type RowView = {
     clock?: number;
   }[];
   verdict?: Verdict;
+  /** Where the account stands for the next crewmate, while the home says and the row serves. */
+  score?: ScoreView;
   /** Paying past the allowance, in one line, beside a reading's meters (`creditsLine`). */
   credits?: string;
   /** Saved resets the account holds and where they are used, in one line (`savedResetsLine`). */
@@ -173,18 +177,11 @@ function rowKind(account: AccountView, row: QuotaProviderView | undefined): RowK
   return row.status;
 }
 
+/** What a forecast says; an allowance that lasts to its reset says nothing. */
 function runwayVerdict(
   runway: { status: string; projectedExhaustedAtMs?: number },
   now: number,
-  allModels: boolean,
 ): Verdict | undefined {
-  if (runway.status === "through_reset") {
-    // The check mark is the all-models claim; a narrower scope is just "on pace".
-    return {
-      text: allModels ? m.settingsSubscriptionsOnPaceAll() : m.settingsSubscriptionsOnPace(),
-      tone: "ok",
-    };
-  }
   if (runway.status === "projected_exhaustion" && runway.projectedExhaustedAtMs !== undefined) {
     return {
       text: m.settingsSubscriptionsEmptyIn({
@@ -219,23 +216,46 @@ function verdictFor(kind: RowKind, row: QuotaProviderView | undefined, now: numb
   const { allModels, scopes } = providerScopes(row, now);
   // An account-wide bound remains authoritative even when it is unknown.
   // Never fall back to a readable window and bypass an unread bound.
-  if (allModels) return runwayVerdict(allModels.runway, now, true);
-  // With only narrower bounds, keep the lowest-headroom scope's verdict,
-  // without the all-models check mark. Unknown headroom takes precedence.
+  if (allModels) return runwayVerdict(allModels.runway, now);
+  // With only narrower bounds, keep the lowest-headroom scope's verdict.
+  // Unknown headroom takes precedence.
   const lowest = scopes.reduce<(typeof scopes)[number] | undefined>((a, b) => {
     if (!a || b.effectivePercentRemaining === undefined) return b;
     if (a.effectivePercentRemaining === undefined) return a;
     return b.effectivePercentRemaining < a.effectivePercentRemaining ? b : a;
   }, undefined);
-  return lowest ? runwayVerdict(lowest.runway, now, false) : undefined;
+  return lowest ? runwayVerdict(lowest.runway, now) : undefined;
 }
 
 export function rowView(
   account: AccountView,
   row: QuotaProviderView | undefined,
   now: number,
+  score?: AccountScore,
 ): RowView {
-  return ownFolderSignIn(readRow(account, row, now), account);
+  return withScore(ownFolderSignIn(readRow(account, row, now), account), row, score);
+}
+
+/**
+ * The home's score on the row. A row that just stopped serving draws none,
+ * though the home's next scores have not arrived. Held back for the first
+ * mate explains the dash in the verdict's place; a refusal the reading does
+ * not show says empty now as a spent reading would.
+ */
+function withScore(
+  view: RowView,
+  row: QuotaProviderView | undefined,
+  score: AccountScore | undefined,
+): RowView {
+  if (!score || view.kind === "paused" || view.kind === "auth" || view.kind === "disconnected")
+    return view;
+  const scored: RowView = { ...view, score: scoreView(score, row) };
+  if (view.kind !== "ok") return scored;
+  if (score.keptForFirstMate)
+    scored.verdict = { text: m.settingsSubscriptionsKeptForFirstMate(), tone: "neutral" };
+  else if (score.spent)
+    scored.verdict = { text: m.settingsSubscriptionsEmptyNow(), tone: "danger" };
+  return scored;
 }
 
 /**
@@ -455,11 +475,12 @@ export function groupRowView(
   row: QuotaProviderView | undefined,
   now: number,
   there: boolean,
+  score?: AccountScore,
 ): RowView {
   const terminalThere =
     there && (account.claudeLogin === "terminal" || account.antigravityLogin === "terminal");
   const { claudeLogin: _terminal, antigravityLogin: _agyTerminal, ...withoutLogin } = account;
-  return ownFolderSignIn(rowView(terminalThere ? withoutLogin : account, row, now), account);
+  return ownFolderSignIn(rowView(terminalThere ? withoutLogin : account, row, now, score), account);
 }
 
 /**

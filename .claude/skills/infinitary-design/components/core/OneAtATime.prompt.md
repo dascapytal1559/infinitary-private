@@ -1,6 +1,6 @@
 A group in a list where one item at a time is in use: a provider whose accounts take turns (Antigravity in Settings → Intelligence), drawn in the list's own rows rather than a box or tabs, so every item keeps its row, facts and menu.
 ```
-●  Antigravity      ●─ Personal        WEEKLY ━━━━ 62%  on pace ✓   ⋯
+●  Antigravity      ●─ Personal        WEEKLY ━━━━ 62%  next 1.4  ⋯
    one at a time    │  Google AI Pro
 ●  Antigravity      ○─ Work            WEEKLY ━━━━ 85%  not active  ⋯
                        Antigravity Starter

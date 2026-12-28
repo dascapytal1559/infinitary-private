@@ -121,8 +121,7 @@ function buildQuotaFixture(now: number): QuotaFixtureSnapshot {
         stale: false,
         // The regression seat for the captain's missing-quota bug: a
         // signed-in Claude with readable windows renders quota like any
-        // other subscription. Both windows reach their own resets at the
-        // observed burn, so the headline verdict is "on pace ✓".
+        // other subscription.
         windows: [
           {
             id: "five_hour",

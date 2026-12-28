@@ -474,6 +474,25 @@ Only the home picks, on this Mac and for every computer, so a computer that runs
   A level's gate reads each model's catalog row, which is the best of every account's readings; once an account the task's Use on leaves out holds a reading of that model's provider, the accounts it lets in judge the model by the catalog's own rule for that model (`effectiveFromProvider`), and none of them measured yet stays eligible.
   The gates are checked again when the home's own reading arrives and when a computer that runs work's sign-ins report arrives.
 
+## An account's score
+
+Settings and the phone's Intelligence page show each account's score, and mark the account a new ordinary task would get.
+`AccountScores` in `src/core/computers/accountScores.ts` owns it, and `docs/subscriptions-tab.md`, "An account's score on its row", says how it is drawn.
+Only the home works it out, for its own accounts and for each computer that runs work, and no rule is written a second time for it:
+
+- Every number is `AccountSelector.standings`, the score and hold the pick itself reads for each model, active tasks set aside included ("Spend priority" and "Which account serves" above).
+- "Next" is the account `AccountSelector.nextFor` previews for the model the router would give an ordinary task there now: medium intelligence, nothing pinned and nothing recorded.
+  A computer out of reach takes no new task, so its accounts have scores and no "next".
+- An account's score is the highest any of its models placed at a level would get.
+  An account with no model at a level shows its models' score and says only a task naming one uses it (`namedOnly`).
+  A model with an allowance of its own and another score is listed under `others`.
+- An account kept for the first mate, or with no current reading, has no score.
+  An account whose allowance is spent scores 0.
+  One that serves nothing now, such as a paused or signed-out one, has no entry.
+- The scores ride on the allowance snapshot as `accountScores`, an optional field, so a phone from before them reads the snapshot as it did.
+- They are read again when an active task is placed, starts, rests or finishes, when a reading lands, when a sign-in or a level changes, and when a page asks and the last read is over a minute old.
+  Open pages are sent only a change a person can see: scores are compared as drawn (`shownScore` in `src/shared/accountScores.ts`).
+
 ## Credits past the allowance
 
 INF-4104 piece 1.

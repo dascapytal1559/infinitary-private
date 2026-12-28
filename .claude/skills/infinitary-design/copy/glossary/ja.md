@@ -258,6 +258,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | sample (a voice's, under Hear it) | サンプル | "聞いてみる" is Hear it. |
 | Save secret / Don't save (an ask for a secret) | シークレットを保存 / 保存しない | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | 保存済みのリセット | ChatGPT's saved resets for Codex, counted with 回分; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
+| score / next / kept for first mate (an account's row in Settings) | スコア / 次 / 一等航海士用に確保 | How soon the account's allowance should be used; next agrees with the account. |
 | Secrets (settings section) | シークレット | The section's own name. |
 | Secrets approvals (the phone's Settings row) | シークレットの承認 | Under This phone. |
 | section (of a card) | セクション | A heading, folded section, question or figure of a card, as Go to a section lists them. |

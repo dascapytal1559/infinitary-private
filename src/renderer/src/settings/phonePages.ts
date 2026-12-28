@@ -1,3 +1,4 @@
+import type { AccountScore } from "@shared/accountScores";
 import type { AccountView } from "@shared/accounts";
 import type { AddedItem } from "@shared/addedItems";
 import { addedStateLine } from "@shared/addedItemWords";
@@ -61,6 +62,7 @@ import {
   groupRowView,
   rowView,
 } from "./accountRows";
+import { accountScoreOf, type ScoreView } from "./accountScoreWords";
 import {
   AUTOMATION_SHEET_WORDS,
   automationRuleLine,
@@ -194,6 +196,12 @@ export type PhoneAccountRow = {
   sub: string;
   dot: DotTone;
   dotLabel: string;
+  /**
+   * Where the account stands for the next crewmate, as the computer's row
+   * draws it: the figure, "next" before the one a new task gets, and what
+   * VoiceOver reads. Its verdict then sits under the allowances.
+   */
+  score?: ScoreView;
   /** The marks beside its name, in the computer's order: crew work prefers it, the first mate runs on it, its Use on. */
   marks: string[];
   meters: PhoneMeter[];
@@ -241,6 +249,8 @@ export type PhoneIntelligence = {
   groups: PhoneAccountGroup[];
   /** What a mark beside an account's name means, for each mark some row shows. */
   marks: { mark: string; words: string }[];
+  /** What the rows' scores are, while any row shows one. */
+  scores?: string;
   foot: string;
 };
 
@@ -264,9 +274,10 @@ function accountRow(
   now: number,
   /** The home's month for every account (`QuotaSnapshotView.spend`): it books a computer's turns too. */
   spend: readonly AccountSpend[] | undefined,
+  score: AccountScore | undefined,
   seat?: OneActiveSeat,
 ): PhoneAccountRow {
-  const view = rowView(account, quotaRowOf(quota, account.id), now);
+  const view = rowView(account, quotaRowOf(quota, account.id), now, score);
   const dimmed = saysNotActive(seat, view);
   if (dimmed) view.verdict = { text: m.settingsSubscriptionsNotActive(), tone: "neutral" };
   const provider = providerName(account.providerId);
@@ -286,6 +297,7 @@ function accountRow(
     sub: joinedRow(view.sub.split(" · ")),
     dot: view.dot,
     dotLabel: view.dotLabel,
+    ...(view.score && !dimmed ? { score: view.score } : {}),
     marks: [
       // A one-at-a-time provider's account in use shows by its lit stop, in a group.
       ...(account.pinned && !isOneActiveProvider(account.providerId) ? [CREW_PREFERRED_MARK] : []),
@@ -369,6 +381,7 @@ export function intelligencePage(input: IntelligenceInput): PhoneIntelligence {
       input.firstmateAccount === account.id,
       now,
       snapshot?.spend,
+      accountScoreOf(snapshot, account.id),
       homeSeats.get(account.id),
     ),
   );
@@ -412,6 +425,7 @@ export function intelligencePage(input: IntelligenceInput): PhoneIntelligence {
           false,
           now,
           snapshot?.spend,
+          accountScoreOf(snapshot, account.id, device.deviceId),
           seats.get(account.id),
         ),
       );
@@ -459,6 +473,7 @@ export function intelligencePage(input: IntelligenceInput): PhoneIntelligence {
           ]
         : []),
     ],
+    ...(every.some((row) => row.score) ? { scores: m.settingsPhoneAccountScores() } : {}),
     foot: PHONE_SETTINGS_WORDS.accountsThere(home),
   };
 }

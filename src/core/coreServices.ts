@@ -36,6 +36,7 @@ import type { LiveVoiceModels } from "./call/liveVoiceModels";
 import type { VoiceSamples } from "./call/voiceSamples";
 import type { CardLinkInput } from "./cardLinks/cardLinkInput";
 import type { CardLinks } from "./cardLinks/cardLinks";
+import type { AccountScores } from "./computers/accountScores";
 import type { ComputerPort } from "./computers/computers";
 import type { HomeSource } from "./connection/connection";
 import type { DecisionModels } from "./decisions/decisionModel";
@@ -507,6 +508,8 @@ export type CoreServices = {
    */
   activityRun: () => string | null;
   quota: QuotaService;
+  /** Where each account stands for the next crewmate, laid on every snapshot a page reads. */
+  accountScores: AccountScores;
   /**
    * An account's Keep going on credits switch (docs/quota.md): saved by the
    * vault, read at once by routing and the first mate, and a crew run-out

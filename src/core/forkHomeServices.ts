@@ -1,4 +1,8 @@
+import type { QuotaSnapshotView } from "@shared/quota";
 import { ApnsClient } from "./apnsClient";
+import type { AccountScores } from "./computers/accountScores";
+import { startHomeAccountScores } from "./computers/homeAccountScores";
+import type { CoreEventSink } from "./events";
 import type { ForgeSignIns } from "./forge/signIns";
 import type { startHomeProjects } from "./homeProjects";
 import { type PhonePushKeys, type PhonePushKeysDeps, phonePushKeys } from "./phonePushKey";
@@ -19,14 +23,20 @@ type StartedProjects = Parameters<ProjectsArgs["started"]>[0];
 export function startForkHomeServices({
   db,
   settings,
+  emit,
+  now,
 }: {
   db: AppDatabase;
   settings: SettingsStore;
+  emit: CoreEventSink;
+  now: () => number;
 }) {
   // A week of each computer's readings, kept from the shared feed's pushes.
   const computerReadings = new ComputerReadings({ db });
   let pushKeys: PhonePushKeys | undefined;
   let projects: StartedProjects | undefined;
+  // They read the account pick, so they exist only once routing and the computers' sign-ins do.
+  let accountScores: AccountScores | undefined;
   return {
     computerReadings,
     /** The push key the notifier signs with; none until Secrets' keys are built. */
@@ -60,6 +70,12 @@ export function startForkHomeServices({
       },
     }),
     ownersChanged: () => projects?.ownersChanged(),
+    /** Starts each account's score in Settings (docs/quota.md, "An account's score"). */
+    scoreAccounts(parts: Omit<Parameters<typeof startHomeAccountScores>[0], "emit" | "now">): void {
+      accountScores = startHomeAccountScores({ ...parts, emit, now });
+    },
+    /** A new allowance reading as pages are sent it. */
+    scored: (snapshot: QuotaSnapshotView) => accountScores?.landed(snapshot) ?? snapshot,
     /** The fork's own entries among the services the home hands out. */
     services({
       standIns,
@@ -67,8 +83,10 @@ export function startForkHomeServices({
     }: Omit<Parameters<typeof homeProgramUpdates>[0], "releasesOrigin"> & {
       standIns: { programReleasesUrl?: string };
     }) {
-      if (!pushKeys || !projects) throw new Error("The fork's services are not started yet.");
+      if (!pushKeys || !projects || !accountScores)
+        throw new Error("The fork's services are not started yet.");
       return {
+        accountScores,
         phonePushKeys: pushKeys,
         programUpdates: homeProgramUpdates({
           ...programs,
@@ -84,6 +102,7 @@ export function startForkHomeServices({
       updates.dispose?.();
       // The minute under way is kept as far as it went.
       computerReadings.dispose();
+      accountScores?.dispose();
     },
   };
 }

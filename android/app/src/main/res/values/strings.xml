@@ -9353,6 +9353,7 @@
     <string name="settingsPanelsWaitsForKnowledge">Shows once there is knowledge</string>
     <string name="settingsPanelsWaitsForRule">Shows when a rule is saved</string>
     <string name="settingsPersonalResourcesPolicyRefused">Your organization\'s policy turns off global instructions and skills on this computer, so they stay off.</string>
+    <string name="settingsPhoneAccountScores">Each number is an account\'s score: how soon its allowance should be used.</string>
     <string name="settingsPhoneAccountsThere">Sign-ins stay on %1$s. Add, pause or remove an account there.</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="one">%1$s active</item>
@@ -10354,6 +10355,7 @@
     <string name="settingsSubscriptionsFirstmateAccountTag">firstmate</string>
     <string name="settingsSubscriptionsFirstmateAccountTagTitle">Your first mate runs on this account</string>
     <string name="settingsSubscriptionsHeading">AI subscriptions</string>
+    <string name="settingsSubscriptionsKeptForFirstMate">kept for first mate</string>
     <string name="settingsSubscriptionsKindSubscription">subscription</string>
     <string name="settingsSubscriptionsMenuCheckModels">Check for new models</string>
     <string name="settingsSubscriptionsMenuCheckModelsDetail">Uses no allowance</string>
@@ -10401,8 +10403,6 @@
     <string name="settingsSubscriptionsNotActive">not active</string>
     <string name="settingsSubscriptionsNotChosenYet">Not chosen yet</string>
     <string name="settingsSubscriptionsNotReady">not ready</string>
-    <string name="settingsSubscriptionsOnPace">on pace</string>
-    <string name="settingsSubscriptionsOnPaceAll">on pace ✓</string>
     <string name="settingsSubscriptionsOneAtATime">one at a time</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">one at a time · none active</string>
     <string name="settingsSubscriptionsPaused">paused</string>
@@ -10433,6 +10433,25 @@
         <item quantity="one">%1$s saved reset · use it on %2$s</item>
         <item quantity="other">%1$s saved resets · use one on %2$s</item>
     </plurals>
+    <string name="settingsSubscriptionsScore">Score</string>
+    <string name="settingsSubscriptionsScoreFromLabel">Score %1$s, set by %2$s.</string>
+    <string name="settingsSubscriptionsScoreKeptLabel">No score: what is left is kept for your first mate.</string>
+    <string name="settingsSubscriptionsScoreLabel">Score %1$s.</string>
+    <string name="settingsSubscriptionsScoreNamedOnlyLabel">No level uses its models, so only a task that names one goes to it.</string>
+    <string name="settingsSubscriptionsScoreNext">next</string>
+    <string name="settingsSubscriptionsScoreNextLabel">The next ordinary task goes to this account.</string>
+    <string name="settingsSubscriptionsScoreOther">%2$s gives %1$s.</string>
+    <string name="settingsSubscriptionsScoreOtherNamed">%2$s gives %1$s, only for tasks that name its model.</string>
+    <string name="settingsSubscriptionsScoreSpentLabel">Score %1$s: the allowance is used up.</string>
+    <plurals name="settingsSubscriptionsScoreTasks">
+        <item quantity="one">%1$s running or just-placed task counts.</item>
+        <item quantity="other">%1$s running or just-placed tasks count.</item>
+    </plurals>
+    <plurals name="settingsSubscriptionsScoreTasksSetAside">
+        <item quantity="one">%1$s running or just-placed task counts and sets aside %2$s.</item>
+        <item quantity="other">%1$s running or just-placed tasks count and set aside %2$s.</item>
+    </plurals>
+    <string name="settingsSubscriptionsScoreUnreadLabel">No score without a current allowance reading.</string>
     <string name="settingsSubscriptionsSentThrough">sent through %1$s</string>
     <string name="settingsSubscriptionsSignIn">Sign in</string>
     <string name="settingsSubscriptionsSignInAgainState">Sign in again.</string>

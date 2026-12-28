@@ -35837,6 +35837,80 @@
                                   "name"
                                 ]
                               }
+                            },
+                            "accountScores": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "deviceId": {
+                                    "type": "string"
+                                  },
+                                  "accountId": {
+                                    "type": "string"
+                                  },
+                                  "score": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "next": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "keptForFirstMate": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "spent": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "namedOnly": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "windowId": {
+                                    "type": "string"
+                                  },
+                                  "tasks": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "points": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "others": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "windowId": {
+                                          "type": "string"
+                                        },
+                                        "score": {
+                                          "type": "number",
+                                          "minimum": 0
+                                        },
+                                        "namedOnly": {
+                                          "type": "boolean",
+                                          "const": true
+                                        }
+                                      },
+                                      "required": [
+                                        "windowId",
+                                        "score"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "accountId",
+                                  "tasks",
+                                  "points"
+                                ]
+                              }
                             }
                           },
                           "required": [
@@ -84705,6 +84779,80 @@
                     "name"
                   ]
                 }
+              },
+              "accountScores": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "deviceId": {
+                      "type": "string"
+                    },
+                    "accountId": {
+                      "type": "string"
+                    },
+                    "score": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "next": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "keptForFirstMate": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "spent": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "namedOnly": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "windowId": {
+                      "type": "string"
+                    },
+                    "tasks": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "points": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "others": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "windowId": {
+                            "type": "string"
+                          },
+                          "score": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "namedOnly": {
+                            "type": "boolean",
+                            "const": true
+                          }
+                        },
+                        "required": [
+                          "windowId",
+                          "score"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "accountId",
+                    "tasks",
+                    "points"
+                  ]
+                }
               }
             },
             "required": [
@@ -84985,6 +85133,80 @@
                     "name"
                   ]
                 }
+              },
+              "accountScores": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "deviceId": {
+                      "type": "string"
+                    },
+                    "accountId": {
+                      "type": "string"
+                    },
+                    "score": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "next": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "keptForFirstMate": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "spent": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "namedOnly": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "windowId": {
+                      "type": "string"
+                    },
+                    "tasks": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "points": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "others": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "windowId": {
+                            "type": "string"
+                          },
+                          "score": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "namedOnly": {
+                            "type": "boolean",
+                            "const": true
+                          }
+                        },
+                        "required": [
+                          "windowId",
+                          "score"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "accountId",
+                    "tasks",
+                    "points"
+                  ]
+                }
               }
             },
             "required": [
@@ -85263,6 +85485,80 @@
                   "required": [
                     "signIn",
                     "name"
+                  ]
+                }
+              },
+              "accountScores": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "deviceId": {
+                      "type": "string"
+                    },
+                    "accountId": {
+                      "type": "string"
+                    },
+                    "score": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "next": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "keptForFirstMate": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "spent": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "namedOnly": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "windowId": {
+                      "type": "string"
+                    },
+                    "tasks": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "points": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "others": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "windowId": {
+                            "type": "string"
+                          },
+                          "score": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "namedOnly": {
+                            "type": "boolean",
+                            "const": true
+                          }
+                        },
+                        "required": [
+                          "windowId",
+                          "score"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "accountId",
+                    "tasks",
+                    "points"
                   ]
                 }
               }
@@ -201282,6 +201578,80 @@
                             "name"
                           ]
                         }
+                      },
+                      "accountScores": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "deviceId": {
+                              "type": "string"
+                            },
+                            "accountId": {
+                              "type": "string"
+                            },
+                            "score": {
+                              "type": "number",
+                              "minimum": 0
+                            },
+                            "next": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "keptForFirstMate": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "spent": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "namedOnly": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "windowId": {
+                              "type": "string"
+                            },
+                            "tasks": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "points": {
+                              "type": "number",
+                              "minimum": 0
+                            },
+                            "others": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "windowId": {
+                                    "type": "string"
+                                  },
+                                  "score": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "namedOnly": {
+                                    "type": "boolean",
+                                    "const": true
+                                  }
+                                },
+                                "required": [
+                                  "windowId",
+                                  "score"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "accountId",
+                            "tasks",
+                            "points"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -209455,6 +209825,80 @@
               "required": [
                 "signIn",
                 "name"
+              ]
+            }
+          },
+          "accountScores": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "deviceId": {
+                  "type": "string"
+                },
+                "accountId": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "next": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "keptForFirstMate": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "spent": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "namedOnly": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "windowId": {
+                  "type": "string"
+                },
+                "tasks": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "points": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "others": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "windowId": {
+                        "type": "string"
+                      },
+                      "score": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "namedOnly": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "windowId",
+                      "score"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "accountId",
+                "tasks",
+                "points"
               ]
             }
           }
@@ -225323,6 +225767,80 @@
                                   "name"
                                 ]
                               }
+                            },
+                            "accountScores": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "deviceId": {
+                                    "type": "string"
+                                  },
+                                  "accountId": {
+                                    "type": "string"
+                                  },
+                                  "score": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "next": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "keptForFirstMate": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "spent": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "namedOnly": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "windowId": {
+                                    "type": "string"
+                                  },
+                                  "tasks": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "points": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "others": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "windowId": {
+                                          "type": "string"
+                                        },
+                                        "score": {
+                                          "type": "number",
+                                          "minimum": 0
+                                        },
+                                        "namedOnly": {
+                                          "type": "boolean",
+                                          "const": true
+                                        }
+                                      },
+                                      "required": [
+                                        "windowId",
+                                        "score"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "accountId",
+                                  "tasks",
+                                  "points"
+                                ]
+                              }
                             }
                           },
                           "required": [
@@ -228470,6 +228988,80 @@
                                 "required": [
                                   "signIn",
                                   "name"
+                                ]
+                              }
+                            },
+                            "accountScores": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "deviceId": {
+                                    "type": "string"
+                                  },
+                                  "accountId": {
+                                    "type": "string"
+                                  },
+                                  "score": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "next": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "keptForFirstMate": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "spent": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "namedOnly": {
+                                    "type": "boolean",
+                                    "const": true
+                                  },
+                                  "windowId": {
+                                    "type": "string"
+                                  },
+                                  "tasks": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "points": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  },
+                                  "others": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "windowId": {
+                                          "type": "string"
+                                        },
+                                        "score": {
+                                          "type": "number",
+                                          "minimum": 0
+                                        },
+                                        "namedOnly": {
+                                          "type": "boolean",
+                                          "const": true
+                                        }
+                                      },
+                                      "required": [
+                                        "windowId",
+                                        "score"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "accountId",
+                                  "tasks",
+                                  "points"
                                 ]
                               }
                             }
@@ -234998,6 +235590,80 @@
                         "required": [
                           "signIn",
                           "name"
+                        ]
+                      }
+                    },
+                    "accountScores": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "deviceId": {
+                            "type": "string"
+                          },
+                          "accountId": {
+                            "type": "string"
+                          },
+                          "score": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "next": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "keptForFirstMate": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "spent": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "namedOnly": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "windowId": {
+                            "type": "string"
+                          },
+                          "tasks": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "points": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "others": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "windowId": {
+                                  "type": "string"
+                                },
+                                "score": {
+                                  "type": "number",
+                                  "minimum": 0
+                                },
+                                "namedOnly": {
+                                  "type": "boolean",
+                                  "const": true
+                                }
+                              },
+                              "required": [
+                                "windowId",
+                                "score"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "accountId",
+                          "tasks",
+                          "points"
                         ]
                       }
                     }

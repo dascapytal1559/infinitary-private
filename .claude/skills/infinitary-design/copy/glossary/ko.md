@@ -260,6 +260,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | sample (a voice's, under Hear it) | 샘플 | "들어 보기" is Hear it. |
 | Save secret / Don't save (an ask for a secret) | 비밀 정보 저장 / 저장 안 함 | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | 저장된 재설정 | ChatGPT's saved resets for Codex, counted with 개; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
+| score / next / kept for first mate (an account's row in Settings) | 점수 / 다음 / 일등항해사용으로 남겨 둠 | How soon the account's allowance should be used; next agrees with the account. |
 | Secrets | 비밀 정보 | |
 | Secrets approvals (the phone's Settings row) | 비밀 정보 승인 | Under This phone. |
 | section (of a card) | 섹션 | A heading, folded section, question or figure of a card, as Go to a section lists them. |

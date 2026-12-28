@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "account-scores",
+      "kind": "improvement",
+      "title": "Each account's score in Settings",
+      "body": "In Settings, under Intelligence, each account now shows its score in place of \"on pace\", on your computer, iPhone and iPad: how soon its allowance should be used, with \"next\" beside the account a new task gets.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

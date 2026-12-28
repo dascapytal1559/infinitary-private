@@ -72,7 +72,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 With a computer that runs work, AI subscriptions is one list box whose top edge is a tab strip, one tab per computer: the first mate's computer first, then each computer that runs work in Devices order, each named by its place label (`ComputerAccountGroups` in `src/renderer/src/settings/DeviceSignIns.tsx`).
 With none there is no strip, and the first mate's computer's list and its Custom API connections draw as they always did.
-The strip is the shared `TabStrip` (design skill `components/core/TabStrip`); the as-of time and Refresh stay above the box and still read every computer.
+The strip is the shared `TabStrip` (design skill `components/core/TabStrip`), with "Score" over the score column at the right of its line.
+The as-of time and Refresh stay above the box and still read every computer.
 A tab's panel is that computer's `AccountGroup` as it draws alone, inside the box: another computer's opens with "Its own sign-ins.
 A task that runs on … uses only these." and its away or waiting note, then its rows, custom connections and Add account foot; the first mate's computer's own Custom API connections sit under its rows.
 Every panel stays mounted and the others are hidden, so a sign-in step, a rename or a refusal open in one survives a switch.
@@ -86,11 +87,31 @@ A card's landing on a row or Add account foot (`accountArrival`), a saved reset'
 The phone's Intelligence page picks one computer at a time the same way, read only, with the same order, mark and words (`docs/ios.md`, "Settings pages in the computer's words").
 `tests/browser/subscriptions-computer-tabs.test.tsx` holds the order, the marks, the hidden panels, the keys and a landing; journeys that reach another computer's group pick its tab first (`showComputerAccounts` in `tests/e2e/deviceFixtures.ts`).
 
+## An account's score on its row
+
+Each row ends, before its menu, with the account's score: how soon its allowance should be used, by the rule that picks an account for a task (`docs/quota.md`, "An account's score").
+The window never ranks: it draws what the home sent (`accountScoreOf` and `scoreView` in `src/renderer/src/settings/accountScoreWords.ts`), and the phone reads the same words.
+
+- A score reads one decimal below 10 and whole from 10, right-aligned in mono under the head "Score" (`ScoreHead`).
+  The head sits on the tab strip's line, or on the section's heading line when there is one computer.
+- "next" in the accent color stands before the score of the one account a new ordinary task on that computer would get.
+  No row carries it when no account there can take work.
+- An account near the first mate's reserve shows a dash and "kept for first mate" where its verdict goes.
+- An account with no current reading shows a dash beside its "as of" time.
+- An account with nothing left shows 0 and "empty now", a spent five-hour window included.
+- An account no level uses shows a quiet score and is never next.
+- A paused, signed-out or not-active row shows no score, and neither does a custom API connection.
+
+The score is a fact shown on rest (`docs/keyboard.md`, "Facts shown on rest") and a Tab stop.
+Its label names the allowance the score comes from, the tasks counted against it and what they set aside, and any other score a model with its own allowance gets.
+There is no setting for the score and no page listing the rule.
+
 ## Allowance forecasts
 
+The row says nothing while its allowance lasts to its reset; the score says how it stands.
 The row's verdict reads only the shared `providerScopes` projection, never a single window's exhaustion timestamp.
 An account-wide scope stays authoritative even when its headroom or runway is unknown; a readable window cannot bypass an unread bounding window.
-When only narrower scopes exist, the row uses the lowest-headroom scope, giving unknown headroom precedence, and never adds the all-models check mark.
+When only narrower scopes exist, the row uses the lowest-headroom scope, giving unknown headroom precedence.
 Each scope includes all its own bounds, excludes extra usage, and warns of projected exhaustion only before the limiting window's reset.
 A reading that says what the provider does past the allowance adds one line under the meters, such as "Extra usage on · 12% of your monthly limit used · change it on claude.ai" or "Credits: 15 left · change it on chatgpt.com" (`creditsLine`, `docs/quota.md` "Credits past the allowance").
 An unknown fact, a row that is not a reading and a provider Infinitary reads no credits for say nothing.
@@ -105,7 +126,7 @@ It is reached the same way and is chosen rarely, so it adds no command either; a
 Every Codex row's menu also holds "Use saved resets on their own", the account's switch (`autoResetsItem`, `docs/quota.md` "Saved resets on their own"), with "Only when work waits and no account has room" under it.
 Turning it on while Codex is not signed in to the account shows Codex's sign-in under the row first, as Use a saved reset does, and uses nothing.
 On a computer that runs work's own account the item is dim, with a note to update Infinitary there first, until that computer lists the `auto-saved-resets` change; it is a setting chosen now and then, so it adds no command.
-An unknown runway has no verdict, while an already empty scope still reports empty now.
+An unknown runway has no verdict, while an already empty scope still reports empty now, and so does an account the home's score reads as spent.
 `SubscriptionsTab.test.ts` owns verdict wording and boundaries; `tests/e2e/subscriptions-instruments.spec.ts` checks that the tab renders the scope projection from an isolated allowance snapshot.
 
 ## The first mate's account and crew work's preferred account
