@@ -126,6 +126,33 @@ import XCTest
         }
     }
 
+    /// Home opens at the chosen phone size even without a crew. A pinch survives a fresh stage and app launch;
+    /// resetting it returns control to the window, not to the size of the last window.
+    func testHomeZoomSurvivesReopeningUntilReset() throws {
+        let suite = UUID().uuidString, defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let pan = PanReading(defaults: defaults)
+        let phone = PanReading.opening(horizontal: .compact, vertical: .regular)
+        let tablet = PanReading.opening(horizontal: .regular, vertical: .regular)
+        let roster = PhoneSceneRoster(board: nil, presence: [], homeName: "Test Mac mini", inReach: false, generation: 1)
+        func view(_ reading: PanReading) -> PhoneSceneViewport {
+            PhoneSceneViewport(scene: CGSize(width: roster.width, height: roster.height),
+                               home: CGPoint(x: roster.homeX, y: roster.height / 2), size: CGSize(width: 370, height: 540),
+                               generation: roster.generation, opening: phone, zoom: reading.zoom)
+        }
+        XCTAssertEqual(view(pan).scale, 0.85)
+        XCTAssertEqual(tablet, 1)
+        // A size chosen with a full crew can be smaller than the new crew's stage fit.
+        pan.zoom = 0.76
+        pan.saveZoom()
+        let reopened = PanReading(defaults: defaults)
+        XCTAssertEqual(view(reopened).scale, 0.76)
+        XCTAssertEqual(view(reopened).reset.scale, phone)
+        reopened.zoom = nil
+        reopened.saveZoom()
+        XCTAssertNil(PanReading(defaults: defaults).zoom)
+    }
+
     func testCameraZoomKeepsTheSceneBetweenStageFitAndFullSize() {
         // The approved pan-and-zoom plan: the stage shows a scene wider than either phone viewport.
         let full = PhoneSceneViewport(scene: CGSize(width: 1200, height: 560), home: CGPoint(x: 420, y: 280),
