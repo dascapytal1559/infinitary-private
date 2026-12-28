@@ -134,6 +134,10 @@ struct PhoneCrewScene: View {
         .onChange(of: computerPreview) { _, _ in if computerPreview != nil { litOrganization = nil; stopBrowsing() } }
         .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { _ in stopBrowsing() }
         .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidBeginEditingNotification)) { _ in stopBrowsing() }
+        // INF-1309: an iPhone presents a record over Home too, and one sheet waits behind another, so this one makes way.
+        .onChange(of: messageContext.openTask != nil || messageContext.pointTask != nil) { _, asked in
+            if asked, !PhoneTab.workInBar { record = nil; preview = nil; previewComputer = nil }
+        }
         // INF-1926: a crewmate's summary is the system's standard sheet; Open task swaps it for the task record.
         .sheet(item: sheet, onDismiss: { if record == nil && !messageContext.recordInPlace { messageContext.taskID = nil } }) { shown in
             switch shown {

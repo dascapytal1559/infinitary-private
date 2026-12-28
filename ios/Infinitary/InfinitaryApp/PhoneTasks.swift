@@ -49,6 +49,8 @@ struct PhoneTasks: View {
     /// the panel's place, the Tasks tab kept away leaves them to the sidebar's list, which shows them.
     @Environment(\.phoneTasksTakesPoints) private var takesPoints
     @Environment(\.phonePushAsking) private var pushAsking
+    /// INF-1309: whether this stands in for an iPhone's Tasks tab, which opens records and shows no list.
+    @Environment(\.phoneTasksRecordsAlone) private var recordsAlone
     private var placed: PhoneTask? { inPlace ? selected : nil }
     @State private var kept = PhoneTasksKept()
 
@@ -116,8 +118,7 @@ struct PhoneTasks: View {
         return items
     }
 
-    var body: some View {
-        let reading = reading()
+    private func column(_ reading: PhoneTasksKept.Reading) -> some View {
         let list = reading.list
         return ScrollView {
             VStack(alignment: .leading, spacing: PhoneTheme.space3) {
@@ -173,6 +174,12 @@ struct PhoneTasks: View {
         // While a record covers the list in the panel's place, the key finds nothing it can show, so it rests.
         .background { Button(PhoneMessages.phoneTasksFind()) { openSearch() }.keyboardShortcut("f", modifiers: [.command, .shift]).disabled(placed != nil).hidden() }
         .accessibilityIdentifier("tasks-list")
+    }
+
+    var body: some View {
+        let reading = reading()
+        let list = reading.list
+        return Group { if recordsAlone { Color.clear } else { column(reading).eraseToAnyView() } }
         .onChange(of: searchFocused) { _, focused in if !focused && query.isEmpty && tag == nil { closeSearch() } }
         .onDisappear { if query.isEmpty && tag == nil { searchOpen = false } }
         // Once a read board's row no longer offers the pressed tag (removed on the Mac, or a second project has tags), the
@@ -223,6 +230,8 @@ struct PhoneTasks: View {
             messageContext.pointTask = nil
             if point.record { openRecord(task) } else { open(task) }
         }
+        // INF-1309: only records alone present over the tab shown; a sidebar's record stands beside Home.
+        .onChange(of: messageContext.homeAsks) { _, _ in if recordsAlone { selected = nil } }
         // The Mac's ask on the tile: its sentence, Cancel, which writes nothing, and the move's own button.
         .alert(asking?.sentence ?? "", isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
                presenting: asking) { ask in
@@ -744,6 +753,8 @@ extension EnvironmentValues {
     @Entry var phoneTasksShown = true
     /// INF-1208's direction C: whether this Tasks list opens what a card's key or a panel points at (`PhoneTasks`).
     @Entry var phoneTasksTakesPoints = true
+    /// INF-1309: whether this view opens records over the tab shown and builds no list (`PhoneTasks`).
+    @Entry var phoneTasksRecordsAlone = false
     /// Whether the one-time notification ask (`PhonePushAsk`) is up.
     @Entry var phonePushAsking = false
 }

@@ -19,10 +19,11 @@ extension PhoneJourney {
     /// scrolling away with the note's page, and INF-14160: typed on its side first, so the part's first keyboard, and iOS's
     /// typing guide when it shows, opens there.
     func testPanelsTab() async throws {
-        try await launchFresh()
+        try await launchFresh(workInBar: false)
         try await join()
         let panelsTab = app.buttons["tab-panels"]
         XCTAssertFalse(panelsTab.exists, "With no panel on the computer, the bar is as it was")
+        XCTAssertEqual(workTabs, isPad ? 2 : 0, "Tasks and Activity are an iPad's alone: \(app.debugDescription)")
 
         // A library file that is not the one the build made is never run: the panel's place says so.
         _ = try await home("panel-library-tamper")
@@ -31,6 +32,7 @@ extension PhoneJourney {
         try await pressPhoneKey("4", modifiers: .command, in: app)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "selected == true"), object: panelsTab, timeout: 10), .completed,
                        "Command-4 opens Panels")
+        XCTAssertEqual(workTabs, isPad ? 2 : 0, "Tasks and Activity are an iPad's alone: \(app.debugDescription)")
         let header = app.buttons["panel-header-phone-tally"]
         XCTAssertTrue(header.waitForPresence(timeout: 20), app.debugDescription)
         let failed = app.otherElements["panel-failed-phone-tally"]
@@ -143,8 +145,9 @@ extension PhoneJourney {
 
         _ = try await home("panel-remove")
         XCTAssertTrue(panelsTab.waitForAbsence(timeout: 20), app.debugDescription)
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "selected == true"), object: app.buttons["tab-home"], timeout: 10),
-                       .completed, "Home shows once Panels leaves")
+        // An iPhone's bar then has Home alone and shows no strip, so the message box, Home's own, says which tab shows.
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "message-box").firstMatch.waitForPresence(timeout: 10),
+                      "Home shows once Panels leaves: \(app.debugDescription)")
 
         // The captain's answer W3 (c), with no other panel, after the library steps so its page reads only the library
         // the build made: a panel that decides for itself runs out of sight, and the tab counts it only once it says it
@@ -480,7 +483,9 @@ extension PhoneJourney {
     /// the asking button reaches the panel's own code once a press and leaves with its body when folded; the note shows
     /// on Home from the button and from the panel's own press, follows a write on the computer to its panel's store while
     /// it shows (INF-4339), counts a second press as a revision and leaves on Hide; the card's tap opens the seeded task's
-    /// record on Tasks, and the panel's opens the task.
+    /// record, and the panel's opens the task. INF-1309, the captain's "On phone, remove task panel and activity icons at
+    /// top nav": an iPhone's bar offers neither tab, a record closes back onto the tab it opened over, and a panel's press
+    /// brings back a card put aside.
     private func verifyPanelCards(header: XCUIElement) async throws {
         // The title row: the note button and the asking button beside the fold; a press of the asking one reaches the
         // panel's own code once.
@@ -560,9 +565,31 @@ extension PhoneJourney {
         tapOnPhone(openTask, repeatDiscarded: false)
         XCTAssertTrue(recordTitle.waitForPresence(timeout: 20), app.debugDescription)
         XCTAssertEqual(recordTitle.label, "Check the phone connection")
+        picture("panels-record-over")
         tapOnPhone(close)
         XCTAssertTrue(close.waitForAbsence(timeout: 10), app.debugDescription)
+        guard !isPad else { return }
+        // INF-1309: with no Tasks tab, the record opened over Panels, so its close leaves the captain there.
+        XCTAssertTrue(app.buttons["tab-panels"].isSelected && header.exists, "Panels shows again: \(app.debugDescription)")
+
+        // INF-1309: a panel is then an iPhone's one list of the cards put aside, so its press brings one back to Home.
+        try await pressPhoneKey("1", modifiers: .command, in: app)
+        tapOnPhone(app.buttons["panel-card-hide"], repeatDiscarded: false)
+        let first = cardHeading("Your phone is reading your Mac")
+        XCTAssertTrue(first.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(app.buttons["put-aside-card"].firstMatch, repeatDiscarded: false)
+        XCTAssertTrue(first.waitForAbsence(timeout: 10), app.debugDescription)
+        try await pressPhoneKey("4", modifiers: .command, in: app)
+        let back = app.webViews.buttons["Open the first note"]
+        XCTAssertTrue(back.waitForPresence(timeout: 20), app.debugDescription)
+        tapOnPhone(back, repeatDiscarded: false)
+        XCTAssertTrue(first.waitForPresence(timeout: 20),
+                      "A panel's press brings back a card put aside with no task: \(app.debugDescription)")
     }
+
+    private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+    /// How many of Tasks and Activity the bar offers.
+    private var workTabs: Int { ["tab-tasks", "tab-activity"].filter { app.buttons[$0].exists }.count }
 
     /// INF-6926: on an iPhone on its side the note's page is taller than its card, so its box starts at the card's foot, part
     /// of it under the card's edge, where a tap meets the card's margin instead; the page scrolls the box up toward the
