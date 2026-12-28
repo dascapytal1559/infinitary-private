@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "record-stack-panel-fold",
+      "reason": "Only the record stack journey changes. It restores the side panels after the thread opens before pressing the chart row."
+    }
+  ]
+}
