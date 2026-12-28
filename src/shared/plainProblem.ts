@@ -509,9 +509,12 @@ export function retriedProblemLine(
 ): string {
   const what = withoutTryAgain(problem);
   const tries = `${retry.failures} ${retry.failures === 1 ? "try" : "tries"}`;
-  return retry.stuck
-    ? `${beside ? "Problem" : "Stuck at its provider"}: ${what}, ${tries} in a row since ${feedClock(retry.since)} - the app stopped retrying, and your first mate is choosing what to do`
-    : `Problem: ${what} - the app tries again on its own (${tries} failed since ${feedClock(retry.since)})`;
+  if (!retry.stuck)
+    return `Problem: ${what} - the app tries again on its own (${tries} failed since ${feedClock(retry.since)})`;
+  const stopped = `${what}, ${tries} in a row since ${feedClock(retry.since)} - the app stopped retrying, and your first mate is choosing what to do`;
+  return beside
+    ? englishOf(saidPart("feedProblem", { problem: stopped }))
+    : `${englishOf(saidPart("taskPostureProviderStuck"))}: ${stopped}`;
 }
 
 /** The feed line when the crewmate answers again after an outage, as a fact. */

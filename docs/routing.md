@@ -262,7 +262,11 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
    The start then waits until that attempt's working copy has gone or stayed (`docs/task-record.md`,
    "After the close answers").
    Discard, rework and cancel share a best-effort close of the abandoned attempt’s open pull request; success or a failure is recorded on its timeline, and a host failure never prevents local cleanup.
-   A failed turn closes neither its task nor its pull request (`docs/inbox.md`, "An app error"); a task an earlier version closed as failed keeps its pull request open, for the captain to merge, close or carry on in a fresh attempt.
+   A failed turn closes neither its task nor its pull request (`docs/inbox.md`,
+   "An app error");
+   a task an earlier version closed as failed keeps its pull request open,
+   for the captain to merge,
+   close or carry on in a fresh attempt.
    A stronger-model retry of a failed task leaves that pull request open, and its brief names the pull request, its link and branch, so the fresh crewmate decides whether to build on top of it or overwrite it (`EscalationBriefFacts.previousPullRequest`).
    Discarding the failed task closes it (`TaskDrop.drop`), even though the task itself is already closed, unless an open task, such as that retry, now delivers through the same pull request; the discard's answer then names that task.
    Existing closed tasks are not revisited.
