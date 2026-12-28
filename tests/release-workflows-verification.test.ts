@@ -553,9 +553,9 @@ describe("the signed channel workflow", () => {
    * pi.dev catalog failure no longer holds a batch": batch #2436 waited 49.6
    * minutes on src/core/pi/piCatalogProbe.test.ts when pi.dev began serving a
    * newer model than the starters, with no change at fault. A merge batch's
-   * calls run the probe in a step that warns; an alpha that reuses a batch's
-   * checks runs it alone as its gate, and every other call of verify.yml
-   * keeps it in the unit step that fails the lane.
+   * calls and the branch check's run the probe in a step that warns; an alpha
+   * that reuses a batch's checks runs it alone as its gate, and every other
+   * call of verify.yml keeps it in the unit step that fails the lane.
    */
   it("runs the live pi.dev catalog probe as a warning in a merge batch and keeps it a gate on every alpha", () => {
     const probe = "src/core/pi/piCatalogProbe.test.ts";
@@ -602,6 +602,8 @@ describe("the signed channel workflow", () => {
     ).toEqual([
       ["batch-checks.yml mac-retry", "warn"],
       ["batch-checks.yml sweep", "warn"],
+      // A catalog outage is no fault of the branch, so it never holds a merge.
+      ["ci.yml mac-tests", "warn"],
       // An outside pull request runs the batch's selection.
       ["contributors.yml sweep", "warn"],
       ["release.yml live-catalog", "only"],

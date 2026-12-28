@@ -1371,7 +1371,7 @@ describe("a release's hosted machines", () => {
     });
   });
 
-  it("lets only main's, the swept batch's and a release's calls pass hosted, never a request", () => {
+  it("lets only main's, the swept batch's, a release's and the branch check's Mac tests' calls pass hosted, never a request by an input of its own", () => {
     const passing: string[] = [];
     for (const file of workflows) {
       for (const [id, job] of Object.entries(workflow(file).jobs)) {
@@ -1394,6 +1394,9 @@ describe("a release's hosted machines", () => {
       // The fork's batch Windows job, since the fork has no fresh Windows 11
       // machine for the check that hosted skips (FORK.md, "Checks by day").
       "batch-checks.yml:windows",
+      // INF-1295's ask: the Mac-only tests a change reaches run on GitHub's
+      // Mac, never on a Mac a person uses.
+      "ci.yml:mac-tests",
       // An outside contributor's pull request (docs/public-ci.md, "Outside
       // contributors"): the swept batch's full check, its edited journeys'
       // rounds and its Windows build, and journeys.yml's Linux part on what

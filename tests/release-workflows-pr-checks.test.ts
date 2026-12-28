@@ -450,8 +450,8 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     // INF-2915's plan: the critical path is a step of the build check, so
     // ci.yml calls only journeys.yml, for the journeys the change's chooser
     // lists, windows.yml, for the Windows-only tests it reaches
-    // (INF-16142's fix 3), verify.yml, for the Mac-only ones (INF-1295), and the four checks a push starts for its own
-    // files, beside the branch check.
+    // (INF-16142's fix 3), verify.yml, for the Mac-only ones (INF-1295), and
+    // the four checks a push starts for its own files, beside the branch check.
     // INF-17868's stand-ins call workflows that do no work (tests/job-order.test.ts).
     expect(Object.keys(ci.calls).filter((id) => !id.startsWith("job-order"))).toEqual([
       "journeys",
@@ -515,9 +515,15 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
           ? [
               count?.run,
               `bash scripts/languages-on-main.sh ${from}`,
-              // A pushed task branch posts the statuses its journeys and Linux packages hold, says which path-listed checks its own files start and lists its Windows-only tests; a pull request has none.
+              // A pushed task branch posts the statuses its journeys and Linux packages hold, says which path-listed checks its own files start and lists its Windows-only and Mac-only tests; a pull request has none.
               ...(eventName === "push"
-                ? [journeyStatus?.run, packageStatus?.run, ownFiles?.run, windowsTests?.run]
+                ? [
+                    journeyStatus?.run,
+                    packageStatus?.run,
+                    ownFiles?.run,
+                    windowsTests?.run,
+                    macTests?.run,
+                  ]
                 : []),
               // Each part that starts at once counts the parts, and a change
               // of one part runs nothing more there.

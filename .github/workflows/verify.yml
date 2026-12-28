@@ -115,11 +115,12 @@ on:
         default: false
       # The live pi.dev catalog probe's place in the Mac unit lane
       # (scripts/mac-unit-tests.ts, LIVE_CATALOG_PROBE): pi.dev serving a newer
-      # model fails it with no change at fault. The swept batch's calls pass
-      # warn, a step of its own that warns and never fails the lane; an alpha
-      # that reuses a batch's or main's Mac lanes passes only, the probe alone
-      # as its gate (release.yml's live-catalog job); every other call gates on
-      # it in the unit step (docs/testing.md, "The swept batch").
+      # model fails it with no change at fault. The swept batch's calls and the
+      # branch check's (ci.yml's mac-tests) pass warn, a step of its own that
+      # warns and never fails the lane; an alpha that reuses a batch's or main's
+      # Mac lanes passes only, the probe alone as its gate (release.yml's
+      # live-catalog job); every other call gates on it in the unit step
+      # (docs/testing.md, "The swept batch").
       live_catalog:
         description: Where the Mac unit lane runs the live pi.dev catalog probe - gate (in the unit step), warn (a step of its own that only warns) or only (the probe alone, as the unit step)
         required: false
@@ -631,9 +632,10 @@ jobs:
           set -o pipefail
           mac_tests="$(node scripts/mac-unit-tests.ts --live-catalog "$LIVE_CATALOG")"
           pnpm test $mac_tests 2>&1 | tee "$RUNNER_TEMP/lane-tests.log"
-      # A swept batch's live pi.dev catalog probe (inputs.live_catalog warn):
-      # its failure is a warning on the run and its summary, never the lane's,
-      # and its log stays out of lane-tests.log, so no confirm reruns it.
+      # A swept batch's or a branch check's live pi.dev catalog probe
+      # (inputs.live_catalog warn): its failure is a warning on the run and its
+      # summary, never the lane's, and its log stays out of lane-tests.log, so
+      # no confirm reruns it.
       - id: live-catalog
         name: Live pi.dev catalog probe (warns, never holds the batch)
         if: ${{ !cancelled() && matrix.lane == 'mac-unit' && steps.install.outcome == 'success' && inputs.live_catalog == 'warn' }}
