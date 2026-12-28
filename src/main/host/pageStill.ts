@@ -8,16 +8,23 @@ import type { ProtocolSend } from "./wheelScroll";
  * browser's own screenshot takes it, scaled as it is drawn: the page sees no
  * resize and no other pixel ratio. While it runs the browser holds the
  * page's layout and puts back at its end the one it found, so a resize sent
- * meanwhile would be lost, and most presses are too, on the page as in a
- * frame. So a still and each of these wait for one another.
+ * meanwhile would be lost. A page that holds a frame from another site has its
+ * pointer sent to a document by the picture last on screen, so a press beside
+ * a still, or just after it, lands where the enlarged picture has that point,
+ * often inside the frame. So a still and each of these wait for one another.
  */
 
 /** The watched page's pictures: sharp enough to read, small enough to stream. */
 export const WATCH_QUALITY = 80;
 /** A still's pixels per point. */
 const STILL_SCALE = 2;
-/** How long a resize, an input or a crewmate's picture waits for a still, which takes well under this unless the page is stopped. */
-const STILL_WAIT_MS = 1_000;
+/**
+ * How long after its start a still lets go of the resizes, inputs and
+ * crewmate's pictures that wait for it, so one the browser never answers holds
+ * them once and not for good. A busy Mac drawing without its graphics card
+ * takes over a second for one, and a press let go into it lands elsewhere.
+ */
+const STILL_HOLD_MS = 10_000;
 
 /** Whether a frame of the page's stream caught the last still being drawn: it is that much larger than the page was. */
 export function stillFrame(
@@ -34,20 +41,12 @@ export function stillFrame(
 }
 
 /**
- * Waits until no still runs, but not long: a page stopped on a dialog may
- * never finish one. Nothing to wait for when none runs, so a caller goes on
- * at once and no still slips in before it.
+ * Waits until the running still ends or lets go (`takeStill`). Nothing to
+ * wait for when none runs, so a caller goes on at once and no still slips in
+ * before it.
  */
 export function stillDone(state: ProtocolState): Promise<void> | undefined {
-  const { still } = state;
-  if (!still) return undefined;
-  return new Promise((resolve) => {
-    const timer = setTimeout(resolve, STILL_WAIT_MS);
-    void still.then(() => {
-      clearTimeout(timer);
-      resolve();
-    });
-  });
+  return state.still?.done;
 }
 
 /** Runs what a still would spoil, never beside one: a crewmate's picture. */
@@ -111,10 +110,14 @@ export async function takeStill(
   // Nothing is awaited when nothing runs, so whatever is asked for next finds this still.
   while (state.besideStill.size > 0) await Promise.all(state.besideStill);
   if (state.still) return undefined;
-  let done = (): void => undefined;
-  state.still = new Promise((resolve) => {
-    done = resolve;
+  let letGo = (): void => undefined;
+  const done = new Promise<void>((resolve) => {
+    letGo = resolve;
   });
+  const held = setTimeout(letGo, STILL_HOLD_MS);
+  state.still = { done, letGo };
+  // A page stopped on a dialog may never finish a still.
+  if (state.dialogs.size > 0) letGo();
   const size = state.size;
   state.stillOf = size;
   try {
@@ -139,11 +142,12 @@ export async function takeStill(
     const beside = state.besideStill.size > 0;
     if (beside) await Promise.all(state.besideStill);
     if (beside || state.size !== size) await after.layOut().catch(() => undefined);
-    // Until the page is drawn at its own scale again, the browser still loses
-    // inputs, and a stream's first frame is one scaled down from the still.
-    await after.drawn();
+    // Until the page is drawn at its own scale again, the browser still sends
+    // a press elsewhere, and a stream's first frame is one scaled down from the still.
+    await after.drawn().catch(() => undefined);
+    clearTimeout(held);
     state.still = undefined;
-    done();
+    letGo();
     // What the page drew as the still began may have reached the stream at the
     // still's size alone, and a page that rests again draws no other frame.
     await after.restream().catch(() => undefined);

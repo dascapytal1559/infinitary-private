@@ -303,7 +303,11 @@ export type ProtocolState = {
   inputs: Promise<void>;
   frames: PageFrames;
   /** A sharp still being taken (`./pageStill.ts`), which a resize, an input and a crewmate's picture wait for. */
-  still?: Promise<void>;
+  still?: {
+    /** Settles once the still ended or let go of what waits for it. */
+    done: Promise<void>;
+    letGo: () => void;
+  };
   /** The page's size as the last still began. */
   stillOf?: HostBrowserViewport;
   /** The crewmate's pictures and the inputs not yet answered, which a still waits for. */
@@ -681,6 +685,7 @@ function pageDialog(
     end = resolve;
   });
   state.dialogs.set(key, end);
+  state.still?.letGo();
   const answer = ({ accept, text }: HostDialogAnswer): void => {
     if (state.dialogs.get(key) !== end || !page.alive()) return;
     void page
@@ -815,6 +820,20 @@ export function pageDrawn(send: ProtocolSend, bound = FRAME_WAIT_MS): Promise<un
     }).catch(() => undefined),
     new Promise((resolve) => setTimeout(resolve, bound)),
   ]);
+}
+
+/**
+ * Settles once the page is on screen at its own scale after a picture at
+ * another one. The browser finds which document a point belongs to by the
+ * picture on screen when the page holds a frame from another site, and two
+ * frames begun by the page, or six, may come before that picture is replaced
+ * on a busy computer. A picture at the page's own scale is answered from the
+ * screen itself, so only after it. It costs one more picture, so a page with
+ * no such frame, whose every press goes to its own document, takes no second.
+ */
+function drawnAtOwnScale(send: ProtocolSend, frames: PageFrames): Promise<unknown> {
+  if (frames.sessions().length === 0) return pageDrawn(send);
+  return send("Page.captureScreenshot", { format: "jpeg", quality: 1 });
 }
 
 /**
@@ -1506,7 +1525,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
     still: () =>
       takeStill(send, state, {
         layOut: () => layOut(send, state),
-        drawn: () => pageDrawn(send),
+        drawn: () => drawnAtOwnScale(send, frames),
         restream: async () => {
           if (state.watcher) await restream(send, state);
         },
