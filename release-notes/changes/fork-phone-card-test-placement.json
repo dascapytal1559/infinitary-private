@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "fork-phone-card-test-placement",
-      "reason": "Two iPhone tests change: the card color test creates its hidden card pane with the current arguments, and the Settings test expects Settings to reopen on the page it was hidden on. The app is unchanged."
+      "reason": "Two iPhone tests change: the card color test creates its hidden card pane with the current arguments, and the Settings test expects Settings to reopen on the page it was hidden on. These test edits change nothing in the app."
     }
   ]
 }
