@@ -694,13 +694,14 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
       installPath: join(root, "Infinitary.app"),
     };
     writeFileSync(join(resources, "fork-build.json"), JSON.stringify(build));
-    expect(readForkBuild(resources)).toEqual(build);
+    const dataDir = join(root, "data");
+    expect(readForkBuild(resources, dataDir)).toEqual(build);
 
     writeFileSync(
       join(resources, "fork-build.json"),
       JSON.stringify({ ...build, installPath: "/Applications/Infinitary.app" }),
     );
-    expect(readForkBuild(resources)).toBeNull();
+    expect(readForkBuild(resources, dataDir)).toBeNull();
   });
 });
 

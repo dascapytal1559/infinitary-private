@@ -205,6 +205,8 @@ export type IncomingHomeMoveOptions = {
   dial?: (ask: HomeDialAsk, signal?: AbortSignal) => Promise<HomeDialAnswer>;
   /** Reads a disk's free space; `statfsFree` unless a test stands in a disk of known room. */
   free?: FreeBytes;
+  /** Told where each project folder of the old home landed here, before the first mate starts. */
+  projectLanded?: (from: string, to: string) => Promise<void>;
   /** Starts the first mate here in the background; answers whether it started. */
   startHome: () => Promise<boolean>;
   /**
@@ -1279,6 +1281,7 @@ export class IncomingHomeMove {
           this.fromCopy.has(order.move),
         );
         if (to !== project.path) rewriteDatabases(homeData, [project.path], to, fromSep);
+        await this.options.projectLanded?.(project.path, to);
       }
       const devices = join(homeData, "devices");
       writeHomeNumber(devices, order.homeNumber);

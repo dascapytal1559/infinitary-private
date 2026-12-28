@@ -145,6 +145,7 @@ export function destination(
     start = startHome,
     atLogin = homeAtLogin,
     selfUpdate?: () => Promise<boolean | undefined>,
+    projectLanded?: (from: string, to: string) => Promise<void>,
   ) =>
     new IncomingHomeMove({
       homeData,
@@ -165,6 +166,7 @@ export function destination(
       ...(handOver ? { handOver: handOver(homeData) } : {}),
       ...(atLogin ? { homeAtLogin: atLogin(homeData, homeDir) } : {}),
       ...(selfUpdate ? { selfUpdate } : {}),
+      ...(projectLanded ? { projectLanded } : {}),
       log: () => {},
     });
   return {

@@ -1413,7 +1413,7 @@ export async function startApp(
       // the command's first mate holds the record and this window opens none.
       // A build of the fork (FORK.md) keeps the same copy before it migrates
       // the record.
-      const forkBuild = readForkBuild(process.resourcesPath);
+      const forkBuild = readForkBuild(process.resourcesPath, dataDir);
       if ((sourceOnOwnData || forkBuild) && !besideRun) {
         try {
           // Loaded here alone: it opens the record, which a window beside a run never does.

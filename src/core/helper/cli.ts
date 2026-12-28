@@ -42,6 +42,7 @@ import type { SilenceGuardHost } from "../silence/serverSide";
 import type { StandbyLockHost } from "../standby/lock";
 import { readStandIns } from "../standIns";
 import { createClientTailscaleDialer, isTailscaleEnabledInDir } from "../tailscale/clientDialer";
+import { noteMovedCheckout } from "../update/forkUpdates";
 import { createOrgTelemetry } from "../usageReport/createOrgTelemetry";
 import { adoptBundledGit, type BundledGitApp } from "../workspace/bundledGit";
 import {
@@ -69,7 +70,7 @@ import {
   restartInstalled,
   updateFromHome,
 } from "./fromHome";
-import { homeCopyPlaced, homeSelfUpdate, placeHomeCopy } from "./homeCopy";
+import { homeCopyOf, homeCopyPlaced, homeSelfUpdate, placeHomeCopy } from "./homeCopy";
 import { linkWorkKinds, workKindsOf } from "./homePlace";
 import { fetchedLauncher, type HelperIO, joinHome } from "./join";
 import { moveWork } from "./moveWork";
@@ -842,6 +843,18 @@ async function runCommand(
                 return (
                   (await startRunAgent(homeAgent(serviceManager, placed ?? kept))) === "running"
                 );
+              },
+              homeProjectLanded: async (from: string, to: string) => {
+                const kept = readInstalled(dataDir).app;
+                const placed = homeCopyOf(kept, context.homeDir);
+                if (!kept || !placed) return;
+                try {
+                  await noteMovedCheckout({ kept, placed, dataDir: dirname(dataDir), from, to });
+                } catch (caught) {
+                  // A move is worth more than its updates: the first mate then says it cannot update.
+                  // i18n-exempt: a line of the work log, never shown
+                  workLog(dataDir)(`could not note the moved checkout: ${String(caught)}`);
+                }
               },
               homeSelfUpdate: () => homeSelfUpdate(readInstalled(dataDir).app, context.homeDir),
               homeAtLogin: {

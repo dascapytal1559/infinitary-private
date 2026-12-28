@@ -688,6 +688,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       ),
     background: Boolean(options.startHome),
     ...(options.homeSelfUpdate ? { selfUpdate: options.homeSelfUpdate } : {}),
+    ...(options.homeProjectLanded ? { projectLanded: options.homeProjectLanded } : {}),
     ...(options.homeAtLogin ? { homeAtLogin: options.homeAtLogin } : {}),
     ...(options.homeMoveFree ? { free: options.homeMoveFree } : {}),
     ...(options.standbyLock ? { lock: options.standbyLock.custody } : {}),
