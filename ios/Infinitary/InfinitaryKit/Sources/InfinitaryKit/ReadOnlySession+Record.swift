@@ -23,4 +23,11 @@ extension ReadOnlySession {
         if case .unchanged = read { return nil }
         return standing
     }
+
+    /// A page of the thread beside a task's record: the newest, or the one before `cursor`.
+    public func readTaskThread(_ id: String, before cursor: [String: Any]? = nil) async throws -> PhoneTaskThreadPage {
+        var asked: [String: Any] = ["taskId": id]
+        if let cursor { asked["before"] = cursor }
+        return try await request(.thread, args: [asked])
+    }
 }

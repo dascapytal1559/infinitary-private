@@ -1,6 +1,10 @@
 {
   "ios": [
     {
+      "reason": "The fork's Thread tab on a task's record is for the iPhone and iPad only (FORK.md, A thread beside each task's record); the fork leaves upstream's Android app as upstream has it.",
+      "phrases": ["cardThreadLabel"]
+    },
+    {
       "reason": "Apple’s Local Network permission and iOS system permission prompts; Android has its own system prompts.",
       "phrases": [
         "phoneAddressLookingNotAllowed",
