@@ -42,8 +42,8 @@ FORK_REQUIREMENT="identifier \"com.getinfinitary.infinitary\" and anchor apple g
 START_SECONDS="${FORK_START_SECONDS:-60}"
 # Where the app's updater reads which step its build is at (src/core/update/forkUpdates.ts).
 BUILD_PROGRESS="${FORK_BUILD_PROGRESS:-}"
-# How many copies of the old app an update leaves, the one it just made
-# included: how many updates back one can go. Each holds over 1 GB.
+# How many different old apps an update leaves, the one it just copied
+# included: how many builds back one can go. Each holds over 1 GB.
 KEEP_COPIES=2
 
 say() { printf 'go-live: %s\n' "$*"; }
@@ -215,7 +215,7 @@ keep_copy() {
 - **Why:** $why Saved data only migrates forward, so an older app refuses a record the new build has migrated.
 - **Task:** infinitary-wave0 (fork/go-live.sh in the captain's infinitary-fork repository).
 - **Where else it exists:** nowhere.
-- **When it can go:** once the build it went live with has run for a week with no trouble. An update the app installs removes it once $KEEP_COPIES newer copies exist. If it holds \`record/\`, only the app goes then, and the rest once it is a week old.
+- **When it can go:** once the build it went live with has run for a week with no trouble. An update the app installs removes it once copies of $KEEP_COPIES newer builds exist. If it holds \`record/\`, only the app goes then, and the rest once it is a week old.
 - **Going back:** quit Infinitary and stop its background copy (\`launchctl bootout gui/$(id -u)/$RUN_LABEL\`) and move \`Infinitary.app\` from here into /Applications. If there is a record copy, also move the record's files it holds out of $DATA_DIR, with their \`-wal\` and \`-shm\` neighbors, and copy the kept ones in.
 NOTE
 }
@@ -332,14 +332,18 @@ ended() {
   printf '{"commit":"%s","outcome":"%s"}\n' "$2" "$3" >"$1/last.json"
 }
 
-# Removes the app from a copy whose record stays. The note takes the commit the
-# app was built from, which only the app itself names: a record is no way back
-# without a build that reads it.
+# The commit the app at $1 was built from, or "unknown".
+app_commit() {
+  plutil -extract commit raw -o - "$1/Contents/Resources/fork-build.json" 2>/dev/null || echo unknown
+}
+
+# Removes the app from a copy whose record stays. The note takes the app's
+# commit, which only the app itself names: a record is no way back without a
+# build that reads it.
 drop_app() {
   local copy=$1 commit
   [ -d "$copy/Infinitary.app" ] || return 0
-  commit=$(plutil -extract commit raw -o - "$copy/Infinitary.app/Contents/Resources/fork-build.json" 2>/dev/null) ||
-    commit=unknown
+  commit=$(app_commit "$copy/Infinitary.app")
   # shellcheck disable=SC2016 # the note's own backticks
   printf -- '- **The app is gone:** a later update removed `Infinitary.app` for its size and kept the record. It was built from commit %s: to go back, put the record back as above, then run `fork/go-live.sh --ref %s` in place of moving the app.\n' \
     "$commit" "$commit" >>"$copy/NOTE.md"
@@ -350,21 +354,33 @@ drop_app() {
 # Once a newer build is running, the old app stays only in the newest copies,
 # and a record for a week: the way back for saved data a build migrated. An app
 # that failed to start is no way back, so none stays.
+# An update that ends badly leaves a copy too: of the app that stayed, which the
+# next update copies again, or one cut short, which has no note since that is
+# written last. Neither counts, or it would push out the app before it.
 prune_copies() {
-  local keep=$1 cutoff copy
+  local keep=$1 cutoff copy commit i left=$KEEP_COPIES held=""
   cutoff=$(date -u -v-7d +%Y%m%dT%H%M%SZ)
-  # The names end in their time, so the oldest come first.
+  # The names end in their time, so the newest come last.
   set -- "$DATA_DIR".before-go-live-*
-  for copy; do
+  for ((i = $#; i > 0; i--)); do
+    copy=${!i}
+    [ -d "$copy" ] || continue
     rm -rf "$copy/failed.app"
-  done
-  while [ $# -gt "$KEEP_COPIES" ]; do
-    copy=$1
-    shift
-    [ -d "$copy" ] && [ "$copy" != "$keep" ] || continue
-    if [ -d "$copy/record" ] && [[ ! "${copy##*before-go-live-}" < "$cutoff" ]]; then
-      drop_app "$copy"
+    commit=$(app_commit "$copy/Infinitary.app")
+    if [ "$copy" = "$keep" ] || {
+      [ "$left" -gt 0 ] && [ -d "$copy/Infinitary.app" ] && [ -f "$copy/NOTE.md" ] && [[ "$held" != *"$commit"* ]]
+    }; then
+      left=$((left - 1))
+      # Two apps that name no commit may still differ.
+      [ "$commit" = unknown ] || held="$held $commit"
       continue
+    fi
+    # `earlier-record` is one an update set aside and was cut short before it put back.
+    if [ -d "$copy/record" ] || [ -d "$copy/earlier-record" ]; then
+      if [[ ! "${copy##*before-go-live-}" < "$cutoff" ]]; then
+        drop_app "$copy"
+        continue
+      fi
     fi
     rm -rf "$copy"
     say "removed an old copy: $copy"
