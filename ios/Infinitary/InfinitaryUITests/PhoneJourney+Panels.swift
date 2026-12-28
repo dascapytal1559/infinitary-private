@@ -573,11 +573,17 @@ extension PhoneJourney {
         XCTAssertTrue(app.buttons["tab-panels"].isSelected && header.exists, "Panels shows again: \(app.debugDescription)")
 
         // INF-1309: a panel is then an iPhone's one list of the cards put aside, so its press brings one back to Home.
-        _ = try await home("minimize-note")
+        try await pressPhoneKey("1", modifiers: .command, in: app)
+        tapOnPhone(app.buttons["panel-card-hide"], repeatDiscarded: false)
+        let first = cardHeading("Your phone is reading your Mac")
+        XCTAssertTrue(first.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(app.buttons["put-aside-card"].firstMatch, repeatDiscarded: false)
+        XCTAssertTrue(first.waitForAbsence(timeout: 10), app.debugDescription)
+        try await pressPhoneKey("4", modifiers: .command, in: app)
         let back = app.webViews.buttons["Open the first note"]
         XCTAssertTrue(back.waitForPresence(timeout: 20), app.debugDescription)
         tapOnPhone(back, repeatDiscarded: false)
-        XCTAssertTrue(cardHeading("Your phone is reading your Mac").waitForPresence(timeout: 20),
+        XCTAssertTrue(first.waitForPresence(timeout: 20),
                       "A panel's press brings back a card put aside with no task: \(app.debugDescription)")
     }
 

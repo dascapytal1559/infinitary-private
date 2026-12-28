@@ -2079,10 +2079,6 @@ export async function startPhoneHome(
           await core.dispatch("inf:cards:minimize", [heroId, true]);
           result = { ok: true };
           break;
-        case "POST minimize-note":
-          await core.dispatch("inf:cards:minimize", [readingNote, true]);
-          result = { ok: true };
-          break;
         case "GET hero-state":
           result = {
             card:
