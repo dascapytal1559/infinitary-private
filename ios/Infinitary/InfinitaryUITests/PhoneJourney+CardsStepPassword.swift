@@ -36,12 +36,14 @@ extension PhoneJourney {
         typeStepPassword(wrong)
         let run = app.buttons["card-action-run-with-password"]
         reveal(run); tapOnPhone(run)
-        // The press takes the card off the phone while the command runs; the stand-in sudo refuses the wrong password
-        // and the home raises the card again, which the pager then lists.
+        // Both offers have the same title, so showCard can accept the old one. If the phone missed its departure,
+        // only the new offer has the thread line about the refused run.
+        let heading = cardHeading(title)
+        let thread = app.buttons["thread-cue"]
+        let changed = NSPredicate { _, _ in !heading.exists || thread.exists }
+        XCTAssertEqual(waitForPhonePredicate(changed, object: nil, timeout: 20), .completed, app.debugDescription)
         showCard(title)
-        // The card still on screen at the press is the one the home takes down; the re-offered card carries the home's
-        // thread line about the refused run, which the first card never had.
-        XCTAssertTrue(app.buttons["thread-cue"].waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(thread.waitForPresence(timeout: 20), app.debugDescription)
         XCTAssertEqual(waitForPhonePredicate(emptied, object: nil, timeout: 20), .completed, "Run with password left the password in the field\n\(app.debugDescription)")
 
         // Drawn again with a new pass.
