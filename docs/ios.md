@@ -715,6 +715,8 @@ because WebKit often gives the body no keydown for them even while its frame hol
 While iOS is in its hardware keyboard mode WebKit delivers those keys to the body as well,
 so the page starts the body with `handsKeys` and the bridge ignores WebKit's own copy of 1 to 9 and Return on a radio or checkbox question:
 one press counts once.
+Where the app's copy moved focus into a field, by picking Something else or by Return, WebKit's copy lands in that field;
+its `timeStamp` is when the key went down, before the app's copy was used, so the bridge ignores it there too and a later press counts.
 The view still passes every key on to WebKit, since a card's text field types from that copy.
 While a required question has no answer the default choice is drawn muted, and a press of it asks for the missing answer; a pressed choice shows a pending mark while its answers are read from the body.
 Above the choices sit the host's fact strip, which the body's page splits off as the Mac does and a second read-only web view draws, then the reply field.

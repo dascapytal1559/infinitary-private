@@ -101,7 +101,13 @@ export const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (
     });
   }
   // A question's key the phone's app hands over: pressed on the focused
-  // question control, where the keys below take it.
+  // question control, where the keys below take it. With a hardware keyboard
+  // WebKit can deliver the same press too, and one press counts once. That
+  // copy still says when the key went down, before the app's copy was used,
+  // which tells it from a later press wherever the app's copy moved focus. A
+  // key the app's copy did nothing with, such as a digit in a text field, is
+  // WebKit's to type.
+  var usedKey = { key: "", at: 0 };
   function pressQuestionKey(key, shift) {
     if (typeof key !== "string" || !/^([1-9]|Enter)$/.test(key) || !document.hasFocus()) return;
     var target = document.activeElement;
@@ -109,7 +115,7 @@ export const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (
     // The captain's own press, which the event made for it here does not say.
     form.acted = true;
     var init = { key: key, code: key === "Enter" ? "Enter" : "Digit" + key, shiftKey: shift, bubbles: true, cancelable: true, composed: true };
-    target.dispatchEvent(new KeyboardEvent("keydown", init));
+    if (!target.dispatchEvent(new KeyboardEvent("keydown", init))) usedKey = { key: key, at: performance.now() };
     target.dispatchEvent(new KeyboardEvent("keyup", init));
   }
   // The send key, ⌘Enter or Ctrl+Enter, sends the card's reply from a
@@ -172,6 +178,10 @@ export const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (
     if (event.defaultPrevented || event.isComposing || event.metaKey || event.ctrlKey || event.altKey || form.locked) return;
     var target = event.target;
     if (!target || target.nodeType !== 1 || !target.hasAttribute) return;
+    if (event.isTrusted && event.key === usedKey.key && event.timeStamp <= usedKey.at) {
+      event.preventDefault();
+      return;
+    }
     if (target.hasAttribute("data-inf-write-in-field")) {
       if (event.key !== "ArrowUp" || event.shiftKey || target.selectionStart !== 0 || target.selectionEnd !== 0) return;
       var owned = rowOfField(target);
@@ -180,9 +190,9 @@ export const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (
     }
     var kind = target.name ? kindOf(target) : "";
     if (!kind || kind === "hidden" || target.tagName === "TEXTAREA") return;
-    // With a hardware keyboard, WebKit can deliver a key the phone's app also
-    // hands over (pressQuestionKey): one press counts once. A text field keeps
-    // WebKit's, as the on-screen Return has no handed copy.
+    // The app hands these over, so WebKit's copy is left alone here even when
+    // it comes before the app's. A text field keeps WebKit's, as the on-screen
+    // Return has no handed copy.
     if (caps.handsKeys && event.isTrusted && (kind === "radio" || kind === "checkbox") && /^([1-9]|Enter)$/.test(event.key)) {
       event.preventDefault();
       return;
