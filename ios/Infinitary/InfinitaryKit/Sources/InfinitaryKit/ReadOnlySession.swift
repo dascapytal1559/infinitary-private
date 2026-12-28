@@ -291,6 +291,8 @@ import Observation
     public private(set) var homeUpdateChecks = false
     public internal(set) var homeUpdateChecking = false
     public internal(set) var homeUpdateCheckFailed = false
+    /// The computer answers Restart to latest (`home-restart-to-latest`); `homeUpdate.restart` says whether it has one.
+    public private(set) var homeRestarts = false
     public internal(set) var homeProgramUpdates = false
     public internal(set) var programUpdates: PhoneProgramUpdates?
     /// INF-6888's part 3: the person's own color themes as the computer last worked them out, read from a computer whose
@@ -1300,6 +1302,8 @@ import Observation
                                                     changes: homeChanges)
             homeUpdateChecks = homeUpdates && PhoneHomeUpdate.checks(homeVersion: frame["protocolVersion"] as? String,
                                                                      changes: homeChanges)
+            homeRestarts = homeUpdates && PhoneHomeUpdate.restarts(homeVersion: frame["protocolVersion"] as? String,
+                                                                   changes: homeChanges)
             if !homeUpdates { homeUpdate = nil }
             homeHearsWhileReading = folded
                 || homeChanges.contains(PhoneContract.messagesWhileReading)

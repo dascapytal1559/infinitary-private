@@ -11,6 +11,7 @@ import { canonical, sha256 } from "./custody";
 import type { EndState as Ended, UseJournal } from "./journal";
 import type { ReadAccess } from "./readAccess";
 import type { PreparedUse, UseGone } from "./requests";
+import type { RunningUses } from "./runningUses";
 import { type PreparedSecret, preparedSecret, type SecretVault, type VaultEntry } from "./vault";
 
 export type BrokerUseDescription = {
@@ -58,6 +59,8 @@ export class BrokeredUses {
       now: () => number;
       /** Whether the owner is recovering or retired: no use is prepared then. */
       stopped: () => boolean;
+      /** Counts each use while it runs. */
+      running: RunningUses;
       /** The named secrets' own counts of writes and removals (`secretWrites`). */
       writes: (refs: readonly string[]) => string;
       /** How many recoveries or start-overs began; one that fails keeps this owner, and still ends the uses before it. */
@@ -249,56 +252,57 @@ export class BrokeredUses {
       digest,
       rule: permission ? "allow" : evaluation.effect,
       current,
-      execute: async (began) => {
-        if (kept.permission && !this.host.readAccess.consume(kept.permission, key)) {
-          await end("invalidated");
-          return { state: "invalidated" };
-        }
-        try {
-          await ready.journal.append({ kind: "consumed", request });
-        } catch {
-          await end("unavailable").catch(() => {});
-          return { state: "unavailable" };
-        }
-        const values: Record<string, Buffer> = Object.create(null);
-        try {
-          for (const [name, ref] of Object.entries(facts.secrets)) {
-            const opened = await ready.vault.open(ref);
-            const bound = versions.find((one) => one.ref === ref);
-            if (
-              !opened ||
-              !bound ||
-              opened.entry.version !== bound.version ||
-              opened.entry.revision !== bound.revision
-            ) {
-              opened?.value.fill(0);
-              await end("invalidated");
-              return { state: "invalidated" };
-            }
-            values[name] = opened.value;
-          }
-          if (!(await current()) || !authorized()) {
+      execute: (began) =>
+        this.host.running.during(async () => {
+          if (kept.permission && !this.host.readAccess.consume(kept.permission, key)) {
             await end("invalidated");
             return { state: "invalidated" };
           }
-          began?.();
-          const result = await prepared.run(
-            values,
-            Object.fromEntries(versions.map(({ ref, version }) => [ref, version])),
-          );
-          // A response object belongs only to the registered consumer. It never enters the journal.
-          if (!adapter.handsOver) this.brokerResults.set(request, result);
-          ended = true;
-          await ready.journal.append({ kind: "completed", request }).catch(() => {});
-          return { completed: true };
-        } catch (error) {
-          const state = error instanceof NothingChanged ? "unavailable" : "unknown";
-          await end(state).catch(() => {});
-          return { state };
-        } finally {
-          for (const value of Object.values(values)) value.fill(0);
-        }
-      },
+          try {
+            await ready.journal.append({ kind: "consumed", request });
+          } catch {
+            await end("unavailable").catch(() => {});
+            return { state: "unavailable" };
+          }
+          const values: Record<string, Buffer> = Object.create(null);
+          try {
+            for (const [name, ref] of Object.entries(facts.secrets)) {
+              const opened = await ready.vault.open(ref);
+              const bound = versions.find((one) => one.ref === ref);
+              if (
+                !opened ||
+                !bound ||
+                opened.entry.version !== bound.version ||
+                opened.entry.revision !== bound.revision
+              ) {
+                opened?.value.fill(0);
+                await end("invalidated");
+                return { state: "invalidated" };
+              }
+              values[name] = opened.value;
+            }
+            if (!(await current()) || !authorized()) {
+              await end("invalidated");
+              return { state: "invalidated" };
+            }
+            began?.();
+            const result = await prepared.run(
+              values,
+              Object.fromEntries(versions.map(({ ref, version }) => [ref, version])),
+            );
+            // A response object belongs only to the registered consumer. It never enters the journal.
+            if (!adapter.handsOver) this.brokerResults.set(request, result);
+            ended = true;
+            await ready.journal.append({ kind: "completed", request }).catch(() => {});
+            return { completed: true };
+          } catch (error) {
+            const state = error instanceof NothingChanged ? "unavailable" : "unknown";
+            await end(state).catch(() => {});
+            return { state };
+          } finally {
+            for (const value of Object.values(values)) value.fill(0);
+          }
+        }),
       dispose: async (state) => {
         this.brokered.delete(request);
         ready.remote.forget(request);

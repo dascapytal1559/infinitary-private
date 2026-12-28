@@ -1,10 +1,14 @@
 import { type APP_FOLLOWS_HOME, appFollowReportSchema } from "./appFollow";
 import {
+  type HOME_RESTART,
+  HOME_RESTART_OFFER,
+  HOME_RESTART_START,
   HOME_UPDATE,
   HOME_UPDATE_CHECK,
   type HOME_UPDATE_CHECKS,
   HOME_UPDATE_INSTALL,
   HOME_UPDATE_LATER,
+  homeRestartRequestSchema,
 } from "./homeUpdate";
 import { PROTOCOL_MAJORS_BEHIND, PROTOCOL_VERSION, VIEW_FLOOR } from "./protocolVersion";
 import { RESOURCE_OBSERVATIONS_SINCE } from "./resources";
@@ -71,6 +75,11 @@ export const READ_ONLY_ASKS: Readonly<Record<string, (args: readonly unknown[]) 
   // is when the captain most needs to know what Update would install
   // (`home-update-check.md`). Its channel stays refused while reading.
   [HOME_UPDATE_CHECK]: (args) => args.length === 0,
+  // Restart to latest is that same way out, for a build of the fork
+  // (`home-restart-to-latest.md`): what it covers, and its one confirmation.
+  [HOME_RESTART_OFFER]: (args) => args.length === 0,
+  [HOME_RESTART_START]: (args) =>
+    args.length === 1 && homeRestartRequestSchema.safeParse(args[0]).success,
   // An older app's own word on catching up with the home (`app-follows-home.md`):
   // refused across a split, an app that cannot catch up by itself would be
   // listed as one that does, and nobody would be told to update it.
@@ -92,7 +101,11 @@ export const HOME_UPDATE_FOLDED = 17;
  * reading only: the home's update, a check of its release source, and this
  * app's own word on catching up.
  */
-type UpdateAcrossASplit = typeof HOME_UPDATE | typeof HOME_UPDATE_CHECKS | typeof APP_FOLLOWS_HOME;
+type UpdateAcrossASplit =
+  | typeof HOME_UPDATE
+  | typeof HOME_UPDATE_CHECKS
+  | typeof HOME_RESTART
+  | typeof APP_FOLLOWS_HOME;
 
 /**
  * Whether a home answers the update requests of one addition

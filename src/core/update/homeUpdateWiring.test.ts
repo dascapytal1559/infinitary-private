@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { wiredHomeUpdates } from "../../../tests/helpers/homeUpdateWired";
 import { saveMacUpdateChannel } from "./macUpdates";
+import { asAView } from "../askedFromAView";
 
 // INF-7992's approved plan: a paired view's Update reaches the window beside
 // this Mac's first mate as an install, the same one Update there asks.
@@ -54,5 +55,65 @@ describe("what a first mate a command started knows of its own updates", () => {
     await vi.waitFor(() =>
       expect(updateChecker.known()).toEqual({ channel: "stable", offered: "0.8.13" }),
     );
+  });
+});
+
+// The person's ask: restart this computer to its latest build from their
+// phone. Only their confirmation on a paired device starts it, never an agent.
+describe("who may confirm Restart to latest", () => {
+  const RUNNING = "a".repeat(40);
+  const TARGET = "b".repeat(40);
+  const asked = { offer: "offer-1", target: TARGET, running: RUNNING };
+
+  function wired() {
+    const started: string[] = [];
+    const { handlers, installs } = wiredHomeUpdates({
+      devices: [{ id: "device-phone", name: "Pocket phone" }],
+      toLatest: {
+        state: () => ({ running: RUNNING, main: TARGET, ahead: true }),
+        underWay: () => started.length > 0,
+        offer: async () => ({ offer: null, problem: null }),
+        start: (request, from) => {
+          started.push(`${request.target} for ${from}`);
+          return { started: true, problem: null };
+        },
+      },
+    });
+    return { handlers, installs, started };
+  }
+
+  it("starts for a paired device by its name, and asks for no install of a release", async () => {
+    const { handlers, installs, started } = wired();
+    const answer = await asAView(() => handlers["inf:home-update:restart"](asked), {
+      view: "device-phone",
+    });
+    expect(answer.started).toBe(true);
+    expect(started).toEqual([`${TARGET} for Pocket phone`]);
+    expect(installs()).toEqual([]);
+  });
+
+  it("starts nothing for a request made on this computer, or by a device no longer listed", async () => {
+    const { handlers, started } = wired();
+    const here = await handlers["inf:home-update:restart"](asked);
+    const removed = await asAView(() => handlers["inf:home-update:restart"](asked), {
+      view: "device-removed",
+    });
+    for (const answer of [here, removed])
+      expect(answer).toMatchObject({
+        started: false,
+        problem: "Restart to latest starts only from a paired phone or computer.",
+      });
+    expect(started).toEqual([]);
+  });
+
+  it("offers no restart on a computer whose copy has none", async () => {
+    const { handlers } = wiredHomeUpdates({ devices: [{ id: "device-phone", name: "Phone" }] });
+    const offered = await handlers["inf:home-update:restart-offer"]();
+    expect(offered.offer).toBeNull();
+    expect(offered.home.restart).toBeUndefined();
+    const answer = await asAView(() => handlers["inf:home-update:restart"](asked), {
+      view: "device-phone",
+    });
+    expect(answer.started).toBe(false);
   });
 });

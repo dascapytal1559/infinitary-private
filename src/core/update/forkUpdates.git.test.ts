@@ -1,25 +1,16 @@
-import {
-  chmodSync,
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { UPDATE_PROBLEMS } from "@shared/updateWords";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { commit, fork, forkUpdatersEachTest } from "../../../tests/helpers/forkCheckout";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { openDatabase } from "../storage/db";
 import { recordPersistedFormat } from "../storage/savedDataCompatibility";
 import { SOURCE_RUN_COPY_DIR } from "../storage/sourceRunCopy";
 import { git } from "../workspace/git";
 import { keepRecordBeforeForkBuild } from "./forkRecordCopy";
-import { createForkUpdateChecker, type ForkUpdateChecker, readForkBuild } from "./forkUpdates";
-import { createUpdateSaving } from "./updateWork";
+import { type ForkUpdateChecker, readForkBuild } from "./forkUpdates";
 
 // The captain's ask for the fork: build main once it is past the installed
 // build, and install it only on their Update and restart (the five-step fix of
@@ -30,102 +21,7 @@ import { createUpdateSaving } from "./updateWork";
 // Build main is the press that builds, Check for updates only reads main and
 // upstream, and a timeline of running, built, main and upstream goes with it.
 
-/**
- * Stands in for `fork/go-live.sh`, which needs a Mac and a signing identity:
- * `--build-only` waits while a `hold-start` file is in the builds folder, says
- * it is installing packages, waits while a `hold` file is there, then leaves
- * an app folder or fails as the commit's script says; `--self-update` records
- * what it was handed and waits to be told to give up.
- */
-const script = (build: "ok" | "fails") => `#!/usr/bin/env bash
-if [ "$1" = --build-only ]; then
-  while [ $# -gt 0 ]; do [ "$1" = --into ] && into=$2; shift; done
-  echo "$into" >>"$into/../builds-made"
-  while [ -f "$into/../hold-start" ]; do sleep 0.05; done
-  printf '{"step":"install","done":1,"of":4}\n' >"$FORK_BUILD_PROGRESS"
-  while [ -f "$into/../hold" ]; do sleep 0.05; done
-  ${build === "ok" ? 'mkdir -p "$into/Infinitary.app"' : "exit 1"}
-else
-  printf '%s\\n%s\\n' "$FORK_INSTALL_PATH" "$FORK_DATA_DIR" >"$2/handed-over"
-  for _ in $(seq 100); do
-    [ -f "$2/give-up" ] && exit 1
-    sleep 0.1
-  done
-fi
-`;
-
-const open: ForkUpdateChecker[] = [];
-const installers: (() => Promise<void>)[] = [];
-afterEach(async () => {
-  for (const end of installers.splice(0)) await end();
-  for (const checker of open.splice(0)) checker.dispose();
-});
-
-async function commit(repo: string, build: "ok" | "fails", words: string): Promise<string> {
-  mkdirSync(join(repo, "fork"), { recursive: true });
-  writeFileSync(join(repo, "fork", "go-live.sh"), script(build));
-  chmodSync(join(repo, "fork", "go-live.sh"), 0o755);
-  writeFileSync(join(repo, "change.txt"), words);
-  await git(repo, ["add", "-A"]);
-  await git(repo, ["commit", "-q", "-m", words]);
-  return (await git(repo, ["rev-parse", "HEAD"])).trim();
-}
-
-async function fork() {
-  const root = scratchDir("fork-updates-");
-  const repo = join(root, "repo");
-  mkdirSync(repo);
-  await git(repo, ["init", "-q", "-b", "main"]);
-  await git(repo, ["config", "user.name", "Test"]);
-  await git(repo, ["config", "user.email", "test@example.com"]);
-  const installed = await commit(repo, "ok", "installed");
-  const dataDir = join(root, "data");
-  const builds = `${dataDir}.fork-builds`;
-  const installPath = join(root, "Infinitary.app");
-  const work = {
-    save: vi.fn(async () => "saved" as const),
-    release: vi.fn(),
-    resuming: () => [],
-  };
-  const notify = vi.fn();
-  const start = (everyMs = 60 * 60 * 1000, commit = installed) => {
-    const checker = createForkUpdateChecker({
-      build: { commit, repo, installPath },
-      currentVersion: "0.8.17",
-      dataDir,
-      channel: () => "stable",
-      saving: createUpdateSaving(work),
-      notify,
-      everyMs,
-    });
-    open.push(checker);
-    return checker;
-  };
-  const handedOver = (sha: string) => existsSync(join(builds, sha, "handed-over"));
-  // Ends a stand-in installer still waiting, so no test leaves one running.
-  installers.push(async () => {
-    if (work.save.mock.calls.length === 0) return;
-    for (const made of readdirSync(builds, { withFileTypes: true }))
-      if (made.isDirectory()) writeFileSync(join(builds, made.name, "give-up"), "");
-    await vi.waitFor(() => expect(work.release).toHaveBeenCalled(), { timeout: 5_000 });
-  });
-  const buildsMade = () =>
-    existsSync(join(builds, "builds-made"))
-      ? readFileSync(join(builds, "builds-made"), "utf8").trim().split("\n").length
-      : 0;
-  return {
-    repo,
-    installed,
-    dataDir,
-    builds,
-    installPath,
-    work,
-    notify,
-    start,
-    handedOver,
-    buildsMade,
-  };
-}
+forkUpdatersEachTest();
 
 const short = (sha: string) => sha.slice(0, 7);
 

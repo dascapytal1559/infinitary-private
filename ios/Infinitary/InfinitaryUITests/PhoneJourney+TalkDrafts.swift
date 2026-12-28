@@ -135,6 +135,7 @@ extension PhoneJourney {
         verifyPhoneComposerBounds(app: app)
         picture("home-update-offered")
         try await homeUpdateChecks()
+        try await restartToLatest()
         _ = try await home("home-update", body: #"{"version":"0.7.2-alpha.585","channel":"alpha","offered":"0.7.2-alpha.590","step":"offered","waitingFor":[],"stops":{"tasks":["Check the phone connection"],"jobs":0},"problem":null}"#)
         XCTAssertTrue(update.waitForPresence(timeout: 20), app.debugDescription)
         waitForSteadyTarget(update)

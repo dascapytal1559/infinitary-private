@@ -27,6 +27,11 @@ import { holderAlive } from "../helper/lock";
 import type { HostAppInfo } from "../host";
 import { hostEnv } from "../hostEnv";
 import { git } from "../workspace/git";
+import {
+  createRestartToLatest,
+  type RestartToLatestOptions,
+  type RestartWork,
+} from "./restartToLatest";
 import type { InstalledUpdateChecker } from "./updateChecker";
 import { type UpdateSaving, withUpdateWork } from "./updateWork";
 
@@ -34,7 +39,8 @@ import { type UpdateSaving, withUpdateWork } from "./updateWork";
  * The fork's own update mode (FORK.md, "Updating itself"): a build
  * `fork/go-live.sh` installed follows `main` of the checkout it was built
  * from. Main past the installed commit is offered at once, and only Build
- * main (`install({ build: true })`) builds it, with that commit's own go-live
+ * main (`install({ build: true })`), or a paired view's one confirmation of
+ * Restart to latest (./restartToLatest.ts), builds it, with that commit's own go-live
  * script, into a folder beside the data folder, saying which step the build
  * is at; then it offers Restart, which alone installs it, saving running work
  * first as an installed update does. The script stops the app, keeps a copy,
@@ -262,9 +268,16 @@ export type ForkUpdateOptions = {
   channel: () => UpdateChannel;
   /** Saves the crew's work before the copy is replaced (`createUpdateSaving`). */
   saving: UpdateSaving;
+  /**
+   * The work here a restart would end, in the program that runs the crew:
+   * with it, a paired view may confirm Restart to latest.
+   */
+  restartWork?: RestartWork;
   /** Says a build is ready, where this computer can. */
   notify?: (words: string) => void;
   everyMs?: number;
+  /** Tests shorten a restart's waits, which a person would not sit through. */
+  restartTiming?: Pick<RestartToLatestOptions, "tickMs" | "limits">;
   now?: () => number;
 };
 
@@ -301,6 +314,12 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
   const builds = buildsOf(options.dataDir);
   const dirOf = (commit: string) => join(builds, commit);
   const failed = (commit: string) => existsSync(join(dirOf(commit), "failed"));
+  /** Keeps that a build failed; false once its folder is gone. */
+  const markFailed = (commit: string): boolean => {
+    if (!existsSync(dirOf(commit))) return false;
+    writeFileSync(join(dirOf(commit), "failed"), "");
+    return true;
+  };
   // A roll back moves the app out of its build, which is then to be made again.
   const built = (commit: string) =>
     existsSync(join(dirOf(commit), "built")) && existsSync(join(dirOf(commit), "Infinitary.app"));
@@ -310,7 +329,9 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
   let upstreamTriedAt: number | undefined;
   let checkFailed = false;
   // Set before the script starts, so a status read right after the press says it builds.
-  let building: { commit: string; child?: ChildProcess } | undefined;
+  let building:
+    | { commit: string; child?: ChildProcess; over: Promise<void>; cancelled?: true }
+    | undefined;
   let installing = false;
   // Install rereads main before it saves work, while the update has not started:
   // no status says installing yet, which the window draws as past stopping.
@@ -325,7 +346,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
         ? m.updateForkRolledBack({ commit: short(last.commit) })
         : m.updateForkNotInstalled({ commit: short(last.commit) });
     // Not tried again by itself; Build main asks for it once more.
-    if (existsSync(dirOf(last.commit))) writeFileSync(join(dirOf(last.commit), "failed"), "");
+    markFailed(last.commit);
   }
 
   /** Whether a go-live script is installing now, one this program may not have started. */
@@ -638,9 +659,15 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
    * Builds one commit with that commit's own script, whatever the checkout
    * holds now. `quiet` for a build nobody has to press Restart for.
    */
-  async function make(commit: string, quiet = false): Promise<void> {
-    const own: NonNullable<typeof building> = { commit };
+  function make(commit: string, quiet = false): Promise<void> {
+    const own: NonNullable<typeof building> = { commit, over: Promise.resolve() };
     building = own;
+    own.over = runBuild(own, quiet);
+    return own.over;
+  }
+
+  async function runBuild(own: NonNullable<typeof building>, quiet: boolean): Promise<void> {
+    const { commit } = own;
     const dir = dirOf(commit);
     const script = join(dir, "go-live.sh");
     let log: number | undefined;
@@ -648,6 +675,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       rmSync(dir, { recursive: true, force: true });
       mkdirSync(dir, { recursive: true });
       writeFileSync(script, await repoGit("show", `${commit}:fork/go-live.sh`));
+      if (own.cancelled) throw new Error("the build was cancelled before it began");
       log = openSync(join(dir, "build.log"), "w");
       const child = spawn(
         "bash",
@@ -666,7 +694,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
         child.once("error", () => resolve(null));
         child.once("exit", resolve);
       });
-      if (code !== 0 || !existsSync(join(dir, "Infinitary.app")))
+      if (own.cancelled || code !== 0 || !existsSync(join(dir, "Infinitary.app")))
         throw new Error(`the build ended with ${code}`);
       writeFileSync(join(dir, "built"), "");
       // Only the newest build is kept.
@@ -678,8 +706,8 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     } catch (error) {
       console.warn(`[update] could not build ${commit}:`, error);
       // Gone when an install stopped the build: that is not the commit's failure.
-      if (!installing && existsSync(dir)) {
-        writeFileSync(join(dir, "failed"), "");
+      if (own.cancelled) await rm(dir, { recursive: true, force: true, maxRetries: 3 });
+      else if (!installing && markFailed(commit)) {
         problem = m.updateForkBuildFailed({ commit: short(commit), log: join(dir, "build.log") });
       }
     } finally {
@@ -713,7 +741,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       ended();
       installing = false;
       problem = m.updateForkNotInstalled({ commit: short(commit) });
-      if (existsSync(dirOf(commit))) writeFileSync(join(dirOf(commit), "failed"), "");
+      markFailed(commit);
       // Dropped from the last read at once, as the next read skips the marked
       // build, so no status meanwhile offers Restart to it.
       if (read?.ready === commit) read = withoutReady(read);
@@ -733,6 +761,8 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
 
   /** Build main: starts the build of its newest commit, which the status then reports. */
   async function buildMain(): Promise<UpdateInstallResult> {
+    // A cancelled build still ending is no build under way: this press starts one after it.
+    if (building?.cancelled) await building.over;
     if (building || installing || installRunning()) return { ok: true };
     const fresh = await readNow();
     if (!fresh) return { ok: false, problem: UPDATE_PROBLEMS.checkFailed };
@@ -741,8 +771,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       return building ? { ok: true } : { ok: false, problem: m.updateSourceNothingToTake() };
     if (building || installing) return { ok: true };
     // A press asks again for a build that failed; making it clears that build's folder.
-    rmSync(join(builds, "last.json"), { force: true });
-    problem = undefined;
+    forgetFailure();
     void make(fresh.main);
     return { ok: true };
   }
@@ -788,6 +817,58 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     }
     return { ok: true };
   }
+
+  const readTip = async (): Promise<string | null> => {
+    try {
+      return (await repoGit("rev-parse", "--verify", `refs/heads/${BRANCH}^{commit}`)).trim();
+    } catch {
+      return null;
+    }
+  };
+
+  const restart = options.restartWork
+    ? createRestartToLatest({
+        saving,
+        work: options.restartWork,
+        file: join(builds, "restart.json"),
+        now,
+        ...(options.restartTiming ?? {}),
+        port: {
+          running: build.commit,
+          readMain: readTip,
+          carries: (commit) => descends(build.commit, commit),
+          built: (commit) => built(commit) && !failed(commit),
+          otherUpdate: (commit) =>
+            installing ||
+            installRunning() ||
+            (building !== undefined && !building.cancelled && building.commit !== commit),
+          build: (commit, wanted) => {
+            // A cancelled build still ending holds its folder until it is gone.
+            const ending = building?.cancelled ? building.over : undefined;
+            if (building && !ending) return { joined: true, over: building.over };
+            // As a press of Build main: asked again, a failed build starts afresh.
+            forgetFailure();
+            const start = () => (wanted() ? make(commit, true) : undefined);
+            return { joined: false, over: ending ? ending.then(start) : make(commit, true) };
+          },
+          cancelBuild: (commit) => {
+            if (building?.commit !== commit) return;
+            building.cancelled = true;
+            stopBuild();
+          },
+          percent: (commit) => buildProgress(commit).percent,
+          claim: () => {
+            installing = true;
+          },
+          letGo: () => {
+            installing = false;
+          },
+          handOver: handOverAfresh,
+          installRunning,
+          ended: (commit) => (last?.commit === commit ? last.outcome : null),
+        },
+      })
+    : undefined;
 
   /** The build `follow` got ready for the version it was asked. */
   let followed: { version: string; commit: string } | undefined;
@@ -883,12 +964,26 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     // A read that already holds the build as ready ends it here: another
     // status read can see the finished build while make() still awaits its
     // own closing read, and one status never offers the build and says it runs.
-    const runs = building !== undefined && !installing && read.ready !== building.commit;
+    const runs =
+      building !== undefined &&
+      !building.cancelled &&
+      !installing &&
+      read.ready !== building.commit;
     const forkPart: ForkUpdate = {
       ...read.fork,
       building: runs,
       failed: read.mainAhead && failed(read.main),
     };
+    // The window's notice names who asked, and offers Cancel restart while it can still stop.
+    const asked = restart?.underWay();
+    const askedPart = asked
+      ? {
+          askedFrom: asked.from,
+          ...(asked.waitingFor
+            ? { work: { state: "saving" as const, tasks: asked.waitingFor } }
+            : {}),
+        }
+      : {};
     // Main past the installed commit is offered at once, built or not; only
     // a ready build can be installed.
     const target = read.ready ?? (read.mainAhead ? read.main : null);
@@ -899,7 +994,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
           ...(read.ready ? { install: { asksPassword: false, restarts: true } } : {}),
         }
       : {};
-    const withFork = { ...base, ...offer, source, fork: forkPart };
+    const withFork = { ...base, ...askedPart, ...offer, source, fork: forkPart };
     // A pressed build is the check still under way; an older ready build stays offered.
     if (runs && building)
       return { ...withFork, phase: "checking", ...buildProgress(building.commit) };
@@ -934,9 +1029,30 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       followed = undefined;
     },
     later: async () => {
-      if (saving.later()) installing = false;
+      if (!restart?.cancel() && saving.later()) installing = false;
       return withUpdateWork(status(), saving);
     },
-    dispose: stopBuild,
+    ...(restart
+      ? {
+          toLatest: {
+            state: () =>
+              restart.state({
+                commit: checkFailed ? null : (read?.main ?? null),
+                ahead: !checkFailed && read?.mainAhead === true,
+              }),
+            underWay: () => restart.underWay() !== null,
+            // The status sent with the offer names the same main as the offer.
+            offer: async () => {
+              await refresh();
+              return restart.offer();
+            },
+            start: restart.start,
+          },
+        }
+      : {}),
+    dispose: () => {
+      restart?.dispose();
+      stopBuild();
+    },
   };
 }

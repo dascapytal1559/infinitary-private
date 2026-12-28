@@ -93,6 +93,80 @@ extension PhoneJourney {
         closeComputerDetails(repeatDiscarded: false)
     }
 
+    /// Restart to latest (docs/ios.md), the person's ask: "I just want the ability to be able to remotely command a
+    /// restart to the latest". The row names both commits, one confirmation names the exact one and the work it touches,
+    /// Not now asks nothing, Cancel restart lets it go, and what the computer answers after its restart says how it ended.
+    /// This phone only reads from its older test home here, which is when the way out matters most.
+    func restartToLatest() async throws {
+        let commits = "Running 52f3d14 · main 8e7c3ae"
+        _ = try await home("home-update", body: restartFixture())
+        computerDetails(repeatDiscarded: false)
+        let status = app.staticTexts["home-update-status"], ended = app.staticTexts["home-restart-ended"]
+        func reads(_ words: String, on text: XCUIElement) {
+            XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", words), object: text, timeout: 20),
+                           .completed, app.debugDescription)
+        }
+        reads(commits, on: status)
+        for _ in 0..<6 where !status.isHittable { app.swipeUp() }
+        let restart = app.buttons["home-restart"], confirm = app.buttons["home-update-confirm"].firstMatch
+        XCTAssertEqual(restart.label, "Restart to latest")
+        XCTAssertTrue(app.buttons["home-update-check"].exists, "Check for updates stays beside it")
+        XCTAssertFalse(app.buttons["home-update"].exists, "The older ready build is never offered beside it")
+        picture("home-restart-row")
+        waitForSteadyTarget(restart)
+        tapOnPhone(restart, repeatDiscarded: false)
+        XCTAssertTrue(confirm.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(app.staticTexts["home-update-confirm-title"].label, "Restart Test Mac mini to 8e7c3ae?")
+        XCTAssertEqual(confirm.label, "Restart to latest")
+        picture("home-restart-confirm")
+        tapOnPhone(app.buttons["home-update-not-now"], repeatDiscarded: false)
+        XCTAssertTrue(confirm.waitForAbsence(timeout: 10), app.debugDescription)
+        waitForSteadyTarget(restart)
+        tapOnPhone(restart, repeatDiscarded: false)
+        XCTAssertTrue(confirm.waitForPresence(timeout: 10), app.debugDescription)
+        waitForSteadyTarget(confirm)
+        tapOnPhone(confirm, repeatDiscarded: false)
+        reads("Building 8e7c3ae on Test Mac mini.", on: status)
+        XCTAssertFalse(restart.exists, "A restart under way is not asked twice")
+        picture("home-restart-building")
+        let cancel = app.buttons["home-restart-cancel"]
+        waitForSteadyTarget(cancel)
+        tapOnPhone(cancel, repeatDiscarded: false)
+        reads("Restart cancelled. Test Mac mini was not changed.", on: ended)
+        let state = try await home("home-update-state", method: "GET")
+        XCTAssertEqual((state["asks"] as? [String] ?? []).filter { $0 != "inf:home-update:status" },
+                       ["inf:home-update:restart-offer", "inf:home-update:restart-offer", "inf:home-update:restart", "inf:home-update:later"],
+                       "One confirmation, and never an install of what is ready: \(state)")
+        _ = try await home("home-update", body: restartFixture(run: ["state": "waiting", "waitingFor": ["Fix the footer"]]))
+        reads("8e7c3ae is built. Test Mac mini restarts once its work can stop safely.", on: status)
+        picture("home-restart-waiting")
+        _ = try await home("home-update", body: restartFixture(run: ["state": "rolled-back", "problem": "8e7c3ae did not start, so the previous version is back."]))
+        reads("8e7c3ae did not start, so the previous version is back.", on: ended)
+        reads(commits, on: status)
+        picture("home-restart-rolled-back")
+        _ = try await home("home-update", body: restartFixture(run: ["state": "done"]))
+        reads("Test Mac mini restarted to 8e7c3ae.", on: ended)
+        XCTAssertTrue(restart.waitForAbsence(timeout: 10), "On main there is nothing to restart to")
+        picture("home-restart-done")
+        closeComputerDetails(repeatDiscarded: false)
+        XCTAssertEqual(app.staticTexts["home-update-line"].label, "Test Mac mini restarted to 8e7c3ae.")
+    }
+
+    /// A computer on a build of the fork (`homeRestartSchema` in src/shared/homeUpdate.ts), with an older commit ready:
+    /// main is past the running commit until a `run` is done.
+    private func restartFixture(run: [String: Any]? = nil) -> String {
+        let main = "8e7c3aef75bb0e5d8c6406fbb3b79481b2d531d0", now = (Date().timeIntervalSince1970 * 1000).rounded()
+        let done = run?["state"] as? String == "done"
+        var restart: [String: Any] = ["running": done ? main : "52f3d14a6b1c9e0f7d2a4b8c3e5f60718293a4b5", "main": main, "ahead": !done]
+        if let run { restart["run"] = run.merging(["id": "offer-1", "target": main, "at": now]) { kept, _ in kept } }
+        let update: [String: Any] = [
+            "version": "0.8.22", "channel": "alpha", "offered": done ? NSNull() : "0.8.22 at 1111111", "step": done ? "current" : "offered",
+            "waitingFor": [], "problem": NSNull(), "checkedAt": now, "restart": restart,
+            "stops": ["tasks": ["Fix the footer", "Plan the release"], "jobs": 1, "jobsBy": [["task": "Fix the footer", "jobs": 1]]],
+        ]
+        return String(decoding: try! JSONSerialization.data(withJSONObject: update), as: UTF8.self)
+    }
+
     /// The computer's answer as src/shared/homeUpdate.ts shapes it: a newer version offered, `tasks` running tasks whose
     /// work finishes first, seven background jobs of two of them, and two computers that follow by themselves.
     /// `checkFails` marks the release source unreachable (tests/helpers/phoneHome.ts).

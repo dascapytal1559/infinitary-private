@@ -2153,6 +2153,33 @@ Update checks first where the computer answers a check, then asks in a sheet as 
 While it moves the phone reads again every few seconds; a computer silent for a few minutes after it began restarting says someone needs to check it at the computer.
 A refused or unconfirmed press says so on the line and is never repeated on its own.
 
+### Restart to latest
+
+Where the computer's welcome lists `home-restart-to-latest` or speaks a later major,
+and its update status carries `restart`,
+the computer runs a build of the fork that can bring itself to its own newest commit (`docs/alpha.md`,
+"Restart to latest";
+`PhoneRestartToLatest.swift`).
+The row then reads "Running 52f3d14 · main 8e7c3ae" in place of the version, and Restart to latest is the main button beside Check for updates while `main` is ahead.
+Update never shows on such a computer: it would install the build that waits there, whichever commit that is.
+Restart to latest reads the computer again (`inf:home-update:restart-offer`),
+then asks once in the update's own sheet:
+the commit it goes to,
+whether it builds first,
+the running tasks that pause,
+the background jobs that stop,
+that work started later is waited for,
+and that the phone can be put away.
+Its one answer (`inf:home-update:restart`) starts one run, and the computer carries it out with the phone gone.
+An answer lost on the way is settled by reading the status, whose `run` holds the confirmation's own id; the phone never sends it a second time.
+While the run is under way the row and the line under the message box say building, waiting for named work, saving or restarting, with Cancel restart until the installer has the build.
+How it ended stays under the row, and under the message box for an hour when it worked: the commit that now runs, why nothing was installed, or that the computer went back to the build it had.
+A phone that reads only, as across a version split, asks for it too (`PhoneReadOnlyAsks.swift`).
+The iPad shows the same row and sheet; the Android app has no Restart to latest, and reads a run as an update that builds or saves, whose Update later cancels it.
+The `talk-drafts` part confirms one restart,
+follows it to its end and cancels another (`PhoneJourney+HomeUpdate.swift`),
+on a computer the phone test home stands in for (`tests/helpers/phoneHomeUpdate.ts`).
+
 ### Updating the programs the crew runs
 
 The phone reads and updates the programs the crew runs on every computer through the same requests as the desktop's notice (`docs/devices.md`, "Updating the programs the crew runs"), where the computer's welcome lists `program-updates` (`homeProgramUpdates`).

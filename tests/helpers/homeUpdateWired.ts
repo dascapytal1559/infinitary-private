@@ -6,6 +6,7 @@ import { TICK_PERIOD_MS, Ticker } from "../../src/core/orchestrator/ticker";
 import { OwnWindow } from "../../src/core/ownWindow";
 import { startHomeUpdateChecker } from "../../src/core/update/homeUpdateChecker";
 import { dispatcherHomeUpdates } from "../../src/core/update/homeUpdateWiring";
+import type { UpdateChecker } from "../../src/core/update/updateChecker";
 import { scratchDir } from "./scratchDirs";
 
 /** What the window beside a command-started first mate was asked to do for an update. */
@@ -18,7 +19,14 @@ export type WindowAsk = Parameters<OwnWindow["ask"]>[0];
  * the app's own; stood in are the release feed the home would read, and the
  * window's program, which records each request and answers with `shown`.
  */
-export function wiredHomeUpdates() {
+export function wiredHomeUpdates(
+  parts: {
+    /** The home's own Restart to latest, where its copy has one. */
+    toLatest?: UpdateChecker["toLatest"];
+    /** The devices on the home's list. */
+    devices?: { id: string; name: string }[];
+  } = {},
+) {
   const shown: UpdateStatus = {
     currentVersion: "0.8.13-alpha.4",
     channel: "alpha",
@@ -58,6 +66,7 @@ export function wiredHomeUpdates() {
     supervisor: { updates: {} } as unknown as Parameters<
       typeof startHomeUpdateChecker
     >[0]["supervisor"],
+    restartWork: { turns: () => [], cannotStop: () => [], atRisk: () => [] },
     policy: {
       current: (): ManagedPolicy => UNMANAGED,
       subscribe: () => () => {},
@@ -66,7 +75,8 @@ export function wiredHomeUpdates() {
   const handlers = dispatcherHomeUpdates({
     services: {
       ticker,
-      updateChecker,
+      updateChecker: { ...updateChecker, toLatest: parts.toLatest },
+      devices: { list: () => parts.devices ?? [] },
       supervisor: { updates: { wouldStopHere: () => ["Fix the footer"] } },
       jobs: { runningCount: () => 0, runningByOwner: () => new Map() },
       computers: { list: () => [] },

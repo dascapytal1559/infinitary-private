@@ -401,6 +401,11 @@ export class JobEnds {
     );
   }
 
+  /** Every owner's client background tasks running now, as `clientTasks` reads one owner's. */
+  everyClientTask(): JobRow[] {
+    return [...this.client.keys()].flatMap((ownerId) => [...this.clientTasks(ownerId).values()]);
+  }
+
   /**
    * The owner's client ended while its computer runs on (it was let go, it
    * moved, or it stopped by itself), and each background task it still ran

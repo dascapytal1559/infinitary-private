@@ -12,6 +12,7 @@ export function attachHomeCrewDevices({
   host,
   tasks,
   jobs,
+  updating,
   supervisor,
   decisions,
   knowledge,
@@ -28,6 +29,7 @@ export function attachHomeCrewDevices({
   host: Pick<HostCapabilities, "awake">;
   tasks: Awake["tasks"];
   jobs: Awake["jobs"];
+  updating: Awake["updating"];
   supervisor: DevicesCrew["supervisor"] & Pick<CrewSupervisor, "facts">;
   decisions: Awake["models"];
   knowledge: { directions: Awake["directions"] };
@@ -46,6 +48,7 @@ export function attachHomeCrewDevices({
     host,
     tasks,
     jobs,
+    updating,
     crew: supervisor.facts,
     models: decisions,
     directions: knowledge.directions,

@@ -6,6 +6,7 @@ import { hostEnv } from "../hostEnv";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import { channelPolicyOf } from "./channelLock";
+import type { RestartWork } from "./restartToLatest";
 import {
   createInstalledUpdateChecker,
   type InstalledUpdateChecker,
@@ -33,6 +34,7 @@ export function startHomeUpdateChecker({
   host,
   supervisor,
   policy,
+  restartWork,
 }: {
   host: Pick<
     HostCapabilities,
@@ -40,6 +42,7 @@ export function startHomeUpdateChecker({
   >;
   supervisor: Pick<CrewSupervisor, "updates">;
   policy: ManagedPolicyOwner;
+  restartWork: RestartWork;
 }): HomeUpdateChecker {
   const checker = createInstalledUpdateChecker({
     app: host.app,
@@ -52,6 +55,7 @@ export function startHomeUpdateChecker({
     work: crewWorkFor(supervisor.updates),
     // An update channel the organization locks is the one read (docs/managed-policy.md).
     policy: channelPolicyOf(policy),
+    restartWork,
     ...(host.app.packaged && host.app.platform === "darwin" ? { notify: postNotice } : {}),
   });
   let said: KnownUpdate | null = null;

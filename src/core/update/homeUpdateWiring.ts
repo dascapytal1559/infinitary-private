@@ -1,5 +1,5 @@
 import { homeFollowersOf } from "@shared/homeFollowers";
-import { HOME_STOPS_MAX } from "@shared/homeUpdate";
+import { HOME_STOPS_MAX, type HomeRestartRequest } from "@shared/homeUpdate";
 import * as m from "@shared/i18n/messages.generated";
 import { OWN_WINDOW_WORDS, type OwnWindowAsk } from "@shared/ownWindow";
 import type { UpdateChannel, UpdateStatus } from "@shared/update";
@@ -120,6 +120,11 @@ export function dispatcherHomeUpdates({ services, host, emit, ownWindow }: CoreD
     // An Update now from an older view, its argument, waits as Update does.
     "inf:home-update:install": () => homeUpdates.install(askingViewName()),
     "inf:home-update:later": () => homeUpdates.later(),
+    "inf:home-update:restart-offer": () => homeUpdates.restartOffer(askingView()),
+    // Only a device on this computer's own list confirms: nothing asked from inside this
+    // computer, an agent's request among it, has a name here.
+    "inf:home-update:restart": (asked: HomeRestartRequest) =>
+      homeUpdates.restart(asked, askingViewName()),
     "inf:update:later": () =>
       services.updateChecker.later?.() ?? services.updateChecker.getStatus(),
     "inf:update:password-free-off": () =>

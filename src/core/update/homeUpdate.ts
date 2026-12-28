@@ -1,5 +1,8 @@
 import {
   type HomeFollower,
+  type HomeRestartAnswer,
+  type HomeRestartOffer,
+  type HomeRestartRequest,
   type HomeUpdate,
   type HomeUpdateStops,
   homeUpdateOf,
@@ -132,6 +135,10 @@ export function createHomeUpdates(options: HomeUpdatesOptions): {
   check: (asker?: string) => Promise<HomeUpdate>;
   /** Sets this computer's update channel, as its own Update channel row does. */
   channel: (next: UpdateChannel, asker?: string) => Promise<HomeUpdate>;
+  /** What one confirmation of Restart to latest would cover; it changes nothing here. */
+  restartOffer: (asker?: string) => Promise<HomeRestartOffer>;
+  /** Takes that confirmation from the paired view named `from`; without a name, nothing starts. */
+  restart: (asked: HomeRestartRequest, from?: string) => Promise<HomeRestartAnswer>;
   /** This first mate's own update status, naming the view that started one under way. */
   own: () => Promise<UpdateStatus>;
 } {
@@ -177,6 +184,7 @@ export function createHomeUpdates(options: HomeUpdatesOptions): {
         : {}),
       ...(followers ? { followers } : {}),
       ...(windowTooOld() ? { channelChoice: false } : {}),
+      ...(options.updates.toLatest ? { restart: options.updates.toLatest.state() } : {}),
     };
   };
 
@@ -260,5 +268,34 @@ export function createHomeUpdates(options: HomeUpdatesOptions): {
     return status(asker);
   };
 
-  return { status, install, later, check, channel, own: () => asked.status() };
+  const restartOffer = async (asker?: string): Promise<HomeRestartOffer> => {
+    const offered = await options.updates.toLatest?.offer();
+    return {
+      home: await status(asker),
+      offer: offered?.offer ?? null,
+      problem: offered ? offered.problem : m.viewHomeUpdateAtComputer(),
+    };
+  };
+
+  const restart = async (asked: HomeRestartRequest, from?: string): Promise<HomeRestartAnswer> => {
+    const { toLatest } = options.updates;
+    const answer = !toLatest
+      ? { started: false, problem: m.viewHomeUpdateAtComputer() }
+      : from === undefined
+        ? { started: false, problem: m.viewHomeRestartPairedOnly() }
+        : toLatest.start(asked, from);
+    if (answer.started && from) options.asked?.(from);
+    return { home: await status(), ...answer };
+  };
+
+  return {
+    status,
+    install,
+    later,
+    check,
+    channel,
+    restartOffer,
+    restart,
+    own: () => asked.status(),
+  };
 }

@@ -50,6 +50,8 @@ export function startHomeAwake(options: {
   jobs: { runningByOwner(): ReadonlyMap<string, number> };
   /** Background work a crewmate's client or another computer counts (`CrewFacts.clientWorkDevices`). */
   crew: { clientWorkDevices(): (string | null)[] };
+  /** This computer builds and installs an update someone confirmed from afar (../update/restartToLatest.ts). */
+  updating?: () => boolean;
   models: Pick<ComputerChoiceModels, "decide" | "allowsUse">;
   directions: { every(): string[] };
   work: Pick<WorkDevices, "ask" | "inReach" | "version">;
@@ -92,7 +94,7 @@ export function startHomeAwake(options: {
   });
   const following = followWorkingComputers(
     {
-      devices: () => crewWorkDevices(options),
+      devices: () => [...crewWorkDevices(options), ...(options.updating?.() ? [null] : [])],
       onChange: (listener) => options.tasks.onChange(listener),
     },
     (computerId, working) => choices.setWorking(computerId, working),

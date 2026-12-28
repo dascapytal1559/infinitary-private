@@ -1,5 +1,8 @@
 import type { AppFollowReport } from "@shared/appFollow";
 import {
+  HOME_RESTART,
+  HOME_RESTART_OFFER,
+  HOME_RESTART_START,
   HOME_UPDATE,
   HOME_UPDATE_CHANNEL,
   HOME_UPDATE_CHECK,
@@ -65,4 +68,31 @@ it("lets a view reading only read, start and put off the home's update", async (
     FOLLOWS,
   ];
   expect(at.asked.map((ask) => ask.channel)).toEqual([...update, ...update]);
+});
+
+// The person's ask: bring their computer up to its latest build before they
+// reach the desk, from a phone that may be a release ahead of it or behind.
+it("lets a view reading only confirm Restart to latest, in its own words alone", async () => {
+  const at = await home({ protocolVersion: "3.2.0", viewFloor: 3 });
+  const phone = await connectClient(await at.join("view"), {
+    protocolVersion: "4.0.0",
+    viewFloor: 4,
+    system: { system: "ios" },
+  });
+  expect(phone.welcome.access).toBe("read");
+  expect(phone.welcome.changes).toContain(HOME_RESTART);
+  const confirmed = { offer: "offer-1", target: "b".repeat(40), running: "a".repeat(40) };
+  // The core's stand-in refuses everything it is asked, so reaching it is the proof.
+  await expect(phone.invoke(HOME_RESTART_OFFER, [])).rejects.toThrow("malformed request");
+  await expect(phone.invoke(HOME_RESTART_START, [confirmed])).rejects.toThrow("malformed request");
+  const onlyReads = "only reads from a home on 3.2.0 until it is updated";
+  for (const args of [
+    [],
+    [{ build: true }],
+    [{ ...confirmed, build: true }],
+    [{ offer: "offer-1" }],
+  ])
+    await expect(phone.invoke(HOME_RESTART_START, args)).rejects.toThrow(onlyReads);
+  await expect(phone.invoke(HOME_RESTART_OFFER, [{ build: true }])).rejects.toThrow(onlyReads);
+  expect(at.asked.map((ask) => ask.channel)).toEqual([HOME_RESTART_OFFER, HOME_RESTART_START]);
 });

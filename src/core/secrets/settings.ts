@@ -519,6 +519,11 @@ export class SecretsSettings {
     return this.useOffers.tasksOn(card);
   }
 
+  /** How many approved uses run now (`RunningUses`); it never opens the storage to answer. */
+  usesRunning(): number {
+    return this.owner?.protected.running.count() ?? 0;
+  }
+
   /** Whether this build keeps protected storage at all; it never opens the storage to answer. */
   shown(): boolean {
     return !!this.options.open;

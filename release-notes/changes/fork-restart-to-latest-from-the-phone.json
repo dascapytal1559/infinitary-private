@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-restart-to-latest-from-the-phone",
+      "kind": "feature",
+      "title": "Restart to latest from your iPhone or iPad",
+      "body": "In Settings, on your computer's page, confirm Restart to latest once and put the phone away. The computer builds the newest commit, saves running work, restarts and says how it went.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -783,6 +783,8 @@ describe("ipc contract", () => {
       "inf:home-update:check",
       "inf:home-update:install",
       "inf:home-update:later",
+      "inf:home-update:restart",
+      "inf:home-update:restart-offer",
       "inf:home-update:status",
       "inf:integrations:add",
       "inf:integrations:check",

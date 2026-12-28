@@ -11,6 +11,8 @@ struct PhoneHomeUpdateControls: View {
     /// The line under the message box, or the row on the computer's page in Settings.
     var row = false
     @State private var confirming = false
+    /// What the computer says one press of Restart to latest covers, while its confirmation is up.
+    @State private var restart: PhoneRestartToLatest.Offer?
     @State private var busy = false
     @State private var problem: String?
 
@@ -22,6 +24,7 @@ struct PhoneHomeUpdateControls: View {
     private var shownUnderBox: Bool {
         guard session.homeUpdateLine != nil else { return false }
         return restarting || session.access != "full" || update?.underWay == true || update?.step == "failed"
+            || update?.restart?.run?.news(now: now) == true
     }
 
     var body: some View {
@@ -38,10 +41,18 @@ struct PhoneHomeUpdateControls: View {
         }
         .sheet(isPresented: $confirming) {
             if let confirm = update?.confirm(name: name) {
-                PhoneHomeUpdateConfirm(confirm: confirm, name: name, notNow: { confirming = false }) {
+                PhoneHomeUpdateConfirm(confirm: confirm, yes: PhoneMessages.viewHomeUpdateButton(name: name),
+                                       notNow: { confirming = false }) {
                     confirming = false
                     press { try await session.installHomeUpdate() }
                 }
+            }
+        }
+        .sheet(item: $restart) { offer in
+            PhoneHomeUpdateConfirm(confirm: offer.confirm(name: name), yes: PhoneMessages.viewHomeRestartButton(),
+                                   notNow: { restart = nil }) {
+                restart = nil
+                press { try await session.confirmHomeRestart(offer) }
             }
         }
     }
@@ -64,8 +75,12 @@ struct PhoneHomeUpdateControls: View {
             Text(PhoneMessages.viewHomeUpdateRow(name: name)).font(PhoneFont.headline)
             Text(rowStatus).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
                 .accessibilityIdentifier("home-update-status")
-            if !restarting, let update, update.step == "saving", !update.waitingFor.isEmpty {
-                PhoneHomeUpdateNames(label: PhoneMessages.settingsHomeUpdateStopsTasksLabel(), tasks: update.waitingFor, jobsBy: [])
+            if let ended = restartEnded {
+                Text(ended).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
+                    .accessibilityIdentifier("home-restart-ended")
+            }
+            if !restarting, let waiting = waitingFor {
+                PhoneHomeUpdateNames(label: PhoneMessages.settingsHomeUpdateStopsTasksLabel(), tasks: waiting, jobsBy: [])
             }
             buttons
         }
@@ -76,11 +91,24 @@ struct PhoneHomeUpdateControls: View {
         return update?.status(name: name, checks: session.homeUpdateChecks, now: now, checkFailed: session.homeUpdateCheckFailed) ?? ""
     }
 
+    /// How the last restart to latest ended, under where the computer stands now.
+    private var restartEnded: String? {
+        guard !restarting, let run = update?.restart?.run, !run.underWay else { return nil }
+        return run.line(name: name)
+    }
+
+    /// The work an update's save or a restart to latest waits for, by title.
+    private var waitingFor: [String]? {
+        let waiting = update?.restart?.run.flatMap { $0.underWay ? $0.waitingFor : nil }
+            ?? (update?.step == "saving" ? update?.waitingFor : nil)
+        return waiting?.isEmpty == false ? waiting : nil
+    }
+
     /// Check for updates sits on the row beside Update while nothing moves; out of reach it waits, unpressable.
     private var offersCheck: Bool { row && session.homeUpdateChecks && update?.underWay == false }
 
     @ViewBuilder private var buttons: some View {
-        if !restarting, let update, update.offersUpdate || update.offersLater || offersCheck {
+        if !restarting, let update, update.offersUpdate || update.offersLater || update.offersRestartCancel || offersCheck {
             PhoneChoiceRow {
                 if offersCheck {
                     Button(session.homeUpdateChecking ? PhoneMessages.phoneHomeUpdateChecking() : PhoneMessages.phoneHomeUpdateCheck()) {
@@ -96,6 +124,16 @@ struct PhoneHomeUpdateControls: View {
                     }
                     .buttonStyle(PhoneChoiceStyle(row ? .primary : .secondary)).disabled(busy || session.homeUpdateChecking)
                     .accessibilityIdentifier("home-update")
+                }
+                if row, update.offersRestart {
+                    Button(PhoneMessages.viewHomeRestartButton()) { armRestart() }
+                        .buttonStyle(PhoneChoiceStyle(.primary)).disabled(busy || session.homeUpdateChecking || session.contact != "in-reach")
+                        .accessibilityIdentifier("home-restart")
+                }
+                if update.offersRestartCancel {
+                    Button(PhoneMessages.updateForkRestartLater()) { press { try await session.laterHomeUpdate() } }
+                        .buttonStyle(PhoneChoiceStyle(.secondary)).disabled(busy)
+                        .accessibilityIdentifier("home-restart-cancel")
                 }
                 if update.offersLater {
                     Button(PhoneMessages.viewHomeUpdateLater()) { press { try await session.laterHomeUpdate() } }
@@ -123,6 +161,16 @@ struct PhoneHomeUpdateControls: View {
         }
     }
 
+    /// The computer reads its main again and mints what this one confirmation covers, so the sheet names the exact commit.
+    private func armRestart() {
+        busy = true
+        problem = nil
+        Task {
+            do { restart = try await session.offerHomeRestart() } catch { problem = error.localizedDescription }
+            busy = false
+        }
+    }
+
     private func press(_ ask: @escaping () async throws -> Void) {
         busy = true
         problem = nil
@@ -133,13 +181,13 @@ struct PhoneHomeUpdateControls: View {
     }
 }
 
-/// The confirmation Update asks (the captain: "this gigantic text blob is bad UX that needs improvement"): the question,
+/// The confirmation Update and Restart to latest ask (the captain: "this gigantic text blob is bad UX that needs improvement"): the question,
 /// then open lines that say only how many tasks finish first, how many background jobs stop, the computers that follow
 /// and that nothing undoes it from afar; the names wait closed under What stops, in a box of capped height, so the two
 /// buttons always sit right under the question. Return confirms and Escape is Not now.
 private struct PhoneHomeUpdateConfirm: View {
     let confirm: PhoneHomeUpdate.Confirm
-    let name: String
+    let yes: String
     let notNow: () -> Void
     let update: () -> Void
     /// The sheet takes its content's height, so the buttons sit right under the lines at every count.
@@ -168,7 +216,7 @@ private struct PhoneHomeUpdateConfirm: View {
                     Button(PhoneMessages.viewHomeUpdateNotNow(), action: notNow)
                         .buttonStyle(PhoneChoiceStyle(.secondary)).keyboardShortcut(.cancelAction)
                         .accessibilityIdentifier("home-update-not-now")
-                    Button(PhoneMessages.viewHomeUpdateButton(name: name), action: update)
+                    Button(yes, action: update)
                         .buttonStyle(PhoneChoiceStyle(.primary)).keyboardShortcut(.defaultAction)
                         .accessibilityIdentifier("home-update-confirm")
                 }
