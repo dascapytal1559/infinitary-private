@@ -1,5 +1,6 @@
 import { parseDocument } from "htmlparser2";
 import { type DomNode, ELEMENT_TYPES, NON_COPY, textOf } from "./cardHeadings";
+import { optionLine } from "./cardOptionLine";
 import { hasHook } from "./codeNames";
 
 /**
@@ -238,7 +239,7 @@ export function questionForms(body: string): QuestionForm[] {
     for (const node of nodes as ControlNode[]) {
       if (!ELEMENT_TYPES.has(node.type)) continue;
       const target = node.attribs?.for;
-      if (node.name?.toLowerCase() === "label" && target) labelsFor.set(target, wordsOf(node));
+      if (node.name?.toLowerCase() === "label" && target) labelsFor.set(target, optionLine(node));
       findLabels(node.children ?? []);
     }
   };
@@ -246,7 +247,7 @@ export function questionForms(body: string): QuestionForm[] {
   // A control's own words: the label wrapping it, else the label naming its id.
   const labelOf = (control: ControlNode): string => {
     for (let at = control.parent; at; at = at.parent)
-      if (at.name?.toLowerCase() === "label") return wordsOf(at);
+      if (at.name?.toLowerCase() === "label") return optionLine(at);
     const id = control.attribs?.id;
     return (id && labelsFor.get(id)) || "";
   };

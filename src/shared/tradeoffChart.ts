@@ -1,6 +1,7 @@
 import { ElementType, parseDocument } from "htmlparser2";
 import { escapeHtml } from "./cardBodyMarkup";
 import { ELEMENT_TYPES, NON_COPY } from "./cardHeadings";
+import { LINE_TAGS } from "./cardOptionMarks";
 import { hasHook, hookValue } from "./codeNames";
 import * as m from "./i18n/messages.generated.ts";
 import { formatRefusalList } from "./refusalList";
@@ -164,17 +165,10 @@ function labelOf(choice: Node, root: Node): Node | undefined {
 }
 
 /**
- * What ends an option's title, the words its pills follow: a line break or a
- * block, such as a description under it, as the frame's tag script reads a
- * label (frameTagScript.ts, `titleEnd`), or a <small>, which authors set as a
- * block with a style of their own that this markup cannot show.
- */
-const TITLE_END =
-  /^(?:br|small|p|div|ul|ol|li|dl|dt|dd|table|blockquote|pre|figure|figcaption|details|section|article|aside|header|footer|nav|hr|h[1-6])$/;
-
-/**
  * A label's own markup, its control left out: the option's words as written,
- * and where in them its title ends. A <small> that ends it takes a line break
+ * and where in them its title ends, the words its pills follow: at the first
+ * tag that starts a line, as the frame's tag script reads a label
+ * (frameTagScript.ts, `titleEnd`). A <small> that ends it takes a line break
  * before it, since the author's own style for the label does not reach the
  * chart.
  */
@@ -184,7 +178,7 @@ function labelWords(label: Node, html: string): { words: string; titleEnd: numbe
   for (const child of label.children ?? []) {
     const tag = tagOf(child);
     if (tag === "input") continue;
-    if (titleEnd === undefined && words.trim() && TITLE_END.test(tag)) {
+    if (titleEnd === undefined && words.trim() && LINE_TAGS.test(tag)) {
       titleEnd = words.length;
       if (tag === "small") words += "<br>";
     }
