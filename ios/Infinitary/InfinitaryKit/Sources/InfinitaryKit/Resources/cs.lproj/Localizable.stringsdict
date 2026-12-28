@@ -1143,46 +1143,6 @@
       <string>%1$ld dalších projektů</string>
     </dict>
   </dict>
-  <key>cardLandedClears</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Rozumím odstraní 1 nad čarou</string>
-      <key>few</key>
-      <string>Rozumím odstraní %1$ld nad čarou</string>
-      <key>many</key>
-      <string>Rozumím odstraní %1$ld nad čarou</string>
-      <key>other</key>
-      <string>Rozumím odstraní %1$ld nad čarou</string>
-    </dict>
-  </dict>
-  <key>cardLandedTitle</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>1 změna sama sloučena v %2$@</string>
-      <key>few</key>
-      <string>%1$ld změny samy sloučeny od %2$@</string>
-      <key>many</key>
-      <string>%1$ld změny samy sloučeno od %2$@</string>
-      <key>other</key>
-      <string>%1$ld změn samo sloučeno od %2$@</string>
-    </dict>
-  </dict>
   <key>cardLastPartDone</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

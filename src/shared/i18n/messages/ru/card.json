@@ -437,25 +437,6 @@
   "cardKnowledgeConceptRef": "Понятие {id}: {title}",
   "cardKnowledgeFindingRef": "Вывод {id}: {title}",
   "cardKnowledgeRetired": "Отозвано",
-  "cardLandedAsked": "Вы просили · {count}",
-  "cardLandedClears": {
-    "plural": "count",
-    "one": "«Понятно» убирает {count} над линией",
-    "few": "«Понятно» убирает {count} над линией",
-    "many": "«Понятно» убирает {count} над линией",
-    "other": "«Понятно» убирает {count} над линией"
-  },
-  "cardLandedHow": "Нажмите на изменение, чтобы прочитать его историю.",
-  "cardLandedMeta": "Слитые изменения",
-  "cardLandedTitle": {
-    "plural": "count",
-    "one": "{count} изменение слито автоматически в {time}",
-    "few": "{count} изменения слиты автоматически с {time}",
-    "many": "{count} изменений слиты автоматически с {time}",
-    "other": "{count} изменения слиты автоматически с {time}"
-  },
-  "cardLandedUpkeep": "Обслуживание, начатое экипажем · {count}",
-  "cardLandedWhileYouRead": "Слито, пока вы читали · останется до следующего раза",
   "cardLastPartBacklog": "В вашем бэклоге",
   "cardLastPartDone": {
     "plural": "count",

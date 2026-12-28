@@ -34,7 +34,7 @@ export class EndedCards {
     private readonly open: {
       snapshot(): Card[];
       scheduleBroadcast(): void;
-      /** The open cards another card lists in their place: a run card's rows and the Landed card's lines. */
+      /** The open cards a run card lists in their place (`RunCards`). */
       runCardRows?(): ReadonlySet<string>;
       /** An open card with what only the views draw on it, such as its author's own story (`TheirStories`). */
       drawn?(card: Card): Card;
@@ -98,9 +98,9 @@ export class EndedCards {
 
   /**
    * The stack the views draw, and only they: the stage's snapshot, which
-   * every reader in the crew reads, less the cards a run card or the Landed
-   * card lists, with what only the views draw (`open.drawn`), and the ended
-   * cards in their places.
+   * every reader in the crew reads, less the cards a run card lists, with
+   * what only the views draw (`open.drawn`), and the ended cards in their
+   * places.
    */
   stack(): Card[] {
     const rows = this.open.runCardRows?.();
