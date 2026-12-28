@@ -1100,7 +1100,7 @@ export class AntigravitySession implements ModelSession {
     if (!live) return;
     const turn = this.turn;
     if (turn.kind === "running") {
-      this.finish(turn, { error: antigravityModelRefusal(known) });
+      this.finish(turn, { error: antigravityModelRefusal(known), clientFailed: true });
     }
     this.live = undefined;
     void live.acp.close(500);
@@ -1261,7 +1261,7 @@ export class AntigravitySession implements ModelSession {
       usage?: ReturnType<typeof usageOf>;
       error?: string;
       cutOff?: CutOff;
-      /** The program stopped or did not start, so no provider failed the turn. */
+      /** The program stopped or did not start, or the app refused its model: no provider failed the turn. */
       clientFailed?: true;
       cancelled?: boolean;
       cut?: string;

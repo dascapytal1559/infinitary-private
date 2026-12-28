@@ -766,6 +766,7 @@ export class CrewToolHooks {
             event.promptUnread,
             event.leftOut,
             event.cut ? { unexpected: event.unexpected === true } : undefined,
+            event.startShortage,
           );
           return;
         }

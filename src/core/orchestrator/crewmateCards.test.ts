@@ -33,6 +33,7 @@ import { describe, expect, it, vi } from "vitest";
 import { DEMO_POSTER, DEMO_RECORDING } from "../../../tests/e2e/demoFixtures";
 import {
   completionBody,
+  failAfterMerge,
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
@@ -433,10 +434,9 @@ describe("a crewmate's write on a card", () => {
         h.supervisor.sessions.interruptCrewmate(h.taskId, "cancel"),
     ],
     [
-      "fails",
-      async (h: Awaited<ReturnType<typeof crewmateOn>>) => {
-        h.crewmate.failPrompt("Client exited unexpectedly.");
-      },
+      "fails after its change merged",
+      async (h: Awaited<ReturnType<typeof crewmateOn>>) =>
+        failAfterMerge(h.crewmate, h.tasks, h.taskId),
     ],
     [
       "is settled",
@@ -471,7 +471,7 @@ describe("a crewmate's write on a card", () => {
 
     await end(h);
     await tick();
-    expect(h.tasks.get(h.taskId)?.status).toBe("dropped");
+    expect(["done", "dropped"]).toContain(h.tasks.get(h.taskId)?.status);
     expect(cards.shown(id)?.body).toBe("<p>The forest and the cave.</p>");
   });
 

@@ -20,6 +20,7 @@ import { orderFrameBytes } from "../connection/orderFrame";
 import { crewmateResume } from "../orchestrator/crewSession";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import {
+  ClientStartShortage,
   type ControlProfile,
   type ModelSession,
   type SessionBackend,
@@ -704,7 +705,9 @@ export class PlacedSession implements ModelSession {
             ? new UseOnRefusal(this.link.task)
             : event.unstarted
               ? new StoppedBeforeStartError()
-              : new Error(error),
+              : event.startShortage !== undefined
+                ? new ClientStartShortage(event.startShortage, error as string)
+                : new Error(error),
         );
         return;
       }
@@ -716,7 +719,7 @@ export class PlacedSession implements ModelSession {
           type: "turn_failed",
           taskId: this.link.task,
           error: error as string,
-          ...(unheard ? {} : { cut: true as const }),
+          ...(unheard ? { clientFailed: true as const } : { cut: true as const }),
           ...(!unheard && event.unexpected ? { unexpected: true as const } : {}),
         });
       this.unreadPrompt = event.promptUnread === true;
@@ -742,6 +745,7 @@ export class PlacedSession implements ModelSession {
               : {
                   type: "continuation_ended",
                   ...(error !== undefined && knownFailure === undefined ? { error } : {}),
+                  ...(event.startShortage !== undefined ? { startShortage: true as const } : {}),
                   ...(event.promptUnread ? { promptUnread: true } : {}),
                 },
       );

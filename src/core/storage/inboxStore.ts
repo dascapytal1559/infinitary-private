@@ -93,10 +93,10 @@ export const INBOX_ATTEMPT_MAX = 3;
 /** The most due rows `pending` selects, unless asked for fewer. */
 export const INBOX_PENDING_LIMIT = 50;
 /**
- * How many provider failures in a row with the same words make a lane stuck
- * at its provider (INF-3714's direction A, the captain's "after the third
- * identical failure"): the lane stops retrying and keeps its rows. For a
- * task the first mate is told once; for the first mate its own card asks
+ * How many failures in a row with the same words, a provider's refusal or an
+ * app error, make a lane stuck (INF-3714's direction A, the captain's "after
+ * the third identical failure"): the lane stops retrying and keeps its rows.
+ * For a task the first mate is told once; for the first mate its own card asks
  * the captain (docs/inbox.md, "Stuck at its provider").
  */
 export const STUCK_REFUSAL_LIMIT = 3;
@@ -208,20 +208,20 @@ export type InboxRow = WakeEnvelope & {
   lastAttemptAt: number | null;
   /** Task-lane ladder spent: surfaced loudly, retries stopped. */
   escalatedAt: number | null;
-  /** Provider failures this row has met since it last went through (the honest retry). */
+  /** Provider failures and app errors this row has met since it last went through (the honest retry). */
   failures: number;
   failingSince: number | null;
   /** When the row is next due; null means now. */
   nextAttemptAt: number | null;
   /** Turns serving this row that a quit or crash cut short; each was given its attempt back. */
   cuts: number;
-  /** Provider failures in a row this row met with the same words (`STUCK_REFUSAL_LIMIT`). */
+  /** Provider refusals or app errors in a row this row met with the same words (`STUCK_REFUSAL_LIMIT`). */
   refusals: number;
-  /** When its lane stopped retrying, stuck at its provider; null while it is not. */
+  /** When its lane stopped retrying (`STUCK_REFUSAL_LIMIT`, `CRASH_HOLD_LIMIT`); null while it retries. */
   stuckAt: number | null;
   /** Unexpected ends of the app in a row that cut a turn serving this row (`CRASH_HOLD_LIMIT`). */
   crashes: number;
-  /** Beside `stuckAt`: the unexpected ends that held the lane; null for a lane stuck at its provider. */
+  /** Beside `stuckAt`: the unexpected ends that held the lane; null for a lane the same failure stopped. */
   stuckCrashes: number | null;
 };
 

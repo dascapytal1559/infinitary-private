@@ -22,7 +22,12 @@ import {
   keepsClient,
   type Told,
 } from "../session/conversationRules";
-import { type ModelSession, type SessionEvent, StoppedBeforeStartError } from "../session/session";
+import {
+  ClientStartShortage,
+  type ModelSession,
+  type SessionEvent,
+  StoppedBeforeStartError,
+} from "../session/session";
 import { readStops } from "../tasks/taskStops";
 import { jobEndForHome } from "./jobEndForHome";
 import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
@@ -710,6 +715,8 @@ export class SessionHost {
             "failed",
             messageOf(error),
             error instanceof StoppedBeforeStartError || undefined,
+            undefined,
+            error instanceof ClientStartShortage ? error.code : undefined,
           ),
         ),
     );
@@ -755,6 +762,7 @@ export class SessionHost {
     error?: string,
     unstarted?: true | "leftOut",
     promptUnread?: true,
+    startShortage?: string,
   ): void {
     // Closed, or this computer stopped, first: that turn already ended.
     const running = held.state.running;
@@ -773,6 +781,7 @@ export class SessionHost {
       ...(error !== undefined ? { error } : {}),
       ...(unstarted ? { unstarted: true as const } : {}),
       ...(unstarted === "leftOut" ? { leftOut: true as const } : {}),
+      ...(startShortage !== undefined ? { startShortage } : {}),
       ...(promptUnread ? { promptUnread } : {}),
       orderId: running.orderId,
       ...(running.failure ? { failure: running.failure } : {}),

@@ -842,6 +842,7 @@ export class CrewTurns {
     promptUnread?: boolean,
     leftOut?: boolean,
     cut?: { unexpected: boolean },
+    startShortage?: true,
   ): void {
     if (task.turn.stage !== "continuation" || this.core.tasks.get(task.id) !== task) return;
     // A stop or crash of the computer that ran it cut it, as the home's own
@@ -863,7 +864,8 @@ export class CrewTurns {
       task.lastTurnError = error;
       task.lastTurnCutOff = cutOff;
       // No `turn_failed` told it, so its session or client stopped it.
-      if (!cutOff) task.lastTurnThrown = true;
+      if (startShortage) task.lastTurnStartShortage = true;
+      else if (!cutOff) task.lastTurnThrown = true;
     }
     if (unheard) this.core.options.tasks.note(task.id, UNHEARD_END_SAID, { news: true });
     const interrupted = task.turn.takeStop() || unheard === true;
@@ -963,7 +965,7 @@ export class CrewTurns {
     // failing in this one again (`contextSpent`).
     const overflowed = providerError !== undefined && task.lastTurnContextOverflow === true;
     const tooLong = providerError !== undefined ? task.lastTurnTooLong : undefined;
-    // The words the stuck count compares a refusal by: the backend's typed
+    // The words the stuck count compares: an app error's own, the backend's typed
     // refusal of the conversation, whose words name a fresh message each
     // time, else a request refused as malformed, read from its words.
     const modelRefused = providerError !== undefined ? task.lastTurnRefused : undefined;
@@ -1137,10 +1139,10 @@ export class CrewTurns {
       return;
     }
     const consumed = inFlight.filter((id) => !unread.has(id));
-    // The same provider refusal three times in a row makes the lane stuck
-    // at its provider (docs/inbox.md, "Stuck at its provider"): only a plain
-    // provider failure counts, never a sign-in, a cut-off or a full
-    // conversation, each of which has its own way back.
+    // The same provider refusal or app error three times in a row stops the
+    // lane's retry (docs/inbox.md, "Stuck at its provider" and "An app
+    // error"): never a sign-in, a cut-off, a full conversation or a start
+    // the computer had no room for, each of which has its own way back.
     let released: { failures: number; refusals: number } | undefined;
     // Only the honest retry below keeps a row held; every other end lets it go.
     if (recoverContext || overflowed || !providerError || signInFailure || tooLong)

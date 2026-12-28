@@ -10,7 +10,8 @@ import { describe, expect, it } from "vitest";
 import { endTurn, fakeCrewTimersEachTest } from "../../../tests/helpers/crewHarness";
 import { idleLadderHarness, settle } from "../../../tests/helpers/idleLadderHarness";
 import { ClientStartShortage } from "../session/session";
-import { inboxBackoffMs, STUCK_REFUSAL_LIMIT } from "../storage/laneHolds";
+import { STUCK_REFUSAL_LIMIT } from "../storage/inboxStore";
+import { inboxBackoffMs } from "../storage/laneHolds";
 
 fakeCrewTimersEachTest();
 
@@ -64,6 +65,24 @@ describe("a crewmate's client the computer had no room to start", () => {
     await endTurn(crewmate, taskId, "Checked the hinge.");
     expect(inbox.allFor(taskId)).toEqual([]);
     expect(tasks.get(taskId)?.status).toBe("active");
+  });
+
+  // A home that restarted while the start was refused on a computer that runs work hears it as a
+  // continuation's end (`start-shortage.md`).
+  it("keeps the same endless retry for a shortage another computer tells of as a continuation's end", async () => {
+    const harness = await stopped();
+    const { crewmate, taskId, tasks, inbox } = harness;
+    const row = inbox.enqueue(taskId, GUIDANCE);
+    for (let start = 1; start <= STUCK_REFUSAL_LIMIT; start++) {
+      crewmate.emit({ type: "continuation_started", order: `rows:${row}:wake` });
+      crewmate.emit({ type: "continuation_ended", error: REFUSED, startShortage: true });
+      await settle();
+    }
+    expect(tasks.get(taskId)?.status).toBe("active");
+    expect(inbox.stuck(taskId)).toBeUndefined();
+    expect(inbox.allFor(taskId)).toMatchObject([{ failures: STUCK_REFUSAL_LIMIT, refusals: 0 }]);
+    const failed = tasks.timeline(taskId).findLast((event) => event.kind === "failed");
+    expect(failed?.data).toMatchObject({ startShortage: true });
   });
 
   // INF-1325: a missing client is an app error, which stops at the third try, never a close.

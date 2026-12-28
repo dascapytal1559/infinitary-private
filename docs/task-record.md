@@ -1002,7 +1002,7 @@ and saves its commits and edits on the task's kept ref,
 as every close does ("After the close answers").
 A copy that stays on disk is removed by dropping the closed task again, and that drop waits for the removal it asks for.
 While the copy is still being saved and removed, a drop of the closed task is refused, since nobody can yet choose to throw away what it holds; a failed task's then closes its pull request alone.
-A failed task's pull request stays open when it fails; discarding the failed task closes it, unless an open task, such as its stronger-model retry, now delivers through it, which the discard's answer names.
+The pull request of a task an earlier version closed as failed stays open; discarding that task closes it, unless an open task, such as its stronger-model retry, now delivers through it, which the discard's answer names.
 Open parts stay planned, and a part that started keeps working.
 The captain's own drop, by Drop task or Discard, passes every hold.
 Like Drop task, Discard beside Merge asks once on the card before sending the choice: the task ends without merging and its work stays saved.

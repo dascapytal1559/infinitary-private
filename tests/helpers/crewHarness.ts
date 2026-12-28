@@ -1022,6 +1022,24 @@ export async function endTurn(
  * line of the report. Its live-proof judgment defaults to the no-surface
  * one this lifecycle fixture's empty branch gets (`noSurfaceProof`).
  */
+/**
+ * Fails a turn after its task's change merged, the one thrown error that
+ * still closes a task (docs/inbox.md, "An app error").
+ */
+export function failAfterMerge(
+  crewmate: Pick<FakeCrewmate, "failPrompt">,
+  tasks: TaskService,
+  taskId: string,
+): void {
+  tasks.delivery.recordChangeEvidence(taskId, {
+    prNumber: 9,
+    headSha: "76482e16",
+    ci: "merged",
+    ciAt: Date.now(),
+  });
+  crewmate.failPrompt("Claude Code process exited with code 143");
+}
+
 export function typedReview(
   tasks: TaskService,
   reviewId: string,

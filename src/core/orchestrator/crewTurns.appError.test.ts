@@ -14,8 +14,10 @@ import { describe, expect, it } from "vitest";
 import { endTurn, fakeCrewTimersEachTest, workComputer } from "../../../tests/helpers/crewHarness";
 import { idleLadderHarness, minutes, settle } from "../../../tests/helpers/idleLadderHarness";
 import type { ModelSession } from "../session/session";
+import { ActivityStore } from "../storage/activityStore";
 import { inboxBackoffMs } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
+import { recentFeed } from "../tasks/taskFeed";
 import { taskStopsCommand } from "../tasks/taskStops";
 
 fakeCrewTimersEachTest();
@@ -123,6 +125,10 @@ describe("a crewmate's turn an app error ends", () => {
     expect(wake).toContain("It registered no stops.");
     expect(wake).toContain(`update_task task ${tasks.get(taskId)?.key} unstick restart`);
     expect(statusOf(harness)).not.toBe(atProviderWords("stuck"));
+    const line = recentFeed(harness.tasks, new ActivityStore(harness.db), 200).find(({ text }) =>
+      text.includes("3 tries in a row"),
+    );
+    expect(line?.text).toMatch(/^Problem: .+ - the app stopped retrying, and your first mate/);
 
     // No fourth try however long it waits; the task and its words stay.
     clock.now += minutes(60);

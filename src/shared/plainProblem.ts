@@ -497,18 +497,20 @@ function withoutTryAgain(line: string): string {
 /**
  * The feed line of a failure the honest retry takes (`data.retry`): what
  * happened, that the app tries again itself - never asking the person to -
- * and how many tries failed since when; or, once the same refusal stopped
- * the retry, that the task is stuck at its provider and its first mate is
- * choosing what to do (docs/inbox.md, "Stuck at its provider").
+ * and how many tries failed since when; or, once the same failure stopped
+ * the retry, that its first mate is choosing what to do (docs/inbox.md,
+ * "Stuck at its provider"). `beside` is a failure that was not the
+ * provider's, whose line never names the provider ("An app error").
  */
 export function retriedProblemLine(
   problem: string,
   retry: { failures: number; since: number; stuck?: boolean },
+  beside: boolean,
 ): string {
   const what = withoutTryAgain(problem);
   const tries = `${retry.failures} ${retry.failures === 1 ? "try" : "tries"}`;
   return retry.stuck
-    ? `Stuck at its provider: ${what}, ${tries} in a row since ${feedClock(retry.since)} - the app stopped retrying, and your first mate is choosing what to do`
+    ? `${beside ? "Problem" : "Stuck at its provider"}: ${what}, ${tries} in a row since ${feedClock(retry.since)} - the app stopped retrying, and your first mate is choosing what to do`
     : `Problem: ${what} - the app tries again on its own (${tries} failed since ${feedClock(retry.since)})`;
 }
 
@@ -715,10 +717,11 @@ export function failureProblemSaid(
 }
 
 /**
- * Whether a crewmate's provider failure is a refusal, the one failure the
- * stuck count reads (INF-3714: "stop the retry after three identical
- * refusals"); an outage, such as an overloaded provider, keeps the honest
- * retry however often it repeats.
+ * Whether a crewmate's provider failure is a refusal, the one provider
+ * failure the stuck count reads, beside an app error (`appErrorWords`;
+ * INF-3714: "stop the retry after three identical refusals"); an outage,
+ * such as an overloaded provider, keeps the honest retry however often it
+ * repeats.
  */
 export function isProviderRefusal(error: string | undefined): boolean {
   return crewProblem(error) === PROVIDER_REFUSED_LINE;

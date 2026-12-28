@@ -259,8 +259,9 @@ a close would run the task's registered stops and remove its temporary folder an
 
 - **What counts as one.**
   A session that throws,
-  or a client process that stops under its turn and says so as an event (`clientFailed` on `turn_failed`,
-  which Antigravity's program sends),
+  or a turn that ends with an event saying no provider failed it (`clientFailed` on `turn_failed`):
+  Antigravity's program stopping or moving to a model the app does not run,
+  or a turn whose end never arrived from the computer that ran it,
   with words that do not name the provider (`namesProvider`,
   `src/shared/plainProblem.ts`).
   A thrown error that names the provider - one that could not be reached,
@@ -290,6 +291,7 @@ a close would run the task's registered stops and remove its temporary folder an
 - **Three in a row stop the retry.**
   The same error is counted as a repeated refusal is, compared without its numbers, since a client's last words can carry a time and a process number (`appErrorWords`).
   At `STUCK_REFUSAL_LIMIT` the lane is held and the first mate is told once (`provider-stuck`), in the same words about where the error was, with the same ways to answer.
+  Its feed line opens "Problem:" and says the app stopped retrying, never that the task is stuck at its provider.
   A restart tells the crewmate that its turns ended on that error (`CrewmateRestart` `errored`),
   and a move is offered to another provider only,
   since another model on the same client would meet it too.

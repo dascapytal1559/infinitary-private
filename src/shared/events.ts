@@ -262,8 +262,10 @@ export const turnFailedSchema = z.object({
    */
   unexpected: z.literal(true).optional(),
   /**
-   * The backend's own client program stopped or could not start, so no
-   * provider failed the turn (`client-failed.md`). Absent from a backend
+   * No provider failed the turn: the backend's own client program stopped or
+   * could not start, the app does not run the model the program moved to, or
+   * the turn's end never arrived from the computer that ran it
+   * (`client-failed.md`). Absent from a backend
    * that throws such an error instead, and on an older side.
    */
   clientFailed: z.literal(true).optional(),
