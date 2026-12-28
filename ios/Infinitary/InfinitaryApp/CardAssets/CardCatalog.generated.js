@@ -333659,6 +333659,321 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Answered`;
   }
+  function shellConversationCall() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مكالمة`;
+      case "cs":
+        return `Hovor`;
+      case "de":
+        return `Anruf`;
+      case "es":
+        return `Llamada`;
+      case "fr":
+        return `Appel`;
+      case "ja":
+        return `通話`;
+      case "ko":
+        return `통화`;
+      case "pl":
+        return `Połączenie`;
+      case "pt-BR":
+        return `Ligação`;
+      case "ru":
+        return `Звонок`;
+      case "vi":
+        return `Cuộc gọi`;
+      case "zh-Hans":
+        return `通话`;
+      case "zh-Hant":
+        return `通話`;
+      case "en-XA":
+        return `[Çáļļ ~~]`;
+      case "ar-XB":
+        return `‮Call‬`;
+    }
+    return `Call`;
+  }
+  function shellConversationCallCutOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قوطع`;
+      case "cs":
+        return `Přerušeno`;
+      case "de":
+        return `Unterbrochen`;
+      case "es":
+        return `Interrumpido`;
+      case "fr":
+        return `Coupé`;
+      case "ja":
+        return `中断`;
+      case "ko":
+        return `끊김`;
+      case "pl":
+        return `Przerwane`;
+      case "pt-BR":
+        return `Interrompida`;
+      case "ru":
+        return `Прервано`;
+      case "vi":
+        return `Bị ngắt`;
+      case "zh-Hans":
+        return `被打断`;
+      case "zh-Hant":
+        return `被打斷`;
+      case "en-XA":
+        return `[Çûţ öƒƒ ~~~]`;
+      case "ar-XB":
+        return `‮Cut off‬`;
+    }
+    return `Cut off`;
+  }
+  function shellConversationCallDelete() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف`;
+      case "cs":
+        return `Smazat`;
+      case "de":
+        return `Löschen`;
+      case "es":
+        return `Eliminar`;
+      case "fr":
+        return `Supprimer`;
+      case "ja":
+        return `削除`;
+      case "ko":
+        return `삭제`;
+      case "pl":
+        return `Usuń`;
+      case "pt-BR":
+        return `Excluir`;
+      case "ru":
+        return `Удалить`;
+      case "vi":
+        return `Xóa`;
+      case "zh-Hans":
+        return `删除`;
+      case "zh-Hant":
+        return `刪除`;
+      case "en-XA":
+        return `[Ðéļéţé ~~]`;
+      case "ar-XB":
+        return `‮Delete‬`;
+    }
+    return `Delete`;
+  }
+  function shellConversationCallDeleteAsk() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أتريد حذف كلمات هذه المكالمة؟`;
+      case "cs":
+        return `Smazat slova tohoto hovoru?`;
+      case "de":
+        return `Die Worte dieses Anrufs löschen?`;
+      case "es":
+        return `¿Eliminar las palabras de esta llamada?`;
+      case "fr":
+        return `Supprimer les paroles de cet appel ?`;
+      case "ja":
+        return `この通話の発言を削除しますか？`;
+      case "ko":
+        return `이 통화의 말을 삭제할까요?`;
+      case "pl":
+        return `Usunąć słowa z tego połączenia?`;
+      case "pt-BR":
+        return `Excluir as palavras desta ligação?`;
+      case "ru":
+        return `Удалить слова этого звонка?`;
+      case "vi":
+        return `Xóa lời nói của cuộc gọi này?`;
+      case "zh-Hans":
+        return `删除这次通话的话语？`;
+      case "zh-Hant":
+        return `刪除這次通話的話語？`;
+      case "en-XA":
+        return `[Ðéļéţé ţĥîš çáļļ’š ŵöŕðš? ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete this call’s words?‬`;
+    }
+    return `Delete this call’s words?`;
+  }
+  function shellConversationCallDeleteFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر حذف المكالمة.`;
+      case "cs":
+        return `Hovor se nepodařilo smazat.`;
+      case "de":
+        return `Der Anruf konnte nicht gelöscht werden.`;
+      case "es":
+        return `No se pudo eliminar la llamada.`;
+      case "fr":
+        return `Impossible de supprimer l’appel.`;
+      case "ja":
+        return `通話を削除できませんでした。`;
+      case "ko":
+        return `통화를 삭제하지 못했습니다.`;
+      case "pl":
+        return `Nie udało się usunąć połączenia.`;
+      case "pt-BR":
+        return `Não foi possível excluir a ligação.`;
+      case "ru":
+        return `Не удалось удалить звонок.`;
+      case "vi":
+        return `Không xóa được cuộc gọi.`;
+      case "zh-Hans":
+        return `无法删除这次通话。`;
+      case "zh-Hant":
+        return `無法刪除這次通話。`;
+      case "en-XA":
+        return `[Ţĥé çáļļ çöûļð ñöţ ƀé ðéļéţéð. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The call could not be deleted.‬`;
+    }
+    return `The call could not be deleted.`;
+  }
+  function shellConversationCallKeep() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إبقاء`;
+      case "cs":
+        return `Ponechat`;
+      case "de":
+        return `Behalten`;
+      case "es":
+        return `Conservar`;
+      case "fr":
+        return `Garder`;
+      case "ja":
+        return `残す`;
+      case "ko":
+        return `유지`;
+      case "pl":
+        return `Zachowaj`;
+      case "pt-BR":
+        return `Manter`;
+      case "ru":
+        return `Оставить`;
+      case "vi":
+        return `Giữ lại`;
+      case "zh-Hans":
+        return `保留`;
+      case "zh-Hant":
+        return `保留`;
+      case "en-XA":
+        return `[Ķééþ ~~]`;
+      case "ar-XB":
+        return `‮Keep‬`;
+    }
+    return `Keep`;
+  }
+  function shellConversationCallUnread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة كلمات هذه المكالمة.`;
+      case "cs":
+        return `Slova tohoto hovoru se nepodařilo načíst.`;
+      case "de":
+        return `Die Worte dieses Anrufs konnten nicht gelesen werden.`;
+      case "es":
+        return `No se pudieron leer las palabras de esta llamada.`;
+      case "fr":
+        return `Impossible de lire les paroles de cet appel.`;
+      case "ja":
+        return `この通話の発言を読み込めませんでした。`;
+      case "ko":
+        return `이 통화의 말을 읽지 못했습니다.`;
+      case "pl":
+        return `Nie udało się odczytać słów z tego połączenia.`;
+      case "pt-BR":
+        return `Não foi possível ler as palavras desta ligação.`;
+      case "ru":
+        return `Не удалось прочитать слова этого звонка.`;
+      case "vi":
+        return `Không đọc được lời nói của cuộc gọi này.`;
+      case "zh-Hans":
+        return `无法读取这次通话的话语。`;
+      case "zh-Hant":
+        return `無法讀取這次通話的話語。`;
+      case "en-XA":
+        return `[Ţĥîš çáļļ’š ŵöŕðš çöûļð ñöţ ƀé ŕéáð. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This call’s words could not be read.‬`;
+    }
+    return `This call’s words could not be read.`;
+  }
+  function shellConversationCallVoice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصوت`;
+      case "cs":
+        return `Hlas`;
+      case "de":
+        return `Stimme`;
+      case "es":
+        return `Voz`;
+      case "fr":
+        return `Voix`;
+      case "ja":
+        return `音声`;
+      case "ko":
+        return `음성`;
+      case "pl":
+        return `Głos`;
+      case "pt-BR":
+        return `Voz`;
+      case "ru":
+        return `Голос`;
+      case "vi":
+        return `Giọng nói`;
+      case "zh-Hans":
+        return `语音`;
+      case "zh-Hant":
+        return `語音`;
+      case "en-XA":
+        return `[Ṽöîçé ~~]`;
+      case "ar-XB":
+        return `‮Voice‬`;
+    }
+    return `Voice`;
+  }
+  function shellConversationCallYou() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنت`;
+      case "cs":
+        return `Vy`;
+      case "de":
+        return `Du`;
+      case "es":
+        return `Tú`;
+      case "fr":
+        return `Vous`;
+      case "ja":
+        return `あなた`;
+      case "ko":
+        return `나`;
+      case "pl":
+        return `Ty`;
+      case "pt-BR":
+        return `Você`;
+      case "ru":
+        return `Вы`;
+      case "vi":
+        return `Bạn`;
+      case "zh-Hans":
+        return `你`;
+      case "zh-Hant":
+        return `你`;
+      case "en-XA":
+        return `[Ýöû ~]`;
+      case "ar-XB":
+        return `‮You‬`;
+    }
+    return `You`;
+  }
   function shellConversationCards() {
     switch (currentLanguage()) {
       case "ar":
@@ -381170,6 +381485,15 @@ var PhoneCardCatalog = (function(exports) {
     shellCommandSearchNoMatch,
     shellComposerNoticeDismiss,
     shellConversationAnswered,
+    shellConversationCall,
+    shellConversationCallCutOff,
+    shellConversationCallDelete,
+    shellConversationCallDeleteAsk,
+    shellConversationCallDeleteFailed,
+    shellConversationCallKeep,
+    shellConversationCallUnread,
+    shellConversationCallVoice,
+    shellConversationCallYou,
     shellConversationCards,
     shellConversationChose,
     shellConversationCrewmate,
@@ -390821,6 +391145,15 @@ var PhoneCardCatalog = (function(exports) {
     "shellCommandSearchNoMatch": [],
     "shellComposerNoticeDismiss": [],
     "shellConversationAnswered": [],
+    "shellConversationCall": [],
+    "shellConversationCallCutOff": [],
+    "shellConversationCallDelete": [],
+    "shellConversationCallDeleteAsk": [],
+    "shellConversationCallDeleteFailed": [],
+    "shellConversationCallKeep": [],
+    "shellConversationCallUnread": [],
+    "shellConversationCallVoice": [],
+    "shellConversationCallYou": [],
     "shellConversationCards": [],
     "shellConversationChose": ["label"],
     "shellConversationCrewmate": [],
@@ -400477,6 +400810,15 @@ var PhoneCardCatalog = (function(exports) {
     shellCommandSearchNoMatch,
     shellComposerNoticeDismiss,
     shellConversationAnswered,
+    shellConversationCall,
+    shellConversationCallCutOff,
+    shellConversationCallDelete,
+    shellConversationCallDeleteAsk,
+    shellConversationCallDeleteFailed,
+    shellConversationCallKeep,
+    shellConversationCallUnread,
+    shellConversationCallVoice,
+    shellConversationCallYou,
     shellConversationCards,
     shellConversationChose,
     shellConversationCrewmate,

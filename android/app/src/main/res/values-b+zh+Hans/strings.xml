@@ -10805,6 +10805,15 @@
     <string name="shellCommandSearchNoMatch">没有匹配项</string>
     <string name="shellComposerNoticeDismiss">关闭提示</string>
     <string name="shellConversationAnswered">已回答</string>
+    <string name="shellConversationCall">通话</string>
+    <string name="shellConversationCallCutOff">被打断</string>
+    <string name="shellConversationCallDelete">删除</string>
+    <string name="shellConversationCallDeleteAsk">删除这次通话的话语？</string>
+    <string name="shellConversationCallDeleteFailed">无法删除这次通话。</string>
+    <string name="shellConversationCallKeep">保留</string>
+    <string name="shellConversationCallUnread">无法读取这次通话的话语。</string>
+    <string name="shellConversationCallVoice">语音</string>
+    <string name="shellConversationCallYou">你</string>
     <string name="shellConversationCards">卡片</string>
     <string name="shellConversationChose">选择了“%1$s”</string>
     <string name="shellConversationCrewmate">船员</string>

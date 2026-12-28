@@ -209,6 +209,7 @@ and past every way a task's folder,
 working copy,
 kept files and earlier leftovers can hold a folder read-only or another account's,
 and `src/core/core.boot.test.ts` a start after a quit left a held folder.
+The same purge removes every call's kept words (`docs/live-voice/kept-words.md`).
 The same purge removes the first mate's own transcripts:
 `firstmate/sessions/`,
 `firstmate/claude/` (the Claude seat's copies and sidecars),

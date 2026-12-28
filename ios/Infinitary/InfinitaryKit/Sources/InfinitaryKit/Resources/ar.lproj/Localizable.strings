@@ -9752,6 +9752,15 @@
 "shellCommandSearchNoMatch" = "لا توجد نتائج";
 "shellComposerNoticeDismiss" = "إغلاق التنبيه";
 "shellConversationAnswered" = "تمت الإجابة";
+"shellConversationCall" = "مكالمة";
+"shellConversationCallCutOff" = "قوطع";
+"shellConversationCallDelete" = "حذف";
+"shellConversationCallDeleteAsk" = "أتريد حذف كلمات هذه المكالمة؟";
+"shellConversationCallDeleteFailed" = "تعذّر حذف المكالمة.";
+"shellConversationCallKeep" = "إبقاء";
+"shellConversationCallUnread" = "تعذّرت قراءة كلمات هذه المكالمة.";
+"shellConversationCallVoice" = "الصوت";
+"shellConversationCallYou" = "أنت";
 "shellConversationCards" = "البطاقات";
 "shellConversationChose" = "اخترت «%1$@»";
 "shellConversationCrewmate" = "فرد الطاقم";

@@ -10107,6 +10107,15 @@ public enum PhoneMessages {
     public static func `shellCommandSearchNoMatch`() -> String { PhoneWords.format("shellCommandSearchNoMatch", []) }
     public static func `shellComposerNoticeDismiss`() -> String { PhoneWords.format("shellComposerNoticeDismiss", []) }
     public static func `shellConversationAnswered`() -> String { PhoneWords.format("shellConversationAnswered", []) }
+    public static func `shellConversationCall`() -> String { PhoneWords.format("shellConversationCall", []) }
+    public static func `shellConversationCallCutOff`() -> String { PhoneWords.format("shellConversationCallCutOff", []) }
+    public static func `shellConversationCallDelete`() -> String { PhoneWords.format("shellConversationCallDelete", []) }
+    public static func `shellConversationCallDeleteAsk`() -> String { PhoneWords.format("shellConversationCallDeleteAsk", []) }
+    public static func `shellConversationCallDeleteFailed`() -> String { PhoneWords.format("shellConversationCallDeleteFailed", []) }
+    public static func `shellConversationCallKeep`() -> String { PhoneWords.format("shellConversationCallKeep", []) }
+    public static func `shellConversationCallUnread`() -> String { PhoneWords.format("shellConversationCallUnread", []) }
+    public static func `shellConversationCallVoice`() -> String { PhoneWords.format("shellConversationCallVoice", []) }
+    public static func `shellConversationCallYou`() -> String { PhoneWords.format("shellConversationCallYou", []) }
     public static func `shellConversationCards`() -> String { PhoneWords.format("shellConversationCards", []) }
     public static func `shellConversationChose`(`label`: String) -> String { PhoneWords.format("shellConversationChose", [`label`]) }
     public static func `shellConversationCrewmate`() -> String { PhoneWords.format("shellConversationCrewmate", []) }

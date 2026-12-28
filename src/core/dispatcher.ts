@@ -410,6 +410,13 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:conversation:take-back": ({ askId }) => services.firstmate.takeBack(askId),
     "inf:conversation:last-turn": () => services.tasks.capture.lastTurn(),
     "inf:conversation:thread": (request) => services.tasks.capture.conversation(request),
+    // This fork's own (FORK.md, "Call words").
+    "inf:calls:list": (since) => ({ calls: services.callWords.list(since) }),
+    "inf:calls:words": (callId) => ({ pieces: services.callWords.words(callId) }),
+    "inf:calls:delete": (callId) => {
+      services.callWords.delete(callId);
+      return { ok: true as const };
+    },
     "inf:tasks:thread": (request) => services.tasks.capture.taskThread(request),
     "inf:pictures:sent": (owner, number) => services.tasks.capture.sentPicture(owner, number),
     "inf:conversation:state": () => ({ busy: services.firstmate.isBusy() }),
@@ -1023,6 +1030,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       // sent from here on is kept, and so is the file its long text went to.
       refusals.push(...(await removeOverflowFiles()));
       services.activity.clear();
+      services.callWords.purge();
       refusals.push(...((await services.knowledge?.purge()) ?? []));
       refusals.push(...(await services.personal.purge()));
       // The links of the cards the purge removed end; the fingerprint stays (docs/card-links.md).

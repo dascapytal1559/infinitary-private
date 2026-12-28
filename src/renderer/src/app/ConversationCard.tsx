@@ -1,5 +1,6 @@
 import type { SentFile, SentPictures } from "@shared/attachments";
 import type { DrawnTurn } from "@shared/callShare";
+import type { KeptCall } from "@shared/callWords";
 import { type Card, cardPresentation, onStage } from "@shared/cards";
 import type {
   ConversationPage,
@@ -31,6 +32,7 @@ import { GroupedPills } from "../design/core/GroupedPills";
 import { standsAtEnd, useWindowedRows } from "../design/core/windowedRows";
 import { focusWithRing } from "../design/focus";
 import { SpokenMark } from "../design/voice/CallControls";
+import { CallLine, useKeptCalls } from "./conversationCalls";
 import {
   type ConversationLoaded,
   conversationReadingPlaceId,
@@ -74,12 +76,39 @@ type MessageRound = Extract<ConversationRound, { kind: "message" }>;
 /**
  * What Everything draws: a round of the record, or a call's turn - its
  * recorded messages, oldest first, and the live turn while the window keeps
- * it - as one round under one key (docs/live-voice/the-words.md).
+ * it - as one round under one key (docs/live-voice/the-words.md), or a
+ * call's kept words, which stand where the call ended.
  */
 type Shown = { id: string; at: number } & (
   | { round: ConversationRound }
   | { parts: readonly MessageRound[]; live?: DrawnTurn | undefined }
+  | { call: KeptCall }
 );
+
+/** The rounds with each call's line after what was said on it, both oldest first. */
+function withCalls(
+  rounds: readonly Shown[],
+  calls: readonly KeptCall[],
+  /** A call that ended before this waits for the older page. */
+  since: number,
+): readonly Shown[] {
+  const lines = calls
+    .map((call) => ({ id: `call:${call.callId}`, at: call.startedAt + call.lengthMs, call }))
+    .filter((line) => line.at >= since)
+    .sort((a, b) => a.at - b.at);
+  if (lines.length === 0) return rounds;
+  const merged: Shown[] = [];
+  let next = 0;
+  for (const round of rounds) {
+    let line = lines[next];
+    while (line && round.at > line.at) {
+      merged.push(line);
+      line = lines[++next];
+    }
+    merged.push(round);
+  }
+  return [...merged, ...lines.slice(next)];
+}
 
 /** The rounds to draw, oldest first, with each turn of a call as one. */
 function shownRounds(
@@ -491,15 +520,20 @@ function Everything({
         const before = shown[index - 1];
         const newDay = round.at > 0 && (!before || !sameDay(before.at, round.at));
         // A time is drawn where the minute changes, not on every round in it.
+        // A call's line says its own, so the round after one says its time again.
         const newTime =
-          round.at > 0 && (newDay || timeWords(before?.at ?? 0) !== timeWords(round.at));
+          round.at > 0 &&
+          !("call" in round) &&
+          (newDay ||
+            (before !== undefined && "call" in before) ||
+            timeWords(before?.at ?? 0) !== timeWords(round.at));
         return (
           <li
             key={round.id}
             ref={drawn.rowRef(round.id)}
             className="conversation-round"
             data-conversation-round={round.id}
-            data-kind={"round" in round ? round.round.kind : "message"}
+            data-kind={"round" in round ? round.round.kind : "call" in round ? "call" : "message"}
           >
             {newDay && (
               <div className="conversation-day">
@@ -507,7 +541,9 @@ function Everything({
               </div>
             )}
             {newTime && <div className="conversation-time">{timeWords(round.at)}</div>}
-            {"round" in round ? (
+            {"call" in round ? (
+              <CallLine call={round.call} />
+            ) : "round" in round ? (
               <RoundView
                 round={round.round}
                 working={busy && round.id === newestMessage}
@@ -675,7 +711,13 @@ export function ConversationCard({
   const rounds = loaded?.rounds ?? NO_ROUNDS;
   const everything = view === "everything";
   const turns = useCallTurns();
-  const oldestFirst = useMemo(() => shownRounds(rounds, turns), [rounds, turns]);
+  // Where the rounds read so far begin, while older ones remain.
+  const since = loaded?.more === true ? (rounds[0]?.at ?? 0) : 0;
+  const calls = useKeptCalls(since, [seq, replySeq, busy, cards]);
+  const oldestFirst = useMemo(
+    () => withCalls(shownRounds(rounds, turns), calls, since),
+    [rounds, turns, calls, since],
+  );
   const keys = useMemo(
     () => (everything ? oldestFirst.map((round) => round.id) : []),
     [everything, oldestFirst],

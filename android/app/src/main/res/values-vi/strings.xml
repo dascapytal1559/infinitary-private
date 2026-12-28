@@ -10805,6 +10805,15 @@
     <string name="shellCommandSearchNoMatch">Không có kết quả khớp</string>
     <string name="shellComposerNoticeDismiss">Đóng thông báo</string>
     <string name="shellConversationAnswered">Đã trả lời</string>
+    <string name="shellConversationCall">Cuộc gọi</string>
+    <string name="shellConversationCallCutOff">Bị ngắt</string>
+    <string name="shellConversationCallDelete">Xóa</string>
+    <string name="shellConversationCallDeleteAsk">Xóa lời nói của cuộc gọi này?</string>
+    <string name="shellConversationCallDeleteFailed">Không xóa được cuộc gọi.</string>
+    <string name="shellConversationCallKeep">Giữ lại</string>
+    <string name="shellConversationCallUnread">Không đọc được lời nói của cuộc gọi này.</string>
+    <string name="shellConversationCallVoice">Giọng nói</string>
+    <string name="shellConversationCallYou">Bạn</string>
     <string name="shellConversationCards">Thẻ</string>
     <string name="shellConversationChose">Đã chọn “%1$s”</string>
     <string name="shellConversationCrewmate">Thủy thủ</string>

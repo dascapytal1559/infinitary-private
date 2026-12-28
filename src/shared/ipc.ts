@@ -361,6 +361,8 @@ export const pushContract = {
   "inf:secrets:changed": { payload: z.object({}), surface: "core" },
   /** What the public list says of an added panel or runbook changed: Settings reads its rows again. */
   "inf:settings:added:changed": { payload: z.object({}), surface: "core" },
+  // This fork's own: the kept call words changed (docs/live-voice/kept-words.md).
+  "inf:calls:changed": { payload: z.object({}), surface: "core" },
   "inf:event": { payload: fmEventSchema, surface: "core" },
   // Desktop transport only: the core and paired computers keep individual events.
   "inf:events": { payload: z.array(fmEventSchema), surface: "host" },

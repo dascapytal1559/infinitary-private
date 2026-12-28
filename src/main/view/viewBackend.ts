@@ -217,6 +217,8 @@ export const VIEW_PUSHES: ReadonlySet<PushChannel> = new Set<PushChannel>([
   "inf:secrets:changed",
   // Settings' rows of added panels and runbooks follow what the first mate's computer read of the public list.
   "inf:settings:added:changed",
+  // Conversation's call lines, which the first mate's computer keeps.
+  "inf:calls:changed",
   // The captain's panels, drawn here from the first mate's own files.
   "inf:plugins:personal",
   "inf:plugins:db",

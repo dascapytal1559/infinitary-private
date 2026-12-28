@@ -9752,6 +9752,15 @@
 "shellCommandSearchNoMatch" = "Keine Treffer";
 "shellComposerNoticeDismiss" = "Hinweis schließen";
 "shellConversationAnswered" = "Beantwortet";
+"shellConversationCall" = "Anruf";
+"shellConversationCallCutOff" = "Unterbrochen";
+"shellConversationCallDelete" = "Löschen";
+"shellConversationCallDeleteAsk" = "Die Worte dieses Anrufs löschen?";
+"shellConversationCallDeleteFailed" = "Der Anruf konnte nicht gelöscht werden.";
+"shellConversationCallKeep" = "Behalten";
+"shellConversationCallUnread" = "Die Worte dieses Anrufs konnten nicht gelesen werden.";
+"shellConversationCallVoice" = "Stimme";
+"shellConversationCallYou" = "Du";
 "shellConversationCards" = "Karten";
 "shellConversationChose" = "„%1$@“ gewählt";
 "shellConversationCrewmate" = "Crewmitglied";

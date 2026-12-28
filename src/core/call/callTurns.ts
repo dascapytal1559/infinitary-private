@@ -117,7 +117,8 @@ type Reply = {
   held?: true;
 };
 
-const PIECE = "piece-";
+/** Marks a word the provider named no item for, which grows as more is heard. */
+export const PIECE = "piece-";
 
 export class CallTurns {
   private readonly turns: Turn[] = [];
@@ -145,6 +146,14 @@ export class CallTurns {
   /** Every turn as it stands, oldest first. */
   get all(): CallTurn[] {
     return this.turns.map(snapshot);
+  }
+
+  /** A turn's words whole, uncut, for the record (`callWords.ts`), with the reply standing in it. */
+  keptTurn(
+    key: string,
+  ): { words: readonly Readonly<CallTurnWord>[]; reply: string | undefined } | undefined {
+    const turn = this.byKey(key);
+    return turn ? { words: turn.words, reply: turn.voice?.reply } : undefined;
   }
 
   /** The key of the turn holding request `id`. */
@@ -647,6 +656,13 @@ export class ReplyClock {
     }
     this.start(at, events).tail = text;
     events.push({ at, kind: "said", text });
+    return events;
+  }
+
+  /** Words still waiting for their reply's audio begin it now, as at the call's end. */
+  flush(at: number): CallTurnEvent[] {
+    const events = this.pass(at);
+    if (this.held.length > 0) this.own(at, events);
     return events;
   }
 

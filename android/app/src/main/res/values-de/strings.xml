@@ -11155,6 +11155,15 @@
     <string name="shellCommandSearchNoMatch">Keine Treffer</string>
     <string name="shellComposerNoticeDismiss">Hinweis schließen</string>
     <string name="shellConversationAnswered">Beantwortet</string>
+    <string name="shellConversationCall">Anruf</string>
+    <string name="shellConversationCallCutOff">Unterbrochen</string>
+    <string name="shellConversationCallDelete">Löschen</string>
+    <string name="shellConversationCallDeleteAsk">Die Worte dieses Anrufs löschen?</string>
+    <string name="shellConversationCallDeleteFailed">Der Anruf konnte nicht gelöscht werden.</string>
+    <string name="shellConversationCallKeep">Behalten</string>
+    <string name="shellConversationCallUnread">Die Worte dieses Anrufs konnten nicht gelesen werden.</string>
+    <string name="shellConversationCallVoice">Stimme</string>
+    <string name="shellConversationCallYou">Du</string>
     <string name="shellConversationCards">Karten</string>
     <string name="shellConversationChose">„%1$s“ gewählt</string>
     <string name="shellConversationCrewmate">Crewmitglied</string>

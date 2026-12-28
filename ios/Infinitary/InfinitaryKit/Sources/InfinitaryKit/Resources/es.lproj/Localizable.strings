@@ -9752,6 +9752,15 @@
 "shellCommandSearchNoMatch" = "No hay coincidencias";
 "shellComposerNoticeDismiss" = "Descartar el aviso";
 "shellConversationAnswered" = "Respondidas";
+"shellConversationCall" = "Llamada";
+"shellConversationCallCutOff" = "Interrumpido";
+"shellConversationCallDelete" = "Eliminar";
+"shellConversationCallDeleteAsk" = "¿Eliminar las palabras de esta llamada?";
+"shellConversationCallDeleteFailed" = "No se pudo eliminar la llamada.";
+"shellConversationCallKeep" = "Conservar";
+"shellConversationCallUnread" = "No se pudieron leer las palabras de esta llamada.";
+"shellConversationCallVoice" = "Voz";
+"shellConversationCallYou" = "Tú";
 "shellConversationCards" = "Tarjetas";
 "shellConversationChose" = "Elegiste «%1$@»";
 "shellConversationCrewmate" = "Tripulante";

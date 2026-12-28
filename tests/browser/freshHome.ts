@@ -113,6 +113,9 @@ function homeAnswers({ plain, asked }: FreshHomeAnswers): Answers {
     // taken before a test names one, so this is a task nobody has written to yet.
     "inf:tasks:thread": { lines: [], more: false, total: 0 },
     "inf:tasks:crewmate:live": (taskId) => ({ taskId, text: "", since: null }),
+    // Its argument is the start of the page Conversation shows, so no one
+    // request can be read ahead; a fresh home has had no call.
+    "inf:calls:list": { calls: [] },
     ...(askedAnswers as Answers),
     "inf:keyboard:keymap": () => keymap.current(),
     "inf:keyboard:panels": (panels) => keymap.setPanels(panels),

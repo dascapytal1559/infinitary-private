@@ -134,6 +134,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   ],
   "inf:converse": ["not-a-setting", "Conversation, not an app setting"],
   "inf:conversation:take-back": ["not-a-setting", "Conversation, not an app setting"],
+  "inf:calls:delete": [
+    "destructive",
+    "Removes a call's kept words for good, on the person's own press in Conversation",
+  ],
   "inf:projects:suggest-tags": [
     "not-a-setting",
     "Conversation: the captain's Suggest tags press asks the first mate for tags, not an app setting",

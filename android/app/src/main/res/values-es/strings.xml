@@ -11505,6 +11505,15 @@
     <string name="shellCommandSearchNoMatch">No hay coincidencias</string>
     <string name="shellComposerNoticeDismiss">Descartar el aviso</string>
     <string name="shellConversationAnswered">Respondidas</string>
+    <string name="shellConversationCall">Llamada</string>
+    <string name="shellConversationCallCutOff">Interrumpido</string>
+    <string name="shellConversationCallDelete">Eliminar</string>
+    <string name="shellConversationCallDeleteAsk">¿Eliminar las palabras de esta llamada?</string>
+    <string name="shellConversationCallDeleteFailed">No se pudo eliminar la llamada.</string>
+    <string name="shellConversationCallKeep">Conservar</string>
+    <string name="shellConversationCallUnread">No se pudieron leer las palabras de esta llamada.</string>
+    <string name="shellConversationCallVoice">Voz</string>
+    <string name="shellConversationCallYou">Tú</string>
     <string name="shellConversationCards">Tarjetas</string>
     <string name="shellConversationChose">Elegiste «%1$s»</string>
     <string name="shellConversationCrewmate">Tripulante</string>

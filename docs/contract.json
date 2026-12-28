@@ -2451,6 +2451,145 @@
         ]
       }
     },
+    "inf:calls:list": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "calls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "callId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "startedAt": {
+                  "type": "number"
+                },
+                "lengthMs": {
+                  "type": "number"
+                },
+                "pieces": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "callId",
+                "startedAt",
+                "lengthMs",
+                "pieces"
+              ]
+            }
+          }
+        },
+        "required": [
+          "calls"
+        ]
+      }
+    },
+    "inf:calls:words": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "pieces": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "who": {
+                  "type": "string",
+                  "enum": [
+                    "captain",
+                    "voice"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                },
+                "atMs": {
+                  "type": "number"
+                },
+                "cut": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "who",
+                "text",
+                "atMs"
+              ]
+            }
+          }
+        },
+        "required": [
+          "pieces"
+        ]
+      }
+    },
+    "inf:calls:delete": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      }
+    },
     "inf:pictures:sent": {
       "effect": "read",
       "reach": "views",
@@ -201372,6 +201511,12 @@
       }
     },
     "inf:settings:added:changed": {
+      "payload": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    "inf:calls:changed": {
       "payload": {
         "type": "object",
         "properties": {}
