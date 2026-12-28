@@ -50,7 +50,7 @@
   "modelWhyOutcomeTurns": "Střídal se",
   "modelWhyOutcomeUsedUp": "Vyčerpáno",
   "modelWhyOutcomeUsedUpUntil": "Vyčerpáno do {when}",
-  "modelWhyPlacedWork": "Body už přidělené práce: {points}",
+  "modelWhyPlacedWork": "Body vyhrazené pro rozdělanou práci: {points}",
   "modelWhyStepDifficulty": "2 Obtížnost",
   "modelWhyStepKind": "1 Druh",
   "modelWhyStepModel": "3 Model",

@@ -3596,7 +3596,7 @@
 "modelWhyOutcomeTurns" = "A alterné";
 "modelWhyOutcomeUsedUp" = "Allocation épuisée";
 "modelWhyOutcomeUsedUpUntil" = "Allocation épuisée jusqu’à %1$@";
-"modelWhyPlacedWork" = "%1$@ points de travail déjà placés";
+"modelWhyPlacedWork" = "%1$@ points réservés au travail en cours";
 "modelWhyStepDifficulty" = "2 Difficulté";
 "modelWhyStepKind" = "1 Type";
 "modelWhyStepModel" = "3 Modèle";

@@ -80,11 +80,11 @@ export const modelChoiceCandidateSchema = z.object({
    */
   floorPercent: z.number().optional(),
   percentRemaining: z.number().optional(),
-  /** The score it was ranked by, after placed work where placed work applied. */
+  /** The score it was ranked by, with active tasks' costs set aside where any applied. */
   spendPriority: z.number().optional(),
-  /** The score before placed work, when placed work changed it. */
+  /** The score before active tasks' costs were set aside, when that changed it. */
   rawSpendPriority: z.number().optional(),
-  /** The most allowance, in percentage points, unfinished work was estimated to use. */
+  /** The percentage points set aside for active tasks on the window `percentRemaining` reads. */
   placedWorkPoints: z.number().optional(),
   measuredAt: z.number().optional(),
   resetsAtMs: z.number().optional(),

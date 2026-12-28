@@ -50,7 +50,7 @@
   "modelWhyOutcomeTurns": "Revezou",
   "modelWhyOutcomeUsedUp": "Esgotada",
   "modelWhyOutcomeUsedUpUntil": "Esgotada até {when}",
-  "modelWhyPlacedWork": "{points} pontos de trabalho já distribuídos",
+  "modelWhyPlacedWork": "{points} pontos reservados para o trabalho em andamento",
   "modelWhyStepDifficulty": "2 Dificuldade",
   "modelWhyStepKind": "1 Tipo",
   "modelWhyStepModel": "3 Modelo",

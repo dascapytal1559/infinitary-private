@@ -3596,7 +3596,7 @@
 "modelWhyOutcomeTurns" = "Lần lượt nhận việc";
 "modelWhyOutcomeUsedUp" = "Đã dùng hết";
 "modelWhyOutcomeUsedUpUntil" = "Đã dùng hết đến %1$@";
-"modelWhyPlacedWork" = "Đã phân bổ %1$@ điểm công việc";
+"modelWhyPlacedWork" = "Dành %1$@ điểm cho công việc đang làm";
 "modelWhyStepDifficulty" = "2 Độ khó";
 "modelWhyStepKind" = "1 Loại";
 "modelWhyStepModel" = "3 Mô hình";

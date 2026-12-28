@@ -50,7 +50,7 @@
   "modelWhyOutcomeTurns": "بالتناوب",
   "modelWhyOutcomeUsedUp": "مستنفد",
   "modelWhyOutcomeUsedUpUntil": "مستنفد حتى {when}",
-  "modelWhyPlacedWork": "نقاط العمل الموزعة بالفعل: {points}",
+  "modelWhyPlacedWork": "نقاط محجوزة للعمل الجاري: {points}",
   "modelWhyStepDifficulty": "2 الصعوبة",
   "modelWhyStepKind": "1 النوع",
   "modelWhyStepModel": "3 النموذج",

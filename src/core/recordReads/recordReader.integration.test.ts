@@ -2,12 +2,11 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { CostLimit } from "@shared/costLimit";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { AT, FINISHED, GROK, row, snapshot } from "../../../tests/helpers/placedWorkRecord";
+import { AT, FINISHED, GROK } from "../../../tests/helpers/placedWorkRecord";
 import { bundleRecordProcess } from "../../../tests/helpers/recordProcessBundle";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { outsideCensus } from "../../../tests/helpers/statementCheck";
 import { watchStatements } from "../../../tests/helpers/statementRuns";
-import { PlacedWorkScores } from "../routing/placedWork";
 import { forkChildProcess } from "../sql/forkChildProcess";
 import { type CardSearchRow, searchCards } from "../storage/cardSearch";
 import { CardStore } from "../storage/cardStore";
@@ -31,15 +30,14 @@ beforeAll(async () => {
   entry = await bundleRecordProcess();
 }, 60_000);
 
-// Finding A's audit counted 6,630 tasks and nine concurrent starts.
+// Finding A's audit counted 6,630 tasks.
 const AUDIT_RECORD_TASKS = 6_630;
-const AUDIT_STARTS = 9;
 const DAY = 86_400_000;
 // The long-record check measured 7.4 s: five times that, rounded up to 5 s.
 vi.setConfig({ testTimeout: 40_000 });
 
 describe("finding A: the actual background record reader", () => {
-  it("answers placement and the agents' and window's searches on a long record while the parent's event loop continues", async () => {
+  it("answers the agents' and window's searches on a long record while the parent's event loop continues", async () => {
     const dir = scratchDir("infinitary-record-reader-");
     const db = openDatabase(dir);
     const reader = new RecordReader(forkChildProcess(entry), join(dir, "firstmate.db"));
@@ -85,21 +83,12 @@ describe("finding A: the actual background record reader", () => {
       await reader.tasks({ text: "not present", limit: 1, skip: 0 });
       // The word index as the app holds it at rest, written in the record process.
       while (await reader.indexStep()) {}
-      const scores = new PlacedWorkScores(db, new SettingsStore(db), (input) =>
-        reader.placed(input),
-      );
-      const mainData = vi.spyOn(PlacedWorkScores.prototype, "data").mockImplementation(() => {
-        throw new Error("main must never read placement history");
-      });
       let parentTurns = 0;
       const tick = () => {
         parentTurns++;
         progress = setImmediate(tick);
       };
       progress = setImmediate(tick);
-      const reading = row();
-      scores.observe("mini", snapshot(AT, [reading]));
-      const placements = Array.from({ length: AUDIT_STARTS }, () => scores.prepare([reading], AT));
       const search = reader.tasks({
         text: `session report ${AUDIT_RECORD_TASKS - 1}`,
         status: "closed",
@@ -109,27 +98,10 @@ describe("finding A: the actual background record reader", () => {
       // The window's search of earlier work (`TaskProtocol.search`): every row closed before the board's window.
       const earlierInput = { text: "session report 662", recentFrom: AT + 1, limit: 50 };
       const earlier = reader.closed(earlierInput);
-      const [answers, found, earlierFound] = await Promise.all([
-        Promise.all(placements),
-        search,
-        earlier,
-      ]);
+      const [found, earlierFound] = await Promise.all([search, earlier]);
       expect(reader.pid).toBeDefined();
       expect(reader.pid).not.toBe(process.pid);
       expect(parentTurns).toBeGreaterThan(0);
-      expect(answers).toHaveLength(AUDIT_STARTS);
-      expect(
-        answers.every(
-          (answer) =>
-            answer.work.length === 0 &&
-            answer.samples.length === 0 &&
-            Object.keys(answer.charges ?? {}).length === 1,
-        ),
-      ).toBe(true);
-      for (const data of answers)
-        expect(scores.score(reading, AT, GROK.id, data).charge?.accountId).toBe(reading.accountId);
-      expect(mainData).not.toHaveBeenCalled();
-      mainData.mockRestore();
       // Its title holds every word; every other closed task's title holds
       // "session" and "report", so the word search finds them after it.
       expect(found).toEqual({
@@ -142,14 +114,12 @@ describe("finding A: the actual background record reader", () => {
       expect(earlierFound).toEqual(tasks.searchClosed(earlierInput));
       console.log(
         JSON.stringify({
-          scenario: "concurrent placement and search",
+          scenario: "concurrent searches",
           tasks: AUDIT_RECORD_TASKS,
-          starts: AUDIT_STARTS,
           parentTurns,
           separateProcess: reader.pid !== process.pid,
           returnedTaskIds: found.ids,
           earlierWorkIds: earlierFound.ids.length,
-          returnedHistoryRows: answers[0]?.work.length,
         }),
       );
     } finally {
@@ -638,52 +608,6 @@ describe("finding A: the actual background record reader", () => {
         db.close();
       }
     });
-  });
-
-  // INF-14715's plan, part record-reads-lighter: the process goes when idle,
-  // and allowance readings come five minutes apart, so each would otherwise
-  // reach a fresh process that starts the cycle again and never learns a price.
-  it("learns an allowance price across a reading that reaches a process started again after the idle spell", async () => {
-    const dir = scratchDir("infinitary-record-idle-");
-    const db = openDatabase(dir);
-    const reader = new RecordReader(forkChildProcess(entry), join(dir, "firstmate.db"), {
-      ...RECORD_READER_TIMEOUTS,
-      idleMs: 50,
-    });
-    const gone = (pid: number) => {
-      try {
-        process.kill(pid, 0);
-        return false;
-      } catch {
-        return true;
-      }
-    };
-    try {
-      const settings = new SettingsStore(db);
-      const scores = new PlacedWorkScores(db, settings, (input) => reader.placed(input));
-      scores.observe("mini", snapshot(AT - 1000, [row("grok", "mini-grok", 22)]));
-      await scores.prepare([], AT - 1000);
-      const first = reader.pid;
-      if (!first) throw new Error("the first reading started no process");
-      await expect.poll(() => reader.pid === undefined && gone(first)).toBe(true);
-
-      new UsageStore(db).record({
-        taskId: FIRSTMATE_USAGE_TASK_ID,
-        accountId: "mini-grok",
-        model: GROK,
-        usage: { cost: 60, costSource: "listed-prices" },
-        at: AT - 500,
-      });
-      scores.observe("mini", snapshot(AT, [row("grok", "mini-grok", 19)]));
-      await scores.prepare([], AT);
-      expect(reader.pid).toBeDefined();
-      expect(reader.pid).not.toBe(first);
-      // Three points dropped over $60 since the first reading.
-      expect(Object.values(settings.getAllowancePrices())).toEqual([3 / 60]);
-    } finally {
-      await reader.dispose();
-      db.close();
-    }
   });
 
   // INF-17246: an agent's by-key task read parsed the crewmate's sessions on

@@ -175,7 +175,7 @@ export type AccountSelectorsOptions = {
   projectOf: (taskId: string) => string | null;
   decisions: AccountSelectorOptions["decisions"];
   marks: SelectionMarks;
-  /** The work running on each account, from the home's record, for every computer's picks. */
+  /** The active tasks on every computer, from the home's record, for every computer's picks. */
   placedWork?: AccountSelectorOptions["placedWork"];
   /** The first mate's account to protect, which lives only on the home. */
   flagshipAccountId?: () => string | null;
@@ -245,9 +245,6 @@ export class AccountSelectors {
       quota,
       ...(accountModels ? { accountModels } : {}),
       ...(placedWork ? { placedWork } : {}),
-      // The work running there charges this computer's own reading, which the
-      // home observes as each computer says its sign-ins.
-      ...(placedWork && deviceId !== null ? { placedSource: deviceId } : {}),
       // The first mate never runs on a computer that runs work.
       flagshipAccountId:
         deviceId === null ? (this.options.flagshipAccountId ?? (() => null)) : () => null,

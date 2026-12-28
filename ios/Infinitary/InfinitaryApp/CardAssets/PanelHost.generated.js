@@ -22451,8 +22451,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     paceStatus: _enum(["ahead", "on_pace", "behind", "unknown"]).optional(),
     /**
      * The per-scope selection signal: how urgent its paid allowance is to use
-     * before it expires (higher first, `scopeSignals`), negative when placed
-     * work has overfilled it.
+     * before it expires (higher first, never below 0, `scopeSignals`).
      * Absent means unmeasurable - never rendered or ranked as zero.
      */
     spendPriority: number$1().optional(),
@@ -26671,11 +26670,11 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     floorPercent: number$1().optional(),
     percentRemaining: number$1().optional(),
-    /** The score it was ranked by, after placed work where placed work applied. */
+    /** The score it was ranked by, with active tasks' costs set aside where any applied. */
     spendPriority: number$1().optional(),
-    /** The score before placed work, when placed work changed it. */
+    /** The score before active tasks' costs were set aside, when that changed it. */
     rawSpendPriority: number$1().optional(),
-    /** The most allowance, in percentage points, unfinished work was estimated to use. */
+    /** The percentage points set aside for active tasks on the window `percentRemaining` reads. */
     placedWorkPoints: number$1().optional(),
     measuredAt: number$1().optional(),
     resetsAtMs: number$1().optional(),

@@ -936,7 +936,7 @@ describe("CrewSupervisor", () => {
         status: "standing",
         undecided: { assessment: { taskId: assessorId } },
       });
-      ready.resolve({ placed: { work: [], samples: [], charges: {} } });
+      ready.resolve({ placed: { work: [] } });
       await vi.waitFor(() =>
         expect(h.tasks.get(assessorId)).toMatchObject({ parentId: h.taskId, status: "active" }),
       );

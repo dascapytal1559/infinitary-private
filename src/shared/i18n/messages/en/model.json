@@ -50,7 +50,7 @@
   "modelWhyOutcomeTurns": "Took turns",
   "modelWhyOutcomeUsedUp": "Used up",
   "modelWhyOutcomeUsedUpUntil": "Used up until {when}",
-  "modelWhyPlacedWork": "{points} points of work already placed",
+  "modelWhyPlacedWork": "{points} points set aside for work in progress",
   "modelWhyStepDifficulty": "2 Difficulty",
   "modelWhyStepKind": "1 Kind",
   "modelWhyStepModel": "3 Model",

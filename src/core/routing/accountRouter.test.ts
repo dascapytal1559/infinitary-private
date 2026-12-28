@@ -580,7 +580,6 @@ describe("AccountSelector keeps to each account's Use on", () => {
     expect(await accounts.selectForSpawn("task-other", "openai-codex")).toBeUndefined();
     const placed: PlacedWorkData = {
       work: [],
-      samples: [],
       readings: snapshot([
         { accountId: "seat", percent: 95 },
         { accountId: "max", percent: 0 },

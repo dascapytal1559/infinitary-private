@@ -51,15 +51,15 @@ export type AccountCandidate = {
   withheld?: string;
   /** Min percent remaining across the account's windows; undefined = unknown. */
   effectivePercentRemaining?: number;
-  /** Effective percent remaining after placed work, read by the first mate's reserve alone. */
+  /** What would be left after twice the active tasks' and the new task's costs, read by the first mate's reserve alone. */
   adjustedPercentRemaining?: number;
   paceStatus?: "ahead" | "on_pace" | "behind" | "unknown";
   /** Round-robin cursor among unknown-quota accounts. */
   lastSelectedAt?: number;
   /**
    * The account scope's spend priority (higher = paid allowance more urgent
-   * to use before it expires; negative = placed work has charged a session
-   * window past empty). The primary comparison among measured accounts;
+   * to use before it expires; 0 = nothing left once active tasks are set
+   * aside). The primary comparison among measured accounts;
    * absent means unmeasurable, which is never ranked as zero.
    */
   spendPriority?: number;
@@ -70,7 +70,7 @@ export type AccountCandidate = {
   lastsThroughReset?: boolean;
   /** The unadjusted reading's near-floor (`atNearFloor`). */
   nearFloor?: boolean;
-  /** The band of the unadjusted reading, beside a placed-work-adjusted score. */
+  /** The band of the unadjusted reading, beside a score adjusted for active tasks. */
   band?: SpendBand;
   /** Ranked on a held Claude row's last reading (`routingRow`), measured then. */
   heldReadingAt?: number;
@@ -314,7 +314,7 @@ function choose(input: AccountSelectionInput): Omit<AccountSelectionDecision, "c
         ? typeof flagship.effectivePercentRemaining === "number" &&
           adjusted < flagship.effectivePercentRemaining
           ? // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
-            `${Math.round(adjusted)}% left after placed work (${Math.round(flagship.effectivePercentRemaining)}% read)`
+            `${Math.max(0, Math.round(adjusted))}% left after setting aside twice the running and new work (${Math.round(flagship.effectivePercentRemaining)}% read)`
           : `${Math.round(adjusted)}% left`
         : "quota unknown";
     reasons.push(
@@ -354,7 +354,7 @@ function choose(input: AccountSelectionInput): Omit<AccountSelectionDecision, "c
   return { accountId: chosen.accountId, reasons };
 }
 
-/** Effective headroom for the first mate's reserve: placed work can only lower it. */
+/** Effective headroom for the first mate's reserve: active tasks can only lower it. */
 function reserveRemaining(candidate: AccountCandidate): number | undefined {
   if (
     typeof candidate.adjustedPercentRemaining === "number" &&

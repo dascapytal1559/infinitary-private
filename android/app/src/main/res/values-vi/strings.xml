@@ -3992,7 +3992,7 @@
     <string name="modelWhyOutcomeTurns">Lần lượt nhận việc</string>
     <string name="modelWhyOutcomeUsedUp">Đã dùng hết</string>
     <string name="modelWhyOutcomeUsedUpUntil">Đã dùng hết đến %1$s</string>
-    <string name="modelWhyPlacedWork">Đã phân bổ %1$s điểm công việc</string>
+    <string name="modelWhyPlacedWork">Dành %1$s điểm cho công việc đang làm</string>
     <string name="modelWhyStepDifficulty">2 Độ khó</string>
     <string name="modelWhyStepKind">1 Loại</string>
     <string name="modelWhyStepModel">3 Mô hình</string>

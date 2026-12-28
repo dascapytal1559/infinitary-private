@@ -7,7 +7,6 @@ import type {
   UsageTasksQuery,
 } from "@shared/usage";
 import type { UsageWrapped, UsageWrappedQuery } from "@shared/usageWrapped";
-import type { PlacedWorkAnswer, PlacedWorkRead } from "../routing/placedWork";
 import type { CardSearchSlice, CardSearchSliceAnswer } from "../storage/cardSearch";
 import type { RecentFamilies } from "../storage/costLimitStore";
 import type { WarmableTable } from "../storage/queryIndexes";
@@ -62,7 +61,6 @@ export type RecordRead =
   | { kind: "closed"; input: ClosedTaskSearchInput }
   | { kind: "cards"; input: CardSearchSlice }
   | { kind: "taskMatches"; input: { ids: string[]; text: string } }
-  | { kind: "placed"; input: PlacedWorkRead }
   | { kind: "usageSummary"; input: { query: UsageQuery; now: number } }
   | { kind: "usageTasks"; input: { query: UsageTasksQuery; now: number } }
   | { kind: "usageTaskCosts"; input: { query: UsageTaskCostsQuery; now: number } }
@@ -82,7 +80,6 @@ export type RecordAnswer =
   | ClosedTaskSearch
   | CardSearchSliceAnswer
   | { matches: Record<string, TaskMatch> }
-  | PlacedWorkAnswer
   | UsageSummary
   | UsageTasks
   | UsageTaskCosts

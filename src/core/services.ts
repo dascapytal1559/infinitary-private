@@ -450,11 +450,7 @@ async function buildServices(
   let onCardPlaced: (card: import("@shared/cards").Card) => void = () => {};
   let onCaptainTurnAccepted: () => void = () => {};
   let sayOnCall: (askId: string, words: string) => boolean = () => false;
-  const placedWork = new PlacedWorkScores(
-    db,
-    settings,
-    host.recordProcess ? (input) => recordReader.placed(input) : undefined,
-  );
+  const placedWork = new PlacedWorkScores(db);
   // A home connection's copies on computers that run work count against its
   // one budget and are routed there by it (docs/quota.md, "A spending budget").
   let budgetCopies: () => BudgetCopy[] = () => [];
@@ -469,7 +465,7 @@ async function buildServices(
     auth,
     broadcast: (snapshot) =>
       step("quota-snapshot", () => {
-        placedWork.observe("home", snapshot);
+        placedWork.observe(snapshot.providers);
         onQuotaRefreshed();
         reconcileFirstRun();
         emit("inf:quota", snapshot);
@@ -489,7 +485,7 @@ async function buildServices(
   const quotaCatalogModels = homeQuota.catalogModels;
   const { recordClaudeRateLimit, noteCutOff } = homeQuota;
   const savedQuota = quota.latest();
-  if (savedQuota) placedWork.observe("home", savedQuota);
+  if (savedQuota) placedWork.observe(savedQuota.providers);
   // The run-out cards and saved-reset use (docs/quota.md); attached once the
   // card stack and the computers' sign-ins exist.
   const credits = lateHomeCredits();

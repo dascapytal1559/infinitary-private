@@ -4,8 +4,8 @@ import type { ComputerSignIns } from "@shared/signIns";
 /** What the home reacts with when a computer that runs work says its sign-ins (`computerReported`). */
 export type ComputerReportedSteps = {
   lastSaid: (deviceId: string) => Pick<ComputerSignIns, "quota"> | null;
-  /** Its reading charged against that computer's running work (`PlacedWorkScores.observe`). */
-  observe: (deviceId: string, reading: QuotaSnapshotView) => void;
+  /** Its reading names the sign-ins its tasks draw on (`PlacedWorkScores.observe`). */
+  observe: (reading: QuotaSnapshotView) => void;
   credits: (deviceId: string) => void;
   presentWork: () => void;
   reconcileCutOffs: () => void;
@@ -33,7 +33,7 @@ export type ComputerReportedSteps = {
 export function computerReported(steps: ComputerReportedSteps): (deviceId: string) => void {
   return (deviceId) => {
     const reading = steps.lastSaid(deviceId)?.quota;
-    if (reading) steps.observe(deviceId, reading);
+    if (reading) steps.observe(reading);
     steps.credits(deviceId);
     steps.presentWork();
     steps.reconcileCutOffs();

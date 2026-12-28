@@ -269,10 +269,37 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A named model or premium ask with inherited reasoning still takes the adjustment; an escalation raises the slot first.
   Every reopen of a conversation works the level out again from the task's own effort, the Settings choice and the level's default, so a resumed conversation opens at the level that holds when it reopens; a change of a started task's effort reopens its conversation at the end of the running turn (`docs/task-record.md`, "Changing a started task's effort").
   The session says what it opened at (`ModelSession.reasoning()`, FI3-439: the level after the cap and the Quick step, why it is lower - `quick` or `capped` - `off` for a model the runtime marks as not reasoning, `default` where the app sends no level and the model keeps its own: Claude where it sends none, and a custom connection's model with no reasoning profile), the supervisor records it on the `dispatched` timeline row beside the model, and on the line of a reopen that carried out a change of effort, and `TaskDetail.reasoning` carries the newest one while the record still names that model; the crewmate summary shows it.
-- Same-tier routing order: spend priority first (the scope whose paid allowance is most urgent to use before it expires, `docs/quota.md` "Spend priority"; a known signal, even negative, outranks an unmeasurable one, and unknown is NEVER zero), then a newer id within the same model line (dotted/dashed version tokens; the line is the id's prefix AND suffix around the version, so gpt-5.6-luna never outranks gpt-5.3-codex-spark) still overrides; unmeasurable candidates keep runway order, except that models no allowance is read for take turns ("Models no allowance is read for" above) (`newerId` + the ranked pool in `src/core/routing/routingEngine.ts`; the account pick in `accountPolicy.ts` ranks the same way).
-  A crew task ranks by allowance band first (INF-1714, `spendBand` and `compareBandRank` in `src/shared/quotaSignals.ts`), decided from the raw, model-scoped reading before any placed-work charge: room (with allowance left, a known score projected to last through every reset) and conserve (with allowance left, projected to run out first), which name the runway and rank as one tier (`bandTier`), then near-floor (a used-up allowance, or a spending budget at its 10% line; `docs/quota.md` "Spend priority"), then unknown (no usable, fresh reading), then credits (a spent allowance whose account keeps going on credits, `docs/quota.md` "Keep going on credits"; the published model choice names it `near_floor` with `onCredits`).
+- Same-tier routing order:
+  spend priority first (the scope whose paid allowance is most urgent to use before it expires,
+  `docs/quota.md` "Spend priority";
+  a known signal,
+  even 0,
+  outranks an unmeasurable one,
+  and unknown is NEVER zero),
+  then a newer id within the same model line (dotted/dashed version tokens;
+  the line is the id's prefix AND suffix around the version,
+  so gpt-5.6-luna never outranks gpt-5.3-codex-spark) still overrides;
+  unmeasurable candidates keep runway order,
+  except that models no allowance is read for take turns ("Models no allowance is read for" above) (`newerId` + the ranked pool in `src/core/routing/routingEngine.ts`;
+  the account pick in `accountPolicy.ts` ranks the same way).
+  A crew task ranks by allowance band first (INF-1714,
+  `spendBand` and `compareBandRank` in `src/shared/quotaSignals.ts`),
+  decided from the raw,
+  model-scoped reading before anything is set aside for active tasks:
+  room (with allowance left,
+  a known score projected to last through every reset) and conserve (with allowance left,
+  projected to run out first),
+  which name the runway and rank as one tier (`bandTier`),
+  then near-floor (a used-up allowance,
+  or a spending budget at its 10% line;
+  `docs/quota.md` "Spend priority"),
+  then unknown (no usable,
+  fresh reading),
+  then credits (a spent allowance whose account keeps going on credits,
+  `docs/quota.md` "Keep going on credits";
+  the published model choice names it `near_floor` with `onCredits`).
   An allowance with anything left ranks by its score alone, so Claude at 20% with days left ranks below Codex at 2% with an hour to its reset: the expiring allowance is spent first, and no percentage above empty sends an account to the back.
-  Inside a band the placed-work-adjusted spend priority orders candidates (INF-1680), and a placed-work charge never moves a candidate between bands.
+  Inside a band the spend priority after the set-aside for active tasks orders candidates ("Active tasks in the ranking" below), and the set-aside never moves a candidate between bands.
   Recency overrides only inside the leader's tier, and the reasons name a higher-scored model passed over because of its band.
   A model on credits stays at its level ahead of every weaker one, and the reasons and Why this model say it keeps going on credits.
   The first mate and the decision models rank by `compareSpendRank`, any known score above an unmeasurable one; only crew routing and the crew account pick read the bands.
@@ -423,62 +450,122 @@ and a refused row carries `oneTaskTaken` when only the task at work or starting 
 which the wait's words read (`docs/helper/one-task-short-on-memory.md`).
 `src/core/routing/placementEngine.oneTask.test.ts` checks the rule on recorded readings over every pair of computer states it lists, with every pick and a continued task's computer.
 
-## Placed work in the ranking
+## Active tasks in the ranking
 
-`PlacedWorkScores` (`src/core/routing/placedWork.ts`, INF-443 piece 3) adjusts the spend-priority score for work already placed, without changing the allowance reading.
-The router uses it for the home and each computer's pool, and account selection uses it too.
-One evaluation's `PlacedWorkData` shares the work and finished samples, allowance prices, per-reading window charges and per-task usage totals across model ranking and account binding.
-The app prepares these charges in the record process (`src/core/recordReads/`), apart from the window's main thread.
-Concurrent requests collected in one event-loop batch share one committed work and finished-sample snapshot, including the per-task usage reads used by every account in that batch.
-The process returns only per-reading window charges; task history never crosses back to the window's process.
-A later batch reads committed usage and routes again, with no timed cache, and the local scoring policy uses the same readings that produced its charges.
-Quota observations and price learning run in that process too, while `SettingsStore` remains the one writer of learned prices.
-Callers replay their current snapshots to seed a restarted reader; an equal replay in a running reader never repeats learning's usage queries.
-Each answer also carries what learning compares the next reading with, each account's last reading and each allowance window's cycle since its start (`PlacedLearning`), and the caller hands it to the next request, which a fresh reader takes up before its first reading, since the reader lets its process go between readings five minutes apart and a fresh one would otherwise start every cycle again and learn no price; a running reader keeps its own.
-Task starts, Automatic placement and moves share one ordered preparation, decision and commitment chain, so each new placement sees its predecessor’s committed charge.
-A review whose task row follows routing is created within that chain, including an independent repair assessment.
-Computer facts and session reopening stay outside that chain.
-Opening the reader and receiving an answer each have a ten-second bound.
-A missing, stopped or timed-out reader rejects its pending requests rather than running history reads on the main thread.
-Placement and account selection then proceed with the original allowance readings and no placed-work charges; agent task searches report the reader’s error rather than an empty result.
-The next request can open a new reader.
-A host without the record-process capability retains in-process scoring and matching task selection through their existing owners.
-Failure of a configured reader never selects that synchronous path.
-`Router.prepare` supplies required scoring data to routing; `AccountSelector.selectForSpawn` and `reselectForResume` are asynchronous attachment points, and synchronous policy previews require their already-prepared data.
-The charge is independent of the candidate model, while each model's effective allowance, raw band and time-to-reset score are still derived separately.
-The settings meters, 0% eligibility check, pins, requested tier and reset waits still read the unadjusted meter; the first mate's 15% reserve counts placed work so bursts within one reading period cannot drain past it (`docs/quota.md`, "Which account serves").
-An unpriced allowance takes no charge, as the captain selected in question 7; there is no one-task restriction or shipped starting price.
+`PlacedWorkScores` (`src/core/routing/placedWork.ts`,
+INF-1254) ranks an account by what its reading leaves once a small fixed cost is set aside for each active task on it,
+without changing the allowance reading.
+An active task is unclosed and either running now or placed after the account's last reading; a resting task sets nothing aside, since what it already used is in the reading and it may never use more.
+The router uses the score for the home and each computer's pool, and account selection uses it too.
 
-Task size is the average of at least five finished tasks from the last fourteen days: the same model and served level first, then that model at any level, then that provider.
-A task already beyond that average uses the average of finished tasks costing at least as much as its logged usage, or its own logged spend when it exceeds every sample.
-Missing costs do not become zero-cost samples.
-Each allowance window learns points per listed-price dollar from its cycle's drop and the same sign-in's usage between those readings, once the pooled drop reaches three points.
-Grok and Codex sign-ins pool by provider, while Claude pools by provider-reported login, falling back to the individual sign-in when it names no login.
-Drops and usage are summed across those sign-ins, including the first mate's calls in usage; this deliberately counts shared Grok/Codex meters twice when two sign-ins report the same drop, as accepted in question 6.
-Each window has its own price, and a model-specific window counts only matching model usage.
-A reset or top-up begins a new observation interval; the last learned price remains available across resets and restarts.
-Duplicate, older, stale and failed readings do not advance learning.
-Only learned prices persist; local and other computers' observation intervals stay in memory.
+Each active task sets aside a fixed number of percentage points (`TASK_POINTS`), rounded from what finished tasks took off each allowance in fourteen days of a real record:
 
-A charge is the expected task cost minus its usage logged through the reading's measurement time, converted to points by that window's price.
-It includes open tasks with a committed routing choice, including an Automatic placement still preparing, and closed tasks until the first reading strictly after closure.
-The newest route's saved account identity attributes pre-attachment work to the login behind that score; an attached task's recorded account takes precedence.
-Older decisions without that identity fall back to the first observed sign-in for that provider on the task's computer.
-The first mate's own calls are not placed-task charges.
-The router recomputes spend priority over charged windows to order candidates inside a band tier, but the band itself and every eligibility check read the raw headroom and runway, so a charge never moves a candidate between bands and a negative projection never invents an exhaustion hold.
-Automatic placement commits its chosen route in the existing transaction, so the next start sees that choice without an additional allowance reservation.
+| Window | A Fable task | Any other task |
+| --- | --- | --- |
+| Claude's week | 1.5 | 0.5 |
+| Claude's own week for Fable | 4.5 | none |
+| Any other provider's window longer than five hours | 1 | 1 |
+| Five hours or less, any provider | 6 | 2 |
+
+The costs for five hours or less are an untested guess: no finished task's share of such a window was measured.
+A window for one model counts only that model's tasks.
+The score is the spend priority of `docs/quota.md`,
+"Spend priority",
+over what is left after the set-aside,
+never below 0;
+a window of five hours or less with nothing left after it scores the account 0.
+A window that has not started keeps its whole 100%, since a reading with less than that and no reset has no pace.
+
+Tasks on every computer count together, whichever computer the account is picked for.
+Claude's pool by the sign-in the reading names,
+so one sign-in used on two computers is charged for the work on both;
+a task's bound account names its sign-in,
+or,
+before it has one,
+the account its newest routing named.
+Other providers' readings name no sign-in, so their tasks pool by provider.
+A computer that has not said its sign-ins since the home started matches its Claude tasks by account id alone.
+The first mate's own calls are not active tasks.
+An account whose reading has no time counts its running tasks alone.
+
+The task being placed is left out (`placing`): its routing row is already saved when its account is picked.
+Placements share one ordered preparation,
+decision and commitment chain (`Router.inOrder`),
+so each start sees the one before it as placed after the reading,
+and a burst within one reading period spreads.
+A review whose task row follows routing is created within that chain, including an independent repair assessment; computer facts and session reopening stay outside it.
+One evaluation's `PlacedWorkData` holds the active tasks and the readings,
+read once by `PlacedWorkScores.data` for every model and account it ranks;
+the query reads unclosed tasks alone,
+so it stays short on a long record and runs in the window's own process.
+
+The first mate's account keeps its 15% reserve after twice what active tasks and the new task set aside (`RESERVE_MARGIN`),
+since one task can cost well above the average;
+crew work takes the account only while more than 15% would stay.
+At 18% with nothing running, two Opus tasks start there and no Fable task does.
+The settings meters, 0% eligibility check, pins, requested tier and reset waits read the unadjusted meter.
+The allowance band does too, so a set-aside never moves a candidate between bands.
 
 ## Why this model on the task record
 
 The task record's fact strip ends with a Why this model disclosure (INF-1714, captain's pick A with the note to fold the model's reason into it and keep it off the hover preview; `ModelWhy` in `src/renderer/src/design/core/TaskFacts.tsx`); the crewmate summary shows none of it.
-Since INF-11730 (captain's pick A, steps in a row with allowance bars in the model box) it draws the three steps that chose the model, left to right: 1 Kind, the kind of work in words and what about it set the level; 2 Difficulty, the level it asked for, struck through beside the level that served when it fell, and why; 3 Model, the chosen model lit, with its allowance as a bar against the near-floor and its percent, why it won, its reading age, reset and any budget or placed-work estimate.
+Since INF-11730 (captain's pick A,
+steps in a row with allowance bars in the model box) it draws the three steps that chose the model,
+left to right:
+1 Kind,
+the kind of work in words and what about it set the level;
+2 Difficulty,
+the level it asked for,
+struck through beside the level that served when it fell,
+and why;
+3 Model,
+the chosen model lit,
+with its allowance as a bar against the near-floor and its percent,
+why it won,
+its reading age,
+reset,
+any budget and the points set aside for active tasks on the window its percent is read from.
 Under the chosen model sit the other models weighed at that level, each with its bar and why it did not take the work, dimmed when it could not (used up, cannot serve this turn, left out as the builder's provider, passed over for allowance), then how many offered models sit at no level.
 Kind and level are words (`src/shared/modelWhy.ts`), never the rule id or the classifier's stamp, which stay in Observe; the reason's sentence and the allowance's sentence (`modelReasonLine`, `modelChoiceLine`) are the drawing's accessible name.
 A named model draws Kind and Difficulty dashed as Not used; below 560 px the Model step moves under the other two.
 A model read from a spending budget names it beside its allowance, what it spent of the amount this period (`budget` on the candidate fact, `docs/quota.md`, "A spending budget").
 For a review whose provider the reviewer placement changed, the sentence names the model it passed over instead (`ModelChoice.reviewer`, the candidate marked `passedOver`): the other provider's model at the floor or on credits, or the builder's model that ranked ahead; and a pick that beat an avoided model is never called the only model.
 `modelChoiceOf` (`src/core/routing/modelChoice.ts`) builds `TaskDetail.modelChoice` from the same routing row `modelReasonOf` reads, and only while the record's model is the one it chose.
-The routing row's candidate facts carry each model's band, the near-floor percent that applied to it (`floorPercent`: 10 for a spending budget and 0 for an allowance; rows saved with 2 or 10 for an allowance still read), the score it ranked by, the raw score when placed work changed it, the account whose reading it used, when that reading was taken, when its limiting window resets and, for a budget's reading, the budget, and since INF-11730 the levels the model is placed at and its outcome (`chosen`, `could-take`, `used-up`, `cannot-serve`, `not-reached`, `reviewer`, `allowance` or `turns`), for every placed model the router weighed or never reached; its `unplaced` counts the offered models at no level, and its `selection` records the facts version, what decided (`named`, `pinned`, `band`, `spend-priority`, `recency`, `runway-order` or `only-candidate`), the decision's near-floor percent (each candidate's `floorPercent` overrides it where present), the computer, when models no allowance is read for took turns, `turns`, and, when the reviewer placement changed a review's pick, `reviewer` (`kept` or `away`, with the model it passed over).
+The routing row's candidate facts carry each model's band,
+the near-floor percent that applied to it (`floorPercent`:
+10 for a spending budget and 0 for an allowance;
+rows saved with 2 or 10 for an allowance still read),
+the score it ranked by,
+the raw score when active tasks changed it,
+the account whose reading it used,
+when that reading was taken,
+when its limiting window resets and,
+for a budget's reading,
+the budget,
+and since INF-11730 the levels the model is placed at and its outcome (`chosen`,
+`could-take`,
+`used-up`,
+`cannot-serve`,
+`not-reached`,
+`reviewer`,
+`allowance` or `turns`),
+for every placed model the router weighed or never reached;
+its `unplaced` counts the offered models at no level,
+and its `selection` records the facts version,
+what decided (`named`,
+`pinned`,
+`band`,
+`spend-priority`,
+`recency`,
+`runway-order` or `only-candidate`),
+the decision's near-floor percent (each candidate's `floorPercent` overrides it where present),
+the computer,
+when models no allowance is read for took turns,
+`turns`,
+and,
+when the reviewer placement changed a review's pick,
+`reviewer` (`kept` or `away`,
+with the model it passed over).
 A model the person named or pinned shows that reason and no comparison; a choice recorded before the bands reads "Comparison not recorded".
 `modelReasonOf` adds the work's kind, whether it is an operation, and why a level that fell could not serve (`fell`: no model placed there, every one used up, none could serve this turn, or a mix), read from those outcomes; `modelChoiceOf` adds the models that could not take the work (`dropped`) and `unplaced`.
 A row saved before levels and outcomes draws what it holds: the models its saved status marks are dimmed with that outcome (used up, left out as the builder's provider), there is no count at no level, and a level that fell reads "No model at that level could take it".

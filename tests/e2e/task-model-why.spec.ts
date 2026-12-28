@@ -172,7 +172,7 @@ function startCrewTask(userDataDir: string): string {
         basis: "plan",
         basis_verified: true,
       },
-      { placed: { work: [], samples: [], charges: {} } },
+      { placed: { work: [] } },
     );
     // INF-1714's acceptance: the larger remaining allowance wins over a near-floor one.
     expect(routed?.choice).toEqual(CLAUDE);

@@ -50,7 +50,7 @@
   "modelWhyOutcomeTurns": "A alterné",
   "modelWhyOutcomeUsedUp": "Allocation épuisée",
   "modelWhyOutcomeUsedUpUntil": "Allocation épuisée jusqu’à {when}",
-  "modelWhyPlacedWork": "{points} points de travail déjà placés",
+  "modelWhyPlacedWork": "{points} points réservés au travail en cours",
   "modelWhyStepDifficulty": "2 Difficulté",
   "modelWhyStepKind": "1 Type",
   "modelWhyStepModel": "3 Modèle",

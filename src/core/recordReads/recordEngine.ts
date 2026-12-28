@@ -1,4 +1,3 @@
-import { PlacedWorkScores } from "../routing/placedWork";
 import { selectCardSlice } from "../storage/cardSearch";
 import { CostLimitStore } from "../storage/costLimitStore";
 import type { AppDatabase } from "../storage/db";
@@ -34,18 +33,14 @@ import { warmTaskRows } from "./warmTask";
  */
 const SESSION_STEP_BYTES = 16 * 1024 * 1024;
 
-/** Owns the reader's scoring state and one committed work snapshot per incoming batch. */
+/** Answers each incoming batch from one committed snapshot of the record. */
 export class RecordReadEngine {
-  private readonly scores: PlacedWorkScores;
-  private prices: Record<string, number> = {};
-  private readonly observations = new Map<string, string>();
   private readonly usage: UsageStore;
   private readonly costLimits: CostLimitStore;
   private readonly tasks: TaskStore;
   private readonly sessionTurns = new SessionTurnsReader(SESSION_STEP_BYTES);
   private readonly ledger: DecisionStore;
   private readonly events: TaskEventStore;
-  private tookUp = false;
 
   /**
    * `index` writes the record's word index on a connection of its own
@@ -62,12 +57,6 @@ export class RecordReadEngine {
     this.tasks = new TaskStore(db);
     this.ledger = new DecisionStore(db);
     this.events = new TaskEventStore(db);
-    this.scores = new PlacedWorkScores(db, {
-      getAllowancePrices: () => ({ ...this.prices }),
-      setAllowancePrices: (next) => {
-        this.prices = next;
-      },
-    });
   }
 
   batch(reads: Extract<RecordParent, { type: "batch" }>["reads"]): RecordChild[] {
@@ -86,34 +75,11 @@ export class RecordReadEngine {
     }
     try {
       return this.snapshot(() => {
-        for (const { request } of reads) {
-          if (request.kind !== "placed") continue;
-          this.prices = { ...request.input.prices, ...this.prices };
-          // Only a fresh reader takes up the caller's copy: a running one is
-          // ahead of any request already on its way.
-          if (!this.tookUp && request.input.learning) this.scores.takeUp(request.input.learning);
-          this.tookUp = true;
-          for (const observation of request.input.observations) {
-            // Callers replay current readings so a restarted reader can seed itself.
-            // Equal replays must not repeat learning's usage queries per start.
-            const value = JSON.stringify(observation.snapshot);
-            if (this.observations.get(observation.source) === value) continue;
-            this.scores.observe(observation.source, observation.snapshot);
-            this.observations.set(observation.source, value);
-          }
-        }
-        const placed = reads.find(
-          (read) => read.request.kind === "placed" && read.request.input.rows.length > 0,
-        );
-        const data =
-          placed?.request.kind === "placed"
-            ? this.scores.data(placed.request.input.now)
-            : undefined;
         return reads.map(({ id, request }): RecordChild => {
           const step = steps.get(id);
           if (step) return step;
           try {
-            return { type: "answer", id, answer: this.answer(request, data) };
+            return { type: "answer", id, answer: this.answer(request) };
           } catch (error) {
             return { type: "error", id, message: String(error) };
           }
@@ -138,10 +104,7 @@ export class RecordReadEngine {
     }
   }
 
-  private answer(
-    request: RecordRead,
-    data: ReturnType<PlacedWorkScores["data"]> | undefined,
-  ): RecordAnswer {
+  private answer(request: RecordRead): RecordAnswer {
     switch (request.kind) {
       case "tasks":
         return selectTasks(this.db, request.input);
@@ -151,14 +114,6 @@ export class RecordReadEngine {
         return selectCardSlice(this.db, request.input);
       case "taskMatches":
         return { matches: matchTasks(this.db, request.input) };
-      case "placed":
-        return {
-          data: data
-            ? this.scores.preparedCharges(request.input.rows, data, request.input.source)
-            : { work: [], samples: [], charges: {} },
-          prices: this.prices,
-          learning: this.scores.learned(),
-        };
       case "usageSummary":
         return this.usage.summary(request.input.query, {
           now: request.input.now,

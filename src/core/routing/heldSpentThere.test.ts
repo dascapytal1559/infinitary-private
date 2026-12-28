@@ -140,7 +140,7 @@ function startThere(said: ComputerSignIns) {
     quota: { latest: () => null, latestModels: () => null } as unknown as QuotaService,
     availableModels: () => [],
     slots,
-    placedWork: new PlacedWorkScores(db, settings),
+    placedWork: new PlacedWorkScores(db),
   });
   const pool = {
     ...computerPool(
@@ -155,7 +155,7 @@ function startThere(said: ComputerSignIns) {
   const shape: WorkShape = { kind: "unclear", kind_source: "none", intelligence: "high" };
   const routed = router.decide("task-1", "rework the sync engine", shape, {
     pool,
-    placed: { work: [], samples: [], charges: {} },
+    placed: { work: [] },
   });
   return { routed, failure: noModelThere(routed, "mini", "Mac mini") };
 }

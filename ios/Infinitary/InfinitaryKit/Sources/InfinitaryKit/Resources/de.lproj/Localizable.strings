@@ -3596,7 +3596,7 @@
 "modelWhyOutcomeTurns" = "Abwechselnd dran";
 "modelWhyOutcomeUsedUp" = "Aufgebraucht";
 "modelWhyOutcomeUsedUpUntil" = "Aufgebraucht bis %1$@";
-"modelWhyPlacedWork" = "%1$@ Arbeitspunkte bereits verteilt";
+"modelWhyPlacedWork" = "%1$@ Punkte für laufende Arbeit reserviert";
 "modelWhyStepDifficulty" = "2 Schwierigkeit";
 "modelWhyStepKind" = "1 Art";
 "modelWhyStepModel" = "3 Modell";

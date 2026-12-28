@@ -3596,7 +3596,7 @@
 "modelWhyOutcomeTurns" = "輪流接手";
 "modelWhyOutcomeUsedUp" = "已用完";
 "modelWhyOutcomeUsedUpUntil" = "%1$@ 前已用完";
-"modelWhyPlacedWork" = "已分配的工作量：%1$@ 分";
+"modelWhyPlacedWork" = "為進行中的工作預留：%1$@ 分";
 "modelWhyStepDifficulty" = "2 難度";
 "modelWhyStepKind" = "1 類型";
 "modelWhyStepModel" = "3 模型";

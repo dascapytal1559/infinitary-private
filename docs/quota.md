@@ -410,7 +410,8 @@ The fact lives on the account's registry row (`cutOff`, additive: a row an older
 
 Spend priority says how urgently an allowance should be used before it expires, and it ranks both the models and the accounts (`scopeSignals` in `src/shared/quotaSignals.ts`).
 
-- Each window longer than five hours scores its share left over its share of time left, so 1 is an even pace; the scope takes the lowest score, clamped to 100 either way.
+- Each window longer than five hours scores its share left over its share of time left, so 1 is an even pace; the scope takes the lowest score.
+  A score has no upper limit, so two accounts in their last hours stay in order; the share of time left counts as at least 0.1%.
   A scope with no window longer than five hours is scored by all its windows.
 - The one score ranks both the models at a level, across providers, and the accounts that serve a model.
 - A non-budget cycle longer than a day weighs its score by how near its reset is (`expiryWeightForDays`):
@@ -422,12 +423,15 @@ Spend priority says how urgently an allowance should be used before it expires, 
   A cycle of a day or less, and any spending budget ("A spending budget" above), keep weight 1, so pay-per-use spend is never pulled in on its last day.
 - Past burn is not subtracted: what was spent says nothing about whether the rest will be used.
 - A long window that has not started counts as a full share: a scope with no other scores 1.
-- A window of five hours or less joins the score only when work already running is charged past what it has left (`docs/routing.md`, "Placed work in the ranking"): the score is then capped at that remainder, 0 or below.
+- A window of five hours or less joins the score only when it has nothing left once active tasks are set aside (`docs/routing.md`, "Active tasks in the ranking"): the score is then 0.
+- No score is below 0.
 - A window with no usable pace leaves the whole scope unmeasured, a five-hour one included.
 
 Only a used-up allowance, and a spending budget at 10% left (`CREW_NEAR_FLOOR_PERCENT`, since a budget caps real money), rank after every other allowance.
 An allowance with anything left, for an account or a model on one level, ranks by spend priority alone: no 10% line and no 2% last-day line, so an account with 2% left an hour before its reset goes first.
-The first mate's own 15% reserve (`FLAGSHIP_RESERVE_FLOOR_PERCENT`, defined in `src/shared/quotaSignals.ts`) is separate and stays, and running tasks still lower a score (`PlacedWorkScores`).
+The first mate's own 15% reserve (`FLAGSHIP_RESERVE_FLOOR_PERCENT`,
+defined in `src/shared/quotaSignals.ts`) is separate and stays,
+and active tasks lower a score by a small fixed cost each (`PlacedWorkScores`).
 Saved records that carry a 10% or 2% `floorPercent` still read as written.
 
 ## Which account serves
@@ -438,10 +442,13 @@ Only the home picks, on this Mac and for every computer, so a computer that runs
 
 - An account serves when it is on, signed in, needs no new sign-in and nothing withholds it: on a computer that runs work, a missing or outdated client its row names, or a standing refusal or lost sign-in, withholds it as the vault withholds its own.
 - The Prefer for crew work pin wins while it serves and its allowance is not spent.
-- The first mate's account is kept from crew work while its allowance is 15% or less (`FLAGSHIP_RESERVE_FLOOR_PERCENT`) after work already placed on it, or unread, unless it is the only account left; above that it is ranked like any other.
+- The first mate's account is kept from crew work while its allowance is 15% or less (`FLAGSHIP_RESERVE_FLOOR_PERCENT`) after twice what its active tasks and the new task set aside,
+  or unread,
+  unless it is the only account left;
+  above that it is ranked like any other.
 - Otherwise the allowance band, room and conserve as one tier, then spend priority ("Spend priority" above), then headroom rank the rest, an account whose allowance is spent passed over; accounts whose allowance is unknown or tied take turns, the least recently picked first.
   The home keeps when it last picked each account, its own by its id and a computer that runs work's by its key (`SelectionMarks`, `<accountId>@<deviceId>`); an account's first read after a restart takes its newest pick from the home's decision record (`DecisionStore.lastAccountPick`), so equal accounts keep taking turns across a restart on every computer.
-- The work already running on each account counts against its reading on every computer (`PlacedWorkScores`): a task on a computer that runs work charges that computer's reading of its account, never the home's.
+- Active tasks on every computer count against an account's reading on each (`PlacedWorkScores`; `docs/routing.md`, "Active tasks in the ranking"): Claude's by sign-in, other providers' together.
 - A reading older than 30 minutes (`READING_STALE_AFTER_MS`, the age a pushed reading turns stale) reads as unknown on every computer, never as room or as spent (`readingNow`).
 - A model a withheld account would serve gives the same downgrade words on every computer, naming the computer when it is not this Mac (`withheldModelsOf`, `Router.withheldCause`).
 - Disconnecting a Claude account moves its started tasks before removal using `AccountSelector.runOutTarget` on that computer, without treating the account as spent.

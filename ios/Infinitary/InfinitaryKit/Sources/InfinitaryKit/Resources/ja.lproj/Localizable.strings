@@ -3596,7 +3596,7 @@
 "modelWhyOutcomeTurns" = "順番に使用";
 "modelWhyOutcomeUsedUp" = "使い切り";
 "modelWhyOutcomeUsedUpUntil" = "%1$@ まで使い切り";
-"modelWhyPlacedWork" = "割り当て済みの作業：%1$@ポイント";
+"modelWhyPlacedWork" = "進行中の作業用に確保：%1$@ポイント";
 "modelWhyStepDifficulty" = "2 難易度";
 "modelWhyStepKind" = "1 種類";
 "modelWhyStepModel" = "3 モデル";

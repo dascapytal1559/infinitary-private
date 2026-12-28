@@ -765,10 +765,8 @@ The format revision stays at 1.
 
 ## Learned allowance prices
 
-INF-443 piece 3 keeps learned points per dollar in the existing settings row `allowance-prices`, keyed by login pool and window.
-Older builds ignore that setting and the additional candidate charge facts in `decisions.facts_json`.
+This build neither reads nor writes the settings row `allowance-prices` an older build filled (`docs/saved-data/active-task-charges.md`).
 The optional `usage_events_account_at` index on `(account_id, at)` is installed on opening the current schema, without a migration version or changed table shape.
-The observation intervals themselves are not saved.
 
 ## A task's short title
 

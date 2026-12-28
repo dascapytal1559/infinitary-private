@@ -51,7 +51,13 @@ function seedCards(userDataDir: string, taskId: string): void {
     broadcastCards: () => {},
     broadcastThread: () => {},
   });
-  seedTask(tasks, { id: taskId, title: "Reproduce a slow record", status: "idle" });
+  // On request, so the boot never starts it: a start that fails deletes the task's cards.
+  seedTask(tasks, {
+    id: taskId,
+    title: "Reproduce a slow record",
+    status: "idle",
+    startPolicy: "on-request",
+  });
   for (let c = 0; c < 4; c++) {
     let cardId = "";
     let asked: number | undefined;

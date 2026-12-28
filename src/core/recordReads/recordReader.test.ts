@@ -1,19 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
-import { AT, CODEX, row, snapshot } from "../../../tests/helpers/placedWorkRecord";
+import { AT } from "../../../tests/helpers/placedWorkRecord";
 import type { HostChildProcess, HostChildSpawner } from "../host";
-import { buildModelsCatalog } from "../quota/catalog";
-import type { QuotaService } from "../quota/quotaService";
-import { AccountSelector } from "../routing/accountRouter";
-import { PlacedWorkScores } from "../routing/placedWork";
-import { Router } from "../routing/router";
-import { DecisionStore } from "../storage/decisionStore";
-import { SettingsStore } from "../storage/settingsStore";
 import { selectTasks } from "../storage/taskSelection";
 import { seedTask } from "../tasks/seedTask";
 import { queryTasksAsync } from "../tasks/taskQuery";
 import { TaskService } from "../tasks/taskService";
-import type { RecordAnswer, RecordChild, RecordParent, RecordRead } from "./protocol";
+import type { RecordChild, RecordParent, RecordRead } from "./protocol";
 import { RECORD_READER_TIMEOUTS, RecordReader } from "./recordReader";
 
 /** The transport boundary only: readiness and replies are controlled by each case. */
@@ -49,10 +42,10 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-// Regression: optional placement reads must be bounded, require explicit scoring data, and preserve task-search errors.
+// Regression: a hung read must be bounded and a task search's error preserved.
 describe("record reader failure boundaries", () => {
   it.each(["open", "answer"] as const)(
-    "bounds a hung %s, keeps routing and attachments available, and recovers search",
+    "bounds a hung %s, says so, and recovers search",
     async (phase) => {
       vi.useFakeTimers();
       vi.setSystemTime(AT);
@@ -68,51 +61,8 @@ describe("record reader failure boundaries", () => {
       const db = freshDatabase();
       const reader = new RecordReader(spawner, "record.sqlite");
       try {
-        const settings = new SettingsStore(db);
-        const decisions = new DecisionStore(db);
         const tasks = new TaskService({ db, now: () => AT });
         seedTask(tasks, { id: "resume", title: "Audit session report", status: "running" });
-        decisions.recordRouting({
-          taskId: "resume",
-          provider: CODEX.provider,
-          model: CODEX.id,
-          bucket: "medium",
-          served: "medium",
-          rule: "R4",
-          reasons: [],
-        });
-        const reading = row("codex", "home-codex", 84);
-        const rows = [reading];
-        const scores = new PlacedWorkScores(db, settings, (input) => reader.placed(input));
-        const synchronous = vi.spyOn(scores, "data").mockImplementation(() => {
-          throw new Error("main-thread history read");
-        });
-        const quota = {
-          latest: () => snapshot(AT, rows),
-          latestModels: () => buildModelsCatalog([CODEX], rows, new Date(AT).toISOString(), AT),
-        };
-        const accounts = new AccountSelector({
-          pool: {
-            list: () => [
-              { id: "home-codex", providerId: CODEX.provider, label: "Codex", enabled: true },
-            ],
-            pinnedAccount: () => undefined,
-            connectedSync: () => true,
-            withheldReason: () => undefined,
-            markSelected: () => {},
-          },
-          quota,
-          decisions,
-          placedWork: scores,
-          flagshipAccountId: () => null,
-        });
-        const router = new Router({
-          settings,
-          decisions,
-          quota: quota as QuotaService,
-          placedWork: scores,
-          availableModels: () => [CODEX],
-        });
         const reach = {
           select: (input: Parameters<typeof reader.tasks>[0]) => reader.tasks(input),
         };
@@ -125,10 +75,6 @@ describe("record reader failure boundaries", () => {
           reach,
         );
         const failedSearch = expect(searching).rejects.toThrow(`did not ${phase} in time`);
-        const preparing = scores.prepare(rows, AT);
-        const selecting = accounts.selectForSpawn("decision", CODEX.provider);
-        const resuming = accounts.reselectForResume("resume", "unavailable");
-        const routing = router.prepare();
         if (!peers[0]) throw new Error("reader did not open its transport");
         if (phase === "open") await vi.advanceTimersByTimeAsync(RECORD_READER_TIMEOUTS.openMs);
         // Each hung process ends only what it was reading, so the next one hangs too until none waits.
@@ -138,27 +84,6 @@ describe("record reader failure boundaries", () => {
             await vi.advanceTimersByTimeAsync(RECORD_READER_TIMEOUTS.answerMs);
           }
         await failedSearch;
-        const [data, account, resumed, prepared] = await Promise.all([
-          preparing,
-          selecting,
-          resuming,
-          routing,
-        ]);
-        expect(data.charges).toEqual({});
-        expect(scores.score(reading, AT, CODEX.id, data).charge).toBeUndefined();
-        expect(account).toBe("home-codex");
-        expect({ accountId: resumed.accountId, changed: resumed.changed }).toEqual({
-          accountId: "home-codex",
-          changed: true,
-        });
-        expect(
-          router.preview(
-            "Audit",
-            { kind: "implement", basis: "plan", basis_verified: true },
-            prepared,
-          )?.result.choice,
-        ).toMatchObject({ provider: CODEX.provider, id: CODEX.id });
-        expect(synchronous).not.toHaveBeenCalled();
         for (const hung of peers) expect(hung.kill).toHaveBeenCalledTimes(1);
 
         const before = peers.length;
@@ -282,8 +207,8 @@ describe("a read past its limit", () => {
 
   // The rule, for every order of events up to the bound: when a read passes its limit or its process
   // stops, only what that process was reading is refused, and every other read still gets its own
-  // answer; crewmates' starts and other reads take turns, so neither waits for two of the other's.
-  it("ends only itself, in every order of 7 starts, searches, answers, limits and stops", async () => {
+  // answer, in the order they were asked.
+  it("ends only itself, in every order of 10 searches, answers, limits and stops", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setImmediate", "clearImmediate"] });
     let cases = 0;
     const explore = async (order: readonly Event[]): Promise<void> => {
@@ -296,8 +221,8 @@ describe("a read past its limit", () => {
   });
 });
 
-const EVENTS = 7;
-type Event = "start" | "search" | "open" | "answer" | "limit" | "stop";
+const EVENTS = 10;
+type Event = "search" | "open" | "answer" | "limit" | "stop";
 
 /** Plays one order of events on a fresh reader, checks every read after each, and answers which may come next. */
 async function play(order: readonly Event[], drain: boolean): Promise<Event[]> {
@@ -307,40 +232,22 @@ async function play(order: readonly Event[], drain: boolean): Promise<Event[]> {
   const asked: string[] = [];
   let batches = 0;
   let reading: { id: number; name: string }[] = [];
-  let lastKind: string | undefined;
-  const kindOf = (name: string | undefined) => name?.split(" ")[0];
 
-  const ask = (kind: "start" | "search") => {
-    const name = `${kind} ${asked.length}`;
+  const ask = () => {
+    const name = `search ${asked.length}`;
     asked.push(name);
-    const read =
-      kind === "start"
-        ? reader
-            .placed({ rows: [], now: AT, observations: [], prices: { [name]: 1 } })
-            .then((answer) => Object.keys(answer.prices).join())
-        : reader
-            .closed({ text: name, recentFrom: AT, limit: 1 })
-            .then((answer) => answer.ids.join());
+    const read = reader.closed({ text: name, recentFrom: AT, limit: 1 });
     read.then(
-      (answer) => settled.set(name, `${settled.get(name) ?? ""}answered ${answer}`),
+      (answer) => settled.set(name, `${settled.get(name) ?? ""}answered ${answer.ids.join()}`),
       () => settled.set(name, `${settled.get(name) ?? ""}refused`),
     );
   };
   const happen = async (event: Event) => {
     const peer = peers.at(-1);
-    if (event === "start" || event === "search") ask(event);
+    if (event === "search") ask();
     if (event === "open") peer?.emit({ type: "ready" });
-    for (const { id, name } of event === "answer" ? reading : []) {
-      const answer: RecordAnswer =
-        kindOf(name) === "start"
-          ? {
-              data: { work: [], samples: [], charges: {} },
-              prices: { [name]: 1 },
-              learning: { readings: [], cycles: [] },
-            }
-          : { ids: [name], matches: {} };
-      peer?.emit({ type: "answer", id, answer });
-    }
+    for (const { id, name } of event === "answer" ? reading : [])
+      peer?.emit({ type: "answer", id, answer: { ids: [name], matches: {} } });
     if (event === "limit") vi.advanceTimersByTime(RECORD_READER_TIMEOUTS.answerMs);
     if (event === "stop") peer?.exit();
     if (event === "answer" || event === "limit" || event === "stop") {
@@ -354,13 +261,9 @@ async function play(order: readonly Event[], drain: boolean): Promise<Event[]> {
     for (const batch of sent.slice(batches)) {
       if (reading.length) throw new Error(`${order}: sent a read while another ran`);
       reading = batch.reads.map(({ id, request }) => ({ id, name: nameOf(request) }));
-      const kind = kindOf(reading[0]?.name);
-      const kept = asked.filter(
-        (name) => !expected.has(name) && !reading.some((read) => read.name === name),
-      );
-      if (kind === lastKind && kept.some((name) => kindOf(name) !== kind))
-        throw new Error(`${order}: two of one kind in a row while the other waited`);
-      lastKind = kind;
+      const first = asked.find((name) => !expected.has(name));
+      if (reading.length !== 1 || reading[0]?.name !== first)
+        throw new Error(`${order}: sent ${JSON.stringify(reading)} before ${first}`);
     }
     batches = sent.length;
     if (JSON.stringify([...settled].sort()) !== JSON.stringify([...expected].sort()))
@@ -378,7 +281,6 @@ async function play(order: readonly Event[], drain: boolean): Promise<Event[]> {
     if (drain && settled.size !== asked.length)
       throw new Error(`${order}: ${asked.length - settled.size} reads never settled`);
     return [
-      "start",
       "search",
       ...(opening() ? (["open"] as const) : []),
       ...(reading.length ? (["answer", "limit", "stop"] as const) : []),
@@ -389,7 +291,6 @@ async function play(order: readonly Event[], drain: boolean): Promise<Event[]> {
 }
 
 function nameOf(request: RecordRead): string {
-  if (request.kind === "placed") return Object.keys(request.input.prices).join();
   if (request.kind === "closed") return request.input.text;
   throw new Error(`unexpected ${request.kind} read`);
 }

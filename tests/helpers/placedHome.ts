@@ -354,7 +354,7 @@ export function startPlacedHome(options: {
         availableModels: () => routing.available,
         slots,
         // Each model is ranked on the account bound to serve it, as `createServices` routes.
-        placedWork: new PlacedWorkScores(db, settings),
+        placedWork: new PlacedWorkScores(db),
       })
     : undefined;
   // A task that moves home keeps its working copy here, in the real workspace.

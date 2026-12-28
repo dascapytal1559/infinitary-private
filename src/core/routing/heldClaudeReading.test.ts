@@ -190,14 +190,14 @@ describe("a held Claude account's last reading in routing", () => {
 
   it("ranks the model on its account for crew routing, naming when the held reading was measured", () => {
     const db = openInMemoryDatabase();
-    const scores = new PlacedWorkScores(db, new SettingsStore(db));
+    const scores = new PlacedWorkScores(db);
     const latest = snapshot("renewal_unchanged");
     const [ranked] = scores.catalog(
       [{ provider: "claude", id: "claude-fable-5-2", label: "Claude Fable 5.2" }],
       latest.providers,
       NOW,
       () => HELD,
-      scores.data(NOW),
+      scores.data(latest.providers, NOW),
     );
     expect(ranked).toMatchObject({
       accountId: HELD,

@@ -3992,7 +3992,7 @@
     <string name="modelWhyOutcomeTurns">轮流接手</string>
     <string name="modelWhyOutcomeUsedUp">已用完</string>
     <string name="modelWhyOutcomeUsedUpUntil">%1$s 前已用完</string>
-    <string name="modelWhyPlacedWork">已分配的工作量：%1$s 分</string>
+    <string name="modelWhyPlacedWork">为进行中的工作预留：%1$s 分</string>
     <string name="modelWhyStepDifficulty">2 难度</string>
     <string name="modelWhyStepKind">1 类型</string>
     <string name="modelWhyStepModel">3 模型</string>

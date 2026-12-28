@@ -136,7 +136,7 @@ function routing(vault: AccountVault) {
     decisions: new DecisionStore(db),
     accountModels: () => vault.availableModelsByAccount(),
   });
-  return { quota, router, selector, placed: { work: [], samples: [], charges: {} } };
+  return { quota, router, selector, placed: { work: [] } };
 }
 
 function program(scenario: AgyScenario) {

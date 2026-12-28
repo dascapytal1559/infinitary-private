@@ -338,18 +338,6 @@ export class SettingsStore {
     return value;
   }
 
-  /** Learned points per listed-price dollar, keyed by login pool and window (INF-443). */
-  getAllowancePrices(): Record<string, number> {
-    const parsed = z
-      .record(z.string(), z.number().positive().finite())
-      .safeParse(this.get("allowance-prices"));
-    return parsed.success ? parsed.data : {};
-  }
-
-  setAllowancePrices(prices: Record<string, number>): void {
-    this.set("allowance-prices", prices);
-  }
-
   /** The first mate's reader offers by account id (docs/quota.md, "Offering a reader"). */
   allowanceReaderOffers(): AllowanceReaderOffers {
     const parsed = allowanceReaderOffersSchema.safeParse(this.get("allowance-reader-offers"));

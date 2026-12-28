@@ -4123,7 +4123,7 @@
     <string name="modelWhyOutcomeTurns">Took turns</string>
     <string name="modelWhyOutcomeUsedUp">Used up</string>
     <string name="modelWhyOutcomeUsedUpUntil">Used up until %1$s</string>
-    <string name="modelWhyPlacedWork">%1$s points of work already placed</string>
+    <string name="modelWhyPlacedWork">%1$s points set aside for work in progress</string>
     <string name="modelWhyStepDifficulty">2 Difficulty</string>
     <string name="modelWhyStepKind">1 Kind</string>
     <string name="modelWhyStepModel">3 Model</string>

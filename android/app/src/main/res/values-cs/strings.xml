@@ -4385,7 +4385,7 @@
     <string name="modelWhyOutcomeTurns">Střídal se</string>
     <string name="modelWhyOutcomeUsedUp">Vyčerpáno</string>
     <string name="modelWhyOutcomeUsedUpUntil">Vyčerpáno do %1$s</string>
-    <string name="modelWhyPlacedWork">Body už přidělené práce: %1$s</string>
+    <string name="modelWhyPlacedWork">Body vyhrazené pro rozdělanou práci: %1$s</string>
     <string name="modelWhyStepDifficulty">2 Obtížnost</string>
     <string name="modelWhyStepKind">1 Druh</string>
     <string name="modelWhyStepModel">3 Model</string>

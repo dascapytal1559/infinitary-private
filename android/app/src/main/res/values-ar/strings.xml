@@ -4647,7 +4647,7 @@
     <string name="modelWhyOutcomeTurns">بالتناوب</string>
     <string name="modelWhyOutcomeUsedUp">مستنفد</string>
     <string name="modelWhyOutcomeUsedUpUntil">مستنفد حتى %1$s</string>
-    <string name="modelWhyPlacedWork">نقاط العمل الموزعة بالفعل: %1$s</string>
+    <string name="modelWhyPlacedWork">نقاط محجوزة للعمل الجاري: %1$s</string>
     <string name="modelWhyStepDifficulty">2 الصعوبة</string>
     <string name="modelWhyStepKind">1 النوع</string>
     <string name="modelWhyStepModel">3 النموذج</string>

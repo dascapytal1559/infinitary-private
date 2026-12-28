@@ -8,7 +8,7 @@ import type { PreparedRouteOptions, RouteOptions } from "@core/routing/router";
 export async function preparePolicyOnlyRoute(
   options: RouteOptions = {},
 ): Promise<PreparedRouteOptions> {
-  return { ...options, placed: { work: [], samples: [], charges: {} } };
+  return { ...options, placed: { work: [] } };
 }
 
 export async function orderPolicyOnlyRoute<T>(operation: () => Promise<T>): Promise<T> {

@@ -1399,11 +1399,6 @@
     },
     {
       "from": "recordReads",
-      "to": "routing",
-      "why": "scores placed work"
-    },
-    {
-      "from": "recordReads",
       "to": "storage",
       "why": "searches tasks, sums usage, reads crewmates' turns and writes the word index"
     },

@@ -1188,7 +1188,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   and the main process keeps the newest matches of all the reads:
   a card's title sits beside its long body,
   so a record not yet in the system's cache takes seconds to read through,
-  and one read that long would hold back the starts and searches waiting behind it and could pass the process's answer limit.
+  and one read that long would hold back the searches waiting behind it and could pass the process's answer limit.
   A `text` search then ranks words found across each task's record after those title and goal matches ("Searching the record by its words" below).
   The record process starts on the first read and goes once it has had nothing to read for a minute (`RECORD_READER_TIMEOUTS.idleMs`),
   so an app at rest holds no memory for it,
@@ -1200,8 +1200,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   which holds none of them after the computer itself restarts (`docs/delivery-rigor.md`,
   "A kept merge approval").
   The pass over closed tasks' leftover files reads there what live work holds (`RecordReader.retentionHolds`, `docs/task-retention.md`).
-  It is handed one read at a time,
-  crewmates' starts waiting together counting as one,
+  It is handed one read at a time, in the order they were asked,
   and each has `RECORD_READER_TIMEOUTS.answerMs` (10 seconds) from when the process starts on it:
   SQLite runs a read to its end,
   so a read past its limit is stopped by ending the process,

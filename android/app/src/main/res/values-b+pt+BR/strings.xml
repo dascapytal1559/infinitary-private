@@ -4254,7 +4254,7 @@
     <string name="modelWhyOutcomeTurns">Revezou</string>
     <string name="modelWhyOutcomeUsedUp">Esgotada</string>
     <string name="modelWhyOutcomeUsedUpUntil">Esgotada até %1$s</string>
-    <string name="modelWhyPlacedWork">%1$s pontos de trabalho já distribuídos</string>
+    <string name="modelWhyPlacedWork">%1$s pontos reservados para o trabalho em andamento</string>
     <string name="modelWhyStepDifficulty">2 Dificuldade</string>
     <string name="modelWhyStepKind">1 Tipo</string>
     <string name="modelWhyStepModel">3 Modelo</string>

@@ -3596,7 +3596,7 @@
 "modelWhyOutcomeTurns" = "Na zmianę";
 "modelWhyOutcomeUsedUp" = "Wyczerpany";
 "modelWhyOutcomeUsedUpUntil" = "Wyczerpany do %1$@";
-"modelWhyPlacedWork" = "Już przydzielona praca: %1$@ pkt";
+"modelWhyPlacedWork" = "Zarezerwowane na trwającą pracę: %1$@ pkt";
 "modelWhyStepDifficulty" = "2 Trudność";
 "modelWhyStepKind" = "1 Rodzaj";
 "modelWhyStepModel" = "3 Model";

@@ -50,7 +50,7 @@
   "modelWhyOutcomeTurns": "Abwechselnd dran",
   "modelWhyOutcomeUsedUp": "Aufgebraucht",
   "modelWhyOutcomeUsedUpUntil": "Aufgebraucht bis {when}",
-  "modelWhyPlacedWork": "{points} Arbeitspunkte bereits verteilt",
+  "modelWhyPlacedWork": "{points} Punkte für laufende Arbeit reserviert",
   "modelWhyStepDifficulty": "2 Schwierigkeit",
   "modelWhyStepKind": "1 Art",
   "modelWhyStepModel": "3 Modell",

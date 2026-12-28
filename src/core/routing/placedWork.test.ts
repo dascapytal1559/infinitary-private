@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { computerSelectors } from "../../../tests/helpers/accountSelectors";
 import { fakeCrewmate, setup } from "../../../tests/helpers/crewHarness";
 import { freshDatabase } from "../../../tests/helpers/database";
-import { AT, CODEX, FINISHED, GROK, row, snapshot } from "../../../tests/helpers/placedWorkRecord";
+import { AT, CODEX, GROK, row, snapshot } from "../../../tests/helpers/placedWorkRecord";
 import { watchStatements } from "../../../tests/helpers/statementRuns";
 import { AccountSelectors, SelectionMarks } from "../computers/accountChoice";
 import { AutomaticPlacement } from "../placed/automaticPlacement";
@@ -16,76 +16,245 @@ import { buildModelsCatalog, effectiveFromProvider } from "../quota/catalog";
 import type { QuotaService } from "../quota/quotaService";
 import { DecisionStore } from "../storage/decisionStore";
 import { SettingsStore } from "../storage/settingsStore";
-import { UsageStore } from "../storage/usageStore";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { AccountSelector } from "./accountRouter";
 import { PlacedWorkScores } from "./placedWork";
 import { Router } from "./router";
 
-function world(samples = FINISHED, sampleModel = GROK, level = "medium", db = freshDatabase()) {
+/** The recorded readings were taken a minute before the starts they rank. */
+const READ_AT = AT - 60_000;
+const read = (...of: Parameters<typeof row>): QuotaProviderView => ({
+  ...row(...of),
+  measuredAt: READ_AT,
+});
+const OPUS = { provider: "anthropic-claude", id: "claude-opus-5-6", name: "Opus" };
+const FABLE = { provider: "anthropic-claude", id: "claude-fable-5-2", name: "Fable" };
+const DAY = 86_400_000;
+
+/** One Claude account's reading: the week, the week's own Fable window and the five hours, as given. */
+function claude(
+  accountId: string,
+  left: { week: number; days: number; fable?: number; session?: number; sessionUntriggered?: true },
+  account = `${accountId}@example.com`,
+): QuotaProviderView {
+  const week = { windowSeconds: 604_800, resetsAtMs: AT + left.days * DAY };
+  return {
+    ...read("claude", accountId),
+    account,
+    windows: [
+      { id: "seven_day", label: "Weekly", percentRemaining: left.week, ...week },
+      ...(left.fable !== undefined
+        ? [{ id: "model:fable", label: "Fable", percentRemaining: left.fable, ...week }]
+        : []),
+      ...(left.session !== undefined
+        ? [
+            {
+              id: "five_hour",
+              label: "Session",
+              percentRemaining: left.session,
+              windowSeconds: 18_000,
+              resetsAtMs: AT + 2 * 3_600_000,
+            },
+          ]
+        : []),
+      ...(left.sessionUntriggered
+        ? [{ id: "five_hour", label: "Session", percentRemaining: 100, windowSeconds: 18_000 }]
+        : []),
+    ],
+  };
+}
+
+function world(db = freshDatabase()) {
   const settings = new SettingsStore(db);
   const tasks = new TaskService({ db, now: () => AT });
   const decisions = new DecisionStore(db);
-  const usage = new UsageStore(db);
-  const scores = new PlacedWorkScores(db, settings);
-  const log = (taskId: string, cost: number, at: number, accountId = "mini-grok") =>
-    usage.record({
-      taskId,
-      accountId,
-      model: GROK,
-      usage: { cost, costSource: "listed-prices" },
-      at,
-    });
-  const seed = (id: string, deviceId?: string) =>
+  const scores = new PlacedWorkScores(db);
+  const seed = (id: string, status: "queued" | "running" | "idle" = "running", deviceId?: string) =>
     seedTask(tasks, {
       id,
       title: id,
-      status: "running",
+      status,
       ...(deviceId ? { deviceId } : {}),
-      createdAt: AT - 86400000,
+      createdAt: AT - DAY,
     });
-  const route = (id: string, model = GROK, level = "medium") =>
+  const route = (id: string, model = GROK, accountId?: string) =>
     decisions.recordRouting({
       taskId: id,
       provider: model.provider,
       model: model.id,
-      bucket: level,
-      served: level,
+      bucket: "medium",
+      served: "medium",
       rule: "R4",
       reasons: [],
+      ...(accountId
+        ? { facts: { kind: "routing-candidates" as const, candidates: [], accountId } }
+        : {}),
     });
-  for (const [i, cost] of samples.entries()) {
-    const id = `finished-${i}`;
-    seed(id);
-    route(id, sampleModel, level);
-    log(id, cost, AT - 3600000);
-    tasks.close(id, { status: "done", reason: "finished", actor: "host" });
-  }
-  const learn = () => {
-    const before = AT - 3600000;
-    scores.observe("mini", snapshot(before, [row("grok", "mini-grok", 38)]));
-    scores.observe("home", snapshot(before, [row("grok", "home-grok", 38)]));
-    log("firstmate", 289.61, AT - 1000);
-    log("firstmate", 0.6, AT - 1000, "home-grok");
-    scores.observe("mini", snapshot(AT, [row()]));
-    scores.observe("home", snapshot(AT, [row("grok", "home-grok")]));
+  /** A task routed an hour before the readings, now in `status`, bound to `accountId`. */
+  const earlier = (
+    id: string,
+    model: typeof GROK,
+    accountId: string,
+    status: "running" | "idle" = "running",
+    deviceId?: string,
+  ) => {
+    vi.setSystemTime(READ_AT - 3_600_000);
+    seedTask(tasks, {
+      id,
+      title: id,
+      status,
+      accountId,
+      ...(deviceId ? { deviceId } : {}),
+      createdAt: AT - DAY,
+    });
+    route(id, model, accountId);
+    vi.setSystemTime(AT);
   };
-  return { db, settings, tasks, decisions, scores, usage, log, seed, route, learn };
+  const pointsOn = (reading: QuotaProviderView, placing?: string) =>
+    Object.fromEntries(
+      scores
+        .score(reading, AT, undefined, scores.data([reading]), placing)
+        .charge!.windows.map((window) => [window.id, window.points]),
+    );
+  return { db, settings, tasks, decisions, scores, seed, route, earlier, pointsOn };
 }
+
+/** A pool of on, signed-in accounts of one provider, none pinned. */
+const poolOf = (providerId: string, ids: readonly string[]) => ({
+  list: () => ids.map((id) => ({ id, providerId, label: id, enabled: true })),
+  connectedSync: () => true,
+  withheldReason: () => undefined,
+  pinnedAccount: () => undefined,
+  markSelected: () => {},
+});
 
 beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(AT);
 });
 afterEach(() => vi.useRealTimers());
-describe("INF-443 learned placed-work ranking", () => {
-  it("replays the twelve-task burst through Router commits: four Grok, then eight Codex; the raw meter is unchanged", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(AT);
+
+// The person's rule (INF-1254): resting tasks no longer count against an account; ranking sets
+// aside a small fixed cost only for unclosed tasks that are running or were placed after the last
+// reading, so expiring allowance is used first.
+describe("active tasks in the ranking", () => {
+  it("scores 18% left with two tasks running and 0.297 days to go at 40", () => {
     const w = world();
-    w.learn();
-    const rows = [row(), row("codex", "mini-codex", 84)];
+    w.earlier("one", OPUS, "c1");
+    w.earlier("two", OPUS, "c1");
+    const reading = claude("c1", { week: 18, days: 0.297 });
+    const scored = w.scores.score(reading, AT, OPUS.id, w.scores.data([reading]));
+    // (18 - 2 x 0.5) / (0.297 / 7 x 100) x 10.
+    expect(scored.spendPriority).toBeCloseTo(40.07, 2);
+    expect(scored.charge).toMatchObject({
+      accountId: "c1",
+      measuredAt: READ_AT,
+      source: "all",
+      activeTasks: 2,
+      windows: [{ id: "seven_day", points: 1, percentRemaining: 18 }],
+    });
+    w.db.close();
+  });
+
+  it("counts a running task and one placed since the reading, never a resting, closed or being-placed one", () => {
+    const w = world();
+    const reading = read("grok", "home-grok");
+    w.earlier("resting", GROK, "home-grok", "idle");
+    expect(w.pointsOn(reading)).toEqual({ weekly: 0 });
+    w.earlier("running", GROK, "home-grok");
+    expect(w.pointsOn(reading)).toEqual({ weekly: 1 });
+    w.seed("just-placed", "queued");
+    w.route("just-placed");
+    expect(w.pointsOn(reading)).toEqual({ weekly: 2 });
+    // The task an account is being picked for has its routing row already.
+    expect(w.pointsOn(reading, "just-placed")).toEqual({ weekly: 1 });
+    // A reading taken since shows what a queued task has used so far.
+    expect(w.pointsOn({ ...reading, measuredAt: AT + 1 })).toEqual({ weekly: 1 });
+    w.tasks.close("running", { status: "done", reason: "finished", actor: "host" });
+    expect(w.pointsOn(reading)).toEqual({ weekly: 1 });
+    w.db.close();
+  });
+
+  it.each([
+    { model: OPUS, points: { seven_day: 0.5, "model:fable": 0, five_hour: 2 } },
+    { model: FABLE, points: { seven_day: 1.5, "model:fable": 4.5, five_hour: 6 } },
+  ])("sets aside $model.name's fixed cost on each Claude window", ({ model, points }) => {
+    const w = world();
+    w.earlier("running", model, "c1");
+    expect(w.pointsOn(claude("c1", { week: 60, days: 3, fable: 70, session: 80 }))).toEqual(points);
+    w.db.close();
+  });
+
+  it.each([
+    { provider: "codex", model: CODEX },
+    { provider: "grok", model: GROK },
+    {
+      provider: "antigravity",
+      model: { provider: "google-antigravity", id: "gemini-4-neon", name: "Gemini" },
+    },
+  ])("sets aside one point a task on $provider's week", ({ provider, model }) => {
+    const w = world();
+    w.earlier("running", model, "account");
+    expect(w.pointsOn(read(provider, "account", 60))).toEqual({ weekly: 1 });
+    w.db.close();
+  });
+
+  it("scores an account 0 once active tasks take all its five hours have left, and never below 0", () => {
+    const w = world();
+    for (const id of ["one", "two"]) w.earlier(id, OPUS, "c1");
+    const score = (left: Parameters<typeof claude>[1]) => {
+      const reading = claude("c1", left);
+      return w.scores.score(reading, AT, OPUS.id, w.scores.data([reading])).spendPriority;
+    };
+    expect(score({ week: 60, days: 0.5, session: 5 })).toBeGreaterThan(0);
+    expect(score({ week: 60, days: 0.5, session: 4 })).toBe(0);
+    expect(score({ week: 60, days: 0.5, session: 1 })).toBe(0);
+    expect(score({ week: 0.5, days: 0.5 })).toBe(0);
+    w.db.close();
+  });
+
+  it("still scores an account whose five hours have not started", () => {
+    const w = world();
+    w.earlier("running", OPUS, "c1");
+    const reading = claude("c1", { week: 18, days: 0.297, sessionUntriggered: true });
+    // (18 - 0.5) / (0.297 / 7 x 100) x 10.
+    expect(
+      w.scores.score(reading, AT, OPUS.id, w.scores.data([reading])).spendPriority,
+    ).toBeCloseTo(41.25, 2);
+    w.db.close();
+  });
+
+  // "Count tasks on both computers by activity running, not status; pool Claude accounts by
+  // sign-in, others by provider."
+  it("counts work on every computer: Claude's by sign-in, other providers' together", () => {
+    const w = world();
+    const home = claude("home-one", { week: 60, days: 3 }, "one@example.com");
+    const mini = claude("mini-one", { week: 60, days: 3 }, "one@example.com");
+    const other = claude("home-two", { week: 60, days: 3 }, "two@example.com");
+    w.scores.observe([mini]);
+    w.earlier("there", OPUS, "mini-one", "running", "mini");
+    w.earlier("here", OPUS, "home-one");
+    expect(w.pointsOn(home)).toEqual({ seven_day: 1 });
+    expect(w.pointsOn(mini)).toEqual({ seven_day: 1 });
+    expect(w.pointsOn(other)).toEqual({ seven_day: 0 });
+
+    // Routed there but not yet bound, its routing names the account by its key at the home.
+    w.seed("starting-there", "queued", "mini");
+    w.route("starting-there", OPUS, "mini-one@mini");
+    expect(w.pointsOn(home)).toEqual({ seven_day: 1.5 });
+
+    w.earlier("grok-there", GROK, "mini-grok", "running", "mini");
+    w.earlier("grok-here", GROK, "home-grok");
+    expect(w.pointsOn(read("grok", "home-grok"))).toEqual({ weekly: 2 });
+    expect(w.pointsOn(read("grok", "mini-grok"))).toEqual({ weekly: 2 });
+    w.db.close();
+  });
+
+  // INF-438's burst of twelve starts, replayed past the point where Grok's week gives out.
+  it("replays a burst through Router commits: Grok's expiring week first, then Codex; the raw meter is unchanged", () => {
+    const w = world();
+    const rows = [read(), read("codex", "mini-codex", 84)];
     const catalog = buildModelsCatalog([GROK, CODEX], rows, new Date(AT).toISOString(), AT);
     const router = new Router({
       settings: w.settings,
@@ -94,139 +263,53 @@ describe("INF-443 learned placed-work ranking", () => {
       quota: { latestModels: () => catalog, latest: () => snapshot(AT, rows) } as QuotaService,
       availableModels: () => [GROK, CODEX],
     });
-    const picked: string[] = [];
-    for (let i = 0; i < 12; i++) {
-      const id = `audit-${i}`;
-      w.seed(id, "mini");
-      picked.push(
-        router.decide(
-          id,
-          "Build the accepted audit piece",
-          {
-            kind: "implement",
-            basis: "plan",
-            basis_verified: true,
-          },
-          {
-            ...{
-              pool: {
-                available: [GROK, CODEX],
-                catalog: catalog.models,
-                readings: rows,
-                note: "Mac mini",
-              },
-            },
-            placed: w.scores.data(AT),
-          },
-        )!.choice!.provider,
-      );
-    }
-    // Grok's week is 33.9 hours from its reset, so it weighs 6.7 on the steep
-    // part of the curve and takes four tasks before its charged share falls
-    // under Codex's.
-    expect(picked).toEqual(["xai", "xai", "xai", "xai", ...Array<string>(8).fill("openai-codex")]);
+    const picked = Array.from({ length: 18 }, (_, index) => {
+      const id = `audit-${index}`;
+      w.seed(id);
+      return router.decide(
+        id,
+        "Build the accepted audit piece",
+        { kind: "implement", basis: "plan", basis_verified: true },
+        { placed: w.scores.data(rows) },
+      ).choice?.provider;
+    });
+    // Grok's 33.9 hours are 20.2% of its week and weigh 6.71, so each point is
+    // worth 0.333; Codex's 84% over 87.5% weighs 1.17 and scores 1.13. Grok's
+    // 19 points stay ahead until fewer than 3.4 are left, after sixteen tasks.
+    expect(picked).toEqual([
+      ...Array<string>(16).fill("xai"),
+      ...Array<string>(2).fill("openai-codex"),
+    ]);
     const facts = w.db
-      .prepare("SELECT facts_json FROM decisions WHERE task_id = 'audit-1' AND kind = 'routing'")
+      .prepare("SELECT facts_json FROM decisions WHERE task_id = 'audit-3' AND kind = 'routing'")
       .get() as { facts_json: string };
     const grok = JSON.parse(facts.facts_json).candidates.find(
       (c: { provider: string }) => c.provider === "xai",
     );
     expect(grok.percentRemaining).toBe(19);
-    expect(grok.charge.windows[0].pointsPerDollar).toBeCloseTo(38 / 290.21);
-    expect(grok.charge.windows[0].points).toBeGreaterThan(4);
-    expect(catalog.models.find((m) => m.provider === "grok")!.effectivePercentRemaining).toBe(19);
-    console.log(
-      JSON.stringify({
-        scenario: "INF-438 twelve-task replay",
-        picked,
-        secondGrokCandidate: grok,
-        rawMeter: 19,
-      }),
-    );
+    expect(grok.charge.windows[0].points).toBe(3);
     w.db.close();
   });
 
-  it("charges nothing until learning, keeps a learned price over restart/reset, and ignores duplicate or stale readings", () => {
+  it("counts active tasks toward the runway: they can make a window run out before its reset (INF-898)", () => {
     const w = world();
-    w.seed("new", "mini");
-    w.route("new");
-    w.scores.observe("mini", snapshot(AT, [row()]));
-    expect(w.scores.score(row(), AT, undefined, w.scores.data(AT)).charge!.windows[0]!.points).toBe(
-      0,
-    );
-    w.learn();
-    const price = w.settings.getAllowancePrices();
-    expect(Object.values(price)[0]).toBeGreaterThan(0);
-    w.scores.observe("mini", snapshot(AT, [row("grok", "mini-grok", 0)]));
-    w.scores.observe("mini", snapshot(AT + 1, [{ ...row(), stale: true }]));
-    expect(w.settings.getAllowancePrices()).toEqual(price);
-    const restarted = new PlacedWorkScores(w.db, new SettingsStore(w.db));
-    const reset = row("grok", "mini-grok", 100);
-    reset.windows[0]!.resetsAtMs! += 604800000;
-    restarted.observe("mini", snapshot(AT + 1000, [reset]));
-    expect(
-      restarted.score(reset, AT + 1000, undefined, restarted.data(AT + 1000)).charge!.windows[0]!
-        .points,
-    ).toBeGreaterThan(0);
-    w.db.close();
-  });
-
-  it("counts placed work toward the runway: a charge can make a window run out before its reset (INF-898)", () => {
-    const w = world();
-    w.learn();
     // 22% of Grok's week left with 33.9 hours to go lasts at its observed burn.
-    const reading = row("grok", "mini-grok", 22);
-    expect(effectiveFromProvider(reading, AT).lastsThroughReset).toBe(true);
-    expect(w.scores.score(reading, AT, undefined, w.scores.data(AT)).lastsThroughReset).toBe(true);
-    // One running task placed there brings the projection short of the reset.
-    w.seed("running", "mini");
-    w.route("running");
-    const scored = w.scores.score(reading, AT, undefined, w.scores.data(AT));
-    expect(scored.charge!.windows[0]!.points).toBeGreaterThan(2);
-    expect(scored.lastsThroughReset).toBe(false);
+    const reading = read("grok", "home-grok", 22);
+    const scored = () => w.scores.score(reading, AT, undefined, w.scores.data([reading]));
+    expect(scored().lastsThroughReset).toBe(true);
+    // At 80% used over 134.1 hours, the 20% two tasks leave lasts 33.5.
+    for (const id of ["one", "two"]) w.earlier(id, GROK, "home-grok");
+    expect(scored().lastsThroughReset).toBe(false);
+    // INF-1714: the set-aside orders candidates inside a band and never moves
+    // one between bands; only a fresh reading can.
+    expect(scored().band).toBe("room");
     w.db.close();
   });
 
-  it("subtracts metered usage, grows a large task from the conditional average, and releases only after a post-finish reading", () => {
+  it("keeps routing to an allowance active tasks have scored 0, and to a named model on it", () => {
     const w = world();
-    w.learn();
-    w.seed("running", "mini");
-    w.route("running");
-    const first = w.scores.score(row(), AT, undefined, w.scores.data(AT)).charge!.windows[0]!
-      .points;
-    w.log("running", 20, AT - 100);
-    const partial = w.scores.score(row(), AT, undefined, w.scores.data(AT)).charge!.windows[0]!
-      .points;
-    expect(partial).toBeCloseTo(
-      (FINISHED.reduce((sum, cost) => sum + cost, 0) / FINISHED.length - 20) * (38 / 290.21),
-    );
-    w.log("running", 30, AT + 100);
-    expect(
-      w.scores.score(row(), AT + 100, undefined, w.scores.data(AT + 100)).charge!.windows[0]!
-        .points,
-    ).toBeGreaterThan(partial);
-    w.tasks.close("running", { status: "done", reason: "finished", actor: "host" });
-    expect(
-      w.scores.score(row(), AT, undefined, w.scores.data(AT)).charge!.windows[0]!.points,
-    ).toBeGreaterThan(0);
-    w.scores.observe("mini", snapshot(AT + 200, [row("grok", "mini-grok", 18)]));
-    expect(
-      w.scores.score(row("grok", "mini-grok", 18), AT + 200, undefined, w.scores.data(AT + 200))
-        .charge!.windows[0]!.points,
-    ).toBe(0);
-    w.db.close();
-  });
-
-  it("can rank a charged allowance below zero without exhausting it or changing a pin", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(AT);
-    const w = world();
-    w.learn();
-    for (let i = 0; i < 12; i++) {
-      w.seed(`placed-${i}`, "mini");
-      w.route(`placed-${i}`);
-    }
-    const rows = [row()];
+    for (let index = 0; index < 20; index++) w.earlier(`running-${index}`, GROK, "home-grok");
+    const rows = [read("grok", "home-grok")];
     const catalog = buildModelsCatalog([GROK], rows, new Date(AT).toISOString(), AT);
     const router = new Router({
       settings: w.settings,
@@ -235,37 +318,32 @@ describe("INF-443 learned placed-work ranking", () => {
       quota: { latestModels: () => catalog, latest: () => snapshot(AT, rows) } as QuotaService,
       availableModels: () => [GROK],
     });
+    const placed = w.scores.data(rows);
+    const next = router.preview("Build", { kind: "implement", basis_verified: true }, { placed });
+    expect(next.result.choice).toMatchObject({ provider: "xai" });
+    expect(next.candidates?.[0]?.spendPriority).toBe(0);
+    // The rule: "Bands stay on raw readings": 19% read is above the floor.
+    expect(next.candidates?.[0]?.band).toBe("conserve");
     expect(
-      router.decide(
-        "next",
-        "Build",
-        { kind: "implement", basis_verified: true },
-        { placed: w.scores.data(AT) },
-      )!.choice,
-    ).toMatchObject({ provider: "xai" });
-    expect(
-      router.decide(
-        "pin",
-        "Build",
-        { kind: "unclear", override_model_id: GROK.id },
-        { placed: w.scores.data(AT) },
-      )!.choice,
+      router.preview("Build", { kind: "unclear", override_model_id: GROK.id }, { placed }).result
+        .choice,
     ).toMatchObject({ provider: "xai" });
     w.db.close();
   });
+
   // Regression: the responsiveness repair must preserve ordered commitment for simultaneous starts.
   it.each(["existing", "new"] as const)(
-    "orders nine simultaneous %s task starts through the committed placed-work score",
+    "orders nine simultaneous %s task starts through the score each committed start leaves",
     async (state) => {
       vi.useFakeTimers();
       vi.setSystemTime(AT);
       let w: ReturnType<typeof world> | undefined;
       const h = setup(fakeCrewmate(), {
         realRouter: (db) => {
-          const record = world(FINISHED, GROK, "medium", db);
+          const record = world(db);
           w = record;
-          record.learn();
-          const rows = [row("grok", "home-grok"), row("codex", "home-codex", 84)];
+          // The arithmetic of the twelve-task burst below, from 7%: four tasks fit.
+          const rows = [read("grok", "home-grok", 7), read("codex", "home-codex", 84)];
           return new Router({
             settings: record.settings,
             decisions: record.decisions,
@@ -318,14 +396,13 @@ describe("INF-443 learned placed-work ranking", () => {
     },
   );
 
-  it("concurrent Automatic starts see the first committed charge before either attaches to an account", async () => {
+  it("concurrent Automatic starts see the first start committed before either attaches to an account", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(AT);
     const w = world();
-    w.learn();
-    // 7% of Grok's week still scores above Codex's 84% until one task's
-    // charge is counted against it.
-    const rows = [row("grok", "home-grok", 7), row("codex", "home-codex", 84)];
+    // 4% of Grok's week still scores above Codex's 84% until one just-placed
+    // task's point is set aside from it.
+    const rows = [read("grok", "home-grok", 4), read("codex", "home-codex", 84)];
     const catalog = buildModelsCatalog([GROK, CODEX], rows, new Date(AT).toISOString(), AT);
     const router = new Router({
       settings: w.settings,
@@ -411,13 +488,6 @@ describe("INF-443 learned placed-work ranking", () => {
       expect(w.decisions.latestRouting(first.id)?.provider).toBe("xai");
       expect(w.decisions.latestRouting(second.id)?.provider).toBe("openai-codex");
       expect(w.tasks.get(first.id)?.accountId).toBeNull();
-      console.log(
-        JSON.stringify({
-          scenario: "concurrent Automatic starts before account attachment",
-          first: w.decisions.latestRouting(first.id),
-          second: w.decisions.latestRouting(second.id),
-        }),
-      );
     } finally {
       placement.dispose();
       feed.dispose();
@@ -425,89 +495,22 @@ describe("INF-443 learned placed-work ranking", () => {
     }
   });
 
-  it.each([4, 5])(
-    "needs five finished samples, widening model/level groups before charging (%s samples)",
-    (count) => {
-      const w = world(FINISHED.slice(0, count), GROK, "high");
-      w.learn();
-      w.seed("new", "mini");
-      w.route("new", { ...GROK, id: "grok-4.3" });
-      const points = w.scores.score(row(), AT, undefined, w.scores.data(AT)).charge!.windows[0]!
-        .points;
-      expect(points > 0).toBe(count >= 5);
-      w.db.close();
-    },
-  );
-
-  // INF-11370 (INF-11366's plan, part 1, gap 7): the home's one record gives
-  // every computer's selector the work running on each of its accounts.
-  it("charges a computer's own reading with the work running there, never with another computer's", () => {
-    const w = world();
-    w.learn();
-    w.scores.observe("studio", snapshot(AT, [row("grok", "studio-grok")]));
-    const charged = (source: string, accountId: string) =>
-      w.scores.score(row("grok", accountId), AT, undefined, w.scores.data(AT), source).charge
-        ?.windows[0]?.points;
-    expect(charged("mini", "mini-grok")).toBe(0);
-    expect(charged("studio", "studio-grok")).toBe(0);
-
-    // A task on the Mac mini, bound to its account there by id with the computer beside it.
-    w.seed("there", "mini");
-    w.route("there");
-    w.tasks.starts.dispatch("there", {
-      workspace: { repoDir: "", worktreeDir: "", branch: "" },
-      accountId: "mini-grok",
-      assignee: "crewmate",
-    });
-    const mini = charged("mini", "mini-grok");
-    expect(mini).toBeGreaterThan(0);
-    expect(charged("studio", "studio-grok")).toBe(0);
-
-    // The same work on the studio's account charges the studio's reading alike.
-    w.seed("elsewhere", "studio");
-    w.route("elsewhere");
-    w.tasks.starts.dispatch("elsewhere", {
-      workspace: { repoDir: "", worktreeDir: "", branch: "" },
-      accountId: "studio-grok",
-      assignee: "crewmate",
-    });
-    expect(charged("studio", "studio-grok")).toBeCloseTo(mini ?? 0);
-    expect(charged("mini", "mini-grok")).toBeCloseTo(mini ?? 0);
-    w.db.close();
-  });
-
   // INF-11370 (INF-11366's plan, part 1, gap 7): a computer that runs work
   // counts the work already running on each of its accounts when it picks
   // one, as this Mac does for its own.
   it("starts a task on the account with no work running, on a computer that runs work as on this Mac", async () => {
-    // Two Claude logins: each is its own allowance (Grok and Codex name no login).
+    // Two Claude logins: each is its own allowance (other providers' readings name no login).
     const fable = { provider: "anthropic-claude", id: "claude-fable-5-1", name: "Fable" };
     const reading = (id: string, remaining: number) => ({
-      ...row("claude", id, remaining),
+      ...read("claude", id, remaining),
       account: `${id}@example.com`,
     });
     const pickWithOneBusy = async (where: "mini" | null, busy: string) => {
-      const w = world(FINISHED, fable);
+      const w = world();
       const source = where ?? "home";
       const ids = [`${source}-a`, `${source}-b`];
-      w.scores.observe(
-        source,
-        snapshot(
-          AT - 3600000,
-          ids.map((id) => reading(id, 38)),
-        ),
-      );
-      for (const id of ids)
-        w.usage.record({
-          taskId: "firstmate",
-          accountId: id,
-          model: fable,
-          usage: { cost: 289.61, costSource: "listed-prices" },
-          at: AT - 1000,
-        });
       const readings = ids.map((id) => reading(id, 19));
-      w.scores.observe(source, snapshot(AT, readings));
-      w.seed("running", where ?? undefined);
+      w.seed("running", "running", where ?? undefined);
       w.route("running", fable);
       w.tasks.starts.dispatch("running", {
         workspace: { repoDir: "", worktreeDir: "", branch: "" },
@@ -538,7 +541,7 @@ describe("INF-443 learned placed-work ranking", () => {
         placedWork: w.scores,
         now: () => AT,
       });
-      w.seed("next", where ?? undefined);
+      w.seed("next", "running", where ?? undefined);
       const picked = await selectors.at(where).pickForSpawn("next", "anthropic-claude", {
         model: fable.id,
       });
@@ -551,229 +554,65 @@ describe("INF-443 learned placed-work ranking", () => {
     expect(await pickWithOneBusy(null, "b")).toBe("home-a");
   });
 
-  it("keeps Claude logins separate and learns each window independently", () => {
-    const w = world(FINISHED, { ...GROK, provider: "anthropic-claude", id: "claude-fable-5-1" });
-    const claude = (accountId: string, account: string, remaining: number): QuotaProviderView => ({
-      ...row("claude", accountId, remaining),
-      account,
-      windows: [
-        { ...row().windows[0]!, id: "seven_day", percentRemaining: remaining },
-        {
-          ...row().windows[0]!,
-          id: "five_hour",
-          percentRemaining: remaining,
-          windowSeconds: 18000,
-          resetsAtMs: AT + 3600000,
-        },
-      ],
-    });
-    w.scores.observe(
-      "home",
-      snapshot(AT - 1000, [
-        claude("c1", "one@example.com", 80),
-        claude("c2", "two@example.com", 80),
-      ]),
-    );
-    w.usage.record({
-      taskId: "firstmate",
-      accountId: "c1",
-      model: { provider: "anthropic-claude", id: "claude-fable-5-1" },
-      usage: { cost: 60 },
-      at: AT - 500,
-    });
-    const one = claude("c1", "one@example.com", 74);
-    one.windows[1]!.percentRemaining = 77;
-    const two = claude("c2", "two@example.com", 80);
-    w.scores.observe("home", snapshot(AT, [one, two]));
-    w.seed("claude-work");
-    w.route("claude-work", { ...GROK, provider: "anthropic-claude", id: "claude-fable-5-1" });
-    // Bind through the task owner; the other login must not inherit this work.
-    w.tasks.starts.dispatch("claude-work", {
-      workspace: { repoDir: "", worktreeDir: "", branch: "" },
-      accountId: "c1",
-      assignee: "crewmate",
-    });
-    const first = w.scores.score(one, AT, undefined, w.scores.data(AT)).charge!.windows;
-    expect(first[0]!.pointsPerDollar).toBeCloseTo(0.1);
-    expect(first[1]!.pointsPerDollar).toBeCloseTo(0.05);
-    expect(first[0]!.points).toBeCloseTo(first[1]!.points * 2);
-    expect(
-      w.scores
-        .score(two, AT, undefined, w.scores.data(AT))
-        .charge!.windows.every((window) => window.points === 0),
-    ).toBe(true);
-    w.db.close();
-  });
-
-  it("account selection records the charge and still uses actual headroom for the flagship reserve", async () => {
-    const w = world();
-    w.learn();
-    w.seed("placed", "mini");
-    w.route("placed");
-    const selector = new AccountSelector({
-      decisions: w.decisions,
-      placedWork: w.scores,
-      quota: { latest: () => snapshot(AT, [row()]) },
-      flagshipAccountId: () => null,
-      pool: {
-        list: () => [{ id: "mini-grok", providerId: "xai", label: "Grok", enabled: true }],
-        connectedSync: () => true,
-        withheldReason: () => undefined,
-        pinnedAccount: () => undefined,
-        markSelected: () => {},
-      },
-    });
-    expect(await selector.selectForSpawn("next", "xai")).toBe("mini-grok");
-    const saved = w.db.prepare("SELECT facts_json FROM decisions WHERE kind = 'account'").get() as {
-      facts_json: string;
-    };
-    const candidate = JSON.parse(saved.facts_json).candidates[0];
-    expect(candidate.percentRemaining).toBe(19);
-    expect(candidate.charge.windows[0].points).toBeGreaterThan(0);
-    w.db.close();
-  });
-
-  // INF-234: several crew starts within one reading period must not drain the
-  // first mate's account past its 15% reserve; raw percentRemaining on the
-  // record stays untouched.
-  it("reserves the first mate's account once placed work brings headroom to 15% or less", async () => {
-    const w = world();
-    w.learn();
-    const lastDayFlagship: QuotaProviderView = {
-      ...row("grok", "mini-grok", 19),
-      windows: [{ ...row("grok", "mini-grok", 19).windows[0]!, resetsAtMs: AT + 6 * 3600_000 }],
-    };
-    const freshSibling: QuotaProviderView = {
-      ...row("grok", "mini-grok-2", 80),
-      windows: [{ ...row("grok", "mini-grok-2", 80).windows[0]!, resetsAtMs: AT + 5 * 86_400_000 }],
-    };
-    w.scores.observe("mini", snapshot(AT, [lastDayFlagship, freshSibling]));
-    const selector = new AccountSelector({
-      decisions: w.decisions,
-      placedWork: w.scores,
-      quota: { latest: () => snapshot(AT, [lastDayFlagship, freshSibling]) },
-      flagshipAccountId: () => "mini-grok",
-      pool: {
-        list: () => [
-          { id: "mini-grok", providerId: "xai", label: "Personal", enabled: true },
-          { id: "mini-grok-2", providerId: "xai", label: "Work", enabled: true },
-        ],
-        connectedSync: () => true,
-        withheldReason: () => undefined,
-        pinnedAccount: () => undefined,
-        markSelected: () => {},
-      },
-    });
-    // Before work is placed, 19% > 15% in its last day beats the fresh sibling.
-    expect(await selector.selectForSpawn("burst-1", "xai")).toBe("mini-grok");
-    w.seed("burst-1", "mini");
-    w.route("burst-1");
-
-    // Once placed tasks charge mini-grok to 15% or less, the next start in the
-    // same reading period shifts to the sibling even though mini-grok's raw
-    // 19% reading and last-day spendPriority still beat it.
-    w.seed("burst-2", "mini");
-    w.route("burst-2");
-    expect(await selector.selectForSpawn("burst-3", "xai")).toBe("mini-grok-2");
-    const saved = w.db
-      .prepare(
-        "SELECT reasons_json, facts_json FROM decisions WHERE kind = 'account' AND task_id = 'burst-3'",
-      )
-      .get() as { reasons_json: string; facts_json: string };
-    const flagshipFact = JSON.parse(saved.facts_json).candidates.find(
-      (c: { accountId: string }) => c.accountId === "mini-grok",
-    );
-    expect(flagshipFact.percentRemaining).toBe(19);
-    expect(flagshipFact.status).toBe("skipped: reserved for the first mate");
-    expect(JSON.parse(saved.reasons_json).join(" ")).toContain("after placed work (19% read)");
-    w.db.close();
-  });
-  it("a fresh unpriced allowance keeps the old twelve-task order, without a one-task restriction", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(AT);
-    const w = world();
-    const rows = [row(), row("codex", "mini-codex", 84)];
-    w.scores.observe("mini", snapshot(AT, rows));
-    const catalog = buildModelsCatalog([GROK, CODEX], rows, new Date(AT).toISOString(), AT);
-    const router = new Router({
-      settings: w.settings,
-      decisions: w.decisions,
-      placedWork: w.scores,
-      quota: { latestModels: () => catalog, latest: () => snapshot(AT, rows) } as QuotaService,
-      availableModels: () => [GROK, CODEX],
-    });
-    for (let i = 0; i < 12; i++) {
-      const id = `cold-${i}`;
-      w.seed(id, "mini");
+  // "At 18% on the first mate's account 2 Opus starts land and no Fable."
+  it.each([
+    { model: OPUS, land: ["mate", "mate", "spare"] },
+    { model: FABLE, land: ["spare"] },
+  ])(
+    "lands $land.length starts of $model.name around the first mate's 15% at 18% left",
+    async ({ model, land }) => {
+      const w = world();
+      const rows = [
+        claude("mate", { week: 18, days: 0.297 }),
+        claude("spare", { week: 80, days: 5 }),
+      ];
+      const selector = new AccountSelector({
+        decisions: w.decisions,
+        placedWork: w.scores,
+        quota: { latest: () => snapshot(AT, rows) },
+        flagshipAccountId: () => "mate",
+        pool: poolOf(model.provider, ["mate", "spare"]),
+      });
+      const landed: (string | undefined)[] = [];
+      for (const [index] of land.entries()) {
+        const id = `burst-${index}`;
+        w.seed(id, "queued");
+        w.route(id, model, "mate");
+        landed.push(await selector.selectForSpawn(id, model.provider, { model: model.id }));
+      }
+      expect(landed).toEqual(land);
+      const saved = w.db
+        .prepare(
+          "SELECT reasons_json, facts_json FROM decisions WHERE kind = 'account' AND task_id = ?",
+        )
+        .get(`burst-${land.length - 1}`) as { reasons_json: string; facts_json: string };
+      // Two Opus starts before this one, or the first Fable: 18 - 2 x 1.5 either way.
+      expect(JSON.parse(saved.reasons_json).join(" ")).toContain(
+        "15% left after setting aside twice the running and new work (18% read)",
+      );
       expect(
-        router.decide(
-          id,
-          "Build",
-          { kind: "implement", basis_verified: true },
-          { placed: w.scores.data(AT) },
-        )?.choice?.provider,
-      ).toBe("xai");
-    }
-    expect(w.settings.getAllowancePrices()).toEqual({});
-    w.db.close();
-  });
+        JSON.parse(saved.facts_json).candidates.find(
+          (c: { accountId: string }) => c.accountId === "mate",
+        ),
+      ).toMatchObject({ percentRemaining: 18, status: "skipped: reserved for the first mate" });
+      w.db.close();
+    },
+  );
 
-  it("waits for three points of observed drop, not just a positive drop", () => {
+  // INF-2056 (the app froze for seconds every few seconds): one preview read
+  // the record again for every account of every model.
+  it("reads the active tasks once per routing preview, however many accounts and models", () => {
     const w = world();
-    w.scores.observe("mini", snapshot(AT - 1000, [row("grok", "mini-grok", 22)]));
-    w.log("firstmate", 60, AT - 500);
-    w.scores.observe("mini", snapshot(AT, [row("grok", "mini-grok", 20)]));
-    expect(w.settings.getAllowancePrices()).toEqual({});
-    w.scores.observe("mini", snapshot(AT + 1, [row()]));
-    expect(Object.values(w.settings.getAllowancePrices())).toEqual([3 / 60]);
-    w.db.close();
-  });
-
-  // INF-1714: an estimate of placed work orders candidates inside a band and
-  // never moves one between bands; only a fresh reading can.
-  it("keeps a charged allowance in the band of its unadjusted reading", () => {
-    const w = world();
-    w.learn();
-    const reading = row("grok", "mini-grok", 22);
-    w.seed("running", "mini");
-    w.route("running");
-    const scored = w.scores.score(reading, AT, undefined, w.scores.data(AT));
-    expect(scored.lastsThroughReset).toBe(false);
-    expect(scored.band).toBe("room");
-    expect(w.scores.score(row("grok", "mini-grok", 0), AT, undefined, w.scores.data(AT)).band).toBe(
-      "near_floor",
-    );
-    w.db.close();
-  });
-
-  // INF-2056 (the captain's app froze for seconds every few seconds): one
-  // preview read the finished tasks again for every account of every model.
-  it("reads placed and finished work once per routing preview, however many accounts and models", () => {
-    const w = world();
-    w.learn();
-    w.seed("running", "mini");
-    w.route("running");
+    w.earlier("running", GROK, "home-grok");
     const models = [GROK, { ...GROK, id: "grok-4.3" }, { ...GROK, id: "grok-4.1" }];
-    const rows = [row("grok", "home-grok", 84), row("grok", "mini-grok", 19)];
+    const rows = [read("grok", "home-grok", 84), read("grok", "mini-grok", 19)];
     const catalog = buildModelsCatalog(models, rows, new Date(AT).toISOString(), AT);
     const accounts = new AccountSelector({
       decisions: w.decisions,
       placedWork: w.scores,
       quota: { latest: () => snapshot(AT, rows) },
       flagshipAccountId: () => null,
-      pool: {
-        list: () =>
-          ["home-grok", "mini-grok"].map((id) => ({
-            id,
-            providerId: "xai",
-            label: id,
-            enabled: true,
-          })),
-        connectedSync: () => true,
-        withheldReason: () => undefined,
-        pinnedAccount: () => undefined,
-        markSelected: () => {},
-      },
+      pool: poolOf("xai", ["home-grok", "mini-grok"]),
     });
     const router = new Router({
       settings: w.settings,
@@ -783,62 +622,20 @@ describe("INF-443 learned placed-work ranking", () => {
       availableModels: () => models,
       crewAccount: (provider, model, placed) => accounts.crewAccount(provider, model, placed),
     });
-    const reads = w.scores as unknown as { work(): unknown; finished(now: number): unknown };
-    const work = vi.spyOn(reads, "work");
-    const finished = vi.spyOn(reads, "finished");
-    // INF-2255: one routing preview must not read identical usage totals or
-    // allowance prices again for each model and its account selection.
-    const score = vi.spyOn(w.scores, "score");
-    const prices = vi.spyOn(w.settings, "getAllowancePrices");
-    const sums = new Map<string, number>();
-    const restore = watchStatements(w.db.prepare("SELECT 1"), ({ method, source, args }) => {
-      if (method === "get" && source.includes("SUM(cost) AS logged")) {
-        const key = JSON.stringify(args);
-        sums.set(key, (sums.get(key) ?? 0) + 1);
-      }
+    let taskReads = 0;
+    const restore = watchStatements(w.db.prepare("SELECT 1"), ({ source }) => {
+      if (source.includes("FROM tasks")) taskReads++;
     });
     try {
       const preview = router.preview(
         "Build",
         { kind: "implement", basis_verified: true },
-        { placed: w.scores.data(AT) },
+        { placed: w.scores.data(rows) },
       );
-      expect(preview?.result.choice?.provider).toBe("xai");
-      expect(finished).toHaveBeenCalledTimes(1);
-      expect(work).toHaveBeenCalledTimes(1);
-      console.info(
-        JSON.stringify({
-          intent: "INF-2255 routing evaluation reads",
-          models: models.length,
-          accounts: rows.length,
-          workReads: work.mock.calls.length,
-          finishedReads: finished.mock.calls.length,
-          scoreCalls: score.mock.calls.length,
-          priceReads: prices.mock.calls.length,
-          usageReads: [...sums.values()].reduce((a, b) => a + b, 0),
-          uniqueUsageReads: sums.size,
-          repeatsPerUsageRead: [...new Set(sums.values())],
-          preview,
-        }),
-      );
-      expect(sums.size).toBe(FINISHED.length + 1);
-      expect([...sums.values()]).toEqual([...sums].map(() => 1));
-      expect(prices).toHaveBeenCalledTimes(1);
-      // A later evaluation sees new usage, rather than reusing this one's charge.
-      const before = preview?.candidates?.[0]?.charge?.windows[0]?.points;
-      w.log("running", Math.max(...FINISHED) + 1, AT + 1);
-      const next = router.preview(
-        "Build",
-        { kind: "implement", basis_verified: true },
-        { placed: w.scores.data(AT) },
-      );
-      expect(next?.candidates?.[0]?.charge?.windows[0]?.points).toBeGreaterThan(before!);
+      expect(preview.result.choice?.provider).toBe("xai");
+      expect(taskReads).toBe(1);
     } finally {
       restore();
-      score.mockRestore();
-      prices.mockRestore();
-      work.mockRestore();
-      finished.mockRestore();
       w.db.close();
     }
   });
@@ -847,14 +644,13 @@ describe("INF-443 learned placed-work ranking", () => {
   // model ranking and the account binding read the same reading.
   it("ranks a model by the account bound to serve it, and saves which one", () => {
     const w = world();
-    const rows = [row("grok", "home-grok", 84), row("grok", "mini-grok", 19)];
-    w.scores.observe("home", snapshot(AT, rows));
+    const rows = [read("grok", "home-grok", 84), read("grok", "mini-grok", 19)];
     const [best] = w.scores.catalog(
       [{ provider: "grok", id: GROK.id, label: "Grok" }],
       rows,
       AT,
       undefined,
-      w.scores.data(AT),
+      w.scores.data(rows),
     );
     expect(best).toMatchObject({ accountId: "home-grok", effectivePercentRemaining: 84 });
     const [bound] = w.scores.catalog(
@@ -862,12 +658,12 @@ describe("INF-443 learned placed-work ranking", () => {
       rows,
       AT,
       () => "mini-grok",
-      w.scores.data(AT),
+      w.scores.data(rows),
     );
     expect(bound).toMatchObject({
       accountId: "mini-grok",
       effectivePercentRemaining: 19,
-      measuredAt: AT,
+      measuredAt: READ_AT,
       resetsAtMs: rows[1]!.windows[0]!.resetsAtMs,
     });
     w.db.close();
@@ -878,14 +674,13 @@ describe("INF-443 learned placed-work ranking", () => {
   // unknown and never borrows a spent sibling's, which would drop the model.
   it("leaves a model unranked when the account bound to serve it has no reading of its own", () => {
     const w = world();
-    const rows = [row("grok", "home-grok", 0)];
-    w.scores.observe("home", snapshot(AT, rows));
+    const rows = [read("grok", "home-grok", 0)];
     const [model] = buildModelsCatalog([GROK], rows, new Date(AT).toISOString(), AT).models;
     if (!model) throw new Error("The catalog lists Grok.");
     expect(model.effectivePercentRemaining).toBe(0);
-    const [unread] = w.scores.catalog([model], rows, AT, () => "mini-grok", w.scores.data(AT));
+    const [unread] = w.scores.catalog([model], rows, AT, () => "mini-grok", w.scores.data(rows));
     expect(unread).toEqual({ provider: "grok", id: GROK.id, label: GROK.name });
-    const [spent] = w.scores.catalog([model], rows, AT, () => "home-grok", w.scores.data(AT));
+    const [spent] = w.scores.catalog([model], rows, AT, () => "home-grok", w.scores.data(rows));
     expect(spent).toMatchObject({ accountId: "home-grok", effectivePercentRemaining: 0 });
     w.db.close();
   });
@@ -897,7 +692,7 @@ describe("INF-443 learned placed-work ranking", () => {
 describe("a task whose project's allowed account has no room", () => {
   function limitedRouter(onSpentAt: (providers: string[], deviceId?: string) => void) {
     const w = world();
-    const rows = [row("grok", "home-grok", 84), row("grok", "mini-grok", 0)];
+    const rows = [read("grok", "home-grok", 84), read("grok", "mini-grok", 0)];
     const catalog = buildModelsCatalog([GROK], rows, new Date(AT).toISOString(), AT);
     const useOn: Record<string, readonly string[] | undefined> = {
       "home-grok": ["project-other"],
@@ -934,18 +729,18 @@ describe("a task whose project's allowed account has no room", () => {
         accounts.crewAccount(provider, model, placed, taskId),
       onSpentAt,
     });
-    return { w, accounts, router, useOn };
+    return { w, accounts, router, useOn, rows };
   }
 
   it("waits on its allowed account's spent allowance and binds no left-out account", async () => {
     const onSpentAt = vi.fn();
-    const { w, accounts, router } = limitedRouter(onSpentAt);
+    const { w, accounts, router, rows } = limitedRouter(onSpentAt);
     w.seed("waiting");
     const routed = router.decide(
       "waiting",
       "Build",
       { kind: "implement", basis: "plan", basis_verified: true },
-      { placed: w.scores.data(AT) },
+      { placed: w.scores.data(rows) },
     );
     // The model reads the allowed account's spent allowance: nothing is
     // chosen, and the run-out path hears which provider's allowance holds it.
@@ -956,14 +751,14 @@ describe("a task whose project's allowed account has no room", () => {
   });
 
   it("starts on the other account once its Use on lists the project", async () => {
-    const { w, accounts, router, useOn } = limitedRouter(() => {});
+    const { w, accounts, router, useOn, rows } = limitedRouter(() => {});
     w.seed("waiting");
     useOn["home-grok"] = ["project-other", "project-site"];
     const routed = router.decide(
       "waiting",
       "Build",
       { kind: "implement", basis: "plan", basis_verified: true },
-      { placed: w.scores.data(AT) },
+      { placed: w.scores.data(rows) },
     );
     expect(routed.choice?.id).toBe(GROK.id);
     expect(await accounts.selectForSpawn("waiting", "xai", { model: GROK.id })).toBe("home-grok");
