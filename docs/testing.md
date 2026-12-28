@@ -1670,7 +1670,7 @@ The phone release's call, which names no device, is dealt the same way as a requ
 A call that names a device, and a wait-clock or tool request, keep one job of the device they name, or of every device, matrix device `every`, whose gate runs every device's lanes from one build (INF-4241 piece 8).
 Each runs the disposable `scripts/test-phone.ts` gate for its devices only on the required `MAC_QUEUES.phone` queue, on its `phone_small` queue for a request the chooser dealt into one or two jobs, on the twin of either that a request's priority names ("A check's place in line"), and on its `release_phone` queue for the phone release's jobs ("Each Mac job's kind and size"), without an override or a fallback to another label.
 When the job fails, or a run on request records, it keeps native result bundles, logs, published-client results and connection readings in the `phone-results` artifact.
-The same command logs also live in the smaller `phone-logs` artifact, independently of the result bundles.
+The same command logs, and the `hung-*.txt` record and samples of a command past its deadline, also live in the smaller `phone-logs` artifact, independently of the result bundles.
 Each part's live simulator log lives in `phone-simulator-logs`, never in `phone-logs`, which keeps `phone-logs` within the app's 64 MiB artifact download.
 The pictures the journeys took live in the small `phone-pictures` artifact, exported from the result bundles by device and part.
 A failure on any device fails its job and the run, and a complete branch selection or a request with edited-part passes stops at the first failed part ("The phone check on request").
