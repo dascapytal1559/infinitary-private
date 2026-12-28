@@ -298,6 +298,8 @@ The strip is at most two parts: the status line, and under it what needs the cap
   An Override state names the holds the captain's recorded words pass, and says the merge goes without live proof when they pass it (`docs/delivery-rigor.md`, "The holds").
 - What needs the captain stands under the status line, in the open (`inf-foot-needs`), and only under a state that is not passing.
   A batch check that failed or paused says its batch's own words there, wrapped whole, followed by the link to the batch's pull request (`data-why="batch"`, `docs/forge.md` "Batches of your own").
+  A change its batches sent back says how often in a row under it (`data-history="batch"`), which opens to each reason.
+  That row's `data-inf-disclosure` identity is when each send-back was, so it stays as the reader left it while its checks are read again and starts shut after another send-back.
   Checks the app could not read say why there (`data-why="checks"`).
   A failed reading adds one row per failed check at the offered version (`checkVerdicts`, `src/core/orchestrator/checkVerdicts.ts`; nightly session audit finding 3).
   The row leads with the crewmate's recorded `check_change` classification - Caused by this change, Broken on main too, Suspected intermittent failure, or Cause not established - then the check's name in mono, on one line, the name cut by an ellipsis where the card is too narrow, so no verdict breaks inside a word.
