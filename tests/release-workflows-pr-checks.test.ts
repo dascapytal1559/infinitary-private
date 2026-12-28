@@ -199,9 +199,12 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     expect(sized).toBe(true);
     expect(mainFiles).toBe(true);
     expect(ci.jobs["code-checks"]?.steps).toContain(base);
+    // The parts the code checks counted measure from their base
+    // (tests/release-workflows-change-base.test.ts).
+    const counted = ci.jobs[WIDE]?.steps.find((step) => step.id === "base");
     for (const other of bases.slice(1)) {
       expect(other.uses).toBe(base?.uses);
-      expect(other.with).toEqual(shared);
+      if (other !== counted) expect(other.with).toEqual(shared);
     }
     // INF-2441 (captain's choice: "Run the tests that read each changed file
     // inside the pull request's build check"): the pull request's round of
@@ -465,7 +468,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     const machines = ciJobs(eventName);
     // The base step is the shared action, which reads the ref the change left.
     const from = eventName === "pull_request" ? "HEAD^1" : "origin/main";
-    for (const step of bases)
+    for (const step of bases.filter((base) => base !== counted))
       expect(workflowValue(step.with?.from ?? "", { github: { event_name: eventName } })).toBe(
         from,
       );

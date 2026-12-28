@@ -2,7 +2,7 @@ name: Find the change's base
 description: Name the commit a branch's change starts from, and the batch or practice version it is built on, if any.
 inputs:
   from:
-    description: The ref the change left, origin/main for a pushed branch and HEAD^1 for a pull request's merge commit
+    description: The ref the change left, origin/main for a pushed branch, HEAD^1 for a pull request's merge commit, or the `base` output of a job this one depends on
     required: true
   size-headroom:
     description: Set to true to also hand later steps SIZE_BASE, the commit the size headroom measures from
@@ -11,6 +11,9 @@ inputs:
     description: Set to true to also download the older files later steps read where the branch left main, and main's current ones
     default: "false"
 outputs:
+  base:
+    description: The commit the change is measured from, CHANGE_BASE, for a job that depends on this one to pass as its own `from`
+    value: ${{ steps.find.outputs.base }}
   batch:
     description: The batch or practice version the branch is built on, when the batch's own run checks it in its place; empty when it is built on none, or adds another change's work over it
     value: ${{ steps.find.outputs.batch }}
@@ -28,7 +31,14 @@ runs:
         OWN_BRANCH: ${{ github.ref_name }}
         DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       run: |
-        left=$(git merge-base "$FROM" HEAD)
+        # Main as it was when the run was created, so a main that gains the
+        # branch's own commits mid-run moves no job's base, nor a rerun's
+        # (main-at-start.py; docs/testing/one-base-per-run.md).
+        main=$FROM
+        if [ "$FROM" = origin/main ]; then
+          main=$(python3 -I "$GITHUB_ACTION_PATH/main-at-start.py" "$(git rev-parse origin/main)")
+        fi
+        left=$(git merge-base "$main" HEAD)
         base=$left
         # A practice version, the app's rehearsal of the next batch, is
         # published at refs/infinitary/practice/<id> only for a change told to
@@ -98,6 +108,7 @@ runs:
           fi
         fi
         echo "CHANGE_BASE=$base" >> "$GITHUB_ENV"
+        echo "base=$base" >> "$GITHUB_OUTPUT"
         in_batch=
         if [ "$base" != "$left" ]; then
           # Later checks read "built on the practice version <id>" back from
