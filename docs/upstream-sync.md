@@ -113,8 +113,8 @@ After every sync:
   the task and a reason,
   and wait for it to pass;
   a red run keeps the sync out of `main`.
-  Request every iPhone part of the phone check as below when phone inputs changed since the version the phone check last passed on or a merged phone change still waits for a TestFlight build,
-  even if the sync does not;
+  Request every iPhone part of the phone check as below unless it already passed at that commit,
+  whether or not the sync touches phone inputs;
   add one review read of the day's merges and every upstream commit touching a fork feature;
   file a ready-to-start fix task for each failure.
 - **A sync that touches phone inputs,
