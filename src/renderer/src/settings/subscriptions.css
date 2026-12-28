@@ -314,9 +314,14 @@
   color: var(--warn);
 }
 
-/* A score of many digits runs on into the gap before it, never into the menu. */
+/* A score of many digits runs on into the gap before it, never into the menu.
+   The padding keeps the focus ring off the digits, and the margin takes it
+   back so they still end under the column's heading. */
 .fm-subs-score {
   grid-column: 5;
+  padding-inline: var(--space-1);
+  margin-inline: calc(-1 * var(--space-1));
+  border-radius: var(--radius-s);
   display: inline-flex;
   align-items: baseline;
   justify-content: flex-end;
@@ -341,12 +346,6 @@
   font-size: var(--text-xs);
   font-weight: 400;
   color: var(--accent);
-}
-
-.fm-subs-score:focus-visible {
-  outline: none;
-  border-radius: var(--radius-s);
-  box-shadow: var(--focus-ring);
 }
 
 .fm-subs-menu {

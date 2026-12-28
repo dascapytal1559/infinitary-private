@@ -68,6 +68,7 @@ const MINI: DeviceSignIns = {
 
 const scoreIn = (id: string) =>
   document.querySelector(`[data-account-row="${id}"] [data-account-score]`);
+const digits = (id: string) => scoreIn(id)?.lastElementChild;
 const heads = () =>
   [...document.querySelectorAll<HTMLElement>(".fm-subs-score-head")].filter((head) =>
     head.checkVisibility(),
@@ -107,10 +108,10 @@ test("each computer's rows end with the home's scores under one head, next on on
   expect(scoreIn("acct_soon")?.textContent).toBe("next28");
   expect(scoreIn("acct_later")?.textContent).toBe("0.8");
   expect(heads().map((head) => head.textContent)).toEqual(["Score"]);
-  // The head and every score end on one line, the column's right edge.
+  // The head and every score's digits end on one line, the column's right edge.
   const right = (element: Element | null | undefined) => element?.getBoundingClientRect().right;
-  expect(right(scoreIn("acct_later"))).toBeCloseTo(right(scoreIn("acct_soon")) ?? 0, 0);
-  expect(right(heads()[0])).toBeCloseTo(right(scoreIn("acct_soon")) ?? 0, 0);
+  expect(right(digits("acct_later"))).toBeCloseTo(right(digits("acct_soon")) ?? 0, 0);
+  expect(right(heads()[0])).toBeCloseTo(right(digits("acct_soon")) ?? 0, 0);
 
   // Tab reaches the score from the row, and its label says what the figure means.
   const meaning =
