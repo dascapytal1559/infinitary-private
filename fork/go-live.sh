@@ -364,7 +364,8 @@ prune_copies() {
   set -- "$DATA_DIR".before-go-live-*
   for ((i = $#; i > 0; i--)); do
     copy=${!i}
-    [ -d "$copy" ] || continue
+    # A newer one is another run's, which may still be making it.
+    [ -d "$copy" ] && [[ ! "$copy" > "$keep" ]] || continue
     rm -rf "$copy/failed.app"
     commit=$(app_commit "$copy/Infinitary.app")
     if [ "$copy" = "$keep" ] || {

@@ -329,6 +329,20 @@ fi`);
       },
     );
 
+    // The change's review: a go-live run by hand may be copying the app while
+    // this one cleans up, and its copy has no note yet.
+    it("leaves alone a copy another run is still making", async () => {
+      const f = install();
+      const theirs = join(f.root, "data", copyName(Date.now() + 3_600_000));
+      builtFrom(join(theirs, "Infinitary.app"), "d".repeat(40));
+      f.opens(says(f.builds));
+
+      await f.run();
+
+      expect(f.installed()).toBe("new");
+      expect(readdirSync(theirs)).toEqual(["Infinitary.app"]);
+    });
+
     // The same choice after an update that ended badly: each leaves a copy, of
     // the app that stayed or of part of it, and the way back is two builds still.
     it.each([
