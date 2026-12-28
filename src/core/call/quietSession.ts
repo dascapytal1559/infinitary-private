@@ -226,9 +226,10 @@ export async function openQuietVoice(input: {
    * now would lose the answer, and a realtime transcript can follow it.
    */
   let answerOwed = false;
-  // A note or spoken result can also have a reply on the way, with no
-  // microphone turn taken. Only a move to change the Hold wait needs this.
-  let replyPending = false;
+  // A silent tool call answers a turn too. Remember its end even before
+  // Hold is pressed, without changing ordinary calls' quiet-move timing.
+  let reply: "requested" | "active" | "finished" | undefined;
+  const awaitingReply = () => (reply === undefined ? answerOwed : reply !== "finished");
   const endTurn = () => {
     turn = [];
     turnSpeaks = false;
@@ -242,7 +243,7 @@ export async function openQuietVoice(input: {
 
   const put = (to: VoiceSession | undefined, piece: Piece) => {
     if (!to) return;
-    if (asksForReply(piece)) replyPending = true;
+    if (asksForReply(piece)) reply = "requested";
     if (piece.kind === "audio")
       to.sendAudio(extended && piece.pcm === RELEASE_QUIET ? HELD_RELEASE_QUIET : piece.pcm);
     else if (piece.kind === "card") to.setCard(piece.note, piece.cards);
@@ -283,7 +284,7 @@ export async function openQuietVoice(input: {
       cut: () => {
         if (!live()) return;
         events.cut();
-        replyPending = false;
+        reply = undefined;
         if (holding || heldTurn || extended) {
           voiceUntil = 0;
           answerOwed = false;
@@ -328,6 +329,7 @@ export async function openQuietVoice(input: {
         reconnects = 0;
         endTurn();
         answerOwed = true;
+        if (reply === "finished") reply = undefined;
         if (item !== undefined) {
           const place: Said = { role: "USER", text: "" };
           said.push(place);
@@ -338,8 +340,13 @@ export async function openQuietVoice(input: {
       },
       provider: (event) => {
         if (!live()) return;
-        if (event.type === "response.created") replyPending = true;
-        if (event.type === "response.done") replyPending = false;
+        if (event.type === "response.created") reply = "active";
+        // A result requested during this response starts its own reply only
+        // after the adapter handles this done event. Keep the socket for it.
+        if (event.type === "response.done" && reply !== "requested") {
+          reply = "finished";
+          if (heldTurn && turnSpeaks) alignWait();
+        }
         events.provider?.(event);
       },
       // A session that is closing still reports what it cost.
@@ -447,7 +454,7 @@ export async function openQuietVoice(input: {
     phase = "closed";
     closedAt = Date.now();
     answerOwed = false;
-    replyPending = false;
+    reply = undefined;
     session?.close();
     session = undefined;
     // Words a closed session wrote out but never completed are all it will
@@ -464,7 +471,7 @@ export async function openQuietVoice(input: {
   // until it cuts its own reply or finishes playing it, in either direction.
   const alignWait = () => {
     if (phase !== "open" || extended === heldTurn) return;
-    if (answerOwed || replyPending || voiceUntil > Date.now()) return;
+    if (awaitingReply() || voiceUntil > Date.now()) return;
     sleep(turnSpeaks);
     held = turn;
     restyled = false;
@@ -536,7 +543,7 @@ export async function openQuietVoice(input: {
     if (limits.sessionMs === undefined && !ending && !restyled) return;
     const left = (limits.sessionMs ?? Number.POSITIVE_INFINITY) - (now - openedAt);
     const quietMoment =
-      now - last >= MOMENT_MS && !turnSpeaks && !answerOwed && !(extended && replyPending);
+      now - last >= MOMENT_MS && !turnSpeaks && !(extended ? awaitingReply() : answerOwed);
     if (
       ending ||
       left <= times.moveByMs ||

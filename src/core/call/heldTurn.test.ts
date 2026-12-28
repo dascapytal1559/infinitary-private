@@ -50,6 +50,7 @@ async function call(longerWait = true, receive?: (pcm: Buffer, wait?: number) =>
   }[] = [];
   const results: string[] = [];
   const cuts: number[] = [];
+  const playback: Buffer[] = [];
   const ended: string[] = [];
   const attempts: number[] = [];
   let offline = false;
@@ -64,7 +65,9 @@ async function call(longerWait = true, receive?: (pcm: Buffer, wait?: number) =>
       },
     },
     events: {
-      audio() {},
+      audio(pcm) {
+        playback.push(pcm);
+      },
       cut() {
         cuts.push(Date.now());
       },
@@ -121,6 +124,7 @@ async function call(longerWait = true, receive?: (pcm: Buffer, wait?: number) =>
     send,
     current,
     cuts,
+    playback,
     results,
     ended,
     attempts,
@@ -492,6 +496,51 @@ describe("holding a spoken message", () => {
     },
   );
 
+  it.each(["before Hold", "after Hold", "after held speech"])(
+    "protects Standard speech when a silent response ends %s",
+    async (when) => {
+      const { session, send, current, audio } = await call(false);
+      try {
+        const { events } = current();
+        events.taken?.("move");
+        events.provider?.({ type: "response.created" });
+        if (when !== "before Hold") session.setHold?.(true);
+        if (when === "after held speech") await send(start);
+        events.provider?.({ type: "response.done" });
+        if (when === "before Hold") session.setHold?.(true);
+        if (when !== "after held speech") await send(start);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(current().wait).toBe(2_500);
+        expect(audio().equals(start)).toBe(true);
+      } finally {
+        session.close();
+      }
+    },
+  );
+
+  it("keeps the spoken work result queued behind a silent response", async () => {
+    const { session, send, current, playback } = await call(false);
+    try {
+      const { events } = current();
+      events.taken?.("build");
+      events.provider?.({ type: "response.created" });
+      events.work({ id: "build", request: "Check the build." });
+      session.sendResult("build", "The build passed.", true);
+      events.provider?.({ type: "response.done" });
+      session.setHold?.(true);
+      await send(start);
+      events.provider?.({ type: "response.created" });
+      events.audio(speech);
+      events.provider?.({ type: "response.done" });
+      expect(Buffer.concat(playback).equals(speech)).toBe(true);
+      await vi.advanceTimersByTimeAsync(5_000);
+      await send(continuation);
+      expect(current().wait).toBe(2_500);
+    } finally {
+      session.close();
+    }
+  });
+
   it.each(["requested", "starting", "playing"])(
     "keeps a %s reply when Hold hears speech without a provider cut",
     async (state) => {
@@ -506,6 +555,7 @@ describe("holding a spoken message", () => {
         expect(cuts).toHaveLength(0);
         expect(answering.closed).toBe(false);
         expect(audio().equals(start)).toBe(true);
+        if (state === "requested") answering.events.provider?.({ type: "response.created" });
         if (state !== "playing") answering.events.audio(speech);
         answering.events.provider?.({ type: "response.done" });
         await send(continuation);
