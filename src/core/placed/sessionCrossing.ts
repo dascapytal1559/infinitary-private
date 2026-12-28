@@ -51,6 +51,8 @@ export const PLACED_SESSION_MEMBERS = {
   // Its own order (`background-commands.md`); an older computer is never asked.
   backgroundCommands: "serves",
   letGoIdle: "serves",
+  // Told with its conversation's state (`registered-stops.md`); an older computer tells none.
+  registeredStops: "serves",
   cutSummary: {
     stays: "one-record",
     why: "only the watched time bounds' watcher calls it (`BoundsWatcher`), and only the first mate's seat, which the home alone holds, opens with watched bounds; a crewmate's conversation there carries none (`bounds` carries only `retries`)",
