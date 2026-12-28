@@ -4,13 +4,17 @@ import Testing
 
 /// INF-17652's approved plan: "hold pushes that change cards while a card moves, at most 0.9 seconds, applied in order,
 /// never answers to the phone's own requests", on the real kit code.
-@MainActor @Suite struct PhonePushHoldTests {
+@Suite struct PhonePushHoldTests {
     private enum Step: CaseIterable { case cardPush, otherPush, wholeRead, answer, moves, rests, wait }
 
     /// Rule: whatever order pushes, answers, a card's moves and rests and time come in, each push is applied once, in the
     /// order sent, at most 0.9 seconds after it arrived; one that changes a card is never applied while a card moves unless
     /// a push has waited that long or the whole list was read; and an answer is applied as it arrives.
     /// Every order of up to 6 steps, time passing half the longest wait at a step.
+    ///
+    /// The suite is not `@MainActor`, since a test in one runs on the main thread even when marked `nonisolated`: these
+    /// orders run without a pause for 14 to 33 seconds on a loaded Mac, and every other test that needs the main thread
+    /// would wait past its own 20 second limit.
     @Test func pushesWaitForAMovingCardAndKeepTheirOrder() {
         struct Frame { let id: Int; let step: Step; let at: ContinuousClock.Instant }
         let start = ContinuousClock.now
@@ -84,7 +88,7 @@ import Testing
         var closeCode: URLSessionWebSocketTask.CloseCode { .invalid }
     }
 
-    private func until(_ what: String, _ done: () -> Bool) async throws {
+    @MainActor private func until(_ what: String, _ done: () -> Bool) async throws {
         let deadline = ContinuousClock.now + .seconds(20)
         while !done() {
             try #require(ContinuousClock.now < deadline, "Never saw: \(what)")
@@ -94,7 +98,7 @@ import Testing
 
     /// The session's own half: a card that arrives while one moves shows once it rests, or once it has waited its longest,
     /// and the phone's own read answers meanwhile.
-    @Test func theSessionShowsAnArrivalOnceTheCardRests() async throws {
+    @MainActor @Test func theSessionShowsAnArrivalOnceTheCardRests() async throws {
         let computer = Computer()
         let session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: String(repeating: "a", count: 43), deviceID: "phone-1", name: "Studio"),
                                       phone: nil, sampleHome: nil, dialer: { computer })

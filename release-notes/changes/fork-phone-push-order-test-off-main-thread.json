@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-push-order-test-off-main-thread",
+      "reason": "Moves one long phone package test off the main thread, so it no longer makes other tests run out of time; nothing in the app changes."
+    }
+  ]
+}
