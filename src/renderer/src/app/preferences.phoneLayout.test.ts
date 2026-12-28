@@ -1,5 +1,5 @@
+import { IN_BROWSER_ATTRIBUTE } from "@shared/platform";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { IN_BROWSER_ATTRIBUTE } from "../design/core/desktop";
 import { hydratePreferences } from "./preferences";
 import { shownEntry } from "./stack";
 import { useShellStore } from "./store";
@@ -30,7 +30,9 @@ it("turns a phone browser's Settings page into the card when the page is widened
       getAttribute: () => null,
       hasAttribute: (name: string) => name === IN_BROWSER_ATTRIBUTE,
       setAttribute: () => {},
+      style: { setProperty: () => {}, removeProperty: () => {} },
     },
+    body: { dataset: {} },
   });
   await hydratePreferences();
   useShellStore.getState().setView("settings");
