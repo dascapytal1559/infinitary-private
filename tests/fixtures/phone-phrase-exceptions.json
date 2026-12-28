@@ -1,7 +1,7 @@
 {
   "ios": [
     {
-      "reason": "The fork's Thread tab on a task's record is for the iPhone and iPad only (FORK.md, A thread beside each task's record); the fork leaves upstream's Android app as upstream has it.",
+      "reason": "The fork's Thread tab on a task's record and its thread icon in a card's top bar are for the iPhone and iPad only (FORK.md, A thread beside each task's record; A card's thread from its top bar); the fork leaves upstream's Android app as upstream has it.",
       "phrases": ["cardThreadLabel"]
     },
     {
@@ -40,10 +40,6 @@
     {
       "reason": "The fork's Urgent chip on a card is built for the iPhone and iPad only (FORK.md, An urgent card); the fork leaves upstream's Android app as upstream has it, and upstream's Android card bar has no Urgent chip.",
       "phrases": ["uiCardKindPriority"]
-    },
-    {
-      "reason": "The fork's thread icon in a card's top bar is built for the iPhone and iPad only (FORK.md, A card's thread from its top bar); the fork leaves upstream's Android app as upstream has it, and upstream's Android card bar has no thread icon.",
-      "phrases": ["cardThreadLabel"]
     },
     {
       "reason": "iOS and iPadOS name Apple Pencil, iPad, Control Center and the App Store in their own settings and help.",
