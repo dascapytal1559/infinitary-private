@@ -671,6 +671,7 @@ export function cardNoteText(card: {
   title: string;
   /** Its handle on the cards list. */
   handle?: string;
+  ended?: boolean;
   version?: string;
   words: string;
   buttons: readonly CardNoteButton[];
@@ -678,7 +679,11 @@ export function cardNoteText(card: {
   reply?: string;
   goesOn?: boolean;
 }): string {
-  const words = card.goesOn ? `${card.words} ${CARD_GOES_ON}`.trimStart() : card.words;
+  const words = card.ended
+    ? "This card has ended."
+    : card.goesOn
+      ? `${card.words} ${CARD_GOES_ON}`.trimStart()
+      : card.words;
   const buttons = card.buttons.length
     ? ` Buttons: ${card.buttons.map(buttonWords).join("; ")}.`
     : " No buttons.";

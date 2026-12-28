@@ -33,8 +33,8 @@ export type SectionHandlesOf = (sections: readonly CardSection[]) => readonly st
 
 /**
  * The buttons a call's voice may name on a card: the card's own, Decline
- * included where the stage adds it, or a note's one button (Got it, or Done
- * on a saved answer) under the id its press is recorded under.
+ * included where the stage adds it, or the single button (Got it, Done or
+ * Close) under the id its press is recorded under.
  */
 export function cardButtonsOf(card: Card): { id: string; label: string; recommended: boolean }[] {
   if (card.actions.length > 0)
@@ -46,6 +46,11 @@ export function cardButtonsOf(card: Card): { id: string; label: string; recommen
   return card.noteDone
     ? [{ id: NOTE_DONE_ACTION_ID, label: card.noteDone.label, recommended: false }]
     : [];
+}
+
+/** Ended cards keep their body for reading, not as a form the voice can fill or submit. */
+export function voiceQuestionsOf(card: Card) {
+  return card.ended ? [] : questionForms(card.body);
 }
 
 /** What the voice is told about the card beside its words: its buttons, its questions with their picks, and its reply field. */
@@ -61,7 +66,7 @@ function partsOf(
   held: (actionId: string) => "yes" | "click" | undefined,
 ): NoteParts {
   const answers = new Map((draft?.answers ?? []).map((answer) => [answer.name, answer]));
-  const questions = questionForms(card.body).map((question): CardNoteQuestion => {
+  const questions = voiceQuestionsOf(card).map((question): CardNoteQuestion => {
     // The draft keeps only the captain's own changes; an untouched question holds what the card opens with, as the window shows it.
     const answer = answers.get(question.name);
     const opening = question.opening.map((option) => option.value);
@@ -115,12 +120,17 @@ export function cardNoteOf(
   const note = (words: string, goesOn?: true) =>
     cardNoteText({
       title,
-      ...(handle ? { handle } : {}),
+      ...(card.ended ? { ended: true } : handle ? { handle } : {}),
       ...(version ? { version } : {}),
       words,
       ...parts,
       ...(goesOn ? { goesOn } : {}),
     });
+  if (card.ended) {
+    // The retained body can still contain the former choices, even in its section names.
+    const text = note("");
+    return { text, chars: text.length };
+  }
   const limit = handlesOf ? SECTIONED_NOTE_CHARS : CARD_NOTE_CHARS;
   const { sections, runs } = handlesOf ? cardSectionWords(card.body) : { sections: [], runs: [] };
   if (handlesOf && sections.length > 0) return sectioned(sections, runs, handlesOf, note, limit);

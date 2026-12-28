@@ -153,7 +153,7 @@ function contextText(context: Record<string, unknown>): string {
  * only, never assumed to be the topic.
  */
 function maybeCardContextLine(card: Card, mark: (words: string) => string): string {
-  const head = `maybe on screen, a hint only, not necessarily the topic: card ${card.id} (${cardPresentation(card)}) "${mark(card.title)}"`;
+  const head = `maybe on screen, a hint only, not necessarily the topic: card ${card.id} (${card.ended ? "ended" : cardPresentation(card)}) "${mark(card.title)}"`;
   // A playable preview's body is markup, not copy: an 80-character excerpt of
   // it is noise in the prompt, so the line stops at the title (isPlayableBody).
   if (isPlayableBody(card.body)) return head;
@@ -797,7 +797,10 @@ export class FirstmateContext {
     // card's task origins and seen marks (INF-15626).
     const stage = this.options.supervisor.cards.taskSnapshot();
     const shown =
-      visibleCardId !== undefined ? stage.find((card) => card.id === visibleCardId) : undefined;
+      visibleCardId !== undefined
+        ? (stage.find((card) => card.id === visibleCardId) ??
+          this.options.supervisor.cards.ended.get(visibleCardId))
+        : undefined;
     // An ended card still on the captain's screen keeps its thread with its
     // author (docs/card-authoring.md, "A card its author ended while the
     // captain had seen it"), so a reply under it is about it as under an open one.

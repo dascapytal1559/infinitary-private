@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-close-ended-cards",
+      "kind": "fix",
+      "title": "Folded cards close themselves",
+      "body": "You can ask to close a card even after it ends, including on a call or in the Crewmate tab, without closing other cards.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

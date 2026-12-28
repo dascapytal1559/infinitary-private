@@ -25,7 +25,7 @@ export function homeVoiceCardHost(input: {
 }): VoiceCardHost {
   const { supervisor, drafts, tasks } = input;
   return {
-    card: (cardId) => supervisor.cards.shown(cardId),
+    card: (cardId) => supervisor.cards.shown(cardId) ?? supervisor.cards.ended.shown(cardId),
     draft: (cardId) => drafts.of(cardId),
     changeDraft: (cardId, change) => drafts.change(cardId, change),
     holds: (card) =>

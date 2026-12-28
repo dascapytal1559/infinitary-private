@@ -28,6 +28,11 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import {
+  decodeContext,
+  setup as firstmate,
+  toolsOf,
+} from "../../../tests/helpers/firstmateHarness";
 import { firstmateSeat } from "../../../tests/helpers/firstmateTools";
 import { threadEndedCard } from "./captainWakes";
 import type { CrewmateSpec } from "./crewSession";
@@ -557,7 +562,8 @@ describe("a card the captain asks to remove (INF-1055)", () => {
     expect(stackOf(h, "sibling")).toBeUndefined();
   });
 
-  it("stays on a later reply or an unanswered one, and leaves past an older answered one", async () => {
+  // An explicit close supersedes earlier questions even when the author has not replied yet.
+  it("stays on a later reply but leaves past older replies, answered or not", async () => {
     const h = await cardsUp(["answered", "unanswered", "later"]);
     const answered = says(h, h.cardOf("answered").id, "what does this one mean?");
     await h.spec.onReply?.({
@@ -574,8 +580,99 @@ describe("a card the captain asks to remove (INF-1055)", () => {
     for (const name of ["answered", "unanswered", "later"]) await close(h, name, { askId: "a1" });
 
     expect(stackOf(h, "answered")).toBeUndefined();
-    expect(stackOf(h, "unanswered")?.ended).toBeDefined();
+    expect(stackOf(h, "unanswered")).toBeUndefined();
     expect(stackOf(h, "later")?.ended).toBeDefined();
+  });
+
+  it("names the ended card in view as a hint and takes a main-box close through the first mate's tool", async () => {
+    const h = firstmate();
+    const id = h.supervisor.addFirstmateCard(note("meter"));
+    const offer = h.supervisor.cards.get(id)?.offerId;
+    if (!offer) throw new Error("Missing meter note");
+    h.supervisor.cards.seen(id, offer);
+    h.supervisor.closeCard(id, { kind: "firstmate" }, "The meter was replaced");
+    await h.agent.converse({ text: "Close this card.", visibleCardId: id });
+    const hint = decodeContext(h.session.prompts[0] ?? "").visible_card_hint;
+    expect(hint).toContain(`card ${id} (ended)`);
+    const tool = toolsOf(h.specs).get("close_card");
+    if (!tool) throw new Error("Missing close tool");
+    await tool.execute("close", { card_id: id, ask_id: h.tasks.capture.latestAskId() });
+    expect(h.supervisor.cards.ended.stack()).toEqual([]);
+  });
+
+  it("dismisses only the requested ended card on a relayed ask and preserves its original ending", async () => {
+    const h = await cardsUp(["meter", "backup"]);
+    await close(h, "meter");
+    await close(h, "backup");
+    const id = h.cardOf("meter").id;
+    const ending = h.cardStore.resolutionOf(id);
+    expect(await close(h, "meter")).toContain("stays on their screen");
+    await types(h, "remove-meter", "Close the meter note.");
+    await expect(async () => close(h, "meter", { askId: "remove-meter" })).rejects.toThrow(
+      /passed to your task/,
+    );
+    await passes(h, ["remove-meter"], "Close the meter note.");
+    await close(h, "meter", { askId: "remove-meter" });
+    expect(stackOf(h, "meter")).toBeUndefined();
+    expect(h.cardStore.resolutionOf(id)).toEqual(ending);
+    expect(h.cardStore.listEnded().map(({ card }) => card.id)).toEqual([h.cardOf("backup").id]);
+  });
+
+  it("lets the first mate dismiss a crewmate's ended card by its thread reply but not withdraw its open offer", async () => {
+    const h = await cardsUp(["meter"]);
+    const id = h.cardOf("meter").id;
+    const line = says(h, id, "Close this card.");
+    const dismiss = () =>
+      h.supervisor.closeCard(id, { kind: "firstmate" }, undefined, { answersMessage: line });
+    expect(dismiss).toThrow(/not yours to close/);
+    await close(h, "meter");
+    expect(stackOf(h, "meter")?.ended).toBeDefined();
+    dismiss();
+    expect(stackOf(h, "meter")).toBeUndefined();
+  });
+
+  it("checks the task and later words again when a crewmate closes an ended card by reply", async () => {
+    const h = await cardsUp(["meter"]);
+    const id = h.cardOf("meter").id;
+    await close(h, "meter");
+    const line = says(h, id, "Close this card.");
+    expect(() =>
+      h.supervisor.closeCard(id, { kind: "crewmate", taskId: "other" }, undefined, {
+        answersMessage: line,
+      }),
+    ).toThrow(/not emitted by this task/);
+    const newest = says(h, id, "Actually, close just this one.");
+    await close(h, "meter", { answersMessage: line });
+    expect(stackOf(h, "meter")?.ended).toBeDefined();
+    await close(h, "meter", { answersMessage: newest });
+    expect(stackOf(h, "meter")).toBeUndefined();
+  });
+
+  it("accepts the crewmate's own tab citation for open and ended cards only after the captain writes there", async () => {
+    const h = await cardsUp(["meter", "backup"]);
+    await close(h, "backup");
+    const mark = { askId: "crewmate-tab" };
+    await expect(async () => close(h, "meter", mark)).rejects.toThrow(/ask_id/);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(await h.supervisor.steer.steerFromCrewmateTab(h.taskId, "Close both notes.")).toEqual({
+      ok: true,
+    });
+    await tick();
+    expect(() =>
+      h.supervisor.closeCard(h.cardOf("backup").id, { kind: "firstmate" }, undefined, mark),
+    ).toThrow(/ask_id/);
+    await close(h, "meter", mark);
+    await close(h, "backup", mark);
+    expect(stackOf(h, "meter")).toBeUndefined();
+    expect(stackOf(h, "backup")).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(1_000);
+    await h.spec.onCard?.(note("report"));
+    await endTurn(h.crewmate, h.taskId, "I put up the report.");
+    const late = h.supervisor.cards.snapshot().find((entry) => entry.id.endsWith("-report"));
+    if (!late) throw new Error("Missing later report");
+    await expect(async () => h.spec.onCloseCard?.({ cardId: late.id, ...mark })).rejects.toThrow(
+      /ask_id/,
+    );
   });
 
   it("refuses an ask not passed to the task, taken back, older than the card or doubled", async () => {

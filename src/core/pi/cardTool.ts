@@ -16,6 +16,7 @@ import { integrationSignIn, isIntegrationSignIn } from "@shared/integrations";
 import type { SqlViewName } from "@shared/personal/contracts";
 import { PANEL_READ_NAMES } from "@shared/personal/manifest";
 import { PLAN_PART_GOAL_MAX, type PlanPart } from "@shared/planParts";
+import { CREWMATE_TAB_VIA } from "@shared/provenance";
 import type { PutOffUntil } from "@shared/putOff";
 import {
   copiedRequiredActionsSchema,
@@ -106,9 +107,11 @@ export function closeCardToolDescription(mode?: AppToolWordsMode): string {
     "Never withdraw a note emitted as this turn's answer.",
     "Close a decision only when the choice no longer applies, as obsolete, never to answer for the captain.",
     // i18n-exempt: tool text served only to a model
-    "When the captain asked for cards to go, folded into one or simply removed, close each naming their message, with answers_message for a card reply or ask_id for a main-box message, so it leaves their screen; for a fold, first revise the card that holds the content and pass folded_into too.",
-    // Someone else's card is said by close_card's own refusal, which names
-    // revising it or replying on it (docs/card-threads.md, "Shared cards").
+    `When the captain explicitly asks to remove a card, close it even if ended, naming their reply with answers_message or their message with ask_id (${CREWMATE_TAB_VIA} for your Crewmate tab); if the reply also settles it, settle first.`,
+    // i18n-exempt: tool text served only to a model
+    "For a fold, first revise the receiving card and pass folded_into too on each close.",
+    // i18n-exempt: tool text served only to a model
+    "The first mate can dismiss any ended card but passes requests for a crewmate's open card to its author.",
   ].join(" ");
 }
 
@@ -1707,7 +1710,7 @@ export function closeCardToolFor(mode?: AppToolWordsMode) {
       reason: Type.Optional(
         Type.String({
           description:
-            "Why you ended it, in one plain line; a seen card stays up, marked ended, with it",
+            "Why you ended it, in one plain line; a seen card stays up, marked ended, with it unless removed by request",
         }),
       ),
       folded_into: Type.Optional(
@@ -1722,14 +1725,13 @@ export function closeCardToolFor(mode?: AppToolWordsMode) {
           minimum: 1,
           // i18n-exempt: tool text served only to a model
           description:
-            "The number of the captain's reply asking for this card to go, on a card of yours or on folded_into. Not with ask_id. It answers nothing",
+            "The number of the captain's reply asking for this card to go, on this ended card, a card of yours or folded_into. Not with ask_id. It answers nothing",
         }),
       ),
       ask_id: Type.Optional(
         Type.String({
           // i18n-exempt: tool text served only to a model
-          description:
-            "The id of the captain's main-box message asking for this card to go. Not with answers_message. It answers nothing",
+          description: `The id of their main-box message asking for this card to go, or ${CREWMATE_TAB_VIA} for their latest line in your Crewmate tab. Not with answers_message. It answers nothing`,
         }),
       ),
     }),
