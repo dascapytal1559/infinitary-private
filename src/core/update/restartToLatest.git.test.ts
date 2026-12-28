@@ -297,6 +297,29 @@ describe("Restart to latest", { timeout: 30_000 }, () => {
     expect(f.handedOver(f.next)).toBe(false);
   });
 
+  it("installs nothing when it is cancelled while it waits, even once that work ends", async () => {
+    const f = await restarting();
+    const asked = await offered(f.checker);
+    f.atRisk.push(job("job:later", "Train the model"));
+    latest(f.checker).start(asked, PHONE);
+    await vi.waitFor(() => expect(run(f.checker)?.waitingFor).toEqual(["Train the model"]), {
+      timeout: 8_000,
+    });
+
+    await f.checker.later?.();
+    expect(run(f.checker)?.state).toBe("cancelled");
+
+    f.atRisk.pop();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(run(f.checker)?.state).toBe("cancelled");
+    expect(f.work.saveUncut).not.toHaveBeenCalled();
+    expect(f.handedOver(f.next)).toBe(false);
+
+    await confirmed(f.checker);
+    await vi.waitFor(() => expect(f.handedOver(f.next)).toBe(true), { timeout: 8_000 });
+    expect(f.buildsMade()).toBe(1);
+  });
+
   it("lets the work go on when it is cancelled during the save, and cancels nothing after the handover", async () => {
     const f = await restarting();
     f.work.saveUncut.mockImplementationOnce(
