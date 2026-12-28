@@ -251,6 +251,7 @@ jobs:
       # and actions/checkout fetches every branch or a shallow history and takes no list of refs, so this step fetches
       # once with plain git, as the branch check's checkout does (ci.yml).
       - name: Check out the request with main, the batches and the practice versions
+        timeout-minutes: 10
         if: github.event_name == 'workflow_dispatch' && !inputs.source_commit && !inputs.waits && !inputs.tools && inputs.evidence_run == ''
         env:
           TOKEN: ${{ github.token }}

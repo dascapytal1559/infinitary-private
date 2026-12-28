@@ -175,6 +175,7 @@ jobs:
     steps:
       # Pick the named journeys without taking a Mac runner.
       - name: Check out the source with main, the batches and the comparison base
+        timeout-minutes: 10
         working-directory: ${{ runner.temp }}
         env:
           TOKEN: ${{ github.token }}
@@ -328,6 +329,7 @@ jobs:
       # The requested branch, with the history the comparison with its base
       # needs (scripts/journey-runs.ts --base).
       - name: Check out the source with main, the batches and the comparison base
+        timeout-minutes: 10
         working-directory: ${{ runner.temp }}
         env:
           TOKEN: ${{ github.token }}

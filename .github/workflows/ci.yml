@@ -170,6 +170,7 @@ jobs:
       # Each job of the branch check runs this same step.
       - &branch-checkout
         name: Check out the branch with main, the batches and the release tags
+        timeout-minutes: 10
         if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' && inputs.branch_check }}
         env:
           TOKEN: ${{ github.token }}
