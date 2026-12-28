@@ -306,6 +306,7 @@ export function EntrySurface({
         onInteraction={onInteraction}
         onPicture={onPicture}
         onDraft={draftFromPastCard}
+        threadBelow={view.home === "below"}
       />
     );
   }
@@ -423,6 +424,7 @@ export function EntrySurface({
   // control. It needs a stage under 720px: never in the window, whose minimum
   // is 960px, and always in the card overlay's narrow panel.
   const inPlace = view.home === "in-place";
+  const below = view.home === "below";
   // The card's one field (INF-924): above its choices, under one hairline,
   // while no thread is open beside it, and the foot of the thread column
   // once one is. The same draft either way; the focus follows the field.
@@ -501,6 +503,7 @@ export function EntrySurface({
           onBorn={born}
           onInteraction={onInteraction}
           inPlaceThread={inPlace}
+          threadBelow={below}
           // Wherever its field is drawn: under it, or at the thread's foot.
           pointAt={replyable && (beside || !view.chatFirst)}
           threadWorking={sign === "thread"}

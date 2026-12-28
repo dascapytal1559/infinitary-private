@@ -1,7 +1,11 @@
 import { usedOn } from "@shared/accountUseOn";
 import { isOneActiveProvider } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
-import { compareRunOutRoom, FLAGSHIP_RESERVE_FLOOR_PERCENT } from "@shared/quotaSignals";
+import {
+  CREW_NEAR_FLOOR_PERCENT,
+  compareRunOutRoom,
+  FLAGSHIP_RESERVE_FLOOR_PERCENT,
+} from "@shared/quotaSignals";
 import {
   allowanceRowProviderOf,
   effectiveFromProvider,
@@ -12,6 +16,7 @@ import {
 import type { DecisionStore } from "../storage/decisionStore";
 import { type AccountCandidate, isExhausted, reserved, selectAccount } from "./accountPolicy";
 import type { PlacedWorkData, PlacedWorkScores } from "./placedWork";
+import type { CrewPick } from "./preferredSwitches";
 
 /**
  * Binds the pure account-selection policy to live inputs (the vault's
@@ -75,6 +80,8 @@ export type AccountSelectorOptions = {
   flagshipAccountId: () => string | null;
   /** The decision ledger every selection is recorded in. */
   decisions: Pick<DecisionStore, "recordAccount" | "latestRouting">;
+  /** Hears each crew pick once it is bound, to say when it starts passing the pin over (`PreferredSwitches`). */
+  onCrewPick?: (pick: CrewPick) => void;
   /** The clock a reading's windows and resets are read against; absent, the wall clock. */
   now?: () => number;
   /**
@@ -235,7 +242,9 @@ export class AccountSelector {
       });
     };
     const selected = () => {
-      if (decision.accountId) this.options.pool.markSelected(decision.accountId);
+      if (!decision.accountId) return;
+      this.options.pool.markSelected(decision.accountId);
+      if (crew) this.saidCrewPick(piProviderId, crew.model, decision);
     };
     return {
       ...(decision.accountId ? { accountId: decision.accountId } : {}),
@@ -243,6 +252,44 @@ export class AccountSelector {
       record,
       selected,
     };
+  }
+
+  private saidCrewPick(
+    providerId: string,
+    model: string,
+    decision: { accountId?: string; passedOverPin?: string },
+  ): void {
+    const preferred = this.options.pool.pinnedAccount(providerId);
+    const to = decision.accountId;
+    this.options.onCrewPick?.({
+      providerId,
+      model,
+      ...(preferred ? { preferred } : {}),
+      nearlySpent: (accountId, on) => this.nearlySpent(providerId, accountId, on),
+      ...(decision.passedOverPin && to
+        ? {
+            passedOver: {
+              from: this.labelOf(decision.passedOverPin) ?? decision.passedOverPin,
+              to: this.labelOf(to) ?? to,
+            },
+          }
+        : {}),
+    });
+  }
+
+  /** Whether the account reads in the near-floor band, or spent, for `model`; undefined with no reading. */
+  private nearlySpent(providerId: string, accountId: string, model: string): boolean | undefined {
+    if (this.options.pool.heldSpent?.(accountId)) return true;
+    const quotaId = allowanceRowProviderOf(providerId);
+    const row = this.options.quota
+      .latest()
+      ?.providers.find((each) => each.accountId === accountId && each.provider === quotaId);
+    const left = effectiveFromProvider(
+      row,
+      this.options.now?.() ?? Date.now(),
+      model,
+    ).effectivePercentRemaining;
+    return left === undefined ? undefined : left <= CREW_NEAR_FLOOR_PERCENT;
   }
 
   /**

@@ -23,8 +23,8 @@ import {
   type UnstartedReview,
 } from "./carefulReview";
 import { ComputerOutages } from "./computerOutages";
-import type { TaskRuntime } from "./crewRuntime";
-import { critiqueHolds } from "./critiqueHold";
+import { isQuietTurn, type TaskRuntime } from "./crewRuntime";
+import { awayCardOf } from "./critiqueHold";
 import type { HeldMergeFact } from "./heldMergeWake";
 import { crewHoldWays, idleStallWays } from "./holds";
 import { AccountHolds, type AccountServeability, type TaskAccount } from "./idleAccountHolds";
@@ -156,7 +156,17 @@ export type IdleLadderHost = Pick<
   runtime(
     taskId: string,
   ):
-    | Pick<TaskRuntime, "turn" | "crewmate" | "answeredAt" | "failedAt" | "committed" | "workRuns">
+    | Pick<
+        TaskRuntime,
+        | "turn"
+        | "crewmate"
+        | "answeredAt"
+        | "failedAt"
+        | "committed"
+        | "workRuns"
+        | "quietLook"
+        | "priorityTurn"
+      >
     | undefined;
   hasRunningJobs?: (taskId: string) => boolean;
   oldestRunningJob?: (taskId: string) => RunningJob | undefined;
@@ -291,14 +301,6 @@ export type IdleLadderHost = Pick<
   putOffCards?: () => Card[];
 };
 
-/** The plan card that waits off the stack for its critique (`critiqueHolds`), if any. */
-function critiqueAway(record: TaskRecord | undefined, now: number): string | undefined {
-  const run = record?.delivery?.planCritique?.run;
-  return run && critiqueHolds(record, { id: run.cardId, taskId: record?.id }, false, now)
-    ? run.cardId
-    : undefined;
-}
-
 export class IdleLadder {
   private readonly dependencyFact = Symbol("idle dependency waits");
   private readonly liveWaitFact = Symbol("idle live dependency waits");
@@ -361,7 +363,7 @@ export class IdleLadder {
       decision?.ref,
       waitingOnCaptain,
       finished,
-      critiqueAway(record, now),
+      awayCardOf(this.host.tasks, record, now),
     );
     const answerReady = this.host.answerNoteForTask?.(taskId) !== undefined;
     const putOff = this.host.putOff?.(taskId);
@@ -419,7 +421,8 @@ export class IdleLadder {
   /**
    * A delivery child still has a turn to run. An idle reviewer has handed
    * work back to its builder, including proof after a code pass: keeping
-   * that reader open is not evidence that the builder is moving.
+   * that reader open is not evidence that the builder is moving, and
+   * neither is a turn that leaves the reviewer as it was, such as a quiet look.
    */
   private reviewOpen(record: TaskRecord): boolean {
     return this.host.tasks.graph
@@ -429,8 +432,14 @@ export class IdleLadder {
           TaskService.isDeliveryChild(child) &&
           !TaskService.isClosed(child) &&
           child.activity !== "idle" &&
+          !this.turnIsQuiet(child.id) &&
           refusedReviewStart(child) === undefined,
       );
+  }
+
+  private turnIsQuiet(taskId: string): boolean {
+    const runtime = this.host.runtime(taskId);
+    return runtime !== undefined && isQuietTurn(runtime);
   }
 
   reviewHolds(record: TaskRecord | undefined, now: number) {
@@ -884,6 +893,7 @@ export class IdleLadder {
     if (runtime ? runtime.turn.busy : !TaskService.isResumable(record)) return;
     const witnesses = this.witnesses(taskId, now);
     this.checkFinishedOpen(record, witnesses, now);
+    if (this.timedWaits.askAboutJob(record, witnesses, now)) return;
     const turn = idleTurn(witnesses);
     if (turn !== "asked" && this.endAnsweredAsk(record, now)) {
       record = this.host.tasks.get(taskId) ?? record;

@@ -1,11 +1,16 @@
 import { createServer } from "node:net";
+import { join } from "node:path";
 import { setImmediate as turn } from "node:timers/promises";
 import { describe, expect, it, onTestFinished } from "vitest";
+import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { home } from "../../../tests/helpers/connectionHome";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { BrowserPairing } from "../browsers/browserPairing";
 import { hostEnv } from "../hostEnv";
 import { startProgram } from "../programThread";
+import { startBrowserDoor } from "./browserDoor";
 
-/** The programs the first case closes and listens beside: a fixed count of listens can end before many start. */
+/** The programs each case closes and listens beside: a fixed count of listens can end before many start. */
 const PROGRAMS = 100;
 
 /**
@@ -62,6 +67,41 @@ describe("a port the home closes and listens on again while programs start", () 
       at.pairing.stop(id);
       await at.connection.settled();
       expect(at.connection.listening()).toEqual([]);
+    }
+    expect({ listened, problems }).toEqual({ listened: rounds, problems: [] });
+  });
+
+  it("is where a browser still finds the browser door, every time", async () => {
+    const root = scratchDir("reopened-door-");
+    const port = await claimedPort();
+    const problems: string[] = [];
+    const browsers = new BrowserPairing({ dir: join(root, "browsers") });
+    const door = startBrowserDoor({
+      browsers,
+      files: () => ({ renderer: root, web: root }),
+      accept: (_request, socket) => socket.destroy(),
+      allows: () => true,
+      tailscale: () => null,
+      facts: () => ({ protocolVersion: "1.0.0", appVersion: "0.8.23" }),
+      port,
+      onProblem: (text) => problems.push(text),
+    });
+    onTestFinished(async () => {
+      await door.close();
+      browsers.close();
+    });
+    const programs = keepProgramsStarting();
+    let rounds = 0;
+    let listened = 0;
+    while (programs.ended < PROGRAMS) {
+      rounds += 1;
+      const { handle } = browsers.invite();
+      await door.reconcile();
+      if (door.listening().includes(`127.0.0.1:${port}`)) listened += 1;
+      await turn();
+      browsers.stop(handle);
+      await door.reconcile();
+      expect(door.listening()).toEqual([]);
     }
     expect({ listened, problems }).toEqual({ listened: rounds, problems: [] });
   });

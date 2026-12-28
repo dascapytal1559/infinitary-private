@@ -66,12 +66,14 @@ export type ProgramRun = {
 
 type Order = Program & { id: number };
 /** An error crosses threads without its own fields, such as `code`, so they go beside it. */
-type Answer = ProgramEnd & { id: number; facts?: object };
+type Answer = ProgramEnd & { id: number; facts?: object; pids?: number[] };
 
 type Programs = {
   /** Starts it and answers its process number, or undefined when it could not start. */
   run(order: Order): number | undefined;
   stop(id: number): void;
+  /** The process numbers of the programs that have not ended. */
+  pids(): number[];
 };
 
 /**
@@ -124,8 +126,11 @@ function programs(spawn, answer) {
       settle(null, null, error);
       return undefined;
     }
-    running.set(order.id, () => {
-      if (end()) stopped = true;
+    running.set(order.id, {
+      child,
+      stop() {
+        if (end()) stopped = true;
+      },
     });
     child.on("error", (error) => {
       letGo();
@@ -154,10 +159,15 @@ function programs(spawn, answer) {
     return child.pid;
   }
   function stop(id) {
-    const ask = running.get(id);
-    if (ask) ask();
+    const program = running.get(id);
+    if (program) program.stop();
   }
-  return { run, stop };
+  function pids() {
+    return [...running.values()].flatMap(({ child }) =>
+      child.pid === undefined || child.exitCode !== null || child.signalCode !== null ? [] : [child.pid],
+    );
+  }
+  return { run, stop, pids };
 }
 `;
 
@@ -166,12 +176,12 @@ const { parentPort } = require("node:worker_threads");
 const running = programs(require("node:child_process").spawn, (end) => parentPort.postMessage(end));
 parentPort.on("message", (order) => {
   if (order.stop) running.stop(order.id);
-  else if (order.sayStarted) parentPort.postMessage({ id: order.id });
+  else if (order.sayStarted) parentPort.postMessage({ id: order.id, pids: running.pids() });
   else running.run(order);
 });
 `;
 
-function received({ id: _id, facts, ...end }: Answer): ProgramEnd {
+function received({ id: _id, facts, ...end }: Answer): Omit<Answer, "id" | "facts"> {
   if (end.error && facts) Object.assign(end.error, facts);
   return end;
 }
@@ -199,7 +209,7 @@ export function startProgramInline(program: Program): ProgramRun & { pid: number
 /** One thread that runs programs; the app keeps a single one (`startProgram`). */
 export class ProgramThread {
   private readonly thread: Worker;
-  private readonly waiting = new Map<number, (end: ProgramEnd) => void>();
+  private readonly waiting = new Map<number, (end: ProgramEnd & { pids?: number[] }) => void>();
   private nextId = 1;
   private failure: Error | undefined;
 
@@ -244,12 +254,16 @@ export class ProgramThread {
    * failed to, or the thread ended. The thread takes its messages in order,
    * and its `spawn` returns only once the system runs the program (libuv's
    * `uv_spawn` waits for the exec), so its answer comes after those starts.
+   * It holds the process numbers of those still running, or undefined when
+   * the thread ended.
    */
-  async started(): Promise<void> {
-    await this.ask({ sayStarted: true, id: this.nextId++ });
+  async started(): Promise<readonly number[] | undefined> {
+    return (await this.ask({ sayStarted: true, id: this.nextId++ })).pids;
   }
 
-  private ask(order: Order | { sayStarted: true; id: number }): Promise<ProgramEnd> {
+  private ask(
+    order: Order | { sayStarted: true; id: number },
+  ): Promise<ProgramEnd & { pids?: number[] }> {
     return new Promise((settle) => {
       this.thread.postMessage(order);
       this.waiting.set(order.id, settle);
@@ -275,8 +289,18 @@ export function startProgram(program: Program): ProgramRun {
  * Resolves once every program handed to the programs' thread so far has
  * started or failed to; undefined while no such thread runs.
  */
-export function programsStarted(): Promise<void> | undefined {
+export function programsStarted(): Promise<unknown> | undefined {
   return current?.started();
+}
+
+/**
+ * The process numbers of the programs the thread runs now, which only it
+ * knows; undefined when it ended before it answered, so nothing says which
+ * still run. It is asked rather than told at each start, which would cost the
+ * main thread one more message for every program.
+ */
+export async function programsRunning(): Promise<readonly number[] | undefined> {
+  return current ? current.started() : [];
 }
 
 /**

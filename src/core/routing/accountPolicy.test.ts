@@ -321,14 +321,25 @@ describe("selectAccount - crew allowance bands (INF-1714)", () => {
     expect(decision.candidates.every((fact) => fact.band === undefined)).toBe(true);
   });
 
-  it("keeps the pin over the bands", () => {
+  // Above the floor alone: a nearly spent pin gives way (`preferredGivesWay.bounded.test.ts`).
+  it("keeps a pin above the floor over an account in a better band", () => {
+    const lasting = candidate({
+      accountId: "personal",
+      effectivePercentRemaining: 95,
+      spendPriority: 0.5,
+      lastsThroughReset: true,
+    });
     const decision = selectAccount({
       providerId: "openai-codex",
-      candidates: [nearFloor, roomy],
-      pinnedAccountId: "personal",
+      candidates: [lasting, roomy],
+      pinnedAccountId: "work",
       bands: true,
     });
-    expect(decision.accountId).toBe("personal");
+    expect(decision.accountId).toBe("work");
+    expect(decision.candidates.map((fact) => [fact.accountId, fact.band])).toEqual([
+      ["personal", "room"],
+      ["work", "conserve"],
+    ]);
   });
 });
 

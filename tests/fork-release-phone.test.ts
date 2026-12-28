@@ -68,6 +68,9 @@ async function releases(
     copyFileSync(file, join(repo, file));
   }
   writeFileSync(join(repo, "scripts/build-phone-tailscale.sh"), "");
+  // The generators are tests/phone-files.test.ts's; here the build copy only has to run them.
+  for (const script of ["scripts/generate-messages.ts", "scripts/phone-files.ts"])
+    writeFileSync(join(repo, script), "");
   const origin = join(root, "origin.git");
   await git(root, ["init", "--bare", "-q", origin]);
   for (const args of [
@@ -137,6 +140,7 @@ process.stdout.write(readFileSync(existsSync(read("${build}")) ? read("${build}"
     `process.stdout.write(require("node:fs").readFileSync(${JSON.stringify(join(TYPES, `${types}-symbols.txt`))}, "utf8"));`,
   );
   writeNodeStandIn(join(bin, "go"), "");
+  writeNodeStandIn(join(bin, "pnpm"), "");
   writeNodeStandIn(
     join(bin, "gh"),
     `const args = process.argv.slice(2);

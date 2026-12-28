@@ -332,6 +332,19 @@ PATH='${bin}':"$PATH"`,
       });
     }
   });
+
+  // INF-18976 asks that a container start on Podman: with Electron's stand-in address
+  // (read from Electron 43 on Linux with no session bus) none did, "sd-bus call".
+  it("does not hand a child the session bus address Electron makes up, and keeps a real one", () => {
+    try {
+      vi.stubEnv("DBUS_SESSION_BUS_ADDRESS", "disabled:");
+      expect("DBUS_SESSION_BUS_ADDRESS" in hostEnv()).toBe(false);
+      vi.stubEnv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/run/user/1000/bus");
+      expect(hostEnv().DBUS_SESSION_BUS_ADDRESS).toBe("unix:path=/run/user/1000/bus");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });
 
 /**

@@ -6,8 +6,10 @@ import {
   shownTheme,
   themeOf,
 } from "@shared/colorThemes";
+import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { Theme } from "@shared/preferences";
+import { LOOK_VALUES, type ThemeLook } from "@shared/themeLook";
 import { type CSSProperties, useId, useState } from "react";
 import { mainMessageRefusal } from "../app/composer";
 import { useShellStore } from "../app/store";
@@ -16,7 +18,24 @@ import { Button } from "../design";
 /** How many tiles fill one row of the widest Settings page. */
 const ONE_ROW = 7;
 
-type Tile = { value: string; label: string; base: Theme; tokens: Record<string, string> };
+type Tile = {
+  value: string;
+  label: string;
+  base: Theme;
+  tokens: Record<string, string>;
+  corners?: string;
+};
+
+/** A corner of the small window, in the theme's own proportion whatever the window wears. */
+const swatchCorner = (px: number, corners = "1") => `calc(${px}px * ${corners})`;
+
+const LOOK_WORDS: Record<keyof ThemeLook, () => string> = {
+  corners: m.settingsAppearanceThemeLookCorners,
+  lines: m.settingsAppearanceThemeLookLines,
+  glow: m.settingsAppearanceThemeLookGlow,
+  quietText: m.settingsAppearanceThemeLookQuietText,
+  scrollBar: m.settingsAppearanceThemeLookScrollBar,
+};
 
 /** The unseen radio a tile holds; the tile draws its focus (design/styles.css). */
 const UNSEEN: CSSProperties = {
@@ -75,11 +94,11 @@ function tileStyle(state: "worn" | "picked" | null): CSSProperties {
 }
 
 /**
- * A small window in the tile's own colors, drawn whatever the window wears:
- * its background, a card with a line of text, and the calm, working and
+ * A small window in the tile's own colors, corners and lines, drawn whatever
+ * the window wears: its background, a card with a line of text, and the calm, working and
  * person's colors (docs/themes.md).
  */
-function Swatch({ tokens }: { tokens: Record<string, string> }) {
+function Swatch({ tokens, corners }: Pick<Tile, "tokens" | "corners">) {
   const dot = (color: string | undefined): CSSProperties => ({
     width: 8,
     height: 8,
@@ -94,7 +113,7 @@ function Swatch({ tokens }: { tokens: Record<string, string> }) {
         alignItems: "flex-end",
         height: 44,
         padding: 6,
-        borderRadius: "var(--radius-s)",
+        borderRadius: swatchCorner(6, corners),
         background: tokens["--bg-0"],
         border: `1px solid ${tokens["--line-1"]}`,
       }}
@@ -106,11 +125,18 @@ function Swatch({ tokens }: { tokens: Record<string, string> }) {
           alignItems: "center",
           gap: 4,
           padding: "5px 6px",
-          borderRadius: 4,
+          borderRadius: swatchCorner(4, corners),
           background: tokens["--bg-2"],
         }}
       >
-        <span style={{ flex: 1, height: 3, borderRadius: 2, background: tokens["--fg-1"] }} />
+        <span
+          style={{
+            flex: 1,
+            height: 3,
+            borderRadius: swatchCorner(2, corners),
+            background: tokens["--fg-1"],
+          }}
+        />
         <span style={dot(tokens["--accent"])} />
         <span style={dot(tokens["--hot"])} />
         <span style={dot(tokens["--captain"])} />
@@ -169,14 +195,21 @@ const pickName = (slot: Theme) =>
  * under the name they gave it. They are native radios of one name, so the
  * arrow keys move the pick and every pick applies at once. Below them,
  * Remove takes away the own theme chosen, and Describe your own starts the
- * ask to the first mate.
+ * ask to the first mate. `picksOnly`, as on the phone layout, shows every tile
+ * and leaves those buttons out.
  *
  * While the window follows the computer (docs/themes.md, "Following the
  * computer"), there are two picks: a Light theme group, a Dark theme group,
  * then Yours. A tile sets the pick of its own base, so each pick's tiles,
  * wherever they sit, share a radio name of their own.
  */
-export function ThemeTiles({ mode }: { mode: Theme | null }) {
+export function ThemeTiles({
+  mode = null,
+  picksOnly = false,
+}: {
+  mode?: Theme | null;
+  picksOnly?: boolean;
+}) {
   const theme = useShellStore((s) => s.theme);
   const colorTheme = useShellStore((s) => s.colorTheme);
   const follow = useShellStore((s) => s.themeFollow);
@@ -188,9 +221,17 @@ export function ThemeTiles({ mode }: { mode: Theme | null }) {
   const idPrefix = useId();
   const ownTiles: Tile[] = own.flatMap((saved) => {
     const worked = themeOf(saved.id, own);
-    return worked
-      ? [{ value: saved.id, label: saved.name, base: worked.base, tokens: worked.tokens }]
-      : [];
+    if (!worked) return [];
+    const { "--corners": corners } = worked.look;
+    return [
+      {
+        value: saved.id,
+        label: saved.name,
+        base: worked.base,
+        tokens: { ...worked.tokens, ...worked.look },
+        ...(corners === undefined ? {} : { corners }),
+      },
+    ];
   });
   const plain = (base: Theme): Tile => ({
     value: base,
@@ -213,6 +254,8 @@ export function ThemeTiles({ mode }: { mode: Theme | null }) {
     [...builtIns, ...ownTiles].find((tile) => tile.value === follow?.[slot]) ?? plain(slot);
   const value = shownTheme(colorTheme, theme, own) ?? theme;
   const ownChosen = own.find((saved) => saved.id === value);
+  const look = ownChosen?.look;
+  const sets = look ? LOOK_VALUES.filter((value) => look[value] !== undefined) : [];
   /** The pick the window wears: the computer's mode's, or the worn base until it is heard. */
   const wornSlot = mode ?? theme;
 
@@ -220,7 +263,7 @@ export function ThemeTiles({ mode }: { mode: Theme | null }) {
   // Following draws both pick groups whole; the cap is the single group's.
   const [all, setAll] = useState(false);
   // One row at the page's full width: Dark, Light, the worn theme, then the maker's order.
-  const capped = !all;
+  const capped = !all && !picksOnly;
   const worn = builtIns.findIndex((tile) => tile.value === value);
   const shown = capped
     ? builtIns.filter((_, index) => index < ONE_ROW - (worn >= ONE_ROW ? 1 : 0) || index === worn)
@@ -264,7 +307,7 @@ export function ThemeTiles({ mode }: { mode: Theme | null }) {
           }}
           style={UNSEEN}
         />
-        <Swatch tokens={tile.tokens} />
+        <Swatch tokens={tile.tokens} corners={tile.corners} />
         <span
           style={{
             display: "flex",
@@ -361,37 +404,54 @@ export function ThemeTiles({ mode }: { mode: Theme | null }) {
           </span>
         )}
         {ownTiles.map(tile)}
-      </div>
-      <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-3)" }}>
-        {ownChosen && (
-          <span data-theme-own-remove="">
-            <Button
-              variant="secondary"
-              aria-description={m.settingsAppearanceThemeOwnRemoveNamed({ name: ownChosen.name })}
-              onClick={() => removeOwn(ownChosen.id)}
-            >
-              {m.settingsAppearanceThemeOwnRemove()}
-            </Button>
+        {sets.length > 0 && (
+          <span
+            data-theme-look=""
+            style={{
+              gridColumn: "1 / -1",
+              fontFamily: "var(--font-ui)",
+              fontSize: "var(--text-xs)",
+              color: "var(--fg-2)",
+            }}
+          >
+            {m.settingsAppearanceThemeLook({
+              values: formatList(sets.map((value) => LOOK_WORDS[value]())),
+            })}
           </span>
         )}
-        {!follow && (
-          <Button
-            variant="secondary"
-            aria-expanded={all}
-            data-theme-all=""
-            onClick={() => setAll(!all)}
-          >
-            {all
-              ? m.settingsAppearanceThemeFewer()
-              : m.settingsAppearanceThemeAll({ count: builtIns.length })}
-          </Button>
-        )}
-        <span data-theme-own-describe="">
-          <Button variant="secondary" onClick={describeOwnTheme}>
-            {m.settingsAppearanceThemeOwnDescribe()}
-          </Button>
-        </span>
       </div>
+      {!picksOnly && (
+        <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-3)" }}>
+          {ownChosen && (
+            <span data-theme-own-remove="">
+              <Button
+                variant="secondary"
+                aria-description={m.settingsAppearanceThemeOwnRemoveNamed({ name: ownChosen.name })}
+                onClick={() => removeOwn(ownChosen.id)}
+              >
+                {m.settingsAppearanceThemeOwnRemove()}
+              </Button>
+            </span>
+          )}
+          {!follow && (
+            <Button
+              variant="secondary"
+              aria-expanded={all}
+              data-theme-all=""
+              onClick={() => setAll(!all)}
+            >
+              {all
+                ? m.settingsAppearanceThemeFewer()
+                : m.settingsAppearanceThemeAll({ count: builtIns.length })}
+            </Button>
+          )}
+          <span data-theme-own-describe="">
+            <Button variant="secondary" onClick={describeOwnTheme}>
+              {m.settingsAppearanceThemeOwnDescribe()}
+            </Button>
+          </span>
+        </div>
+      )}
     </>
   );
 }

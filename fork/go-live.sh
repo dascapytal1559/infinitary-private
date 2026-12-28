@@ -529,7 +529,8 @@ git -C "$src" checkout --quiet --detach "$commit"
 # seven-day wait governs choosing a version, not installing a pinned one.
 say "installing packages"
 step install 1
-pnpm -C "$src" install --frozen-lockfile
+# The desktop build reads none of the phone's generated files (docs/testing/phone-files.md).
+INFINITARY_PHONE_FILES=skip pnpm -C "$src" install --frozen-lockfile
 
 # The steps of package.json's `package:mac`, in its order (keep them in step),
 # packaged with upstream's own identity from electron-builder.yml as the

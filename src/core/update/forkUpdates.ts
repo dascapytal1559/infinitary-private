@@ -24,7 +24,7 @@ import { z } from "zod";
 import { holderAlive } from "../helper/lock";
 import { hostEnv } from "../hostEnv";
 import { git } from "../workspace/git";
-import type { UpdateChecker } from "./updateChecker";
+import type { InstalledUpdateChecker } from "./updateChecker";
 import { type UpdateSaving, withUpdateWork } from "./updateWork";
 
 /**
@@ -164,7 +164,7 @@ export type ForkUpdateOptions = {
   now?: () => number;
 };
 
-export type ForkUpdateChecker = UpdateChecker & { dispose: () => void };
+export type ForkUpdateChecker = InstalledUpdateChecker & { dispose: () => void };
 
 type Read = {
   main: string;
@@ -815,6 +815,8 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
   }
 
   return {
+    // A source build follows no release channel, so there is no release to tell the first mate of.
+    known: () => ({ channel: options.channel(), offered: null }),
     getStatus: async () => {
       const fetching =
         upstreamTriedAt === undefined || now() - upstreamTriedAt >= UPSTREAM_EVERY_MS;

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { type NotifyCards, notifyCardsSchema } from "@shared/notificationsSetting";
@@ -16,6 +16,7 @@ import {
   phonePushKeySchema,
 } from "@shared/phonePush";
 import { z } from "zod";
+import { canonicalPath } from "./canonicalPath";
 
 /**
  * Where each paired phone's cards are pushed (docs/phone-push.md), kept
@@ -129,24 +130,6 @@ const homesFileSchema = z.strictObject({
 });
 // i18n-exempt: an internal error and log line, never shown to a person
 const HOME_UNREADABLE = "Which home each phone's cards are pushed from cannot be read.";
-
-/** Resolves symlinks on the nearest existing ancestor so paths to one folder match before and after creation. */
-function canonicalPath(target: string): string {
-  const absolute = resolve(target);
-  const missing: string[] = [];
-  let current = absolute;
-  while (!existsSync(current)) {
-    const parent = dirname(current);
-    if (parent === current) return absolute;
-    missing.unshift(basename(current));
-    current = parent;
-  }
-  try {
-    return join(realpathSync.native(current), ...missing);
-  } catch {
-    return absolute;
-  }
-}
 
 /**
  * How long after a refused grant would have expired the computer keeps the

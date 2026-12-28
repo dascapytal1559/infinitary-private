@@ -1,7 +1,7 @@
 import type { AccountView } from "@shared/accounts";
 import { isCustomApiProvider } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
-import type { QuotaSnapshotView } from "@shared/quota";
+import { learnsCredits, type QuotaSnapshotView } from "@shared/quota";
 import {
   computerOfItem,
   type DeviceSignInFlow,
@@ -449,6 +449,9 @@ function ComputerGroup({
       ...(offer ? { onCheckModels: () => void checkModels(account, device.deviceId) } : {}),
       ...(offer && "off" in offer ? { checkModelsOff: offer.off } : {}),
       ...(line ? { modelCheck: line } : {}),
+      ...(!device.learnedCredits && learnsCredits(account.providerId)
+        ? { keepGoingOff: update }
+        : {}),
     };
   };
   return (

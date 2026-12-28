@@ -104,6 +104,8 @@ export const LINUX_SKIPS: Readonly<Record<string, string>> = {
   "src/core/claude/claudeLoginProbe.test.ts": "runs only when asked, on a real Claude sign-in",
   "src/core/claude/claudeModelProbe.test.ts": "runs only when asked, on a signed-in Claude",
   "src/core/claude/claudeTimedWait.live.test.ts": "runs only when asked, on a signed-in Claude",
+  "src/core/claude/claudeTurnFreed.integration.test.ts":
+    "needs an installed Claude client from 2.1.354, which the branch check's machines lack",
   "src/main/host/chrome/installedBrowserPolicy.integration.test.ts":
     "needs a policy file only installed-browser-policy.yml writes",
 };
@@ -111,13 +113,22 @@ export const LINUX_SKIPS: Readonly<Record<string, string>> = {
 const WINDOWS_ONLY: ReadonlySet<string> = new Set(windowsOnlyTests(ROOT));
 
 /**
- * Why no hosted Linux round proves all of this file, or undefined when one does. The lists are this script's own, never
- * those of the version under `--root`, which may be older than a list.
+ * The Windows-only test files: this script's own list, and that of the version under `root`, which may add one of its
+ * own. `edited_rounds` runs main's script on another version, so main's list alone refused a version's new Windows-only
+ * test as skipped for no listed reason and ran none of its later rounds. An older version may have no list at all.
  */
-export function linuxCannotProve(file: string): string | undefined {
-  if (OPENS_CHROME.has(file)) return "opens the installed Chrome: only GitHub's Unit tests (Mac) runs its Mac cases";
+export function windowsOnly(root = ROOT): ReadonlySet<string> {
+  if (root === ROOT || !existsSync(join(root, ".github/windows-tests"))) return WINDOWS_ONLY;
+  return new Set([...WINDOWS_ONLY, ...windowsOnlyTests(root)]);
+}
+
+/**
+ * Why no hosted Linux round proves all of this file, or undefined when one does. The Mac and Linux lists are this
+ * script's own, never those of the version under `root`, which may be older than a list; the Windows list is both.
+ */
+export function linuxCannotProve(file: string, root = ROOT): string | undefined {
   if (MAC_LISTED.has(file)) return "needs a Mac: scripts/mac-unit-tests.ts lists it";
-  if (WINDOWS_ONLY.has(file))
+  if (windowsOnly(root).has(file))
     return "its Windows cases run only on Windows: the branch check's Windows job runs them once";
   return LINUX_SKIPS[file];
 }
@@ -132,7 +143,7 @@ export function selectLocalUnits(
   const readers = directUnitReach(changed, unitFiles(root), root, lockfilePatch);
   const once = readers.filter((file) => MAC_LISTED.has(file) && !OPENS_CHROME.has(file));
   const repeat = edited.repeat.filter(
-    (file) => linuxCannotProve(file) !== undefined && !OPENS_CHROME.has(file),
+    (file) => linuxCannotProve(file, root) !== undefined && !OPENS_CHROME.has(file),
   );
   return {
     repeat,
@@ -189,10 +200,11 @@ export function selectLinuxReach(
   // at worst a browser file runs in both steps, and never in neither.
   const browserStep = prRuns(changed).browser;
   const reach: LinuxReach = { run: [], repeat: [], elsewhere: [], windows: [] };
+  const windowsListed = windowsOnly(root);
   const edited = new Set(selectRepeats(changed, (file) => existsSync(join(root, file))).repeat);
   const readers = directUnitReach(changed, unitFiles(root), root, lockfilePatch);
   for (const file of [...new Set([...edited, ...readers])].toSorted()) {
-    if (WINDOWS_ONLY.has(file)) reach.windows.push(file);
+    if (windowsListed.has(file)) reach.windows.push(file);
     // Linux runs every file, a Mac-listed one's portable cases included
     // (scripts/mac-unit-tests.ts), so an edited one runs here too: #1420's
     // edited tests/run-temp-root.test.ts is Mac-listed and failed on Linux.
@@ -508,11 +520,11 @@ export function runEditedRounds(
         .map(({ name }) => relative(root, name)),
     );
     const skipped = files.filter((file) => !proved.has(file));
-    const unlisted = skipped.filter((file) => linuxCannotProve(file) === undefined);
+    const unlisted = skipped.filter((file) => linuxCannotProve(file, root) === undefined);
     if (skipped.length > 0)
       report([
         "No case of these edited files passed on Linux, so these rounds do not prove them:",
-        ...skipped.map((file) => `- \`${file}\` (${linuxCannotProve(file) ?? "no list says why"})`),
+        ...skipped.map((file) => `- \`${file}\` (${linuxCannotProve(file, root) ?? "no list says why"})`),
       ]);
     if (unlisted.length > 0) {
       report([
@@ -863,7 +875,7 @@ async function main(): Promise<void> {
     const lines = [
       `Edited test files since ${base}, ${REPEATS} rounds in CI:`,
       ...repeat.map((file) => {
-        const why = linuxCannotProve(file);
+        const why = linuxCannotProve(file, root);
         const kept = OPENS_CHROME.has(file) ? "" : "keeps its local rounds too: ";
         return `- \`${file}\`${why ? ` (${kept}${why})` : ""}`;
       }),

@@ -124,12 +124,16 @@ function sort(
   } = {},
 ) {
   const startedAt = "startedAt" in options ? options.startedAt : TASK_BEGAN;
-  return leftoverHolders(new Map(named), table, {
-    appPid: 90283,
-    ...(startedAt !== undefined ? { startedAt } : {}),
-    ...(options.prefixes ? { prefixes: options.prefixes } : {}),
-    apps: apps({ 90283: 90283, ...answers }, { 90283: INFINITARY_APP_PATH, ...options.paths }),
-  });
+  return leftoverHolders(
+    new Map(named.map(([pid, name]) => [pid, { name, shared: false }])),
+    table,
+    {
+      appPid: 90283,
+      ...(startedAt !== undefined ? { startedAt } : {}),
+      ...(options.prefixes ? { prefixes: options.prefixes } : {}),
+      apps: apps({ 90283: 90283, ...answers }, { 90283: INFINITARY_APP_PATH, ...options.paths }),
+    },
+  );
 }
 
 const ids = (list: { pid: number }[]) => list.map(({ pid }) => pid);

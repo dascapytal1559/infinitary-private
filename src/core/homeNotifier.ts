@@ -16,7 +16,8 @@ import type { RepoRegistry } from "./workspace/repoRegistry";
  * not front (P2), and each paired phone that asked through Infinitary's relay
  * once nobody is at a computer showing this first mate (docs/phone-push.md).
  * The card/feed split is the noise filter, so feed lines never notify, and
- * e2e windows stay hidden and unfocused.
+ * e2e windows stay hidden and unfocused. A paired browser that asked is sent
+ * the phones' moments, straight to its own push service.
  */
 export function startHomeNotifier({
   host,
@@ -25,6 +26,7 @@ export function startHomeNotifier({
   relayUrl,
   phonePushKeys,
   remoteAccessSignal,
+  browsers,
   tasks,
   repos,
   cardStore,
@@ -39,6 +41,8 @@ export function startHomeNotifier({
   /** The Apple push key the transport signs a direct push with (docs/phone-push.md, "Direct pushes"). */
   phonePushKeys: Pick<PhonePushKeys, "has" | "send">;
   remoteAccessSignal?: () => AbortSignal;
+  /** The paired browsers, sent to with no relay (docs/browser-door.md, "Notifications"). */
+  browsers?: Parameters<typeof cardNotifiers>[0]["browsers"];
   tasks: Pick<TaskService, "get">;
   repos: Pick<RepoRegistry, "get">;
   cardStore: Pick<CardStore, "messages">;
@@ -56,6 +60,7 @@ export function startHomeNotifier({
     relay: relayUrl ?? PHONE_PUSH_RELAY,
     appleKey: phonePushKeys,
     ...(remoteAccessSignal ? { remoteAccessSignal } : {}),
+    ...(browsers ? { browsers } : {}),
     board,
     homeName,
     // The words' typed facts (INF-5030's plan): the task's project, its title

@@ -147,6 +147,11 @@ the task's own page,
 the counts and the first mate's backlog all call them,
 and each phone kit keeps one copy of each,
 `PhoneTask.heldStep` and `PhoneTask.putOffStep`.
+The step's record never says it waits for Start,
+since it has none,
+and its clock reads Waiting on other work until the card is up and Waiting on you from there,
+put off included (`docs/task-record.md`,
+"Why a task waited to start").
 
 ## A step's moment
 

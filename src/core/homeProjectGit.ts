@@ -32,6 +32,8 @@ export function homeProjectWorkspace(
       const repo = task.repoId ? repos().get(task.repoId) : undefined;
       return !opensPullRequest(deliveryForRecord(task, repo?.delivery, repo));
     },
+    // Settled before the start makes its copy (`TaskPlacement.settleRunsIn`).
+    (taskId) => Boolean(tasks().get(taskId)?.runsIn),
   );
 }
 

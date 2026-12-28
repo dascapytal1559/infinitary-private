@@ -10,6 +10,7 @@ import { resizeWindow } from "./layout";
 import { startMockProvider } from "./mockProvider";
 import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
+import { joinByLink } from "./replacedPage";
 import { hideSettings } from "./settings";
 import { showCard, shownCard } from "./stack";
 import { runFromSearch, someoneAtWindow } from "./windowKeys";
@@ -68,10 +69,7 @@ async function viewJoining(
     userDataDir: scratchDir("infinitary-app-follows-view-"),
     env,
   });
-  // Joining starts the window over, so its answer may never return to this page.
-  await view.page.evaluate((link) => {
-    void window.infinitary.devices.join(link);
-  }, invite.link);
+  await joinByLink(view.page, invite.link);
   await expect(view.page.locator("[data-remote-control]")).toHaveAttribute(
     "data-remote-control",
     "in-reach",

@@ -306,33 +306,26 @@ data class PhoneRunbooksPage(
     @Serializable data class Group(val id: String, val label: String, val empty: String? = null, val books: List<Book>)
 }
 
-/**
- * Settings → Features (FORK.md): what the computer's build has that upstream does not, by area as the computer ordered
- * them, the superseded area last and `quiet`. `noMatch` comes only when Find holds none of them.
- */
+/** Settings → Community: one section per kind of shared item, each whole on its own, and the project's pages. */
 @Serializable
-data class PhoneFeaturesPage(val find: String, val listed: List<Group>, val noMatch: String? = null) {
-    /** `id` is the feature's id, or its name from a computer that sends no id; `starred` once the computer stars it. */
-    @Serializable data class Row(val id: String, val name: String, val starred: Boolean = false)
-    @Serializable data class Group(val id: String, val label: String, val count: String, val rows: List<Row>, val quiet: Boolean = false)
-}
-
-/** One feature on its own page: its area, what it does and why the fork has it, in FORK.md's own words. */
-@Serializable
-data class PhoneFeaturePage(
-    val id: String,
-    /** The id a message names it by; null from a computer that sends no id. */
-    val item: String? = null,
-    val title: String,
-    val state: String,
-    val words: String,
-    val why: Why? = null,
-    val ask: Ask,
-    /** Whether the computer stars it; null from a computer that sends no stars, which offers no star to press. */
-    val starred: Boolean? = null,
+data class PhoneCommunityPage(
+    val summary: String,
+    /** Absent on the sample and with a computer too old to answer. */
+    val shared: Shared? = null,
+    val notice: Notice? = null,
+    val links: Links,
 ) {
-    @Serializable data class Why(val title: String, val words: String)
-    @Serializable data class Ask(val label: String, val draft: String)
-    /** The script's answer, which names no feature once the computer's list no longer has it. */
-    @Serializable internal data class Answer(val feature: PhoneFeaturePage? = null)
+    /** `by` is its author and version; `state` says why the row has no Add, and `error` why its last Add put no card up. */
+    @Serializable data class Item(
+        val id: String, val name: String, val by: String, val description: String,
+        val state: String? = null, val add: Button? = null, val error: String? = null,
+    )
+    /** A button's word and the longer name TalkBack reads. */
+    @Serializable data class Button(val label: String, val name: String)
+    @Serializable data class More(val label: String, val shown: Int)
+    @Serializable data class Section(val id: String, val label: String, val empty: String? = null, val items: List<Item>, val more: More? = null)
+    @Serializable data class Shared(val find: String, val none: String? = null, val sections: List<Section>)
+    @Serializable data class Notice(val text: String, val retry: String? = null)
+    @Serializable data class Link(val id: String, val title: String, val line: String, val url: String, val name: String)
+    @Serializable data class Links(val label: String, val open: String, val rows: List<Link>)
 }

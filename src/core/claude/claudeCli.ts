@@ -465,7 +465,7 @@ export function claudeEnvFor(
   // Ambient credentials would silently serve a key the user never connected
   // here. The machine login, and a token command an organization or the
   // person set up for Claude Code with the address it is sent to
-  // (`claudeAccess.ts`, handed over as settings, never as environment), are
+  // (laid over this environment by `carriedAccess` in `claudeAccess.ts`), are
   // the only credential sources a run of ours may have.
   delete env.ANTHROPIC_API_KEY;
   delete env.ANTHROPIC_AUTH_TOKEN;

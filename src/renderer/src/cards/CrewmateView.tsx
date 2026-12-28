@@ -41,8 +41,8 @@ import { AnnotationPopover, NO_NOTES, QueuedNotes } from "./AnnotationControls";
 import { collapseIcon, openIcon } from "./CardThread";
 import { CrewmateLines, forgetCrewReads } from "./CrewmateLines";
 import { sendCrewmateLine } from "./crewmateSend";
-import { type CrewState, crewStateOf, liveWords, runningCalls } from "./crewmateState";
-import { pageQueue } from "./markedPictures";
+import { type CrewState, crewStateOf, liveHidden, liveWords, runningCalls } from "./crewmateState";
+import { forgetMarked, markedPictureCount, markedPictures, pageQueue } from "./markedPictures";
 import { privateSitesNow } from "./privateSitesView";
 import { RecordPaneChrome } from "./RecordPaneChrome";
 import { ReplyPictureChips } from "./ReplyPictureChips";
@@ -536,7 +536,7 @@ export function CrewmateView({
   const awayCardId = detail?.awayCardId;
   const showCard = useCallback(
     (cardId: string, open: boolean) => {
-      // A plan card away for its critique is open but off the stack: it comes forward now.
+      // A card away for its critique or advice is open but off the stack: it comes forward now.
       if (open && cardId === awayCardId) void bringForwardHeld(cardId);
       else if (open) useShellStore.getState().focusCard(cardId);
       else void window.infinitary.cards.showPast(cardId).catch(() => {});
@@ -597,7 +597,7 @@ export function CrewmateView({
           lines={lines}
           earlier={transcript.earlier}
           running={running}
-          live={words}
+          live={{ text: words, hidden: liveHidden(live) }}
           opened={opened}
           onStage={onStage}
           onToggle={toggle}

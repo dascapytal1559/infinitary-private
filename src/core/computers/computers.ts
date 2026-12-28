@@ -305,6 +305,7 @@ export function homeCopyKeeper(
   knownHosts: () => readonly KnownForgeHost[],
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined,
   landsLocally?: (taskId: string) => boolean,
+  ownClone?: (taskId: string) => boolean,
 ): WorkspaceService {
   return copyKeeper(paths, {
     knownHosts,
@@ -312,6 +313,7 @@ export function homeCopyKeeper(
     fetchTimeoutMs: REMOTE_TIMEOUT_MS,
     ...(workingBranch ? { workingBranch } : {}),
     ...(landsLocally ? { landsLocally } : {}),
+    ...(ownClone ? { ownClone } : {}),
   });
 }
 

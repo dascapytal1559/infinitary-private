@@ -46,6 +46,10 @@ fi
 build_root="$(mktemp -d "${TMPDIR:-/tmp}/infinitary-phone-branch.XXXXXX")"
 trap 'rm -rf "$build_root"' EXIT
 
+# Git holds none of the phone's generated files, which both builds below read.
+printf '== Write the phone'\''s generated files\n'
+(cd "$repo" && node scripts/generate-messages.ts --compiled && node scripts/phone-files.ts)
+
 printf '== Swift package tests (InfinitaryKit)\n'
 # Swift Testing starts every test at once, and the package's long tests alone can hold every worker thread, of which
 # there is one for each processor: the rest then wait past their own time limits. Half the processors leaves them room.

@@ -7,7 +7,7 @@ import Foundation
 /// (`PanelPoint.openSettings` in src/shared/personal/contracts.ts).
 public struct PhoneSettingsPlace: Equatable, Sendable {
     /// The phone's Settings sections, by the raw value the card's own sections carry (`PhoneSettingsCard.Section`).
-    public enum Section: String, Sendable { case computer, about, appearance, projects, intelligence, runbooks, usage, automation, programs, knowledge, integrations }
+    public enum Section: String, Sendable { case computer, about, appearance, projects, intelligence, runbooks, usage, automation, programs, knowledge, integrations, community }
     /// `knowledge` carries the item as the panel passed it: the desktop's browser reads it (`knowledgeAsk` in src/panels/knowledge/place.ts).
     public enum Detail: Equatable, Sendable { case rule(String), project(String), program(String), knowledge(String) }
 
@@ -21,6 +21,7 @@ public struct PhoneSettingsPlace: Equatable, Sendable {
     private static let sections: [String: Section] = [
         "general": .about, "appearance": .appearance, "projects": .projects, "subscriptions": .intelligence,
         "runbooks": .runbooks, "usage": .usage, "automation": .automation, "jobs-and-programs": .programs, "knowledge": .knowledge, "integrations": .integrations, "devices": .computer,
+        "community": .community,
     ]
 
     /// The item that names a kept job in Automation (`KEPT_ITEM_PREFIX` in src/shared/keptJobs.ts); the phone lists no kept jobs.

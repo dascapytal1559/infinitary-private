@@ -423,10 +423,10 @@ describe("each Mac job's kind", () => {
           ...PARALLEL_GROUPS,
           ...DESKTOP_GROUPS,
         ]);
-        // 21 of GitHub's Macs at once (INF-18909): the organization's
-        // 50 also hold an alpha's run, journey requests and contributors'.
+        // A batch shares the organization's 50 hosted Mac slots
+        // with journey requests and contributors.
         expect(Object.values(placed).filter((runner) => runner === "macos-15").length).toBe(
-          named === compute ? 21 : 22,
+          named === compute ? 22 : 23,
         );
         const { "linux-checks": linux, [PROJECT_MAC_GROUP]: projectMac, ...mac } = placed;
         expect(linux).toBe("ubuntu-24.04");
@@ -445,9 +445,9 @@ describe("each Mac job's kind", () => {
         placeCall(
           file,
           { native: "macos-15", release_split: "mini-mac-release-split" },
-          "parallel-7",
+          "parallel-8",
         ).placed,
-      ).toEqual({ "parallel-7": "macos-15" });
+      ).toEqual({ "parallel-8": "macos-15" });
     },
   );
 
@@ -679,8 +679,9 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "release.yml:share-page",
     // Its browsers run in a container, and some of the project's own Linux machines are containers themselves.
     "share-page.yml:browsers",
-    // It starts containers, for the same reason.
+    // They start containers, for the same reason.
     "worker-environments.yml:kit",
+    "worker-environments.yml:journey",
     "ios-release.yml:resolve",
     // The Apple readiness job must not bring its credentials onto the fleet.
     "ios-release.yml:preflight",
@@ -754,8 +755,11 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "release.yml:stop",
     // A cut's reading of the hosted Mac lanes GitHub never placed, as the batch's.
     "release.yml:read-mac-retry",
-    // A release's last job, an echo that fails a run which published nothing.
+    // An echo that fails a release run which published nothing.
     "release.yml:published",
+    // A cut's report of the checks that needed a second look, which holds an
+    // Actions write token to start the run that names them.
+    "release.yml:second-look",
     // The batch's reading of its Windows-relevant files (INF-4243's pick:
     // "On each combined batch that touches Windows-relevant files").
     "batch-checks.yml:windows-paths",
@@ -774,6 +778,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "android-release-launch.yml:build",
     "android-release-launch.yml:launch",
     "batch-checks.yml:android-paths",
+    "batch-checks.yml:desktop-paths",
     // The deletion of the Gradle cache a failed Android cache fill, or its second try, saved, which holds an Actions
     // write token (docs/testing.md, "The Android check on request").
     "android-cache.yml:discard",
@@ -792,6 +797,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // An outside contributor's pull request reads what its change reaches
     // on GitHub's machines alone (docs/public-ci.md, "Outside contributors").
     "contributors.yml:paths",
+    "contributors.yml:android-paths",
     "contributor-stop.yml:watch",
     "contributor-stop.yml:stop",
     // The contributor agreement check, which holds a write token for an
@@ -810,9 +816,14 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // token on any issue or pull request (docs/public-ci.md, "Intake").
     "triage-mark.yml:mark",
     "waiting-on-author.yml:tick",
+    // The recheck of whose turn each outside item is, which holds a write
+    // token on any issue or pull request (docs/outside-intake.md, "Whose turn it is").
+    "whose-turn.yml:recheck",
     // The failed-check note, which holds a write token for an outside pull
     // request (docs/public-ci.md, "Outside contributors").
     "failed-checks.yml:note",
+    // It decides when a stranger's code runs, and its token may start runs (docs/public-ci.md, "Outside contributors").
+    "outside-start.yml:start",
     // The rerun of a batch's jobs GitHub never placed, which holds an Actions
     // write token (docs/testing.md, "A job GitHub never placed").
     "unplaced-jobs.yml:rerun",
@@ -820,6 +831,9 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // write token (docs/testing/daily-phone-run.md).
     "phone-daily.yml:result",
     "phone-daily-result.yml:read",
+    // The run that names a cut's checks that needed a second look, which reads
+    // a release's logs (docs/alpha.md, "Failed alpha checks").
+    "cut-second-look.yml:name",
     // The end of a merged change's waiting requests, which holds an Actions
     // write token (docs/testing/ended-requests.md).
     "ended-requests.yml:end",

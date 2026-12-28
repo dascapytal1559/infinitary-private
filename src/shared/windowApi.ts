@@ -82,11 +82,12 @@ import type { FileViewAnswer } from "./fileViewer";
 import type { MoveLeave } from "./firstMateRoles";
 import type { FirstMatesView, ShowFirstMateAnswer } from "./firstMates";
 import type { CrewWord, FirstRunView } from "./firstRun";
+import type { GenerationSettingsApi } from "./generationSettings";
+import type { SecretAsk, ShownSecret } from "./hiddenSecrets";
 import type { HomeAtAnswer, HomeAtOptions } from "./homeAt";
 import type { HomeMoveProgress, HomeMoveReady } from "./homeMove";
 import type { HomeUpdate } from "./homeUpdate";
 import type { HookFileText, HooksChange, HooksView } from "./hooks";
-import type { ImageGenerationRow, ImageGenerationView } from "./imageGeneration";
 import type { AppInfo, InvokeResponse, RecordedKey } from "./ipc";
 import type { JoinAtAnswer, JoinAtOptions, SetUpHere, SetUpReads } from "./joinByAddress";
 import type { KeptJobsView, KeptJobView, KeptRemoveResult } from "./keptJobs";
@@ -94,7 +95,7 @@ import type { MainCommandId, PanelCommand, PanelCommandId, ShellCommandId } from
 import type { KeymapSnapshot, SavedKeymap } from "./keymap";
 import type { KnowledgeDirectionChange, KnowledgeDirectionChanged } from "./knowledge";
 import type { LastTurn } from "./lastTurn";
-import type { ShareItem, ShareStart } from "./listingShare";
+import type { ShareRequest, ShareStart } from "./listingShare";
 import type { ListingsApi } from "./listings";
 import type {
   CallLive,
@@ -133,7 +134,7 @@ import type { PanelMounts } from "./personal/mounts";
 import type { OffPanel, PanelRemoveAnswer } from "./personal/panelRemoval";
 import type { ComputerDirected } from "./placement";
 import type { MediatedFetchCall, MediatedFetchResult } from "./plugins/fetch";
-import type { FrameMountAnswer, FrameMountRequest } from "./plugins/frameDocument";
+import type { FrameWindowApi } from "./plugins/frameWindowApi";
 import type {
   Appearance,
   Layout,
@@ -329,6 +330,11 @@ export type FirstmateApi = SignInsApi & {
     /** The window's own copy command, the one its copy key runs, in the frame holding focus. */
     copy: () => Promise<{ ok: true }>;
     onWindowState: (listener: (state: WindowState) => void) => () => void;
+    /**
+     * A change is made, but the first mate's disk did not confirm its save: one this window asked,
+     * or work a card's press started, whichever window or phone pressed it.
+     */
+    onSaveUnconfirmed: (listener: () => void) => () => void;
     /** Whether someone is at this computer (docs/ambient-music.md), and each change to it. */
     presence: () => Promise<Presence>;
     onPresence: (listener: (presence: Presence) => void) => () => void;
@@ -604,255 +610,258 @@ export type FirstmateApi = SignInsApi & {
     keep: (draft: import("./overlayDraft").MainDraft) => Promise<{ ok: true }>;
   };
   /** Settings -> Devices (docs/devices.md): the captain's own, on this Mac's window. */
-  devices: import("./forkWindowApi").ForkDevicesApi & {
-    adminStep: (source: AdminSource) => Promise<AdminOffer | null>;
-    runAdminStep: (offer: AdminOffer, password: Uint8Array<ArrayBuffer>) => Promise<AdminResult>;
-    macPrompt: (taskId?: string) => Promise<MacPrompt | null>;
-    /** Each Mac whose macOS question still stands. */
-    macQuestions: () => Promise<MacQuestion[]>;
-    stopCommand: (taskId: string, token: string) => Promise<boolean>;
-    /** Opens Screen Sharing to the first mate's Mac, or to a Mac that runs work by its id. */
-    screenSharing: (computerId?: string) => Promise<boolean>;
-    /**
-     * Whether this computer offers the Devices tab and device cards.
-     */
-    shown: () => Promise<{ shown: boolean }>;
-    list: () => Promise<DeviceView[]>;
-    /** A one-use ten-minute link, for this window alone. */
-    invite: (request: DeviceInviteRequest) => Promise<DeviceInvite>;
-    /** Closes an open link before it expires. */
-    stop: (linkId: string) => Promise<{ ok: true }>;
-    /**
-     * Adds the Mac at an address over Remote Login, with the captain's own
-     * SSH key; answers it once it joined, or rejects with what happened and
-     * what to do. A Mac whose user runs another Firstmate's work answers the
-     * question asked once; `{ leave: true }` is the captain's yes to it. A
-     * Mac that did not let that key in answers the password question;
-     * `{ password }`, typed once, lets Firstmate's own key in there.
-     */
-    add: (address: string, options?: RemoteLoginAddOptions) => Promise<RemoteLoginAddAnswer>;
-    /**
-     * Updates Firstmate on a computer added by its address to this Mac's version.
-     * An Ubuntu package asks for that account's password once, in the same aside.
-     */
-    update: (
-      deviceId: string,
-      options?: RemoteLoginUpdateOptions,
-    ) => Promise<
-      | DeviceView
-      | PackageUpdateAddressQuestion
-      | RemoteLoginConfirmQuestion
-      | RemoteLoginPasswordQuestion
-      | RemoteLoginRefusedAnswer
-    >;
-    /**
-     * Takes a device off the list; it is cut off before this answers. A
-     * computer that runs work has its unmerged work brought here first; one
-     * out of reach is removed `when-back` or `now`, as the captain chose.
-     */
-    remove: (deviceId: string, when?: DeviceRemoveWhen) => Promise<DeviceView>;
-    /** This computer's own name and the one chosen for it (docs/devices.md, "A name the person chooses"). */
-    ownName: () => Promise<OwnComputerNames>;
-    /** A device's chosen name, or this computer's as `"this"`; null goes back to its own (docs/devices.md, "A name the person chooses"). */
-    rename: (target: string, name: string | null) => Promise<{ ok: true }>;
-    /**
-     * Turns one of a computer's switches (docs/devices.md, "What a computer
-     * can do"); a refusal comes back as an answer, never thrown.
-     */
-    setAbility: (deviceId: string, ability: DeviceAbility, on: boolean) => Promise<AbilityAnswer>;
-    /** A computer's System resource scheduler; null is the first mate's own computer. */
-    setScheduler: (
-      computerId: string | null,
-      on: boolean,
-      startWaiting?: boolean,
-    ) => Promise<SchedulerAnswer>;
-    /** A computer's work hours, or `"this"` for the first mate's own; null is any time. */
-    setHours: (target: string, hours: WorkHours | null) => Promise<{ ok: true }>;
-    /** Keep it: a computer waiting to be removed once it is back stays. */
-    keep: (deviceId: string) => Promise<DeviceView>;
-    /**
-     * Update later (docs/devices.md, "Saving work before an update"): lets
-     * the computer's update go while its crew's work is being saved; false
-     * when none is being saved.
-     */
-    updateLater: (deviceId: string) => Promise<boolean>;
-    /**
-     * Restart Infinitary (docs/devices.md, "Restarting") on a computer that
-     * runs work; answers once it is back or the wait ran out, or why not.
-     */
-    restart: (deviceId: string) => Promise<DeviceRestartResult>;
-    /**
-     * Carry its tasks on (docs/devices.md, "Joined again"): the started
-     * tasks of a computer out of reach continue on `to`, and it is removed
-     * once they have; the answer says each task that stayed, and why.
-     */
-    carryOn: (from: string, to: string) => Promise<DeviceCarryOn>;
-    /** Moving the first mate to a computer that runs work (docs/devices.md, "Moving the first mate"). */
-    homeMove: {
-      /** The Ready list: each gap on that computer before the move. */
-      ready: (deviceId: string, leave?: MoveLeave, address?: string) => Promise<HomeMoveReady>;
-      /** The captain's click: answers at once, and progress pushes say the rest. */
+  devices: import("./forkWindowApi").ForkDevicesApi &
+    import("./browsers").PairedBrowsersApi & {
+      adminStep: (source: AdminSource) => Promise<AdminOffer | null>;
+      runAdminStep: (offer: AdminOffer, password: Uint8Array<ArrayBuffer>) => Promise<AdminResult>;
+      macPrompt: (taskId?: string) => Promise<MacPrompt | null>;
+      /** How the container apps of the first mate's computer (null) or one that runs work are now; null where it cannot say. */
+      containerApps: (deviceId: string | null) => Promise<import("./runsIn").RuntimeFact[] | null>;
+      /** Each Mac whose macOS question still stands. */
+      macQuestions: () => Promise<MacQuestion[]>;
+      stopCommand: (taskId: string, token: string) => Promise<boolean>;
+      /** Opens Screen Sharing to the first mate's Mac, or to a Mac that runs work by its id. */
+      screenSharing: (computerId?: string) => Promise<boolean>;
+      /** Whether this computer offers the Devices tab and device cards. */
+      shown: () => Promise<{ shown: boolean }>;
+      list: () => Promise<DeviceView[]>;
+      /** A one-use ten-minute link, for this window alone. */
+      invite: (request: DeviceInviteRequest) => Promise<DeviceInvite>;
+      /** Closes an open link before it expires. */
+      stop: (linkId: string) => Promise<{ ok: true }>;
       /**
-       * `leave` is what this computer keeps on once the first mate left (`MoveLeave`); both when
-       * absent. `startAtLogin` is whether the first mate starts when that computer signs in,
-       * asked only where its Ready list offers it (`canStartAtLogin`).
+       * Adds the Mac at an address over Remote Login, with the captain's own
+       * SSH key; answers it once it joined, or rejects with what happened and
+       * what to do. A Mac whose user runs another Firstmate's work answers the
+       * question asked once; `{ leave: true }` is the captain's yes to it. A
+       * Mac that did not let that key in answers the password question;
+       * `{ password }`, typed once, lets Firstmate's own key in there.
        */
-      start: (
+      add: (address: string, options?: RemoteLoginAddOptions) => Promise<RemoteLoginAddAnswer>;
+      /**
+       * Updates Firstmate on a computer added by its address to this Mac's version.
+       * An Ubuntu package asks for that account's password once, in the same aside.
+       */
+      update: (
         deviceId: string,
-        leave?: MoveLeave,
-        address?: string,
-        startAtLogin?: boolean,
-      ) => Promise<{ ok: boolean; text: string }>;
-      /** Where the running move stands, as its last push said; null with no move running. */
-      now: () => Promise<HomeMoveProgress | null>;
-      /** Stops a move that has not stopped the first mate yet. */
-      cancel: () => Promise<{ ok: boolean; text: string }>;
-      /** Starts the first mate here again once the computer it moves to stayed out of reach. */
-      startHere: () => Promise<{ ok: boolean; text: string }>;
-      /** The captain's Look for space to free under a line short of disk space. */
-      lookForSpace: (
+        options?: RemoteLoginUpdateOptions,
+      ) => Promise<
+        | DeviceView
+        | PackageUpdateAddressQuestion
+        | RemoteLoginConfirmQuestion
+        | RemoteLoginPasswordQuestion
+        | RemoteLoginRefusedAnswer
+      >;
+      /**
+       * Takes a device off the list; it is cut off before this answers. A
+       * computer that runs work has its unmerged work brought here first; one
+       * out of reach is removed `when-back` or `now`, as the captain chose.
+       */
+      remove: (deviceId: string, when?: DeviceRemoveWhen) => Promise<DeviceView>;
+      /** This computer's own name and the one chosen for it (docs/devices.md, "A name the person chooses"). */
+      ownName: () => Promise<OwnComputerNames>;
+      /** A device's chosen name, or this computer's as `"this"`; null goes back to its own (docs/devices.md, "A name the person chooses"). */
+      rename: (target: string, name: string | null) => Promise<{ ok: true }>;
+      /**
+       * Turns one of a computer's switches (docs/devices.md, "What a computer
+       * can do"); a refusal comes back as an answer, never thrown.
+       */
+      setAbility: (deviceId: string, ability: DeviceAbility, on: boolean) => Promise<AbilityAnswer>;
+      /** A computer's System resource scheduler; null is the first mate's own computer. */
+      setScheduler: (
+        computerId: string | null,
+        on: boolean,
+        startWaiting?: boolean,
+      ) => Promise<SchedulerAnswer>;
+      /** A computer's work hours, or `"this"` for the first mate's own; null is any time. */
+      setHours: (target: string, hours: WorkHours | null) => Promise<{ ok: true }>;
+      /** Keep it: a computer waiting to be removed once it is back stays. */
+      keep: (deviceId: string) => Promise<DeviceView>;
+      /**
+       * Update later (docs/devices.md, "Saving work before an update"): lets
+       * the computer's update go while its crew's work is being saved; false
+       * when none is being saved.
+       */
+      updateLater: (deviceId: string) => Promise<boolean>;
+      /**
+       * Restart Infinitary (docs/devices.md, "Restarting") on a computer that
+       * runs work; answers once it is back or the wait ran out, or why not.
+       */
+      restart: (deviceId: string) => Promise<DeviceRestartResult>;
+      /**
+       * Carry its tasks on (docs/devices.md, "Joined again"): the started
+       * tasks of a computer out of reach continue on `to`, and it is removed
+       * once they have; the answer says each task that stayed, and why.
+       */
+      carryOn: (from: string, to: string) => Promise<DeviceCarryOn>;
+      /** Moving the first mate to a computer that runs work (docs/devices.md, "Moving the first mate"). */
+      homeMove: {
+        /** The Ready list: each gap on that computer before the move. */
+        ready: (deviceId: string, leave?: MoveLeave, address?: string) => Promise<HomeMoveReady>;
+        /** The captain's click: answers at once, and progress pushes say the rest. */
+        /**
+         * `leave` is what this computer keeps on once the first mate left (`MoveLeave`); both when
+         * absent. `startAtLogin` is whether the first mate starts when that computer signs in,
+         * asked only where its Ready list offers it (`canStartAtLogin`).
+         */
+        start: (
+          deviceId: string,
+          leave?: MoveLeave,
+          address?: string,
+          startAtLogin?: boolean,
+        ) => Promise<{ ok: boolean; text: string }>;
+        /** Where the running move stands, as its last push said; null with no move running. */
+        now: () => Promise<HomeMoveProgress | null>;
+        /** Stops a move that has not stopped the first mate yet. */
+        cancel: () => Promise<{ ok: boolean; text: string }>;
+        /** Starts the first mate here again once the computer it moves to stayed out of reach. */
+        startHere: () => Promise<{ ok: boolean; text: string }>;
+        /** The captain's Look for space to free under a line short of disk space. */
+        lookForSpace: (
+          deviceId: string,
+          line: "space" | "space-here",
+        ) => Promise<{ ok: boolean; text: string }>;
+        onProgress: (listener: (progress: HomeMoveProgress) => void) => () => void;
+      };
+      /** Keeping a copy of the record on computers that run work (docs/devices.md, "Keeping a copy on another computer"). */
+      standby: {
+        /** Where each computer's copy stands. */
+        list: () => Promise<StandbyViews>;
+        /** The selected device’s last saved takeover endpoints, available only at home. */
+        savedAddresses: (
+          deviceId: string,
+        ) => Promise<InvokeResponse<"inf:standby:saved-addresses">>;
+        /** The captain turning a computer's Can run your first mate on (true) or off (false). */
+        name: (deviceId: string, on: boolean) => Promise<{ ok: boolean; text: string }>;
+        /** The captain's Keep secrets there: that computer asks the person there to confirm. */
+        keepSecrets: (deviceId: string) => Promise<{ ok: boolean; text: string }>;
+        /** The Ready to take over list: each gap on that computer before it could take over. */
+        ready: (deviceId: string) => Promise<StandbyReady>;
+        /** Two homes with one number: keeps this one ("here") or the other, by its id. */
+        keepHome: (choice: string) => Promise<{ ok: boolean; text: string }>;
+        onViews: (listener: (views: StandbyViews) => void) => () => void;
+      };
+      /**
+       * Try again: this Mac's own SSH connection to the computer, or to every
+       * one it stopped trying when none is named, is tried once now.
+       */
+      tryAgain: (deviceId?: string) => Promise<{ tried: number }>;
+      /** Change address: this Mac reaches a computer it added by its address at another one. */
+      changeAddress: (
         deviceId: string,
-        line: "space" | "space-here",
-      ) => Promise<{ ok: boolean; text: string }>;
-      onProgress: (listener: (progress: HomeMoveProgress) => void) => () => void;
+        address: string,
+      ) => Promise<DeviceView | RemoteLoginRefusedAnswer>;
+      /** Your devices, whole, after any change. */
+      onDevices: (listener: (devices: DeviceView[]) => void) => () => void;
+      onResources: (listener: (resources: ComputerResourcesView) => void) => () => void;
+      /** The computers' readings for a task record's Use cell, which the home may refresh less often than other readers' (`task-use-readings.md`). */
+      resourcesForUse: () => Promise<ComputerResourcesView>;
+      /** What the standing directions said of each computer, for its row. */
+      directions: () => Promise<ComputerDirected[]>;
+      /** Macs nearby with Remote Login on: `true` looks for another minute, `false` stops. */
+      nearby: (watching: boolean) => Promise<NearbyMacsView>;
+      /** Macs nearby, whole, whenever the list reads differently. */
+      onNearby: (listener: (nearby: NearbyMacsView) => void) => () => void;
+      /** Where devices find this Mac. */
+      addresses: () => Promise<DeviceAddresses>;
+      /** Where devices find this Mac, whole, after it reads differently: a choice, or this Mac's network moving. */
+      onAddresses: (listener: (addresses: DeviceAddresses) => void) => () => void;
+      /** Built-in Tailscale device status and controls for the home computer. */
+      tailscale: () => Promise<TailscaleStatus>;
+      tailscaleDevices: () => Promise<DeviceTailscale[]>;
+      setTailscale: (enabled: boolean, deviceId?: string) => Promise<TailscaleStatus>;
+      logoutTailscale: (deviceId?: string) => Promise<TailscaleStatus>;
+      onTailscale: (listener: (status: TailscaleStatus) => void) => () => void;
+      onTailscaleDevices: (listener: (devices: DeviceTailscale[]) => void) => () => void;
+      /** Built-in Tailscale device status and controls for this controlling computer. */
+      localTailscale: () => Promise<TailscaleStatus>;
+      setLocalTailscale: (enabled: boolean) => Promise<TailscaleStatus>;
+      logoutLocalTailscale: () => Promise<TailscaleStatus>;
+      onLocalTailscale: (listener: (status: TailscaleStatus) => void) => () => void;
+      /** One of this Mac's own private addresses, or null to take the first. */
+      setAddress: (address: string | null) => Promise<DeviceAddresses>;
+      /** Remove on an address a window gave this first mate's computer. */
+      removeAddedAddress: (address: string) => Promise<DeviceAddresses>;
+      /**
+       * Try it under the Controlling row: dials the typed address pinned to
+       * the first mate's key, and keeps it only when the first mate answered
+       * there (docs/view.md, "Out of reach: another address").
+       */
+      reachAt: (address: string) => Promise<ReachAtAnswer>;
+      /** Where a project's next task starts: a computer that runs work by its id, or null for this Mac. */
+      runsOn: (repoId: string, deviceId: string | null) => Promise<RepoView>;
+      /** What this app is on its Mac: the one holding Firstmate, or controlling another. */
+      thisMac: () => Promise<ThisMac>;
+      onThisMac: (listener: (thisMac: ThisMac) => void) => () => void;
+      /** Joins Firstmate on another Mac with a pasted link; on success the window starts over. */
+      join: (link: string) => Promise<JoinOutcome>;
+      /** One step of asking the computer at an address for a link over SSH (`inf:devices:join-at`). */
+      joinAt: (address: string, options?: JoinAtOptions) => Promise<JoinAtAnswer>;
+      /** Joins with the link `joinAt` held, or forgets it. */
+      joinHeld: (choice: "join" | "forget") => Promise<JoinOutcome>;
+      /** One step of setting the first mate up on the computer at an address over SSH (`inf:devices:home-at`). */
+      homeAt: (address: string, options?: HomeAtOptions) => Promise<HomeAtAnswer>;
+      /** Cancel: the setup under way at that address stops at its next step. */
+      cancelHomeAt: (address: string) => Promise<{ ok: true }>;
+      /**
+       * Leaves one kept first mate - the one the window shows, or `id` - and
+       * keeps every other (docs/view.md, "Several first mates"): leaving the
+       * shown one shows the most recently shown other, else this computer's
+       * own, else its first launch.
+       */
+      leave: (id?: string) => Promise<{ ok: true }>;
+      /** The first mates this computer keeps, each with whether its live link answers, read fresh as a list opens. */
+      firstMates: () => Promise<FirstMatesView>;
+      onFirstMates: (listener: (view: FirstMatesView) => void) => () => void;
+      /** Shows another kept first mate, or this computer's own (`own`); a refusal says why. */
+      showFirstMate: (id: string) => Promise<ShowFirstMateAnswer>;
+      /**
+       * Takes over as the first mate's computer from the copy this Mac keeps,
+       * once confirmed with Touch ID or the password (docs/devices.md, "Taking over"):
+       * the shown first mate's, or the kept one `firstMate` names from its row.
+       */
+      takeOver: (firstMate?: string) => Promise<{ ok: boolean; text: string }>;
+      /**
+       * Try again on a Mac whose work could not be set up: checks it and sets
+       * it up again now (docs/view.md, "A Mac that runs work"); answers once
+       * the check is done, and `onThisMac` says what it found.
+       */
+      setUpWork: () => Promise<{ ok: true }>;
+      /**
+       * Set up from your first mate's computer, at the first launch
+       * (docs/view.md, "Joining"): this computer's addresses, its Remote
+       * Login state and check line; its Sharing settings on a Mac; and
+       * following along once that computer added this one, while nothing was
+       * done here (`followed` false otherwise).
+       */
+      setUpHere: (reads: SetUpReads) => Promise<SetUpHere>;
+      openSharing: () => Promise<{ ok: true }>;
+      followAdded: () => Promise<{
+        followed: boolean;
+        follows: boolean;
+        joins: boolean;
+        pastes: boolean;
+        outside: boolean;
+      }>;
+      /** Control it from here, once this computer's Can control is on again there (`ThisMac.workFor`). */
+      controlFromHere: () => Promise<{ followed: boolean }>;
+      /**
+       * Fix it on a Mac's row: its window, connected now, checks its work and
+       * sets it up again; `asked` is false when no window of it is connected.
+       */
+      fixWork: (deviceId: string) => Promise<{ asked: boolean }>;
+      /**
+       * Update app on the row of an app behind this computer's version: that
+       * app, connected now, gets this computer's version and starts again on it
+       * (docs/devices.md, "Updating the app open there"); `asked` is false when
+       * no app of it is connected.
+       */
+      updateApp: (deviceId: string) => Promise<{ asked: boolean }>;
+      /** Each computer that runs work, with what it last said of its own sign-ins. */
+      signIns: () => Promise<DeviceSignIns[]>;
+      onSignIns: (listener: (devices: DeviceSignIns[]) => void) => () => void;
+      onSignIn: (listener: (event: DeviceSignInEvent) => void) => () => void;
     };
-    /** Keeping a copy of the record on computers that run work (docs/devices.md, "Keeping a copy on another computer"). */
-    standby: {
-      /** Where each computer's copy stands. */
-      list: () => Promise<StandbyViews>;
-      /** The selected device’s last saved takeover endpoints, available only at home. */
-      savedAddresses: (deviceId: string) => Promise<InvokeResponse<"inf:standby:saved-addresses">>;
-      /** The captain turning a computer's Can run your first mate on (true) or off (false). */
-      name: (deviceId: string, on: boolean) => Promise<{ ok: boolean; text: string }>;
-      /** The captain's Keep secrets there: that computer asks the person there to confirm. */
-      keepSecrets: (deviceId: string) => Promise<{ ok: boolean; text: string }>;
-      /** The Ready to take over list: each gap on that computer before it could take over. */
-      ready: (deviceId: string) => Promise<StandbyReady>;
-      /** Two homes with one number: keeps this one ("here") or the other, by its id. */
-      keepHome: (choice: string) => Promise<{ ok: boolean; text: string }>;
-      onViews: (listener: (views: StandbyViews) => void) => () => void;
-    };
-    /**
-     * Try again: this Mac's own SSH connection to the computer, or to every
-     * one it stopped trying when none is named, is tried once now.
-     */
-    tryAgain: (deviceId?: string) => Promise<{ tried: number }>;
-    /** Change address: this Mac reaches a computer it added by its address at another one. */
-    changeAddress: (
-      deviceId: string,
-      address: string,
-    ) => Promise<DeviceView | RemoteLoginRefusedAnswer>;
-    /** Your devices, whole, after any change. */
-    onDevices: (listener: (devices: DeviceView[]) => void) => () => void;
-    onResources: (listener: (resources: ComputerResourcesView) => void) => () => void;
-    /** The computers' readings for a task record's Use cell, which the home may refresh less often than other readers' (`task-use-readings.md`). */
-    resourcesForUse: () => Promise<ComputerResourcesView>;
-    /** What the standing directions said of each computer, for its row. */
-    directions: () => Promise<ComputerDirected[]>;
-    /** Macs nearby with Remote Login on: `true` looks for another minute, `false` stops. */
-    nearby: (watching: boolean) => Promise<NearbyMacsView>;
-    /** Macs nearby, whole, whenever the list reads differently. */
-    onNearby: (listener: (nearby: NearbyMacsView) => void) => () => void;
-    /** Where devices find this Mac. */
-    addresses: () => Promise<DeviceAddresses>;
-    /** Where devices find this Mac, whole, after it reads differently: a choice, or this Mac's network moving. */
-    onAddresses: (listener: (addresses: DeviceAddresses) => void) => () => void;
-    /** Built-in Tailscale device status and controls for the home computer. */
-    tailscale: () => Promise<TailscaleStatus>;
-    tailscaleDevices: () => Promise<DeviceTailscale[]>;
-    setTailscale: (enabled: boolean, deviceId?: string) => Promise<TailscaleStatus>;
-    logoutTailscale: (deviceId?: string) => Promise<TailscaleStatus>;
-    onTailscale: (listener: (status: TailscaleStatus) => void) => () => void;
-    onTailscaleDevices: (listener: (devices: DeviceTailscale[]) => void) => () => void;
-    /** Built-in Tailscale device status and controls for this controlling computer. */
-    localTailscale: () => Promise<TailscaleStatus>;
-    setLocalTailscale: (enabled: boolean) => Promise<TailscaleStatus>;
-    logoutLocalTailscale: () => Promise<TailscaleStatus>;
-    onLocalTailscale: (listener: (status: TailscaleStatus) => void) => () => void;
-    /** One of this Mac's own private addresses, or null to take the first. */
-    setAddress: (address: string | null) => Promise<DeviceAddresses>;
-    /** Remove on an address a window gave this first mate's computer. */
-    removeAddedAddress: (address: string) => Promise<DeviceAddresses>;
-    /**
-     * Try it under the Controlling row: dials the typed address pinned to
-     * the first mate's key, and keeps it only when the first mate answered
-     * there (docs/view.md, "Out of reach: another address").
-     */
-    reachAt: (address: string) => Promise<ReachAtAnswer>;
-    /** Where a project's next task starts: a computer that runs work by its id, or null for this Mac. */
-    runsOn: (repoId: string, deviceId: string | null) => Promise<RepoView>;
-    /** What this app is on its Mac: the one holding Firstmate, or controlling another. */
-    thisMac: () => Promise<ThisMac>;
-    onThisMac: (listener: (thisMac: ThisMac) => void) => () => void;
-    /** Joins Firstmate on another Mac with a pasted link; on success the window starts over. */
-    join: (link: string) => Promise<JoinOutcome>;
-    /** One step of asking the computer at an address for a link over SSH (`inf:devices:join-at`). */
-    joinAt: (address: string, options?: JoinAtOptions) => Promise<JoinAtAnswer>;
-    /** Joins with the link `joinAt` held, or forgets it. */
-    joinHeld: (choice: "join" | "forget") => Promise<JoinOutcome>;
-    /** One step of setting the first mate up on the computer at an address over SSH (`inf:devices:home-at`). */
-    homeAt: (address: string, options?: HomeAtOptions) => Promise<HomeAtAnswer>;
-    /** Cancel: the setup under way at that address stops at its next step. */
-    cancelHomeAt: (address: string) => Promise<{ ok: true }>;
-    /**
-     * Leaves one kept first mate - the one the window shows, or `id` - and
-     * keeps every other (docs/view.md, "Several first mates"): leaving the
-     * shown one shows the most recently shown other, else this computer's
-     * own, else its first launch.
-     */
-    leave: (id?: string) => Promise<{ ok: true }>;
-    /** The first mates this computer keeps, each with whether its live link answers, read fresh as a list opens. */
-    firstMates: () => Promise<FirstMatesView>;
-    onFirstMates: (listener: (view: FirstMatesView) => void) => () => void;
-    /** Shows another kept first mate, or this computer's own (`own`); a refusal says why. */
-    showFirstMate: (id: string) => Promise<ShowFirstMateAnswer>;
-    /**
-     * Takes over as the first mate's computer from the copy this Mac keeps,
-     * once confirmed with Touch ID or the password (docs/devices.md, "Taking over"):
-     * the shown first mate's, or the kept one `firstMate` names from its row.
-     */
-    takeOver: (firstMate?: string) => Promise<{ ok: boolean; text: string }>;
-    /**
-     * Try again on a Mac whose work could not be set up: checks it and sets
-     * it up again now (docs/view.md, "A Mac that runs work"); answers once
-     * the check is done, and `onThisMac` says what it found.
-     */
-    setUpWork: () => Promise<{ ok: true }>;
-    /**
-     * Set up from your first mate's computer, at the first launch
-     * (docs/view.md, "Joining"): this computer's addresses, its Remote
-     * Login state and check line; its Sharing settings on a Mac; and
-     * following along once that computer added this one, while nothing was
-     * done here (`followed` false otherwise).
-     */
-    setUpHere: (reads: SetUpReads) => Promise<SetUpHere>;
-    openSharing: () => Promise<{ ok: true }>;
-    followAdded: () => Promise<{
-      followed: boolean;
-      follows: boolean;
-      joins: boolean;
-      pastes: boolean;
-      outside: boolean;
-    }>;
-    /** Control it from here, once this computer's Can control is on again there (`ThisMac.workFor`). */
-    controlFromHere: () => Promise<{ followed: boolean }>;
-    /**
-     * Fix it on a Mac's row: its window, connected now, checks its work and
-     * sets it up again; `asked` is false when no window of it is connected.
-     */
-    fixWork: (deviceId: string) => Promise<{ asked: boolean }>;
-    /**
-     * Update app on the row of an app behind this computer's version: that
-     * app, connected now, gets this computer's version and starts again on it
-     * (docs/devices.md, "Updating the app open there"); `asked` is false when
-     * no app of it is connected.
-     */
-    updateApp: (deviceId: string) => Promise<{ asked: boolean }>;
-    /** Each computer that runs work, with what it last said of its own sign-ins. */
-    signIns: () => Promise<DeviceSignIns[]>;
-    onSignIns: (listener: (devices: DeviceSignIns[]) => void) => () => void;
-    onSignIn: (listener: (event: DeviceSignInEvent) => void) => () => void;
-  };
   cards: {
     list: () => Promise<Card[]>;
     act: (
@@ -1023,6 +1032,8 @@ export type FirstmateApi = SignInsApi & {
     crewmateResult: (taskId: string, ref: string) => Promise<CrewResultText | null>;
     /** One picture a call's result holds in the Crewmate tab, by its ref. */
     crewmatePicture: (taskId: string, ref: string) => Promise<CrewPicture | null>;
+    /** The one hidden value a press asks for; null when it is no longer kept (docs/private-details.md). */
+    secret: (taskId: string, ask: SecretAsk) => Promise<ShownSecret | null>;
     onBoard: (listener: (board: TaskBoard) => void) => () => void;
     /**
      * The same validated board as `onBoard`, as its JSON text. A string
@@ -1111,7 +1122,7 @@ export type FirstmateApi = SignInsApi & {
     models: () => Promise<ModelsCatalogView | null>;
     onSnapshot: (listener: (snapshot: QuotaSnapshotView) => void) => () => void;
   };
-  settings: {
+  settings: GenerationSettingsApi & {
     getRouting: () => Promise<RoutingSettings>;
     setRouting: (settings: RoutingSettings) => Promise<RoutingSettings>;
     getFirstmateModel: () => Promise<PiModelRefView | null>;
@@ -1151,8 +1162,8 @@ export type FirstmateApi = SignInsApi & {
     /** Applies a project panel's waiting change at the commit shown, or puts its add card up when it asks for more. */
     applyProjectPanel: (id: string, commit: string) => Promise<ProjectPanelView[]>;
     removeRunbook: (id: string) => Promise<RunbookView[]>;
-    /** Starts the task that prepares one of the captain's own panels or runbooks for others (docs/listing-share.md). */
-    share: (item: ShareItem) => Promise<ShareStart>;
+    /** Starts the task that shares one of the captain's own panels or runbooks, or takes its listing back (docs/listing-share.md). */
+    share: (item: ShareRequest) => Promise<ShareStart>;
     /** What the public list says of an added panel or runbook changed. */
     onAddedChange: (listener: () => void) => () => void;
     /** The panels added from elsewhere, with what the public list last said of each. */
@@ -1182,9 +1193,6 @@ export type FirstmateApi = SignInsApi & {
     /** Where long conversations summarize (Settings → Intelligence; INF-6693). */
     getSummaryPoint: () => Promise<SummaryPointView>;
     setSummaryPoint: (point: SummaryPoint) => Promise<SummaryPointView>;
-    /** The Image generation list (docs/image-generation.md). */
-    getImageGeneration: () => Promise<ImageGenerationView>;
-    setImageGeneration: (row: ImageGenerationRow, allowed: boolean) => Promise<ImageGenerationView>;
     getWebSearch: () => Promise<WebSearchView>;
     setWebSearch: (row: WebSearchRow, allowed: boolean) => Promise<WebSearchView>;
     /** Keeps the key in Secrets and adds the service to the Web search list. */
@@ -1446,13 +1454,7 @@ export type FirstmateApi = SignInsApi & {
     detail: (sessionId: string) => Promise<ObserveSessionDetail>;
   };
   /** The plugin host's own needs: the frame vehicle, the read catalog, the fetch seam. */
-  plugins: {
-    mountFrame: (request: FrameMountRequest) => Promise<FrameMountAnswer>;
-    unmountFrame: (mountId: string) => Promise<{ ok: true }>;
-    /** Answers once the main process runs; the frame watchdog asks it each tick. */
-    mainAlive: () => Promise<{ ok: true }>;
-    /** The name of the window's frame Chromium has focus in, or null for the window's own page. */
-    focusedFrame: () => Promise<string | null>;
+  plugins: FrameWindowApi & {
     /**
      * Executes one read-catalog entry (src/shared/reads.ts) by name. `grant`
      * is what the plugin host adds from the plugin's manifest (the views a

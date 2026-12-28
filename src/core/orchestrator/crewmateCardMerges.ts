@@ -61,30 +61,54 @@ export class CrewmateCardMerges {
   }
 
   /**
-   * The captain set a task to merge on its own while its merge cards are up
-   * (INF-2744): the app merges from each, as it does from a card that goes
-   * up under autonomy, and the first mate is not woken. A card the app
-   * cannot take - asks first, a hold, a merge past the branch rules - stays
-   * the captain's. Returns the cards it took.
+   * The app's merge from this card waits while a direction that may forbid it
+   * is first read. The card went up with the captain's buttons, so they may
+   * merge it meanwhile, and the app comes back to it once that read ended.
    */
-  mergeOpenCards(taskId: string): string[] {
-    const taken: string[] = [];
+  mergeOnceHeard(taskId: string, merge: MergeEffect): void {
+    const record = this.options.tasks.get(taskId);
+    if (!record) return;
+    this.host.mergeDirections
+      ?.heard(record, merge.review)
+      ?.then(() => this.mergeOpenCards(taskId))
+      .catch((caught: unknown) => {
+        console.warn("[crew] a merge card held for a direction could not go on:", caught);
+      });
+  }
+
+  /**
+   * The app merges from each of a task's merge cards already up, as it does
+   * from a card that goes up under autonomy, and the first mate is not woken:
+   * the captain set the task to merge on its own (INF-2744), or the read a
+   * card waited for ended (`mergeOnceHeard`). A card the app cannot take -
+   * asks first, a hold, a merge past the branch rules - stays the captain's,
+   * and one it took keeps no wait on them.
+   */
+  mergeOpenCards(taskId: string): void {
+    let took = false;
     // Each card's approval stands on its own: one for another pull request
     // waits beside an approval that already stands (INF-2746).
     for (const card of this.host.cards.values()) {
       if (card.taskId !== taskId || card.author !== "crewmate") continue;
       const merge = mergeOf(card.actions);
-      if (!merge || !this.appMergesFromCard(taskId, merge)) continue;
-      if (!this.mergeFromCard(taskId, card.id, merge)) continue;
+      const record = this.options.tasks.get(taskId);
+      if (!merge || !record) continue;
+      if (!this.appMergesFromCard(taskId, merge)) {
+        this.mergeOnceHeard(taskId, merge);
+        continue;
+      }
+      const head = this.host.mergeDirections?.questionHead(record, merge.review);
+      if (!this.mergeFromCard(taskId, card.id, merge, undefined, undefined, head)) continue;
+      if (record.delivery?.captainWait?.cardId === card.id)
+        this.options.tasks.delivery.clearCaptainWait(taskId);
       this.showMerging(taskId, card);
-      taken.push(card.id);
+      took = true;
     }
     // The crewmate may already be idle, so no turn's end runs the approval.
-    if (taken.length > 0)
+    if (took)
       void this.host.settling.kept.runMergeAuthorization(taskId).catch((caught: unknown) => {
         console.warn("[crew] kept merge could not run:", caught);
       });
-    return taken;
   }
 
   showMerging(taskId: string, card: Card, direction?: MergeReceipt["direction"]): void {
@@ -109,10 +133,10 @@ export class CrewmateCardMerges {
     merge: MergeEffect,
     direction?: import("../storage/taskRecords").MergeAuthorization["direction"],
     decision?: MergeReceipt,
+    questionHead = decision?.head,
   ): boolean {
     const shown = this.host.cards.get(cardId);
     if (!shown) return false;
-    const questionHead = decision?.head;
     // A merge the app sends now gives the card back its buttons when it is
     // refused, so the merge is never left with no one (INF-2746).
     // A merge that waits for the turn's end decides a card revised meanwhile

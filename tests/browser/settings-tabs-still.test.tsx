@@ -52,8 +52,11 @@ async function placesKept(
     const tab = tabs.getByRole("tab", { name: label, exact: true });
     await userEvent.click(tab);
     await expect.element(tab).toHaveAttribute("aria-selected", "true");
-    // Settings' own panel comes before any a section holds, such as Knowledge's.
-    const panel = page.getByRole("tabpanel").first().element().getBoundingClientRect();
+    // By name: a section can hold tabs of its own.
+    const panel = page
+      .getByRole("tabpanel", { name: label, exact: true })
+      .element()
+      .getBoundingClientRect();
     places.push({
       label,
       scrolls: screen.scrollHeight > screen.clientHeight,

@@ -385,6 +385,8 @@ export type PanelTaskDetail = PanelTaskRow & {
     waiting: PanelDropEffect[];
     underway: PanelDropEffect[];
   };
+  /** The cards still asking the captain that go down unanswered if the open task is dropped, oldest first. */
+  openQuestions?: { id: string; title: string }[];
 };
 
 /** `feed.recent`: one line of the activity feed, oldest first in the array. */
@@ -1602,10 +1604,11 @@ export type PersonalManifest = {
   api?: 1 | 2;
   /**
    * Who a plugin is by, at most 40 characters: the name on the header of a
-   * panel the captain added (their own always read "yours"). Required to add one.
+   * panel the captain added. Required to add one, except from a folder of
+   * their own: without it the header shows nothing after the title.
    */
   name?: string;
-  /** Semver (`1.2.0`). Required to add a plugin; an update is a new version. */
+  /** Semver (`1.2.0`). Required to add a plugin, except from a folder; an update is a new version. */
   version?: string;
   /** Host-rendered panel title, sentence case, at most 40 characters; defaults to the id. */
   title?: string;

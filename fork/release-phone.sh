@@ -73,7 +73,7 @@ while [ $# -gt 0 ]; do
 done
 
 [ "$(uname -s)" = Darwin ] || die "this builds the iPhone app and runs only on a Mac"
-for tool in git go node xcodebuild perl; do
+for tool in git go node pnpm xcodebuild perl; do
   command -v "$tool" >/dev/null || die "$tool is not on the search path"
 done
 if [[ "$MODE" == release ]]; then
@@ -158,21 +158,27 @@ fi
 git clone --quiet --shared --no-checkout "$repo" "$src"
 git -C "$src" checkout --quiet --detach "$commit"
 
+# Git holds none of the phone's generated files, so the build copy writes them, before the renaming below, which reads
+# them too (docs/testing/phone-files.md). The generators need no package's install script.
+step "writing the phone's generated files"
+run env INFINITARY_PHONE_FILES=skip pnpm -C "$src" install --frozen-lockfile --ignore-scripts
+run bash -c 'cd "$1" && node scripts/generate-messages.ts --compiled && node scripts/phone-files.ts' _ "$src"
+
 step "giving the build copy the fork's identity"
 # Every text file of the phone that names upstream's bundle id or team.
 rewrite() { # rewrite <perl substitution> <fixed string to find>
   local files
-  files="$(git -C "$src" grep -lIF "$2" -- ios || true)"
+  files="$(git -C "$src" grep -lIF --untracked --no-exclude-standard "$2" -- ios || true)"
   [[ -z "$files" ]] || (cd "$src" && tr '\n' '\0' <<< "$files" | xargs -0 perl -pi -e "$1")
 }
 rewrite "s/\\Q$UPSTREAM_BUNDLE_ID\\E(?![A-Za-z0-9-])/$BUNDLE_ID/g" "$UPSTREAM_BUNDLE_ID"
 [[ -z "$APPLE_TEAM_ID" ]] || rewrite "s/\\b$UPSTREAM_TEAM\\b/$APPLE_TEAM_ID/g" "$UPSTREAM_TEAM"
-named="$(git -C "$src" grep -lF '<key>CFBundleDisplayName</key>' -- 'ios/*.plist' | wc -l | tr -d ' ' || true)"
+named="$(git -C "$src" grep --untracked --no-exclude-standard -lF '<key>CFBundleDisplayName</key>' -- 'ios/*.plist' | wc -l | tr -d ' ' || true)"
 [[ "$named" -gt 0 ]] || die "no part of the phone names a display name"
-left="$(git -C "$src" grep -lIE "${UPSTREAM_BUNDLE_ID//./\\.}([^A-Za-z0-9-]|$)" -- ios || true)"
+left="$(git -C "$src" grep --untracked --no-exclude-standard -lIE "${UPSTREAM_BUNDLE_ID//./\\.}([^A-Za-z0-9-]|$)" -- ios || true)"
 [[ -z "$left" ]] || die "upstream's bundle id is still named in: $left"
 if [[ -n "$APPLE_TEAM_ID" ]]; then
-  left="$(git -C "$src" grep -lIw "$UPSTREAM_TEAM" -- ios || true)"
+  left="$(git -C "$src" grep --untracked --no-exclude-standard -lIw "$UPSTREAM_TEAM" -- ios || true)"
   [[ -z "$left" ]] || die "upstream's team is still named in: $left"
 else
   step "no APPLE_TEAM_ID in $CONFIG: the check keeps upstream's team in the keychain group names"

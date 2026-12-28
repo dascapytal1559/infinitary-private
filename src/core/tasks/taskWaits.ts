@@ -1,6 +1,7 @@
 import * as m from "@shared/i18n/messages.generated";
-import { levelName } from "@shared/levelWords";
+import { levelWord } from "@shared/levelWords";
 import { providerLabel, type Slot, slotSchema } from "@shared/modelSlots";
+import type { LevelWaitCause } from "@shared/taskHold";
 import type { CrewStop } from "@shared/tasks";
 import type { TaskWait } from "@shared/taskWaits";
 import type { AccountHold, WorkPosture } from "@shared/workPosture";
@@ -45,6 +46,14 @@ export function gateLevel(ref: string | undefined): Slot | undefined {
   if (!ref?.startsWith("bucket:")) return undefined;
   const level = slotSchema.safeParse(ref.slice("bucket:".length));
   return level.success ? level.data : undefined;
+}
+
+/** A level gate's wait, in the reader's language, its level named by the level's own label. */
+function allowanceLevelWords(level: Slot, cause: LevelWaitCause | undefined): string {
+  const words = { level: levelWord(level) };
+  if (cause === "pictures") return m.taskWaitLevelModelPictures(words);
+  if (cause === "empty") return m.taskWaitLevelModel(words);
+  return m.taskWaitAllowanceLevel(words);
 }
 
 /**
@@ -137,7 +146,7 @@ export function taskWaitsOf(input: {
     waits.push({
       id: "allowance",
       kind: "allowance",
-      label: `${hold.provider} allowance`,
+      label: m.taskWaitAllowanceProvider({ provider: hold.provider }),
       ...(hold.resetsAt !== undefined
         ? { next: { kind: "reset" as const, at: hold.resetsAt } }
         : {}),
@@ -148,8 +157,10 @@ export function taskWaitsOf(input: {
       id: "allowance",
       kind: "allowance",
       label: level
-        ? `${levelName(level)} model${allowance.cause === "pictures" ? " that reads pictures" : allowance.cause === "empty" ? "" : " allowance"}`
-        : `${allowance.ref ? providerLabel(allowance.ref) : "Plan"} allowance`,
+        ? allowanceLevelWords(level, allowance.cause)
+        : allowance.ref
+          ? m.taskWaitAllowanceProvider({ provider: providerLabel(allowance.ref) })
+          : m.taskWaitAllowancePlan(),
       ...(record.shape?.start_wait_since?.gate !== undefined
         ? { since: record.shape.start_wait_since.gate }
         : {}),

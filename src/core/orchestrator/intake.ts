@@ -14,7 +14,7 @@ import {
 import { tagExpressionRefusal } from "@shared/tagExpression";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import { shortTaskTitle, shortTitleRefusal, taskTitleRefusal } from "@shared/taskTitle";
-import { keepAppToolMentions, seatTool, seatWords } from "../axi/appToolWords";
+import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import type { MessageFile } from "../overflow";
 import { NOTHING_SPAWNED, type ReviewAssigned } from "../pi/crewTools";
 import { programShape } from "../program/programRunner";
@@ -46,6 +46,7 @@ import { TaskService } from "../tasks/taskService";
 import type { CardService } from "./cardService";
 import type { InterruptSource, TaskRuntime } from "./crewRuntime";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { IntakeAdvice } from "./intakeAdvice";
 import { IntakeReviews } from "./intakeReviews";
 import {
   assertDeliverableConstraints,
@@ -56,6 +57,7 @@ import {
   type SpawnIntent,
 } from "./intentBrief";
 import { dropHeldByCard } from "./keepsOpen";
+import { lostQuestionsText, questionsAtRisk, questionsLostBy } from "./lostQuestions";
 import type { Reviews } from "./reviews";
 import type { SettleOwners } from "./settleOwners";
 import { describeStatus } from "./settleService";
@@ -236,6 +238,12 @@ export class TaskIntake {
     input: Parameters<IntakeReviews["commissionCritique"]>[1],
   ): ReturnType<IntakeReviews["commissionCritique"]> {
     return this.reviews.commissionCritique(plannerRef, input);
+  }
+
+  commissionAdvice(
+    ...args: Parameters<IntakeAdvice["commissionAdvice"]>
+  ): ReturnType<IntakeAdvice["commissionAdvice"]> {
+    return new IntakeAdvice(this.options, this.host).commissionAdvice(...args);
   }
 
   /**
@@ -431,17 +439,13 @@ export class TaskIntake {
         placement.personal || folder || shaped.deliverable !== "change"
           ? undefined
           : placement.delivery;
-      // An escalation's brief is kept whole for its reader, whose words are
-      // known only once its conversation opens.
       return escalation
-        ? keepAppToolMentions(() =>
-            renderEscalationBrief(
-              intent,
-              delivery,
-              escalation.facts,
-              personal ? { ...personal, ongoing: shaped.ongoing } : undefined,
-              folder,
-            ),
+        ? renderEscalationBrief(
+            intent,
+            delivery,
+            escalation.facts,
+            personal ? { ...personal, ongoing: shaped.ongoing } : undefined,
+            folder,
           )
         : renderIntentBrief(
             intent,
@@ -1042,7 +1046,7 @@ export class TaskIntake {
     if (!record) {
       throw new Error(
         // i18n-exempt: served to the first mate in English
-        `Unknown task "${ref}" in ${param}. Use a task id or key from the context's crew, ${seatTool("crew_status")}, or ${seatWords("the tasks tool")}.`,
+        `Unknown task "${ref}" in ${param}. Use a task id or key from the context's crew, ${seatTool("crew_status")}, or ${inSeatCommands("the tasks tool")}.`,
       );
     }
     return record;
@@ -1416,6 +1420,9 @@ export class TaskIntake {
     const started = this.options.tasks.graph
       .descendants(record.id)
       .filter((child) => child.status === "active");
+    const { cards } = this.host;
+    const risk = (ids: readonly string[]) =>
+      ids.flatMap((id) => questionsAtRisk(cards.asking, id, this.options.tasks));
     if (record.shape?.program) {
       // With no part started, the close below may refuse for its open parts: then the program runs on.
       const refusal =
@@ -1425,6 +1432,12 @@ export class TaskIntake {
       // parts close first, their work saved, and then it drops (INF-799).
       this.host.haltProgram(record.id);
       if (started.length > 0) {
+        const lost = lostQuestionsText(
+          risk([
+            record.id,
+            ...this.options.tasks.graph.descendants(record.id).map((child) => child.id),
+          ]),
+        );
         void (async () => {
           for (const part of started)
             await this.host.settling.closing.closeTask(part.id, {
@@ -1436,7 +1449,7 @@ export class TaskIntake {
           this.dropTask(record.id, { ...input, confirm: true });
         })().catch((caught: unknown) => console.warn("[program] drop did not finish:", caught));
         const names = started.map((child) => child.key || child.id).join(", ");
-        return `Dropping ${handle}: its program stopped, and its started ${started.length === 1 ? "part" : "parts"} ${names} close first, their work saved.`;
+        return `Dropping ${handle}: its program stopped, and its started ${started.length === 1 ? "part" : "parts"} ${names} close first, their work saved.${lost ? ` ${lost}` : ""}`;
       }
     }
     if (started.length > 0) {
@@ -1473,14 +1486,18 @@ export class TaskIntake {
     });
     this.host.cards.scheduleBroadcast();
     this.graphChanged();
+    const lost = lostQuestionsText(
+      [record, ...dropped].flatMap((task) => questionsLostBy(this.options.tasks, task.id)),
+    );
+    const andLost = lost ? ` ${lost}` : "";
     const named = dropped.map((child) => child.key || child.id).join(", ");
     if (droppedStep)
       // i18n-exempt: update_task result served to the first mate
-      return `Dropped ${handle} as superseded. Any tasks waiting on it now wait on ${other}.${named ? ` Dropped ${named} as superseded.` : ""}`;
+      return `Dropped ${handle} as superseded. Any tasks waiting on it now wait on ${other}.${named ? ` Dropped ${named} as superseded.` : ""}${andLost}`;
     if (replacement)
-      return `Closed ${handle} as done: ${other} carries on its work.${named ? ` Dropped ${named} as superseded.` : ""}`;
+      return `Closed ${handle} as done: ${other} carries on its work.${named ? ` Dropped ${named} as superseded.` : ""}${andLost}`;
     return dropped.length > 0
-      ? `Dropped ${handle} and ${named} as superseded.`
-      : `Dropped ${handle}.`;
+      ? `Dropped ${handle} and ${named} as superseded.${andLost}`
+      : `Dropped ${handle}.${andLost}`;
   }
 }

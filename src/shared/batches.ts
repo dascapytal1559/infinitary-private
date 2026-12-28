@@ -574,8 +574,9 @@ export type FinishedBatch = z.infer<typeof finishedBatchSchema>;
 
 /**
  * One crewmate told to rebuild its change (`BatchRecord.rebuilds`): on an
- * open batch's version, or, while it waited in line, on a practice version
- * of the next batch or the default branch (`practice`).
+ * open batch's version, or, while it waited in line or its own checks still
+ * ran, on a practice version of the next batch or the default branch
+ * (`practice`).
  */
 export const batchRebuildSchema = z.object({
   taskId: z.string(),
@@ -590,8 +591,8 @@ export const batchRebuildSchema = z.object({
   members: z.array(z.object({ taskId: z.string(), head: z.string() })),
   at: z.number(),
   /**
-   * Told while the change waited in line, on a practice version of the next
-   * batch (docs/forge.md, "A change rebuilt while it waits"): `on` is the
+   * Told while the change waited in line, or its own checks still ran before
+   * it was in line, on a practice version of the next batch (docs/forge.md, "A change rebuilt while it waits"): `on` is the
    * practice version carrying every waiting change that fits, published at
    * the ref `branch`, which is no branch of the project
    * (`BatchRecord.practiced`), and `members` the changes it carries, the
@@ -789,7 +790,7 @@ const batchRecordShape = z.object({
   /**
    * The workflows the project's last finished batch reading ran, each by the host's id for
    * it and the event that started it (docs/forge.md, "A batch's own workflows"): a later
-   * batch version stays pending until each has a run there, or `BATCH_WORKFLOWS_WAIT_MS`
+   * batch version stays pending until each has a run there, or `WORKFLOWS_WAIT_MS`
    * after its push. An older app ignores it.
    */
   workflows: z
@@ -798,7 +799,8 @@ const batchRecordShape = z.object({
   /**
    * The refs, outside the project's branches, where the app published a
    * practice version for a crewmate to rebuild on, until it deletes each
-   * once no told rebuild names it.
+   * once no told rebuild names it, and the one the waiting batch's commits
+   * are sent to ahead of its start, until no change waits.
    */
   practiced: z.array(z.string()).optional(),
   /** What the last check of the line read, written after each change's try. An older app ignores it. */

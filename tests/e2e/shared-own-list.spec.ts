@@ -8,6 +8,7 @@ import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
 import { regionShot } from "./pictures";
+import { joinByLink } from "./replacedPage";
 import { LOFI_STYLE } from "./scenarios/ambientOwn";
 import { settingRow } from "./settings";
 
@@ -85,9 +86,7 @@ test("own styles and themes are one list every computer shows, joined once and r
     );
     let studio = await launchApp({ env: { INFINITARY_DEVICE_NAME: "Studio" } });
     opened.push(studio);
-    await studio.page.evaluate((link) => {
-      void window.infinitary.devices.join(link);
-    }, invite.link);
+    await joinByLink(studio.page, invite.link);
     await expect(studio.page.locator("[data-remote-control]")).toHaveAttribute(
       "data-remote-control",
       "in-reach",

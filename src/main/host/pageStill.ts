@@ -25,20 +25,10 @@ const STILL_SCALE = 2;
  * takes over a second for one, and a press let go into it lands elsewhere.
  */
 const STILL_HOLD_MS = 10_000;
-
-/** Whether a frame of the page's stream caught the last still being drawn: it is that much larger than the page was. */
-export function stillFrame(
-  state: Pick<ProtocolState, "size" | "stillOf">,
-  frame: { deviceWidth?: number; deviceHeight?: number } | undefined,
-): boolean {
-  const { size, stillOf } = state;
-  if (!stillOf || (frame?.deviceWidth === size.width && frame.deviceHeight === size.height))
-    return false;
-  return (
-    frame?.deviceWidth === stillOf.width * STILL_SCALE &&
-    frame.deviceHeight === stillOf.height * STILL_SCALE
-  );
-}
+/** How long a still waits for the stream after it to show its first picture: it takes well under this unless the page is stopped. */
+const STREAM_SHOWN_MS = 1_000;
+/** How long a still keeps the page's stream stopped. No shorter than an input waits: a stream started beside a slow still would catch it. */
+const STREAM_HELD_MS = STILL_HOLD_MS;
 
 /**
  * Waits until the running still ends or lets go (`takeStill`). Nothing to
@@ -104,7 +94,8 @@ export async function takeStill(
   after: {
     layOut: () => Promise<unknown>;
     drawn: () => Promise<unknown>;
-    restream: () => Promise<unknown>;
+    /** Asks for the page's stream again and calls `shown` at its first picture, or at once when nobody watches. */
+    restream: (shown?: () => void) => Promise<unknown>;
   },
 ): Promise<string | undefined> {
   // Nothing is awaited when nothing runs, so whatever is asked for next finds this still.
@@ -119,7 +110,16 @@ export async function takeStill(
   // A page stopped on a dialog may never finish a still.
   if (state.dialogs.size > 0) letGo();
   const size = state.size;
-  state.stillOf = size;
+  // The stream would catch the page drawn at the still's scale, and nothing on
+  // that frame tells: the browser gives it the size the page has once the frame
+  // reaches it, by then often the page's own. A page stopped on a dialog may
+  // never finish its still, so its watchers get the stream back in time.
+  state.streamHeld = true;
+  const release = setTimeout(() => {
+    state.streamHeld = false;
+    void after.restream().catch(() => undefined);
+  }, STREAM_HELD_MS);
+  if (state.watcher) await send("Page.stopScreencast").catch(() => undefined);
   try {
     const { cssVisualViewport: view } = await send<{
       cssVisualViewport: { pageX: number; pageY: number };
@@ -148,8 +148,19 @@ export async function takeStill(
     clearTimeout(held);
     state.still = undefined;
     letGo();
-    // What the page drew as the still began may have reached the stream at the
-    // still's size alone, and a page that rests again draws no other frame.
-    await after.restream().catch(() => undefined);
+    clearTimeout(release);
+    state.streamHeld = false;
+    // What the page drew meanwhile reached no stream, and a page that rests
+    // again draws no other frame. The still is answered only after the stream's
+    // next picture, so whoever pairs the two sees a page that changed around
+    // it, such as one just loaded.
+    await new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, STREAM_SHOWN_MS);
+      const shown = (): void => {
+        clearTimeout(timer);
+        resolve();
+      };
+      void after.restream(shown).catch(shown);
+    });
   }
 }

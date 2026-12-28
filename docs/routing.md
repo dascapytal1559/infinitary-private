@@ -19,6 +19,11 @@ The exception is allowance (INF-9161, the captain's near-floor answer): while a 
 It then goes to another provider's model above the floor or with no reading, and stays on the builder's provider only when every other provider's model there is at or below the floor or on credits, ranking only the builder's models above the floor.
 With the builder's side at or below the floor too, the review goes to another provider as before.
 A model with no reading counts as unknown, never as nearly spent; a review never drops a level for any of this, premium stays out of automatic picks, and pins, a named model and a review's preferred model still come first.
+Advice on a review's findings (`docs/delivery-rigor.md`,
+"Advising on review findings") prefers a provider other than both the reviewer's and the builder's (`avoidAlso`),
+then one other than the reviewer's;
+every start,
+reopen and move asks `reviewAvoids` for what to avoid.
 A review started on a named model is recorded under that model's rule R0, never R9, so Why this model says the person asked for it; when nothing serves the named model, the ladder that takes over still prefers another provider than the builder's.
 The same rule serves this Mac's pool,
 a computer's own pool,
@@ -124,7 +129,11 @@ The new routing row, the record's model and account, and one timeline and feed l
 The commit reads routing again first, with what the accounts where it opened serve now - a computer that runs work is asked again for its sign-ins, and one that does not answer confirms nothing - and with the levels, pins and standing-in defaults as they are then: when the levels took the old model back meanwhile, or the replacement left them, the open is discarded and the task routes again, keeping the old model or taking the one routing picks now.
 A conversation that opened on another model, or bound to an account that does not serve the model now - on a computer that runs work, the account that computer says it bound, which must list it there with its own allowance there not spent, never one this Mac guessed, and never none - takes no words: it is let go, that model on that account is passed over (the whole model only when no account was asked for it), and the task routes among the rest, another account there that serves the model first, waiting only when none is left.
 When none is left because Use on alone keeps the models there from the task's project (`RouteResult.useOnOnly`; docs/subscriptions-tab.md, "Use on"), that wait says once the Use on wait naming the project and where to allow an account (`limitWaitFor`), on this Mac and on a computer that runs work alike; otherwise it says the model wait.
-There, each model is ranked on the account that would serve it now - its pin, else another that lists it, passing over one whose own allowance there is spent or that failed to open it, as the one account rule passes them over (`AccountSelector.servesNow`, `docs/quota.md`, "Which account serves") - so a model is never dropped for a spent pinned account while a sibling there can serve it, and the open binds that same account.
+There, each model is ranked on the account that would serve it now, and the open binds that same account.
+That is its pin, unless the pin is nearly spent and another crew account there has more.
+Otherwise it is another account that lists the model.
+The one account rule passes over an account whose own allowance there is spent or that failed to open the model (`AccountSelector.servesNow`, `docs/quota.md`, "Which account serves").
+So a model is never dropped for a spent pinned account while a sibling there can serve it.
 A model whose serving account has no reading of its own is left unranked, its allowance unknown, never scored by the provider's whole reading or a spent sibling's.
 A replacement whose conversation surely was not created - its open failed on this Mac, or that computer answered that its open left nothing new held there (`NothingOpenedThere`, `open-not-opened.md`), which an older computer never answers - is passed over the same way, and the words stay unspent for the next one; on this Mac the next pick passes over the account that failed and may take a sibling account on the same model.
 One on a model the task keeps, with nothing to pass over, gives its words back unspent all the same, so a failed restart stays on its lane for the next sweep, and its failure is still said once (`OpenedNothingError`).
@@ -541,6 +550,11 @@ Kind and level are words (`src/shared/modelWhy.ts`), never the rule id or the cl
 A named model draws Kind and Difficulty dashed as Not used; below 560 px the Model step moves under the other two.
 A model read from a spending budget names it beside its allowance, what it spent of the amount this period (`budget` on the candidate fact, `docs/quota.md`, "A spending budget").
 For a review whose provider the reviewer placement changed, the sentence names the model it passed over instead (`ModelChoice.reviewer`, the candidate marked `passedOver`): the other provider's model at the floor or on credits, or the builder's model that ranked ahead; and a pick that beat an avoided model is never called the only model.
+Advice on a review's findings carries `advice` on both `modelReason` and `modelChoice`,
+so every sentence,
+the models left out included,
+names the reviewer's provider or either of the two it avoids,
+never the builder's alone.
 `modelChoiceOf` (`src/core/routing/modelChoice.ts`) builds `TaskDetail.modelChoice` from the same routing row `modelReasonOf` reads, and only while the record's model is the one it chose.
 The routing row's candidate facts carry each model's band,
 the near-floor percent that applied to it (`floorPercent`:
@@ -582,7 +596,9 @@ A model the person named or pinned shows that reason and no comparison; a choice
 A row saved before levels and outcomes draws what it holds: the models its saved status marks are dimmed with that outcome (used up, left out as the builder's provider), there is no count at no level, and a level that fell reads "No model at that level could take it".
 The projection reads only what was saved when the choice was made, so a later reading, a refresh or a restart never rewrites it.
 
-The crew account the model ranking reads is the account the task binds: at home `AccountSelector.crewAccount` previews the same model-scoped, pin-first, reserve-respecting choice `selectForSpawn` records, and on a computer that runs work the pool's own binding for that model.
+The crew account the model ranking reads is the account the task binds.
+At home `AccountSelector.crewAccount` previews the same model-scoped choice `selectForSpawn` records, by the one account rule (`docs/quota.md`, "Which account serves").
+On a computer that runs work it is the pool's own binding for that model.
 
 ## Operations
 

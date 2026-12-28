@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ForgeCheckState } from "../src/shared/checkSnapshot.ts";
 import type { TaskFactsInput } from "../src/shared/taskFacts.ts";
@@ -46,7 +46,8 @@ type BoardMoves = {
   moveContextOf(task: PanelTaskRow): unknown;
   boardMenuOf(task: PanelTaskRow, lane: string, context: unknown): unknown[];
   boardMoveOf(task: PanelTaskRow, from: string, target: string, context: unknown): unknown;
-  dropAskOf(key: string, effects: unknown): unknown;
+  dropAskOf(key: string, effects: unknown, questions: unknown): unknown;
+  stopSentenceOf(key: string, questions: unknown): string;
 };
 type BoardTiles = { boardLaneOf(task: PanelTaskRow): string | null };
 
@@ -96,7 +97,7 @@ try {
   const { partsSentenceSpeaks, partsStatusOf, recordAttentionOf, recordClosedLineOf } = await runner.import<typeof import("../src/shared/recordAttention.ts")>(join(REPO_ROOT, "src/shared/recordAttention.ts"));
   const { recordStartOf } = await runner.import<typeof import("../src/shared/recordStart.ts")>(join(REPO_ROOT, "src/shared/recordStart.ts"));
   const { taskWaitStatus } = await runner.import<typeof import("../src/shared/taskWaits.ts")>(join(REPO_ROOT, "src/shared/taskWaits.ts"));
-  const { boardMenuOf, boardMoveOf, dropAskOf, moveContextOf } = await runner.import<BoardMoves>(join(REPO_ROOT, "src/panels/now/boardMoves.ts"));
+  const { boardMenuOf, boardMoveOf, dropAskOf, stopSentenceOf, moveContextOf } = await runner.import<BoardMoves>(join(REPO_ROOT, "src/panels/now/boardMoves.ts"));
   const { boardLaneOf } = await runner.import<BoardTiles>(join(REPO_ROOT, "src/panels/now/boardTiles.ts"));
   const { taskMovesOf } = await runner.import<typeof import("../src/shared/taskMoves.ts")>(join(REPO_ROOT, "src/shared/taskMoves.ts"));
   const { rowControlsOf, rowStartOf } = await runner.import<{
@@ -112,7 +113,7 @@ try {
     taskTabsOf: (browser: null, facts: unknown) => Array<{ kind: string; label: string; count?: number }>;
   }>(join(REPO_ROOT, "src/renderer/src/cards/taskTabs.ts"));
   const { taskFilesOf } = await runner.import<typeof import("../src/shared/taskFiles.ts")>(join(REPO_ROOT, "src/shared/taskFiles.ts"));
-  const { TASK_TIME_LANES, taskTimeOf } = await runner.import<typeof import("../src/shared/taskTime.ts")>(join(REPO_ROOT, "src/shared/taskTime.ts"));
+  const { TASK_TIME_LANES, taskTimeOf, UNSPLIT_TIME_LANES } = await runner.import<typeof import("../src/shared/taskTime.ts")>(join(REPO_ROOT, "src/shared/taskTime.ts"));
   const { laneWords, timeWords } = await runner.import<typeof import("../src/renderer/src/cards/taskTimeWords.ts")>(
     join(REPO_ROOT, "src/renderer/src/cards/taskTimeWords.ts"));
   const { crewStateOf } = await runner.import<typeof import("../src/renderer/src/cards/crewmateState.ts")>(join(REPO_ROOT, "src/renderer/src/cards/crewmateState.ts"));
@@ -1002,17 +1003,26 @@ try {
     const openPart = (seq: number, patch: Record<string, unknown>) => part(seq, "Mark the reef", patch);
     // The plan for outside request #457, part time-on-phones: where the task's time went, as the detail read sends it,
     // with a lane in each kind of span: waiting to start, a turn, a plan's limit inside it, checks still running.
-    const time = taskTimeOf({ from: base.createdAt, to: now, open: true, records: [
-      { record: "waiting-to-start", from: base.createdAt, to: now - 80 * min },
+    const started = [
       { record: "crew-turn", from: now - 80 * min, to: now - 40 * min },
       { record: "plan-limit", from: now - 70 * min, to: now - 60 * min },
       { record: "change-checks", from: now - 30 * min, to: null },
-    ] });
+    ] as const;
+    // The whole wait before the start in one lane, as a computer on an older app sends it alone.
+    const whole = taskTimeOf({ from: base.createdAt, to: now, open: true, records: [
+      { record: "waiting-to-start", from: base.createdAt, to: now - 80 * min }, ...started] });
+    const time = { ...whole, lanes: whole.lanes.filter(({ lane }) => UNSPLIT_TIME_LANES.some((name) => name === lane)) };
+    // The same wait by what held it: other work, then nobody asking for its start beside it, then its place in line.
+    const splitTime = taskTimeOf({ from: base.createdAt, to: now, open: true, records: [
+      { record: "held-by-work", from: base.createdAt, to: now - 85 * min },
+      { record: "start-on-request", from: base.createdAt, to: now - 82 * min },
+      { record: "waiting-to-start", from: now - 82 * min, to: now - 80 * min }, ...started] });
     const cases: Array<[string, Record<string, unknown>, { since: number } | null]> = [
       // A computer on an older app sends no time, so its record shows no Timeline beside its Activity.
       ["working with its cards and activity", { cards, activityLog: log }, null],
-      ["working, its time read", { cards, activityLog: log, time }, null],
-      ["its time read with no Activity line yet", { time }, null],
+      ["working, its time read", { cards, activityLog: log, time, splitTime }, null],
+      ["working, its time read from an older computer", { cards, activityLog: log, time }, null],
+      ["its time read with no Activity line yet", { time, splitTime }, null],
       ["working, its cards holding files, pictures, a recording and clips", { cards: holdingCards, activityLog: log }, null],
       ["working, a newer card holding only a picture", { cards: lateCards }, null],
       ["working between turns, its live words still coming", { activity: "idle", workPosture: { state: "idle", reason: "inactive" } }, { since: now - 2 * min }],
@@ -1021,7 +1031,11 @@ try {
       // INF-16580: a plan away for its critique - the critique on its pill, and Show the card on its bar to bring it forward early.
       ["its plan away for its critique", { workPosture: { state: "active", reason: "job", critique: { model: "Claude Opus 5.5" } },
         awayCardId: "card-plan" }, null],
+      ["its review's finding away for its advice", { workPosture: { state: "active", reason: "job", advice: { model: "GPT-6.2 Sol" } },
+        awayCardId: "card-finding" }, null],
       ["backlog, never started", { ...unstarted, startPolicy: "on-request", dropEffects: effects([], ["INF-3002"], ["INF-3003", "INF-3004"]) }, null],
+      ["backlog, its card still asking", { ...unstarted, startPolicy: "on-request", openQuestions: [{ id: "card-3000", title: "Make the charts public?" }],
+        dropEffects: effects([], ["INF-3002"], []) }, null],
       ["queued behind other work, held by a gate", { ...unstarted, queueWait: { line: "Waiting for a free crewmate · since 9:40 AM", since: now - 20 * min },
         hold: { title: "Held until the allowance resets", text: "It starts once your plan's allowance resets." } }, null],
       ["queued, waiting on two tasks", { ...unstarted, startPolicy: "on-request", blockedBy: ["INF-3010", "INF-3011"], flags: { blocked: true, held: false, needsYou: false, ready: false },
@@ -1180,7 +1194,7 @@ try {
       const end = bar?.end === "drop-task" || bar?.end === "stop-task" ? bar.end : null;
       const effects = row.dropEffects ?? null;
       const refusal = end ? dropRefusalOf(end, effects) : null;
-      const question = end && !refusal ? dropQuestionOf(row.key, end, effects) : null;
+      const question = end && !refusal ? dropQuestionOf(row.key, end, effects, row.openQuestions) : null;
       return { name, row, live: live ? { text: "", since: live.since } : null, bar, pillTone: recordPillToneOf(row),
         status: { mark: read.mark, word: read.word, reason }, notice: start.notice,
         tabs: taskTabsOf(null, taskTabFactsOf(row)).map((tab) => ({ kind: tab.kind, label: tab.label, count: tab.count })),
@@ -1283,8 +1297,13 @@ try {
       ["a part still open", { parts: [part("INF-3207", "Sound the channel", false)], waiting: [], underway: [] }],
       ["a part started", { parts: [part("INF-3207", "Sound the channel", false), part("INF-3208", "Mark the reef", true)], waiting: [], underway: [] }],
     ];
-    const drops = effects.map(([name, read]) => ({ name, key: "INF-3201", effects: read, ask: dropAskOf("INF-3201", read) }));
-    return { readings, drops };
+    const asking = [{ id: "card-3201", title: "Make the charts public?" }, { id: "card-3209", title: "Which harbour first?" }];
+    const drops = [...effects.map(([name, read]) => ({ name, questions: [] as typeof asking, read })),
+      { name: "a card still asking and a part still open", questions: asking.slice(0, 1), read: effects[4]?.[1] ?? null },
+      { name: "two cards still asking", questions: asking, read: effects[1]?.[1] ?? null }]
+      .map(({ name, questions, read }) => ({ name, key: "INF-3201", effects: read, questions, ask: dropAskOf("INF-3201", read, questions) }));
+    const stops = [[], asking.slice(0, 1), asking].map((questions) => ({ key: "INF-3201", questions, sentence: stopSentenceOf("INF-3201", questions) }));
+    return { readings, drops, stops };
   }
   /** INF-3634: the desktop's fixed stars - the constellation's places over the orbits a crew fills, and where a settled
    * stage hangs the pinned crew - for the phone to replay. */
@@ -1453,9 +1472,7 @@ try {
   for (const [file, data] of Object.entries(outputs)) {
     const path = join(REPO_ROOT, file);
     const text = `${JSON.stringify(data, null, 2)}\n`;
-    if (process.argv.includes("--check")) {
-      if (readFileSync(path, "utf8") !== text) throw staleGeneratedFile(file, "node scripts/generate-phone-scene.ts");
-    } else writeFileSync(path, text);
-    keepGenerated(androidCopy(file), text, "node scripts/generate-phone-scene.ts");
+    writeFileSync(path, text);
+    keepGenerated(androidCopy(file), text);
   }
 } finally { await runner.close(); }

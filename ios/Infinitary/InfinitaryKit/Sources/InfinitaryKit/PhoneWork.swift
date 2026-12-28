@@ -116,6 +116,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         /// A plan's critique runs while its card waits off the stack for it (the Mac's `critique`), with its model once known.
         public let critique: Critique?
         public struct Critique: Decodable, Sendable { public let model: String? }
+        /// Advice on its review's findings runs while the finding card waits off the stack for it (the Mac's `advice`).
+        public let advice: Critique?
     }
     /// Only the record's read carries it from a Mac with `board-rows-slim`; its Tasks rows send null.
     public let goal: String?
@@ -123,7 +125,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public internal(set) var moves: [String: PhoneMove]?
     public let outcomeSummary: String?
     public let waitingCardId: String?
-    /// Its plan card away for its critique (the Mac's `awayCardId`): off the stack, though opening the task brings it
+    /// Its plan card away for its critique, or its review's finding card away for its advice (the Mac's `awayCardId`): off the stack, though opening the task brings it
     /// forward now. Absent from a Mac from before.
     public let awayCardId: String?
     public let answerNoteId: String?
@@ -208,6 +210,9 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public let policies: Policies?
     public let rigor: String?
     public let dropEffects: DropEffects?
+    /// The cards still asking that a drop takes down unanswered (`taskDetailSchema.openQuestions`); absent when there
+    /// are none, and from an older Mac.
+    public let openQuestions: [OpenQuestion]?
     public let closing: Closing?
     public let hold: Hold?
     public let filing: Filing?
@@ -224,8 +229,11 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     /// Where the task's time went, worked out by the computer at this read (`taskDetailSchema.time`), kept as sent so a
     /// shape the phone cannot read leaves out only the Timeline tab; absent from a computer on an older app.
     public let time: PhoneJSON?
-    /// `time` as the Timeline tab draws it, or nil when there is none the phone can read.
-    public var timeRead: PhoneTaskTime? { time.flatMap(PhoneTaskTime.init) }
+    /// The same clock with the wait before a start split by what held it (`taskDetailSchema.splitTime`); absent from a
+    /// computer on an older app, whose `time` the tab draws instead.
+    public let splitTime: PhoneJSON?
+    /// The clock the Timeline tab draws, or nil when there is none the phone can read.
+    public var timeRead: PhoneTaskTime? { splitTime.flatMap(PhoneTaskTime.init) ?? time.flatMap(PhoneTaskTime.init) }
     /// A standing wait's owner fact (`taskWaitSchema`, src/shared/taskWaits.ts).
     public struct Wait: Decodable, Sendable {
         public let id: String
@@ -272,6 +280,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public struct Part: Decodable, Sendable { public let key: String; public let title: String; public let started: Bool? }
         public struct Named: Decodable, Sendable { public let key: String; public let title: String }
     }
+    /// A card still asking, by its id and title.
+    public struct OpenQuestion: Decodable, Sendable { public let id: String; public let title: String }
     public struct Closing: Sendable { public let at: Double; public let note: String? }
     public struct Hold: Decodable, Sendable { public let title: String; public let text: String }
     public struct Filing: Decodable, Sendable { public let why: String; public let originKey: String; public let verdict: String? }
@@ -415,7 +425,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
 public enum PhoneRowOpening: Equatable, Sendable {
     /// This card, on Home.
     case card(String)
-    /// The card of a required step put off, or a plan card away for its critique, which the Mac's `show-card` move puts
+    /// The card of a required step put off, or a card away for its critique or advice, which the Mac's `show-card` move puts
     /// up again.
     case showCard
     case record
@@ -592,7 +602,7 @@ public struct PhoneBoard: Decodable, Sendable {
            let state = task.requiredAction?.state, state == "ready" || state == "deferred" {
             return .showCard
         }
-        // A plan card away for its critique comes forward through the same move, as the Mac's row brings it.
+        // A card away for its critique or advice comes forward through the same move, as the Mac's row brings it.
         if waiting == nil, canChange, task.awayCardId != nil { return .showCard }
         func created(_ card: PhoneCard) -> Double { card.value["createdAt"].numeric ?? 0 }
         let newest = stack.reduce(nil as PhoneCard?) { newest, card in

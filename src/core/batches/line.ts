@@ -25,6 +25,7 @@ import {
   versionsCarryingOwn,
 } from "./branchVersions";
 import { type Combined, LEFT_OUT_WORDS } from "./combine";
+import { retitled, sameCommitWords, withWords } from "./commitWords";
 import {
   mainTold,
   practiceCovers,
@@ -47,6 +48,7 @@ import {
   approvalRefused,
   awaitedJoins,
   clearMemberRefusal,
+  combineStops,
   declarationOf,
   declarationsOf,
   declared,
@@ -57,11 +59,17 @@ import {
   heldVersions,
   keepsHeldVersion,
   markFix,
+  otherAwaited,
+  otherFixesFirst,
+  otherFixesInLine,
+  otherFixWaits,
+  refusedOf,
   repairUnanswered,
   restoresHeldVersion,
   setFixRefusal,
   setMemberRefusal,
   setTrial,
+  trialBlock,
   trialStands,
   unfixed,
   withdrawnFix,
@@ -74,6 +82,7 @@ export {
   approvalRefused,
   awaitedJoins,
   clearMemberRefusal,
+  combineStops,
   declarationOf,
   declarationsOf,
   declared,
@@ -87,16 +96,22 @@ export {
   lineLoops,
   mainTold,
   markFix,
+  otherAwaited,
+  otherFixesFirst,
+  otherFixesInLine,
+  otherFixWaits,
   practiceCovers,
   practiceStands,
   practiceTold,
   rebuildStands,
+  refusedOf,
   repairUnanswered,
   restoresHeldVersion,
   setFixRefusal,
   setMemberRefusal,
   setTrial,
   settled,
+  trialBlock,
   trialStands,
   unfixed,
   withdrawnFix,
@@ -629,16 +644,18 @@ export function namesChange(
 /**
  * A change's story was confirmed on its pushed branch at `head`. The version
  * already in line or in the open batch keeps its place and takes the story's
- * title and words; an open batch whose member's words changed combines again
- * so that change's commit says them (`stale`). Any other version of the task
+ * title and words; an open batch whose member's commit would read differently
+ * combines again (`stale`), and one whose member has only a new title keeps its
+ * version, as does its early run (`retitledTrial`). Any other version of the task
  * leaves the line and any unheld batch, as a withdrawn one does; a held member
  * under a failed-checks hold, a member holding a combine refusal, or a refused
  * joined fix stays in the held batch so its refusal remains answerable.
  */
 export function reworded(
-  record: BatchRecord,
+  saved: BatchRecord,
   change: Pick<BatchChange, "taskId" | "head" | "title" | "squashSubject" | "body">,
 ): BatchRecord {
+  const record = retitledTrial(saved, change);
   const waits = (entry: BatchChange) =>
     entry.taskId === change.taskId && entry.head === change.head;
   const open = record.open;
@@ -658,21 +675,48 @@ export function reworded(
     }
     return withdraw(record, change.taskId);
   }
-  const says = (entry: BatchChange) =>
-    !waits(entry) ||
-    (entry.title === change.title &&
-      entry.squashSubject === change.squashSubject &&
-      entry.body === change.body);
   const worded = <Entry extends BatchChange>(entry: Entry): Entry =>
-    says(entry)
-      ? entry
-      : { ...entry, title: change.title, squashSubject: change.squashSubject, body: change.body };
+    waits(entry) ? withWords(entry, change) : entry;
+  const restarts = open?.members.some((entry) => waits(entry) && !sameCommitWords(entry, change));
   return {
     ...record,
     line: record.line.map(worded),
-    ...(open && !open.members.every(says)
-      ? { open: { ...open, members: open.members.map(worded), stale: true } }
+    ...(open
+      ? {
+          open: {
+            ...open,
+            members: open.members.map(worded),
+            ...(restarts ? { stale: true as const } : {}),
+          },
+        }
       : {}),
+  };
+}
+
+/**
+ * The record with the early run on its held batch naming a change by its newest title, the fix
+ * included, where the run's commit still says that change's words: the run's pull request lists
+ * its own members, and they become the batch's once it is promoted.
+ */
+function retitledTrial(record: BatchRecord, change: Parameters<typeof reworded>[1]): BatchRecord {
+  const rs = record.repairSet;
+  if (!rs || !repairTrialOf(record)) return record;
+  return {
+    ...record,
+    repairSet: {
+      ...rs,
+      fixes: rs.fixes.map((fix) =>
+        fix.trial
+          ? {
+              ...fix,
+              trial: {
+                ...fix.trial,
+                members: fix.trial.members.map((entry) => retitled(entry, change)),
+              },
+            }
+          : fix,
+      ),
+    },
   };
 }
 
@@ -770,6 +814,24 @@ export function carried(
     ...inTurn(joining, new Set(members.map((entry) => entry.taskId)), closed),
   ].map(based);
 }
+
+/**
+ * The changes that joined the line since a combine began at `at`, while others waited. They
+ * wait for the next batch: taking them in would combine every change again each time another is
+ * approved. A declared fix is none of them, since a batch never forms again without its fix.
+ */
+export function joinedSince(record: BatchRecord, at: number): BatchChange[] {
+  const late = record.line.filter(
+    (change) => (change.admitted ?? 0) > at && declarationsOf(record, change).length === 0,
+  );
+  return late.length < record.line.length ? late : [];
+}
+
+/** Whether a change is one of `changes`, at the same version. */
+export const versionIn =
+  (changes: readonly BatchChange[]) =>
+  ({ taskId, head }: BatchChange): boolean =>
+    changes.some((entry) => entry.taskId === taskId && entry.head === head);
 
 /** Whether a version in line came back from a rebuild, or was built on a batch unprompted. */
 const wasRebuilt = (entry: BatchChange) => entry.onBatch !== undefined || entry.rebuilt === true;
@@ -1217,8 +1279,8 @@ export function clashesEnded(
 
 /**
  * The record after a change that clashes with the open batch, left out of
- * it or waiting in line, had its crewmate told to rebuild it on the batch's
- * version (docs/forge.md, "A change rebuilt on an open batch"). `fresh` is
+ * it, waiting in line or tried while its own checks still run, had its
+ * crewmate told to rebuild it on the batch's version (docs/forge.md, "A change rebuilt on an open batch"). `fresh` is
  * true only when the crewmate has not heard it for this version of the
  * change and the same changes in the batch, so it hears once; a left-out
  * entry at that version names the version it was told. The same record

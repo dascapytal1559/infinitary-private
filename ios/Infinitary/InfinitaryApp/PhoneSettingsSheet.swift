@@ -133,11 +133,14 @@ struct PhoneSettingsSheet: View {
         // INF-3454: Integrations shows once the computer answered its connections; one that cannot hides it.
         .task(id: shown) { if shown { await session.follow { await google?.refresh() } } }
         .task(id: shown ? watch : nil) { if shown { await follow() } }
+        // Community draws with no answer, so it is drawn again on what this phone knows of the computer.
+        .onChange(of: settings?.community.reach, initial: true) { settings?.community.build() }
         // A page the computer stopped answering leaves the list.
         .onChange(of: shown ? listed : nil) { _, listed in
             if let listed, let section, !listed.contains(section), !waiting(section) {
                 path = []; settings?.closeRule(); settings?.closeProgram(); settings?.closeFeature(); self.section = nil
             }
+        }
         }
         .onChange(of: card.state.asks, initial: true) { _, _ in arrived() }
         .font(PhoneFont.body).foregroundStyle(PhoneTheme.text).tint(PhoneTheme.accent)
@@ -183,7 +186,11 @@ struct PhoneSettingsSheet: View {
 
     @ViewBuilder private var content: some View {
         if let section {
-            if section == .knowledge {
+            if section == .community {
+                if let community = settings?.community, let page = community.page {
+                    PhoneCommunityView(page: page, community: community, raised: { card in session.raisedCardID = card; dismiss() }, back: back)
+                }
+            } else if section == .knowledge {
                 if let knowledgePanels { PhoneKnowledgePage(card: card, panels: knowledgePanels, back: { back() }) }
             } else if section.live == nil {
                 page { own(section) }
@@ -265,7 +272,7 @@ struct PhoneSettingsSheet: View {
             if let pushes { PhonePushSection(session: session, pushes: pushes) }
         case .approvals:
             if let secrets, secrets.standing != .unavailable { approvals(secrets) }
-        case .knowledge, .projects, .intelligence, .runbooks, .usage, .automation, .programs, .features:
+        case .knowledge, .projects, .intelligence, .runbooks, .usage, .automation, .programs, .features, .community:
             EmptyView()
         }
     }
@@ -317,7 +324,7 @@ struct PhoneSettingsSheet: View {
             } else if let page = settings.automation {
                 PhoneAutomationView(page: page, settings: settings, open: { open(.rule($0)) }, back: back)
             }
-        case .computer, .integrations, .notifications, .appearance, .approvals, .about, .knowledge:
+        case .computer, .integrations, .community, .notifications, .appearance, .approvals, .about, .knowledge:
             EmptyView()
         }
     }
@@ -434,8 +441,12 @@ struct PhoneSettingsSheet: View {
             try? await Task.sleep(for: .milliseconds(400))
             if Task.isCancelled { return }
         }
+        let opened = followed != place
         followed = place
+        // The public list is asked for once as the page opens; what changes on the computer reads its kept copy.
+        var fresh = opened
         await session.follow(poll: section?.readsEvery) {
+            if section == .community { await settings.community.read(fresh: fresh); fresh = false; return }
             guard let section else { await settings.refresh(); return }
             if let live = section.live { await settings.refresh(live) }
         }
@@ -522,6 +533,8 @@ struct PhoneSettingsSheet: View {
             case .programs: settings?.read == true && settings?.programs != nil
             case .features: settings?.read == true && settings?.features != nil
             case .knowledge: knowledgePanels?.knowledge != nil
+            // Its links need no computer, so out of reach it waits for no reading.
+            case .community: settings?.community.page != nil && (settings?.read == true || session.contact != "in-reach")
             case .notifications: !session.isSample && pushes != nil
             case .approvals: secrets.map { $0.standing != .unavailable } ?? false
             case .computer, .appearance, .about: true
@@ -555,6 +568,7 @@ struct PhoneSettingsSheet: View {
         case .programs: settings?.programs?.summary ?? ""
         case .knowledge: PhoneMessages.phoneSettingsKnowledgeSummary()
         case .features: PhoneMessages.phoneSettingsFeaturesSummary()
+        case .community: settings?.community.page?.summary ?? ""
         case .integrations: PhoneMessages.phoneSettingsGoogleSummary(account: google.flatMap { $0.rows.isEmpty ? nil : PhoneFormats.list($0.rows.map { $0.account ?? PhoneMessages.phoneSettingsGoogleSignedIn() }) } ?? PhoneMessages.phoneSettingsGoogleSignedOut())
         }
     }
@@ -569,7 +583,7 @@ struct PhoneSettingsSheet: View {
     /// A section opened at a panel's word before its answer came: the computer's pages wait for the list's first reading,
     /// Integrations for the computer's connections. It leaves only once the answer says it is not there.
     private func waiting(_ section: Section) -> Bool {
-        section.live != nil ? settings?.read != true : section == .integrations && google?.read != true
+        section.live != nil || section == .community ? settings?.read != true : section == .integrations && google?.read != true
     }
 
     /// A door moved the card (`PhoneSettingsCard.ask`), or the card came back to Home: the computer's rule page it shows
@@ -925,6 +939,7 @@ private extension PhoneSettingsCard.Section {
         case .knowledge: PhoneMessages.panelSettingsKnowledge()
         case .features: PhoneMessages.panelSettingsFork()
         case .integrations: PhoneMessages.phoneSettingsIntegrations()
+        case .community: PhoneMessages.panelSettingsCommunity()
         case .notifications: PhoneMessages.phoneSettingsNotifications()
         case .appearance: PhoneMessages.phoneSettingsAppearance()
         case .approvals: PhoneMessages.phoneSettingsSecretsApprovals()
@@ -942,7 +957,7 @@ private extension PhoneSettingsCard.Section {
         case .automation: .automation
         case .programs: .programs
         case .features: .features
-        case .computer, .integrations, .notifications, .appearance, .approvals, .about, .knowledge: nil
+        case .computer, .integrations, .community, .notifications, .appearance, .approvals, .about, .knowledge: nil
         }
     }
 

@@ -30,6 +30,8 @@ import Observation
     public private(set) var features: PhoneFeaturesPage?
     /// The feature whose page is open.
     public private(set) var feature: PhoneFeaturePage?
+    /// Community, which reads and builds on its own: `refresh()` never asks for it.
+    public let community: PhoneCommunity
     /// The automation whose page is open.
     public private(set) var rule: PhoneRulePage?
     /// Whether every page has been asked for once, so Settings can show its rows together.
@@ -64,6 +66,7 @@ import Observation
     public init(session: ReadOnlySession, script: String?, period: String = "30d", unit: String = "tokens") {
         self.session = session
         words = script.flatMap { PhoneSettingsWords(script: $0) }
+        community = PhoneCommunity(session: session, script: words)
         usagePeriod = period
         usageUnit = unit
     }

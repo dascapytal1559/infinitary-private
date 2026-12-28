@@ -1076,14 +1076,14 @@ internal fun PageName(words: String) {
 }
 
 @Composable
-private fun SectionLabel(words: String) {
+internal fun SectionLabel(words: String) {
     Text(words.uppercase(), style = PhoneFonts.micro.copy(letterSpacing = PhoneFonts.micro.fontSize * 0.06f).ownDirectionFromLeading(), color = LocalPalette.current.secondary,
         modifier = Modifier.semantics { heading() })
 }
 
 /** A quiet line under a page or a group: what it is, or where the rest is done. */
 @Composable
-private fun NoteLine(words: String, color: Color = LocalPalette.current.secondary, tag: String? = null) {
+internal fun NoteLine(words: String, color: Color = LocalPalette.current.secondary, tag: String? = null) {
     Text(words, style = PhoneFonts.callout, color = color, modifier = if (tag != null) Modifier.testTag(tag) else Modifier)
 }
 

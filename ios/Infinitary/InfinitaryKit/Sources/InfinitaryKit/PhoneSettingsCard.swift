@@ -7,12 +7,12 @@ import Foundation
 public struct PhoneSettingsCard: Sendable, Equatable {
     /// Settings' sections in the list's order: the computer's under First mate, then this device's own.
     public enum Section: String, CaseIterable, Sendable {
-        case computer, intelligence, usage, projects, runbooks, automation, programs, knowledge, features, integrations
+        case computer, intelligence, usage, projects, runbooks, automation, programs, knowledge, features, integrations, community
         case notifications, appearance, approvals, about
 
         public var side: Side {
             switch self {
-            case .computer, .intelligence, .usage, .projects, .runbooks, .automation, .programs, .knowledge, .features, .integrations: .computer
+            case .computer, .intelligence, .usage, .projects, .runbooks, .automation, .programs, .knowledge, .features, .integrations, .community: .computer
             case .notifications, .appearance, .approvals, .about: .phone
             }
         }

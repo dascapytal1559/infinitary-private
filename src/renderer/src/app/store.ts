@@ -1,3 +1,4 @@
+import type { ForgeSignInOn } from "@shared/cardEffects";
 import type { StripPage } from "@shared/conversation";
 import type { DeviceArrival } from "@shared/deviceArrival";
 import type { ThisMac } from "@shared/devices";
@@ -18,6 +19,7 @@ import {
 import { requestCharacterEmote } from "../character/emoteSignal";
 import { stageNow } from "../character/stageClock";
 import { changesOff, changesOffWords, isView, linkCameBack } from "../devices/viewWords";
+import { phoneLayoutNow } from "../phone/phoneLayout";
 import {
   beginPointing,
   offersSettingsSection,
@@ -198,7 +200,7 @@ type ShellCore = {
    */
   pendingPrivateSite: string | null;
   /** A computer's own sign-in where projects live that Settings -> Projects starts on arrival. */
-  pendingDeviceForgeSignIn: { deviceId: string; host: string } | null;
+  pendingDeviceForgeSignIn: ForgeSignInOn | null;
   /**
    * What this app is on its Mac (docs/view.md): the one holding Firstmate,
    * or one controlling Firstmate on another Mac, with how well it hears it.
@@ -328,7 +330,8 @@ function settingsDoor(creator: StateCreator<ShellState>): StateCreator<ShellStat
     const through = ((partial: unknown, replace?: boolean) =>
       write((s: ShellState) => {
         const next = (typeof partial === "function" ? partial(s) : partial) as Partial<ShellState>;
-        if (next.view !== "settings") return next;
+        // The phone layout has its own Settings page (`PhoneShell`), with no stage for a card.
+        if (next.view !== "settings" || phoneLayoutNow()) return next;
         return { ...next, ...settingsToFront({ ...s, ...next }), view: "home" };
       }, replace)) as ShellSet;
     api.setState = through;
@@ -860,6 +863,7 @@ const shellStore: StateCreator<ShellState> = (set, get) => ({
         ...(event.eligibility ? { eligibility: event.eligibility } : {}),
         ...(event.words ? { words: event.words } : {}),
         ...(event.withdrawn ? { withdrawn: true as const } : {}),
+        ...(event.interrupted ? { interrupted: true as const } : {}),
       };
       set((s) => {
         const turn = s.lastTurn;

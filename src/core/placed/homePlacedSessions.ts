@@ -4,6 +4,7 @@ import { branchWorkGoesInto } from "@shared/workingBranch";
 import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/antigravitySession";
 import type { HomeDevices } from "../devices/homeDevices";
 import { reachedByCaptainKey } from "../orchestrator/computerFacts";
+import type { SaidPolicies } from "../policy/computerPolicies";
 import type { HomePersonalSet } from "../session/homePersonalSet";
 import type { SessionFactories } from "../session/session";
 import type { RepoRegistry } from "../workspace/repoRegistry";
@@ -19,6 +20,7 @@ export function startHomePlacedSessions({
   tasks,
   paths,
   beforeAct,
+  onDisk,
   homeDevices,
   browsers,
   leftRecordHome,
@@ -34,6 +36,7 @@ export function startHomePlacedSessions({
   homePersonalSet,
   selectors,
   policyOf,
+  saidPolicies,
 }: Pick<
   PlacedSessionsOptions,
   | "tasks"
@@ -42,9 +45,12 @@ export function startHomePlacedSessions({
   | "leftRecordHome"
   | "everyOutsideWord"
   | "now"
+  | "onDisk"
   | "selectors"
   | "policyOf"
 > & {
+  /** What each computer said of its policy: the personal set waits for this contact's report. */
+  saidPolicies?: Pick<SaidPolicies, "reportedInContact" | "subscribe">;
   beforeAct: NonNullable<PlacedSessionsOptions["beforeKept"]>;
   homeDevices: PlacementDevices;
   sessionFactories: SessionFactories;
@@ -64,10 +70,11 @@ export function startHomePlacedSessions({
     reachOf,
   } = homeDevices;
   const deviceById = (id: string) => devices.list().find((device) => device.id === id);
-  return new PlacedSessions({
+  const sessions = new PlacedSessions({
     tasks,
     paths,
     beforeKept: beforeAct,
+    onDisk,
     devices: workDevices,
     onThisMac: (deviceId) => devices.onThisMac(deviceId),
     reachedByCaptainKey: (deviceId) => {
@@ -121,5 +128,10 @@ export function startHomePlacedSessions({
     now,
     personal: homePersonalSet,
     ...(policyOf ? { policyOf } : {}),
+    ...(saidPolicies
+      ? { policyReported: (deviceId: string) => saidPolicies.reportedInContact(deviceId) }
+      : {}),
   });
+  saidPolicies?.subscribe((deviceId) => sessions.policyHeard(deviceId));
+  return sessions;
 }

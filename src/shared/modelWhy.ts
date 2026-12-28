@@ -1,7 +1,12 @@
 import { formatDate, formatNumber } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { levelWord } from "./levelWords";
-import { candidateFloorPercent, type ModelChoice, type ModelChoiceCandidate } from "./modelChoice";
+import {
+  candidateFloorPercent,
+  type ModelChoice,
+  type ModelChoiceCandidate,
+  placementLine,
+} from "./modelChoice";
 import type { ModelReason } from "./modelReason";
 
 /**
@@ -84,7 +89,10 @@ function kindNote(reason: ModelReason): string | null {
         ? m.modelWhyKindReproducedIn({ task: reason.basis })
         : m.modelWhyKindReproduced();
     default:
-      return reason.reviewOf ? m.modelWhyKindReviewOf({ task: reason.reviewOf }) : null;
+      if (!reason.reviewOf) return null;
+      return reason.advice
+        ? m.modelWhyKindAdviceOf({ task: reason.reviewOf })
+        : m.modelWhyKindReviewOf({ task: reason.reviewOf });
   }
 }
 
@@ -122,16 +130,8 @@ export function modelNote(
   if (choice?.decidedBy === "named") return m.modelWhyModelNamed();
   if (!choice) return null;
   const picked = choice.candidates.find((candidate) => candidate.picked);
-  const passed = choice.candidates.find((candidate) => candidate.passedOver);
-  if (choice.reviewer === "kept" && passed)
-    return passed.onCredits
-      ? m.modelChoiceReviewKeptCredits({ model: modelName(passed.model) })
-      : m.modelChoiceReviewKept({
-          model: modelName(passed.model),
-          floor: formatNumber(candidateFloorPercent(passed, choice.floorPercent)),
-        });
-  if (choice.reviewer === "away" && passed)
-    return m.modelChoiceReviewAway({ model: modelName(passed.model) });
+  const placed = placementLine(choice, modelName);
+  if (placed) return placed;
   if (picked?.onCredits) return m.modelWhyModelCredits();
   // The runner-up is a model that could take it; one left out for the
   // reviewer or passed over never stands as the one the pick beat.
@@ -179,7 +179,7 @@ export function otherModelNote(
     case "cannot-serve":
       return m.modelWhyOutcomeCannotServe();
     case "reviewer":
-      return m.modelWhyOutcomeReviewer();
+      return leftOutNote(choice);
     case "allowance":
       return m.modelWhyOutcomeAllowance({
         floor: formatNumber(candidateFloorPercent(candidate, choice.floorPercent)),
@@ -196,12 +196,17 @@ export function otherModelNote(
       ? m.modelWhyOutcomeAllowance({
           floor: formatNumber(candidateFloorPercent(candidate, choice.floorPercent)),
         })
-      : m.modelWhyOutcomeReviewer();
+      : leftOutNote(choice);
   if (candidate.placedWorkPoints !== undefined)
     return m.modelWhyPlacedWork({
       points: formatNumber(candidate.placedWorkPoints, { maximumFractionDigits: 1 }),
     });
   return null;
+}
+
+/** Why the reviewer placement left a model out. Advice leaves out the reviewer's provider and, with a third to serve, the builder's. */
+function leftOutNote(choice: ModelChoice): string {
+  return choice.advice ? m.modelWhyOutcomeAdvice() : m.modelWhyOutcomeReviewer();
 }
 
 /** Whether a weighed model could not take the work, so the drawing dims it. */
