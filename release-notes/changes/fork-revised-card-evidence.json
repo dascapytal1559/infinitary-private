@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "fork-revised-card-evidence",
-      "reason": "The card evidence journey and its documentation check that only a fresh press on the revision records a choice. No app behavior changes."
+      "reason": "The card tests and documentation cover how only a fresh press on the revision records a choice. No app behavior changes."
     }
   ]
 }
