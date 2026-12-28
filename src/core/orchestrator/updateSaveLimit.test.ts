@@ -197,7 +197,7 @@ describe("a save with nobody watching, whose limit cuts nothing", () => {
     await h.supervisor.disposeAll();
   });
 
-  it("holds nothing when a turn runs on a session that cannot stop by itself", async () => {
+  it("lets go when a turn runs on a session that cannot stop by itself", async () => {
     const { h, watcher, saving } = await watcherAndIdleTask();
     watcher.stopSafely = undefined;
     await expect(saving.saveUncut()).resolves.toBe("busy");

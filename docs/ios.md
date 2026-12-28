@@ -2172,7 +2172,7 @@ that work started later is waited for,
 and that the phone can be put away.
 Its one answer (`inf:home-update:restart`) starts one run, and the computer carries it out with the phone gone.
 An answer lost on the way is settled by reading the status, whose `run` holds the confirmation's own id; the phone never sends it a second time.
-While the run is under way the row and the line under the message box say building, waiting for named work, saving or restarting, with Cancel restart until the installer has the build.
+While the run is under way the row and the line under the message box say building, waiting for named work, saving or restarting; the row alone has Cancel restart, until the installer has the build.
 How it ended stays under the row, and under the message box for an hour when it worked: the commit that now runs, why nothing was installed, or that the computer went back to the build it had.
 A phone that reads only, as across a version split, asks for it too (`PhoneReadOnlyAsks.swift`).
 The iPad shows the same row and sheet; the Android app has no Restart to latest, and reads a run as an update that builds or saves, whose Update later cancels it.

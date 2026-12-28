@@ -49,7 +49,7 @@ public struct PhoneRestartToLatest: Decodable, Equatable, Sendable {
 
         /// How it ended still says something under the message box: a restart that did not happen as long as the
         /// computer tells it, and one that did for the hour in which the person reaches their desk.
-        func news(now: Double) -> Bool { state == "failed" || state == "rolled-back" || (state == "done" && now - at < 3_600_000) }
+        public func news(now: Double) -> Bool { state == "failed" || state == "rolled-back" || (state == "done" && now - at < 3_600_000) }
 
         /// Where it stands or how it ended; nil for a state this phone does not know.
         public func line(name: String) -> String? {

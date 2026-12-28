@@ -103,8 +103,15 @@ extension PhoneJourney {
         computerDetails(repeatDiscarded: false)
         let status = app.staticTexts["home-update-status"], ended = app.staticTexts["home-restart-ended"]
         func reads(_ words: String, on text: XCUIElement) {
-            XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", words), object: text, timeout: 20),
+            // Reading the label of a line not drawn yet fails the test instead of waiting for it.
+            XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in text.exists && text.label == words }, object: text, timeout: 20),
                            .completed, app.debugDescription)
+        }
+        // With no restart under way the phone reads again only when asked.
+        func check() {
+            let check = app.buttons["home-update-check"]
+            waitForSteadyTarget(check)
+            tapOnPhone(check, repeatDiscarded: false)
         }
         reads(commits, on: status)
         for _ in 0..<6 where !status.isHittable { app.swipeUp() }
@@ -118,6 +125,7 @@ extension PhoneJourney {
         XCTAssertTrue(confirm.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertEqual(app.staticTexts["home-update-confirm-title"].label, "Restart Test Mac mini to 8e7c3ae?")
         XCTAssertEqual(confirm.label, "Restart to latest")
+        waitForSteadyTarget(confirm)
         picture("home-restart-confirm")
         tapOnPhone(app.buttons["home-update-not-now"], repeatDiscarded: false)
         XCTAssertTrue(confirm.waitForAbsence(timeout: 10), app.debugDescription)
@@ -137,14 +145,22 @@ extension PhoneJourney {
         XCTAssertEqual((state["asks"] as? [String] ?? []).filter { $0 != "inf:home-update:status" },
                        ["inf:home-update:restart-offer", "inf:home-update:restart-offer", "inf:home-update:restart", "inf:home-update:later"],
                        "One confirmation, and never an install of what is ready: \(state)")
-        _ = try await home("home-update", body: restartFixture(run: ["state": "waiting", "waitingFor": ["Fix the footer"]]))
-        reads("8e7c3ae is built. Test Mac mini restarts once its work can stop safely.", on: status)
-        picture("home-restart-waiting")
         _ = try await home("home-update", body: restartFixture(run: ["state": "rolled-back", "problem": "8e7c3ae did not start, so the previous version is back."]))
+        check()
         reads("8e7c3ae did not start, so the previous version is back.", on: ended)
         reads(commits, on: status)
         picture("home-restart-rolled-back")
+        _ = try await home("home-update", body: restartFixture(run: ["state": "waiting", "waitingFor": ["Fix the footer"]]))
+        check()
+        reads("8e7c3ae is built. Test Mac mini restarts once its work can stop safely.", on: status)
+        picture("home-restart-waiting")
+        _ = try await home("home-update", body: restartFixture(run: ["state": "restarting"]))
+        XCTAssertTrue(cancel.waitForAbsence(timeout: 20), "Nothing is cancelled once the installer has the build")
+        // The computer goes away for its restart and comes back on the confirmed commit: the phone says so with no press.
+        _ = try await home("offline")
+        outOfReach("the test home restarts")
         _ = try await home("home-update", body: restartFixture(run: ["state": "done"]))
+        _ = try await home("online")
         reads("Test Mac mini restarted to 8e7c3ae.", on: ended)
         XCTAssertTrue(restart.waitForAbsence(timeout: 10), "On main there is nothing to restart to")
         picture("home-restart-done")

@@ -17,6 +17,9 @@ import { type CrewWorkForUpdate, createUpdateSaving } from "../../src/core/updat
 import { git } from "../../src/core/workspace/git";
 import { scratchDir } from "./scratchDirs";
 
+/** How a commit's go-live script builds, or a script of the test's own. */
+type Build = "ok" | "fails" | { script: string };
+
 /**
  * Stands in for `fork/go-live.sh`, which needs a Mac and a signing identity:
  * `--build-only` waits while a `hold-start` file is in the builds folder, says
@@ -24,7 +27,10 @@ import { scratchDir } from "./scratchDirs";
  * an app folder or fails as the commit's script says; `--self-update` records
  * what it was handed, waits to be told to give up, and says so as it does.
  */
-const script = (build: "ok" | "fails") => `#!/usr/bin/env bash
+const script = (build: Build) =>
+  typeof build === "object"
+    ? build.script
+    : `#!/usr/bin/env bash
 if [ "$1" = --build-only ]; then
   while [ $# -gt 0 ]; do [ "$1" = --into ] && into=$2; shift; done
   echo "$into" >>"$into/../builds-made"
@@ -54,7 +60,7 @@ export function forkUpdatersEachTest(): void {
   });
 }
 
-export async function commit(repo: string, build: "ok" | "fails", words: string): Promise<string> {
+export async function commit(repo: string, build: Build, words: string): Promise<string> {
   mkdirSync(join(repo, "fork"), { recursive: true });
   writeFileSync(join(repo, "fork", "go-live.sh"), script(build));
   chmodSync(join(repo, "fork", "go-live.sh"), 0o755);
@@ -70,6 +76,7 @@ export async function commit(repo: string, build: "ok" | "fails", words: string)
  */
 export async function fork(
   parts: Pick<Partial<ForkUpdateOptions>, "restartWork" | "restartTiming" | "now"> = {},
+  build: Build = "ok",
 ) {
   const root = scratchDir("fork-updates-");
   const repo = join(root, "repo");
@@ -77,7 +84,7 @@ export async function fork(
   await git(repo, ["init", "-q", "-b", "main"]);
   await git(repo, ["config", "user.name", "Test"]);
   await git(repo, ["config", "user.email", "test@example.com"]);
-  const installed = await commit(repo, "ok", "installed");
+  const installed = await commit(repo, build, "installed");
   const dataDir = join(root, "data");
   const builds = `${dataDir}.fork-builds`;
   const installPath = join(root, "Infinitary.app");

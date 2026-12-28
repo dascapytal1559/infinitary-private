@@ -107,8 +107,12 @@ struct PhoneHomeUpdateControls: View {
     /// Check for updates sits on the row beside Update while nothing moves; out of reach it waits, unpressable.
     private var offersCheck: Bool { row && session.homeUpdateChecks && update?.underWay == false }
 
+    /// Cancel restart stays on the row: a restart may wait on running work for over an hour, and the line under the
+    /// message box is on every screen meanwhile.
+    private var offersRestartCancel: Bool { row && update?.offersRestartCancel == true }
+
     @ViewBuilder private var buttons: some View {
-        if !restarting, let update, update.offersUpdate || update.offersLater || update.offersRestartCancel || offersCheck {
+        if !restarting, let update, update.offersUpdate || update.offersLater || offersRestartCancel || offersCheck {
             PhoneChoiceRow {
                 if offersCheck {
                     Button(session.homeUpdateChecking ? PhoneMessages.phoneHomeUpdateChecking() : PhoneMessages.phoneHomeUpdateCheck()) {
@@ -130,7 +134,7 @@ struct PhoneHomeUpdateControls: View {
                         .buttonStyle(PhoneChoiceStyle(.primary)).disabled(busy || session.homeUpdateChecking || session.contact != "in-reach")
                         .accessibilityIdentifier("home-restart")
                 }
-                if update.offersRestartCancel {
+                if offersRestartCancel {
                     Button(PhoneMessages.updateForkRestartLater()) { press { try await session.laterHomeUpdate() } }
                         .buttonStyle(PhoneChoiceStyle(.secondary)).disabled(busy)
                         .accessibilityIdentifier("home-restart-cancel")

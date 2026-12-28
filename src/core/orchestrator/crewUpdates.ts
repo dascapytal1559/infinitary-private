@@ -90,8 +90,8 @@ type LocalUpdate = {
   /** Past the save's limit: each turn it stops is cut at once, rather than waited for. */
   now: boolean;
   /**
-   * Set for a save that cuts nothing: lets the save go because a turn that
-   * began meanwhile runs on a session that cannot hold its calls.
+   * Set for a save that cuts nothing: lets the save go because a turn runs
+   * on a session that cannot hold its calls.
    */
   cannotStop?: AbortController;
   /** The save under way, which a second ask joins. */
@@ -777,7 +777,6 @@ export class CrewUpdates {
     const cuts = options.cuts !== false;
     if (this.localUpdate) return cuts ? this.localUpdate.saving : Promise.resolve("busy");
     if (this.host.disposed()) return Promise.resolve("saved");
-    if (!cuts && this.cannotStopHere().length > 0) return Promise.resolve("busy");
     const turns = new Map<string, UpdateTurn>();
     const report = () =>
       options.waiting?.(
