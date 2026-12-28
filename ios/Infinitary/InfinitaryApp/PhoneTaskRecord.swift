@@ -134,11 +134,23 @@ struct PhoneTaskRecord: View {
         if let readProblem { Text(readProblem).foregroundStyle(PhoneTheme.warning) }
     }
 
+    private func modelName(_ model: String) -> String { task.modelLabel ?? PhoneCrewSummary.modelTail(model) }
+
     // MARK: Thread (RecordThread)
 
     private func threadPane(_ tabs: [PhoneRecord.Tab]) -> some View {
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: PhoneTheme.space4) { top(tabs, shown: "thread") }
+            VStack(alignment: .leading, spacing: PhoneTheme.space4) {
+                top(tabs, shown: "thread")
+                // A closed task has nobody to answer.
+                if PhoneRecord.crewState(task, live: live) != .closed,
+                   let model = PhoneRecord.threadModel(task, named: modelName) {
+                    PhoneModelChip(model: model).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("task-thread-model")
+                        // The thread clips at this block's edge; without the gap a line cut by scrolling touches the chip.
+                        .padding(.bottom, PhoneTheme.space2)
+                }
+            }
                 .padding([.top, .horizontal]).frame(maxWidth: PhoneColumn.width).frame(maxWidth: .infinity)
             if let thread {
                 let messages = thread.messages(sending: session.ledger.intents, task: initial.id)
@@ -244,7 +256,7 @@ struct PhoneTaskRecord: View {
 
     @ViewBuilder private func infoContent(now: Double) -> some View {
         let attention = PhoneRecord.attention(task, now: now)
-        let facts = PhoneTaskFacts(task, modelName: { model in task.modelLabel ?? PhoneCrewSummary.modelTail(model) })
+        let facts = PhoneTaskFacts(task, modelName: modelName)
         let relations = relations
         // The board row a record opens on has no goal, Now or Progress: their labels count before the record's read
         // brings those rows, so it moves none of the others.

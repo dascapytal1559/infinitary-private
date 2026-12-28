@@ -16,7 +16,11 @@ import { raiseLateFontCards, reviseLateFontDecision } from "./phoneLateFontCards
 import { revisingCardCommand } from "./phoneRevisingCard";
 import { phoneSwipeCommand } from "./phoneSwipeFixture";
 import { raiseTaskFiles } from "./phoneTaskFiles";
-import { closePhoneThreadTask, fillPhoneTaskThread } from "./phoneTaskThread";
+import {
+  changePhoneThreadModel,
+  closePhoneThreadTask,
+  fillPhoneTaskThread,
+} from "./phoneTaskThread";
 import { seedDelivery } from "./taskDelivery";
 
 /** Puts every card away, so a part's own card is the only one the phone shows. */
@@ -473,6 +477,7 @@ export const CREW_CARD_FIXTURES: Record<string, (core: Core) => Promise<unknown>
   "late-font-revision": reviseLateFontDecision,
   "compare-card": (core) => raiseCompareCard(core, clearPhoneCards),
   "thread-filled": fillPhoneTaskThread,
+  "thread-model": changePhoneThreadModel,
   "thread-closed": closePhoneThreadTask,
 };
 

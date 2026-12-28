@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-phone-thread-model",
+      "kind": "improvement",
+      "title": "A thread beside each task's record",
+      "body": "On iPhone and iPad, a task's Thread tab now names the model that reads what you type there.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

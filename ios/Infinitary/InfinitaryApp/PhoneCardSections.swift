@@ -63,6 +63,18 @@ struct PhoneCardChoices: View {
     var body: some View { if pane.desk.built == .whole { pane.choiceRow(back: back) } }
 }
 
+/// A model's name in the card head's capsule.
+struct PhoneModelChip: View {
+    let model: String
+
+    var body: some View {
+        Text(model).font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary)
+            .padding(.horizontal, 6).padding(.vertical, 2)
+            // Half of one line's height: a capsule on one line, while a wrapped name stays clear of the corners.
+            .overlay { RoundedRectangle(cornerRadius: 9).strokeBorder(PhoneTheme.line) }
+    }
+}
+
 /// The head's first line under the bar: whose pull request it is, the model and the risk, or no line at all.
 struct PhoneCardHeadChips: View {
     let card: PhoneCard
@@ -74,12 +86,7 @@ struct PhoneCardHeadChips: View {
         if model != nil || card.value["risk"]["declared"] != .null || theirs != nil {
             PhoneFlowRow(spacing: PhoneTheme.space2, wrapOversize: theirs != nil || card.author == "firstmate" && model != nil) {
                 if let theirs { PhoneTheirsChip(theirs: theirs) }
-                if let model {
-                    Text(model).font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary)
-                        .padding(.horizontal, 6).padding(.vertical, 2)
-                        .overlay { Capsule().strokeBorder(PhoneTheme.line) }
-                        .accessibilityIdentifier("card-model")
-                }
+                if let model { PhoneModelChip(model: model).accessibilityIdentifier("card-model") }
                 if card.value["risk"]["declared"] != .null { PhoneRiskDots(declared: card.value["risk"]["declared"]) }
             }
         }

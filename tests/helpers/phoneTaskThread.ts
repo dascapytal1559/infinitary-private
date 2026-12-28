@@ -21,8 +21,22 @@ export async function fillPhoneTaskThread(core: Core): Promise<{ ok: true }> {
     "\n",
   );
   core.services.tasks.updateFields("phone-work", { goal }, "host");
+  // A taken task refuses a named model, so the record's model moves as a served one does.
+  core.services.tasks.starts.recordServedModel("phone-work", {
+    provider: "anthropic",
+    id: "claude-opus-5-5",
+  });
   for (let reading = 1; reading <= 40; reading += 1)
     core.services.tasks.turns.recordThreadReply("phone-work", `Harbour reading ${reading} of 40`);
+  return { ok: true };
+}
+
+/** Moves the task to a model whose name is longer than a phone is wide. */
+export async function changePhoneThreadModel(core: Core): Promise<{ ok: true }> {
+  core.services.tasks.starts.recordServedModel("phone-work", {
+    provider: "openrouter",
+    id: "meta-llama/llama-4-maverick-17b-128e-instruct-turbo-preview-with-extended-context-window",
+  });
   return { ok: true };
 }
 
