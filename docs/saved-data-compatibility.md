@@ -654,7 +654,8 @@ A controlling computer's `appearance.json` that an earlier build saved with `sta
 ## Home orbit settings
 
 An older fork build's look carries `crewMotion` and `crewSpotlight`, and its profile may hold `crew-motion` and `crew-spotlight` settings rows.
-The look accepts both fields, so that build's view saves and a controlling computer's `appearance.json` that holds them still read, and `SettingsStore.setAppearance` keeps neither.
+The look accepts both fields, so that build's view saves and a controlling computer's `appearance.json` that holds them still read.
+`SettingsStore.setAppearance` keeps neither, and `JoinedHome` drops both as it reads `appearance.json`, so its next save writes neither.
 The rows are read by no build from this one on, so Home draws the orbits the same on every profile; no migration removes them.
 
 ## Theme following the computer

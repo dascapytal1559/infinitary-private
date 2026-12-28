@@ -785,3 +785,28 @@ it("still reads a look an earlier build saved with starred fork features, and dr
   expect(joined.look()?.appearance.theme).toBe("light");
   expect(joined.look()?.appearance).not.toHaveProperty("starredForkFeatures");
 });
+
+// INF-967, the captain's "remove the home orbits panel now and its hookups":
+// a Mac that controls another saved the orbit settings in its appearance.json,
+// and that look must still read, without them.
+it("still reads a look an earlier build saved with Home orbit settings, and drops them", () => {
+  const dir = scratchDir("joined-fork-orbits-");
+  const joined = new JoinedHome(dir);
+  joined.setLook({ appearance: { ...DEFAULT_APPEARANCE, theme: "light" }, layout: DEFAULT_LAYOUT });
+  const saved = JSON.parse(readFileSync(join(dir, "appearance.json"), "utf8"));
+  writeFileSync(
+    join(dir, "appearance.json"),
+    JSON.stringify({
+      ...saved,
+      appearance: {
+        ...saved.appearance,
+        crewMotion: { size: 100, projectRingSpeed: 0 },
+        crewSpotlight: "working",
+      },
+    }),
+  );
+
+  expect(joined.look()?.appearance.theme).toBe("light");
+  expect(joined.look()?.appearance).not.toHaveProperty("crewMotion");
+  expect(joined.look()?.appearance).not.toHaveProperty("crewSpotlight");
+});

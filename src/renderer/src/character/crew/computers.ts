@@ -159,7 +159,7 @@ type OrganizationSeat = {
   members: string[];
   /** An organization's own unit (`unitOf`), which names it on every computer that rings it. */
   organization?: string;
-  /** The computer whose wing an organization's ring travels in. */
+  /** The computer whose wing an organization's ring is in. */
   wingOf?: string;
   wing?: Pick<ComputerCluster, "reachable" | "away">;
   glide: SeatGlide;

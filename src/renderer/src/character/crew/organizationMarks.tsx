@@ -12,7 +12,7 @@ import { paintRingLine } from "./ringLine";
 
 /**
  * The mark round a project group's projects (docs/crew-orbits.md,
- * "Project groups"): the tilted ring their crews' centers travel, a wash of
+ * "Project groups"): the tilted ring their crews' centers sit on, a wash of
  * light behind them on the same plane, and the group's icon or its name.
  */
 

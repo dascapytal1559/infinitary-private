@@ -39,7 +39,7 @@ export function paintSunGlows(
   }
 }
 
-/** The ring the project groups travel, on the far canvas (docs/crew-orbits.md, "Project seats"). */
+/** The ring the project groups sit on, on the far canvas (docs/crew-orbits.md, "Project seats"). */
 export function paintProjectPath(
   ctx: CanvasRenderingContext2D,
   path: OrbitFrame["projectPath"],
@@ -53,7 +53,7 @@ export function paintProjectPath(
 
 /**
  * By computer and project, the ring each other computer's project groups
- * travel, on the far canvas, as the ring round the first mate is drawn.
+ * sit on, drawn on the far canvas as the ring round the first mate is drawn.
  */
 export function paintComputerRings(
   ctx: CanvasRenderingContext2D,
@@ -182,7 +182,7 @@ export function restsOnProject(stage: Element | null): boolean {
 
 /** Two names on rows closer than this, scene px, share the room between their seats. */
 const NAME_ROW_PX = 40;
-/** Past that the room grows this many px for each px between the rows, so a name passing another as the ring turns widens steadily... */
+/** Past that the room grows this many px for each px between the rows, so a name leaving another's row widens steadily... */
 const NAME_ROOM_GROWS = 8;
 /** ...until no name at the smallest scene is this wide, and the room has no bound. */
 const NAME_ROOM_MAX_PX = 600;

@@ -204,12 +204,19 @@ const keptOwnSchema = z.strictObject({
 
 /**
  * The look as saved: one an earlier build wrote may still carry its starred
- * fork features, which the first mate's computer keeps now (FORK.md), so they
- * are dropped rather than costing the whole look.
+ * fork features, which the first mate's computer keeps now (FORK.md), or its
+ * Home orbit settings, which no build reads (docs/saved-data-compatibility.md,
+ * "Home orbit settings"), so they are dropped rather than costing the whole
+ * look or being saved again.
  */
 const savedAppearanceSchema = z.preprocess((raw) => {
-  if (typeof raw !== "object" || raw === null || !("starredForkFeatures" in raw)) return raw;
-  const { starredForkFeatures: _stars, ...rest } = raw;
+  if (typeof raw !== "object" || raw === null) return raw;
+  const {
+    starredForkFeatures: _stars,
+    crewMotion: _motion,
+    crewSpotlight: _spotlight,
+    ...rest
+  } = raw as Record<string, unknown>;
   return rest;
 }, appearanceSchema);
 
