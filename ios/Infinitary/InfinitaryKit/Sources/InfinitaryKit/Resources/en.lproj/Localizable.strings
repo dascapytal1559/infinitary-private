@@ -8150,6 +8150,7 @@
 "settingsPanelsWaitsForKnowledge" = "Shows once there is knowledge";
 "settingsPanelsWaitsForRule" = "Shows when a rule is saved";
 "settingsPersonalResourcesPolicyRefused" = "Your organization's policy turns off global instructions and skills on this computer, so they stay off.";
+"settingsPhoneAccountScores" = "Each number is an account's score: how soon its allowance should be used.";
 "settingsPhoneAccountsThere" = "Sign-ins stay on %1$@. Add, pause or remove an account there.";
 "settingsPhoneAutomationLead" = "Prompts your first mate gets on a schedule.";
 "settingsPhoneAutomationUnreadable" = "%1$@ · cannot be read";
@@ -9035,6 +9036,7 @@
 "settingsSubscriptionsFirstmateAccountTag" = "firstmate";
 "settingsSubscriptionsFirstmateAccountTagTitle" = "Your first mate runs on this account";
 "settingsSubscriptionsHeading" = "AI subscriptions";
+"settingsSubscriptionsKeptForFirstMate" = "kept for first mate";
 "settingsSubscriptionsKindSubscription" = "subscription";
 "settingsSubscriptionsMenuCheckModels" = "Check for new models";
 "settingsSubscriptionsMenuCheckModelsDetail" = "Uses no allowance";
@@ -9082,8 +9084,6 @@
 "settingsSubscriptionsNotActive" = "not active";
 "settingsSubscriptionsNotChosenYet" = "Not chosen yet";
 "settingsSubscriptionsNotReady" = "not ready";
-"settingsSubscriptionsOnPace" = "on pace";
-"settingsSubscriptionsOnPaceAll" = "on pace ✓";
 "settingsSubscriptionsOneAtATime" = "one at a time";
 "settingsSubscriptionsOneAtATimeNoneActive" = "one at a time · none active";
 "settingsSubscriptionsPaused" = "paused";
@@ -9110,6 +9110,17 @@
 "settingsSubscriptionsRetry" = "Retry";
 "settingsSubscriptionsRetrying" = "Retrying...";
 "settingsSubscriptionsRowActions" = "%1$@ actions";
+"settingsSubscriptionsScore" = "Score";
+"settingsSubscriptionsScoreFromLabel" = "Score %1$@, set by %2$@.";
+"settingsSubscriptionsScoreKeptLabel" = "No score: what is left is kept for your first mate.";
+"settingsSubscriptionsScoreLabel" = "Score %1$@.";
+"settingsSubscriptionsScoreNamedOnlyLabel" = "No level uses its models, so only a task that names one goes to it.";
+"settingsSubscriptionsScoreNext" = "next";
+"settingsSubscriptionsScoreNextLabel" = "The next ordinary task goes to this account.";
+"settingsSubscriptionsScoreOther" = "%2$@ gives %1$@.";
+"settingsSubscriptionsScoreOtherNamed" = "%2$@ gives %1$@, only for tasks that name its model.";
+"settingsSubscriptionsScoreSpentLabel" = "Score %1$@: the allowance is used up.";
+"settingsSubscriptionsScoreUnreadLabel" = "No score without a current allowance reading.";
 "settingsSubscriptionsSentThrough" = "sent through %1$@";
 "settingsSubscriptionsSignIn" = "Sign in";
 "settingsSubscriptionsSignInAgainState" = "Sign in again.";

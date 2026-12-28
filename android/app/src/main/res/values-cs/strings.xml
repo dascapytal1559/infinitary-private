@@ -9953,6 +9953,7 @@
     <string name="settingsPanelsWaitsForKnowledge">Zobrazí se, jakmile budou nějaké znalosti</string>
     <string name="settingsPanelsWaitsForRule">Zobrazí se po uložení pravidla</string>
     <string name="settingsPersonalResourcesPolicyRefused">Politika vaší organizace na tomto počítači vypíná globální pokyny a dovednosti, takže zůstávají vypnuté.</string>
+    <string name="settingsPhoneAccountScores">Každé číslo je skóre účtu: jak brzy by se měl využít jeho limit.</string>
     <string name="settingsPhoneAccountsThere">Přihlášení zůstávají na počítači %1$s. Účet tam můžete přidat, pozastavit nebo odebrat.</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="one">%1$s aktivní</item>
@@ -11012,6 +11013,7 @@
     <string name="settingsSubscriptionsFirstmateAccountTag">důstojník</string>
     <string name="settingsSubscriptionsFirstmateAccountTagTitle">Váš první důstojník běží na tomto účtu</string>
     <string name="settingsSubscriptionsHeading">Předplatná AI</string>
+    <string name="settingsSubscriptionsKeptForFirstMate">pro prvního důstojníka</string>
     <string name="settingsSubscriptionsKindSubscription">předplatné</string>
     <string name="settingsSubscriptionsMenuCheckModels">Zkontrolovat nové modely</string>
     <string name="settingsSubscriptionsMenuCheckModelsDetail">Nečerpá limit</string>
@@ -11059,8 +11061,6 @@
     <string name="settingsSubscriptionsNotActive">neaktivní</string>
     <string name="settingsSubscriptionsNotChosenYet">Zatím nevybráno</string>
     <string name="settingsSubscriptionsNotReady">nepřipraveno</string>
-    <string name="settingsSubscriptionsOnPace">podle plánu</string>
-    <string name="settingsSubscriptionsOnPaceAll">podle plánu ✓</string>
     <string name="settingsSubscriptionsOneAtATime">vždy jen jeden</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">vždy jen jeden · žádný aktivní</string>
     <string name="settingsSubscriptionsPaused">pozastaveno</string>
@@ -11093,6 +11093,29 @@
         <item quantity="many">%1$s uloženého resetu · uplatněte jeden na webu %2$s</item>
         <item quantity="other">%1$s uložených resetů · uplatněte jeden na webu %2$s</item>
     </plurals>
+    <string name="settingsSubscriptionsScore">Skóre</string>
+    <string name="settingsSubscriptionsScoreFromLabel">Skóre %1$s, určuje ho %2$s.</string>
+    <string name="settingsSubscriptionsScoreKeptLabel">Bez skóre: zbytek je vyhrazený pro vašeho prvního důstojníka.</string>
+    <string name="settingsSubscriptionsScoreLabel">Skóre %1$s.</string>
+    <string name="settingsSubscriptionsScoreNamedOnlyLabel">Žádná úroveň nepoužívá jeho modely, takže dostane jen úkol, který některý z nich určí.</string>
+    <string name="settingsSubscriptionsScoreNext">další</string>
+    <string name="settingsSubscriptionsScoreNextLabel">Další běžný úkol dostane tento účet.</string>
+    <string name="settingsSubscriptionsScoreOther">%2$s dává %1$s.</string>
+    <string name="settingsSubscriptionsScoreOtherNamed">%2$s dává %1$s, jen pro úkoly, které určí jeho model.</string>
+    <string name="settingsSubscriptionsScoreSpentLabel">Skóre %1$s: limit je vyčerpaný.</string>
+    <plurals name="settingsSubscriptionsScoreTasks">
+        <item quantity="one">Počítá se %1$s běžící nebo právě zadaný úkol.</item>
+        <item quantity="few">Počítají se %1$s běžící nebo právě zadané úkoly.</item>
+        <item quantity="many">Počítá se %1$s běžícího nebo právě zadaného úkolu.</item>
+        <item quantity="other">Počítá se %1$s běžících nebo právě zadaných úkolů.</item>
+    </plurals>
+    <plurals name="settingsSubscriptionsScoreTasksSetAside">
+        <item quantity="one">Počítá se %1$s běžící nebo právě zadaný úkol a vyhrazuje %2$s.</item>
+        <item quantity="few">Počítají se %1$s běžící nebo právě zadané úkoly a vyhrazují %2$s.</item>
+        <item quantity="many">Počítá se %1$s běžícího nebo právě zadaného úkolu a vyhrazuje %2$s.</item>
+        <item quantity="other">Počítá se %1$s běžících nebo právě zadaných úkolů a vyhrazuje %2$s.</item>
+    </plurals>
+    <string name="settingsSubscriptionsScoreUnreadLabel">Bez aktuálně načteného limitu není skóre.</string>
     <string name="settingsSubscriptionsSentThrough">odesláno přes %1$s</string>
     <string name="settingsSubscriptionsSignIn">Přihlásit se</string>
     <string name="settingsSubscriptionsSignInAgainState">Znovu se přihlaste.</string>

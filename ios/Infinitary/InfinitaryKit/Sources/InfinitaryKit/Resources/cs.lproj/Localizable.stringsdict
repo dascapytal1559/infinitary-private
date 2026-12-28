@@ -6603,6 +6603,46 @@
       <string>%1$ld uložených resetů · uplatněte jeden na webu %2$@</string>
     </dict>
   </dict>
+  <key>settingsSubscriptionsScoreTasks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Počítá se %1$ld běžící nebo právě zadaný úkol.</string>
+      <key>few</key>
+      <string>Počítají se %1$ld běžící nebo právě zadané úkoly.</string>
+      <key>many</key>
+      <string>Počítá se %1$ld běžícího nebo právě zadaného úkolu.</string>
+      <key>other</key>
+      <string>Počítá se %1$ld běžících nebo právě zadaných úkolů.</string>
+    </dict>
+  </dict>
+  <key>settingsSubscriptionsScoreTasksSetAside</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Počítá se %1$ld běžící nebo právě zadaný úkol a vyhrazuje %2$@.</string>
+      <key>few</key>
+      <string>Počítají se %1$ld běžící nebo právě zadané úkoly a vyhrazují %2$@.</string>
+      <key>many</key>
+      <string>Počítá se %1$ld běžícího nebo právě zadaného úkolu a vyhrazuje %2$@.</string>
+      <key>other</key>
+      <string>Počítá se %1$ld běžících nebo právě zadaných úkolů a vyhrazuje %2$@.</string>
+    </dict>
+  </dict>
   <key>settingsSubscriptionsUseOnCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

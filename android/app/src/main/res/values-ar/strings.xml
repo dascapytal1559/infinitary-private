@@ -10553,6 +10553,7 @@
     <string name="settingsPanelsWaitsForKnowledge">تظهر عند وجود معرفة</string>
     <string name="settingsPanelsWaitsForRule">تظهر عند حفظ قاعدة</string>
     <string name="settingsPersonalResourcesPolicyRefused">تُوقف سياسة مؤسستك التعليمات والمهارات العامة على هذا الحاسوب، لذا تبقى متوقفة.</string>
+    <string name="settingsPhoneAccountScores">كل رقم هو درجة حساب: مدى قرب الوقت الذي ينبغي فيه استخدام رصيده.</string>
     <string name="settingsPhoneAccountsThere">تبقى عمليات تسجيل الدخول على %1$s. أضف حسابًا أو أوقفه مؤقتًا أو أزله هناك.</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="zero">نشطة: %1$s</item>
@@ -11670,6 +11671,7 @@
     <string name="settingsSubscriptionsFirstmateAccountTag">النائب</string>
     <string name="settingsSubscriptionsFirstmateAccountTagTitle">يعمل نائب القبطان على هذا الحساب</string>
     <string name="settingsSubscriptionsHeading">اشتراكات الذكاء الاصطناعي</string>
+    <string name="settingsSubscriptionsKeptForFirstMate">محجوز لنائب القبطان</string>
     <string name="settingsSubscriptionsKindSubscription">اشتراك</string>
     <string name="settingsSubscriptionsMenuCheckModels">التحقق من نماذج جديدة</string>
     <string name="settingsSubscriptionsMenuCheckModelsDetail">لا يستهلك من الرصيد</string>
@@ -11717,8 +11719,6 @@
     <string name="settingsSubscriptionsNotActive">غير نشط</string>
     <string name="settingsSubscriptionsNotChosenYet">لم يُختر بعد</string>
     <string name="settingsSubscriptionsNotReady">غير جاهز</string>
-    <string name="settingsSubscriptionsOnPace">الوتيرة مناسبة</string>
-    <string name="settingsSubscriptionsOnPaceAll">الوتيرة مناسبة ✓</string>
     <string name="settingsSubscriptionsOneAtATime">واحد في كل مرة</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">واحد في كل مرة · لا يوجد نشط</string>
     <string name="settingsSubscriptionsPaused">متوقف مؤقتًا</string>
@@ -11753,6 +11753,33 @@
         <item quantity="many">إعادات تعيين محفوظة: %1$s · استخدم واحدة على %2$s</item>
         <item quantity="other">إعادات تعيين محفوظة: %1$s · استخدم واحدة على %2$s</item>
     </plurals>
+    <string name="settingsSubscriptionsScore">الدرجة</string>
+    <string name="settingsSubscriptionsScoreFromLabel">الدرجة %1$s، ويحددها %2$s.</string>
+    <string name="settingsSubscriptionsScoreKeptLabel">لا درجة: ما تبقى محجوز لنائب القبطان.</string>
+    <string name="settingsSubscriptionsScoreLabel">الدرجة %1$s.</string>
+    <string name="settingsSubscriptionsScoreNamedOnlyLabel">لا يستخدم أي مستوى نماذجه، لذا لا تذهب إليه إلا مهمة تحدد أحدها.</string>
+    <string name="settingsSubscriptionsScoreNext">التالي</string>
+    <string name="settingsSubscriptionsScoreNextLabel">المهمة العادية التالية تذهب إلى هذا الحساب.</string>
+    <string name="settingsSubscriptionsScoreOther">%2$s يعطي %1$s.</string>
+    <string name="settingsSubscriptionsScoreOtherNamed">%2$s يعطي %1$s، للمهام التي تحدد نموذجه فقط.</string>
+    <string name="settingsSubscriptionsScoreSpentLabel">الدرجة %1$s: نفد الرصيد.</string>
+    <plurals name="settingsSubscriptionsScoreTasks">
+        <item quantity="zero">لا تُحتسب أي مهمة (%1$s).</item>
+        <item quantity="one">تُحتسب %1$s مهمة جارية أو أُسندت للتو.</item>
+        <item quantity="two">تُحتسب %1$s مهمتان جاريتان أو أُسندتا للتو.</item>
+        <item quantity="few">تُحتسب %1$s مهام جارية أو أُسندت للتو.</item>
+        <item quantity="many">تُحتسب %1$s مهمة جارية أو أُسندت للتو.</item>
+        <item quantity="other">تُحتسب %1$s مهمة جارية أو أُسندت للتو.</item>
+    </plurals>
+    <plurals name="settingsSubscriptionsScoreTasksSetAside">
+        <item quantity="zero">لا تُحتسب أي مهمة (%1$s)، والمحجوز %2$s.</item>
+        <item quantity="one">تُحتسب %1$s مهمة جارية أو أُسندت للتو وتحجز %2$s.</item>
+        <item quantity="two">تُحتسب %1$s مهمتان جاريتان أو أُسندتا للتو وتحجزان %2$s.</item>
+        <item quantity="few">تُحتسب %1$s مهام جارية أو أُسندت للتو وتحجز %2$s.</item>
+        <item quantity="many">تُحتسب %1$s مهمة جارية أو أُسندت للتو وتحجز %2$s.</item>
+        <item quantity="other">تُحتسب %1$s مهمة جارية أو أُسندت للتو وتحجز %2$s.</item>
+    </plurals>
+    <string name="settingsSubscriptionsScoreUnreadLabel">لا درجة من دون قراءة حالية للرصيد.</string>
     <string name="settingsSubscriptionsSentThrough">مُرسَل عبر %1$s</string>
     <string name="settingsSubscriptionsSignIn">تسجيل الدخول</string>
     <string name="settingsSubscriptionsSignInAgainState">سجّل الدخول مجددًا.</string>

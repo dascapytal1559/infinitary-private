@@ -8150,6 +8150,7 @@
 "settingsPanelsWaitsForKnowledge" = "ナレッジができると表示されます";
 "settingsPanelsWaitsForRule" = "ルールが保存されると表示されます";
 "settingsPersonalResourcesPolicyRefused" = "組織のポリシーにより、このコンピューターでは全体の指示とスキルがオフになっているため、オフのままです。";
+"settingsPhoneAccountScores" = "数字は各アカウントのスコアで、利用枠をどれだけ早く使うべきかを示します。";
 "settingsPhoneAccountsThere" = "サインインは %1$@ に保管されます。アカウントの追加、一時停止、削除はそちらで行ってください。";
 "settingsPhoneAutomationLead" = "スケジュールに沿って一等航海士に届くプロンプトです。";
 "settingsPhoneAutomationUnreadable" = "%1$@ · 読み取れません";
@@ -9035,6 +9036,7 @@
 "settingsSubscriptionsFirstmateAccountTag" = "航海士";
 "settingsSubscriptionsFirstmateAccountTagTitle" = "一等航海士はこのアカウントで動いています";
 "settingsSubscriptionsHeading" = "AI サブスクリプション";
+"settingsSubscriptionsKeptForFirstMate" = "一等航海士用に確保";
 "settingsSubscriptionsKindSubscription" = "サブスクリプション";
 "settingsSubscriptionsMenuCheckModels" = "新しいモデルを確認";
 "settingsSubscriptionsMenuCheckModelsDetail" = "利用枠を使いません";
@@ -9082,8 +9084,6 @@
 "settingsSubscriptionsNotActive" = "非アクティブ";
 "settingsSubscriptionsNotChosenYet" = "未選択";
 "settingsSubscriptionsNotReady" = "準備中";
-"settingsSubscriptionsOnPace" = "ペースどおり";
-"settingsSubscriptionsOnPaceAll" = "ペースどおり ✓";
 "settingsSubscriptionsOneAtATime" = "一度に1つ";
 "settingsSubscriptionsOneAtATimeNoneActive" = "一度に1つ · アクティブなし";
 "settingsSubscriptionsPaused" = "一時停止中";
@@ -9110,6 +9110,17 @@
 "settingsSubscriptionsRetry" = "再試行";
 "settingsSubscriptionsRetrying" = "再試行中...";
 "settingsSubscriptionsRowActions" = "%1$@ の操作";
+"settingsSubscriptionsScore" = "スコア";
+"settingsSubscriptionsScoreFromLabel" = "スコア %1$@（%2$@ で決定）。";
+"settingsSubscriptionsScoreKeptLabel" = "スコアなし：残りは一等航海士のために確保されています。";
+"settingsSubscriptionsScoreLabel" = "スコア %1$@。";
+"settingsSubscriptionsScoreNamedOnlyLabel" = "どのレベルもこのアカウントのモデルを使わないため、そのモデルを指定したタスクだけが使います。";
+"settingsSubscriptionsScoreNext" = "次";
+"settingsSubscriptionsScoreNextLabel" = "次の通常のタスクはこのアカウントで動きます。";
+"settingsSubscriptionsScoreOther" = "%2$@ では %1$@。";
+"settingsSubscriptionsScoreOtherNamed" = "%2$@ では %1$@（そのモデルを指定したタスクのみ）。";
+"settingsSubscriptionsScoreSpentLabel" = "スコア %1$@：利用枠を使い切りました。";
+"settingsSubscriptionsScoreUnreadLabel" = "現在の利用枠の読み取りがないため、スコアはありません。";
 "settingsSubscriptionsSentThrough" = "%1$@ 経由で送信";
 "settingsSubscriptionsSignIn" = "サインイン";
 "settingsSubscriptionsSignInAgainState" = "もう一度サインインしてください。";

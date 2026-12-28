@@ -5943,6 +5943,42 @@
       <string>%1$ld restablecimientos guardados · usa uno en %2$@</string>
     </dict>
   </dict>
+  <key>settingsSubscriptionsScoreTasks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Cuenta %1$ld tarea en curso o recién asignada.</string>
+      <key>many</key>
+      <string>Cuentan %1$ld de tareas en curso o recién asignadas.</string>
+      <key>other</key>
+      <string>Cuentan %1$ld tareas en curso o recién asignadas.</string>
+    </dict>
+  </dict>
+  <key>settingsSubscriptionsScoreTasksSetAside</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Cuenta %1$ld tarea en curso o recién asignada, que reserva %2$@.</string>
+      <key>many</key>
+      <string>Cuentan %1$ld de tareas en curso o recién asignadas, que reservan %2$@.</string>
+      <key>other</key>
+      <string>Cuentan %1$ld tareas en curso o recién asignadas, que reservan %2$@.</string>
+    </dict>
+  </dict>
   <key>settingsSubscriptionsUseOnCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

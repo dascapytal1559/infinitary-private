@@ -9353,6 +9353,7 @@
     <string name="settingsPanelsWaitsForKnowledge">Erscheint, sobald es Wissen gibt</string>
     <string name="settingsPanelsWaitsForRule">Erscheint, sobald eine Regel gespeichert ist</string>
     <string name="settingsPersonalResourcesPolicyRefused">Die Richtlinie deiner Organisation schaltet globale Anweisungen und Skills auf diesem Computer aus, deshalb bleiben sie aus.</string>
+    <string name="settingsPhoneAccountScores">Jede Zahl ist der Score eines Kontos: wie bald sein Kontingent genutzt werden sollte.</string>
     <string name="settingsPhoneAccountsThere">Anmeldungen bleiben auf %1$s. Dort kannst du ein Konto hinzufügen, pausieren oder entfernen.</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="one">%1$s aktiv</item>
@@ -10354,6 +10355,7 @@
     <string name="settingsSubscriptionsFirstmateAccountTag">Offizier</string>
     <string name="settingsSubscriptionsFirstmateAccountTagTitle">Dein erster Offizier läuft mit diesem Konto</string>
     <string name="settingsSubscriptionsHeading">KI-Abos</string>
+    <string name="settingsSubscriptionsKeptForFirstMate">für ersten Offizier reserviert</string>
     <string name="settingsSubscriptionsKindSubscription">Abo</string>
     <string name="settingsSubscriptionsMenuCheckModels">Nach neuen Modellen suchen</string>
     <string name="settingsSubscriptionsMenuCheckModelsDetail">Verbraucht kein Kontingent</string>
@@ -10401,8 +10403,6 @@
     <string name="settingsSubscriptionsNotActive">nicht aktiv</string>
     <string name="settingsSubscriptionsNotChosenYet">Noch nicht gewählt</string>
     <string name="settingsSubscriptionsNotReady">nicht bereit</string>
-    <string name="settingsSubscriptionsOnPace">im Plan</string>
-    <string name="settingsSubscriptionsOnPaceAll">im Plan ✓</string>
     <string name="settingsSubscriptionsOneAtATime">jeweils eines</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">jeweils eines · keines aktiv</string>
     <string name="settingsSubscriptionsPaused">pausiert</string>
@@ -10433,6 +10433,25 @@
         <item quantity="one">%1$s gespeicherter Reset · einlösbar auf %2$s</item>
         <item quantity="other">%1$s gespeicherte Resets · einlösbar auf %2$s</item>
     </plurals>
+    <string name="settingsSubscriptionsScore">Score</string>
+    <string name="settingsSubscriptionsScoreFromLabel">Score %1$s, bestimmt durch %2$s.</string>
+    <string name="settingsSubscriptionsScoreKeptLabel">Kein Score: Der Rest bleibt für deinen ersten Offizier reserviert.</string>
+    <string name="settingsSubscriptionsScoreLabel">Score %1$s.</string>
+    <string name="settingsSubscriptionsScoreNamedOnlyLabel">Keine Stufe nutzt seine Modelle, daher geht nur eine Aufgabe, die eines davon nennt, an dieses Konto.</string>
+    <string name="settingsSubscriptionsScoreNext">nächstes</string>
+    <string name="settingsSubscriptionsScoreNextLabel">Die nächste gewöhnliche Aufgabe geht an dieses Konto.</string>
+    <string name="settingsSubscriptionsScoreOther">%2$s ergibt %1$s.</string>
+    <string name="settingsSubscriptionsScoreOtherNamed">%2$s ergibt %1$s, nur für Aufgaben, die das Modell nennen.</string>
+    <string name="settingsSubscriptionsScoreSpentLabel">Score %1$s: Das Kontingent ist aufgebraucht.</string>
+    <plurals name="settingsSubscriptionsScoreTasks">
+        <item quantity="one">%1$s laufende oder gerade vergebene Aufgabe zählt mit.</item>
+        <item quantity="other">%1$s laufende oder gerade vergebene Aufgaben zählen mit.</item>
+    </plurals>
+    <plurals name="settingsSubscriptionsScoreTasksSetAside">
+        <item quantity="one">%1$s laufende oder gerade vergebene Aufgabe zählt mit und reserviert %2$s.</item>
+        <item quantity="other">%1$s laufende oder gerade vergebene Aufgaben zählen mit und reservieren %2$s.</item>
+    </plurals>
+    <string name="settingsSubscriptionsScoreUnreadLabel">Kein Score ohne aktuellen Kontingentstand.</string>
     <string name="settingsSubscriptionsSentThrough">gesendet über %1$s</string>
     <string name="settingsSubscriptionsSignIn">Anmelden</string>
     <string name="settingsSubscriptionsSignInAgainState">Melde dich erneut an.</string>

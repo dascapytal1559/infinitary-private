@@ -8150,6 +8150,7 @@
 "settingsPanelsWaitsForKnowledge" = "Hiện ra khi đã có kiến thức";
 "settingsPanelsWaitsForRule" = "Hiện ra khi có quy tắc được lưu";
 "settingsPersonalResourcesPolicyRefused" = "Chính sách của tổ chức bạn tắt chỉ dẫn và kỹ năng chung trên máy tính này, nên chúng vẫn tắt.";
+"settingsPhoneAccountScores" = "Mỗi con số là điểm của một tài khoản: nên dùng hạn mức của nó sớm đến mức nào.";
 "settingsPhoneAccountsThere" = "Thông tin đăng nhập được giữ trên %1$@. Hãy thêm, tạm dừng hoặc gỡ tài khoản tại đó.";
 "settingsPhoneAutomationLead" = "Các yêu cầu thuyền phó nhận theo lịch.";
 "settingsPhoneAutomationUnreadable" = "%1$@ · không thể đọc";
@@ -9035,6 +9036,7 @@
 "settingsSubscriptionsFirstmateAccountTag" = "thuyền phó";
 "settingsSubscriptionsFirstmateAccountTagTitle" = "Thuyền phó của bạn chạy trên tài khoản này";
 "settingsSubscriptionsHeading" = "Gói đăng ký AI";
+"settingsSubscriptionsKeptForFirstMate" = "dành cho thuyền phó";
 "settingsSubscriptionsKindSubscription" = "gói đăng ký";
 "settingsSubscriptionsMenuCheckModels" = "Kiểm tra mô hình mới";
 "settingsSubscriptionsMenuCheckModelsDetail" = "Không tốn hạn mức";
@@ -9082,8 +9084,6 @@
 "settingsSubscriptionsNotActive" = "không dùng";
 "settingsSubscriptionsNotChosenYet" = "Chưa chọn";
 "settingsSubscriptionsNotReady" = "chưa sẵn sàng";
-"settingsSubscriptionsOnPace" = "đúng nhịp";
-"settingsSubscriptionsOnPaceAll" = "đúng nhịp ✓";
 "settingsSubscriptionsOneAtATime" = "mỗi lần một";
 "settingsSubscriptionsOneAtATimeNoneActive" = "mỗi lần một · chưa có cái nào đang dùng";
 "settingsSubscriptionsPaused" = "tạm dừng";
@@ -9110,6 +9110,17 @@
 "settingsSubscriptionsRetry" = "Thử lại";
 "settingsSubscriptionsRetrying" = "Đang thử lại...";
 "settingsSubscriptionsRowActions" = "Thao tác cho %1$@";
+"settingsSubscriptionsScore" = "Điểm";
+"settingsSubscriptionsScoreFromLabel" = "Điểm %1$@, do %2$@ quyết định.";
+"settingsSubscriptionsScoreKeptLabel" = "Không có điểm: phần còn lại được dành cho thuyền phó của bạn.";
+"settingsSubscriptionsScoreLabel" = "Điểm %1$@.";
+"settingsSubscriptionsScoreNamedOnlyLabel" = "Không mức nào dùng các mô hình của tài khoản này, nên chỉ tác vụ chỉ định một mô hình trong đó mới dùng nó.";
+"settingsSubscriptionsScoreNext" = "kế tiếp";
+"settingsSubscriptionsScoreNextLabel" = "Tác vụ thông thường kế tiếp sẽ dùng tài khoản này.";
+"settingsSubscriptionsScoreOther" = "%2$@ cho %1$@.";
+"settingsSubscriptionsScoreOtherNamed" = "%2$@ cho %1$@, chỉ với tác vụ chỉ định mô hình đó.";
+"settingsSubscriptionsScoreSpentLabel" = "Điểm %1$@: hạn mức đã hết.";
+"settingsSubscriptionsScoreUnreadLabel" = "Chưa có điểm khi chưa có lần đọc hạn mức hiện tại.";
 "settingsSubscriptionsSentThrough" = "gửi qua %1$@";
 "settingsSubscriptionsSignIn" = "Đăng nhập";
 "settingsSubscriptionsSignInAgainState" = "Đăng nhập lại.";

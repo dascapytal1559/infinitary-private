@@ -8150,6 +8150,7 @@
 "settingsPanelsWaitsForKnowledge" = "Pojawi się, gdy będzie jakaś wiedza";
 "settingsPanelsWaitsForRule" = "Pojawi się, gdy zostanie zapisana reguła";
 "settingsPersonalResourcesPolicyRefused" = "Zasady twojej organizacji wyłączają globalne instrukcje i umiejętności na tym komputerze, więc pozostają one wyłączone.";
+"settingsPhoneAccountScores" = "Każda liczba to wynik konta: jak szybko należy wykorzystać jego limit.";
 "settingsPhoneAccountsThere" = "Logowania pozostają na komputerze %1$@. Tam dodasz, zapauzujesz lub usuniesz konto.";
 "settingsPhoneAutomationLead" = "Wiadomości, które twój pierwszy oficer dostaje według harmonogramu.";
 "settingsPhoneAutomationUnreadable" = "%1$@ · nie można odczytać";
@@ -9035,6 +9036,7 @@
 "settingsSubscriptionsFirstmateAccountTag" = "pierwszy oficer";
 "settingsSubscriptionsFirstmateAccountTagTitle" = "Twój pierwszy oficer działa na tym koncie";
 "settingsSubscriptionsHeading" = "Subskrypcje AI";
+"settingsSubscriptionsKeptForFirstMate" = "dla pierwszego oficera";
 "settingsSubscriptionsKindSubscription" = "subskrypcja";
 "settingsSubscriptionsMenuCheckModels" = "Sprawdź nowe modele";
 "settingsSubscriptionsMenuCheckModelsDetail" = "Nie zużywa limitu";
@@ -9082,8 +9084,6 @@
 "settingsSubscriptionsNotActive" = "nieaktywne";
 "settingsSubscriptionsNotChosenYet" = "Jeszcze nie wybrano";
 "settingsSubscriptionsNotReady" = "niegotowe";
-"settingsSubscriptionsOnPace" = "w normie";
-"settingsSubscriptionsOnPaceAll" = "w normie ✓";
 "settingsSubscriptionsOneAtATime" = "po jednym naraz";
 "settingsSubscriptionsOneAtATimeNoneActive" = "po jednym naraz · brak aktywnego";
 "settingsSubscriptionsPaused" = "pauza";
@@ -9110,6 +9110,17 @@
 "settingsSubscriptionsRetry" = "Ponów";
 "settingsSubscriptionsRetrying" = "Ponawianie...";
 "settingsSubscriptionsRowActions" = "Działania dla konta %1$@";
+"settingsSubscriptionsScore" = "Wynik";
+"settingsSubscriptionsScoreFromLabel" = "Wynik %1$@, decyduje %2$@.";
+"settingsSubscriptionsScoreKeptLabel" = "Brak wyniku: reszta jest zarezerwowana dla twojego pierwszego oficera.";
+"settingsSubscriptionsScoreLabel" = "Wynik %1$@.";
+"settingsSubscriptionsScoreNamedOnlyLabel" = "Żaden poziom nie używa jego modeli, więc trafi tu tylko zadanie, które wskaże jeden z nich.";
+"settingsSubscriptionsScoreNext" = "następne";
+"settingsSubscriptionsScoreNextLabel" = "Następne zwykłe zadanie trafi na to konto.";
+"settingsSubscriptionsScoreOther" = "%2$@ daje %1$@.";
+"settingsSubscriptionsScoreOtherNamed" = "%2$@ daje %1$@, tylko dla zadań, które wskażą ten model.";
+"settingsSubscriptionsScoreSpentLabel" = "Wynik %1$@: limit jest wyczerpany.";
+"settingsSubscriptionsScoreUnreadLabel" = "Brak wyniku bez aktualnego odczytu limitu.";
 "settingsSubscriptionsSentThrough" = "wysyłane przez %1$@";
 "settingsSubscriptionsSignIn" = "Zaloguj się";
 "settingsSubscriptionsSignInAgainState" = "Zaloguj się ponownie.";

@@ -8449,6 +8449,7 @@ settingsPanelsTop
 settingsPanelsWaitsForKnowledge		
 settingsPanelsWaitsForRule		
 settingsPersonalResourcesPolicyRefused		
+settingsPhoneAccountScores		
 settingsPhoneAccountsThere	home	
 settingsPhoneAutomationActive	count	count
 settingsPhoneAutomationLead		
@@ -9363,6 +9364,7 @@ settingsSubscriptionsFirstmateAccountLabel
 settingsSubscriptionsFirstmateAccountTag		
 settingsSubscriptionsFirstmateAccountTagTitle		
 settingsSubscriptionsHeading		
+settingsSubscriptionsKeptForFirstMate		
 settingsSubscriptionsKindSubscription		
 settingsSubscriptionsMenuCheckModels		
 settingsSubscriptionsMenuCheckModelsDetail		
@@ -9410,8 +9412,6 @@ settingsSubscriptionsNoReaderKey	apiKey
 settingsSubscriptionsNotActive		
 settingsSubscriptionsNotChosenYet		
 settingsSubscriptionsNotReady		
-settingsSubscriptionsOnPace		
-settingsSubscriptionsOnPaceAll		
 settingsSubscriptionsOneAtATime		
 settingsSubscriptionsOneAtATimeNoneActive		
 settingsSubscriptionsPaused		
@@ -9439,6 +9439,19 @@ settingsSubscriptionsRetry
 settingsSubscriptionsRetrying		
 settingsSubscriptionsRowActions	account	
 settingsSubscriptionsSavedResets	count,site	count
+settingsSubscriptionsScore		
+settingsSubscriptionsScoreFromLabel	score,window	
+settingsSubscriptionsScoreKeptLabel		
+settingsSubscriptionsScoreLabel	score	
+settingsSubscriptionsScoreNamedOnlyLabel		
+settingsSubscriptionsScoreNext		
+settingsSubscriptionsScoreNextLabel		
+settingsSubscriptionsScoreOther	score,window	
+settingsSubscriptionsScoreOtherNamed	score,window	
+settingsSubscriptionsScoreSpentLabel	score	
+settingsSubscriptionsScoreTasks	count	count
+settingsSubscriptionsScoreTasksSetAside	count,points	count
+settingsSubscriptionsScoreUnreadLabel		
 settingsSubscriptionsSentThrough	host	
 settingsSubscriptionsSignIn		
 settingsSubscriptionsSignInAgainState		

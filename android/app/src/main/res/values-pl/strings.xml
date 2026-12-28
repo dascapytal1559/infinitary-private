@@ -9953,6 +9953,7 @@
     <string name="settingsPanelsWaitsForKnowledge">Pojawi się, gdy będzie jakaś wiedza</string>
     <string name="settingsPanelsWaitsForRule">Pojawi się, gdy zostanie zapisana reguła</string>
     <string name="settingsPersonalResourcesPolicyRefused">Zasady twojej organizacji wyłączają globalne instrukcje i umiejętności na tym komputerze, więc pozostają one wyłączone.</string>
+    <string name="settingsPhoneAccountScores">Każda liczba to wynik konta: jak szybko należy wykorzystać jego limit.</string>
     <string name="settingsPhoneAccountsThere">Logowania pozostają na komputerze %1$s. Tam dodasz, zapauzujesz lub usuniesz konto.</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="one">%1$s aktywna</item>
@@ -11012,6 +11013,7 @@
     <string name="settingsSubscriptionsFirstmateAccountTag">pierwszy oficer</string>
     <string name="settingsSubscriptionsFirstmateAccountTagTitle">Twój pierwszy oficer działa na tym koncie</string>
     <string name="settingsSubscriptionsHeading">Subskrypcje AI</string>
+    <string name="settingsSubscriptionsKeptForFirstMate">dla pierwszego oficera</string>
     <string name="settingsSubscriptionsKindSubscription">subskrypcja</string>
     <string name="settingsSubscriptionsMenuCheckModels">Sprawdź nowe modele</string>
     <string name="settingsSubscriptionsMenuCheckModelsDetail">Nie zużywa limitu</string>
@@ -11059,8 +11061,6 @@
     <string name="settingsSubscriptionsNotActive">nieaktywne</string>
     <string name="settingsSubscriptionsNotChosenYet">Jeszcze nie wybrano</string>
     <string name="settingsSubscriptionsNotReady">niegotowe</string>
-    <string name="settingsSubscriptionsOnPace">w normie</string>
-    <string name="settingsSubscriptionsOnPaceAll">w normie ✓</string>
     <string name="settingsSubscriptionsOneAtATime">po jednym naraz</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">po jednym naraz · brak aktywnego</string>
     <string name="settingsSubscriptionsPaused">pauza</string>
@@ -11093,6 +11093,29 @@
         <item quantity="many">%1$s zapisanych resetów · wykorzystaj jeden na stronie %2$s</item>
         <item quantity="other">%1$s zapisanego resetu · wykorzystaj jeden na stronie %2$s</item>
     </plurals>
+    <string name="settingsSubscriptionsScore">Wynik</string>
+    <string name="settingsSubscriptionsScoreFromLabel">Wynik %1$s, decyduje %2$s.</string>
+    <string name="settingsSubscriptionsScoreKeptLabel">Brak wyniku: reszta jest zarezerwowana dla twojego pierwszego oficera.</string>
+    <string name="settingsSubscriptionsScoreLabel">Wynik %1$s.</string>
+    <string name="settingsSubscriptionsScoreNamedOnlyLabel">Żaden poziom nie używa jego modeli, więc trafi tu tylko zadanie, które wskaże jeden z nich.</string>
+    <string name="settingsSubscriptionsScoreNext">następne</string>
+    <string name="settingsSubscriptionsScoreNextLabel">Następne zwykłe zadanie trafi na to konto.</string>
+    <string name="settingsSubscriptionsScoreOther">%2$s daje %1$s.</string>
+    <string name="settingsSubscriptionsScoreOtherNamed">%2$s daje %1$s, tylko dla zadań, które wskażą ten model.</string>
+    <string name="settingsSubscriptionsScoreSpentLabel">Wynik %1$s: limit jest wyczerpany.</string>
+    <plurals name="settingsSubscriptionsScoreTasks">
+        <item quantity="one">Liczy się %1$s trwające lub właśnie przydzielone zadanie.</item>
+        <item quantity="few">Liczą się %1$s trwające lub właśnie przydzielone zadania.</item>
+        <item quantity="many">Liczy się %1$s trwających lub właśnie przydzielonych zadań.</item>
+        <item quantity="other">Liczy się %1$s trwającego lub właśnie przydzielonego zadania.</item>
+    </plurals>
+    <plurals name="settingsSubscriptionsScoreTasksSetAside">
+        <item quantity="one">Liczy się %1$s trwające lub właśnie przydzielone zadanie i rezerwuje %2$s.</item>
+        <item quantity="few">Liczą się %1$s trwające lub właśnie przydzielone zadania i rezerwują %2$s.</item>
+        <item quantity="many">Liczy się %1$s trwających lub właśnie przydzielonych zadań i rezerwuje %2$s.</item>
+        <item quantity="other">Liczy się %1$s trwającego lub właśnie przydzielonego zadania i rezerwuje %2$s.</item>
+    </plurals>
+    <string name="settingsSubscriptionsScoreUnreadLabel">Brak wyniku bez aktualnego odczytu limitu.</string>
     <string name="settingsSubscriptionsSentThrough">wysyłane przez %1$s</string>
     <string name="settingsSubscriptionsSignIn">Zaloguj się</string>
     <string name="settingsSubscriptionsSignInAgainState">Zaloguj się ponownie.</string>

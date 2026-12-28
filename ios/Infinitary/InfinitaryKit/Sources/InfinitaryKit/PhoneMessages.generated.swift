@@ -8455,6 +8455,7 @@ public enum PhoneMessages {
     public static func `settingsPanelsWaitsForKnowledge`() -> String { PhoneWords.format("settingsPanelsWaitsForKnowledge", []) }
     public static func `settingsPanelsWaitsForRule`() -> String { PhoneWords.format("settingsPanelsWaitsForRule", []) }
     public static func `settingsPersonalResourcesPolicyRefused`() -> String { PhoneWords.format("settingsPersonalResourcesPolicyRefused", []) }
+    public static func `settingsPhoneAccountScores`() -> String { PhoneWords.format("settingsPhoneAccountScores", []) }
     public static func `settingsPhoneAccountsThere`(`home`: String) -> String { PhoneWords.format("settingsPhoneAccountsThere", [`home`]) }
     public static func `settingsPhoneAutomationActive`(`count`: Int) -> String { PhoneWords.format("settingsPhoneAutomationActive", [`count`]) }
     public static func `settingsPhoneAutomationLead`() -> String { PhoneWords.format("settingsPhoneAutomationLead", []) }
@@ -9369,6 +9370,7 @@ public enum PhoneMessages {
     public static func `settingsSubscriptionsFirstmateAccountTag`() -> String { PhoneWords.format("settingsSubscriptionsFirstmateAccountTag", []) }
     public static func `settingsSubscriptionsFirstmateAccountTagTitle`() -> String { PhoneWords.format("settingsSubscriptionsFirstmateAccountTagTitle", []) }
     public static func `settingsSubscriptionsHeading`() -> String { PhoneWords.format("settingsSubscriptionsHeading", []) }
+    public static func `settingsSubscriptionsKeptForFirstMate`() -> String { PhoneWords.format("settingsSubscriptionsKeptForFirstMate", []) }
     public static func `settingsSubscriptionsKindSubscription`() -> String { PhoneWords.format("settingsSubscriptionsKindSubscription", []) }
     public static func `settingsSubscriptionsMenuCheckModels`() -> String { PhoneWords.format("settingsSubscriptionsMenuCheckModels", []) }
     public static func `settingsSubscriptionsMenuCheckModelsDetail`() -> String { PhoneWords.format("settingsSubscriptionsMenuCheckModelsDetail", []) }
@@ -9416,8 +9418,6 @@ public enum PhoneMessages {
     public static func `settingsSubscriptionsNotActive`() -> String { PhoneWords.format("settingsSubscriptionsNotActive", []) }
     public static func `settingsSubscriptionsNotChosenYet`() -> String { PhoneWords.format("settingsSubscriptionsNotChosenYet", []) }
     public static func `settingsSubscriptionsNotReady`() -> String { PhoneWords.format("settingsSubscriptionsNotReady", []) }
-    public static func `settingsSubscriptionsOnPace`() -> String { PhoneWords.format("settingsSubscriptionsOnPace", []) }
-    public static func `settingsSubscriptionsOnPaceAll`() -> String { PhoneWords.format("settingsSubscriptionsOnPaceAll", []) }
     public static func `settingsSubscriptionsOneAtATime`() -> String { PhoneWords.format("settingsSubscriptionsOneAtATime", []) }
     public static func `settingsSubscriptionsOneAtATimeNoneActive`() -> String { PhoneWords.format("settingsSubscriptionsOneAtATimeNoneActive", []) }
     public static func `settingsSubscriptionsPaused`() -> String { PhoneWords.format("settingsSubscriptionsPaused", []) }
@@ -9445,6 +9445,19 @@ public enum PhoneMessages {
     public static func `settingsSubscriptionsRetrying`() -> String { PhoneWords.format("settingsSubscriptionsRetrying", []) }
     public static func `settingsSubscriptionsRowActions`(`account`: String) -> String { PhoneWords.format("settingsSubscriptionsRowActions", [`account`]) }
     public static func `settingsSubscriptionsSavedResets`(`count`: Int, `site`: String) -> String { PhoneWords.format("settingsSubscriptionsSavedResets", [`count`, `site`]) }
+    public static func `settingsSubscriptionsScore`() -> String { PhoneWords.format("settingsSubscriptionsScore", []) }
+    public static func `settingsSubscriptionsScoreFromLabel`(`score`: String, `window`: String) -> String { PhoneWords.format("settingsSubscriptionsScoreFromLabel", [`score`, `window`]) }
+    public static func `settingsSubscriptionsScoreKeptLabel`() -> String { PhoneWords.format("settingsSubscriptionsScoreKeptLabel", []) }
+    public static func `settingsSubscriptionsScoreLabel`(`score`: String) -> String { PhoneWords.format("settingsSubscriptionsScoreLabel", [`score`]) }
+    public static func `settingsSubscriptionsScoreNamedOnlyLabel`() -> String { PhoneWords.format("settingsSubscriptionsScoreNamedOnlyLabel", []) }
+    public static func `settingsSubscriptionsScoreNext`() -> String { PhoneWords.format("settingsSubscriptionsScoreNext", []) }
+    public static func `settingsSubscriptionsScoreNextLabel`() -> String { PhoneWords.format("settingsSubscriptionsScoreNextLabel", []) }
+    public static func `settingsSubscriptionsScoreOther`(`score`: String, `window`: String) -> String { PhoneWords.format("settingsSubscriptionsScoreOther", [`score`, `window`]) }
+    public static func `settingsSubscriptionsScoreOtherNamed`(`score`: String, `window`: String) -> String { PhoneWords.format("settingsSubscriptionsScoreOtherNamed", [`score`, `window`]) }
+    public static func `settingsSubscriptionsScoreSpentLabel`(`score`: String) -> String { PhoneWords.format("settingsSubscriptionsScoreSpentLabel", [`score`]) }
+    public static func `settingsSubscriptionsScoreTasks`(`count`: Int) -> String { PhoneWords.format("settingsSubscriptionsScoreTasks", [`count`]) }
+    public static func `settingsSubscriptionsScoreTasksSetAside`(`count`: Int, `points`: String) -> String { PhoneWords.format("settingsSubscriptionsScoreTasksSetAside", [`count`, `points`]) }
+    public static func `settingsSubscriptionsScoreUnreadLabel`() -> String { PhoneWords.format("settingsSubscriptionsScoreUnreadLabel", []) }
     public static func `settingsSubscriptionsSentThrough`(`host`: String) -> String { PhoneWords.format("settingsSubscriptionsSentThrough", [`host`]) }
     public static func `settingsSubscriptionsSignIn`() -> String { PhoneWords.format("settingsSubscriptionsSignIn", []) }
     public static func `settingsSubscriptionsSignInAgainState`() -> String { PhoneWords.format("settingsSubscriptionsSignInAgainState", []) }

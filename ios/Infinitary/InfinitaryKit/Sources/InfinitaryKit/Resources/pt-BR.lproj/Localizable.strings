@@ -8150,6 +8150,7 @@
 "settingsPanelsWaitsForKnowledge" = "Aparece quando houver conhecimento";
 "settingsPanelsWaitsForRule" = "Aparece quando uma regra é salva";
 "settingsPersonalResourcesPolicyRefused" = "A política da sua organização desativa as instruções e habilidades globais neste computador, então elas continuam desativadas.";
+"settingsPhoneAccountScores" = "Cada número é a pontuação de uma conta: a urgência de usar sua franquia.";
 "settingsPhoneAccountsThere" = "Os logins ficam em %1$@. Adicione, pause ou remova uma conta lá.";
 "settingsPhoneAutomationLead" = "Pedidos que seu imediato recebe em horários agendados.";
 "settingsPhoneAutomationUnreadable" = "%1$@ · não pode ser lida";
@@ -9035,6 +9036,7 @@
 "settingsSubscriptionsFirstmateAccountTag" = "imediato";
 "settingsSubscriptionsFirstmateAccountTagTitle" = "Seu imediato roda nesta conta";
 "settingsSubscriptionsHeading" = "Assinaturas de IA";
+"settingsSubscriptionsKeptForFirstMate" = "reservada para o imediato";
 "settingsSubscriptionsKindSubscription" = "assinatura";
 "settingsSubscriptionsMenuCheckModels" = "Verificar novos modelos";
 "settingsSubscriptionsMenuCheckModelsDetail" = "Não usa a franquia";
@@ -9082,8 +9084,6 @@
 "settingsSubscriptionsNotActive" = "não ativa";
 "settingsSubscriptionsNotChosenYet" = "Ainda não escolhida";
 "settingsSubscriptionsNotReady" = "não está pronta";
-"settingsSubscriptionsOnPace" = "no ritmo";
-"settingsSubscriptionsOnPaceAll" = "no ritmo ✓";
 "settingsSubscriptionsOneAtATime" = "uma por vez";
 "settingsSubscriptionsOneAtATimeNoneActive" = "uma por vez · nenhuma ativa";
 "settingsSubscriptionsPaused" = "pausada";
@@ -9110,6 +9110,17 @@
 "settingsSubscriptionsRetry" = "Tentar de novo";
 "settingsSubscriptionsRetrying" = "Tentando de novo...";
 "settingsSubscriptionsRowActions" = "Ações de %1$@";
+"settingsSubscriptionsScore" = "Pontuação";
+"settingsSubscriptionsScoreFromLabel" = "Pontuação %1$@, definida por %2$@.";
+"settingsSubscriptionsScoreKeptLabel" = "Sem pontuação: o que resta fica reservado para seu imediato.";
+"settingsSubscriptionsScoreLabel" = "Pontuação %1$@.";
+"settingsSubscriptionsScoreNamedOnlyLabel" = "Nenhum nível usa os modelos dela, então só recebe tarefas que indiquem um deles.";
+"settingsSubscriptionsScoreNext" = "próxima";
+"settingsSubscriptionsScoreNextLabel" = "A próxima tarefa comum vai para esta conta.";
+"settingsSubscriptionsScoreOther" = "%2$@ dá %1$@.";
+"settingsSubscriptionsScoreOtherNamed" = "%2$@ dá %1$@, só para tarefas que indiquem o modelo.";
+"settingsSubscriptionsScoreSpentLabel" = "Pontuação %1$@: a franquia está esgotada.";
+"settingsSubscriptionsScoreUnreadLabel" = "Sem pontuação enquanto não houver uma leitura atual da franquia.";
 "settingsSubscriptionsSentThrough" = "enviado por %1$@";
 "settingsSubscriptionsSignIn" = "Fazer login";
 "settingsSubscriptionsSignInAgainState" = "Faça login de novo.";

@@ -9053,6 +9053,7 @@
     <string name="settingsPanelsWaitsForKnowledge">Hiện ra khi đã có kiến thức</string>
     <string name="settingsPanelsWaitsForRule">Hiện ra khi có quy tắc được lưu</string>
     <string name="settingsPersonalResourcesPolicyRefused">Chính sách của tổ chức bạn tắt chỉ dẫn và kỹ năng chung trên máy tính này, nên chúng vẫn tắt.</string>
+    <string name="settingsPhoneAccountScores">Mỗi con số là điểm của một tài khoản: nên dùng hạn mức của nó sớm đến mức nào.</string>
     <string name="settingsPhoneAccountsThere">Thông tin đăng nhập được giữ trên %1$s. Hãy thêm, tạm dừng hoặc gỡ tài khoản tại đó.</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="other">%1$s đang hoạt động</item>
@@ -10025,6 +10026,7 @@
     <string name="settingsSubscriptionsFirstmateAccountTag">thuyền phó</string>
     <string name="settingsSubscriptionsFirstmateAccountTagTitle">Thuyền phó của bạn chạy trên tài khoản này</string>
     <string name="settingsSubscriptionsHeading">Gói đăng ký AI</string>
+    <string name="settingsSubscriptionsKeptForFirstMate">dành cho thuyền phó</string>
     <string name="settingsSubscriptionsKindSubscription">gói đăng ký</string>
     <string name="settingsSubscriptionsMenuCheckModels">Kiểm tra mô hình mới</string>
     <string name="settingsSubscriptionsMenuCheckModelsDetail">Không tốn hạn mức</string>
@@ -10072,8 +10074,6 @@
     <string name="settingsSubscriptionsNotActive">không dùng</string>
     <string name="settingsSubscriptionsNotChosenYet">Chưa chọn</string>
     <string name="settingsSubscriptionsNotReady">chưa sẵn sàng</string>
-    <string name="settingsSubscriptionsOnPace">đúng nhịp</string>
-    <string name="settingsSubscriptionsOnPaceAll">đúng nhịp ✓</string>
     <string name="settingsSubscriptionsOneAtATime">mỗi lần một</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">mỗi lần một · chưa có cái nào đang dùng</string>
     <string name="settingsSubscriptionsPaused">tạm dừng</string>
@@ -10103,6 +10103,23 @@
     <plurals name="settingsSubscriptionsSavedResets">
         <item quantity="other">%1$s lượt đặt lại đã lưu · dùng trên %2$s</item>
     </plurals>
+    <string name="settingsSubscriptionsScore">Điểm</string>
+    <string name="settingsSubscriptionsScoreFromLabel">Điểm %1$s, do %2$s quyết định.</string>
+    <string name="settingsSubscriptionsScoreKeptLabel">Không có điểm: phần còn lại được dành cho thuyền phó của bạn.</string>
+    <string name="settingsSubscriptionsScoreLabel">Điểm %1$s.</string>
+    <string name="settingsSubscriptionsScoreNamedOnlyLabel">Không mức nào dùng các mô hình của tài khoản này, nên chỉ tác vụ chỉ định một mô hình trong đó mới dùng nó.</string>
+    <string name="settingsSubscriptionsScoreNext">kế tiếp</string>
+    <string name="settingsSubscriptionsScoreNextLabel">Tác vụ thông thường kế tiếp sẽ dùng tài khoản này.</string>
+    <string name="settingsSubscriptionsScoreOther">%2$s cho %1$s.</string>
+    <string name="settingsSubscriptionsScoreOtherNamed">%2$s cho %1$s, chỉ với tác vụ chỉ định mô hình đó.</string>
+    <string name="settingsSubscriptionsScoreSpentLabel">Điểm %1$s: hạn mức đã hết.</string>
+    <plurals name="settingsSubscriptionsScoreTasks">
+        <item quantity="other">Tính cả %1$s tác vụ đang chạy hoặc vừa được giao.</item>
+    </plurals>
+    <plurals name="settingsSubscriptionsScoreTasksSetAside">
+        <item quantity="other">Tính cả %1$s tác vụ đang chạy hoặc vừa được giao, để dành %2$s.</item>
+    </plurals>
+    <string name="settingsSubscriptionsScoreUnreadLabel">Chưa có điểm khi chưa có lần đọc hạn mức hiện tại.</string>
     <string name="settingsSubscriptionsSentThrough">gửi qua %1$s</string>
     <string name="settingsSubscriptionsSignIn">Đăng nhập</string>
     <string name="settingsSubscriptionsSignInAgainState">Đăng nhập lại.</string>

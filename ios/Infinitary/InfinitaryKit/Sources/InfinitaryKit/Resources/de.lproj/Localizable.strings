@@ -8150,6 +8150,7 @@
 "settingsPanelsWaitsForKnowledge" = "Erscheint, sobald es Wissen gibt";
 "settingsPanelsWaitsForRule" = "Erscheint, sobald eine Regel gespeichert ist";
 "settingsPersonalResourcesPolicyRefused" = "Die Richtlinie deiner Organisation schaltet globale Anweisungen und Skills auf diesem Computer aus, deshalb bleiben sie aus.";
+"settingsPhoneAccountScores" = "Jede Zahl ist der Score eines Kontos: wie bald sein Kontingent genutzt werden sollte.";
 "settingsPhoneAccountsThere" = "Anmeldungen bleiben auf %1$@. Dort kannst du ein Konto hinzufügen, pausieren oder entfernen.";
 "settingsPhoneAutomationLead" = "Nachrichten, die dein erster Offizier nach Zeitplan bekommt.";
 "settingsPhoneAutomationUnreadable" = "%1$@ · nicht lesbar";
@@ -9035,6 +9036,7 @@
 "settingsSubscriptionsFirstmateAccountTag" = "Offizier";
 "settingsSubscriptionsFirstmateAccountTagTitle" = "Dein erster Offizier läuft mit diesem Konto";
 "settingsSubscriptionsHeading" = "KI-Abos";
+"settingsSubscriptionsKeptForFirstMate" = "für ersten Offizier reserviert";
 "settingsSubscriptionsKindSubscription" = "Abo";
 "settingsSubscriptionsMenuCheckModels" = "Nach neuen Modellen suchen";
 "settingsSubscriptionsMenuCheckModelsDetail" = "Verbraucht kein Kontingent";
@@ -9082,8 +9084,6 @@
 "settingsSubscriptionsNotActive" = "nicht aktiv";
 "settingsSubscriptionsNotChosenYet" = "Noch nicht gewählt";
 "settingsSubscriptionsNotReady" = "nicht bereit";
-"settingsSubscriptionsOnPace" = "im Plan";
-"settingsSubscriptionsOnPaceAll" = "im Plan ✓";
 "settingsSubscriptionsOneAtATime" = "jeweils eines";
 "settingsSubscriptionsOneAtATimeNoneActive" = "jeweils eines · keines aktiv";
 "settingsSubscriptionsPaused" = "pausiert";
@@ -9110,6 +9110,17 @@
 "settingsSubscriptionsRetry" = "Erneut versuchen";
 "settingsSubscriptionsRetrying" = "Neuer Versuch …";
 "settingsSubscriptionsRowActions" = "Aktionen für %1$@";
+"settingsSubscriptionsScore" = "Score";
+"settingsSubscriptionsScoreFromLabel" = "Score %1$@, bestimmt durch %2$@.";
+"settingsSubscriptionsScoreKeptLabel" = "Kein Score: Der Rest bleibt für deinen ersten Offizier reserviert.";
+"settingsSubscriptionsScoreLabel" = "Score %1$@.";
+"settingsSubscriptionsScoreNamedOnlyLabel" = "Keine Stufe nutzt seine Modelle, daher geht nur eine Aufgabe, die eines davon nennt, an dieses Konto.";
+"settingsSubscriptionsScoreNext" = "nächstes";
+"settingsSubscriptionsScoreNextLabel" = "Die nächste gewöhnliche Aufgabe geht an dieses Konto.";
+"settingsSubscriptionsScoreOther" = "%2$@ ergibt %1$@.";
+"settingsSubscriptionsScoreOtherNamed" = "%2$@ ergibt %1$@, nur für Aufgaben, die das Modell nennen.";
+"settingsSubscriptionsScoreSpentLabel" = "Score %1$@: Das Kontingent ist aufgebraucht.";
+"settingsSubscriptionsScoreUnreadLabel" = "Kein Score ohne aktuellen Kontingentstand.";
 "settingsSubscriptionsSentThrough" = "gesendet über %1$@";
 "settingsSubscriptionsSignIn" = "Anmelden";
 "settingsSubscriptionsSignInAgainState" = "Melde dich erneut an.";

@@ -9053,6 +9053,7 @@
     <string name="settingsPanelsWaitsForKnowledge">有知识后显示</string>
     <string name="settingsPanelsWaitsForRule">保存规则后显示</string>
     <string name="settingsPersonalResourcesPolicyRefused">你的组织的策略在这台电脑上关闭了全局说明和技能，所以它们保持关闭。</string>
+    <string name="settingsPhoneAccountScores">每个数字是一个账户的分数：表示它的额度应该多快用掉。</string>
     <string name="settingsPhoneAccountsThere">登录保留在 %1$s 上。请在那里添加、暂停或移除账户。</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="other">%1$s 个启用中</item>
@@ -10025,6 +10026,7 @@
     <string name="settingsSubscriptionsFirstmateAccountTag">大副</string>
     <string name="settingsSubscriptionsFirstmateAccountTagTitle">你的大副在这个账户上运行</string>
     <string name="settingsSubscriptionsHeading">AI 订阅</string>
+    <string name="settingsSubscriptionsKeptForFirstMate">留给大副</string>
     <string name="settingsSubscriptionsKindSubscription">订阅</string>
     <string name="settingsSubscriptionsMenuCheckModels">检查新模型</string>
     <string name="settingsSubscriptionsMenuCheckModelsDetail">不占用额度</string>
@@ -10072,8 +10074,6 @@
     <string name="settingsSubscriptionsNotActive">非当前</string>
     <string name="settingsSubscriptionsNotChosenYet">尚未选择</string>
     <string name="settingsSubscriptionsNotReady">未就绪</string>
-    <string name="settingsSubscriptionsOnPace">正常</string>
-    <string name="settingsSubscriptionsOnPaceAll">正常 ✓</string>
     <string name="settingsSubscriptionsOneAtATime">一次一个</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">一次一个 · 无当前账户</string>
     <string name="settingsSubscriptionsPaused">已暂停</string>
@@ -10103,6 +10103,23 @@
     <plurals name="settingsSubscriptionsSavedResets">
         <item quantity="other">%1$s 次已保存的重置 · 在 %2$s 使用</item>
     </plurals>
+    <string name="settingsSubscriptionsScore">分数</string>
+    <string name="settingsSubscriptionsScoreFromLabel">分数 %1$s，由 %2$s 决定。</string>
+    <string name="settingsSubscriptionsScoreKeptLabel">没有分数：剩余额度留给你的大副。</string>
+    <string name="settingsSubscriptionsScoreLabel">分数 %1$s。</string>
+    <string name="settingsSubscriptionsScoreNamedOnlyLabel">没有级别使用它的模型，因此只有指定其中某个模型的任务才会使用它。</string>
+    <string name="settingsSubscriptionsScoreNext">下一个</string>
+    <string name="settingsSubscriptionsScoreNextLabel">下一个普通任务会使用这个账户。</string>
+    <string name="settingsSubscriptionsScoreOther">按 %2$s 计算为 %1$s。</string>
+    <string name="settingsSubscriptionsScoreOtherNamed">按 %2$s 计算为 %1$s，仅适用于指定该模型的任务。</string>
+    <string name="settingsSubscriptionsScoreSpentLabel">分数 %1$s：额度已用完。</string>
+    <plurals name="settingsSubscriptionsScoreTasks">
+        <item quantity="other">已计入 %1$s 个正在运行或刚分配的任务。</item>
+    </plurals>
+    <plurals name="settingsSubscriptionsScoreTasksSetAside">
+        <item quantity="other">已计入 %1$s 个正在运行或刚分配的任务，预留 %2$s。</item>
+    </plurals>
+    <string name="settingsSubscriptionsScoreUnreadLabel">没有当前的额度读数，因此没有分数。</string>
     <string name="settingsSubscriptionsSentThrough">经由 %1$s 发送</string>
     <string name="settingsSubscriptionsSignIn">登录</string>
     <string name="settingsSubscriptionsSignInAgainState">请重新登录。</string>

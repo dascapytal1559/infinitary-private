@@ -5943,6 +5943,42 @@
       <string>%1$ld réinitialisations enregistrées · à utiliser sur %2$@</string>
     </dict>
   </dict>
+  <key>settingsSubscriptionsScoreTasks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld tâche en cours ou tout juste attribuée compte.</string>
+      <key>many</key>
+      <string>%1$ld de tâches en cours ou tout juste attribuées comptent.</string>
+      <key>other</key>
+      <string>%1$ld tâches en cours ou tout juste attribuées comptent.</string>
+    </dict>
+  </dict>
+  <key>settingsSubscriptionsScoreTasksSetAside</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld tâche en cours ou tout juste attribuée compte et réserve %2$@.</string>
+      <key>many</key>
+      <string>%1$ld de tâches en cours ou tout juste attribuées comptent et réservent %2$@.</string>
+      <key>other</key>
+      <string>%1$ld tâches en cours ou tout juste attribuées comptent et réservent %2$@.</string>
+    </dict>
+  </dict>
   <key>settingsSubscriptionsUseOnCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
