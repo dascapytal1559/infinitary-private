@@ -185,12 +185,16 @@ The accent is the call, ember only the first mate at work, red only End, and a p
 Its label is "Call your first mate" with its key.
 It is not drawn while there is a draft, while any field records, behind the first-launch gate or during a call.
 
-**The row**: during a call the pill keeps its text line, wears the recording shell (`--line-2`, `--glow-accent`) and grows by one 32 px row under it: End call (Lucide's `phone-off`, danger), the voice level, the time, and Mute (`mic`, or `mic-off` while muted), its two buttons 26 px.
+**The row**: during a call the pill keeps its text line, wears the recording shell (`--line-2`, `--glow-accent`) and grows by one 32 px row under it: End call (Lucide's `phone-off`, danger), the voice level, the time, Hold my message (Lucide's `pause`) where supported, and Mute (`mic`, or `mic-off` while muted), each button 26 px.
+Only Grok Voice at xAI on a computer with the speech detector and support for Hold offers it.
 The field stays open, its hint "talk, or type".
 The time is `--text-xs` in mono, as a phone writes it (0:07, 1:02:09).
 The voice level is 24 px tall and shows one speaker: the captain's bars, which taper at both ends as dictation's do; the first mate's one smooth line; or, while the first mate works and nobody speaks, a flat `--hot` line with one dot crossing it.
-"Connecting…" or "Muted · right ⌥ opens the microphone" stands in its place in `--text-xs --fg-3`; the second names the dictation key and leaves it out where there is none.
-Mute keeps its name, and `aria-pressed` with `--bg-3` and a `--line-2` ring says it is on.
+"Connecting…" or "Muted" stands in its place in `--text-xs --fg-3`; name the dictation key only where it opens the microphone.
+While held, small microphone bars accompany "Holding your message · press again to go on", shortened to "Holding your message" where needed and "Holding" on the phone.
+While also muted, show "Holding your message, muted" instead, or "Held, muted" on the phone.
+Hold and Mute each keep their name and show `aria-pressed` with `--bg-3` and a `--line-2` ring independently.
+The Hold tooltip changes from "Hold my message" to "Let go of my message" while pressed.
 
 **The words**: each exchange of a call is one round of the last turn, one bubble and one line, from the first sound to the answer and after the call; nothing swaps when it is recorded.
 The bubble opens with the voice mark alone, its bars following the microphone, and fills as the words arrive.
@@ -200,17 +204,24 @@ The line shows the first mate's answer, else Working while a request is open, el
 A button pressed by voice has its card row under the bubble that asked for it, 2 px below, in the same round.
 The voice mark, Lucide's `audio-lines` at 11 px in `--fg-3`, stands before words the captain spoke, there and in the conversation, and reads "Said on a call".
 
-**The chip**: while Settings or a maximized card covers the pill, the top bar holds the call in a 26 px pill (`--line-2`, `--glow-accent`): a 7 px dot, the time, four bars that follow whoever speaks, Mute and End at 22 px.
-"Connecting…", "Working…" or "Muted" stands in the bars' place; the dot is `--accent`, `--hot` at work, and hollow in `--idle` while connecting.
+**The chip**: while Settings or a maximized card covers the pill, the top bar holds the call in a 26 px pill (`--line-2`, `--glow-accent`): a 7 px dot, the time, four bars that follow whoever speaks, then Hold where supported, Mute and End at 22 px.
+"Connecting…", "Working…", "Holding", "Held, muted" or "Muted" stands in the bars' place; the dot is `--accent`, `--hot` at work, and hollow in `--idle` while connecting.
 It is never drawn beside the row.
 
-**The chip over other apps**: during a call held in the window, with cards over other apps on, the same chip shows alone at the top centre of the screen while another app is in front, display only: the dot, the time and "Connecting…", "Working…" or "Muted", on `--bg-1` with even padding, and no bars, Mute or End, since it takes no keys or clicks.
+**The chip over other apps**: with cards over other apps on, a window's call shows at the top centre while another app is in front.
+The chip shows the dot, time and the same status words as the top bar on `--bg-1` with even padding.
+It has no bars or controls and takes no keys or clicks.
 
 **In the card overlay**: the overlay's message box draws the same Call button, row and words; its notice for a missing live voice model keeps Open settings off with a note that it opens the window, and the one for a Mac whose microphone macOS has not asked about has Dismiss alone.
 
 **A call that ended by itself**: one notice under the pill with a ghost Dismiss and one secondary button, such as "The call dropped." and Call again, which is off while a recording runs; a press that takes the notice down while it holds the keyboard leaves the keyboard in the pill.
 
 **Keys**: every control is a Tab stop with the focus ring and is in command search; Esc never ends a call.
+On a supported call, tap right ⌥ on the Mac or press Control+Shift+H to toggle Hold, including Control+Shift+H on an iPad keyboard.
+The microphone keeps listening unless muted.
+The second press restores the usual pause without sending by itself.
+Mute keeps its button and Control+Shift+M.
+With cards over other apps on, both Control+Shift shortcuts work from other apps during the call.
 When a control goes away while it holds focus, focus goes to the field, or in the top bar to the control beside the chip.
 **Reduced motion**: the bars rest, the voice mark's among them, a settling line is a cut and the working dot stands at the line's middle; only the time changes.
 
