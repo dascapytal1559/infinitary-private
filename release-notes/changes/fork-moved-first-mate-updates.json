@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-moved-first-mate-updates",
+      "kind": "fix",
+      "title": "The fork's own updater",
+      "body": "After your first mate moves to another Mac, Settings, General, Version there keeps offering and installing the fork's newer builds.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

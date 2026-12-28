@@ -42,6 +42,7 @@ import type { SilenceGuardHost } from "../silence/serverSide";
 import type { StandbyLockHost } from "../standby/lock";
 import { readStandIns } from "../standIns";
 import { createClientTailscaleDialer, isTailscaleEnabledInDir } from "../tailscale/clientDialer";
+import { startMovedHome } from "../update/forkUpdates";
 import { createOrgTelemetry } from "../usageReport/createOrgTelemetry";
 import { adoptBundledGit, type BundledGitApp } from "../workspace/bundledGit";
 import {
@@ -832,15 +833,21 @@ async function runCommand(
         cleanUp: removing,
         ...(serviceManager
           ? {
-              startHome: async () => {
+              startHome: async (landed?: readonly string[]) => {
                 const kept = readInstalled(dataDir).app;
                 const placed = await placeHomeCopy({
                   kept,
                   homeDir: context.homeDir,
                   log: workLog(dataDir),
                 });
-                return (
-                  (await startRunAgent(homeAgent(serviceManager, placed ?? kept))) === "running"
+                const agent = homeAgent(serviceManager, placed ?? kept);
+                const start = async () => (await startRunAgent(agent)) === "running";
+                // A kept copy that could not be placed updates nothing, as the Ready list said.
+                if (!landed || (kept && !placed)) return start();
+                const { executable } = agent.launcher;
+                return startMovedHome(
+                  { executable, dataDir: dirname(dataDir), landed, log: workLog(dataDir) },
+                  start,
                 );
               },
               homeSelfUpdate: () => homeSelfUpdate(readInstalled(dataDir).app, context.homeDir),

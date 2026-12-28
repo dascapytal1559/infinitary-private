@@ -1051,7 +1051,7 @@ export function createInstalledUpdateChecker(
   // run that is not the packaged app may stand one in.
   const forkResources =
     (!app.packaged && settingFrom(env, "UPDATE_FORK_RESOURCES")?.trim()) || app.resourcesDir;
-  const fork = forkResources ? readForkBuild(forkResources) : null;
+  const fork = forkResources ? readForkBuild(forkResources, app.userDataDir) : null;
   if (fork)
     return createForkUpdateChecker({
       build: fork,

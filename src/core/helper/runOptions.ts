@@ -339,9 +339,10 @@ export type StartHelperOptions = {
   /**
    * Starts the first mate here in the background once its home moves here
    * (docs/devices.md, "Moving the first mate"), answering whether it
-   * started; a computer that cannot start one takes no move.
+   * started; a computer that cannot start one takes no move. `landed` is
+   * `IncomingHomeMoveOptions.startHome`'s.
    */
-  startHome?: () => Promise<boolean>;
+  startHome?: (landed?: readonly string[]) => Promise<boolean>;
   /**
    * Whether the first mate started here could update itself, which the
    * Ready list warns of when false (`homeSelfUpdate`, src/core/helper/homeCopy.ts);

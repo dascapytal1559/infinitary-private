@@ -123,7 +123,7 @@ export function firstMateAt(homeData: string) {
 
 /** The destination: a computer that runs work, its app's data folder beside its work folder. */
 export function destination(
-  startHome?: (signal?: AbortSignal) => Promise<boolean>,
+  startHome?: (landed?: readonly string[]) => Promise<boolean>,
   free: () => number = () => ROOMY,
   remoteAccessSignal?: () => AbortSignal,
   /** The work service whose work the arrive hands over, given the destination's data folder. */
@@ -157,8 +157,8 @@ export function destination(
       reach: listensEverywhere(() => ["192.168.1.30:47213"]),
       background: true,
       free,
-      startHome: async () => {
-        const answers = await (start ?? startOwn)();
+      startHome: async (landed) => {
+        const answers = await (start ?? startOwn)(landed);
         if (answers) await firstMate.start();
         return answers;
       },

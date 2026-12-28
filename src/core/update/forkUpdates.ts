@@ -9,7 +9,8 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import type { AppFollowResult } from "@shared/appFollow";
 import * as m from "@shared/i18n/messages.generated";
 import type {
@@ -55,6 +56,8 @@ const EVERY_MS = 30_000;
 const INSTALLING_FILE = "installing";
 /** In a build's folder: the step its go-live script is at (`FORK_BUILD_PROGRESS`). */
 const PROGRESS_FILE = "progress";
+/** In the builds folder: the build record of a first mate moved here, with this Mac's paths (`startMovedHome`). */
+const MOVED_FILE = "moved.json";
 /** The checkout's remote of the project this fork departs from, and how often its main is fetched. */
 const UPSTREAM = "upstream";
 /** The checkout's remote the fork's own main is pushed to, so a merge made on another computer is there. */
@@ -95,18 +98,84 @@ const STEP_WORDS: Record<string, (words: { commit: string; branch: string }) => 
   sign: m.updateForkBuildSigning,
 };
 
+/** Where the app at `path` keeps `fork-build.json`. */
+// i18n-exempt: a folder's name inside the app bundle
+const resourcesOf = (path: string) => join(path, "Contents", "Resources");
+
+/** The builds folder, which stays with its computer: a move carries only the data folder. */
+const buildsOf = (dataDir: string) => `${dataDir}.fork-builds`;
+
 /**
- * What `go-live.sh` wrote into the bundle at `resourcesDir`, or null. A build
- * run from anywhere but the place it was built to install into, such as one
- * `--build-only` kept, never updates itself.
+ * The build record the copy at `resourcesDir` updates by, or null: what a
+ * first mate's move here noted for this very build, else what `go-live.sh`
+ * wrote into the bundle. A copy run from anywhere but its record's install
+ * place, such as one `--build-only` kept, never updates itself.
  */
-export function readForkBuild(resourcesDir: string): ForkBuild | null {
-  const build = forkBuildIn(resourcesDir);
-  if (!build) return null;
-  // i18n-exempt: a folder's name inside the app bundle
-  const resources = join(build.installPath, "Contents", "Resources");
-  return resourcesDir === resources ? build : null;
+export function readForkBuild(resourcesDir: string, dataDir: string): ForkBuild | null {
+  const sealed = forkBuildIn(resourcesDir);
+  if (!sealed) return null;
+  // The note comes first: a first mate that moved back runs from the place its bundle names, whose
+  // checkout there no longer gets the merges. A later build seals its own paths, so the note ends.
+  const moved = readKept(forkBuildSchema, join(buildsOf(dataDir), MOVED_FILE));
+  const here = [moved?.commit === sealed.commit ? moved : null, sealed];
+  return here.find((build) => build && resourcesDir === resourcesOf(build.installPath)) ?? null;
 }
+
+/**
+ * Starts a first mate moved here with `start`, noting for its updater first
+ * what the move changes of the build it starts from, whose program is
+ * `executable`: where that copy is, and which of the project folders that
+ * `landed` here is the build's checkout, the one whose main holds its commit.
+ * The bundle keeps the paths of the Mac it was built on, since its signature
+ * seals `fork-build.json`.
+ */
+export async function startMovedHome(
+  moved: {
+    executable: string;
+    dataDir: string;
+    landed: readonly string[];
+    log: (line: string) => void;
+  },
+  start: () => Promise<boolean>,
+): Promise<boolean> {
+  const note = join(buildsOf(moved.dataDir), MOVED_FILE);
+  await noteCheckout(note, moved).catch((caught: unknown) => {
+    // A move is worth more than its updates: the first mate then says it cannot update.
+    // i18n-exempt: a line of the work log, never shown
+    moved.log(`could not note the moved checkout: ${String(caught)}`);
+  });
+  let started = false;
+  try {
+    started = await start();
+  } finally {
+    // The move is then undone and its project folders deleted, the noted one among them.
+    if (!started) await rm(note, { force: true });
+  }
+  return started;
+}
+
+async function noteCheckout(
+  note: string,
+  { executable, landed }: { executable: string; landed: readonly string[] },
+): Promise<void> {
+  // An earlier move's note names a folder this first mate no longer merges into.
+  await rm(note, { force: true });
+  const installPath = dirname(dirname(dirname(executable)));
+  const build = forkBuildIn(resourcesOf(installPath));
+  if (!build) return;
+  for (const repo of landed)
+    if (await mainHolds(repo, build.commit)) {
+      await mkdir(dirname(note), { recursive: true });
+      await writeFile(note, `${JSON.stringify({ commit: build.commit, repo, installPath })}\n`);
+      return;
+    }
+}
+
+const mainHolds = (repo: string, commit: string): Promise<boolean> =>
+  git(repo, ["merge-base", "--is-ancestor", commit, `refs/heads/${BRANCH}`]).then(
+    () => true,
+    () => false,
+  );
 
 /** Where the fork build at `resourcesDir` was built to install, or null for any other app. */
 export function forkInstallPath(resourcesDir: string): string | null {
@@ -130,14 +199,20 @@ export function isForkBuild(resourcesDir: string): boolean {
  */
 export function forkHomeBuild(
   resourcesDir: string,
+  dataDir: string,
 ): { build: { commit: string }; checkout: string } | null {
-  const build = forkBuildIn(resourcesDir);
+  const build = readForkBuild(resourcesDir, dataDir) ?? forkBuildIn(resourcesDir);
   return build ? { build: { commit: build.commit }, checkout: build.repo } : null;
 }
 
 function forkBuildIn(resourcesDir: string): ForkBuild | null {
+  return readKept(forkBuildSchema, join(resourcesDir, FILE));
+}
+
+/** What the JSON file at `path` holds, or null when it is missing or not of that shape. */
+function readKept<T>(schema: z.ZodType<T>, path: string): T | null {
   try {
-    return forkBuildSchema.parse(JSON.parse(readFileSync(join(resourcesDir, FILE), "utf8")));
+    return schema.parse(JSON.parse(readFileSync(path, "utf8")));
   } catch {
     return null;
   }
@@ -194,7 +269,7 @@ const versionOf = (tag: string) => {
 export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateChecker {
   const { build, saving } = options;
   const now = options.now ?? Date.now;
-  const builds = `${options.dataDir}.fork-builds`;
+  const builds = buildsOf(options.dataDir);
   const dirOf = (commit: string) => join(builds, commit);
   const failed = (commit: string) => existsSync(join(dirOf(commit), "failed"));
   // A roll back moves the app out of its build, which is then to be made again.
@@ -217,7 +292,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
   // The script waits for this: the build it installed has opened the saved data.
   if (options.reportsStart)
     writeFileSync(join(builds, "running.json"), `${JSON.stringify({ commit: build.commit })}\n`);
-  const last = readLast();
+  const last = readKept(lastSchema, join(builds, "last.json"));
   if (last && last.outcome !== "installed" && last.commit !== build.commit) {
     problem =
       last.outcome === "rolled-back"
@@ -225,14 +300,6 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
         : m.updateForkNotInstalled({ commit: short(last.commit) });
     // Not tried again by itself; Build main asks for it once more.
     if (existsSync(dirOf(last.commit))) writeFileSync(join(dirOf(last.commit), "failed"), "");
-  }
-
-  function readLast() {
-    try {
-      return lastSchema.parse(JSON.parse(readFileSync(join(builds, "last.json"), "utf8")));
-    } catch {
-      return null;
-    }
   }
 
   /** Whether a go-live script is installing now, one this program may not have started. */
