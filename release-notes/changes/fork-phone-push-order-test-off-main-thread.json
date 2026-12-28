@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "fork-phone-push-order-test-off-main-thread",
-      "reason": "Moves one long phone package test off the main thread, so it no longer makes other tests run out of time; nothing in the app changes."
+      "reason": "Moves one long phone package test off the main thread and limits how many run at once in the local phone check, so other tests no longer run out of time; nothing in the app changes."
     }
   ]
 }

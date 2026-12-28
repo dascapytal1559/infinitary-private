@@ -47,9 +47,13 @@ build_root="$(mktemp -d "${TMPDIR:-/tmp}/infinitary-phone-branch.XXXXXX")"
 trap 'rm -rf "$build_root"' EXIT
 
 printf '== Swift package tests (InfinitaryKit)\n'
+# Swift Testing starts every test at once, and the package's long tests alone can hold every worker thread, of which
+# there is one for each processor: the rest then wait past their own time limits. Half the processors leaves them room.
+processors="$(sysctl -n hw.ncpu)"
 swift test \
   --package-path "$repo/ios/Infinitary/InfinitaryKit" \
-  --scratch-path "$build_root/swift-build"
+  --scratch-path "$build_root/swift-build" \
+  --experimental-maximum-parallelization-width "$((processors > 1 ? processors / 2 : 1))"
 
 printf '== Build phone app for iOS Simulator (unsigned, no simulator booted)\n'
 xcodebuild build \
