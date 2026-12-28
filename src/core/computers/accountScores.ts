@@ -103,16 +103,19 @@ export class AccountScores {
    */
   private async read(moved: () => boolean = () => true): Promise<void> {
     if (this.reading) await this.reading;
-    this.reading ??= (async () => {
-      try {
-        if (moved()) await this.readAll();
-      } catch (error) {
-        console.warn(`[quota] could not score the accounts: ${String(error)}`);
-      } finally {
-        this.reading = undefined;
-      }
-    })();
+    // Cleared in a step of its own: a read that finds nothing moved ends before this assignment does.
+    this.reading ??= this.readIf(moved).finally(() => {
+      this.reading = undefined;
+    });
     await this.reading;
+  }
+
+  private async readIf(moved: () => boolean): Promise<void> {
+    try {
+      if (moved()) await this.readAll();
+    } catch (error) {
+      console.warn(`[quota] could not score the accounts: ${String(error)}`);
+    }
   }
 
   private async readAll(): Promise<void> {

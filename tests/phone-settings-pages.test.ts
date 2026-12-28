@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import vm from "node:vm";
 import type { AutomationList } from "@shared/automation";
+import type { QuotaSnapshotView } from "@shared/quota";
 import type { RunbookView } from "@shared/runbooks";
 import { expect, test, vi } from "vitest";
 import { startPhoneHome } from "./helpers/phoneHome";
@@ -37,6 +38,8 @@ type PhoneIntelligence = {
       id: string;
       signIn?: string;
       state?: { text: string };
+      verdict?: unknown;
+      score?: unknown;
       meters: { label: string; text: string; reset?: string; stale: boolean }[];
     }[];
   }[];
@@ -163,7 +166,12 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
         usage,
         intelligence: page<PhoneIntelligence>("intelligence", {
           accounts: await read("inf:accounts:list"),
-          snapshot: await read("inf:quota:snapshot"),
+          // The first ask starts the home's scores, and a later one carries them.
+          snapshot: await vi.waitFor(async () => {
+            const snapshot = await read<QuotaSnapshotView>("inf:quota:snapshot");
+            expect(snapshot.accountScores).not.toEqual([]);
+            return snapshot;
+          }),
           providers: await read("inf:auth:providers"),
           devices: [],
           firstmateAccount: await read("inf:settings:firstmate-account:get"),
@@ -196,8 +204,10 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
       name: "Personal",
       sub: "Plus · ada@example.com",
       dot: "ok",
-      verdict: { tone: "ok" },
+      // The ask: "Rather than on pace", the score the account is getting.
+      score: { label: expect.stringMatching(/^Score \d/) },
     });
+    expect(personal?.verdict).toBeUndefined();
     expect(personal?.meters.map(({ label, text, reset }) => [label, text, reset])).toEqual([
       ["session", "74%", "resets in 2h"],
       ["weekly", "62%", "resets in 3d"],
@@ -205,6 +215,7 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
     expect(personal?.signIn).toBeUndefined();
     expect(work).toMatchObject({ name: "Work", dot: "danger", meters: [] });
     expect(work?.signIn).toBe(`Sign in on ${HOME}.`);
+    expect(work?.score).toBeUndefined();
     expect(team).toMatchObject({ provider: "Grok", dot: "warn", verdict: { tone: "warn" } });
     expect(team?.meters).toMatchObject([{ text: "57%", stale: true }]);
     // INF-10022: a pay-per-use account with no allowance reader says its month, its replies with no price counted.

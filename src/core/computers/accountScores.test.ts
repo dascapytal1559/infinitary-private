@@ -3,6 +3,7 @@ import type { QuotaProviderView } from "@shared/quota";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { AT, CODEX, GROK, row, snapshot } from "../../../tests/helpers/placedWorkRecord";
+import { takeOwnTurn } from "../ownTurns";
 import { buildModelsCatalog } from "../quota/catalog";
 import type { QuotaService } from "../quota/quotaService";
 import { AccountSelector } from "../routing/accountRouter";
@@ -158,6 +159,8 @@ function world(input: {
     settled: async (): Promise<Record<string, AccountScore>> => {
       scores.landed(snapshot(AT, []));
       await vi.advanceTimersByTimeAsync(600);
+      // Each computer is scored on a turn of the one line `takeOwnTurn` keeps, so a turn asked for here follows it.
+      for (const _ of input.there ?? []) await takeOwnTurn();
       return Object.fromEntries(
         (scores.lay(snapshot(AT, []))?.accountScores ?? []).map((score) => [
           score.accountId,
@@ -169,7 +172,8 @@ function world(input: {
 }
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  // The turns `takeOwnTurn` hands out are the event loop's own.
+  vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
   vi.setSystemTime(AT);
 });
 afterEach(() => vi.useRealTimers());
