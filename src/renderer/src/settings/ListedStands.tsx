@@ -1,7 +1,7 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { ListedRow } from "@shared/listings";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { readCardsAgain } from "../app/cardsReadAgain";
+import { openCardJustRaised } from "../app/stackActions";
 import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { changesOff, changesOffWords, isView } from "../devices/viewWords";
@@ -102,9 +102,6 @@ export function useListedStands(
 
 /** Settings covers the stage, so the card this press put up comes forward, read again when its push is still on its way. */
 async function bringForward(cardId: string): Promise<void> {
-  const shell = useShellStore.getState;
-  shell().setView("home");
-  if (shell().focusCard(cardId)) return;
-  await readCardsAgain(shell);
-  shell().focusCard(cardId);
+  useShellStore.getState().setView("home");
+  await openCardJustRaised(useShellStore.getState, cardId);
 }
