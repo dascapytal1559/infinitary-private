@@ -1730,8 +1730,8 @@ No database is held whole in memory: SQLite holds nothing over 2 GiB in one allo
 The computer says which files it lacks; only those cross, and a file already there with the same hash is used again.
 The home names every file before any crosses, so the computer first lets go of each blob the new list does not name: a full copy given up before leaves nothing that adds up.
 They cross as a move's record does ("What crosses"), with `inf:standby:pack` under the contract change `standby-copy-packs` (`src/shared/contract-changes/standby-copy-packs.md`; `CopySender`, `src/core/standby/copyPacks.ts`): small files many to an order, up to `PLACED_COPY_CHUNK_BYTES` of bytes or `STANDBY_FILES_PER_ORDER` files, a larger file in pieces of `PLACED_COPY_CHUNK_BYTES`, each order's bytes compressed with zlib's deflate when that makes them smaller, and up to `HOME_MOVE_ORDERS_IN_FLIGHT`, 8, orders on their way at once.
-A small file is read once and a larger one crosses from its clone (`privateCopyApart`,
-`src/core/storage/privateCopyApart.ts`),
+A small file is read once and a larger one crosses from a staging copy (`copyFile` with `COPYFILE_FICLONE`,
+avoiding `clonefile(2)` on a Mac so macOS does not report the watched source file as changed and re-read it without end),
 so each file's size and SHA-256 are those of the bytes that crossed,
 which the full copy then names;
 a file gone since it was listed crosses empty,
@@ -2933,8 +2933,9 @@ A link that expires with nothing paired stops the listener.
   and how an order's files are bounded.
 - `src/core/standby/keeperClones.integration.test.ts`:
   on a Mac's own disk,
-  a full copy's file,
-  a change of a whole file and the home's staging of a larger file sharing every byte with what they were made from.
+  a full copy's file and a change of a whole file on the receiving computer sharing every byte with their blobs,
+  while the home's staging of a larger file (during a full copy in `CopySender` and on a rewrite in `StandbyStream`) does not clone the watched source or trigger repeat watch notices,
+  and both a full copy and a later rewrite arrive whole.
 - `src/core/standby/standby.test.ts`, "a project the takeover clones again pushes where it pushed on the old home": over the home's real reading, the copy's keeper and a real takeover's arrive, a project whose `origin` the app set to push to the person's fork, and a second remote with its own push address, push to the same places in the folder cloned again from where it lives, and releasing the contribution push there puts back what it replaced.
 - `src/core/standby/lookThread.test.ts`: the record's thread over real files: it finds every file `listRecord` lists, and the same total size; after its listing a look finds only the files that appeared, changed or went, never a database whose changes cross as pages; a file the home sent as it is now is not found again, and one changed after it was sent is; every order still waiting is answered once it is closed; and a bounded check that a look finds exactly the files that differ from what was last known, for every case of two files each gone or in one of three readings at the listing and at the look, the first with or without a reading the home sent between.
 - `src/core/standby/pinnedCopy.test.ts`: a bounded check on real SQLite that a database copied from a read pinned in one turn holds exactly what it held in that turn, for every subset of the six places a save can fall in a copy of six turns, each with and without a checkpoint after the save.
