@@ -42,7 +42,7 @@ import type { SilenceGuardHost } from "../silence/serverSide";
 import type { StandbyLockHost } from "../standby/lock";
 import { readStandIns } from "../standIns";
 import { createClientTailscaleDialer, isTailscaleEnabledInDir } from "../tailscale/clientDialer";
-import { noteMovedCheckout } from "../update/forkUpdates";
+import { startMovedHome } from "../update/forkUpdates";
 import { createOrgTelemetry } from "../usageReport/createOrgTelemetry";
 import { adoptBundledGit, type BundledGitApp } from "../workspace/bundledGit";
 import {
@@ -841,17 +841,14 @@ async function runCommand(
                   log: workLog(dataDir),
                 });
                 const agent = homeAgent(serviceManager, placed ?? kept);
+                const start = async () => (await startRunAgent(agent)) === "running";
                 // A kept copy that could not be placed updates nothing, as the Ready list said.
-                if (landed && (placed || !kept))
-                  try {
-                    const { executable } = agent.launcher;
-                    await noteMovedCheckout({ executable, dataDir: dirname(dataDir), landed });
-                  } catch (caught) {
-                    // A move is worth more than its updates: the first mate then says it cannot update.
-                    // i18n-exempt: a line of the work log, never shown
-                    workLog(dataDir)(`could not note the moved checkout: ${String(caught)}`);
-                  }
-                return (await startRunAgent(agent)) === "running";
+                if (!landed || (kept && !placed)) return start();
+                const { executable } = agent.launcher;
+                return startMovedHome(
+                  { executable, dataDir: dirname(dataDir), landed, log: workLog(dataDir) },
+                  start,
+                );
               },
               homeSelfUpdate: () => homeSelfUpdate(readInstalled(dataDir).app, context.homeDir),
               homeAtLogin: {

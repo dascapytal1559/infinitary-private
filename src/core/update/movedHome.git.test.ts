@@ -1,10 +1,10 @@
-import { chmodSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { destination, finished, move, oldHome, sh } from "../../../tests/helpers/homeMoveHarness";
 import { type HomeCopySystem, placeHomeCopy } from "../helper/homeCopy";
-import { type ForkUpdateChecker, noteMovedCheckout } from "./forkUpdates";
+import { type ForkUpdateChecker, startMovedHome } from "./forkUpdates";
 import { createInstalledUpdateChecker } from "./updateChecker";
 
 // INF-1323: after the first mate moves to another Mac on a build of the fork, it runs from the
@@ -40,10 +40,11 @@ const resourcesOf = (app: string) => join(app, "Contents", "Resources");
 
 type Mac = ReturnType<typeof destination>;
 
-/** Moves a first mate whose checkout of the fork is a project to `to`, starting it there from the copy `start` answers. */
+/** Moves a first mate whose checkout of the fork is a project to `to`, starting it there from the copy `copyOf` answers. */
 async function moveTo(
   to: Mac,
-  start: (sealed: { commit: string; repo: string }) => Promise<string>,
+  copyOf: (sealed: { commit: string; repo: string }) => Promise<string>,
+  starts = true,
 ) {
   const old = oldHome();
   const checkout = join(old.homeDir, "Projects", "infinitary");
@@ -62,10 +63,12 @@ async function moveTo(
   sh(dirname(own), "clone", "-q", checkout, own);
 
   to.incoming = to.incomingAt(async (landed = []) => {
-    const app = await start({ commit, repo: checkout });
+    const app = await copyOf({ commit, repo: checkout });
     const executable = join(app, "Contents", "MacOS", "Infinitary");
-    await noteMovedCheckout({ executable, dataDir: to.homeData, landed });
-    return true;
+    return startMovedHome(
+      { executable, dataDir: to.homeData, landed, log: () => {} },
+      async () => starts,
+    );
   });
   const { outgoing, progress } = move(old, to, {
     projects: () => [
@@ -74,7 +77,7 @@ async function moveTo(
     ],
   });
   await outgoing.start("mini");
-  expect(await finished(progress)).toMatchObject({ stage: "moved" });
+  expect(await finished(progress)).toMatchObject({ stage: starts ? "moved" : "failed" });
   return { own, landed: `${own}-2` };
 }
 
@@ -139,19 +142,21 @@ it("offers and builds the fork's newer main from the checkout the move brought, 
   );
 });
 
+/** The app a Mac already has at `installed`, built there from its own checkout. */
+const installedFrom =
+  (to: Mac, installed: string) =>
+  async ({ commit }: { commit: string }) => {
+    const repo = join(to.homeDir, "Projects", "infinitary");
+    buildAt(installed, { commit, repo, installPath: installed });
+    return installed;
+  };
+
 // The review of INF-1323: a Mac the first mate moves back to starts it from the app installed
 // there, whose record still names that Mac's own checkout, where later merges no longer land.
 it("offers the main of the checkout a move back brought, not of the one the installed app was built from", async () => {
   const to = destination();
   const installed = join(to.root, "Applications", "Infinitary.app");
-  const { own, landed } = await moveTo(to, async ({ commit }) => {
-    buildAt(installed, {
-      commit,
-      repo: join(to.homeDir, "Projects", "infinitary"),
-      installPath: installed,
-    });
-    return installed;
-  });
+  const { own, landed } = await moveTo(to, installedFrom(to, installed));
   const newer = mergeInto(landed);
   expect(await updatesOf(to, installed).getStatus()).toMatchObject({
     latestVersion: newer.slice(0, 7),
@@ -164,6 +169,21 @@ it("offers the main of the checkout a move back brought, not of the one the inst
   const next = mergeInto(own);
   expect(await updatesOf(to, installed).getStatus()).toMatchObject({
     latestVersion: next.slice(0, 7),
+    updateAvailable: true,
+  });
+});
+
+// The review of INF-1323: a move whose first mate does not start is undone, its project folders
+// deleted, and the Mac's own app goes on updating as before it.
+it("follows the installed app's own checkout again after a move back that is undone", async () => {
+  const to = destination();
+  const installed = join(to.root, "Applications", "Infinitary.app");
+  const { own, landed } = await moveTo(to, installedFrom(to, installed), false);
+  expect(existsSync(landed)).toBe(false);
+
+  const newer = mergeInto(own);
+  expect(await updatesOf(to, installed).getStatus()).toMatchObject({
+    latestVersion: newer.slice(0, 7),
     updateAvailable: true,
   });
 });

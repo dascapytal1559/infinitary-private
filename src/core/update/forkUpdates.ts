@@ -56,7 +56,7 @@ const EVERY_MS = 30_000;
 const INSTALLING_FILE = "installing";
 /** In a build's folder: the step its go-live script is at (`FORK_BUILD_PROGRESS`). */
 const PROGRESS_FILE = "progress";
-/** In the builds folder: the build record of a first mate moved here, with this Mac's paths (`noteMovedCheckout`). */
+/** In the builds folder: the build record of a first mate moved here, with this Mac's paths (`startMovedHome`). */
 const MOVED_FILE = "moved.json";
 /** The checkout's remote of the project this fork departs from, and how often its main is fetched. */
 const UPSTREAM = "upstream";
@@ -122,24 +122,48 @@ export function readForkBuild(resourcesDir: string, dataDir: string): ForkBuild 
 }
 
 /**
- * Notes for the updater what a first mate's move to this Mac changes of the
- * build it starts from, whose program is `executable`: where that copy is,
- * and which of the project folders that `landed` here is the build's
- * checkout, the one whose main holds its commit. The bundle keeps the paths
- * of the Mac it was built on, since its signature seals `fork-build.json`.
+ * Starts a first mate moved here with `start`, noting for its updater first
+ * what the move changes of the build it starts from, whose program is
+ * `executable`: where that copy is, and which of the project folders that
+ * `landed` here is the build's checkout, the one whose main holds its commit.
+ * The bundle keeps the paths of the Mac it was built on, since its signature
+ * seals `fork-build.json`.
  */
-export async function noteMovedCheckout(options: {
-  executable: string;
-  dataDir: string;
-  landed: readonly string[];
-}): Promise<void> {
-  const installPath = dirname(dirname(dirname(options.executable)));
-  const build = forkBuildIn(resourcesOf(installPath));
-  if (!build) return;
-  const note = join(buildsOf(options.dataDir), MOVED_FILE);
+export async function startMovedHome(
+  moved: {
+    executable: string;
+    dataDir: string;
+    landed: readonly string[];
+    log: (line: string) => void;
+  },
+  start: () => Promise<boolean>,
+): Promise<boolean> {
+  const note = join(buildsOf(moved.dataDir), MOVED_FILE);
+  await noteCheckout(note, moved).catch((caught: unknown) => {
+    // A move is worth more than its updates: the first mate then says it cannot update.
+    // i18n-exempt: a line of the work log, never shown
+    moved.log(`could not note the moved checkout: ${String(caught)}`);
+  });
+  let started = false;
+  try {
+    started = await start();
+  } finally {
+    // The move is then undone and its project folders deleted, the noted one among them.
+    if (!started) await rm(note, { force: true });
+  }
+  return started;
+}
+
+async function noteCheckout(
+  note: string,
+  { executable, landed }: { executable: string; landed: readonly string[] },
+): Promise<void> {
   // An earlier move's note names a folder this first mate no longer merges into.
   await rm(note, { force: true });
-  for (const repo of options.landed)
+  const installPath = dirname(dirname(dirname(executable)));
+  const build = forkBuildIn(resourcesOf(installPath));
+  if (!build) return;
+  for (const repo of landed)
     if (await mainHolds(repo, build.commit)) {
       await mkdir(dirname(note), { recursive: true });
       await writeFile(note, `${JSON.stringify({ commit: build.commit, repo, installPath })}\n`);
