@@ -1,7 +1,7 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { ListedRow } from "@shared/listings";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { openCardJustRaised } from "../app/stackActions";
+import { openCardJustRaised } from "../app/cardsReadAgain";
 import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { changesOff, changesOffWords, isView } from "../devices/viewWords";

@@ -2,7 +2,7 @@ import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { type ProjectRunbookView, projectRunbookCardId, type RunbookView } from "@shared/runbooks";
 import type React from "react";
-import { openCardJustRaised } from "../app/stackActions";
+import { openCardJustRaised } from "../app/cardsReadAgain";
 import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { Switch } from "../design/core/Switch";

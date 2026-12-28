@@ -1,8 +1,8 @@
 import * as m from "@shared/i18n/messages.generated";
 import { type ProjectPanelView, projectPanelCardId } from "@shared/projectPanels";
 import { useEffect } from "react";
+import { openCardJustRaised } from "../app/cardsReadAgain";
 import { followPolicyChanges } from "../app/followPolicy";
-import { openCardJustRaised } from "../app/stackActions";
 import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { Switch } from "../design/core/Switch";

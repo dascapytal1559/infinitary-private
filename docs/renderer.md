@@ -588,7 +588,7 @@ comes in front of it:
 the press's answer can reach the window before the card does,
 so the window reads the cards again when it does not hold the card yet,
 and once more when its list changed during that read (`openCardJustRaised`,
-`stackActions.ts`).
+`cardsReadAgain.ts`).
 Each time it comes forward it opens maximized, whatever size it or another card was left at; Restore gives it a Full card's width (1,040px) for that visit, and its size never carries to other cards under Keep cards maximized (`entryOpensMaximized`, `stage/CardLayer.tsx`).
 Since maximized is where it rests, an Esc nothing in it used hides it at once, where a maximized card is restored first (`App.tsx`).
 Inside, the Find field, the tab column and the sections are those Settings always drew; the screen fills the card's body under its title, the tab column scrolls on its own when it is taller than the card, and a section scrolls in the body.

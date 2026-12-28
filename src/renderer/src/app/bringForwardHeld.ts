@@ -1,4 +1,4 @@
-import { openCardJustRaised } from "./stackActions";
+import { openCardJustRaised } from "./cardsReadAgain";
 import { useShellStore } from "./store";
 
 /**

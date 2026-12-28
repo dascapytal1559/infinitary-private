@@ -17,7 +17,7 @@ import {
 import { requestCharacterNotice } from "../character/emoteSignal";
 import { changesOff } from "../devices/viewWords";
 import { leaveCard } from "./cardActions";
-import { readCardsAgain } from "./cardsReadAgain";
+import { openCardJustRaised, readCardsAgain } from "./cardsReadAgain";
 import { forgetConversationVisit } from "./conversationVisit";
 import { pressesSoFar } from "./presses";
 import { focusHoldsBack, heldProjectFocus } from "./projectFocus";
@@ -507,24 +507,6 @@ function freshPanelCardId(open: readonly { panelCard: PanelCardEntry }[]): strin
 export async function openNotifiedCard(get: ShellGet): Promise<void> {
   const { cardId } = await window.infinitary.cards.takeNotified();
   if (cardId) await openCardJustRaised(get, cardId);
-}
-
-/**
- * Brings a card to the front that this window may not hold yet: the answer
- * to the press that raised it, or the click on its notification, can come
- * before the card does, so the cards are read again first. A read left out
- * for a stack that changed meanwhile is asked again: a push sent before the
- * card was raised can land after the press's answer, as can this window's own
- * redraw, and neither holds the card. False when the owner's list lacks it.
- */
-export async function openCardJustRaised(get: ShellGet, cardId: string): Promise<boolean> {
-  const since = pressesSoFar();
-  let read = false;
-  while (!get().focusCard(cardId, since)) {
-    if (read) return false;
-    read = await readCardsAgain(get);
-  }
-  return true;
 }
 
 type AsideState = Pick<ShellState, "cards"> &

@@ -2,7 +2,7 @@ import type { AddedItem } from "@shared/addedItems";
 import { addedFromLine, addedStateLine } from "@shared/addedItemWords";
 import * as m from "@shared/i18n/messages.generated";
 import type React from "react";
-import { openCardJustRaised } from "../app/stackActions";
+import { openCardJustRaised } from "../app/cardsReadAgain";
 import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { AddressLink } from "./AddressLink";
