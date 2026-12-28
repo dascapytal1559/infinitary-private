@@ -894,6 +894,10 @@ After it the field draws the page's host in mono, the rest of its address quiete
 
 The page reaches the view as pictures, never as itself.
 While a view watches (`inf:browser:watch`, a core request every view may ask), the host streams the hidden page's own pictures over the browser's protocol - one when watching starts and one each time the page changes - and sends each to that viewer alone on `inf:browser:frame`; the view draws the newest on a canvas, fitted to its width or at the page's own size.
+Chrome can deliver a picture after one it captured later,
+so the host skips a picture up to two seconds older than the last it sent (`overtaken`,
+`src/main/host/pageProtocol.ts`):
+a page at rest after a resize would otherwise stay drawn at its old size.
 The core keeps each viewer's watches (`BrowserViews`, `src/core/browser/browserViews.ts`): a window on the first mate's computer, or the connection of a computer that controls it, which gets its pictures as `live` frames (`docs/connection.md`, "Live pushes") and hands them to its own windows that watch (`docs/view.md`, "A task's browser on a view").
 The page never enters the app's window, so the app's own menus, More's included, draw over it, and nothing the captain does in the view reaches the page.
 A window that unwatches, loads another document, closes or whose page dies, or a connection that drops, stops its pictures.
@@ -1950,7 +1954,8 @@ the first PNG frame at the page's size is the picture,
 a watcher gets only JPEG frames at the page's own size,
 a whole page scrolls to its top before it takes its picture's size and is a frame drawn at that size,
 never one still holding the old screen,
-and a size the core asked for meanwhile is kept;
+a size the core asked for meanwhile is kept,
+and a watcher never goes back to a picture captured before the last one shown;
 `pngCrop.test.ts` holds the cut against a real Chrome frame and a picture whose rows use every PNG filter.
 `chromeEngine.integration.test.ts` also holds the requests of a frame inside a frame from another site,
 and of its worker,

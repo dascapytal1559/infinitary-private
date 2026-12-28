@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-a-watched-pages-pictures-stay-in-order",
+      "kind": "fix",
+      "title": "A watched page's pictures stay in order",
+      "body": "When you watch a task's browser and its page changes size, the page no longer sometimes stays drawn at its old size.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
