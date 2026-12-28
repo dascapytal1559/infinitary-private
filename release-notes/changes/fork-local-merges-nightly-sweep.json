@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-local-merges-nightly-sweep",
+      "reason": "How this fork's own changes are checked and merged: local merges on the branch's own proof, a whole-suite sweep of main each night, and the sync runbook; nothing in the app changes."
+    }
+  ]
+}

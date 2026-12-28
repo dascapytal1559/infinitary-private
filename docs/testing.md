@@ -983,7 +983,7 @@ Biome is handed every changed file and its own configuration picks which of them
 Refresh generated files with their own scripts rather than hand-editing them, including `*.generated.ts`, phone message files, `docs/contract.json` and `CHANGELOG.md`.
 Where the branch left `main` is the newer of its merge bases with the local `main` and `origin/main`,
 or its merge base with the only one a checkout has (`leftMain` in `scripts/newer-main.ts`, which the test choosers given `--base main` read too):
-this fork's upstream sync lands on the local `main` before `origin` has it,
+this fork merges its changes into the local `main` before `origin` has them,
 and a computer that only runs crew work keeps its local `main` where it was cloned.
 A checkout with no main branch to compare with, such as main's own check of a push, counts as having nothing committed since main, so its release-notes check waits.
 Every step measures from the base the branch check's `Find the change's base` step would find ("A pushed branch"; `changeBase`): where the branch left `main`, or, for a branch rebuilt on a batch's version or a practice version, that version, so its changed files, release-notes check, size headroom, phone contract flag and raw-words count read only the branch's own commits (INF-9183).
