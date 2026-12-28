@@ -594,7 +594,7 @@ describe("a past card that may come back", () => {
     meta: "crewmate",
     body: "<p>The meter sends kilowatt hours, so the chart needs no conversion.</p>",
     actions: [],
-    ending: { how: "chose", at: 1, actionId: "close", label: "Got it", by: "captain" },
+    ending: { how: "chose", at: 1, actionId: "note-done", label: "Got it", by: "captain" },
     bringBack: true,
     answers: [],
     messages: [],

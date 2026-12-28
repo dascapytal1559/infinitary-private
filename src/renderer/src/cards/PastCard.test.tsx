@@ -182,7 +182,7 @@ describe("a past card on the stage", () => {
       ending: {
         how: "chose",
         at: past.ending.at,
-        actionId: "close",
+        actionId: "note-done",
         label: "Got it",
         by: "captain",
       },
