@@ -1128,11 +1128,7 @@ export class IdleLadder {
     this.host.notifyOp(
       stillDownWake(
         { ...record, ...(crewmate ? { crewmate } : {}) },
-        {
-          since: outage.since,
-          failures: outage.failures,
-          ...(besideProvider(failure?.typed) ? { beside: true as const } : {}),
-        },
+        { since: outage.since, failures: outage.failures, beside: besideProvider(failure?.typed) },
         now,
       ),
       "agent",

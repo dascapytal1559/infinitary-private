@@ -160,6 +160,7 @@ export const LEDGER: Ledger = {
       stands("older", "a computer takes the files command only where its contract lists the change that adds it, so a message to a task not yet opened is weighed with it only there", 1),
       stands("owns", "a computer that runs work reads its own account's model list as it sends a Persistent request, so the home weighs a time budget against its own list only for a task that runs here", 1),
     ],
+    "src/core/orchestrator/registeredStops.ts": [stands("owns", FILES_THERE, 1)],
     "src/core/orchestrator/reportIntake.ts": [stands("one record", BRANCH_HOME, 2)],
     "src/core/orchestrator/reportSort.ts": [stands("link", OUT_OF_REACH, 3)],
     "src/core/orchestrator/repositoryMoves.ts": [stands("link", MOVES, 1)],

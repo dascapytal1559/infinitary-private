@@ -332,6 +332,7 @@ function keptOpenWords({ stops, unreadOn }: RegisteredStops): string {
     : stops.length > 0
       ? `Its registered stops have not run: ${stops.map((label) => `"${label}"`).join(", ")}.`
       : "It registered no stops.";
+  // i18n-exempt: served to the first mate, never shown to a person
   return ` The task stays open with its working copy and temporary folder. ${named}`;
 }
 
@@ -342,7 +343,7 @@ export function stillDownOnce(since: number): string {
 
 export function stillDownWake(
   task: WakeTask & { key: string; crewmate?: string },
-  outage: { since: number; failures: number; beside?: true },
+  outage: { since: number; failures: number; beside?: boolean },
   now: number,
 ): TypedWake {
   return {
@@ -680,6 +681,7 @@ export const OUTAGE_WORDS: KindWords<OutageFacts> = {
     facts.beside
       ? `[fm-op] ${facts.crewmate}'s turn on task ${facts.task.id} "${facts.task.title}" ended on ${BESIDE_PROVIDER}: ${facts.error}.${keptReportWords(facts.keptReport)}${keptOpenWords(facts.beside)} The host keeps its guidance and sends it again on its own, backing off to every 15 minutes, so do not resend it. You will hear when it goes through, and if it is still failing in 15 minutes.${facts.beside.counted ? " The same error three times in a row stops the retry and asks you for the next step." : ""} You can still steer or interrupt it.`
       : `[fm-op] ${facts.crewmate}'s turn on task ${facts.task.id} "${facts.task.title}" failed at the provider: ${facts.error}.${serverReasonWords(facts.serverReason)}${keptReportWords(facts.keptReport)}${sameAccountWords(facts.sameAccount)}${sameComputerWords(facts.sameComputer)} Nothing was set aside: the host keeps its guidance and retries it on its own, backing off to every 15 minutes, so do not resend it. ${facts.spentAllowance ? "Its plan's allowance ran out and comes back when it resets, so you will hear when it answers again, not while it waits." : "You will hear when it answers again, and if it is still failing in 15 minutes."} You can still steer or interrupt it.`,
+  // i18n-exempt: served to the first mate, never shown to a person
   "outage-still-down": (facts) =>
     facts.beside
       ? `[fm-op] ${facts.crewmate ?? `the crewmate on ${facts.key}`} on task ${facts.task.id} "${facts.task.title}" is still failing after ${Math.round(facts.downMs / 60_000)} minutes and ${facts.failures} tries, last on ${BESIDE_PROVIDER}. Its guidance is kept and retried every 15 minutes; nothing is lost. You can steer or interrupt it, or wait.`
@@ -690,6 +692,7 @@ export const OUTAGE_WORDS: KindWords<OutageFacts> = {
   // i18n-exempt: served to the first mate, never shown to a person
   "crash-held": (facts) =>
     `[fm-op] ${facts.crewmate ?? `The crewmate on ${facts.key}`} on task ${facts.task.id} "${facts.task.title}" is held: ${facts.computer ?? "the app"} ${CRASH_HELD_WORDS}, so its turn may be what takes it down, such as a build or test that uses up the computer's memory. The host stopped running that turn and keeps its guidance; nothing is lost, and the other crewmates carry on. Answer it one way: ${seatTool("steer_crewmate")} with new words that avoid what brought it down; ${seatTool("update_task")} task ${facts.key} unstick restart, to continue in a fresh conversation from its brief and record${facts.moveTo ? `; or ${seatTool("update_task")} task ${facts.key} unstick move, to move it to ${facts.moveTo}${facts.provider ? ` off ${facts.provider}` : ""}` : ""}. If ${facts.computer ?? "the app"} stops under its turn again before a turn ends, you hear again. Until you answer it counts as idle.`,
+  // i18n-exempt: served to the first mate, never shown to a person
   "outage-recovered": (facts) =>
     `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" is answering again after ${facts.failures} failed tries${facts.beside ? "" : " at the provider"}; its guidance went through.`,
   // i18n-exempt: served to the first mate, never shown to a person
