@@ -15,6 +15,7 @@ import {
   recordCard,
   recordFrameScroll,
   reportLine,
+  showPanels,
   taskKey,
 } from "./rails";
 import { cardLeave, pagerAt, showCard, shownCard, stageAtRest } from "./stack";
@@ -68,9 +69,10 @@ test("records page one per task beside the cards, and the character returns when
 
     await pressRow(page, crewKey);
     await expect(pagerAt(page, 1, 2)).toBeVisible();
-    // INF-1005: a started task's record folds the side panels for its thread as it comes
-    // forward, which takes the focus a row press needs out of the Tasks panel.
     await expect(recordCard(page)).not.toHaveAttribute("data-task-record", chart.id);
+    // The record can change before its thread folds the panels (docs/task-card-tabs.md).
+    // Wait for the edge tab so the fold cannot take focus away mid-press.
+    await showPanels(page);
     await pressRow(page, chart.key);
     await expect(recordCard(page)).toHaveAttribute("data-task-record", chart.id);
     await expect(pagerAt(page, 1, 2)).toBeVisible();
