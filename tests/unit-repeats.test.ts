@@ -407,7 +407,7 @@ describe("what stays local beside the branch check", () => {
   // A repeat's Chrome crashed on the Mac its owner was using: no local round opens the installed Chrome, and the output
   // names each file it leaves out, so its skipped cases never count as a pass.
   describe("a file that opens the installed Chrome", () => {
-    const chromeFiles = [...INSTALLED_CHROME_FILES].sort();
+    const chromeFiles: string[] = [...INSTALLED_CHROME_FILES].sort();
     const [edited = ""] = chromeFiles;
     const helper = "tests/helpers/chromeEngineSite.ts";
 

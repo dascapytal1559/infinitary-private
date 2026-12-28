@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "unit-repeats-chrome-files-type",
+      "reason": "Types one list in a unit test so the project's type check passes; nothing in the app changes."
+    }
+  ]
+}
