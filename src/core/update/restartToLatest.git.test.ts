@@ -377,6 +377,32 @@ describe("Restart to latest", { timeout: 30_000 }, () => {
     expect(latest(back).state().running).toBe(f.installed);
   });
 
+  // The approved plan: the app checks which commit opened the data and reports
+  // success or rollback. A later update at the desk makes that report untrue.
+  it("does not call a restart that worked failed when a newer build was installed before anyone read it", async () => {
+    const f = await restarting();
+    await confirmed(f.checker);
+    await vi.waitFor(() => expect(f.handedOver(f.next)).toBe(true), { timeout: 8_000 });
+    const newest = await commit(f.repo, "ok", "newest");
+
+    expect(run(f.start(undefined, newest))).toBeUndefined();
+  });
+
+  it("drops a restart that did not happen once a later update runs that commit or a newer one", async () => {
+    const f = await restarting();
+    await confirmed(f.checker);
+    await vi.waitFor(() => expect(f.handedOver(f.next)).toBe(true), { timeout: 8_000 });
+    writeFileSync(
+      join(f.builds, "last.json"),
+      `${JSON.stringify({ commit: f.next, outcome: "rolled-back" })}\n`,
+    );
+    expect(run(f.start())?.state).toBe("rolled-back");
+    const newest = await commit(f.repo, "ok", "newest");
+
+    expect(run(f.start(undefined, newest))).toBeUndefined();
+    expect(run(f.start(undefined, f.next))).toBeUndefined();
+  });
+
   it("resumes nothing by itself when the app closed before the handover", async () => {
     const f = await restarting();
     writeFileSync(join(f.builds, "hold"), "");

@@ -136,6 +136,8 @@ type Why = z.infer<typeof whySchema>;
 const keptSchema = z.object({
   id: z.string(),
   target: z.string(),
+  /** The commit that ran when the person confirmed. */
+  running: z.string(),
   from: z.string(),
   state: z.string(),
   at: z.number(),
@@ -186,8 +188,8 @@ export function createRestartToLatest(options: RestartToLatestOptions): RestartT
 
   /** Written whole and moved into place: a run cut mid-write would read as none. */
   function keep(next: Kept): void {
-    const { id, target, from, state, at, why } = next;
-    kept = { id, target, from, state, at, ...(why ? { why } : {}) };
+    const { id, target, running, from, state, at, why } = next;
+    kept = { id, target, running, from, state, at, ...(why ? { why } : {}) };
     writeFileSync(`${file}.new`, `${JSON.stringify(kept)}\n`);
     renameSync(`${file}.new`, file);
   }
@@ -199,10 +201,19 @@ export function createRestartToLatest(options: RestartToLatestOptions): RestartT
       setTimeout(resolve, options.tickMs ?? TICK_MS);
     });
 
+  /**
+   * An update since, from any press, makes how a run ended old news. Until the
+   * installer has ended, a handed-over run may read from either commit.
+   */
+  function overtaken({ state, target, running }: Kept): boolean {
+    if (port.running === target) return ["failed", "rolled-back", "cancelled"].includes(state);
+    return port.running !== running || state === "done";
+  }
+
   /** How the last program's run came out, once the installer it may have started has ended. */
   function settleKept(): void {
     if (!kept || run || ["done", "failed", "rolled-back", "cancelled"].includes(kept.state)) return;
-    if (port.installRunning()) return;
+    if (port.installRunning() || overtaken(kept)) return;
     const ended = kept.state === "restarting" ? port.ended(kept.target) : null;
     const [state, why]: [HomeRestartState, Why?] =
       port.running === kept.target
@@ -414,8 +425,7 @@ export function createRestartToLatest(options: RestartToLatestOptions): RestartT
     settleKept();
     const one = run ?? kept;
     if (!one || (!run && one.state !== "restarting" && now() - one.at >= NEWS_MS)) return undefined;
-    // An update since then, from any press, makes how this one ended old news.
-    if (one.state === "done" && one.target !== port.running) return undefined;
+    if (overtaken(one)) return undefined;
     const problem = problemOf(one);
     const waitingFor = waitingNow();
     return {
@@ -501,6 +511,7 @@ export function createRestartToLatest(options: RestartToLatestOptions): RestartT
       const one: Run = {
         id: asked.offer,
         target: asked.target,
+        running: port.running,
         from,
         state: port.built(asked.target) ? "waiting" : "building",
         at: now(),

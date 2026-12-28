@@ -15,6 +15,7 @@ import {
 } from "../../src/core/update/forkUpdates";
 import { type CrewWorkForUpdate, createUpdateSaving } from "../../src/core/update/updateWork";
 import { git } from "../../src/core/workspace/git";
+import { processTable } from "./processTable";
 import { scratchDir } from "./scratchDirs";
 
 /** How a commit's go-live script builds, or a script of the test's own. */
@@ -25,7 +26,7 @@ type Build = "ok" | "fails" | { script: string };
  * `--build-only` waits while a `hold-start` file is in the builds folder, says
  * it is installing packages, waits while a `hold` file is there, then leaves
  * an app folder or fails as the commit's script says; `--self-update` records
- * what it was handed, waits to be told to give up, and says so as it does.
+ * what it was handed and waits to be told to give up.
  */
 const script = (build: Build) =>
   typeof build === "object"
@@ -41,23 +42,21 @@ if [ "$1" = --build-only ]; then
 else
   printf '%s\\n%s\\n' "$FORK_INSTALL_PATH" "$FORK_DATA_DIR" >"$2/handed-over"
   for _ in $(seq 100); do
-    [ -f "$2/give-up" ] && break
+    [ -f "$2/give-up" ] && exit 1
     sleep 0.1
   done
-  : >"$2/gave-up"
-  exit 1
 fi
 `;
 
 const open: ForkUpdateChecker[] = [];
-const installers: (() => Promise<void>)[] = [];
+const scripts: (() => Promise<void>)[] = [];
 
-/** Ends each updater and stand-in installer a test started, after that test. */
+/** Ends each updater a test started and every script of its commits, after that test. */
 export function forkUpdatersEachTest(): void {
   afterEach(async () => {
-    for (const end of installers.splice(0)) await end();
     for (const checker of open.splice(0)) checker.dispose();
-  });
+    for (const end of scripts.splice(0)) await end();
+  }, 40_000);
 }
 
 export async function commit(repo: string, build: Build, words: string): Promise<string> {
@@ -113,17 +112,18 @@ export async function fork(
     return checker;
   };
   const handedOver = (sha: string) => existsSync(join(builds, sha, "handed-over"));
-  // Ends a stand-in installer still waiting, so no test leaves one running.
-  installers.push(async () => {
-    const handed = readdirSync(builds).filter(handedOver);
-    for (const made of handed) writeFileSync(join(builds, made, "give-up"), "");
-    await vi.waitFor(
+  // Each script runs by its path in the builds folder, so the process table says when it is gone;
+  // a file it wrote last would say so while it still ends.
+  scripts.push(() =>
+    vi.waitFor(
       () => {
-        for (const made of handed) expect(existsSync(join(builds, made, "gave-up"))).toBe(true);
+        for (const made of readdirSync(builds).filter(handedOver))
+          writeFileSync(join(builds, made, "give-up"), "");
+        expect(processTable().filter(({ command }) => command.includes(builds))).toEqual([]);
       },
-      { timeout: 5_000 },
-    );
-  });
+      { timeout: 30_000, interval: 50 },
+    ),
+  );
   const buildsMade = () =>
     existsSync(join(builds, "builds-made"))
       ? readFileSync(join(builds, "builds-made"), "utf8").trim().split("\n").length

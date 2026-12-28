@@ -7,6 +7,7 @@ import {
   homeRestartRequestSchema,
   homeUpdateSchema,
 } from "@shared/homeUpdate";
+import { z } from "zod";
 import { type ControlRequest, controlBody } from "./phoneControlBody";
 
 /**
@@ -26,7 +27,7 @@ export function phoneHomeUpdateStandIn() {
     /** The stand-in's answer to an `inf:home-update:*` request, or undefined when the core's own updater answers. */
     answer(
       channel: string,
-      args: readonly unknown[] = [],
+      args?: unknown,
     ): HomeUpdate | HomeRestartOffer | HomeRestartAnswer | undefined {
       if (!update || !channel.startsWith("inf:home-update:")) return undefined;
       asks.push(channel);
@@ -48,7 +49,7 @@ export function phoneHomeUpdateStandIn() {
           problem: restart?.main ? null : "Nothing to restart to.",
         };
       if (channel === HOME_RESTART_START) {
-        const asked = homeRestartRequestSchema.parse(args[0]);
+        const [asked] = z.tuple([homeRestartRequestSchema]).parse(args);
         const started =
           asked.offer === "offer-1" &&
           asked.target === restart?.main &&

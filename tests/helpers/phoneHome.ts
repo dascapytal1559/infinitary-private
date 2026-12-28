@@ -600,8 +600,7 @@ export async function startPhoneHome(
           refuseNext = undefined;
           throw new Error(words);
         }
-        const update =
-          homeUpdate.answer(channel, args as unknown[]) ?? programUpdates.answer(channel, args);
+        const update = homeUpdate.answer(channel, args) ?? programUpdates.answer(channel, args);
         if (update) return update as Awaited<ReturnType<typeof core.dispatch<typeof channel>>>;
         moveReach.heard(channel, args, actor);
         const result = await core.dispatch(channel, args, actor, viewer);

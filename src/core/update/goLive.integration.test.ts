@@ -15,7 +15,7 @@ import {
 } from "node:fs";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { commit, fork, forkUpdatersEachTest } from "../../../tests/helpers/forkCheckout";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
@@ -437,10 +437,6 @@ exec bash "${SCRIPT}" "$@"
       interval: 50,
     });
     app.dispose();
-    const installer = Number(readFileSync(join(f.builds, "installing"), "utf8"));
-    onTestFinished(() =>
-      vi.waitFor(() => expect(() => process.kill(installer, 0)).toThrow(), { timeout: 20_000 }),
-    );
   };
   const opens = (commits: string[]) =>
     vi.waitFor(() => expect(readFileSync(opened, "utf8").trim().split("\n")).toEqual(commits), {
