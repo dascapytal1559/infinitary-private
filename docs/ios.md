@@ -1122,7 +1122,8 @@ Home opens at 85% in a phone window, whatever the crew size, and at 100% in a wi
 A pinch zooms at the fingers up to full size, and a drag pans without scroll bars.
 Stage fit stops a pinch out, but never enlarges the opening size or a zoom kept from a larger crew.
 `PanReading` keeps the zoom beside the pan position across cards and saves the zoom alone on the device, once per gesture or key.
-Reconnecting and reopening center Home at that zoom. In Browse crew, 0 clears the saved zoom and centers Home at the window's opening size.
+Reconnecting and reopening center Home at that zoom.
+In Browse crew, 0 clears the saved zoom and centers Home at the window's opening size.
 On Home the reach line has no band of its own, the message box's glass blurs the crew that pass behind it, and the captain's bubble in the last turn is solid in the colour it always showed, so the crew behind it are hidden.
 With a card up the stage leaves Home, and nothing is drawn.
 ### Reading a card nearly full screen
