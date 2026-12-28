@@ -24,6 +24,7 @@ import {
 } from "../../../tests/helpers/idleLadderHarness";
 import { EMIT_CARD_TOOL } from "../pi/cardTool";
 import { bindTool } from "../session/tools";
+import { type AskThread, askEndingOf } from "./askEnding";
 import type { CrewmateSpec } from "./crewSession";
 
 fakeCrewTimersEachTest();
@@ -219,6 +220,49 @@ describe("a note closed with Got it, brought back", () => {
     expect(h.accepted()).toBe(h.id);
     expect(h.supervisor.cardActions.bringBackNote(h.id)).toEqual({ card: h.id });
     expect(h.accepted()).toBeNull();
+  });
+
+  // docs/task-capture.md, "A card that can answer it": a card counts "only when it was shown since the message".
+  async function questionBetweenPressAndReturn() {
+    const h = await crewmateWithNote();
+    h.supervisor.pressNote(h.id);
+    clock.now += 1_000;
+    h.tasks.capture.openAsk({ id: "later", text: "And which unit does the old meter send?" });
+    h.tasks.capture.attachAsk("later", h.taskId, "tool:steer_crewmate");
+    h.tasks.capture.closeAsk("later", "closed");
+    clock.now += 1_000;
+    h.supervisor.cardActions.bringBackNote(h.id);
+    const later = () => {
+      const ending = askEndingOf(h.tasks, h.cards);
+      return ending.state(ending.thread("later") as AskThread);
+    };
+    return { ...h, later };
+  }
+
+  it("does not answer a question sent after its Got it by coming back, being seen or being pressed again", async () => {
+    const h = await questionBetweenPressAndReturn();
+    h.tasks.close(h.taskId, { status: "done", reason: "answered", actor: "firstmate" });
+    expect(h.later()).toEqual({ kind: "missing" });
+
+    clock.now += 1_000;
+    const { lifecycleId, currentUpdateId } = h.note() as Card;
+    h.cards.seenUpdate(h.id, lifecycleId as string, currentUpdateId as string);
+    expect(h.cards.seenCards(h.taskId)).toHaveLength(1);
+    h.supervisor.pressNote(h.id);
+    expect(h.accepted()).toBe(h.id);
+    expect(h.later()).toEqual({ kind: "missing" });
+
+    h.supervisor.cardActions.bringBackNote(h.id);
+    expect(h.later()).toEqual({ kind: "missing" });
+  });
+
+  it("answers that question once its author revises it after the return", async () => {
+    const h = await questionBetweenPressAndReturn();
+    clock.now += 1_000;
+    await h.emitCard.run({ ...NOTE, title: "The meter and the old one send kWh", answering: true });
+    await h.endTurn();
+    h.supervisor.pressNote(h.id);
+    expect(h.tasks.capture.getAsk("later")?.answerCardId).toBe(h.id);
   });
 
   it("marks the press Reverted in the conversation, and offers the way back only on the press that closed the note", async () => {

@@ -1,6 +1,7 @@
 import type { Card } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import type { ClosingGotIt } from "../storage/noteReturnRead";
+import type { NoteReturnMark } from "./cardEvidence";
 import type { CardServiceHost } from "./cardStackTypes";
 
 /** One note back on the stack, with the press of Got it its return reversed. */
@@ -10,7 +11,7 @@ export type ReturnedNote = { card: Card; press?: string };
 export type NoteReturned = { card: string; note?: ReturnedNote };
 
 type NoteReturnStack = {
-  put(card: Card, undoes: string | undefined): void;
+  put(card: Card, returned: NoteReturnMark): void;
   topPriority(floor: number): number;
 };
 
@@ -18,8 +19,9 @@ type NoteReturnStack = {
  * A note the captain closed with Got it, brought back (docs/card-threads.md,
  * "Bringing back a note"): the same card reopened under its own id, so its
  * thread, files and reply field are its own, with what the press recorded
- * reversed in the same write. The first mate may ask for it on the captain's
- * words; an author never can (`CardEmits.refuseAnsweredRevision`).
+ * reversed in the same write. Coming back is no new showing of its words, so
+ * the return keeps when they were last offered. The first mate may ask for it
+ * on the captain's words; an author never can (`CardEmits.refuseAnsweredRevision`).
  */
 export class NoteReturns {
   constructor(
@@ -51,7 +53,10 @@ export class NoteReturns {
     const { minimized: _aside, awaiting: _held, sentBackAt: _sentBack, ...card } = stored;
     this.host.cardStore.transaction(() => {
       this.host.tasks.capture.undoAcceptedAnswers(card.id, gotIt?.accepted);
-      this.stack.put({ ...card, priority: this.stack.topPriority(card.priority) }, press);
+      this.stack.put(
+        { ...card, priority: this.stack.topPriority(card.priority) },
+        { ...(press ? { undoes: press } : {}), offeredAt: this.host.cardStore.offeredAt(stored) },
+      );
     });
     return { card, ...(press ? { press } : {}) };
   }

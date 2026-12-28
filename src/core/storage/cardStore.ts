@@ -61,7 +61,7 @@ import {
 import { type CardSearchSlice, type CardSearchSliceAnswer, selectCardSlice } from "./cardSearch";
 import { CardThreadStore, type ThreadSummary } from "./cardThreadStore";
 import type { AppDatabase } from "./db";
-import { type ClosingGotIt, closingGotIt, reversedGotIt } from "./noteReturnRead";
+import { type ClosingGotIt, closingGotIt, returnedOfferAt, reversedGotIt } from "./noteReturnRead";
 import { presentationRead } from "./presentationReads";
 import { QuietUpdates } from "./quietUpdates";
 import { prepared } from "./statements";
@@ -1411,6 +1411,20 @@ export class CardStore {
     offerId: string,
   ): { at: number; payload: CardObservationPayload<"offer"> } | undefined {
     return this.evidence.offer(cardId, offerId);
+  }
+
+  /**
+   * When the captain was last offered a card's words as they stand: its
+   * newest offer, else its creation. A note brought back keeps the time its
+   * words were offered before it closed, until its author revises it.
+   */
+  offeredAt(card: Pick<Card, "id" | "offerId" | "createdAt">): number {
+    if (!card.offerId) return card.createdAt;
+    return (
+      returnedOfferAt(this.db, card.id, card.offerId) ??
+      this.offer(card.id, card.offerId)?.at ??
+      card.createdAt
+    );
   }
 
   markCaptureEpoch(at: number, build?: string): void {

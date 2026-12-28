@@ -1637,6 +1637,12 @@ export const cardAvailabilityPayloadSchema = z.strictObject({
   predecessor: z.string().optional(),
   /** The press of Got it this lifecycle reverses, by its observation id (docs/card-evidence.md). */
   undoes: z.string().optional(),
+  /**
+   * On a lifecycle the captain opened by bringing a note back: when its words
+   * were last offered before that. A message sent since is one the note was
+   * not shown for (docs/task-capture.md, "A card that can answer it").
+   */
+  offeredAt: z.number().int().nonnegative().optional(),
 });
 
 export { type ChoiceCarriedRecord, choiceCarriedRecordSchema };

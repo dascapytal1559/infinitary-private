@@ -36,7 +36,7 @@ import type { SeenMergeAct } from "../storage/taskRecords";
 import { endingAnswers } from "./answerTaskResponse";
 import { CardBroadcast } from "./cardBroadcast";
 import { CardEmits, cardEmitter, FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
-import { CardEvidence, type CardInteractionEvidence } from "./cardEvidence";
+import { CardEvidence, type CardInteractionEvidence, type NoteReturnMark } from "./cardEvidence";
 import { CardFactsRefresh } from "./cardFactsRefresh";
 import type { FoldMark } from "./cardFold";
 import { cardPlaceOf } from "./cardPlace";
@@ -474,13 +474,9 @@ export class CardService {
     );
   }
 
-  /** When the captain was last offered the card as it stands: when it ended, else its newest offer, else its creation. */
+  /** When the captain was last offered the card's words as they stand: when it ended, else its offer (`CardStore.offeredAt`). */
   shownAt(card: Card): number {
-    return (
-      card.ended?.at ??
-      (card.offerId ? this.host.cardStore.offer(card.id, card.offerId)?.at : undefined) ??
-      card.createdAt
-    );
+    return card.ended?.at ?? this.host.cardStore.offeredAt(card);
   }
 
   /** A task's cards the captain saw, passing over lifecycles their author withdrew. */
@@ -1189,7 +1185,7 @@ export class CardService {
    * A host card that names no answerer gets the first mate here, the one door
    * every such card goes through (`hostCardGoingUp`).
    */
-  put(next: Card, options: { revise?: boolean; undoes?: string | undefined } = {}): void {
+  put(next: Card, options: { revise?: boolean; returned?: NoteReturnMark } = {}): void {
     // A revision keeps the open card's wait for an answer, as an author's
     // revision does (`CardEmit`): the store writes the row whole, and a hold
     // lost here would let a card shown while the first mate was down come
@@ -1211,7 +1207,7 @@ export class CardService {
     this.host.cardStore.transaction(() => {
       this.evidence.write(stamped, {
         ...(options.revise ? { revise: true } : {}),
-        undoes: options.undoes,
+        returned: options.returned,
         basis: "put",
         source: "host",
         cause: "put",

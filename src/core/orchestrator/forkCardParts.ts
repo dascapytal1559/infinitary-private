@@ -47,7 +47,7 @@ export function forkCardParts(
       }
     : {};
   const returns = new NoteReturns(host, cards, {
-    put: (card, undoes) => stack.put(card, { undoes }),
+    put: (card, returned) => stack.put(card, { returned }),
     topPriority: reach.topPriority,
   });
   return {

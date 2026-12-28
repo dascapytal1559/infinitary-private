@@ -31,6 +31,11 @@ const UNDOES = `SELECT json_extract(payload_json, '$.undoes') AS press FROM card
   WHERE card_id = ? AND lifecycle_id = ? AND kind = 'availability'
     AND json_extract(payload_json, '$.undoes') IS NOT NULL LIMIT 1`;
 
+// i18n-exempt: SQL, never shown to a person
+const RETURNED_OFFER = `SELECT json_extract(payload_json, '$.offeredAt') AS at FROM card_observations
+  WHERE card_id = ? AND offer_id = ? AND kind = 'availability'
+    AND json_extract(payload_json, '$.offeredAt') IS NOT NULL LIMIT 1`;
+
 type ClosedRow = { actions_json: string; press: string | null; payload_json: string | null };
 
 /**
@@ -68,4 +73,14 @@ export function reversedGotIt(
 ): string | undefined {
   const row = prepared(db, UNDOES).get(cardId, lifecycleId) as { press: string } | undefined;
   return row?.press;
+}
+
+/** When the words of an offer a note's return made were last offered before it; undefined for any other offer. */
+export function returnedOfferAt(
+  db: AppDatabase,
+  cardId: string,
+  offerId: string,
+): number | undefined {
+  const row = prepared(db, RETURNED_OFFER).get(cardId, offerId) as { at: number } | undefined;
+  return row?.at;
 }

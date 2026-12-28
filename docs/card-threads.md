@@ -279,6 +279,7 @@ The same write reverses what the press recorded:
   Got it keeps each message it marked answered, and the earlier note that had answered it, on its own observation (`gotIt`).
   The return gives each message what it held before, unless a newer card has answered it since.
   A press saved without that record reopens every message still answered by that note.
+  The returned words count as offered when they were before the note closed (`CardStore.offeredAt`), so neither the return, seeing it nor its next Got it answers a message sent since; a revision by its author is a new offer and can.
 - **What its crewmate was told** (`noteReturnTold.ts`).
   The line that the captain read the note leaves the lane when no turn was handed it.
   A crewmate that read it hears, once, at the start of its next turn, that the note is open again; the return starts no turn.

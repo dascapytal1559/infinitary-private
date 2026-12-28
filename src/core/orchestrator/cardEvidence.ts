@@ -66,8 +66,14 @@ type StageCause = CardObservationPayload<"availability">["cause"];
 type Opened = {
   lifecycle: "started" | "reopened" | "legacy-initial-snapshot";
   predecessor?: string;
-  /** The press of Got it a reopening reverses (`NoteReturns`). */
+} & NoteReturnMark;
+
+/** What a note brought back keeps of the opening it returns to (`NoteReturns`). */
+export type NoteReturnMark = {
+  /** The press of Got it the return reverses; absent when the note closed before presses were kept. */
   undoes?: string;
+  /** When its words were last offered before the return. */
+  offeredAt?: number;
 };
 
 type Stamped = { card: Card; offer: boolean; opened?: Opened };
@@ -137,8 +143,7 @@ export class CardEvidence {
       source: CardObservationSource;
       cause: StageCause;
       shown?: Card;
-      /** The press of Got it this write's reopening reverses. */
-      undoes?: string | undefined;
+      returned?: NoteReturnMark | undefined;
     },
   ): void {
     const store = this.host.cardStore;
@@ -150,7 +155,7 @@ export class CardEvidence {
     if (offer) this.noteOffer(card, how.basis, how.source);
     this.noteStage({ head: card, shown: how.shown ?? card }, how.cause, {
       source: how.source,
-      ...(opened ? { opened: how.undoes ? { ...opened, undoes: how.undoes } : opened } : {}),
+      ...(opened ? { opened: { ...opened, ...how.returned } } : {}),
     });
   }
 
