@@ -38,6 +38,7 @@ export function startHomeProjects({
   knowledge,
   store,
   signedInAs,
+  started,
 }: {
   repos: RepoRegistry;
   tasks: TaskService;
@@ -59,6 +60,12 @@ export function startHomeProjects({
   /** Where what the person answered about each project an organization brought in is kept. */
   store: ConstructorParameters<typeof ProjectGroups>[0]["store"];
   signedInAs: ConstructorParameters<typeof ProjectOrganizations>[0]["signedInAs"];
+  /** Handed what this fork builds beyond upstream's four (`forkHomeServices.ts`). */
+  started: (fork: {
+    projectIcons: ProjectIcons;
+    projectGroups: ProjectGroups;
+    ownersChanged: () => void;
+  }) => void;
 }) {
   const projectContributions = new ProjectContributions({
     repos,
@@ -193,11 +200,7 @@ export function startHomeProjects({
       if (repoId) void teamQueueLeft.look(repoId);
     }
   });
-  return {
-    projectContributions,
-    projectSetups,
-    projectChanges,
-    teamQueueLeft,
+  started({
     projectIcons,
     projectGroups,
     /** A sign-in changed, so which owner is the person's own may have. */
@@ -205,5 +208,6 @@ export function startHomeProjects({
       projectGroups.reconcile();
       groupsChanged();
     },
-  };
+  });
+  return { projectContributions, projectSetups, projectChanges, teamQueueLeft };
 }

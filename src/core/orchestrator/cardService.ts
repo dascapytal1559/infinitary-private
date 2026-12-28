@@ -51,7 +51,7 @@ import { endingAnswers } from "./answerTaskResponse";
 import { CardEmits, cardEmitter, FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
 import { CardEvidence, type CardInteractionEvidence } from "./cardEvidence";
 import { CardFactsRefresh } from "./cardFactsRefresh";
-import { cardFold, type FoldMark } from "./cardFold";
+import type { FoldMark } from "./cardFold";
 import { cardPlaceOf } from "./cardPlace";
 import { cardHostMarks } from "./cardProjects";
 import { CardRelease } from "./cardRelease";
@@ -71,6 +71,7 @@ import {
 } from "./cardThreads";
 import { costCardId } from "./costLimits";
 import { ENDED_STAYS, EndedCards } from "./endedCards";
+import { forkCardParts } from "./forkCardParts";
 import { HostCardStack } from "./hostCardStack";
 import { withHostAnswerer } from "./hostCards";
 import {
@@ -79,7 +80,7 @@ import {
   cardHoldingAnswer,
   cardKeepingOpen,
 } from "./keepsOpen";
-import { isLandedCard, LandedCard } from "./landedCard";
+import { isLandedCard, type LandedCard } from "./landedCard";
 import { PutOffs } from "./putOffs";
 import type { WakeCard } from "./reportWakes";
 import { asksAbout, reviewedTaskOf } from "./reviewCard";
@@ -150,8 +151,8 @@ export class CardService {
   readonly ended: EndedCards;
   /** Each automation rule's one card, listing the crew's asks its runs led to (docs/automation.md, "A run's card"). */
   readonly runs: RunCards;
-  /** The one note listing every change that merged on its own (docs/card-authoring.md, "The Landed card"). */
   readonly landed: LandedCard;
+  private readonly fork: ReturnType<typeof forkCardParts>;
   /** What the stage holds back on each open card (`CardStage`). */
   private readonly stage = new CardStage();
   /** A held merge card's recheck is queued for after the current record change. */
@@ -206,6 +207,11 @@ export class CardService {
       crewmateAnswers: (card, taskId) => this.threads.crewmateAnswers(card, taskId),
       putOffBack: (cardId) => this.putOffs.heldBack(cardId),
     });
+    this.fork = forkCardParts(host, this.cards, this, {
+      topPriority: (floor) => this.topPriority(floor),
+      showNow: (cardId) => this.releases.now(cardId),
+      read: (card, sent, heard) => this.readNote(card, GOT_IT, sent, "note-read", heard),
+    });
     this.putOffs = new PutOffs({
       now: host.now,
       tasks: host.tasks,
@@ -219,24 +225,7 @@ export class CardService {
         const back = this.cards.get(card.id);
         if (draft && back) host.giveBackDraft?.(card.id, back.lifecycleId, draft);
       },
-      ...(host.wakeAuthor
-        ? {
-            wakeFirst: {
-              raiseHeld: ({ minimized: _aside, ...card }, draft) => {
-                this.put({
-                  ...card,
-                  awaiting: "close-out",
-                  priority: this.topPriority(card.priority),
-                });
-                const back = this.cards.get(card.id);
-                if (draft && back) host.giveBackDraft?.(card.id, back.lifecycleId, draft);
-              },
-              held: (cardId) => this.cards.get(cardId)?.awaiting === "close-out",
-              showNow: (cardId) => this.releases.now(cardId),
-              wakeAuthor: host.wakeAuthor,
-            },
-          }
-        : {}),
+      ...this.fork.wakeFirst,
     });
     this.order = new StackOrder(host, this.cards, this, {
       staged: (card) => this.stageVersion(card),
@@ -255,16 +244,7 @@ export class CardService {
       put: (card, options) => this.put(card, options),
       takeDown: (id, reason) => this.takeDown(id, reason),
     });
-    this.landed = new LandedCard({
-      cards: () => this.cards.values(),
-      shown: (id) => this.shown(id),
-      get: (id) => this.cards.get(id),
-      task: (id) => host.tasks.get(id),
-      landedAt: (card) => host.landedAt?.(card),
-      now: host.now,
-      put: (card, options) => this.put(card, options),
-      takeDown: (id, reason) => this.takeDown(id, reason),
-    });
+    this.landed = this.fork.landed;
     const stack: CardStack = {
       cards: this.cards,
       stage: this.stage,
@@ -604,33 +584,13 @@ export class CardService {
    */
   pressNote(card: Card, submission?: unknown): "done" | "got-it" | undefined {
     if (!this.cards.has(card.id) || cardPresentation(card) !== "note") return undefined;
-    if (isLandedCard(card.id)) {
-      this.pressLanded(card, submission);
-      return "got-it";
-    }
+    if (isLandedCard(card.id)) return this.landed.press(card, submission);
     if (card.taskId && this.answerNoteForTask(card.taskId)?.id === card.id) {
       this.finishAnswer(card.taskId, submission);
       return "done";
     }
     this.readNote(card, GOT_IT, submission, "note-read");
     return "got-it";
-  }
-
-  /**
-   * Got it on the Landed card (docs/card-authoring.md, "The Landed card"):
-   * each story note it read is read as its own Got it reads it, and the
-   * card leaves as read. A line that landed after the captain first saw
-   * the card stays, and goes up on a new Landed card at the next push.
-   * Answers the notes it read, whose authors hear the read.
-   */
-  pressLanded(card: Card, submission?: unknown): Card[] {
-    const offer = (submission as { offerId?: unknown } | undefined)?.offerId;
-    const read = this.landed.clearing(card, typeof offer === "string" ? offer : undefined);
-    for (const note of read)
-      if (this.cards.has(note.id)) this.readNote(note, GOT_IT, submission, "note-read");
-    this.readNote(card, GOT_IT, submission, "note-read", false);
-    this.landed.cleared();
-    return read;
   }
 
   /**
@@ -793,14 +753,7 @@ export class CardService {
         // Decline joins after the change marks, which compare the author's versions.
         ...withAppDecline(this.evidence.withChanges(this.onTheStage(staged))),
         ...this.evidence.updateState(staged),
-        ...(staged.author === "crewmate" && staged.modelId
-          ? {
-              writtenAt: this.host.cardStore.writtenAt(
-                staged,
-                staged.body === this.cards.get(staged.id)?.body,
-              ),
-            }
-          : {}),
+        ...this.fork.writtenAt(staged),
         seen: staged.lifecycleId
           ? this.host.cardStore.lastSeenOffer(staged.id, staged.lifecycleId) !== undefined
           : false,
@@ -1003,8 +956,7 @@ export class CardService {
   }
 
   waitingVersion(id: string): string | undefined {
-    const card = this.cards.get(id);
-    return card && this.stage.waitingVersion(card);
+    return this.stage.waitingVersion(this.cards.get(id));
   }
 
   /**
@@ -1161,13 +1113,7 @@ export class CardService {
         ? this.requiredActions.firstmateCloseRefusal(card)
         : undefined;
     if (stepRefusal) throw new Error(seatWords(stepRefusal));
-    const fold = cardFold(actor, card, mark, {
-      open: (into) => this.cards.get(into),
-      store: this.host.cardStore,
-      tasks: this.host.tasks,
-      thread: () => this.thread(id).messages,
-      unsent: () => this.host.keptDraft?.(id, true) !== undefined,
-    });
+    const fold = this.fork.fold(actor, card, mark);
     if (card.ended) return this.ended.closeAsked(card, fold);
     const why = reason?.trim() || "closed";
     const shown = this.snapshot().find((entry) => entry.id === id);
@@ -1346,7 +1292,7 @@ export class CardService {
 
   /** A crewmate's line in a card's thread, its `reply` output (`CardThreads`). */
   replyFromCrewmate(...args: Parameters<CardThreads["replyFromCrewmate"]>): string {
-    return this.threads.replyFromCrewmate(...args);
+    return this.fork.typedLine(...args) ?? this.threads.replyFromCrewmate(...args);
   }
 
   /** Whether a captain reply on this open card still waits for its answer. */
@@ -1786,14 +1732,11 @@ export class CardService {
   }
 
   /**
-   * The cards the views draw only as a row of another card - a run card's
-   * rows and the Landed card's lines (`LandedCard`) - each brought in step
-   * with the stack first, so a card is hidden only while one shows it.
+   * The cards the views draw only on a run card: the run cards brought in
+   * step with the stack first, so a card is hidden only while one shows it.
    */
   runCardRows(): ReadonlySet<string> {
-    const lines = this.landed.reconcile();
-    const rows = this.runs.reconcile();
-    return lines.size === 0 ? rows : new Set([...rows, ...lines]);
+    return this.fork.cardRows(() => this.runs.reconcile());
   }
 
   /** An open card as the views draw it, with the words no reader in the crew is given (`EndedCards.stack`). */

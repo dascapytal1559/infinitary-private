@@ -57,9 +57,9 @@ export class CardStage {
    * an earlier one until its writer's turn ends (`StageHold.shown`). The
    * one fact every agent read and receipt names it from.
    */
-  waitingVersion(card: Card): string | undefined {
-    const { shown } = this.of(card);
-    return shown && shown.offerId !== card.offerId ? card.offerId : undefined;
+  waitingVersion(card: Card | undefined): string | undefined {
+    const shown = card && this.of(card).shown;
+    return shown && shown.offerId !== card?.offerId ? card?.offerId : undefined;
   }
 
   hold(card: Card, parts: StageHold): void {

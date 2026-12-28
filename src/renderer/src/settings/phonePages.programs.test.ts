@@ -1,7 +1,7 @@
 import { type ProgramsReading, programsReadingSchema } from "@shared/programs";
 import { describe, expect, it } from "vitest";
 import printed from "../../../../tests/fixtures/programs-reading.json";
-import { programPage, programsPage } from "./phonePages";
+import { programPage, programsPage } from "./phoneForkPages";
 
 /**
  * INF-489's approved plan, part iphone-programs: a Find field, To look at,

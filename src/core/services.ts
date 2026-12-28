@@ -10,7 +10,6 @@ import { BOARD_RECENT_MS } from "@shared/tasks";
 import { closeInterruptedSetups } from "./accounts/clientSetup";
 import { startHomeAccountCards } from "./accounts/homeAccountCards";
 import { startHomeAccountUpkeep } from "./accounts/homeAccountUpkeep";
-import { ApnsClient } from "./apnsClient";
 import { initAttachmentsDir } from "./attachments";
 import { afterDueTimers, recoverAtBoot, sweepAtBoot } from "./bootRecovery";
 import { startHomeBrowsers } from "./browser/homeBrowsers";
@@ -39,6 +38,7 @@ import { startHomeFiles } from "./files/homeFiles";
 import { startFirstLaunch } from "./firstLaunch";
 import { startHomeForges } from "./forge/homeForges";
 import { startHomeSignIns } from "./forge/signInValues";
+import { startForkHomeServices } from "./forkHomeServices";
 import { startHomeFreezeRecorder } from "./freeze/homeRecorder";
 import { bootedAt } from "./helper/lock";
 import { startHomeAccounts } from "./homeAccountStartup";
@@ -84,11 +84,9 @@ import { watchHomeLaunch } from "./personal/homeLaunchWatch";
 import { homePanelFiles, startHomePersonal } from "./personal/homePersonal";
 import { PanelOutsideData } from "./personal/panelOutsideData";
 import { PersonalStore } from "./personal/personalStore";
-import { phonePushKeys as createPhonePushKeys } from "./phonePushKey";
 import { standInCatalog } from "./pi/modelRuntime";
 import { PiAuthService } from "./pi/piAuth";
 import { attachComputerNotices } from "./placed/computerNotices";
-import { ComputerReadings } from "./placed/computerReadings";
 import { startHomeAutomaticPlacement } from "./placed/homeAutomaticPlacement";
 import { startHomeAwake } from "./placed/homeAwake";
 import { startHomeFseventsd } from "./placed/homeFseventsd";
@@ -103,8 +101,6 @@ import { crewApprovals } from "./policy/crewApprovals";
 import { startHomePolicy } from "./policy/homePolicy";
 import { startLocalYes } from "./policy/localYesWiring";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
-import { programsListAt } from "./programs/programsList";
-import { homeProgramUpdates } from "./programUpdates/homeProgramUpdates";
 import { type BudgetCopy, budgetCopiesOf, withBudgetRows } from "./quota/budgetRows";
 import { lateHomeCredits, startHomeCredits } from "./quota/homeCredits";
 import { claudeLoginFoldersOf, startHomeQuota } from "./quota/homeQuota";
@@ -149,7 +145,6 @@ import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { startHomeUpdateChecker } from "./update/homeUpdateChecker";
 import { homeOrgTelemetry } from "./usageReport/homeUsageReport";
 import { adoptBundledGit } from "./workspace/bundledGit";
-import type { ProjectGroups } from "./workspace/projectGroups";
 import { sshHostName } from "./workspace/sshHostName";
 
 /**
@@ -355,14 +350,14 @@ async function buildServices(
   });
   const activity = new ActivityStore(db);
   let closingResolutionOf: (taskId: string) => CardResolution | undefined = () => undefined;
-  let groupsHere: ProjectGroups | undefined;
+  const fork = startForkHomeServices({ db, settings });
   const knowledge = startHomeKnowledge({
     db,
     paths,
     repos,
     tasks,
     closingResolutionOf: (taskId) => closingResolutionOf(taskId),
-    groups: () => groupsHere,
+    groups: fork.groups,
     broadcastEvent: (event) => broadcastEvent(event),
     now: ticker.now,
   });
@@ -533,8 +528,6 @@ async function buildServices(
   const starter = starterDir ? readStarterSession(starterDir.trim()) : null;
   startTimings.mark("stores-quota");
   const sourceComputer = await ownComputerName({ packaged: host.app.packaged, env: process.env });
-  // A week of each computer's readings, kept from the shared feed's pushes (FORK.md).
-  const computerReadings = new ComputerReadings({ db });
   // The home's devices, each named where they are taken apart below (docs/devices.md).
   const homeDevices = await startHomeDevices({
     ownName: sourceComputer,
@@ -548,7 +541,7 @@ async function buildServices(
     tasks,
     shellGroups,
     emit,
-    readings: (view) => computerReadings.observe(view),
+    readings: (view) => fork.computerReadings.observe(view),
     broadcastEvent,
     // A computer's Codex and Grok lists are judged by this Mac's rail.
     protectedIds: (providerId) => slots.protectedIds(providerId),
@@ -640,13 +633,20 @@ async function buildServices(
     });
   taskFacts.cost = usage.taskCostOf;
   const homeName = (): string => devices.names.own() ?? sourceComputer;
-  const programUpdates = homeProgramUpdates({
+  const { notifier, someoneHere } = startHomeNotifier({
+    host,
+    settings,
+    devices,
+    relayUrl: standIns.pushRelayUrl,
+    phonePushKeys: fork.phonePushKeys,
+    remoteAccessSignal: () => policy.remoteAccessSignal(["phones"]),
+    tasks,
+    repos,
+    cardStore,
+    board: () => taskProtocol.builtBoard(),
     homeName,
-    devices: () => devices.list(),
-    work: workDevices,
-    own,
-    releasesOrigin: standIns.programReleasesUrl,
   });
+  atHome = () => someoneHere.atHome();
   const sourceLocation = {
     isPackaged: host.app.packaged,
     resourcesPath: host.app.resourcesDir,
@@ -699,26 +699,7 @@ async function buildServices(
   // Secrets is built after the crew it raises cards through, so these keys reach it late.
   const secretKeys = lateSecretKeys(() => host.secrets !== undefined);
   const integrationKeys = usageRoutes.keys(secretKeys.keys);
-  // The Apple push key behind direct phone pushes (docs/phone-push.md, "Direct pushes").
-  const phonePushKeys = createPhonePushKeys({
-    secrets: integrationKeys,
-    settings,
-    apns: new ApnsClient(),
-  });
-  const { notifier, someoneHere } = startHomeNotifier({
-    host,
-    settings,
-    devices,
-    relayUrl: standIns.pushRelayUrl,
-    phonePushKeys,
-    remoteAccessSignal: () => policy.remoteAccessSignal(["phones"]),
-    tasks,
-    repos,
-    cardStore,
-    board: () => taskProtocol.builtBoard(),
-    homeName,
-  });
-  atHome = () => someoneHere.atHome();
+  fork.keepPushKeys(integrationKeys);
   vault.keepCustomKeysIn(integrationKeys, (draftId) =>
     computerPort.at(null).signIns.custom.save(draftId, false),
   );
@@ -1137,15 +1118,7 @@ async function buildServices(
     addedChanged: () => emit("inf:settings:added:changed", {}),
   });
   startTimings.mark("crew-plugins");
-  const {
-    projectContributions,
-    projectSetups,
-    projectChanges,
-    teamQueueLeft,
-    projectIcons,
-    projectGroups,
-    ownersChanged,
-  } = startHomeProjects({
+  const { projectContributions, projectSetups, projectChanges, teamQueueLeft } = startHomeProjects({
     repos,
     tasks,
     devices: () => devices.list(),
@@ -1158,14 +1131,8 @@ async function buildServices(
     projectRunbooks,
     projectPanels,
     workspace,
-    probe: host.mediaProbe,
-    knowledge,
-    store: settings,
-    // The kept sign-in names its login before its first health read, so the person's own projects never ring together at start.
-    signedInAs: (host) => forgeSignIns.signInOn(host)?.login ?? null,
+    ...fork.projectArgs(host.mediaProbe, knowledge, forgeSignIns, taskFacts),
   });
-  groupsHere = projectGroups;
-  taskFacts.groupOf = (projectId) => projectGroups.ringOf(projectId);
   // A sign-in where projects live, as the captain meets it (PR 1.2), and
   // the first read of every sign-in, below the UI.
   forges.attachCrew({
@@ -1174,7 +1141,7 @@ async function buildServices(
     broadcastEvent,
     settings,
     resumeProjectSetups: (host) => projectSetups.resumeAfterSignIn(host),
-    signInReads: ownersChanged,
+    signInReads: fork.ownersChanged,
   });
   // The quiet-crewmate watchdog (P4): a stalled turn surfaces instead of
   // spinning forever; escalation only, never an automatic interrupt.
@@ -1706,10 +1673,7 @@ async function buildServices(
       stopAccountIntervals();
       // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").
       notifier.stop();
-      // A build of the fork stops any build it is making (FORK.md).
-      updateChecker.dispose?.();
-      // The minute under way is kept as far as it went (FORK.md).
-      computerReadings.dispose();
+      fork.stop(updateChecker);
       // Each shared card's owner connection to the share service.
       cardLinkInput.stop();
       return usageRoutes.stop(() => usage.usageReporter.stop().then(() => org.telemetry.stop()));
@@ -1761,8 +1725,6 @@ async function buildServices(
     projectChanges,
     settingPress,
     teamQueueLeft,
-    projectIcons,
-    projectGroups,
     batches,
     workspace,
     forges: forgeSignIns,
@@ -1788,9 +1750,7 @@ async function buildServices(
     keptRunning,
     leftovers: leftoverPrograms,
     webSearchKeys,
-    phonePushKeys,
-    programUpdates,
-    programs: programsListAt(),
+    ...fork.services({ homeName, devices: () => devices.list(), work: workDevices, own, standIns }),
     ...homeCalls,
     images,
     forgeChanges: forges.changes,

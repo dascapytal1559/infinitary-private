@@ -1694,7 +1694,11 @@ The on-screen words say merged, never landed, as the vocabulary asks (`.claude/s
 
 The captain's first sighting of a lifecycle of the card fixes the lines its Got it reads (`CardService.seenUpdate` calls `LandedCard.seen`).
 A line that merged after that goes under a dashed accent line, "Merged while you read · stays for next time", and the foot names how many Got it clears.
-Got it reads each of those notes as its own Got it reads it, so its crewmate hears the read (`CrewSupervisor.pressNote`, `CardService.pressLanded`), and the card leaves as read; the lines left go up on a new Landed card.
+Got it reads each of those notes as its own Got it reads it,
+so its crewmate hears the read (`CrewSupervisor.pressNote`,
+`LandedCard.press`),
+and the card leaves as read;
+the lines left go up on a new Landed card.
 Without a sighting, Got it reads the lines its offer drew.
 The read set lives only in the app's memory, so after a restart every line is above the line.
 A line whose note leaves another way, such as its author closing it, leaves the card, and the card leaves once no line is left.

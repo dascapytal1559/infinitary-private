@@ -37332,6 +37332,170 @@ ${AUTOMATION_SHEET_WORDS.taskEventPreview}`;
   function saysNotActive(seat, view) {
     return seat !== void 0 && !seat.inUse && !view.signIn && view.kind !== "paused" && view.kind !== "auth" && view.kind !== "disconnected";
   }
+  const programMark = (program2) => program2.problems.length > 0 ? "warn" : program2.running && program2.last_seen === null ? "ok" : "ring";
+  const COMPUTER_ID = "computer:";
+  const lastSeenWords = (computer) => computer.last_read === null ? settingsProgramsNeverRead() : settingsProgramsLastSeen({ time: programTime(computer.last_read) });
+  function programsStatus({ view, home, now, reading, away, askFailedAt }) {
+    const at = view.reading ? view.reading.read_at * 1e3 : null;
+    const age = at === null ? null : settingsProgramsLastRead({ age: ageWords(at, now) });
+    if (away)
+      return [taskStatusComputerOutOfReach({ computer: home }), age].filter(Boolean).join(" · ");
+    const failedAt = Math.max(view.failedAt ?? 0, askFailedAt ?? 0);
+    const newer = reading ? settingsProgramsReading() : failedAt ? settingsProgramsFailed({ time: programTime(failedAt / 1e3) }) : null;
+    return [newer, age].filter(Boolean).join(" ");
+  }
+  function programsPage(input) {
+    const { view, find } = input;
+    const list = view.reading;
+    const page2 = {
+      refresh: settingsProgramsRefresh(),
+      status: programsStatus(input)
+    };
+    if (!list) return { ...page2, summary: settingsProgramsNotReadYet(), find: null, groups: [] };
+    const { unread, look, groups } = programsShown(list, find);
+    const row = (program2) => ({
+      id: program2.id,
+      name: program2.name,
+      mark: programMark(program2),
+      lines: program2.problems.length > 0 ? reasonFittings(program2) : scheduleFittings(program2)
+    });
+    const toLookAt = [
+      ...unread.map((computer) => ({
+        id: `${COMPUTER_ID}${computer.id}`,
+        name: computer.name,
+        mark: "warn",
+        lines: [
+          settingsProgramsComputerUnread({ why: computer.error ?? "" }),
+          settingsProgramsComputerNotRead()
+        ]
+      })),
+      ...look.map(row)
+    ];
+    const shown = [
+      ...toLookAt.length > 0 ? [{ id: "to-look-at", label: settingsProgramsToLookAt(), rows: toLookAt }] : [],
+      ...groups.map((group) => ({
+        id: `group:${group.id}`,
+        label: group.name,
+        rows: group.programs.map(row),
+        ...group.cannotRead ? { note: group.cannotRead } : {}
+      }))
+    ];
+    return {
+      ...page2,
+      summary: [
+        formatNumber(list.count),
+        list.to_look_at > 0 ? settingsProgramsToLookAtCount({ count: list.to_look_at }) : settingsProgramsNothingToLookAt()
+      ].join(" · "),
+      find: settingsProgramsFind({ count: list.count }),
+      groups: shown.map((group) => ({ ...group, count: formatNumber(group.rows.length) })),
+      ...shown.length > 0 ? {} : { empty: find.trim() ? settingsProgramsNoMatch() : settingsProgramsNoneListed() }
+    };
+  }
+  function programPage(input) {
+    const { id } = input;
+    const list = input.view.reading;
+    const ask = (name) => ({
+      label: settingsProgramsAsk(),
+      draft: settingsProgramsAbout({ name })
+    });
+    const computer = list?.computers.find((one) => one.error && `${COMPUTER_ID}${one.id}` === id);
+    if (computer) {
+      return {
+        program: {
+          id,
+          title: computer.name,
+          mark: "warn",
+          state: lastSeenWords(computer),
+          reasons: [settingsProgramsComputerUnread({ why: computer.error ?? "" })],
+          facts: [],
+          ask: ask(computer.name)
+        }
+      };
+    }
+    const program2 = list?.programs.find((one) => one.id === id);
+    if (!list || !program2) return { program: null };
+    const time2 = (at) => at === null ? null : programTime(at);
+    const parts = partsWords(program2, list);
+    const facts = [
+      [settingsProgramsPurpose(), program2.purpose],
+      [settingsProgramsCommand(), program2.command, { mono: true }],
+      [settingsProgramsLastRun(), time2(program2.last_run)],
+      [settingsProgramsNextRun(), time2(program2.next_run)],
+      [settingsProgramsResult(), program2.result],
+      [settingsProgramsParts(), parts, { lines: parts.split("\n") }],
+      [settingsProgramsLog(), program2.log, { mono: true }],
+      [settingsProgramsStop(), program2.stop, { mono: true }]
+    ];
+    return {
+      program: {
+        id,
+        title: program2.name,
+        mark: programMark(program2),
+        state: capitalized(
+          [
+            programState(program2),
+            program2.schedule,
+            list.computers.find((one) => one.id === program2.computer)?.name
+          ].filter(Boolean).join(" · ")
+        ),
+        reasons: program2.problems.map(capitalized),
+        facts: facts.flatMap(([term, value, more]) => value ? [{ term, value, ...more }] : []),
+        ask: ask(program2.name)
+      }
+    };
+  }
+  function featuresPage(input) {
+    const { areas, find } = input;
+    const count = areas.reduce((sum, area) => sum + area.features.length, 0);
+    const listed = areas.flatMap((area) => {
+      const rows = area.features.filter((feature) => holdsEveryWord(find, feature.name, feature.summary, feature.why)).map((feature) => ({
+        id: feature.id ?? feature.name,
+        name: feature.name,
+        ...feature.starred ? { starred: true } : {}
+      }));
+      return rows.length > 0 ? [
+        {
+          id: area.area,
+          label: area.area,
+          count: formatNumber(rows.length),
+          rows,
+          quiet: area.superseded
+        }
+      ] : [];
+    });
+    return {
+      find: settingsForkFind({ count }),
+      listed,
+      ...count > 0 && listed.length === 0 ? { noMatch: settingsForkNoMatch() } : {}
+    };
+  }
+  function featurePage(input) {
+    for (const area of input.areas) {
+      const feature = area.features.find((one) => (one.id ?? one.name) === input.id);
+      if (!feature) continue;
+      return {
+        feature: {
+          id: input.id,
+          ...feature.id ? { item: feature.id } : {},
+          title: feature.name,
+          state: area.area,
+          words: feature.summary,
+          ...feature.why ? {
+            why: {
+              title: area.superseded ? settingsForkUpstreamBuilt() : cardHeadingWhy(),
+              words: feature.why
+            }
+          } : {},
+          ask: {
+            label: settingsListAskAboutThis(),
+            draft: settingsProgramsAbout({ name: feature.name })
+          },
+          ...feature.starred === void 0 ? {} : { starred: feature.starred }
+        }
+      };
+    }
+    return { feature: null };
+  }
   function namedProjectAccount(account, where) {
     const named = settingsProjectsAccountsName({
       provider: catalogEntry(account.providerId)?.name ?? account.providerId,
@@ -38528,170 +38692,6 @@ ${file.after}`);
       state: serves ? settingsRunbooksOn() : settingsRunbooksOff(),
       ...look || serves ? {} : { end: settingsRunbooksOff() }
     };
-  }
-  const programMark = (program2) => program2.problems.length > 0 ? "warn" : program2.running && program2.last_seen === null ? "ok" : "ring";
-  const COMPUTER_ID = "computer:";
-  const lastSeenWords = (computer) => computer.last_read === null ? settingsProgramsNeverRead() : settingsProgramsLastSeen({ time: programTime(computer.last_read) });
-  function programsStatus({ view, home, now, reading, away, askFailedAt }) {
-    const at = view.reading ? view.reading.read_at * 1e3 : null;
-    const age = at === null ? null : settingsProgramsLastRead({ age: ageWords(at, now) });
-    if (away)
-      return [taskStatusComputerOutOfReach({ computer: home }), age].filter(Boolean).join(" · ");
-    const failedAt = Math.max(view.failedAt ?? 0, askFailedAt ?? 0);
-    const newer = reading ? settingsProgramsReading() : failedAt ? settingsProgramsFailed({ time: programTime(failedAt / 1e3) }) : null;
-    return [newer, age].filter(Boolean).join(" ");
-  }
-  function programsPage(input) {
-    const { view, find } = input;
-    const list = view.reading;
-    const page2 = {
-      refresh: settingsProgramsRefresh(),
-      status: programsStatus(input)
-    };
-    if (!list) return { ...page2, summary: settingsProgramsNotReadYet(), find: null, groups: [] };
-    const { unread, look, groups } = programsShown(list, find);
-    const row = (program2) => ({
-      id: program2.id,
-      name: program2.name,
-      mark: programMark(program2),
-      lines: program2.problems.length > 0 ? reasonFittings(program2) : scheduleFittings(program2)
-    });
-    const toLookAt = [
-      ...unread.map((computer) => ({
-        id: `${COMPUTER_ID}${computer.id}`,
-        name: computer.name,
-        mark: "warn",
-        lines: [
-          settingsProgramsComputerUnread({ why: computer.error ?? "" }),
-          settingsProgramsComputerNotRead()
-        ]
-      })),
-      ...look.map(row)
-    ];
-    const shown = [
-      ...toLookAt.length > 0 ? [{ id: "to-look-at", label: settingsProgramsToLookAt(), rows: toLookAt }] : [],
-      ...groups.map((group) => ({
-        id: `group:${group.id}`,
-        label: group.name,
-        rows: group.programs.map(row),
-        ...group.cannotRead ? { note: group.cannotRead } : {}
-      }))
-    ];
-    return {
-      ...page2,
-      summary: [
-        formatNumber(list.count),
-        list.to_look_at > 0 ? settingsProgramsToLookAtCount({ count: list.to_look_at }) : settingsProgramsNothingToLookAt()
-      ].join(" · "),
-      find: settingsProgramsFind({ count: list.count }),
-      groups: shown.map((group) => ({ ...group, count: formatNumber(group.rows.length) })),
-      ...shown.length > 0 ? {} : { empty: find.trim() ? settingsProgramsNoMatch() : settingsProgramsNoneListed() }
-    };
-  }
-  function programPage(input) {
-    const { id } = input;
-    const list = input.view.reading;
-    const ask = (name) => ({
-      label: settingsProgramsAsk(),
-      draft: settingsProgramsAbout({ name })
-    });
-    const computer = list?.computers.find((one) => one.error && `${COMPUTER_ID}${one.id}` === id);
-    if (computer) {
-      return {
-        program: {
-          id,
-          title: computer.name,
-          mark: "warn",
-          state: lastSeenWords(computer),
-          reasons: [settingsProgramsComputerUnread({ why: computer.error ?? "" })],
-          facts: [],
-          ask: ask(computer.name)
-        }
-      };
-    }
-    const program2 = list?.programs.find((one) => one.id === id);
-    if (!list || !program2) return { program: null };
-    const time2 = (at) => at === null ? null : programTime(at);
-    const parts = partsWords(program2, list);
-    const facts = [
-      [settingsProgramsPurpose(), program2.purpose],
-      [settingsProgramsCommand(), program2.command, { mono: true }],
-      [settingsProgramsLastRun(), time2(program2.last_run)],
-      [settingsProgramsNextRun(), time2(program2.next_run)],
-      [settingsProgramsResult(), program2.result],
-      [settingsProgramsParts(), parts, { lines: parts.split("\n") }],
-      [settingsProgramsLog(), program2.log, { mono: true }],
-      [settingsProgramsStop(), program2.stop, { mono: true }]
-    ];
-    return {
-      program: {
-        id,
-        title: program2.name,
-        mark: programMark(program2),
-        state: capitalized(
-          [
-            programState(program2),
-            program2.schedule,
-            list.computers.find((one) => one.id === program2.computer)?.name
-          ].filter(Boolean).join(" · ")
-        ),
-        reasons: program2.problems.map(capitalized),
-        facts: facts.flatMap(([term, value, more]) => value ? [{ term, value, ...more }] : []),
-        ask: ask(program2.name)
-      }
-    };
-  }
-  function featuresPage(input) {
-    const { areas, find } = input;
-    const count = areas.reduce((sum, area) => sum + area.features.length, 0);
-    const listed = areas.flatMap((area) => {
-      const rows = area.features.filter((feature) => holdsEveryWord(find, feature.name, feature.summary, feature.why)).map((feature) => ({
-        id: feature.id ?? feature.name,
-        name: feature.name,
-        ...feature.starred ? { starred: true } : {}
-      }));
-      return rows.length > 0 ? [
-        {
-          id: area.area,
-          label: area.area,
-          count: formatNumber(rows.length),
-          rows,
-          quiet: area.superseded
-        }
-      ] : [];
-    });
-    return {
-      find: settingsForkFind({ count }),
-      listed,
-      ...count > 0 && listed.length === 0 ? { noMatch: settingsForkNoMatch() } : {}
-    };
-  }
-  function featurePage(input) {
-    for (const area of input.areas) {
-      const feature = area.features.find((one) => (one.id ?? one.name) === input.id);
-      if (!feature) continue;
-      return {
-        feature: {
-          id: input.id,
-          ...feature.id ? { item: feature.id } : {},
-          title: feature.name,
-          state: area.area,
-          words: feature.summary,
-          ...feature.why ? {
-            why: {
-              title: area.superseded ? settingsForkUpstreamBuilt() : cardHeadingWhy(),
-              words: feature.why
-            }
-          } : {},
-          ask: {
-            label: settingsListAskAboutThis(),
-            draft: settingsProgramsAbout({ name: feature.name })
-          },
-          ...feature.starred === void 0 ? {} : { starred: feature.starred }
-        }
-      };
-    }
-    return { feature: null };
   }
   const PHONE_PAGES = {
     intelligence: intelligencePage,

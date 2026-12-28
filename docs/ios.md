@@ -1940,7 +1940,12 @@ A row that waits for a sign-in says where to sign in, by the computer's name; th
 The computer's Web search list (`docs/web-search.md`) is not on it: the page lists accounts only.
 
 Automation, Runbooks, Features and Programs read alike (INF-489's approved plan, Split): a Find field whose hint counts what it looks through, then each group under its head and count, one 44 pt row per entry, and one page per entry with its state line, words and facts (`PhoneListPage`).
-`phonePages.ts` words every row, group and count (`automationPage`, `runbooksPage`, `featuresPage`), and Find keeps the entries holding every word typed, as `holdsEveryWord` reads them for Programs too.
+`phonePages.ts` and `phoneForkPages.ts` word every row,
+group and count (`automationPage`,
+`runbooksPage`,
+`featuresPage`),
+and Find keeps the entries holding every word typed,
+as `holdsEveryWord` reads them for Programs too.
 A row's mark is a diamond on an entry to look at and otherwise its status dot; the row presses nothing but its page, which holds the entry's switch, action or star.
 
 Automation's rows are always two lines: the name, then the desktop list's own second line (`automationRuleLine`, which `AutomationTab.tsx` reads too), the schedule led by the state, or on a failing rule its reason in the warning color, each in the longest of its wordings that fits.
@@ -2002,7 +2007,11 @@ Every row and control on these pages is a keyboard stop (`PhoneStopsPage`): the 
 ## Settings → Programs
 
 Programs, marked Fork, is Settings → Programs of the computer the phone controls, read only (`docs/programs-list.md`).
-It reads `inf:programs:list`, and `programsPage` and `programPage` (`phonePages.ts`) word it from the rules the desktop's section uses, so both show the same programs, times and reasons (`PhoneSettings`, `PhoneProgramsPage.swift` on `PhoneListPage`).
+It reads `inf:programs:list`,
+and `programsPage` and `programPage` (`phoneForkPages.ts`) word it from the rules the desktop's section uses,
+so both show the same programs,
+times and reasons (`PhoneSettings`,
+`PhoneProgramsPage.swift` on `PhoneListPage`).
 As Settings opens, the phone reads what the computer already holds, which runs nothing there; opening Programs, and the computer coming back into reach while it is open, has the computer run its list once.
 Until the computer has a reading the section's line says Not read yet, and a computer with no list installed leaves the section off Settings.
 
@@ -2021,7 +2030,10 @@ Android has no such page.
 ## Settings → Features
 
 Features, marked Fork, is the fork's own page: the features of `FORK.md` that the computer's build holds, as the desktop's Settings → Features lists them.
-The phone asks `inf:fork:features`, which a paired view may ask, and `featuresPage` and `featurePage` (`phonePages.ts`) word the list and each feature's page from the answer; `src/shared/forkFeatures.ts` owns the grouping and the order for both screens.
+The phone asks `inf:fork:features`,
+which a paired view may ask,
+and `featuresPage` and `featurePage` (`phoneForkPages.ts`) word the list and each feature's page from the answer;
+`src/shared/forkFeatures.ts` owns the grouping and the order for both screens.
 The list is Find, then each area in the answered order under its count, one line per feature with a star at its end once starred; the features upstream has since built its own way come last, greyed.
 A feature's page shows its area, what it does, and why the fork has it, or for a superseded one how upstream built it, with Ask about this and its star, faint until a tap, Return or Space fills it in the accent color.
 The names, words and area names are the table's own English in every language.

@@ -271,6 +271,13 @@ export class CardActions {
     this.replies.refusePictureSet(taskId, count);
   }
 
+  /** Refuses a press on a card a newer version waits behind, and brings that version up. */
+  refuseOutdatedPress(cardId: string): void {
+    if (!this.core.cards.releases.pressed(cardId)) return;
+    this.core.cards.showOpenCard(cardId);
+    throw new CardChoiceUnavailableError("action-changed");
+  }
+
   refuseNotePictures(card: Card, press: NotePress | undefined): void {
     this.replies.refuseNotePictures(card, press);
   }
@@ -363,10 +370,7 @@ export class CardActions {
     }
     // Ahead of every effect and record: a yes to the old words must never
     // read to its author as a yes to the new ones.
-    if (this.core.cards.releases.pressed(card.id)) {
-      this.core.cards.showOpenCard(card.id);
-      throw new CardChoiceUnavailableError("action-changed");
-    }
+    this.refuseOutdatedPress(card.id);
     // A put-off (INF-3846 piece 3) is kept only on the captain's own press,
     // never a body's script; the frame is never offered it (`bridgeActionIds`).
     if (chosen.until && !captains) throw new CardChoiceUnavailableError("undeclared");
