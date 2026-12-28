@@ -84,6 +84,8 @@ describe("a request's checkout of the version", () => {
     mkdirSync(temp);
     const githubEnv = join(dir, "github-env");
     writeFileSync(githubEnv, "");
+    const githubOutput = join(dir, "github-output");
+    writeFileSync(githubOutput, "");
     // Not execFileSync, which would block the stand-in host in this process from answering.
     await promisify(execFile)(
       "bash",
@@ -99,12 +101,15 @@ describe("a request's checkout of the version", () => {
           GITHUB_REPOSITORY: "origin.git",
           GITHUB_WORKSPACE: workspace,
           GITHUB_ENV: githubEnv,
+          GITHUB_OUTPUT: githubOutput,
           RUNNER_TEMP: temp,
           ROUNDS_FETCH_PAUSE_SECONDS: "0",
         },
       },
     );
     expect(readFileSync(githubEnv, "utf8").trim()).toBe(`CHANGE_BASE=${base}`);
+    // The later parts count from this base, so main moving mid-run cannot change it.
+    expect(readFileSync(githubOutput, "utf8").trim()).toBe(`base=${base}`);
     expect(host.seen.some(({ status }) => status === 401)).toBe(false);
 
     // Any further download now fails, as an unsigned one GitHub refuses does.

@@ -57,13 +57,13 @@ const reading = (accountId: string, percentRemaining: number) => ({
   ],
 });
 
-it("starts a task moved home on the account with more, not the nearly spent preferred one", async () => {
+it("starts a task moved home on the account with more, not the spent preferred one", async () => {
   const facts = {
     accounts: [homeAccount("acct_preferred", true), homeAccount("acct_fuller", false)],
     quota: {
       generatedAt: new Date().toISOString(),
       fetchedAt: Date.now(),
-      providers: [reading("acct_preferred", 5), reading("acct_fuller", 94)],
+      providers: [reading("acct_preferred", 0), reading("acct_fuller", 94)],
     },
     served: ["acct_preferred", "acct_fuller"].map((accountId) => ({
       accountId,

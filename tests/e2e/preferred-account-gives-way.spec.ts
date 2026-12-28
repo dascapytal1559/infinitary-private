@@ -17,11 +17,12 @@ import { readSavedData } from "./savedData";
 import { claudeStarter } from "./starters";
 
 /**
- * #921: with the Claude account set to Prefer for crew work nearly spent and
- * the other Claude account nearly full, crew work stays on Claude, on the
- * fuller account, rather than going to another provider; Activity names both
- * accounts once as the switch starts, not per task nor after a restart
- * (docs/quota.md, "Which account serves").
+ * FORK.md, "Expiring allowance goes first": an allowance with anything left
+ * ranks by spend priority alone, so crew work stays on the Claude account set
+ * to Prefer however little it has left, with the other Claude account nearly
+ * full, and Activity says nothing of passing it over. Upstream's rule for a
+ * nearly spent preferred account (#921) applies here only to a spending
+ * budget (docs/quota.md, "Which account serves").
  */
 
 const FULLER: OtherClaude = { id: "acct_claude_second", label: "Personal B", percentRemaining: 94 };
@@ -88,7 +89,7 @@ async function startTask(app: LaunchedApp, title: string) {
 
 const shown = (page: Page) => feedLine(page, LINE);
 
-test("crew work leaves a nearly spent preferred Claude account for the fuller one, and Activity says so once", async () => {
+test("crew work stays on a nearly spent preferred Claude account while it has anything left, and Activity says nothing of it", async () => {
   test.setTimeout(3 * 60_000);
   mockProvider = await startMockProvider();
   const homeDir = scratchDir("infinitary-e2e-preferred-home-");
@@ -101,39 +102,36 @@ test("crew work leaves a nearly spent preferred Claude account for the fuller on
       otherClaude: FULLER,
       catalog: CATALOG,
     });
-  const onFuller = {
-    accountId: FULLER.id,
+  const onPreferred = {
+    accountId: CLAUDE_CREW_ACCOUNT,
     model: expect.stringMatching(/^anthropic-claude\//),
   };
 
   launched = await launch();
   const { userDataDir } = launched;
-  // OpenRouter's model serves hard tasks too, so nearly spent Claude would lose the work to it.
+  // OpenRouter's model serves hard tasks too, so Claude has another provider to lose the work to.
   await launched.page.evaluate(
     (key) => window.infinitary.models.setSlotMembership(key, "high", true),
     FIRSTMATE_MODEL_KEY,
   );
-  expect(await startTask(launched, "Oil the capstan")).toEqual(onFuller);
-  // The start's own account decision says why the preferred account was passed over.
+  expect(await startTask(launched, "Oil the capstan")).toEqual(onPreferred);
+  // No account decision passes the preferred account over.
   const reasons = readSavedData(userDataDir, (db) =>
     (
-      db
-        .prepare("SELECT reasons_json FROM decisions WHERE kind = 'account' AND account_id = ?")
-        .all(FULLER.id) as { reasons_json: string }[]
+      db.prepare("SELECT reasons_json FROM decisions WHERE kind = 'account'").all() as {
+        reasons_json: string;
+      }[]
     ).flatMap((row) => JSON.parse(row.reasons_json) as string[]),
   );
-  expect(reasons).toContain(
-    "pin Personal is nearly spent (5% left); giving way to an account with more",
-  );
-  await expect(shown(launched.page)).toHaveCount(1);
-  expect(await startTask(launched, "Coil the mooring lines")).toEqual(onFuller);
-  await expect(shown(launched.page)).toHaveCount(1);
+  expect(reasons.filter((reason) => reason.includes("giving way"))).toEqual([]);
+  await expect(shown(launched.page)).toHaveCount(0);
+  expect(await startTask(launched, "Coil the mooring lines")).toEqual(onPreferred);
+  await expect(shown(launched.page)).toHaveCount(0);
   await launched.close();
 
   launched = await launch(userDataDir);
-  expect(await startTask(launched, "Polish the binnacle")).toEqual(onFuller);
-  await expect(shown(launched.page)).toHaveCount(1);
-  // The preferred account is still the captain's own pick: only new work passes over it.
+  expect(await startTask(launched, "Polish the binnacle")).toEqual(onPreferred);
+  await expect(shown(launched.page)).toHaveCount(0);
   const accounts = await launched.page.evaluate(() => window.infinitary.accounts.list());
   expect(accounts.find((account) => account.id === CLAUDE_CREW_ACCOUNT)?.pinned).toBe(true);
 });

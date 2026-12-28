@@ -23,8 +23,12 @@ import { firstmateTools } from "./helpers/firstmateTools";
  * `AcpToolServer`, never a copy built beside it.
  */
 
-/** The most the app's own tools may take of the budget; the rest is the person's. */
-const CEILING = 17_000;
+/**
+ * The most the app's own tools may take of the budget; the rest is the
+ * person's. Over upstream's 17,000 by the fork's request-to-remove fields on
+ * `close_card`, which would not fit under it.
+ */
+const CEILING = 17_200;
 
 function servedBy(tools: readonly BoundTool[]) {
   return new AcpToolServer(tools).served;

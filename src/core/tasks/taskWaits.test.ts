@@ -8,6 +8,7 @@ import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "./seedTask";
 import { TaskProtocol } from "./taskProtocol";
 import { TaskService } from "./taskService";
+import { heldRecord } from "./heldRecord";
 import { taskWaitsOf } from "./taskWaits";
 
 // INF-2197 item 3 / INF-2215: all standing waits, no inferred deadlines or historical declarations.
@@ -475,6 +476,8 @@ it("never says a step only the person can do waits for Start", () => {
         holding: tasks.graph.waitingOn(id),
         since: {},
         decision: false,
+        // No card of the step is up, so the view's own reading holds it.
+        stepHeld: heldRecord(mustTask(tasks, id), undefined),
       }).map((wait) => wait.kind);
     expect(step.startPolicy).toBe("on-request");
     expect(kinds(step.id)).toEqual(["dependency"]);

@@ -328,6 +328,11 @@ const ANSWERS: Record<string, Answer> = {
   "inf:app:restart-command": () => false,
   "inf:app:stop-command": () => false,
   "inf:app:quit": () => ok,
+  // A page cannot listen at a loopback port, so the sign-in step asks for the address instead.
+  "inf:app:sign-in-return:catch": () => ({ catching: false }),
+  "inf:app:sign-in-return:end": () => ok,
+  // The line is about what the desktop program posts, and a page posts none through it.
+  "inf:app:notifications-refused": () => ({ refused: false }),
 
   "inf:keyboard:run": () => ok,
   "inf:keyboard:keymap": (_args, context) => keymapNow(context.system),
@@ -380,6 +385,9 @@ const ANSWERS: Record<string, Answer> = {
   "inf:window:state": () => ({ maximized: false }),
   "inf:window:presence": () => ({ away: false, watched: false }),
   "inf:window:idle": () => ({ seconds: 0 }),
+  "inf:window:system-mode": () => ({
+    mode: window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+  }),
 
   "inf:app:choose-folder": () => null,
   "inf:app:choose-file": () => null,
@@ -524,6 +532,8 @@ export const HOST_NOT_ANSWERED_HERE: Readonly<Record<string, string>> = {
   "inf:app:open-runbook-folder":
     "Runbooks on a view open their folder in the window instead of asking.",
   "inf:app:open-kept-files": "Kept files on a view draws no Open button.",
+  "inf:app:open-notification-settings":
+    "Its button shows only where notifications are refused, which this page never says.",
   "inf:app:reset":
     "Reset shows on a view only where the first mate's computer says homeResets, which a browser never says.",
   "inf:overlay:settings:set":

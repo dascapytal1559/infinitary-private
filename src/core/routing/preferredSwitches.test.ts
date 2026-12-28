@@ -13,7 +13,10 @@ import { PreferredSwitches } from "./preferredSwitches";
  * #921's approved plan: Activity names the nearly spent preferred account
  * crew work passes over, and its replacement, once when the switch starts,
  * not per task. The picks are the real selector's, on the home and on a
- * computer that runs work, and the record is the saved settings'.
+ * computer that runs work, and the record is the saved settings'. Each
+ * reading is a spending budget's: the fork keeps an allowance with anything
+ * left serving (FORK.md, "Expiring allowance goes first"), so only a budget
+ * has a line to fall under before it is spent.
  */
 
 const NOW = Date.parse("2026-12-03T12:00:00Z");
@@ -65,6 +68,7 @@ const signIns = (): ComputerSignIns => {
         accountId,
         status: "ok" as const,
         stale: false,
+        budget: { usd: 100, period: "week" as const, spent: 100 - all, partial: false },
         windows: [
           weekly("seven_day", all),
           ...(opus === undefined ? [] : [weekly("seven_day_opus", opus)]),

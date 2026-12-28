@@ -77,9 +77,15 @@ function viewLink(grant: DeviceGrant, heldLimits?: { count: number; bytes: numbe
         bytes = 0;
       });
       const send = socket.send.bind(socket);
-      socket.send = ((data: string, ...rest: never[]) => {
-        sent.push(JSON.parse(String(data)));
-        return send(data, ...rest);
+      // A long frame goes as the fragments of one message, `fin` on its last.
+      let fragments: Buffer[] = [];
+      socket.send = ((data: string | Buffer, sending?: { fin?: boolean }, ...rest: never[]) => {
+        fragments.push(Buffer.from(data as Buffer));
+        if (sending?.fin !== false) {
+          sent.push(JSON.parse(Buffer.concat(fragments).toString("utf8")));
+          fragments = [];
+        }
+        return send(data as string, sending as never, ...rest);
       }) as typeof socket.send;
       return socket;
     },

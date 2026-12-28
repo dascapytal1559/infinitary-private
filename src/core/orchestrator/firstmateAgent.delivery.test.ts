@@ -503,7 +503,7 @@ describe("FirstmateAgent answer delivery", () => {
     await drained(f.session, 2);
 
     const retry = f.session.prompts[1] ?? "";
-    expect(retry).toContain("with a card of your own: emit_card and answering true");
+    expect(retry).toContain("with a card of your own: infinitary-card-axi emit and answering true");
     expect(retry).not.toContain("answer in the card's thread");
 
     await toolsOf(f.specs)

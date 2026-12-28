@@ -42,7 +42,7 @@ describe("a crewmate's card revision held until its turn ends", () => {
 
     expect(receipt).toContain("saved and held");
     const held = await openWork();
-    expect(held).toContain(`"waiting_revision": "${waiting}:`);
+    expect(held).toContain(`"waiting_revision":"${waiting}:`);
     expect(held).toContain("Restarts on Tuesday.");
     expect((await taskRead()).card_waiting).toContain(`revision ${waiting}`);
 

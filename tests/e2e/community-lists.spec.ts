@@ -464,6 +464,7 @@ test("each kind of item opens on a page that says what its files hold, by pointe
       await pressKey(add(page, NOTES), "Enter");
       await expect(shownCard(page, NOTES_CARD)).toBeVisible({ timeout: 30_000 });
       await pressKey(page.getByRole("button", { name: "Add it", exact: true }), "Enter");
+      await leaveSettings(page);
       await expect(feedLine(page, runbookAddedLine(NOTES, AUTHOR))).toBeVisible({
         timeout: 30_000,
       });

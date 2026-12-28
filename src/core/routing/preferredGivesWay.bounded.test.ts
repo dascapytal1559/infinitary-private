@@ -5,13 +5,10 @@ import { type AccountPool, AccountSelector } from "./accountRouter";
 import { PlacedWorkScores } from "./placedWork";
 
 /**
- * #921's approved plan, as one rule: for crew work, a preferred account in
- * the near-floor band (10% or less left) gives way exactly when another crew
- * account of the provider that can serve the work, never the first mate's, is
- * in the room or conserve band; otherwise it wins while it serves, as before.
- * An account with more than 10% whose score cannot be measured is in neither
- * band. Decision-model picks and a provider with one active account keep the
- * preferred account.
+ * The fork's rule that an allowance with anything left ranks by spend priority
+ * alone (FORK.md, "Expiring allowance goes first"), against
+ * upstream #921's give-way: for crew work a preferred allowance is never
+ * "nearly spent", so it wins while it serves, whatever room the others have.
  *
  * A bounded check on the real selector (`AccountSelector`), over readings as
  * the sensor writes them and the app's own placed-work scores, with no work
@@ -34,26 +31,24 @@ type State = {
   resetsIn?: number;
   heldSpent?: true;
   signedOut?: true;
-  /** Whether it can take work at all, and whether it is in the room or conserve band: typed from the plan. */
+  /** Whether it can take work at all: typed from the rule. */
   serves: boolean;
-  healthy: boolean;
 };
 const STATES: readonly State[] = [
-  { name: "0%", percent: 0, resetsIn: 1, serves: false, healthy: false },
-  { name: "1%", percent: 1, resetsIn: 1, serves: true, healthy: false },
-  { name: "10%", percent: 10, resetsIn: 1, serves: true, healthy: false },
-  { name: "11%, runs out", percent: 11, resetsIn: 4, serves: true, healthy: true },
-  { name: "11%, lasts", percent: 11, resetsIn: 0.25, serves: true, healthy: true },
-  { name: "94%", percent: 94, resetsIn: 1, serves: true, healthy: true },
-  { name: "94%, resetting now", percent: 94, resetsIn: 0, serves: true, healthy: false },
-  { name: "no reading", serves: true, healthy: false },
+  { name: "0%", percent: 0, resetsIn: 1, serves: false },
+  { name: "1%", percent: 1, resetsIn: 1, serves: true },
+  { name: "10%", percent: 10, resetsIn: 1, serves: true },
+  { name: "11%, runs out", percent: 11, resetsIn: 4, serves: true },
+  { name: "11%, lasts", percent: 11, resetsIn: 0.25, serves: true },
+  { name: "94%", percent: 94, resetsIn: 1, serves: true },
+  { name: "94%, resetting now", percent: 94, resetsIn: 0, serves: true },
+  { name: "no reading", serves: true },
   {
     name: "94% but held as spent",
     percent: 94,
     resetsIn: 1,
     heldSpent: true,
     serves: false,
-    healthy: false,
   },
   {
     name: "94% but signed out",
@@ -61,10 +56,8 @@ const STATES: readonly State[] = [
     resetsIn: 1,
     signedOut: true,
     serves: false,
-    healthy: false,
   },
 ];
-const NEARLY_SPENT = ["1%", "10%"];
 
 type Case = Record<(typeof ACCOUNTS)[number], State>;
 
@@ -127,20 +120,16 @@ function selectorOver(c: Case, on: typeof SPREAD, flagship: string | null, bands
   return { selector, switches };
 }
 
-describe("a nearly spent preferred account, across every bounded case", () => {
-  it("gives way to a crew account with more, and otherwise wins while it serves", async () => {
+describe("a preferred account, across every bounded case", () => {
+  it("wins crew work while it serves, however little is left", async () => {
     const bands = new Set<string>();
     let checked = 0;
-    let gaveWay = 0;
     for (const a of STATES)
       for (const b of STATES)
         for (const third of STATES)
           for (const flagship of [null, ...ACCOUNTS]) {
             const c: Case = { a, b, c: third };
             const context = `${ACCOUNTS.map((id) => `${id}:${c[id].name}`).join(" ")} firstmate:${flagship}`;
-            const healthier = (["b", "c"] as const).filter(
-              (id) => c[id].healthy && id !== flagship,
-            );
             const { selector: spread, switches } = selectorOver(c, SPREAD, flagship, bands);
             const crew = { model: SPREAD.model };
             const start = await spread.pickForSpawn("task", SPREAD.provider, crew);
@@ -149,13 +138,9 @@ describe("a nearly spent preferred account, across every bounded case", () => {
             // The router ranks the provider on this answer, so it must be the start's own.
             const ranked = spread.crewAccount(SPREAD.provider, SPREAD.model);
             if (start.accountId) expect(ranked, `ranked ${context}`).toBe(start.accountId);
-            const givesWay = NEARLY_SPENT.includes(a.name) && healthier.length > 0;
-            // Activity's line rests on this: a switch is reported exactly when one happens.
-            expect(switches, `switch ${context}`).toEqual(start.accountId ? [givesWay] : []);
-            if (givesWay) {
-              gaveWay += 1;
-              expect(healthier, `crew ${context}`).toContain(start.accountId);
-            } else if (a.serves) expect(start.accountId, `crew ${context}`).toBe(PREFERRED);
+            // Activity's line rests on this: no switch is reported, as none happens.
+            expect(switches, `switch ${context}`).toEqual(start.accountId ? [false] : []);
+            if (a.serves) expect(start.accountId, `crew ${context}`).toBe(PREFERRED);
             else expect(start.accountId, `crew ${context}`).not.toBe(PREFERRED);
 
             const decision = (await spread.pickForSpawn("task", SPREAD.provider)).accountId;
@@ -171,10 +156,7 @@ describe("a nearly spent preferred account, across every bounded case", () => {
             checked += 1;
           }
     expect(checked).toBe(10 ** 3 * 4);
-    // By hand: 2 nearly spent states, each with 51 pairs of others holding a healthy one while the
-    // first mate's is neither (none or the preferred), and 30 while it is one of the two.
-    expect(gaveWay).toBe(2 * (2 * 51 + 2 * 30));
-    // The states reach both bands the preferred account gives way to.
+    // The states reach the bands upstream would have given way to, and the spent one.
     expect([...bands]).toEqual(expect.arrayContaining(["room", "conserve", "near_floor"]));
   }, 60_000);
 });

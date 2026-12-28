@@ -462,7 +462,8 @@ test("a task's Timeline tells why it waited, and a step only you can do waits on
     });
 
     await test.step("a step put off still waits on you, from when its card came up", async () => {
-      await openGroup(page, "waiting");
+      // The fork lists a put-off step under Backlog (FORK.md, "Put-off steps read Backlog").
+      await openGroup(page, "backlog");
       await pressRow(page, putOff.key);
       await taskKeyLinks(
         shownCard(page, "Sign the pier's chart").locator("[data-card-head] [data-card-key]"),

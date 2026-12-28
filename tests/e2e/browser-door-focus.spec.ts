@@ -111,10 +111,13 @@ test("a card's script in a paired browser takes no keys, opens no link and write
     ).not.toBeFocused();
     expect(opened).toEqual([]);
 
-    // The captain's own press in the card stands once the script is done.
+    // The captain's own press in the card stands once the script is done. The
+    // script's Enter took East, so here a press on it clears the question
+    // (FORK.md, "A second press clears a picked answer"): the press counted.
+    await expect(body.getByRole("radio", { name: "East" })).toBeChecked();
     // e2e-frame-actions: native -- a real press in the card's page is what the window must tell from the script's focus
     await body.getByText("East", { exact: true }).click();
-    await expect(body.getByRole("radio", { name: "East" })).toBeChecked();
+    await expect(body.getByRole("radio", { name: "East" })).not.toBeChecked();
     await expect(cardBodyElement(tab, TITLE)).toBeFocused();
 
     await context.route("https://example.com/**", (route) => route.fulfill({ body: "Berths" }));

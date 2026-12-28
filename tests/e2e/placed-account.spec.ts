@@ -318,9 +318,10 @@ test("a task started on a computer that runs work runs on the account the one ru
   expect(keysAsked(app).filter((key) => key !== HOME_KEY)).toEqual([PREFERRED.key]);
 });
 
-// #921's approved plan: a nearly spent preferred account gives way on every
-// computer, and Activity names both accounts and the computer.
-test("a task started on a computer that runs work passes over its nearly spent preferred account", async () => {
+// FORK.md, "Expiring allowance goes first": on a computer that runs work too,
+// an allowance with anything left is not passed over, so the preferred account
+// takes the task however little it has, and Activity says nothing of it.
+test("a task started on a computer that runs work stays on its nearly spent preferred account", async () => {
   test.setTimeout(180_000);
   const { app, deviceId } = await homeAndComputer({ [THERE[0].id]: 94, [PREFERRED.id]: 5 });
   const task = await footerFixedThere(app, deviceId);
@@ -328,12 +329,12 @@ test("a task started on a computer that runs work passes over its nearly spent p
   const recorded = readSavedData(app.userDataDir, (db) =>
     db.prepare("SELECT account_id FROM task_records WHERE id = ?").get(task.id),
   ) as { account_id: string | null };
-  await test.info().attach("placed-account-gives-way", {
+  await test.info().attach("placed-account-nearly-spent", {
     body: JSON.stringify({ deviceId, recorded, keysAsked: keysAsked(app) }, null, 2),
     contentType: "application/json",
   });
-  expect(recorded.account_id).toBe(THERE[0].id);
-  expect(keysAsked(app).filter((key) => key !== HOME_KEY)).toEqual([THERE[0].key]);
+  expect(recorded.account_id).toBe(PREFERRED.id);
+  expect(keysAsked(app).filter((key) => key !== HOME_KEY)).toEqual([PREFERRED.key]);
   await expect(
     feedLine(
       app.page,
@@ -345,5 +346,5 @@ test("a task started on a computer that runs work passes over its nearly spent p
         computer: "Mac mini",
       }),
     ),
-  ).toHaveCount(1);
+  ).toHaveCount(0);
 });

@@ -425,7 +425,7 @@ const CASES: WordsCases<FirstmateCaptainWakeKind> = {
         },
       },
       words:
-        '[fm-op] Nothing took effect after the captain\'s message, so they have no answer yet. Their words, verbatim: "Is the wakes split done?". Your card was refused. Show them the answer now with infinitary-card-axi emit and answering true, or answer in the card\'s thread; a reaction may stand in only when the message asks for nothing. It was not a reply under a card, so it has no number for answers_message: leave answers_message out, and name the message with ask_id "ask-11". Starting, steering, stopping or closing work and changing settings are refused this turn.',
+        '[fm-op] Nothing took effect after the captain\'s message, so they have no answer yet. Their words, verbatim: "Is the wakes split done?". Your card was refused. Show them the answer now with a card of your own: infinitary-card-axi emit and answering true. They typed this to you, so a line on a crewmate\'s card or a closed card does not answer it. A reaction may stand in only when the message asks for nothing. It was not a reply under a card, so it has no number for answers_message: leave answers_message out, and name the message with ask_id "ask-11". Starting, steering, stopping or closing work and changing settings are refused this turn.',
     },
     {
       // Issue #880: a message typed outside any card has no number, and a

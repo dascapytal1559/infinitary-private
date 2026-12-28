@@ -186,7 +186,7 @@ const CASES: WordsCases<CrewmateCaptainWakeKind> = {
         },
       },
       words:
-        'Your card "Turn on protected storage?" (card-p), which the captain put off, comes back now: INF-758 closed. It reaches them on top of the stack when your turn ends. First bring its facts up to date with emit_card under the same id, or leave it as it is.',
+        'Your card "Turn on protected storage?" (card-p), which the captain put off, comes back now: INF-758 closed. It reaches them on top of the stack when your turn ends. First bring its facts up to date with infinitary-card-axi emit under the same id, or leave it as it is.',
     },
     {
       name: "the first mate's own card back at an event (the put-off refresh plan)",
@@ -199,7 +199,7 @@ const CASES: WordsCases<CrewmateCaptainWakeKind> = {
         },
       },
       words:
-        '[fm-op] Your card "Move the line home?" (card-fm-line), which the captain put off, comes back now: "pull_request.closed" came from github. It reaches them on top of the stack when this turn ends. First bring its facts up to date with emit_card under the same id, or leave it as it is.',
+        '[fm-op] Your card "Move the line home?" (card-fm-line), which the captain put off, comes back now: "pull_request.closed" came from github. It reaches them on top of the stack when this turn ends. First bring its facts up to date with infinitary-card-axi emit under the same id, or leave it as it is.',
     },
   ],
   "thread-reply": [
@@ -272,7 +272,7 @@ const CASES: WordsCases<CrewmateCaptainWakeKind> = {
       name: "its one wording",
       wake: { facts: { kind: "crewmate-tab-line", words: "Skip the iOS part." } },
       words:
-        "The captain typed this to you in your task's Crewmate tab, where they read your session as you work.\nTreat it as their direct guidance: do what their words need. Answer it once, in one to three sentences of plain prose, with reply(card_id, text) and card_id task, which names your own task in place of a card: at once for a question, and once you have done what a request asks. Never only acknowledge it or raise a card about having read it, and report as usual.\nPutting the change in, discarding it, continuing on another model, a fresh try after they reject the result, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.\nWhen their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming the Crewmate tab, so the first mate records them as their standing override; carry on with what their words already allow.\nThe captain's words, verbatim:\n\u2064Skip the iOS part.\u2064",
+        "The captain typed this to you in your task's Crewmate tab, where they read your session as you work.\nTreat it as their direct guidance: do what their words need. Answer it once, in one to three sentences of plain prose, with infinitary-card-axi reply and card_id task, which names your own task in place of a card: at once for a question, and once you have done what a request asks. Never only acknowledge it or raise a card about having read it, and report as usual.\nPutting the change in, discarding it, continuing on another model, a fresh try after they reject the result, or unrelated work is not yours: report the captain's words verbatim with needs_firstmate, so the first mate runs it.\nWhen their words pass one of the app's holds or tell you to go on without asking them, report them verbatim with needs_firstmate naming the Crewmate tab, so the first mate records them as their standing override; carry on with what their words already allow.\nThe captain's words, verbatim:\n\u2064Skip the iOS part.\u2064",
     },
   ],
   "browser-returned": [

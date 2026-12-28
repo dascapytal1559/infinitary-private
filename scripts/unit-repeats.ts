@@ -127,6 +127,8 @@ export function windowsOnly(root = ROOT): ReadonlySet<string> {
  * script's own, never those of the version under `root`, which may be older than a list; the Windows list is both.
  */
 export function linuxCannotProve(file: string, root = ROOT): string | undefined {
+  if (OPENS_CHROME.has(file))
+    return "opens the installed Chrome: only GitHub's Unit tests (Mac) runs its Mac cases";
   if (MAC_LISTED.has(file)) return "needs a Mac: scripts/mac-unit-tests.ts lists it";
   if (windowsOnly(root).has(file))
     return "its Windows cases run only on Windows: the branch check's Windows job runs them once";

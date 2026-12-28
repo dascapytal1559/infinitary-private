@@ -12,7 +12,7 @@ import { withPlaceQuestion } from "../orchestrator/placeQuestion";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { CardStore } from "./cardStore";
-import { type AppDatabase, openDatabase } from "./db";
+import { type AppDatabase, addForkCardColumns, openDatabase } from "./db";
 import { InboxStore } from "./inboxStore";
 import { migration as placeQuestions } from "./migration-steps/place-questions";
 import { MIGRATIONS } from "./migrations";
@@ -94,6 +94,7 @@ const everywhere = (db: AppDatabase) =>
 it("marks each question kept before it with the day it was asked, and takes its copies out of the cards", () => {
   const dir = scratchDir("infinitary-place-questions-migration-");
   const old = openDatabase(dir, MIGRATIONS.indexOf(placeQuestions));
+  addForkCardColumns(old);
   const before = new TaskService({ db: old, strict: true });
   seedTask(before, { id: "t-1", title: "Answer Lena", status: "idle" });
   seedDelivery(before, "t-1", { writeAsks: [ask("ia-1", QUESTION), ask("ia-2")] });
@@ -155,6 +156,7 @@ it("marks each question kept before it with the day it was asked, and takes its 
 function updated(fill: (db: AppDatabase, tasks: TaskService) => void): AppDatabase {
   const dir = scratchDir("infinitary-place-questions-migration-");
   const old = openDatabase(dir, MIGRATIONS.indexOf(placeQuestions));
+  addForkCardColumns(old);
   const before = new TaskService({ db: old, strict: true });
   seedTask(before, { id: "t-1", title: "Answer Lena", status: "idle" });
   fill(old, before);

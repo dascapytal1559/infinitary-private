@@ -10,6 +10,7 @@ import { useShellStore } from "../../src/renderer/src/app/store";
 import { fakeBridge } from "./bridge";
 import { afterNextFrame, button, shown } from "./devicesTab";
 import { freshHome } from "./freshHome";
+import { hideSettings } from "./settingsCard";
 import { foundIn } from "./sharedList";
 import { openSize, openWindow } from "./window";
 
@@ -147,7 +148,8 @@ test("Community's tabs: find, what was added, what the person made, and the proj
     await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
     await userEvent.click(tab("Community"));
   };
-  const leave = () => useShellStore.getState().setView("home");
+  // Settings is a card on the fork's stage, so leaving it is its Hide.
+  const leave = hideSettings;
 
   // It opens on Find; the arrows move through the tabs and Home and End reach its ends.
   await openCommunity();
@@ -186,7 +188,7 @@ test("Community's tabs: find, what was added, what the person made, and the proj
   );
 
   // Left and opened again, it is on the tab last used, with what changed meanwhile.
-  leave();
+  await leave();
   mine = MINE.map(([item]) => item);
   panels = PANELS;
   bridge.answer("inf:settings:runbooks:get", [

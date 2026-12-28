@@ -8,6 +8,7 @@ import { settingsPlaceState } from "../../src/renderer/src/plugins/point/setting
 import { type FakeBridge, fakeBridge } from "./bridge";
 import { button, gone, shown } from "./devicesTab";
 import { freshHome } from "./freshHome";
+import { hideSettings } from "./settingsCard";
 import { aboutIn, foundIn, type SharedList } from "./sharedList";
 import { openSize, openWindow } from "./window";
 
@@ -147,7 +148,8 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   opened = [];
-  useShellStore.getState().setView("home");
+  // Settings is a card on the fork's stage, so leaving it is its Hide.
+  if (document.querySelector("[data-settings-card]")) await hideSettings();
   await gone("[data-community]");
 });
 const looked = () => bridge.requests("inf:settings:listings:look").map(([id]) => id);

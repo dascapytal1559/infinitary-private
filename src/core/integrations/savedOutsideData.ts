@@ -723,7 +723,7 @@ export class SavedOutsideData {
     let replaced = 0;
     try {
       const conversation = {
-        dir: crewmateSessionsDir(this.options.paths, record.id),
+        dir: join(this.options.paths.crewmatesDir, record.id),
         ...(record.sessionFile ? { token: record.sessionFile } : {}),
       };
       for (const file of clientFiles(conversation, await claude()))

@@ -196,8 +196,8 @@ describe("computerPool", () => {
 
   // INF-8204, the captain's claude-moves answer: a computer that runs work ranks its Claude
   // accounts as this Mac ranks its own, by the pin, then the allowance band of its own reading.
-  // #921's approved plan: on every computer, a pin with 10% or less left gives way to one with more.
-  it("ranks a computer's Claude accounts by the pin unless it is nearly spent, then the room each has there", () => {
+  // The fork's expiring-allowance rule (FORK.md): a pin keeps serving while anything is left.
+  it("ranks a computer's Claude accounts by the pin unless it is spent, then the room each has there", () => {
     const reading = (accountId: string, percentRemaining: number) => ({
       provider: "claude",
       label: "Claude",
@@ -241,16 +241,15 @@ describe("computerPool", () => {
         CATALOG,
         NOW,
       )?.modelAccounts.get("anthropic-claude/claude-opus-5-5");
-    expect(pinnedAt(11)).toBe("acct_low");
-    expect(pinnedAt(10)).toBe("acct_room");
-    expect(pinnedAt(5)).toBe("acct_room");
+    expect(pinnedAt(10)).toBe("acct_low");
+    expect(pinnedAt(1)).toBe("acct_low");
+    expect(pinnedAt(0)).toBe("acct_room");
   });
 
   // The same rule across many computers: one to four Claude accounts, each read at any
   // allowance or not read, with or without a pin. Fixed seed, so the run is deterministic.
-  // A spent account, pinned or not, is passed over, as this Mac passes over its own (`selectAccount`),
-  // and so is a pin with 10% or less left while another has more (#921's approved plan).
-  it("binds the pinned account there unless it is nearly spent beside one with more, else never one in a worse allowance band than another with room", () => {
+  // A spent account, pinned or not, is passed over, as this Mac passes over its own (`selectAccount`).
+  it("binds the pinned account there unless it is spent, else never one in a worse allowance band than another with room", () => {
     let seed = 8204;
     const next = (n: number) => {
       seed = (seed * 1103515245 + 12345) % 2 ** 31;
@@ -259,7 +258,7 @@ describe("computerPool", () => {
     };
     const models = [{ provider: "anthropic-claude", id: "claude-opus-5-5" }];
     let kept = 0;
-    let gaveWay = 0;
+    let passedOver = 0;
     for (let round = 0; round < 500; round += 1) {
       const count = 1 + next(4);
       const pin = next(count + 1);
@@ -301,25 +300,13 @@ describe("computerPool", () => {
           providers.find((row) => row.accountId === id),
           NOW,
         ).effectivePercentRemaining === 0;
-      const left = (id: string) =>
-        providers.find((row) => row.accountId === id)?.windows[0]?.percentRemaining;
-      // A window that has only just started shows no pace yet, so its room is
-      // unknown and a pin never gives way to it.
-      const hasMore = (id: string) =>
-        (left(id) ?? 0) > 10 &&
-        (providers.find((row) => row.accountId === id)?.windows[0]?.resetsAtMs ?? 0) - NOW <
-          5 * 3_600_000;
       const pinned = `acct_${pin}`;
       if (pin < count && !spent(pinned)) {
-        const nearlySpent = (left(pinned) ?? 100) <= 10;
-        if (!nearlySpent || !ids.some(hasMore)) {
-          expect(bound).toBe(pinned);
-          kept += 1;
-          continue;
-        }
-        expect(bound).not.toBe(pinned);
-        gaveWay += 1;
+        expect(bound).toBe(pinned);
+        kept += 1;
+        continue;
       }
+      if (pin < count) passedOver += 1;
       const band = (id: string | undefined) =>
         SPEND_BANDS.indexOf(
           bandOf(
@@ -332,7 +319,7 @@ describe("computerPool", () => {
       for (const id of ids.filter((id) => !spent(id)))
         expect(band(bound)).toBeLessThanOrEqual(band(id));
     }
-    expect(Math.min(kept, gaveWay)).toBeGreaterThan(0);
+    expect(Math.min(kept, passedOver)).toBeGreaterThan(0);
   });
 
   // INF-8853: on a computer that runs work, every Claude sign-in sat at or under 10% of

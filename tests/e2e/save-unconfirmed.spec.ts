@@ -9,7 +9,7 @@ import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { windowShot } from "./pictures";
 import { promptInput } from "./prompt";
-import { settingRow } from "./settings";
+import { runbookEntry, settingRow } from "./settings";
 import { expectNoCard, showCard, shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
 
@@ -83,6 +83,7 @@ test("a message, a card's press and a setting made while the disk refuses stay m
 
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("tab", { name: "Runbooks", exact: true }).click();
+    await runbookEntry(page, "batches");
     const batches = settingRow(page, "runbook-batches").getByRole("switch");
     await expect(batches).toHaveAttribute("aria-checked", "false");
     disk(false);

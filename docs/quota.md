@@ -442,8 +442,9 @@ Only the home picks, on this Mac and for every computer, so a computer that runs
 
 - An account serves when it is on, signed in, needs no new sign-in and nothing withholds it: on a computer that runs work, a missing or outdated client its row names, or a standing refusal or lost sign-in, withholds it as the vault withholds its own.
 - The Prefer for crew work pin wins while it serves and its allowance is not spent, with one exception for crew work (`healthierThanPin` in `src/core/routing/accountPolicy.ts`).
-  A pin with 10% or less left (the near-floor band) gives way to the provider's other crew accounts while one of them is in the room or conserve band,
+  A pin in the near-floor band gives way to the provider's other crew accounts while one of them is in the room or conserve band,
   so the provider is ranked on that account and keeps the work.
+  A spending budget with 10% or less left is in that band; an allowance with anything left is not ("Spend priority").
   It never gives way to the first mate's account, an account whose allowance is unknown or one on credits; with no such account it wins as before.
   Decision-model picks and providers with one active account keep the pin.
   Activity says the switch once as it starts,
