@@ -92,7 +92,6 @@
   "cardBringBack": "Przywróć",
   "cardBringBackFailed": "Nie udało się przywrócić notatki. Spróbuj ponownie.",
   "cardBringBackGoneRefusal": "Ta notatka nie jest już przechowywana, więc nie można jej przywrócić.",
-  "cardBringBackLandedRefusal": "Ta karta nie ma notatek, które można przywrócić. Otwórz notatkę samej zmiany, aby ją przywrócić.",
   "cardBringBackOtherRefusal": "Przywrócić można tylko notatkę zamkniętą przyciskiem „Rozumiem”. Tę kartę zamknięto inaczej.",
   "cardBrowserActualSize": "Rzeczywisty rozmiar",
   "cardBrowserAddress": "Adres",

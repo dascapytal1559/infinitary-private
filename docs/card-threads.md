@@ -279,10 +279,6 @@ The same write reverses what the press recorded:
   Got it keeps each message it marked answered, and the earlier note that had answered it, on its own observation (`gotIt`).
   The return gives each message what it held before, unless a newer card has answered it since.
   A press saved without that record reopens every message still answered by that note.
-- **The Landed card.**
-  Its story notes return with it, and the lines of a newer Landed card join it.
-  When the captain already wrote on the newer card, that card stays and takes the returning lines, so no thread is lost.
-  A Landed card whose press kept no record stays closed, and each of its story notes still comes back from its own task's record.
 - **What its crewmate was told** (`noteReturnTold.ts`).
   The line that the captain read the note leaves the lane when no turn was handed it.
   A crewmate that read it hears, once, at the start of its next turn, that the note is open again; the return starts no turn.
@@ -927,7 +923,6 @@ Cancellation and terminal session failure retire the task's open cards through `
 ## Tests
 
 - `noteReturns.test.ts` - a note closed with Got it brought back on a real supervisor: its thread, the message it answered, what its crewmate hears, a closed task, and what stays closed.
-  `landedCard.test.ts` holds the Landed card's return.
 - `tests/e2e/task-card-retirement.spec.ts` - a shown decision disappears on running cancellation or actual terminal client exit and stays retired after restart; cancellation of a restored idle task retires its decision without reopening the session.
   `crewSessions.lifecycle.test.ts`, `settleOwners.discard.test.ts` and `cardActions.merge.test.ts` join closure with cards and task detail, covering hidden cards, pending revisions, preserved history/threads, unrelated choices and resumable failure/interruption.
 - `tests/e2e/card-threads.spec.ts` - phase 1's three scenarios (a reply that revises the card in place, a reply answered in the thread, and "merge it" under a merge card landing as the first mate's settle) plus phase 2: a captain reply on a first mate card revises it / lands as prose, and an image rides a thread reply on a transport that supports it.

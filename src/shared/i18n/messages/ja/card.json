@@ -77,7 +77,6 @@
   "cardBringBack": "戻す",
   "cardBringBackFailed": "お知らせを戻せませんでした。もう一度お試しください。",
   "cardBringBackGoneRefusal": "このお知らせはもう保存されていないため、戻せません。",
-  "cardBringBackLandedRefusal": "このカードには戻せるお知らせがありません。変更ごとのお知らせを開いて戻してください。",
   "cardBringBackOtherRefusal": "戻せるのは「了解」で閉じたお知らせだけです。このカードは別の方法で閉じました。",
   "cardBrowserActualSize": "実際のサイズ",
   "cardBrowserAddress": "アドレス",

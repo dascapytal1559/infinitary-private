@@ -102,7 +102,6 @@
   "cardBringBack": "استعادة",
   "cardBringBackFailed": "تعذرت استعادة الملاحظة. حاول مرة أخرى.",
   "cardBringBackGoneRefusal": "لم تعد هذه الملاحظة محفوظة، لذلك لا يمكن استعادتها.",
-  "cardBringBackLandedRefusal": "لا توجد في هذه البطاقة ملاحظات يمكن استعادتها. افتح ملاحظة التغيير نفسه لاستعادتها.",
   "cardBringBackOtherRefusal": "لا تُستعاد إلا الملاحظة التي أغلقتها بزر «فهمت». أُغلقت هذه البطاقة بطريقة أخرى.",
   "cardBrowserActualSize": "الحجم الفعلي",
   "cardBrowserAddress": "العنوان",

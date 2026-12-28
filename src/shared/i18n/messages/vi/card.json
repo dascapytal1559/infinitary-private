@@ -77,7 +77,6 @@
   "cardBringBack": "Đưa trở lại",
   "cardBringBackFailed": "Không đưa được ghi chú trở lại. Hãy thử lại.",
   "cardBringBackGoneRefusal": "Ghi chú này không còn được lưu nên không thể đưa trở lại.",
-  "cardBringBackLandedRefusal": "Thẻ này không có ghi chú nào để đưa trở lại. Hãy mở ghi chú của chính thay đổi đó để đưa nó trở lại.",
   "cardBringBackOtherRefusal": "Chỉ ghi chú bạn đã đóng bằng “Đã hiểu” mới đưa trở lại được. Thẻ này đã đóng theo cách khác.",
   "cardBrowserActualSize": "Kích thước thực",
   "cardBrowserAddress": "Địa chỉ",

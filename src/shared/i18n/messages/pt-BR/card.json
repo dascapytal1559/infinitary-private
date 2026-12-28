@@ -87,7 +87,6 @@
   "cardBringBack": "Trazer de volta",
   "cardBringBackFailed": "Não foi possível trazer a nota de volta. Tente de novo.",
   "cardBringBackGoneRefusal": "Esta nota não está mais salva, então não dá para trazê-la de volta.",
-  "cardBringBackLandedRefusal": "Este cartão não tem notas para trazer de volta. Abra a nota da própria mudança para trazê-la de volta.",
   "cardBringBackOtherRefusal": "Só dá para trazer de volta uma nota que você fechou com “Entendi”. Este cartão foi fechado de outra forma.",
   "cardBrowserActualSize": "Tamanho real",
   "cardBrowserAddress": "Endereço",

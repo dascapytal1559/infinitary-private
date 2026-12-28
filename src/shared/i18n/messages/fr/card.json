@@ -87,7 +87,6 @@
   "cardBringBack": "Ramener",
   "cardBringBackFailed": "Impossible de ramener la note. Réessayez.",
   "cardBringBackGoneRefusal": "Cette note n’est plus conservée, elle ne peut donc pas être ramenée.",
-  "cardBringBackLandedRefusal": "Cette carte n’a aucune note à ramener. Ouvrez la note de la modification elle-même pour la ramener.",
   "cardBringBackOtherRefusal": "Seule une note fermée avec « Compris » peut être ramenée. Cette carte a été fermée autrement.",
   "cardBrowserActualSize": "Taille réelle",
   "cardBrowserAddress": "Adresse",

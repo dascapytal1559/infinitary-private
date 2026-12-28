@@ -82,7 +82,6 @@
   "cardBringBack": "Bring back",
   "cardBringBackFailed": "The note couldn't be brought back. Try again.",
   "cardBringBackGoneRefusal": "This note is no longer kept, so it can't come back.",
-  "cardBringBackLandedRefusal": "This card has no notes it can bring back. Open a change's own note to bring that one back.",
   "cardBringBackOtherRefusal": "Only a note you closed with Got it comes back. This card closed another way.",
   "cardBrowserActualSize": "Actual size",
   "cardBrowserAddress": "Address",

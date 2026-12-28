@@ -77,7 +77,6 @@
   "cardBringBack": "拿回",
   "cardBringBackFailed": "没能拿回便笺。请重试。",
   "cardBringBackGoneRefusal": "这张便笺已不再保留，无法拿回。",
-  "cardBringBackLandedRefusal": "这张卡片没有可拿回的便笺。请打开该更改自己的便笺来拿回。",
   "cardBringBackOtherRefusal": "只有你用“知道了”关闭的便笺才能拿回。这张卡片是以其他方式关闭的。",
   "cardBrowserActualSize": "实际大小",
   "cardBrowserAddress": "地址",
