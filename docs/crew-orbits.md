@@ -334,7 +334,10 @@ Their ends are round on the desktop and flat in the iPhone, iPad and Android app
 
 A project group is the GitHub owner in the address of a project's first repository (`forgeOf`), such as `acme-labs` in `github.com/acme-labs/api` (the captain's ask on INF-381: "what I would want is the home animations to group projects by their organization").
 Grouped by project, two or more projects of one group with crew draw together; By computer and project they do so separately inside each work computer's wing ("By computer and project").
-Their crews sit on a ring of their own on the crew's tilted plane, 26 px of air between them and the group's mark clear in the middle (`organizationRing`), with the ring's line through their centers and a wash of light behind them; the mark stands beneath when the ring has no room for it (`organizationMarks.tsx`).
+Their crews sit on a ring of their own on the crew's tilted plane,
+26 px of air between them and the group's mark clear in the middle (`organizationRing`),
+with the ring's line through their centers and a wash of light behind them;
+the mark stands beneath when the ring has no room for it (`organizationMarks.tsx`).
 Each project keeps its own sun, crew, summary and focus.
 
 - **One seat.**
