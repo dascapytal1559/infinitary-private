@@ -185,7 +185,12 @@ How it is drawn is the design skill's `components/voice/VoiceInput.prompt.md`, "
   either calls nobody and opens Settings on the Live voice list's first voice to pick or else its first unlock button (`callFirstMate`,
   `src/renderer/src/app/shellCommands.ts`;
   "Settings" above).
-- During a call the message box grows by one row: End, the voice level, the time, Hold where supported and Mute (`CallRow`, `src/renderer/src/design/voice/CallControls.tsx`).
+- During a call the message box grows by one row:
+  End,
+  the voice level,
+  the time,
+  [Hold where supported](live-voice/hold-a-message.md) and Mute (`CallRow`,
+  `src/renderer/src/design/voice/CallControls.tsx`).
   The box stays open for typing, and a typed message is an ordinary one.
   The voice level shows who speaks: the person's bars, the first mate's line, or the line of work under way while a request has no answer.
 - While a maximized card other than Settings covers the message box,
@@ -257,30 +262,6 @@ The turns stay in the first mate's computer's memory for the call and go with it
 `scripts/live-voice-replay.ts` hears through the shipped speech detector, waits past the quiet stretch once before its first request so a closed session reopens on speech, listens for turns, and keeps each turn push and each audio push's reply in a turns log on its protocol log's clock.
 
 `src/core/call/callTurns.bounded.test.ts` checks over every order of up to five events from speech starting and stopping, words with and without an item, a corrected item, an item taken before its words, the voice speaking, being cut and playing out, a request, one that replaces the last, an answer, a press, a typed message, a second passing and the quiet passing, each followed by the call's end, that every word heard shows in exactly one turn with its newest text, that no turn's key is dropped or given twice and a word changes turn only when a request or press takes it, that a closed turn gains no newly heard word, and that at most one turn takes words, none after the end.
-
-### Hold a message
-
-On a direct Grok Voice call at xAI, press the pause button beside Mute to think in silence.
-The microphone keeps listening unless muted.
-Press again to go on: the press does not send the message.
-A fresh pause can finish it, or more speech continues it.
-A press after a turn has already gone holds the next message instead.
-The button stays pressed until released or the call ends, and a new call starts with it off.
-Hanging up sends no unfinished message; Conversation keeps words the voice already reported.
-
-The call's window, the panel and the top bar share the holder's state (`message-hold` in `callShare.ts`), and the display-only chip shows it.
-Right Option on the Mac and Control+Shift+H toggle Hold, the latter also from an iPad keyboard and, with cards over other apps on, from another app.
-The iPhone and iPad show Holding on the row and chip.
-The home lists `fork-call-hold` and offers `canHold` in the start answer only to a caller listing the same change, when the direct xAI session has a speech detector.
-Without it there is no button or `inf:call:hold` request.
-
-`quietSession.ts` sends ordinary calls' pieces immediately, before speech detection, with the provider's own wait unchanged.
-During Hold, speech goes with a short lead-in, but not the quiet between words or Mute's silent tail.
-The first pause after release is measured locally so silence already sent cannot shorten it, even when the microphone stays muted.
-`QUIET_TURN_MS` and `TAKE_MS` do not settle a held turn.
-The session can still sleep after 30 seconds; a replacement after sleep, a move or a broken provider socket gets up to ten minutes of the unfinished turn in order.
-An answer already playing continues unless speech interrupts it.
-Results and notes that would ask for a new reply wait for the held turn to go, or for release with nothing said.
 
 ### Mute
 
@@ -719,8 +700,7 @@ Each phone tells the home where the voice plays, by kind alone, once its sound o
 Speech leaves in pieces of 100 ms; past two to eight seconds of speech the home has not answered, new speech is dropped rather than heard late (`docs/live-voice/phone-speech.md`).
 
 **Mute.**
-While muted the phone sends one second of silence, then nothing.
-The home withholds that silence during Hold.
+While muted the phone sends one second of silence, which the home withholds during Hold, then nothing.
 Nothing said while muted leaves the phone.
 
 **What ends it.**

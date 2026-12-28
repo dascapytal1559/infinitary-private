@@ -460,8 +460,7 @@ except to a window while it holds a call with the first mate (`docs/live-voice.m
 While a call is on,
 the dictation key dictates nothing:
 right Option holds a message on supported calls,
-and the dictation key otherwise mutes and unmutes (`docs/live-voice.md`,
-"Hold a message" and "Mute").
+and the dictation key otherwise mutes and unmutes (`docs/live-voice/hold-a-message.md` and `docs/live-voice.md`, "Mute").
 The downloaded model stays; an already-running download finishes quietly. macOS retains any permission previously given.
 A computer with no graphics card that can run the speech model,
 one without 16-bit shader work included,
