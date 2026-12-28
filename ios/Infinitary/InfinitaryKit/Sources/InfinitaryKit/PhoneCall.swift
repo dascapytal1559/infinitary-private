@@ -121,8 +121,10 @@ public enum PhoneCallOutput: String, Sendable, CaseIterable {
 public struct PhoneCallStarted: Decodable, Sendable {
     public let started: Bool
     public let callId: String?
+    public let canHold: Bool?
     public let reason: String?
-    public init(started: Bool, callId: String? = nil, reason: String? = nil) {
+    public init(started: Bool, callId: String? = nil, reason: String? = nil, canHold: Bool? = nil) {
+        self.canHold = canHold
         self.started = started; self.callId = callId; self.reason = reason
     }
 }
@@ -144,6 +146,11 @@ struct PhoneCallsShown: Decodable, Sendable { let shown: Bool }
     /// What the phone's run of the voice's move came to (`inf:call:moved`).
     func answerMove(_ callID: String, _ moveID: String, _ moved: PhoneVoiceMoved) async throws
     func endCall(_ callID: String) async throws
+}
+
+/// A link that can ask a supporting home to withhold a turn, independently of microphone capture.
+@MainActor protocol PhoneMessageHoldLink: PhoneCallLink {
+    func holdMessage(_ callID: String, on: Bool) async throws
 }
 
 /// The phone's microphone and loudspeaker for one call. `start` opens both with the phone's own voice processing, so
@@ -286,6 +293,8 @@ struct PhoneSpeechOnItsWay {
     /// The ended call's turns go: what no request took is on no record, so it dissolves.
     public private(set) var turnsLeaving = false
     public private(set) var muted = false
+    public private(set) var canHold = false
+    public private(set) var holding = false
     public private(set) var working = false
     /// The button the voice got ready and waits on the captain's yes for, lit on its card.
     public private(set) var armed: PhoneCallArmed?
@@ -393,6 +402,7 @@ struct PhoneSpeechOnItsWay {
             return
         }
         call.id = id
+        canHold = answer.canHold == true && link is any PhoneMessageHoldLink
         if call.card != shown { tellCard(call) }
     }
 
@@ -426,6 +436,16 @@ struct PhoneSpeechOnItsWay {
 
     /// What a call that broke off says: one that never came on could not start.
     private var broken: Problem { stage == .live ? .dropped : .notStarted }
+
+    public func toggleHold() {
+        guard stage == .live, canHold, let call = current, let id = call.id, let link = link as? any PhoneMessageHoldLink else { return }
+        holding.toggle()
+        Task { [holding] in
+            guard !call.over else { return }
+            do { try await link.holdMessage(id, on: holding) }
+            catch { if !call.over { endAndFinish(call, .dropped) } }
+        }
+    }
 
     /// Mute, or open the microphone again. It may be pressed while the call connects.
     public func toggleMute() {
@@ -595,6 +615,7 @@ struct PhoneSpeechOnItsWay {
         current = nil
         gate = PhoneSpeechGate()
         keepTurns()
+        canHold = false; holding = false
         stage = .idle; liveAt = nil; muted = false; working = false; armed = nil
         self.problem = problem
     }

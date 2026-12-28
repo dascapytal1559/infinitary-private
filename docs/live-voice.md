@@ -185,10 +185,15 @@ How it is drawn is the design skill's `components/voice/VoiceInput.prompt.md`, "
   either calls nobody and opens Settings on the Live voice list's first voice to pick or else its first unlock button (`callFirstMate`,
   `src/renderer/src/app/shellCommands.ts`;
   "Settings" above).
-- During a call the message box grows by one row: End, the voice level, the time and Mute (`CallRow`, `src/renderer/src/design/voice/CallControls.tsx`).
+- During a call the message box grows by one row: End, the voice level, the time, Hold where supported and Mute (`CallRow`, `src/renderer/src/design/voice/CallControls.tsx`).
   The box stays open for typing, and a typed message is an ordinary one.
   The voice level shows who speaks: the person's bars, the first mate's line, or the line of work under way while a request has no answer.
-- While a maximized card other than Settings covers the message box, the top bar shows the call as a chip with the same time, Mute and End (`CoveredCall`, `src/renderer/src/app/CoveredCall.tsx`), so an open microphone is never out of sight.
+- While a maximized card other than Settings covers the message box,
+  the top bar shows the call as a chip with the same time,
+  optional Hold,
+  Mute and End (`CoveredCall`,
+  `src/renderer/src/app/CoveredCall.tsx`),
+  so an open microphone is never out of sight.
 - The first mate keeps its listening pose for the whole call, and its working one while it works.
 - End is one press on its control or `call.toggle`; Escape never ends a call.
   When a control goes away while it holds the keyboard, focus goes to the message box, or to the next control in the top bar.
@@ -253,15 +258,45 @@ The turns stay in the first mate's computer's memory for the call and go with it
 
 `src/core/call/callTurns.bounded.test.ts` checks over every order of up to five events from speech starting and stopping, words with and without an item, a corrected item, an item taken before its words, the voice speaking, being cut and playing out, a request, one that replaces the last, an answer, a press, a typed message, a second passing and the quiet passing, each followed by the call's end, that every word heard shows in exactly one turn with its newest text, that no turn's key is dropped or given twice and a word changes turn only when a request or press takes it, that a closed turn gains no newly heard word, and that at most one turn takes words, none after the end.
 
+### Hold a message
+
+On a direct Grok Voice call at xAI, press the pause button beside Mute to think in silence.
+The microphone keeps listening unless muted.
+Press again to go on: the press does not send the message.
+A fresh pause can finish it, or more speech continues it.
+A press after a turn has already gone holds the next message instead.
+The button stays pressed until released or the call ends, and a new call starts with it off.
+Hanging up sends no unfinished message; Conversation keeps words the voice already reported.
+
+The call's window, the panel and the top bar share the holder's state (`message-hold` in `callShare.ts`), and the display-only chip shows it.
+Right Option on the Mac and Control+Shift+H toggle Hold, the latter also from an iPad keyboard and, with cards over other apps on, from another app.
+The iPhone and iPad show Holding on the row and chip.
+The home lists `fork-call-hold` and offers `canHold` in the start answer only to a caller listing the same change, when the direct xAI session has a speech detector.
+Without it there is no button or `inf:call:hold` request.
+
+`quietSession.ts` sends ordinary calls' pieces immediately, before speech detection, with the provider's own wait unchanged.
+During Hold, speech goes with a short lead-in, but not the quiet between words or Mute's silent tail.
+The first pause after release is measured locally so silence already sent cannot shorten it, even when the microphone stays muted.
+`QUIET_TURN_MS` and `TAKE_MS` do not settle a held turn.
+The session can still sleep after 30 seconds; a replacement after sleep, a move or a broken provider socket gets up to ten minutes of the unfinished turn in order.
+An answer already playing continues unless speech interrupts it.
+Results and notes that would ask for a new reply wait for the held turn to go, or for release with nothing said.
+
 ### Mute
 
 Muting stops sending the person's voice; the first mate can still speak, and the call goes on.
-Mute is the control in the row or the chip, the command `call.mute`, or a tap of the dictation key.
-Holding the dictation key while muted opens the microphone until it comes up; a key that also holds shortcuts opens it only once the press is clearly a hold, and another key pressed with it makes it that key's shortcut (`src/renderer/src/call/callKey.ts`).
+Mute is the control in the row or the chip, the command `call.mute`, or a tap of the dictation key unless it is right Option on a call with Hold.
+Holding a dictation key that mutes opens the microphone until it comes up;
+a key that also holds shortcuts opens it only once the press is clearly a hold,
+and another key pressed with it makes it that key's shortcut (`src/renderer/src/call/callKey.ts`).
 The dictation key never dictates during a call, even in a press the call ends under.
 
 Speech not sent yet when the person mutes is dropped, and nothing said while muted is in any piece (`SpeechGate`, `src/renderer/src/call/callAudio.ts`).
-After the mute one second of silence follows (`MUTE_TAIL_MS`), then nothing: the provider ends a turn when it hears the person stop, so without it words said just before a mute would wait unanswered.
+Except during Hold,
+after the mute one second of silence follows (`MUTE_TAIL_MS`),
+then nothing:
+the provider ends a turn when it hears the person stop,
+so without it words said just before a mute would wait unanswered.
 
 ### A call that ends by itself
 
@@ -557,7 +592,7 @@ The call itself stays on: the person sees no change, and only the provider's ses
 - **Reopening.**
   While closed, the last `HOLD_MS` (0.5 s) of audio is held, which includes the start of the first word.
   On speech a new session opens with the conversation carried over; the held audio, then everything said while it opens, goes to it in order through `OneStream`.
-  A first mate result or a typed message that arrives while closed opens the session first and is then spoken.
+  Outside Hold, a first mate result or a typed message that arrives while closed opens the session first and is then spoken.
   A session that cannot reopen ends the call with the failed line.
 - **The card in front** rides each new session's instructions, and mute works as before: muted audio is silence, which opens nothing.
 
@@ -575,9 +610,15 @@ How each voice carries the conversation over, and when a long call moves to a ne
 Retold turns are the newest 8 KB (`RETOLD_BYTES`), told as what was said so far, never as a reconnect.
 They keep the order the turns were spoken: a realtime transcript of the person can come after the voice's reply, so the turn takes its place when `input_audio_buffer.committed` names its `item_id`, and the transcript with that id fills it.
 A voice moves in a quiet moment once `MOVE_LOOK_MS` (5 minutes) or less is left, and at `MOVE_BY_MS` (1 minute) whatever is being said, so a call that never goes quiet still moves in time.
-A provider keeps a turn only once it takes it: a realtime voice says so with `input_audio_buffer.committed`, and a turn followed by `TAKE_MS` (5 seconds) of quiet or by the voice's answer counts as taken for any voice.
+A provider keeps a turn only once it takes it:
+a realtime voice says so with `input_audio_buffer.committed`,
+and a turn followed by `TAKE_MS` (5 seconds) of quiet or by the voice's answer counts as taken unless the person is holding the message.
 A quiet moment moves only once the turn was taken and the voice answered it, or `TAKE_MS` passed, so only an answer slower than that or a forced move can be cut off.
-A move before the turn is taken, at `MOVE_BY_MS` or a provider's notice that it will end the session, sends the new session the whole turn so far, from half a second before its first word, up to a minute of it.
+A move before the turn is taken,
+at `MOVE_BY_MS` or a provider's notice that it will end the session,
+sends the new session the whole turn so far,
+from half a second before its first word,
+up to a minute of it or ten minutes for a held message.
 The old session closes before the new one opens, since Gemini refuses a handle a live session still holds.
 A result for a request the old session made is told to the new one in words (`tellEarlier`).
 `src/core/call/quietSession.test.ts` checks over every order of up to five events from speech, sound, a quiet moment, quiet, the provider taking the turn, the voice answering, openings, a provider's notice that it will end the session and results, with a time limit that forces moves, that the session taking a turn was sent every piece of it once and in order, that no later session gets a piece an earlier one took, that a session that took a turn stays open until its voice answers unless the take stretch passes or its limit, its end notice or a quiet stretch closes it (the check sets the take stretch out of reach), that each result reaches one session, and that nothing reaches a closed session.
@@ -678,7 +719,8 @@ Each phone tells the home where the voice plays, by kind alone, once its sound o
 Speech leaves in pieces of 100 ms; past two to eight seconds of speech the home has not answered, new speech is dropped rather than heard late (`docs/live-voice/phone-speech.md`).
 
 **Mute.**
-While muted the phone sends one second of silence, so the voice answers what was said just before, and then nothing.
+While muted the phone sends one second of silence, then nothing.
+The home withholds that silence during Hold.
 Nothing said while muted leaves the phone.
 
 **What ends it.**
@@ -691,7 +733,8 @@ A call that ended without End, or could not start, leaves one line under the mes
 Call stands where Send does while the box is empty,
 the box takes the accent's edge and grows by a row with End,
 who speaks,
-the time and Mute,
+the time,
+optional Hold and Mute,
 and each turn of the call stands as one round among the last two (`docs/live-voice/the-words.md`,
 "On the phones").
 While the message box is out of sight a small chip stands for the row.

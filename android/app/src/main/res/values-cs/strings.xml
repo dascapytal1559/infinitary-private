@@ -1974,6 +1974,7 @@
     <string name="commandBrowserControlWords">předání, převzít, vrátit, prohlížeč</string>
     <string name="commandBrowserPage">Přejít na stránku v prohlížeči</string>
     <string name="commandBrowserPageWords">stránka, prohlížeč, zpět, zaměřit</string>
+    <string name="commandCallHold">Pozdržet nebo uvolnit moji zprávu při hovoru</string>
     <string name="commandCallMute">Ztlumit se v hovoru nebo zrušit ztlumení</string>
     <string name="commandCallMuteWords">mikrofon, mik, ticho, ztišit, hlas</string>
     <string name="commandCallToggle">Zavolat prvnímu důstojníkovi nebo ukončit hovor</string>
@@ -4929,6 +4930,9 @@
     <string name="phoneCallControls">Hovor s vaším prvním důstojníkem</string>
     <string name="phoneCallDropped">Hovor se přerušil.</string>
     <string name="phoneCallEnd">Ukončit hovor</string>
+    <string name="phoneCallHeldMuted">Pozdrženo, ztlumeno</string>
+    <string name="phoneCallHold">Pozdržet moji zprávu</string>
+    <string name="phoneCallHolding">Pozdrženo</string>
     <string name="phoneCallLeft">Hovor skončil po opuštění aplikace.</string>
     <string name="phoneCallLevel">Aktuální hlasitost hlasu</string>
     <string name="phoneCallMicrophoneOff">Aplikace Infinitary nemůže používat mikrofon. V Nastavení zapněte u aplikace Infinitary volbu „Mikrofon“.</string>
@@ -4938,6 +4942,7 @@
     <string name="phoneCallNotStarted">Hovor se nepodařilo zahájit.</string>
     <string name="phoneCallOpenSettings">Otevřít Nastavení</string>
     <string name="phoneCallPlaceholder">Mluvte, nebo pište</string>
+    <string name="phoneCallRelease">Uvolnit moji zprávu</string>
     <string name="phoneCallSpoken">Řečeno v hovoru</string>
     <string name="phoneCallStart">Zavolat prvnímu důstojníkovi</string>
     <string name="phoneCallUnavailable">Přihlášení nebo klíč modelu živého hlasu chybí. Zkontrolujte to na počítači %1$s v Nastavení → Inteligence.</string>
@@ -7220,6 +7225,7 @@
     <string name="refuseACardCoversTheProjects">Projekty zakrývá karta</string>
     <string name="refuseARecordingIsRunning">Probíhá nahrávání</string>
     <string name="refuseBrowserTabCannotBeFound">Záložka Prohlížeč ukazuje obrázek stránky, takže v ní nelze hledat slova</string>
+    <string name="refuseCallHold">Při tomto hovoru nelze pozdržet zprávu</string>
     <string name="refuseCallsAreNotInThisBuild">Hovory v tomto sestavení nejsou</string>
     <string name="refuseCardIsComingUp">Karta se teprve zobrazuje</string>
     <string name="refuseCloseTheOpenDialogFirst">Nejdřív zavřete otevřený dialog</string>
@@ -12481,9 +12487,16 @@
     <string name="uiCallConnecting">Připojování…</string>
     <string name="uiCallControls">Hovor s vaším prvním důstojníkem</string>
     <string name="uiCallEnd">Ukončit hovor</string>
+    <string name="uiCallHeldMuted">Pozdrženo, ztlumeno</string>
+    <string name="uiCallHold">Pozdržet moji zprávu</string>
+    <string name="uiCallHolding">Pozdrženo</string>
+    <string name="uiCallHoldingHint">Zpráva je pozdržená · dalším stisknutím pokračujte</string>
+    <string name="uiCallHoldingMessage">Zpráva je pozdržená</string>
+    <string name="uiCallHoldingMuted">Zpráva je pozdržená, mikrofon vypnutý</string>
     <string name="uiCallMute">Ztlumit</string>
     <string name="uiCallMuted">Ztlumeno</string>
     <string name="uiCallMutedKey">Ztlumeno · pravá klávesa %1$s zapne mikrofon</string>
+    <string name="uiCallRelease">Uvolnit moji zprávu</string>
     <string name="uiCallSpoken">Řečeno během hovoru</string>
     <string name="uiCallStart">Zavolat prvnímu důstojníkovi</string>
     <string name="uiCallUnmute">Zrušit ztlumení</string>

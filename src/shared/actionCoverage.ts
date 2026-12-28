@@ -664,6 +664,7 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "window",
     "Where the phone that started a call plays the voice, as it reads its own sound",
   ],
+  "inf:call:hold": ["window", "Holds or releases the unfinished message on this window’s call"],
   "inf:call:end": ["window", "Hangs up the call this window started"],
   "inf:settings:live-voice:set": [
     "consent",

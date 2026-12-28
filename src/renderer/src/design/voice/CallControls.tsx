@@ -66,6 +66,9 @@ export type CallFace = {
   onMute: () => void;
   endKeys?: ControlKeys;
   muteKeys?: ControlKeys;
+  holding?: boolean | undefined;
+  onHold?: () => void;
+  holdKeys?: ControlKeys;
 };
 
 const CALL_BUTTON = 26;
@@ -162,6 +165,30 @@ function EndButton({ call, size }: { call: CallFace; size: number }) {
   );
 }
 
+const PRESSED = {
+  color: "var(--fg-1)",
+  background: "var(--bg-3)",
+  boxShadow: "inset 0 0 0 1px var(--line-2)",
+};
+
+function HoldButton({ call, size }: { call: CallFace; size: number }) {
+  if (call.holding === undefined || !call.onHold) return null;
+  return (
+    <IconButton
+      label={m.uiCallHold()}
+      restWords={call.holding ? m.uiCallRelease() : undefined}
+      size={size}
+      data-call-hold=""
+      aria-pressed={call.holding}
+      {...call.holdKeys}
+      onClick={call.onHold}
+      style={call.holding ? PRESSED : {}}
+    >
+      <Glyph d="M5 4h4v16H5zM15 4h4v16h-4z" size={14} />
+    </IconButton>
+  );
+}
+
 /** Pressed while muted, so its name stays Mute and its state says the rest. */
 function MuteButton({ call, size }: { call: CallFace; size: number }) {
   const { muted } = call;
@@ -174,15 +201,7 @@ function MuteButton({ call, size }: { call: CallFace; size: number }) {
       aria-pressed={muted}
       {...call.muteKeys}
       onClick={call.onMute}
-      style={
-        muted
-          ? {
-              color: "var(--fg-1)",
-              background: "var(--bg-3)",
-              boxShadow: "inset 0 0 0 1px var(--line-2)",
-            }
-          : {}
-      }
+      style={muted ? PRESSED : {}}
     >
       <Glyph d={muted ? MIC_OFF : MIC} size={14} />
     </IconButton>
@@ -345,7 +364,7 @@ function RowWords({ words }: { words: string }) {
 
 /**
  * The row the message box grows by during a call: End, the voice level, the
- * time and Mute. `mutedWords` names the key that opens the microphone.
+ * time, optional Hold and Mute. `mutedWords` names the key where it opens the microphone.
  */
 export function CallRow({
   call,
@@ -372,6 +391,22 @@ export function CallRow({
       <div className="call-level">
         {call.state === "connecting" ? (
           <RowWords words={m.uiCallConnecting()} />
+        ) : call.holding ? (
+          closed ? (
+            <RowWords words={m.uiCallHoldingMuted()} />
+          ) : (
+            <>
+              <span className="call-holding-bars">
+                <HearingBars />
+              </span>
+              <span className="call-holding-hint">
+                <RowWords words={m.uiCallHoldingHint()} />
+              </span>
+              <span className="call-holding-short">
+                <RowWords words={m.uiCallHoldingMessage()} />
+              </span>
+            </>
+          )
         ) : closed ? (
           <RowWords words={mutedWords} />
         ) : (
@@ -379,6 +414,7 @@ export function CallRow({
         )}
       </div>
       <Elapsed since={call.liveAt} data-call-timer="" />
+      <HoldButton call={call} size={CALL_BUTTON} />
       <MuteButton call={call} size={CALL_BUTTON} />
     </div>
   );
@@ -417,7 +453,7 @@ function whoeverSpeaks(): number {
 
 /**
  * The call in the top bar, shown while a view covers the message box's row:
- * a dot, the time, who speaks or the state in a word, Mute and End. Drawn
+ * a dot, the time, who speaks or the state in a word, optional Hold, Mute and End. Drawn
  * for display alone (`display`), as over other apps (docs/live-voice/chip-over-other-apps.md), it
  * has no buttons and no voice bars, since the voice levels live in the page holding the call.
  */
@@ -438,11 +474,15 @@ export function CallChip({
   const word =
     call.state === "connecting"
       ? m.uiCallConnecting()
-      : call.working
-        ? m.shellLastTurnWorking()
-        : closed
-          ? m.uiCallMuted()
-          : null;
+      : call.holding
+        ? closed
+          ? m.uiCallHeldMuted()
+          : m.uiCallHolding()
+        : call.working
+          ? m.shellLastTurnWorking()
+          : closed
+            ? m.uiCallMuted()
+            : null;
   const kind = call.state === "connecting" ? "connecting" : call.working ? "working" : "live";
   if (display)
     return (
@@ -478,6 +518,7 @@ export function CallChip({
         <span className="call-words">{word}</span>
       )}
       <span className="call-chip-buttons">
+        <HoldButton call={call} size={CHIP_BUTTON} />
         <MuteButton call={call} size={CHIP_BUTTON} />
         <EndButton call={call} size={CHIP_BUTTON} />
       </span>

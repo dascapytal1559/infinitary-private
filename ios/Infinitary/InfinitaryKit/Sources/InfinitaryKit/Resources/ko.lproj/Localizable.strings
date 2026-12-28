@@ -1443,6 +1443,7 @@
 "commandBrowserControlWords" = "넘겨주기, 가져오기, 돌려주기, 브라우저";
 "commandBrowserPage" = "브라우저 페이지로 이동";
 "commandBrowserPageWords" = "페이지, 브라우저, 돌아가기, 포커스";
+"commandCallHold" = "통화 중 내 메시지 보류 또는 보류 해제";
 "commandCallMute" = "통화 중 내 마이크 음소거 또는 해제";
 "commandCallMuteWords" = "마이크, 조용히, 무음, 소리, 음성";
 "commandCallToggle" = "일등항해사에게 전화하거나 통화 끝내기";
@@ -4038,6 +4039,9 @@
 "phoneCallControls" = "일등항해사와 통화";
 "phoneCallDropped" = "통화가 끊겼어요.";
 "phoneCallEnd" = "통화 끝내기";
+"phoneCallHeldMuted" = "보류 중, 음소거";
+"phoneCallHold" = "내 메시지 보류";
+"phoneCallHolding" = "보류 중";
 "phoneCallLeft" = "앱을 벗어나서 통화가 끝났어요.";
 "phoneCallLevel" = "실시간 음성 크기";
 "phoneCallMicrophoneOff" = "Infinitary가 마이크를 사용할 수 없어요. 설정에서 Infinitary의 마이크를 허용하세요.";
@@ -4047,6 +4051,7 @@
 "phoneCallNotStarted" = "통화를 시작할 수 없었어요.";
 "phoneCallOpenSettings" = "설정 열기";
 "phoneCallPlaceholder" = "말하거나 입력하기";
+"phoneCallRelease" = "내 메시지 보류 해제";
 "phoneCallSpoken" = "통화 중에 한 말";
 "phoneCallStart" = "일등항해사에게 전화하기";
 "phoneCallUnavailable" = "실시간 음성 모델의 로그인 또는 키가 없어졌어요. %1$@의 설정 → 지능에서 확인하세요.";
@@ -5789,6 +5794,7 @@
 "refuseACardCoversTheProjects" = "카드가 프로젝트 목록을 가리고 있어요";
 "refuseARecordingIsRunning" = "녹음 중이에요";
 "refuseBrowserTabCannotBeFound" = "브라우저 탭은 페이지의 그림이라 그 안의 단어는 찾을 수 없어요";
+"refuseCallHold" = "이 통화에서는 메시지를 보류할 수 없습니다";
 "refuseCallsAreNotInThisBuild" = "이 빌드에는 통화가 없어요";
 "refuseCardIsComingUp" = "카드가 아직 나타나는 중이에요";
 "refuseCloseTheOpenDialogFirst" = "열린 대화상자를 먼저 닫으세요";
@@ -10246,9 +10252,16 @@
 "uiCallConnecting" = "연결 중…";
 "uiCallControls" = "일등항해사와 통화";
 "uiCallEnd" = "통화 끝내기";
+"uiCallHeldMuted" = "보류 중, 음소거";
+"uiCallHold" = "내 메시지 보류";
+"uiCallHolding" = "보류 중";
+"uiCallHoldingHint" = "메시지 보류 중 · 계속하려면 다시 누르세요";
+"uiCallHoldingMessage" = "메시지 보류 중";
+"uiCallHoldingMuted" = "메시지 보류 중, 마이크 꺼짐";
 "uiCallMute" = "음소거";
 "uiCallMuted" = "음소거됨";
 "uiCallMutedKey" = "음소거됨 · 오른쪽 %1$@ 키로 마이크 켜기";
+"uiCallRelease" = "내 메시지 보류 해제";
 "uiCallSpoken" = "통화 중에 한 말";
 "uiCallStart" = "일등항해사에게 전화하기";
 "uiCallUnmute" = "음소거 해제";

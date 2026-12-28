@@ -1710,6 +1710,7 @@
     <string name="commandBrowserControlWords">bàn giao, tiếp quản, trả lại, trình duyệt</string>
     <string name="commandBrowserPage">Đi tới trang trình duyệt</string>
     <string name="commandBrowserPageWords">trang, trình duyệt, quay lại, tiêu điểm</string>
+    <string name="commandCallHold">Giữ hoặc thả tin nhắn của tôi trong cuộc gọi</string>
     <string name="commandCallMute">Tắt hoặc bật tiếng của bạn trong cuộc gọi</string>
     <string name="commandCallMuteWords">micro, im lặng, yên lặng, tắt tiếng, giọng nói</string>
     <string name="commandCallToggle">Gọi thuyền phó hoặc kết thúc cuộc gọi</string>
@@ -4485,6 +4486,9 @@
     <string name="phoneCallControls">Cuộc gọi với thuyền phó</string>
     <string name="phoneCallDropped">Cuộc gọi bị ngắt.</string>
     <string name="phoneCallEnd">Kết thúc cuộc gọi</string>
+    <string name="phoneCallHeldMuted">Đang giữ, tắt tiếng</string>
+    <string name="phoneCallHold">Giữ tin nhắn của tôi</string>
+    <string name="phoneCallHolding">Đang giữ</string>
     <string name="phoneCallLeft">Cuộc gọi kết thúc khi bạn rời ứng dụng.</string>
     <string name="phoneCallLevel">Mức âm lượng giọng nói trực tiếp</string>
     <string name="phoneCallMicrophoneOff">Infinitary không thể dùng micro. Cho phép quyền Micrô cho Infinitary trong Cài đặt.</string>
@@ -4494,6 +4498,7 @@
     <string name="phoneCallNotStarted">Không thể bắt đầu cuộc gọi.</string>
     <string name="phoneCallOpenSettings">Mở Cài đặt</string>
     <string name="phoneCallPlaceholder">Nói, hoặc nhập chữ</string>
+    <string name="phoneCallRelease">Thả tin nhắn của tôi</string>
     <string name="phoneCallSpoken">Nói trong cuộc gọi</string>
     <string name="phoneCallStart">Gọi thuyền phó</string>
     <string name="phoneCallUnavailable">Đăng nhập hoặc khóa của mô hình giọng nói trực tiếp không còn nữa. Hãy kiểm tra trên %1$s, trong Cài đặt → Trí tuệ.</string>
@@ -6506,6 +6511,7 @@
     <string name="refuseACardCoversTheProjects">Một thẻ đang che danh sách dự án</string>
     <string name="refuseARecordingIsRunning">Đang ghi âm</string>
     <string name="refuseBrowserTabCannotBeFound">Thẻ mục Trình duyệt hiển thị ảnh của một trang, nên không thể tìm từ trong đó</string>
+    <string name="refuseCallHold">Cuộc gọi này không hỗ trợ giữ tin nhắn</string>
     <string name="refuseCallsAreNotInThisBuild">Cuộc gọi không có trong bản dựng này</string>
     <string name="refuseCardIsComingUp">Thẻ đang được mở lên</string>
     <string name="refuseCloseTheOpenDialogFirst">Hãy đóng hộp thoại đang mở trước</string>
@@ -11365,9 +11371,16 @@
     <string name="uiCallConnecting">Đang kết nối…</string>
     <string name="uiCallControls">Cuộc gọi với thuyền phó</string>
     <string name="uiCallEnd">Kết thúc cuộc gọi</string>
+    <string name="uiCallHeldMuted">Đang giữ, tắt tiếng</string>
+    <string name="uiCallHold">Giữ tin nhắn của tôi</string>
+    <string name="uiCallHolding">Đang giữ</string>
+    <string name="uiCallHoldingHint">Đang giữ tin nhắn · nhấn lần nữa để tiếp tục</string>
+    <string name="uiCallHoldingMessage">Đang giữ tin nhắn</string>
+    <string name="uiCallHoldingMuted">Đang giữ tin nhắn, micrô đã tắt</string>
     <string name="uiCallMute">Tắt tiếng</string>
     <string name="uiCallMuted">Đã tắt tiếng</string>
     <string name="uiCallMutedKey">Đã tắt tiếng · phím %1$s phải mở micro</string>
+    <string name="uiCallRelease">Thả tin nhắn của tôi</string>
     <string name="uiCallSpoken">Nói trong cuộc gọi</string>
     <string name="uiCallStart">Gọi thuyền phó</string>
     <string name="uiCallUnmute">Bật tiếng</string>

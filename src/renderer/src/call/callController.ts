@@ -48,6 +48,8 @@ export type CallView = {
   /** Requests the voice sent to the first mate that have no answer yet. */
   working: number;
   muted: boolean;
+  /** Absent unless the call supports holding a message. */
+  holding?: boolean | undefined;
   /** The dictation key is held while muted: the microphone is open until it comes up. */
   heldOpen: boolean;
   /**
@@ -66,6 +68,7 @@ const IDLE: CallView = {
   turns: NO_TURNS,
   working: 0,
   muted: false,
+  holding: undefined,
   heldOpen: false,
   armed: null,
 };
@@ -223,6 +226,7 @@ function sharedOf(view: CallView): SharedCall | null {
     state: view.state === "live" ? "live" : "connecting",
     liveSince: view.liveAt === null ? null : performance.timeOrigin + view.liveAt,
     muted: view.muted,
+    ...(view.holding !== undefined ? { holding: view.holding } : {}),
     heldOpen: view.heldOpen,
     working: view.working,
     turns: [...view.turns],
@@ -249,7 +253,7 @@ function shareWhileOn(): () => void {
 }
 
 /**
- * What another page, or the mute key, asks of the call this page holds. A
+ * What another page or a call shortcut asks of the call this page holds. A
  * page that holds no call does nothing with it: the main process sends it to
  * the holder alone. A voice move and a browser hand-off are the exceptions:
  * they come to the page whose cards are in front, holder or not.
@@ -279,6 +283,7 @@ function asked(ask: CallAsk): void {
   }
   if (!current) return;
   if (ask.kind === "mute") toggleMute();
+  else if (ask.kind === "message-hold") toggleMessageHold();
   else if (ask.kind === "hold") holdMicrophoneOpen(ask.held);
   else endCall();
 }
@@ -651,7 +656,7 @@ export async function startCall(): Promise<CallEnd | null> {
     return null;
   }
   call.id = started.callId;
-  useCallStore.setState({ callId: started.callId });
+  useCallStore.setState({ callId: started.callId, holding: started.canHold ? false : undefined });
   follow(call, cardId);
   await openMicrophone(call, started.callId);
   return null;
@@ -720,6 +725,27 @@ function setMicrophone(next: Partial<Pick<CallView, "muted" | "heldOpen">>): voi
   if (!current) return;
   useCallStore.setState(next);
   current.capture?.setOpen(microphoneLive());
+}
+
+export function canHoldMessage(): boolean {
+  const own = useCallStore.getState();
+  const call = own.state === "idle" ? useSharedCall.getState().call : own;
+  return call?.state === "live" && call.holding !== undefined;
+}
+
+export function toggleMessageHold(): void {
+  if (!canHoldMessage() || askHolder({ kind: "message-hold" })) return;
+  const call = current;
+  if (!call?.id) return;
+  const holding = !useCallStore.getState().holding;
+  useCallStore.setState({ holding });
+  // A failed press cannot leave the microphone looking protected while the
+  // home is still submitting on silence, or strand a held message there.
+  void window.infinitary.voice.callHold(call.id, holding).catch(() => {
+    if (current !== call) return;
+    if (call.id) tellEnd(call.id);
+    finish(call, "failed");
+  });
 }
 
 /** Mute, or open the microphone again. It may be pressed while the call connects. */

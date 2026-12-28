@@ -183,6 +183,8 @@ export type VoiceUsage = { input?: number; output?: number; reasoning?: number }
 export type VoiceSession = {
   /** A piece of the captain's speech: 16 kHz 16-bit mono. */
   sendAudio(pcm: Buffer): void;
+  /** Only a voice that waits across a gap in its input can hold an unfinished message. */
+  setHold?(on: boolean): void;
   /**
    * The card in front, or none; it replaces the one before and asks for no
    * reply. `cards` is the cards list when it changed since the last one

@@ -51,6 +51,7 @@ export type CallTurnEvent = {
   at: number;
 } & (
   | { kind: "speech"; on: boolean }
+  | { kind: "hold"; on: boolean }
   /**
    * Words the provider heard. With `item`, `text` is the whole of that item
    * so far and replaces what it held; without, it is a piece that follows
@@ -137,6 +138,7 @@ export class CallTurns {
    */
   private next: { turn: string; answer: boolean } | undefined;
   private hearing = false;
+  private holding = false;
   /** When the detector last stopped hearing the captain. */
   private quietAt = 0;
 
@@ -165,7 +167,7 @@ export class CallTurns {
   get deadline(): number | undefined {
     const times: number[] = [];
     const open = this.open();
-    if (open && !open.hearing) times.push(open.lastCaptainAt + QUIET_TURN_MS);
+    if (!this.holding && open && !open.hearing) times.push(open.lastCaptainAt + QUIET_TURN_MS);
     const reply = this.reply;
     if (reply?.held && !this.hearing) times.push(this.quietAt + CUT_WAIT_MS);
     if (reply && !reply.held && (reply.ended || this.voiceMayAnswer()))
@@ -184,6 +186,12 @@ export class CallTurns {
   private take(event: CallTurnEvent): void {
     const at = event.at;
     switch (event.kind) {
+      case "hold": {
+        const open = this.open();
+        if (this.holding && !event.on && open) open.lastCaptainAt = at;
+        this.holding = event.on;
+        return;
+      }
       case "speech": {
         this.hearing = event.on;
         const reply = this.reply;
@@ -327,7 +335,7 @@ export class CallTurns {
       if (reply.ended) delete this.reply;
     }
     const open = this.open();
-    if (open && !open.hearing && at - open.lastCaptainAt >= QUIET_TURN_MS)
+    if (!this.holding && open && !open.hearing && at - open.lastCaptainAt >= QUIET_TURN_MS)
       this.close(open, "quiet", at);
   }
 

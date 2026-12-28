@@ -23,7 +23,7 @@ During a call the call's newest turn,
 drawn as the window draws it (`docs/live-voice/the-words.md`),
 takes the round's place above the box until a message is newer,
 whatever cards were answered since,
-and a tap of the dictation key mutes,
+and right Option holds a message where supported or the dictation key mutes as in the window,
 although the overlay has no dictation.
 During a call,
 held in the panel or in the window,

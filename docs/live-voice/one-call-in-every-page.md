@@ -8,6 +8,7 @@ tells every other page (`inf:call:shared`).
 Such a page draws the call's row from that,
 its time counted from the holder's own start,
 and what it asks - mute,
+hold or release a message,
 hold the microphone open,
 end,
 the card it shows - goes to the holder alone (`inf:call:ask`,

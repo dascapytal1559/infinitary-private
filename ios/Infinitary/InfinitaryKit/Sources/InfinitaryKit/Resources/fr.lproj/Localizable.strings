@@ -1443,6 +1443,7 @@
 "commandBrowserControlWords" = "rendre, prendre, contrôle, navigateur";
 "commandBrowserPage" = "Aller à la page du navigateur";
 "commandBrowserPageWords" = "page, navigateur, retour, focus";
+"commandCallHold" = "Retenir ou libérer mon message pendant un appel";
 "commandCallMute" = "Couper ou rétablir votre micro pendant un appel";
 "commandCallMuteWords" = "microphone, micro, silence, muet, voix";
 "commandCallToggle" = "Appeler votre second ou terminer l’appel";
@@ -4038,6 +4039,9 @@
 "phoneCallControls" = "Appel avec votre second";
 "phoneCallDropped" = "L’appel a été coupé.";
 "phoneCallEnd" = "Raccrocher";
+"phoneCallHeldMuted" = "Retenu, micro coupé";
+"phoneCallHold" = "Retenir mon message";
+"phoneCallHolding" = "Retenu";
 "phoneCallLeft" = "L’appel s’est terminé quand vous avez quitté l’app.";
 "phoneCallLevel" = "Niveau de la voix en direct";
 "phoneCallMicrophoneOff" = "Infinitary ne peut pas utiliser le micro. Autorisez Micro pour Infinitary dans Réglages.";
@@ -4047,6 +4051,7 @@
 "phoneCallNotStarted" = "L’appel n’a pas pu démarrer.";
 "phoneCallOpenSettings" = "Ouvrir Réglages";
 "phoneCallPlaceholder" = "Parlez, ou tapez";
+"phoneCallRelease" = "Libérer mon message";
 "phoneCallSpoken" = "Dit pendant un appel";
 "phoneCallStart" = "Appeler votre second";
 "phoneCallUnavailable" = "La connexion ou la clé du modèle de voix en direct a disparu. Vérifiez-la sur %1$@, dans Réglages → Intelligence.";
@@ -5789,6 +5794,7 @@
 "refuseACardCoversTheProjects" = "Une carte recouvre les projets";
 "refuseARecordingIsRunning" = "Un enregistrement est en cours";
 "refuseBrowserTabCannotBeFound" = "L’onglet Navigateur montre une image d’une page, ses mots ne peuvent donc pas être recherchés";
+"refuseCallHold" = "Cet appel ne permet pas de retenir un message";
 "refuseCallsAreNotInThisBuild" = "Les appels ne sont pas inclus dans cette version";
 "refuseCardIsComingUp" = "La carte est en train de s’afficher";
 "refuseCloseTheOpenDialogFirst" = "Fermez d’abord la boîte de dialogue ouverte";
@@ -10246,9 +10252,16 @@
 "uiCallConnecting" = "Connexion…";
 "uiCallControls" = "Appel avec votre second";
 "uiCallEnd" = "Raccrocher";
+"uiCallHeldMuted" = "Retenu, micro coupé";
+"uiCallHold" = "Retenir mon message";
+"uiCallHolding" = "Retenu";
+"uiCallHoldingHint" = "Message retenu · appuyez à nouveau pour continuer";
+"uiCallHoldingMessage" = "Message retenu";
+"uiCallHoldingMuted" = "Message retenu, micro coupé";
 "uiCallMute" = "Couper le micro";
 "uiCallMuted" = "Micro coupé";
 "uiCallMutedKey" = "Micro coupé · %1$@ droite ouvre le micro";
+"uiCallRelease" = "Libérer mon message";
 "uiCallSpoken" = "Dit pendant un appel";
 "uiCallStart" = "Appeler votre second";
 "uiCallUnmute" = "Rétablir le micro";

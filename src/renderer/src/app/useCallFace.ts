@@ -2,7 +2,13 @@ import { dictationKeyCap } from "@shared/dictation";
 import * as m from "@shared/i18n/messages.generated";
 import { useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { endCall, toggleMute, useCallStore, useSharedCall } from "../call/callController";
+import {
+  endCall,
+  toggleMessageHold,
+  toggleMute,
+  useCallStore,
+  useSharedCall,
+} from "../call/callController";
 import { thisDesktop } from "../design/core/desktop";
 import type { CallFace } from "../design/voice/CallControls";
 import type { VoiceInputProps } from "../design/voice/VoiceInput";
@@ -22,20 +28,23 @@ export function useCallFace(): CallFace | null {
       state: s.state,
       liveAt: s.liveAt,
       muted: s.muted,
+      holding: s.holding,
       heldOpen: s.heldOpen,
       working: s.working > 0,
     })),
   );
   const shared = useSharedCall((s) => s.call);
   const endKeys = useCommandKeys("call.toggle");
+  const holdKeys = useCommandKeys("call.hold");
   const muteKeys = useCommandKeys("call.mute");
   // The holder counts the time on its own clock; this page's starts elsewhere (`performance.timeOrigin`).
-  const { state, liveAt, muted, heldOpen, working } =
+  const { state, liveAt, muted, holding, heldOpen, working } =
     own.state === "idle" && shared
       ? {
           state: shared.state,
           liveAt: shared.liveSince === null ? null : shared.liveSince - performance.timeOrigin,
           muted: shared.muted,
+          holding: shared.holding,
           heldOpen: shared.heldOpen,
           working: shared.working > 0,
         }
@@ -49,6 +58,9 @@ export function useCallFace(): CallFace | null {
     working,
     onEnd: endCall,
     onMute: toggleMute,
+    ...(state === "live" && holding !== undefined
+      ? { holding, onHold: toggleMessageHold, holdKeys }
+      : {}),
     endKeys,
     muteKeys,
   };
@@ -61,10 +73,10 @@ export function useMessageBoxCall(): NonNullable<VoiceInputProps["call"]> {
   const dictation = useShellStore((s) => s.dictation);
   const mutedWords = useMemo(
     () =>
-      dictation?.enabled
+      dictation?.enabled && !(face?.holding !== undefined && dictation.key === "AltRight")
         ? m.uiCallMutedKey({ key: dictationKeyCap(dictation.key, thisDesktop().keys) })
         : m.uiCallMuted(),
-    [dictation],
+    [dictation, face?.holding],
   );
   const refused = useShellStore((s) => callRefusal(s) !== null);
   return { onCall: refused ? null : callFirstMate, keys, face, mutedWords };

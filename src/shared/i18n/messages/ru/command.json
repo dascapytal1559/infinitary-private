@@ -19,6 +19,7 @@
   "commandBrowserControlWords": "передать, взять, вернуть, браузер",
   "commandBrowserPage": "Перейти к странице в браузере",
   "commandBrowserPageWords": "страница, браузер, назад, фокус",
+  "commandCallHold": "Удержать или отпустить моё сообщение во время звонка",
   "commandCallMute": "Выключить или включить свой микрофон во время звонка",
   "commandCallMuteWords": "микрофон, без звука, тишина, тихо, голос",
   "commandCallToggle": "Позвонить старпому или завершить звонок",

@@ -1443,6 +1443,7 @@
 "commandBrowserControlWords" = "předání, převzít, vrátit, prohlížeč";
 "commandBrowserPage" = "Přejít na stránku v prohlížeči";
 "commandBrowserPageWords" = "stránka, prohlížeč, zpět, zaměřit";
+"commandCallHold" = "Pozdržet nebo uvolnit moji zprávu při hovoru";
 "commandCallMute" = "Ztlumit se v hovoru nebo zrušit ztlumení";
 "commandCallMuteWords" = "mikrofon, mik, ticho, ztišit, hlas";
 "commandCallToggle" = "Zavolat prvnímu důstojníkovi nebo ukončit hovor";
@@ -4038,6 +4039,9 @@
 "phoneCallControls" = "Hovor s vaším prvním důstojníkem";
 "phoneCallDropped" = "Hovor se přerušil.";
 "phoneCallEnd" = "Ukončit hovor";
+"phoneCallHeldMuted" = "Pozdrženo, ztlumeno";
+"phoneCallHold" = "Pozdržet moji zprávu";
+"phoneCallHolding" = "Pozdrženo";
 "phoneCallLeft" = "Hovor skončil po opuštění aplikace.";
 "phoneCallLevel" = "Aktuální hlasitost hlasu";
 "phoneCallMicrophoneOff" = "Aplikace Infinitary nemůže používat mikrofon. V Nastavení zapněte u aplikace Infinitary volbu „Mikrofon“.";
@@ -4047,6 +4051,7 @@
 "phoneCallNotStarted" = "Hovor se nepodařilo zahájit.";
 "phoneCallOpenSettings" = "Otevřít Nastavení";
 "phoneCallPlaceholder" = "Mluvte, nebo pište";
+"phoneCallRelease" = "Uvolnit moji zprávu";
 "phoneCallSpoken" = "Řečeno v hovoru";
 "phoneCallStart" = "Zavolat prvnímu důstojníkovi";
 "phoneCallUnavailable" = "Přihlášení nebo klíč modelu živého hlasu chybí. Zkontrolujte to na počítači %1$@ v Nastavení → Inteligence.";
@@ -5789,6 +5794,7 @@
 "refuseACardCoversTheProjects" = "Projekty zakrývá karta";
 "refuseARecordingIsRunning" = "Probíhá nahrávání";
 "refuseBrowserTabCannotBeFound" = "Záložka Prohlížeč ukazuje obrázek stránky, takže v ní nelze hledat slova";
+"refuseCallHold" = "Při tomto hovoru nelze pozdržet zprávu";
 "refuseCallsAreNotInThisBuild" = "Hovory v tomto sestavení nejsou";
 "refuseCardIsComingUp" = "Karta se teprve zobrazuje";
 "refuseCloseTheOpenDialogFirst" = "Nejdřív zavřete otevřený dialog";
@@ -10246,9 +10252,16 @@
 "uiCallConnecting" = "Připojování…";
 "uiCallControls" = "Hovor s vaším prvním důstojníkem";
 "uiCallEnd" = "Ukončit hovor";
+"uiCallHeldMuted" = "Pozdrženo, ztlumeno";
+"uiCallHold" = "Pozdržet moji zprávu";
+"uiCallHolding" = "Pozdrženo";
+"uiCallHoldingHint" = "Zpráva je pozdržená · dalším stisknutím pokračujte";
+"uiCallHoldingMessage" = "Zpráva je pozdržená";
+"uiCallHoldingMuted" = "Zpráva je pozdržená, mikrofon vypnutý";
 "uiCallMute" = "Ztlumit";
 "uiCallMuted" = "Ztlumeno";
 "uiCallMutedKey" = "Ztlumeno · pravá klávesa %1$@ zapne mikrofon";
+"uiCallRelease" = "Uvolnit moji zprávu";
 "uiCallSpoken" = "Řečeno během hovoru";
 "uiCallStart" = "Zavolat prvnímu důstojníkovi";
 "uiCallUnmute" = "Zrušit ztlumení";

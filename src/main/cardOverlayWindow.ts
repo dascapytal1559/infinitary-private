@@ -268,8 +268,9 @@ export function startCardOverlay(options: CardOverlayWindowOptions): CardOverlay
       now: () => performance.now(),
       ...(options.mark ? { mark: options.mark } : {}),
       left: pageLeft,
-      // The page holding the call mutes it, whichever page that is.
+      // Only the page holding the call changes its microphone and held message.
       mute: () => callShare.ask(null, { kind: "mute" }),
+      holdMessage: () => callShare.ask(null, { kind: "message-hold" }),
     },
     cardOverlayFile(options.file),
   );

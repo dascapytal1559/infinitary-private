@@ -1536,6 +1536,7 @@ public enum PhoneMessages {
     public static func `commandBrowserControlWords`() -> String { PhoneWords.format("commandBrowserControlWords", []) }
     public static func `commandBrowserPage`() -> String { PhoneWords.format("commandBrowserPage", []) }
     public static func `commandBrowserPageWords`() -> String { PhoneWords.format("commandBrowserPageWords", []) }
+    public static func `commandCallHold`() -> String { PhoneWords.format("commandCallHold", []) }
     public static func `commandCallMute`() -> String { PhoneWords.format("commandCallMute", []) }
     public static func `commandCallMuteWords`() -> String { PhoneWords.format("commandCallMuteWords", []) }
     public static func `commandCallToggle`() -> String { PhoneWords.format("commandCallToggle", []) }
@@ -4191,6 +4192,9 @@ public enum PhoneMessages {
     public static func `phoneCallControls`() -> String { PhoneWords.format("phoneCallControls", []) }
     public static func `phoneCallDropped`() -> String { PhoneWords.format("phoneCallDropped", []) }
     public static func `phoneCallEnd`() -> String { PhoneWords.format("phoneCallEnd", []) }
+    public static func `phoneCallHeldMuted`() -> String { PhoneWords.format("phoneCallHeldMuted", []) }
+    public static func `phoneCallHold`() -> String { PhoneWords.format("phoneCallHold", []) }
+    public static func `phoneCallHolding`() -> String { PhoneWords.format("phoneCallHolding", []) }
     public static func `phoneCallLeft`() -> String { PhoneWords.format("phoneCallLeft", []) }
     public static func `phoneCallLevel`() -> String { PhoneWords.format("phoneCallLevel", []) }
     public static func `phoneCallMicrophoneOff`() -> String { PhoneWords.format("phoneCallMicrophoneOff", []) }
@@ -4200,6 +4204,7 @@ public enum PhoneMessages {
     public static func `phoneCallNotStarted`() -> String { PhoneWords.format("phoneCallNotStarted", []) }
     public static func `phoneCallOpenSettings`() -> String { PhoneWords.format("phoneCallOpenSettings", []) }
     public static func `phoneCallPlaceholder`() -> String { PhoneWords.format("phoneCallPlaceholder", []) }
+    public static func `phoneCallRelease`() -> String { PhoneWords.format("phoneCallRelease", []) }
     public static func `phoneCallSpoken`() -> String { PhoneWords.format("phoneCallSpoken", []) }
     public static func `phoneCallStart`() -> String { PhoneWords.format("phoneCallStart", []) }
     public static func `phoneCallUnavailable`(`computer`: String) -> String { PhoneWords.format("phoneCallUnavailable", [`computer`]) }
@@ -6032,6 +6037,7 @@ public enum PhoneMessages {
     public static func `refuseACardCoversTheProjects`() -> String { PhoneWords.format("refuseACardCoversTheProjects", []) }
     public static func `refuseARecordingIsRunning`() -> String { PhoneWords.format("refuseARecordingIsRunning", []) }
     public static func `refuseBrowserTabCannotBeFound`() -> String { PhoneWords.format("refuseBrowserTabCannotBeFound", []) }
+    public static func `refuseCallHold`() -> String { PhoneWords.format("refuseCallHold", []) }
     public static func `refuseCallsAreNotInThisBuild`() -> String { PhoneWords.format("refuseCallsAreNotInThisBuild", []) }
     public static func `refuseCardIsComingUp`() -> String { PhoneWords.format("refuseCardIsComingUp", []) }
     public static func `refuseCloseTheOpenDialogFirst`() -> String { PhoneWords.format("refuseCloseTheOpenDialogFirst", []) }
@@ -10623,9 +10629,16 @@ public enum PhoneMessages {
     public static func `uiCallConnecting`() -> String { PhoneWords.format("uiCallConnecting", []) }
     public static func `uiCallControls`() -> String { PhoneWords.format("uiCallControls", []) }
     public static func `uiCallEnd`() -> String { PhoneWords.format("uiCallEnd", []) }
+    public static func `uiCallHeldMuted`() -> String { PhoneWords.format("uiCallHeldMuted", []) }
+    public static func `uiCallHold`() -> String { PhoneWords.format("uiCallHold", []) }
+    public static func `uiCallHolding`() -> String { PhoneWords.format("uiCallHolding", []) }
+    public static func `uiCallHoldingHint`() -> String { PhoneWords.format("uiCallHoldingHint", []) }
+    public static func `uiCallHoldingMessage`() -> String { PhoneWords.format("uiCallHoldingMessage", []) }
+    public static func `uiCallHoldingMuted`() -> String { PhoneWords.format("uiCallHoldingMuted", []) }
     public static func `uiCallMute`() -> String { PhoneWords.format("uiCallMute", []) }
     public static func `uiCallMuted`() -> String { PhoneWords.format("uiCallMuted", []) }
     public static func `uiCallMutedKey`(`key`: String) -> String { PhoneWords.format("uiCallMutedKey", [`key`]) }
+    public static func `uiCallRelease`() -> String { PhoneWords.format("uiCallRelease", []) }
     public static func `uiCallSpoken`() -> String { PhoneWords.format("uiCallSpoken", []) }
     public static func `uiCallStart`() -> String { PhoneWords.format("uiCallStart", []) }
     public static func `uiCallUnmute`() -> String { PhoneWords.format("uiCallUnmute", []) }

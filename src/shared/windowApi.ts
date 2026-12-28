@@ -1400,7 +1400,7 @@ export type FirstmateApi = SignInsApi & {
     end: () => Promise<{ ok: true }>;
     onEnded: (listener: (ended: { id: number }) => void) => () => void;
   };
-  voice: {
+  voice: import("./forkWindowApi").ForkVoiceApi & {
     status: () => Promise<VoiceStatus>;
     ensureModel: () => Promise<{ ok: true }>;
     micAccess: () => Promise<{ access: MicAccess }>;
@@ -1432,7 +1432,7 @@ export type FirstmateApi = SignInsApi & {
     /**
      * One call in every page of this program (docs/live-voice/one-call-in-every-page.md): the call
      * another page holds, its changes, and what this page asks of it; the holder tells how its
-     * call stands and hears what other pages, or the mute key, ask.
+     * call stands and hears what other pages, or the call keys, ask.
      */
     sharedCall: () => Promise<SharedCall | null>;
     onSharedCall: (listener: (call: SharedCall | null) => void) => () => void;

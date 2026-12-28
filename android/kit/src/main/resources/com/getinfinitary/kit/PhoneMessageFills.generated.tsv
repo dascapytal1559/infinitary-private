@@ -1530,6 +1530,7 @@ commandBrowserControl
 commandBrowserControlWords		
 commandBrowserPage		
 commandBrowserPageWords		
+commandCallHold		
 commandCallMute		
 commandCallMuteWords		
 commandCallToggle		
@@ -4185,6 +4186,9 @@ phoneCallConnecting
 phoneCallControls		
 phoneCallDropped		
 phoneCallEnd		
+phoneCallHeldMuted		
+phoneCallHold		
+phoneCallHolding		
 phoneCallLeft		
 phoneCallLevel		
 phoneCallMicrophoneOff		
@@ -4194,6 +4198,7 @@ phoneCallNoModel	computer
 phoneCallNotStarted		
 phoneCallOpenSettings		
 phoneCallPlaceholder		
+phoneCallRelease		
 phoneCallSpoken		
 phoneCallStart		
 phoneCallUnavailable	computer	
@@ -6026,6 +6031,7 @@ refuseACardCoversTheComputers
 refuseACardCoversTheProjects		
 refuseARecordingIsRunning		
 refuseBrowserTabCannotBeFound		
+refuseCallHold		
 refuseCallsAreNotInThisBuild		
 refuseCardIsComingUp		
 refuseCloseTheOpenDialogFirst		
@@ -10617,9 +10623,16 @@ uiCallArmed
 uiCallConnecting		
 uiCallControls		
 uiCallEnd		
+uiCallHeldMuted		
+uiCallHold		
+uiCallHolding		
+uiCallHoldingHint		
+uiCallHoldingMessage		
+uiCallHoldingMuted		
 uiCallMute		
 uiCallMuted		
 uiCallMutedKey	key	
+uiCallRelease		
 uiCallSpoken		
 uiCallStart		
 uiCallUnmute		

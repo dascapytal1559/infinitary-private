@@ -19,6 +19,7 @@
   "commandBrowserControlWords": "devolver, assumir, retornar, navegador",
   "commandBrowserPage": "Ir para a página do navegador",
   "commandBrowserPageWords": "página, navegador, voltar, foco",
+  "commandCallHold": "Segurar ou soltar minha mensagem em uma chamada",
   "commandCallMute": "Silenciar ou ativar seu microfone em uma ligação",
   "commandCallMuteWords": "microfone, mudo, silêncio, quieto, voz",
   "commandCallToggle": "Ligar para seu imediato ou encerrar a ligação",

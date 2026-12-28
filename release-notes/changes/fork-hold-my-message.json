@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-hold-my-message",
+      "kind": "improvement",
+      "title": "Hold my message",
+      "body": "On a Grok Voice call at xAI, press the pause button to think without sending your message and press again to keep talking.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

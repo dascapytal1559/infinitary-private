@@ -19,6 +19,7 @@
   "commandBrowserControlWords": "übergeben, übernehmen, zurückgeben, Browser",
   "commandBrowserPage": "Zur Browserseite wechseln",
   "commandBrowserPageWords": "Seite, Browser, zurück, Fokus",
+  "commandCallHold": "Meine Nachricht im Anruf zurückhalten oder freigeben",
   "commandCallMute": "Dich in einem Anruf stummschalten oder wieder hörbar machen",
   "commandCallMuteWords": "Mikrofon, stumm, Stille, leise, Stimme",
   "commandCallToggle": "Deinen ersten Offizier anrufen oder den Anruf beenden",

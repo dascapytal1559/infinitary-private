@@ -457,7 +457,11 @@ and denies microphone access in the main process,
 except to a window while it holds a call with the first mate (`docs/live-voice.md`,
 "Audio") or a card's allowed capture (`docs/live-prototype-security.md`,
 "Camera and microphone").
-While a call is on, the dictation key dictates nothing: it mutes and unmutes the call (`docs/live-voice.md`, "Mute").
+While a call is on,
+the dictation key dictates nothing:
+right Option holds a message on supported calls,
+and the dictation key otherwise mutes and unmutes (`docs/live-voice.md`,
+"Hold a message" and "Mute").
 The downloaded model stays; an already-running download finishes quietly. macOS retains any permission previously given.
 A computer with no graphics card that can run the speech model,
 one without 16-bit shader work included,

@@ -128,6 +128,13 @@ export const callChannels = {
     request: z.tuple([callIdSchema, z.string().min(1).max(128), callMovedSchema]),
     response: okSchema,
   },
+  "inf:call:hold": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([callIdSchema, z.boolean()]),
+    response: okSchema,
+  },
   "inf:call:end": {
     effect: "change",
     surface: "core",

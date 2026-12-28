@@ -1886,6 +1886,7 @@
     <string name="commandBrowserControlWords">rendre, prendre, contrôle, navigateur</string>
     <string name="commandBrowserPage">Aller à la page du navigateur</string>
     <string name="commandBrowserPageWords">page, navigateur, retour, focus</string>
+    <string name="commandCallHold">Retenir ou libérer mon message pendant un appel</string>
     <string name="commandCallMute">Couper ou rétablir votre micro pendant un appel</string>
     <string name="commandCallMuteWords">microphone, micro, silence, muet, voix</string>
     <string name="commandCallToggle">Appeler votre second ou terminer l’appel</string>
@@ -4781,6 +4782,9 @@
     <string name="phoneCallControls">Appel avec votre second</string>
     <string name="phoneCallDropped">L’appel a été coupé.</string>
     <string name="phoneCallEnd">Raccrocher</string>
+    <string name="phoneCallHeldMuted">Retenu, micro coupé</string>
+    <string name="phoneCallHold">Retenir mon message</string>
+    <string name="phoneCallHolding">Retenu</string>
     <string name="phoneCallLeft">L’appel s’est terminé quand vous avez quitté l’app.</string>
     <string name="phoneCallLevel">Niveau de la voix en direct</string>
     <string name="phoneCallMicrophoneOff">Infinitary ne peut pas utiliser le micro. Autorisez Micro pour Infinitary dans Réglages.</string>
@@ -4790,6 +4794,7 @@
     <string name="phoneCallNotStarted">L’appel n’a pas pu démarrer.</string>
     <string name="phoneCallOpenSettings">Ouvrir Réglages</string>
     <string name="phoneCallPlaceholder">Parlez, ou tapez</string>
+    <string name="phoneCallRelease">Libérer mon message</string>
     <string name="phoneCallSpoken">Dit pendant un appel</string>
     <string name="phoneCallStart">Appeler votre second</string>
     <string name="phoneCallUnavailable">La connexion ou la clé du modèle de voix en direct a disparu. Vérifiez-la sur %1$s, dans Réglages → Intelligence.</string>
@@ -6982,6 +6987,7 @@
     <string name="refuseACardCoversTheProjects">Une carte recouvre les projets</string>
     <string name="refuseARecordingIsRunning">Un enregistrement est en cours</string>
     <string name="refuseBrowserTabCannotBeFound">L’onglet Navigateur montre une image d’une page, ses mots ne peuvent donc pas être recherchés</string>
+    <string name="refuseCallHold">Cet appel ne permet pas de retenir un message</string>
     <string name="refuseCallsAreNotInThisBuild">Les appels ne sont pas inclus dans cette version</string>
     <string name="refuseCardIsComingUp">La carte est en train de s’afficher</string>
     <string name="refuseCloseTheOpenDialogFirst">Fermez d’abord la boîte de dialogue ouverte</string>
@@ -12109,9 +12115,16 @@
     <string name="uiCallConnecting">Connexion…</string>
     <string name="uiCallControls">Appel avec votre second</string>
     <string name="uiCallEnd">Raccrocher</string>
+    <string name="uiCallHeldMuted">Retenu, micro coupé</string>
+    <string name="uiCallHold">Retenir mon message</string>
+    <string name="uiCallHolding">Retenu</string>
+    <string name="uiCallHoldingHint">Message retenu · appuyez à nouveau pour continuer</string>
+    <string name="uiCallHoldingMessage">Message retenu</string>
+    <string name="uiCallHoldingMuted">Message retenu, micro coupé</string>
     <string name="uiCallMute">Couper le micro</string>
     <string name="uiCallMuted">Micro coupé</string>
     <string name="uiCallMutedKey">Micro coupé · %1$s droite ouvre le micro</string>
+    <string name="uiCallRelease">Libérer mon message</string>
     <string name="uiCallSpoken">Dit pendant un appel</string>
     <string name="uiCallStart">Appeler votre second</string>
     <string name="uiCallUnmute">Rétablir le micro</string>

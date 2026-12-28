@@ -184,6 +184,7 @@ export const VIEWER_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvok
   // A call is the window's that started it: its voice and state go back there alone.
   "inf:call:start",
   "inf:call:audio",
+  "inf:call:hold",
   "inf:call:card",
   "inf:call:moved",
   "inf:call:output",
@@ -984,6 +985,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:window:someone-here": refuse(WINDOW_ONLY),
     "inf:call:start": refuse(CALL_WINDOW_ONLY),
     "inf:call:audio": refuse(CALL_WINDOW_ONLY),
+    "inf:call:hold": refuse(CALL_WINDOW_ONLY),
     "inf:call:card": refuse(CALL_WINDOW_ONLY),
     "inf:call:moved": refuse(CALL_WINDOW_ONLY),
     "inf:call:output": refuse(CALL_WINDOW_ONLY),
@@ -1565,6 +1567,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         ...callCapabilities(viewer.changes),
         phone: viewer.phone === true,
       });
+    }
+    if (channel === "inf:call:hold") {
+      const [callId, on] = parseInvokeRequest("inf:call:hold", rawArgs);
+      services.calls.hold(callId, on);
+      return { ok: true };
     }
     if (channel === "inf:call:audio") {
       const [callId, pcm] = parseInvokeRequest("inf:call:audio", rawArgs);

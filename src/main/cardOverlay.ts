@@ -14,7 +14,7 @@ import {
   sameChord,
   savedCardOverlaySchema,
 } from "@shared/cardOverlay";
-import type { KeyChord } from "@shared/keyboardCommands";
+import { CALL_HOLD_KEY, type KeyChord } from "@shared/keyboardCommands";
 
 /**
  * The card overlay's main-process side (docs/card-overlay.md): the system
@@ -69,6 +69,7 @@ export type CardOverlayDeps = {
   left?(page: object): void;
   /** The call's mute key was pressed, while a call is on and the switch is on. */
   mute?(): void;
+  holdMessage?(): void;
 };
 
 /** How long the page has to settle its words before the panel goes anyway. */
@@ -122,6 +123,8 @@ export class CardOverlayController {
   private phase: Phase = { kind: "closed" };
   /** Whether a call is on in a page of this program: the mute key is held only then. */
   private callOn = false;
+  private canHold = false;
+  private holdRegistered = false;
   private muteRegistered: string | null = null;
   /** The system would not hold the mute key for the call on now. */
   private muteTaken = false;
@@ -196,21 +199,37 @@ export class CardOverlayController {
     this.saved = next;
     this.store.write(next);
     this.holdMute();
+    this.holdMessageKey();
     this.tell();
     return { overlay: this.current(), refused: null };
   }
 
   /**
-   * A call came on or ended in some page of this program. The mute key is
-   * held only while one is on and the switch is on, so outside a call it is
-   * every other app's again.
+   * The call keys are global only while the call and the overlay switch
+   * are on. Hold also waits for the home to answer the call start.
    */
-  calling(on: boolean): void {
-    if (this.callOn === on) return;
+  calling(on: boolean, canHold = false): void {
+    if (this.callOn === on && this.canHold === canHold) return;
+    this.canHold = canHold;
+    this.holdMessageKey();
     this.callOn = on;
     const taken = this.muteTaken;
     this.holdMute();
     if (taken !== this.muteTaken) this.tell();
+  }
+
+  private holdMessageKey(): void {
+    // A saved shortcut for the panel or Mute takes precedence over the default.
+    const wanted =
+      this.canHold &&
+      this.saved.on &&
+      !this.deps.absent &&
+      !sameChord(CALL_HOLD_KEY, this.saved.key) &&
+      !sameChord(CALL_HOLD_KEY, callMuteKey(this.saved));
+    if (wanted === this.holdRegistered) return;
+    const key = overlayAccelerator(CALL_HOLD_KEY);
+    if (!wanted) this.deps.unregister(key);
+    this.holdRegistered = wanted && this.deps.register(key, () => this.deps.holdMessage?.());
   }
 
   private holdMute(): void {

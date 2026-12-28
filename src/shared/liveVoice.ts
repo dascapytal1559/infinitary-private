@@ -460,7 +460,11 @@ export const callStartSchema = z.strictObject({
 });
 
 export const callStartedSchema = z.discriminatedUnion("started", [
-  z.strictObject({ started: z.literal(true), callId: z.string().min(1).max(64) }),
+  z.strictObject({
+    started: z.literal(true),
+    callId: z.string().min(1).max(64),
+    canHold: z.literal(true).optional(),
+  }),
   z.strictObject({ started: z.literal(false), reason: callEndSchema }),
 ]);
 export type CallStarted = z.infer<typeof callStartedSchema>;

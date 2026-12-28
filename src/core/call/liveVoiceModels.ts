@@ -641,6 +641,7 @@ export class LiveVoiceModels {
         return opened.session;
       },
       limits: voiceLimits(pick),
+      canHold: pick.source === "xai" && pick.model === GROK_VOICE_MODEL,
       detector,
       events,
       ...(this.options.quietTimes ? { times: this.options.quietTimes } : {}),

@@ -1443,6 +1443,7 @@
 "commandBrowserControlWords" = "передать, взять, вернуть, браузер";
 "commandBrowserPage" = "Перейти к странице в браузере";
 "commandBrowserPageWords" = "страница, браузер, назад, фокус";
+"commandCallHold" = "Удержать или отпустить моё сообщение во время звонка";
 "commandCallMute" = "Выключить или включить свой микрофон во время звонка";
 "commandCallMuteWords" = "микрофон, без звука, тишина, тихо, голос";
 "commandCallToggle" = "Позвонить старпому или завершить звонок";
@@ -4038,6 +4039,9 @@
 "phoneCallControls" = "Звонок со старпомом";
 "phoneCallDropped" = "Звонок прервался.";
 "phoneCallEnd" = "Завершить звонок";
+"phoneCallHeldMuted" = "Удержание, без звука";
+"phoneCallHold" = "Удержать моё сообщение";
+"phoneCallHolding" = "Удержание";
 "phoneCallLeft" = "Звонок завершился, когда вы вышли из приложения.";
 "phoneCallLevel" = "Текущая громкость голоса";
 "phoneCallMicrophoneOff" = "Infinitary не может использовать микрофон. В Настройках включите для Infinitary параметр «Микрофон».";
@@ -4047,6 +4051,7 @@
 "phoneCallNotStarted" = "Не удалось начать звонок.";
 "phoneCallOpenSettings" = "Открыть Настройки";
 "phoneCallPlaceholder" = "Говорите или пишите";
+"phoneCallRelease" = "Отпустить моё сообщение";
 "phoneCallSpoken" = "Сказано во время звонка";
 "phoneCallStart" = "Позвонить старпому";
 "phoneCallUnavailable" = "Вход или ключ модели живого голоса пропал. Проверьте на компьютере %1$@: Настройки → Интеллект.";
@@ -5789,6 +5794,7 @@
 "refuseACardCoversTheProjects" = "Карточка закрывает проекты";
 "refuseARecordingIsRunning" = "Идёт запись";
 "refuseBrowserTabCannotBeFound" = "На вкладке «Браузер» показано изображение страницы, поэтому текст в ней не найти";
+"refuseCallHold" = "В этом звонке нельзя удержать сообщение";
 "refuseCallsAreNotInThisBuild" = "Звонков нет в этой сборке";
 "refuseCardIsComingUp" = "Карточка ещё появляется";
 "refuseCloseTheOpenDialogFirst" = "Сначала закройте открытое диалоговое окно";
@@ -10246,9 +10252,16 @@
 "uiCallConnecting" = "Соединение…";
 "uiCallControls" = "Звонок со старпомом";
 "uiCallEnd" = "Завершить звонок";
+"uiCallHeldMuted" = "Удержание, без звука";
+"uiCallHold" = "Удержать моё сообщение";
+"uiCallHolding" = "Удержание";
+"uiCallHoldingHint" = "Сообщение удерживается · нажмите ещё раз для продолжения";
+"uiCallHoldingMessage" = "Сообщение удерживается";
+"uiCallHoldingMuted" = "Сообщение удерживается, микрофон выключен";
 "uiCallMute" = "Выключить микрофон";
 "uiCallMuted" = "Микрофон выключен";
 "uiCallMutedKey" = "Микрофон выключен · правый %1$@ включает его";
+"uiCallRelease" = "Отпустить моё сообщение";
 "uiCallSpoken" = "Сказано во время звонка";
 "uiCallStart" = "Позвонить старпому";
 "uiCallUnmute" = "Включить микрофон";

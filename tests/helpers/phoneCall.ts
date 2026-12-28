@@ -17,12 +17,17 @@ import { cardHandle, resultOf, seedGrokVoicePicked } from "./liveVoiceHome";
 export const callAsks = ({ call }: { call?: boolean }) => (call ? [callFinished, callNamed] : []);
 
 /** The changes a computer from before calls leaves out of its welcome, with the choice attachments that came before them. */
-export const BEFORE_CALLS = [
+const BEFORE_CALLS = [
   contractChange(CHOICE_ATTACHMENTS),
   LIVE_VOICE_CALLS,
   contractChange("calls-offered"),
   LIVE_VOICE_SOURCES_CHANGE,
 ];
+
+/** Only the welcome differs, so a capable voice cannot mask a missing channel. */
+export function olderCallHome(command: string) {
+  return command === "call-before-hold" ? [contractChange("fork-call-hold")] : BEFORE_CALLS;
+}
 
 /**
  * The computer's side of the call part (scripts/phone-test-plan.ts; docs/live-voice.md, "From a phone"): the voice a

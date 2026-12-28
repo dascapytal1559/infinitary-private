@@ -46,6 +46,18 @@ extension PhoneJourney {
         try await voiceGoesTo(first)
         try await voiceGoesTo(other)
 
+        // The approved two presses keep listening and do not change Mute.
+        let hold = app.switches["call-hold"]
+        XCTAssertTrue(hold.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(hold)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == 'Holding'"), object: app.staticTexts["call-words"], timeout: 10), .completed, app.debugDescription)
+        picture("call-holding")
+        tapOnPhone(callMute)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == 'Held, muted'"), object: app.staticTexts["call-words"], timeout: 10), .completed, app.debugDescription)
+        picture("call-held-muted")
+        tapOnPhone(hold)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == 'Muted'"), object: app.staticTexts["call-words"], timeout: 10), .completed, app.debugDescription)
+        tapOnPhone(callMute)
         try await muteAndOpen()
         try await callElsewhere()
 
@@ -63,6 +75,7 @@ extension PhoneJourney {
         try await callFromKeys()
         try await callFromAnEmptyHome()
         try await callInArabicAtTwiceTheTextSize()
+        try await callBeforeHold()
         try await callWithoutTheMicrophone()
         try await callNotOffered()
     }
@@ -326,6 +339,11 @@ extension PhoneJourney {
         try await pressPhoneKey("c", modifiers: [.command, .option], in: app)
         callIsOn()
         tab("Tasks")
+        try await pressPhoneKey("h", modifiers: [.control, .shift], in: app)
+        XCTAssertTrue(app.staticTexts["Holding"].waitForPresence(timeout: 10), app.debugDescription)
+        picture("call-chip-holding")
+        try await pressPhoneKey("h", modifiers: [.control, .shift], in: app)
+        XCTAssertTrue(app.staticTexts["Holding"].waitForAbsence(timeout: 10), app.debugDescription)
         try await pressPhoneKey("u", modifiers: [.command, .option], in: app)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '1'"), object: callMute, timeout: 10), .completed, app.debugDescription)
         try await pressPhoneKey("c", modifiers: [.command, .option], in: app)
@@ -382,6 +400,27 @@ extension PhoneJourney {
         try await relaunch(englishPhone)
     }
 
+    /// A home that offers calls but not Hold keeps the ordinary row and chip, even with a capable voice.
+    private func callBeforeHold() async throws {
+        app.terminate()
+        _ = try await home("call-before-hold")
+        try await launchPhoneApp(app)
+        reach("Live", timeout: 20)
+        callIsOffered()
+        tapOnPhone(callStart)
+        callIsOn()
+        XCTAssertFalse(app.switches["call-hold"].exists, app.debugDescription)
+        picture("call-row-before-hold")
+        tab("Tasks")
+        XCTAssertTrue(callMute.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(app.switches["call-hold"].exists, app.debugDescription)
+        picture("call-chip-before-hold")
+        tapOnPhone(app.buttons["call-end"])
+        tab("Home")
+        callIsOver()
+        try await callReads("The voice is closed") { $0.opened == 8 && $0.closed == 8 }
+    }
+
     /// A phone that keeps its microphone shut opens no call.
     private func callWithoutTheMicrophone() async throws {
         app.terminate()
@@ -394,7 +433,7 @@ extension PhoneJourney {
         XCTAssertEqual(app.buttons["call-problem-action"].label, "Open Settings")
         picture("call-no-microphone")
         let state = try await callState()
-        XCTAssertEqual(state.opened, 7, "No call reached the voice")
+        XCTAssertEqual(state.opened, 8, "No call reached the voice")
     }
 
     /// Send turning on for words in the box shows the phone takes changes by now, so Call is not missing only because the
