@@ -6,14 +6,17 @@ Nothing in a sync pushes to `upstream` or installs `/Applications/Infinitary.app
 
 ## When it runs
 
-1. Every goodnight run (the captain's Goodnight runbook, part 1) runs this sync first on a normal-priority crewmate before the goodnight checks (`FORK.md`, "Where the goodnight checks run") and the review read.
-   The sync task's delivery is local-only, not batched: a batch writes one commit per change, which would drop the merge of upstream's history.
+1. Every goodnight run (the captain's Goodnight runbook,
+   part 1) first requests the night's sweep of `main` (`FORK.md`,
+   "Where the goodnight checks run"),
+   then runs this sync on a normal-priority crewmate,
+   before the review read.
 2. A daytime sync runs on a task branch when the captain asks, using the lighter day checks in `FORK.md`, "Checks by day".
 
 ## Steps
 
 1. Confirm a clean working copy on a fresh task branch off local `main`, after `git fetch origin` and `git merge-base --is-ancestor origin/main main`.
-   A failure means a batch merged on `origin` and the local `main` has not followed: stop and report, since a merge landed on the older `main` would split the two.
+   A failure means `origin`'s `main` holds a commit the local `main` lacks: stop and report, since a merge landed on the older `main` would split the two.
    If `main` moves before the sync lands, bring it in with `git merge`, never `git rebase`, which drops the merge.
 2. Fetch upstream's `main` and release tags without pulling upstream's feature branches: `git fetch upstream +refs/heads/main:refs/remotes/upstream/main --tags`.
    Fetching tags ensures `go-live.sh` and `release-phone.sh` stamp the newest upstream stable tag.
@@ -48,7 +51,11 @@ Nothing in a sync pushes to `upstream` or installs `/Applications/Infinitary.app
 ## Workflows a sync adds
 
 The repository `origin` names is public, and only the workflows the fork chose run there (`FORK.md`, "The phone lines", "The sign-in").
-GitHub turns a workflow on the first time its file reaches a repository, and the app pushes `main` to `origin` within a minute of each local merge, so a new upstream workflow would otherwise run on its next push, schedule or event.
+GitHub turns a workflow on the first time its file reaches a repository,
+and `main` reaches `origin` within a few minutes of each local merge (`FORK.md`,
+"Building on the Mac mini"),
+so a new upstream workflow would otherwise run on its next push,
+schedule or event.
 A workflow whose only trigger is `workflow_call` runs only when a workflow that is on calls it, so it stays as GitHub leaves it.
 
 When step 14 kept any, the sync's change story carries one `afterMerge` step for a crewmate in this project that, once `origin`'s `main` holds the sync commit:
@@ -94,9 +101,20 @@ After every sync:
 ## Checks
 
 - **Every sync** (`FORK.md`, "Checks by day"): run the checks named there, plus the unit and browser tests covering resolved conflicts and touched fork departures.
-  The next batch that changes more than phone files runs the whole suite and every journey on the synced `main`.
+  The next night's sweep runs the whole suite and every journey on the synced `main`.
 - **At goodnight** (Goodnight runbook,
-  part 1):
+  part 1;
+  `FORK.md`,
+  "Where the goodnight checks run"):
+  before merging to `main`,
+  push a `tmp/` branch at `<sync commit>` to `origin`,
+  request `verify.yml` with `linux_only`,
+  `ref` set to the commit,
+  the task and a reason,
+  and wait for it to pass;
+  a red run keeps the sync out of `main`.
+  Request every iPhone part of the phone check as below unless it already passed at that commit,
+  whether or not the sync touches phone inputs;
   add one review read of the day's merges and every upstream commit touching a fork feature;
   file a ready-to-start fix task for each failure.
 - **A sync that touches phone inputs,
