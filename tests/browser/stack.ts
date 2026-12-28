@@ -70,6 +70,9 @@ export async function pickFromCardMenu(row: string): Promise<void> {
 
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
+/** The card layer by either name: it takes the second while the last card leaves the emptied stack. */
+const LAYER = ":is([data-card-layer], [data-card-layer-leaving])";
+
 /**
  * What carries the card layer: an animation on any of them moves every card
  * with it, as the overlay panel's entrance does, which a change of direction
@@ -77,26 +80,23 @@ const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() 
  */
 function layerCarriers(): Element[] {
   const carriers: Element[] = [];
-  for (
-    let part = document.querySelector("[data-card-layer]")?.parentElement;
-    part;
-    part = part.parentElement
-  )
+  for (let part = document.querySelector(LAYER)?.parentElement; part; part = part.parentElement)
     carriers.push(part);
   return carriers;
 }
 
 /**
  * Returns once the stage has finished what a change of the shown entry
- * starts: nothing is leaving and nothing on it or carrying it moves, then two
- * frames, the first drawing the stage at rest and the second starting after it.
+ * starts: nothing is leaving, the last card included, and nothing on it or
+ * carrying it moves, then two frames, the first drawing the stage at rest and
+ * the second starting after it.
  */
 export async function stageAtRest(): Promise<void> {
   const moving = () =>
-    document.querySelector('[data-card-layer] [data-stage-entry="outgoing"]') !== null ||
+    document.querySelector(`${LAYER} [data-stage-entry="outgoing"]`) !== null ||
     [
       ...document.querySelectorAll(
-        "[data-card-layer] :is([data-stage-entry], [data-card-peek], [data-card-presentation])",
+        `${LAYER} :is([data-stage-entry], [data-card-peek], [data-card-presentation])`,
       ),
       ...layerCarriers(),
     ].some((part) => part.getAnimations().some((animation) => animation.playState === "running"));
