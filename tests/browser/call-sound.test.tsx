@@ -73,7 +73,10 @@ async function openLine(call: KeptCall) {
 
 test("opens the call's sound in the file viewer, saves it, and gives focus back to Play", async () => {
   bridge.answer("inf:calls:view-sound", VIEW);
-  bridge.answer("inf:calls:save-sound", { savedAs: VIEW.name });
+  bridge.answer("inf:calls:save-sound", {
+    savedAs: VIEW.name,
+    path: `/Users/captain/Downloads/${VIEW.name}`,
+  });
   await openLine(CALL);
   button(m.uiPictureViewerPlay())?.click();
 
