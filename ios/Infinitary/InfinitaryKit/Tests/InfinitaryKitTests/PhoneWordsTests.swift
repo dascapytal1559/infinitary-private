@@ -58,14 +58,14 @@ struct PhoneWordsTests {
     }
 
     /// A start wait that began today keeps its date, as the desktop's line does, so the phone and the desktop read alike
-    /// (docs/i18n/start-waits.md).
+    /// (docs/i18n/start-waits.md). These tests run in the region of the Mac they are on, which orders a date its own way,
+    /// so this one and `wordsAStartTimeFromItsTime` read it from `monthDayTime`, whose words
+    /// `joinsADateToItsTimeAsTheDesktopDoes` types.
     @Test func keepsTheDateOnAWaitThatBeganToday() throws {
         let began = try #require(Calendar.current.date(bySettingHour: 22, minute: 35, second: 0, of: Date()))
-        let today = Calendar.current.dateComponents([.month, .day], from: began)
-        let month = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][try #require(today.month) - 1]
         let wait: [String: Any] = ["line": "Wartet auf ihre Teile · seit heute", "since": began.timeIntervalSince1970 * 1000, "said": ["m": "taskQueueWaitParts"]]
         let decoded = try JSONDecoder().decode(PhoneTask.QueueWait.self, from: JSONSerialization.data(withJSONObject: wait))
-        #expect(decoded.line == "Waiting for its parts · since \(month) \(try #require(today.day)), 10:35 PM")
+        #expect(decoded.line == "Waiting for its parts · since \(PhoneFormats.monthDayTime(began))")
     }
 
     /// The same rule in the three languages whose Apple form joins a date to its time with a word, and in two that put
@@ -89,8 +89,7 @@ struct PhoneWordsTests {
     @Test func wordsAStartTimeFromItsTime() throws {
         let wait: [String: Any] = ["line": "Startet 15. Nov., 10:00", "since": 1_793_000_000_000, "starts": 1_794_765_600_000]
         let decoded = try JSONDecoder().decode(PhoneTask.QueueWait.self, from: JSONSerialization.data(withJSONObject: wait))
-        #expect(decoded.line.hasPrefix("Starts Nov 1"))
-        #expect(!decoded.line.contains("since"))
+        #expect(decoded.line == "Starts \(PhoneFormats.monthDayTime(Date(timeIntervalSince1970: 1_794_765_600)))")
     }
 
     /// INF-6917's goal: the phone's Tasks and crew summary read where a task runs in the phone's language, from the
