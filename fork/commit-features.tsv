@@ -498,3 +498,6 @@ f643c4c2ae	checks-by-day,batch-windows-check-on-githubs-machines	chore(fork): me
 6b77cdaf24	heavy-run-peak-counts-a-runs-simulators,simulators-counted-at-their-real-memory-in-memory-warnings	refactor(load): count a simulator by upstream's memory reading
 859b1d9685	a-waiting-card-version-says-so	fix(cards): say when a card's newer version is waiting
 590bcffdee	a-thread-beside-each-tasks-record	feat(cards): name the model in the thread beside a task's record
+258be42519	expiring-allowance-goes-first	feat(routing): rank an expiring allowance by the fork's old curve again
+6beaf11a37	a-press-on-a-rewritten-card	fix(cards): refuse a press on a card's outdated version
+d5b08f3ad3	phone-lines-on-the-mac-mini-and-zm4	chore(phone): rest the laptop's phone place while it is in use

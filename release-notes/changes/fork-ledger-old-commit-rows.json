@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-ledger-old-commit-rows",
+      "reason": "Records the rows of three older fork commits in the fork's list of changes; nothing a person sees changes."
+    }
+  ]
+}
