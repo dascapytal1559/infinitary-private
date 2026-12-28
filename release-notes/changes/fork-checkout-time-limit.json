@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-checkout-time-limit",
+      "reason": "CI only: a checkout of the whole history that hangs or crawls now ends after 10 minutes instead of holding its run for up to 6 hours; nothing in the app changes."
+    }
+  ]
+}

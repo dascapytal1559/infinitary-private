@@ -179,6 +179,9 @@ jobs:
       # then runs once more (docs/testing.md, "GitHub refusing a job's token").
       - id: checkout
         name: Check out the source with main, the batches and the comparison base
+        # One transfer here ran 53 minutes and ended without an error, so git
+        # never tried again; the others took about two minutes at most.
+        timeout-minutes: 10
         continue-on-error: true
         working-directory: ${{ runner.temp }}
         env: &source-desktop-checkout-env
@@ -280,6 +283,7 @@ jobs:
             sleep "$pause"
           done
       - name: Check out again
+        timeout-minutes: 10
         if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
         working-directory: ${{ runner.temp }}
         env: *source-desktop-checkout-env
