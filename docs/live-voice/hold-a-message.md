@@ -9,7 +9,8 @@ The button stays pressed until released or the call ends, and a new call starts 
 Hanging up sends no unfinished message; Conversation keeps words the voice already reported.
 
 The call's window, the panel and the top bar share the holder's state (`message-hold` in `callShare.ts`), and the display-only chip shows it.
-Right Option on the Mac and Control+Shift+H toggle Hold, the latter also from an iPad keyboard and, with cards over other apps on, from another app.
+Right Option (right Alt on Linux) toggles Hold, and so does Control+Shift+H in the Mac's window, from an iPad keyboard and, with cards over other apps on, from another app.
+Linux has no window key for it: use right Alt, the button or command search (`docs/keyboard.md`, "Keys on each system").
 The iPhone and iPad show Holding on the row and chip.
 The home lists `fork-call-hold` and offers `canHold` in the start answer only to a caller listing the same change, when the direct xAI session has a speech detector.
 Without it there is no button or `inf:call:hold` request.

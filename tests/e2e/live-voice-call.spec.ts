@@ -559,7 +559,8 @@ test("a whole call by keys: its words, mute, the card in front, the top bar and 
     await expect(row).toContainText(m.uiCallHoldingMuted());
     await expect.poll(sending).toBe(false);
     await picture("call-muted.png");
-    await pressWindowKey(app, "h", ["control", "shift"]);
+    // By name: only a Mac gives Hold a window key (docs/keyboard.md, "Keys on each system").
+    await runFromSearch(app, page, "call.hold");
     await expect(hold).toHaveAttribute("aria-pressed", "false");
     await expect(mute).toHaveAttribute("aria-pressed", "true");
     // A different dictation key still opens a muted mic temporarily, without releasing a message.
