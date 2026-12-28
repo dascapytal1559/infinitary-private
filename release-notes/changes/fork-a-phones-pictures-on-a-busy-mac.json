@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-a-phones-pictures-on-a-busy-mac",
+      "reason": "Internal: a small view of a task's browser keeps the focused field on its pictures while the computer is busy, and gets the next page's sharp still after a page opened beside one; no phone app asks for these pictures yet, and desktop windows get the same pictures as before."
+    }
+  ]
+}

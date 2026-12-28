@@ -151,8 +151,8 @@ describe("a small view beside a desktop window", () => {
     page.paint("left");
     await vi.advanceTimersByTimeAsync(200);
     page.field = () => new Promise(() => undefined);
-    page.paint("stopped on a dialog");
-    await vi.advanceTimersByTimeAsync(1_000);
+    page.paint("in a script that never ends");
+    await vi.advanceTimersByTimeAsync(4_000);
     expect(phone.seen.map(({ at: _at, ...frame }) => frame)).toEqual([
       {
         taskId: "t1",
@@ -162,8 +162,22 @@ describe("a small view beside a desktop window", () => {
         field: { kind: "password", box: { x: 10, y: 20, width: 200, height: 30 } },
       },
       { taskId: "t1", data: "left", width: 1280, height: 800, field: null },
-      { taskId: "t1", data: "stopped on a dialog", width: 1280, height: 800 },
+      { taskId: "t1", data: "in a script that never ends", width: 1280, height: 800 },
     ]);
+  });
+
+  // INF-1258: beside 40 busy programs, Chrome on a hosted Mac took 743 ms to say what had
+  // focus on a page that repaints, and the pictures meanwhile went without a field.
+  it("says the field on every picture of a page that is slow to answer", async () => {
+    const { page, views } = await opened();
+    page.field = () => new Promise((resolve) => setTimeout(() => resolve(null), 743));
+    const phone = viewer();
+    views.watch(phone.view, "t1", PHONE);
+    const drawn = await repaint(page, 5_000);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(phone.seen.length).toBeGreaterThan(5);
+    expect(phone.seen.map((frame) => frame.field)).toEqual(phone.seen.map(() => null));
+    expect(phone.seen.at(-1)?.data).toBe(drawn.at(-1));
   });
 
   it("sends the page as it is now to a view that asks again, and keeps the room it gave the page", async () => {

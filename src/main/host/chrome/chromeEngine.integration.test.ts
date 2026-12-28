@@ -217,6 +217,32 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     },
   );
 
+  // INF-1258: Chrome never answered a still whose page opened another document
+  // meanwhile, so the next page got none, and a busy Mac's phone test timed out.
+  it.runIf(process.platform === "darwin")(
+    "takes the next page's still after a page opened beside one, at the page's own size",
+    async () => {
+      const { open } = await opening();
+      const running = engine();
+      const page = await running.open(open);
+      await page.load(local("/ticking"));
+      const sizes = new Set<string>();
+      const stop = page.watch((frame) => void sizes.add(`${frame.width}x${frame.height}`));
+      for (const next of ["/rests", "/ticking", "/rests"]) {
+        const beside = page.still().catch(() => undefined);
+        await page.load(local(next));
+        await beside;
+        const still = Buffer.from((await page.still()) ?? "", "base64");
+        expect(jpegSize(still)).toEqual({ width: 2560, height: 1600 });
+        const said = "JSON.stringify([innerWidth, innerHeight, devicePixelRatio])";
+        expect(await running.pages().at(-1)?.evaluate(said)).toBe("[1280,800,1]");
+      }
+      expect([...sizes]).toEqual(["1280x800"]);
+      stop();
+      page.close();
+    },
+  );
+
   // The review of the same plan's part 1: an input beside a still was lost, by
   // measure in Chrome every one sent 20 ms into it, on the page as in a frame.
   it.skipIf(process.platform !== "darwin")(

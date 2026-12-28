@@ -542,6 +542,7 @@ export type HostBrowserPage = {
   /**
    * The editable field that has the page's focus, also inside a frame from
    * another site, or null when none has. Never its value, name or label.
+   * Rejects at once while a dialog stops the page, and as one opens.
    */
   field: () => Promise<TaskBrowserField | null>;
   /**

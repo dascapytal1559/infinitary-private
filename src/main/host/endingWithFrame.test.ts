@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { endingWithFrame } from "./endingWithFrame";
 import { focusedField } from "./pageField";
-import type { ProtocolPage, ProtocolState } from "./pageProtocol";
+import { type ProtocolPage, protocolState } from "./pageProtocol";
 import { PageFrames, type SessionSend } from "./taskBrowserFrames";
 
 /**
@@ -65,13 +65,9 @@ describe("a command to a frame that goes away", () => {
   it("ends the reading of the focused field with the frame it was in", async () => {
     const { held, reach, frames, attach, leaves } = electron();
     await attach("sign-in", "sign-in-frame");
-    const reading = outcome(
-      focusedField(
-        { sendTo: reach.send } as unknown as ProtocolPage,
-        { frames } as unknown as ProtocolState,
-        async () => null,
-      ),
-    );
+    const page = { sendTo: reach.send } as unknown as ProtocolPage;
+    const state = { ...protocolState(page, { width: 1280, height: 800 }), frames };
+    const reading = outcome(focusedField(page, state, async () => null));
     await settle();
     expect(held).toEqual([{ method: "Runtime.evaluate", sessionId: "sign-in" }]);
     expect(reading.is).toBe("waiting");

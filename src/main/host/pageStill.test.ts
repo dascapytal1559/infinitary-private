@@ -38,13 +38,14 @@ const after = (ms: number): Promise<void> => new Promise((resolve) => setTimeout
 /** `stillMs` is how long the browser takes to answer a still; without it, it never does. */
 async function signInPage(stillMs?: number) {
   const landed: string[] = [];
+  let answerMs = stillMs;
   let scale = 1;
   let own = Promise.resolve();
   const answers: Record<string, (params: Record<string, unknown>) => unknown> = {
     "Page.captureScreenshot": async ({ clip }) => {
       if ((clip as { scale?: number } | undefined)?.scale !== 2) return own.then(() => ({}));
       scale = 2;
-      await (stillMs === undefined ? new Promise(() => undefined) : after(stillMs));
+      await (answerMs === undefined ? new Promise(() => undefined) : after(answerMs));
       own = after(ENLARGED_MS).then(() => {
         scale = 1;
       });
@@ -97,6 +98,11 @@ async function signInPage(stillMs?: number) {
       void page.input(pointer("down"));
       void page.input(pointer("up"));
     },
+    /** Another document opens, whose own stills the browser answers. */
+    openNext: () => {
+      answerMs = SLOW_STILL_MS;
+      protocolMessage(shared, state, "Page.frameNavigated", { frame: { id: "next" } });
+    },
     openDialog: () =>
       protocolMessage(shared, state, "Page.javascriptDialogOpening", { type: "alert" }),
   };
@@ -130,6 +136,24 @@ it("lets a press go as a dialog opens beside a still, and at once where one is o
   stopped.press();
   await vi.advanceTimersByTimeAsync(0);
   expect(stopped.landed).toHaveLength(2);
+});
+
+// INF-1258: Chrome 159 on a hosted Mac left 60 of 60 stills unanswered whose page opened another
+// document meanwhile, and the feed, which takes one at a time, took none of the next page.
+it("ends a still as the page opens another document, and takes the next page's", async () => {
+  const page = await signInPage();
+  const overtaken = expect(page.still()).rejects.toThrow("opened another document");
+  page.press();
+  await vi.advanceTimersByTimeAsync(20);
+  expect(page.landed).toEqual([]);
+  page.openNext();
+  await vi.advanceTimersByTimeAsync(1_000);
+  await overtaken;
+  expect(page.landed.map((each) => each.split(" ")[0])).toEqual(["mousePressed", "mouseReleased"]);
+
+  const next = page.still();
+  await vi.advanceTimersByTimeAsync(5_000);
+  expect(await next).toBe("sharp");
 });
 
 it("holds the inputs beside a still the browser never answers for ten seconds, in order, and only once", async () => {
