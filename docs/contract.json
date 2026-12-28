@@ -86923,6 +86923,14 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "spent": {
+                  "type": "object",
+                  "properties": {
+                    "resetsAt": {
+                      "type": "number"
+                    }
+                  }
                 }
               },
               "required": [
@@ -87093,6 +87101,14 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "spent": {
+                  "type": "object",
+                  "properties": {
+                    "resetsAt": {
+                      "type": "number"
+                    }
+                  }
                 }
               },
               "required": [
