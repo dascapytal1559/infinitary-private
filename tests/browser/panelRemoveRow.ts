@@ -85,11 +85,6 @@ export async function rowRemovals(
   };
   await openPanels();
 
-  // A Settings card an Escape hid still holds its rows while it leaves the stage. As the last card it
-  // leaves with the card layer already gone, so `stageAtRest` does not see it.
-  const cardLeft = () =>
-    expect.poll(() => document.querySelector('[data-stage-entry="outgoing"]')).toBeNull();
-
   const give = async (input: Input) => {
     switch (input) {
       case "trash":
@@ -115,7 +110,8 @@ export async function rowRemovals(
   };
 
   const reset = async () => {
-    await cardLeft();
+    // A Settings card an Escape hid still holds its rows while it leaves the stage.
+    await stageAtRest();
     for (let tries = 0; asks() && tries < 5; tries += 1) {
       (button(m.panelRemoveOk()) ?? button(m.panelRemoveCancel()))?.click();
       await settle();
@@ -134,7 +130,7 @@ export async function rowRemovals(
     for (const input of sequence) {
       // A leaving card can go between reading its row and the press on the row's menu, and a person
       // cannot use it, so the press waits and finds a row on the stage or none.
-      if (input === "trash") await cardLeft();
+      if (input === "trash") await stageAtRest();
       const removeButton = button(m.panelRemoveConfirm());
       const asking = asks() !== null && removeButton !== null;
       const onRemove = removeButton !== null && document.activeElement === removeButton;

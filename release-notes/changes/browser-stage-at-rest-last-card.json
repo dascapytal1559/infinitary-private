@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "browser-stage-at-rest-last-card",
+      "reason": "Test-only: the browser tests' stageAtRest now also waits for the last card on the stage to leave, whose layer goes by another name while it does, so a test on a slow machine no longer reads a card that is on its way out."
+    }
+  ]
+}
