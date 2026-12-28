@@ -4220,6 +4220,7 @@
     <string name="panelChangeCostLimit">任务何时在多花之前询问</string>
     <string name="panelChangeCrewGrouping">船员动画如何分组船员</string>
     <string name="panelChangeCrewLabels">船员标签显示的内容</string>
+    <string name="panelChangeCrewLevelReasoning">船员各级别的默认推理</string>
     <string name="panelChangeCrewModelNames">显示船员标签</string>
     <string name="panelChangeCrewMotion">船员动画轨道的大小、速度和环的大小，以及项目环的拉伸程度</string>
     <string name="panelChangeCrewReasoning">船员的思考深度</string>
@@ -8822,12 +8823,14 @@
     <string name="settingsLevelsPickerNone">没有这个名称的模型</string>
     <string name="settingsLevelsPillNew">%1$s，新</string>
     <string name="settingsLevelsPillRemove">从 %1$s 中移除 %2$s</string>
+    <string name="settingsLevelsReasoning">默认推理</string>
     <string name="settingsLevelsRemove">移除</string>
     <string name="settingsLevelsRemoveAll">从所有级别中移除</string>
     <string name="settingsLevelsRemoveAllLabel">从所有级别中移除 %1$s</string>
     <string name="settingsLevelsRemoveAllLine">立即停止处理%1$s。</string>
     <string name="settingsLevelsRemoveAllNone">它不在任何级别中。</string>
     <string name="settingsLevelsRemoveFromLevelOnly">仅从 %1$s 中移除</string>
+    <string name="settingsLevelsRestoreReasoning">恢复为%1$s</string>
     <string name="settingsLevelsTurnOff">取消固定</string>
     <string name="settingsLevelsTurnOffLabel">取消固定 %1$s</string>
     <string name="settingsLevelsUsedAt">处理%1$s。</string>

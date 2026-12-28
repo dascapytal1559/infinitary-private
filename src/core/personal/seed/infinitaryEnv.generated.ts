@@ -1691,6 +1691,7 @@ declare module "@infinitary/contracts" {
     | "crew-motion"
     | "crew-spotlight"
     | "crew-reasoning"
+    | "crew-level-reasoning"
     | "crew-slots"
     | "crew-slots-reset"
     | "crew-speed"

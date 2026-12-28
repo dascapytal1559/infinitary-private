@@ -4508,6 +4508,7 @@
     <string name="panelChangeCostLimit">Quand une tâche demande avant de dépenser plus</string>
     <string name="panelChangeCrewGrouping">Comment l’animation groupe l’équipage</string>
     <string name="panelChangeCrewLabels">Ce qu’affichent les étiquettes de l’équipage</string>
+    <string name="panelChangeCrewLevelReasoning">Raisonnement par défaut pour chaque niveau de l’équipage</string>
     <string name="panelChangeCrewModelNames">Afficher les étiquettes de l’équipage</string>
     <string name="panelChangeCrewMotion">La taille, la vitesse et la taille des anneaux des orbites de l’animation de l’équipage, et l’étirement de son anneau de projets</string>
     <string name="panelChangeCrewReasoning">La réflexion de l’équipage</string>
@@ -9422,12 +9423,14 @@
     <string name="settingsLevelsPickerNone">Aucun modèle de ce nom</string>
     <string name="settingsLevelsPillNew">%1$s, nouveau</string>
     <string name="settingsLevelsPillRemove">Retirer %2$s de %1$s</string>
+    <string name="settingsLevelsReasoning">Raisonnement par défaut</string>
     <string name="settingsLevelsRemove">Retirer</string>
     <string name="settingsLevelsRemoveAll">Retirer de tous les niveaux</string>
     <string name="settingsLevelsRemoveAllLabel">Retirer %1$s de tous les niveaux</string>
     <string name="settingsLevelsRemoveAllLine">Il cesse immédiatement de prendre en charge %1$s.</string>
     <string name="settingsLevelsRemoveAllNone">Il n’est dans aucun niveau.</string>
     <string name="settingsLevelsRemoveFromLevelOnly">Retirer seulement de %1$s</string>
+    <string name="settingsLevelsRestoreReasoning">Rétablir %1$s</string>
     <string name="settingsLevelsTurnOff">Désépingler</string>
     <string name="settingsLevelsTurnOffLabel">Désépingler %1$s</string>
     <string name="settingsLevelsUsedAt">Prend en charge %1$s.</string>

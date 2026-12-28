@@ -3785,6 +3785,7 @@
 "panelChangeCostLimit" = "任務何時在多花之前詢問";
 "panelChangeCrewGrouping" = "船員動畫如何分組船員";
 "panelChangeCrewLabels" = "船員標籤顯示的內容";
+"panelChangeCrewLevelReasoning" = "船員各層級的預設推理";
 "panelChangeCrewModelNames" = "顯示船員標籤";
 "panelChangeCrewMotion" = "船員動畫軌道的大小、速度和環的大小，以及專案環的拉伸程度";
 "panelChangeCrewReasoning" = "船員的思考深度";
@@ -7919,12 +7920,14 @@
 "settingsLevelsPickerNone" = "沒有這個名稱的模型";
 "settingsLevelsPillNew" = "%1$@，新";
 "settingsLevelsPillRemove" = "從 %1$@ 移除 %2$@";
+"settingsLevelsReasoning" = "預設推理";
 "settingsLevelsRemove" = "移除";
 "settingsLevelsRemoveAll" = "從所有等級移除";
 "settingsLevelsRemoveAllLabel" = "從所有等級移除 %1$@";
 "settingsLevelsRemoveAllLine" = "立即停止處理%1$@。";
 "settingsLevelsRemoveAllNone" = "它不在任何等級中。";
 "settingsLevelsRemoveFromLevelOnly" = "只從 %1$@ 移除";
+"settingsLevelsRestoreReasoning" = "還原為%1$@";
 "settingsLevelsTurnOff" = "取消釘選";
 "settingsLevelsTurnOffLabel" = "取消釘選 %1$@";
 "settingsLevelsUsedAt" = "處理%1$@。";

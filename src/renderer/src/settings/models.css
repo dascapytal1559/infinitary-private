@@ -387,6 +387,26 @@
   cursor: pointer;
   max-width: 100%;
 }
+.fm-models-level-reasoning {
+  margin-block-start: var(--space-1);
+  row-gap: var(--space-1);
+  color: var(--fg-2);
+}
+.fm-models-level-reasoning label,
+.fm-models-level-reasoning [role="alert"] {
+  font-family: var(--font-ui);
+}
+.fm-models-level-reasoning > .fm-models-default-pick {
+  display: inline-flex;
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+  align-items: center;
+  max-width: 100%;
+}
+.fm-models-level-reasoning select {
+  field-sizing: content;
+  min-inline-size: 16ch;
+}
 .fm-models-reasoning select:hover {
   background: var(--bg-3);
 }

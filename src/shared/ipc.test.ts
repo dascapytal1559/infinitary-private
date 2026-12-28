@@ -800,6 +800,7 @@ describe("ipc contract", () => {
       "inf:live-voice:sample",
       "inf:models:available",
       "inf:models:check",
+      "inf:models:level-reasoning:set",
       "inf:models:reasoning:persistent:set",
       "inf:models:reasoning:set",
       "inf:models:slots",

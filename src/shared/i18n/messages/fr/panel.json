@@ -22,6 +22,7 @@
   "panelChangeCostLimit": "Quand une tâche demande avant de dépenser plus",
   "panelChangeCrewGrouping": "Comment l’animation groupe l’équipage",
   "panelChangeCrewLabels": "Ce qu’affichent les étiquettes de l’équipage",
+  "panelChangeCrewLevelReasoning": "Raisonnement par défaut pour chaque niveau de l’équipage",
   "panelChangeCrewModelNames": "Afficher les étiquettes de l’équipage",
   "panelChangeCrewMotion": "La taille, la vitesse et la taille des anneaux des orbites de l’animation de l’équipage, et l’étirement de son anneau de projets",
   "panelChangeCrewReasoning": "La réflexion de l’équipage",

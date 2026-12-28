@@ -4220,6 +4220,7 @@
     <string name="panelChangeCostLimit">작업이 더 쓰기 전에 묻는 시점</string>
     <string name="panelChangeCrewGrouping">선원 애니메이션이 선원을 묶는 방식</string>
     <string name="panelChangeCrewLabels">선원 라벨에 보여 줄 내용</string>
+    <string name="panelChangeCrewLevelReasoning">크루 레벨별 기본 추론</string>
     <string name="panelChangeCrewModelNames">선원 라벨 표시</string>
     <string name="panelChangeCrewMotion">선원 애니메이션 궤도의 크기, 속도, 고리 크기와 프로젝트 고리가 늘어나는 정도</string>
     <string name="panelChangeCrewReasoning">크루의 사고 수준</string>
@@ -8822,12 +8823,14 @@
     <string name="settingsLevelsPickerNone">그 이름의 모델이 없어요</string>
     <string name="settingsLevelsPillNew">%1$s, 새로 추가됨</string>
     <string name="settingsLevelsPillRemove">%1$s에서 %2$s 빼기</string>
+    <string name="settingsLevelsReasoning">기본 추론</string>
     <string name="settingsLevelsRemove">빼기</string>
     <string name="settingsLevelsRemoveAll">모든 수준에서 빼기</string>
     <string name="settingsLevelsRemoveAllLabel">모든 수준에서 %1$s 빼기</string>
     <string name="settingsLevelsRemoveAllLine">즉시 %1$s 담당을 중지합니다.</string>
     <string name="settingsLevelsRemoveAllNone">어느 수준에도 없어요.</string>
     <string name="settingsLevelsRemoveFromLevelOnly">%1$s에서만 빼기</string>
+    <string name="settingsLevelsRestoreReasoning">%1$s(으)로 복원</string>
     <string name="settingsLevelsTurnOff">고정 해제</string>
     <string name="settingsLevelsTurnOffLabel">%1$s 고정 해제</string>
     <string name="settingsLevelsUsedAt">%1$s을 담당합니다.</string>

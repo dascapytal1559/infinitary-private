@@ -3785,6 +3785,7 @@
 "panelChangeCostLimit" = "Kiedy zadanie pyta, zanim wyda więcej";
 "panelChangeCrewGrouping" = "Jak animacja załogi grupuje załogę";
 "panelChangeCrewLabels" = "Co pokazują podpisy załogi";
+"panelChangeCrewLevelReasoning" = "Domyślne rozumowanie na każdym poziomie załogi";
 "panelChangeCrewModelNames" = "Pokazywanie podpisów załogi";
 "panelChangeCrewMotion" = "Rozmiar, szybkość i rozmiar pierścieni orbit w animacji załogi oraz rozciągnięcie jej pierścienia projektów";
 "panelChangeCrewReasoning" = "Jak intensywnie załoga myśli";
@@ -7919,12 +7920,14 @@
 "settingsLevelsPickerNone" = "Brak modelu o tej nazwie";
 "settingsLevelsPillNew" = "%1$@, nowy";
 "settingsLevelsPillRemove" = "Usuń model %2$@ z poziomu %1$@";
+"settingsLevelsReasoning" = "Domyślne rozumowanie";
 "settingsLevelsRemove" = "Usuń";
 "settingsLevelsRemoveAll" = "Usuń ze wszystkich poziomów";
 "settingsLevelsRemoveAllLabel" = "Usuń model %1$@ ze wszystkich poziomów";
 "settingsLevelsRemoveAllLine" = "Od razu przestaje obsługiwać: %1$@.";
 "settingsLevelsRemoveAllNone" = "Nie ma go na żadnym poziomie.";
 "settingsLevelsRemoveFromLevelOnly" = "Usuń tylko z poziomu %1$@";
+"settingsLevelsRestoreReasoning" = "Przywróć: %1$@";
 "settingsLevelsTurnOff" = "Odepnij";
 "settingsLevelsTurnOffLabel" = "Odepnij model %1$@";
 "settingsLevelsUsedAt" = "Obsługuje: %1$@.";

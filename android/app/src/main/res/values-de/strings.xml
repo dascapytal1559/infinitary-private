@@ -4364,6 +4364,7 @@
     <string name="panelChangeCostLimit">Wann eine Aufgabe fragt, bevor sie mehr ausgibt</string>
     <string name="panelChangeCrewGrouping">Wie die Crew-Animation die Crew gruppiert</string>
     <string name="panelChangeCrewLabels">Was die Crew-Beschriftungen zeigen</string>
+    <string name="panelChangeCrewLevelReasoning">Standard-Denkaufwand je Crew-Stufe</string>
     <string name="panelChangeCrewModelNames">Crew-Beschriftungen anzeigen</string>
     <string name="panelChangeCrewMotion">Größe, Tempo und Ringgröße der Umlaufbahnen in der Crew-Animation und wie weit sich ihr Projektring dehnt</string>
     <string name="panelChangeCrewReasoning">Wie gründlich die Crew nachdenkt</string>
@@ -9122,12 +9123,14 @@
     <string name="settingsLevelsPickerNone">Kein Modell mit diesem Namen</string>
     <string name="settingsLevelsPillNew">%1$s, neu</string>
     <string name="settingsLevelsPillRemove">%2$s aus %1$s entfernen</string>
+    <string name="settingsLevelsReasoning">Standard-Denkaufwand</string>
     <string name="settingsLevelsRemove">Entfernen</string>
     <string name="settingsLevelsRemoveAll">Aus allen Stufen entfernen</string>
     <string name="settingsLevelsRemoveAllLabel">%1$s aus allen Stufen entfernen</string>
     <string name="settingsLevelsRemoveAllLine">Es übernimmt sofort keine %1$s mehr.</string>
     <string name="settingsLevelsRemoveAllNone">Es ist in keiner Stufe.</string>
     <string name="settingsLevelsRemoveFromLevelOnly">Nur aus %1$s entfernen</string>
+    <string name="settingsLevelsRestoreReasoning">%1$s wiederherstellen</string>
     <string name="settingsLevelsTurnOff">Nicht mehr anheften</string>
     <string name="settingsLevelsTurnOffLabel">%1$s nicht mehr anheften</string>
     <string name="settingsLevelsUsedAt">Übernimmt %1$s.</string>

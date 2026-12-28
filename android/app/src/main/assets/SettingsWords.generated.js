@@ -29235,6 +29235,7 @@ ${events}` : prompt;
     seen: array(string()),
     /** Choices survive membership changes; absent means inherit. */
     reasoning: reasoningOverridesSchema.optional(),
+    levelReasoning: partialRecord(slotSchema, reasoningChoiceSchema).optional(),
     /** Per offering, shared by every account; absent means Standard. */
     speed: record(string(), crewSpeedSchema).optional(),
     /**
@@ -29303,6 +29304,13 @@ ${events}` : prompt;
     spent: object({ resetsAt: number().optional() }).optional()
   });
   object({
+    /** Resolved defaults, including empty levels. An older home has no editor. */
+    levelReasoning: strictObject({
+      premium: reasoningChoiceSchema,
+      high: reasoningChoiceSchema,
+      medium: reasoningChoiceSchema,
+      low: reasoningChoiceSchema
+    }).optional(),
     /** The listed rows (docs/model-lists.md): what the board shows. */
     models: array(slotModelViewSchema),
     /**

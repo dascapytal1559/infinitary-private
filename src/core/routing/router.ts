@@ -296,6 +296,10 @@ export class Router {
     return this.options.layHeld?.(rows) ?? rows;
   }
 
+  levelReasoning(slot: Slot) {
+    return this.options.slots?.levelReasoning?.(slot);
+  }
+
   reasoningChoice(ref: PiModelRef, slot: Slot) {
     return this.options.slots?.reasoningChoice(ref, slot);
   }

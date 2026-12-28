@@ -3785,6 +3785,7 @@
 "panelChangeCostLimit" = "Khi nào tác vụ hỏi trước khi chi thêm";
 "panelChangeCrewGrouping" = "Cách hình động nhóm thủy thủ đoàn";
 "panelChangeCrewLabels" = "Nội dung nhãn thủy thủ đoàn";
+"panelChangeCrewLevelReasoning" = "Suy luận mặc định cho từng cấp của thủy thủ đoàn";
 "panelChangeCrewModelNames" = "Hiện nhãn thủy thủ đoàn";
 "panelChangeCrewMotion" = "Kích thước, tốc độ và cỡ vòng của quỹ đạo trong hình động thủy thủ đoàn, và độ kéo giãn của vòng dự án";
 "panelChangeCrewReasoning" = "Mức suy luận của thủy thủ đoàn";
@@ -7919,12 +7920,14 @@
 "settingsLevelsPickerNone" = "Không có mô hình nào mang tên đó";
 "settingsLevelsPillNew" = "%1$@, mới";
 "settingsLevelsPillRemove" = "Gỡ %2$@ khỏi mức %1$@";
+"settingsLevelsReasoning" = "Suy luận mặc định";
 "settingsLevelsRemove" = "Gỡ bỏ";
 "settingsLevelsRemoveAll" = "Gỡ khỏi mọi mức";
 "settingsLevelsRemoveAllLabel" = "Gỡ %1$@ khỏi mọi mức";
 "settingsLevelsRemoveAllLine" = "Mô hình sẽ ngừng nhận %1$@ ngay lập tức.";
 "settingsLevelsRemoveAllNone" = "Mô hình này chưa thuộc mức nào.";
 "settingsLevelsRemoveFromLevelOnly" = "Chỉ gỡ khỏi mức %1$@";
+"settingsLevelsRestoreReasoning" = "Khôi phục %1$@";
 "settingsLevelsTurnOff" = "Bỏ ghim";
 "settingsLevelsTurnOffLabel" = "Bỏ ghim %1$@";
 "settingsLevelsUsedAt" = "Đang dùng cho %1$@.";

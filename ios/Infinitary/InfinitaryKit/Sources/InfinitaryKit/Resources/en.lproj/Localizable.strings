@@ -3785,6 +3785,7 @@
 "panelChangeCostLimit" = "When a task asks before it spends more";
 "panelChangeCrewGrouping" = "How the crew animation groups the crew";
 "panelChangeCrewLabels" = "What the crew labels show";
+"panelChangeCrewLevelReasoning" = "Default reasoning for each crew level";
 "panelChangeCrewModelNames" = "Show the crew labels";
 "panelChangeCrewMotion" = "The size, speed and ring size of the crew animation's orbits, and how far its project ring stretches";
 "panelChangeCrewReasoning" = "How hard the crew thinks";
@@ -7919,12 +7920,14 @@
 "settingsLevelsPickerNone" = "No model by that name";
 "settingsLevelsPillNew" = "%1$@, new";
 "settingsLevelsPillRemove" = "Remove %2$@ from %1$@";
+"settingsLevelsReasoning" = "Default reasoning";
 "settingsLevelsRemove" = "Remove";
 "settingsLevelsRemoveAll" = "Remove from all levels";
 "settingsLevelsRemoveAllLabel" = "Remove %1$@ from all levels";
 "settingsLevelsRemoveAllLine" = "It stops taking %1$@ at once.";
 "settingsLevelsRemoveAllNone" = "It is not in any level.";
 "settingsLevelsRemoveFromLevelOnly" = "Remove from %1$@ only";
+"settingsLevelsRestoreReasoning" = "Restore %1$@";
 "settingsLevelsTurnOff" = "Unpin";
 "settingsLevelsTurnOffLabel" = "Unpin %1$@";
 "settingsLevelsUsedAt" = "Takes %1$@.";

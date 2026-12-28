@@ -4364,6 +4364,7 @@
     <string name="panelChangeCostLimit">When a task asks before it spends more</string>
     <string name="panelChangeCrewGrouping">How the crew animation groups the crew</string>
     <string name="panelChangeCrewLabels">What the crew labels show</string>
+    <string name="panelChangeCrewLevelReasoning">Default reasoning for each crew level</string>
     <string name="panelChangeCrewModelNames">Show the crew labels</string>
     <string name="panelChangeCrewMotion">The size, speed and ring size of the crew animation\'s orbits, and how far its project ring stretches</string>
     <string name="panelChangeCrewReasoning">How hard the crew thinks</string>
@@ -9122,12 +9123,14 @@
     <string name="settingsLevelsPickerNone">No model by that name</string>
     <string name="settingsLevelsPillNew">%1$s, new</string>
     <string name="settingsLevelsPillRemove">Remove %2$s from %1$s</string>
+    <string name="settingsLevelsReasoning">Default reasoning</string>
     <string name="settingsLevelsRemove">Remove</string>
     <string name="settingsLevelsRemoveAll">Remove from all levels</string>
     <string name="settingsLevelsRemoveAllLabel">Remove %1$s from all levels</string>
     <string name="settingsLevelsRemoveAllLine">It stops taking %1$s at once.</string>
     <string name="settingsLevelsRemoveAllNone">It is not in any level.</string>
     <string name="settingsLevelsRemoveFromLevelOnly">Remove from %1$s only</string>
+    <string name="settingsLevelsRestoreReasoning">Restore %1$s</string>
     <string name="settingsLevelsTurnOff">Unpin</string>
     <string name="settingsLevelsTurnOffLabel">Unpin %1$s</string>
     <string name="settingsLevelsUsedAt">Takes %1$s.</string>

@@ -127064,6 +127064,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `What the crew labels show`;
   }
+  function panelChangeCrewLevelReasoning() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاستدلال الافتراضي لكل مستوى من مستويات الطاقم`;
+      case "cs":
+        return `Výchozí uvažování pro každou úroveň posádky`;
+      case "de":
+        return `Standard-Denkaufwand je Crew-Stufe`;
+      case "es":
+        return `Razonamiento predeterminado para cada nivel de la tripulación`;
+      case "fr":
+        return `Raisonnement par défaut pour chaque niveau de l’équipage`;
+      case "ja":
+        return `クルーのレベルごとの標準の推論`;
+      case "ko":
+        return `크루 레벨별 기본 추론`;
+      case "pl":
+        return `Domyślne rozumowanie na każdym poziomie załogi`;
+      case "pt-BR":
+        return `Raciocínio padrão para cada nível da tripulação`;
+      case "ru":
+        return `Рассуждения по умолчанию для каждого уровня экипажа`;
+      case "vi":
+        return `Suy luận mặc định cho từng cấp của thủy thủ đoàn`;
+      case "zh-Hans":
+        return `船员各级别的默认推理`;
+      case "zh-Hant":
+        return `船員各層級的預設推理`;
+      case "en-XA":
+        return `[Ðéƒáûļţ ŕéášöñîñĝ ƒöŕ éáçĥ çŕéŵ ļéṽéļ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Default reasoning for each crew level‬`;
+    }
+    return `Default reasoning for each crew level`;
+  }
   function panelChangeCrewModelNames() {
     switch (currentLanguage()) {
       case "ar":
@@ -262321,6 +262356,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Remove ${model} from ${level}`;
   }
+  function settingsLevelsReasoning() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاستدلال الافتراضي`;
+      case "cs":
+        return `Výchozí uvažování`;
+      case "de":
+        return `Standard-Denkaufwand`;
+      case "es":
+        return `Razonamiento predeterminado`;
+      case "fr":
+        return `Raisonnement par défaut`;
+      case "ja":
+        return `標準の推論`;
+      case "ko":
+        return `기본 추론`;
+      case "pl":
+        return `Domyślne rozumowanie`;
+      case "pt-BR":
+        return `Raciocínio padrão`;
+      case "ru":
+        return `Рассуждения по умолчанию`;
+      case "vi":
+        return `Suy luận mặc định`;
+      case "zh-Hans":
+        return `默认推理`;
+      case "zh-Hant":
+        return `預設推理`;
+      case "en-XA":
+        return `[Ðéƒáûļţ ŕéášöñîñĝ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Default reasoning‬`;
+    }
+    return `Default reasoning`;
+  }
   function settingsLevelsRemove() {
     switch (currentLanguage()) {
       case "ar":
@@ -262533,6 +262603,42 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Remove from ‬${level}‮ only‬`;
     }
     return `Remove from ${level} only`;
+  }
+  function settingsLevelsRestoreReasoning(input) {
+    const reasoning = input.reasoning;
+    switch (currentLanguage()) {
+      case "ar":
+        return `استعادة ${reasoning}`;
+      case "cs":
+        return `Obnovit: ${reasoning}`;
+      case "de":
+        return `${reasoning} wiederherstellen`;
+      case "es":
+        return `Restaurar ${reasoning}`;
+      case "fr":
+        return `Rétablir ${reasoning}`;
+      case "ja":
+        return `${reasoning} に戻す`;
+      case "ko":
+        return `${reasoning}(으)로 복원`;
+      case "pl":
+        return `Przywróć: ${reasoning}`;
+      case "pt-BR":
+        return `Restaurar ${reasoning}`;
+      case "ru":
+        return `Вернуть: ${reasoning}`;
+      case "vi":
+        return `Khôi phục ${reasoning}`;
+      case "zh-Hans":
+        return `恢复为${reasoning}`;
+      case "zh-Hant":
+        return `還原為${reasoning}`;
+      case "en-XA":
+        return `[Ŕéšţöŕé ${reasoning} ~~~]`;
+      case "ar-XB":
+        return `‮Restore ‬${reasoning}`;
+    }
+    return `Restore ${reasoning}`;
   }
   function settingsLevelsTurnOff() {
     switch (currentLanguage()) {
@@ -376140,6 +376246,7 @@ var PhoneCardCatalog = (function(exports) {
     panelChangeCostLimit,
     panelChangeCrewGrouping,
     panelChangeCrewLabels,
+    panelChangeCrewLevelReasoning,
     panelChangeCrewModelNames,
     panelChangeCrewMotion,
     panelChangeCrewReasoning,
@@ -379602,12 +379709,14 @@ var PhoneCardCatalog = (function(exports) {
     settingsLevelsPickerNone,
     settingsLevelsPillNew,
     settingsLevelsPillRemove,
+    settingsLevelsReasoning,
     settingsLevelsRemove,
     settingsLevelsRemoveAll,
     settingsLevelsRemoveAllLabel,
     settingsLevelsRemoveAllLine,
     settingsLevelsRemoveAllNone,
     settingsLevelsRemoveFromLevelOnly,
+    settingsLevelsRestoreReasoning,
     settingsLevelsTurnOff,
     settingsLevelsTurnOffLabel,
     settingsLevelsUsedAt,
@@ -385800,6 +385909,7 @@ var PhoneCardCatalog = (function(exports) {
     "panelChangeCostLimit": [],
     "panelChangeCrewGrouping": [],
     "panelChangeCrewLabels": [],
+    "panelChangeCrewLevelReasoning": [],
     "panelChangeCrewModelNames": [],
     "panelChangeCrewMotion": [],
     "panelChangeCrewReasoning": [],
@@ -389262,12 +389372,14 @@ var PhoneCardCatalog = (function(exports) {
     "settingsLevelsPickerNone": [],
     "settingsLevelsPillNew": ["provider"],
     "settingsLevelsPillRemove": ["level", "model"],
+    "settingsLevelsReasoning": [],
     "settingsLevelsRemove": [],
     "settingsLevelsRemoveAll": [],
     "settingsLevelsRemoveAllLabel": ["model"],
     "settingsLevelsRemoveAllLine": ["levels"],
     "settingsLevelsRemoveAllNone": [],
     "settingsLevelsRemoveFromLevelOnly": ["level"],
+    "settingsLevelsRestoreReasoning": ["reasoning"],
     "settingsLevelsTurnOff": [],
     "settingsLevelsTurnOffLabel": ["model"],
     "settingsLevelsUsedAt": ["levels"],
@@ -395465,6 +395577,7 @@ var PhoneCardCatalog = (function(exports) {
     panelChangeCostLimit,
     panelChangeCrewGrouping,
     panelChangeCrewLabels,
+    panelChangeCrewLevelReasoning,
     panelChangeCrewModelNames,
     panelChangeCrewMotion,
     panelChangeCrewReasoning,
@@ -398927,12 +399040,14 @@ var PhoneCardCatalog = (function(exports) {
     settingsLevelsPickerNone,
     settingsLevelsPillNew,
     settingsLevelsPillRemove,
+    settingsLevelsReasoning,
     settingsLevelsRemove,
     settingsLevelsRemoveAll,
     settingsLevelsRemoveAllLabel,
     settingsLevelsRemoveAllLine,
     settingsLevelsRemoveAllNone,
     settingsLevelsRemoveFromLevelOnly,
+    settingsLevelsRestoreReasoning,
     settingsLevelsTurnOff,
     settingsLevelsTurnOffLabel,
     settingsLevelsUsedAt,

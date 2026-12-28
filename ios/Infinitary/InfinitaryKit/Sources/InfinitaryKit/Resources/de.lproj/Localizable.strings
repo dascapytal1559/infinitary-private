@@ -3785,6 +3785,7 @@
 "panelChangeCostLimit" = "Wann eine Aufgabe fragt, bevor sie mehr ausgibt";
 "panelChangeCrewGrouping" = "Wie die Crew-Animation die Crew gruppiert";
 "panelChangeCrewLabels" = "Was die Crew-Beschriftungen zeigen";
+"panelChangeCrewLevelReasoning" = "Standard-Denkaufwand je Crew-Stufe";
 "panelChangeCrewModelNames" = "Crew-Beschriftungen anzeigen";
 "panelChangeCrewMotion" = "Größe, Tempo und Ringgröße der Umlaufbahnen in der Crew-Animation und wie weit sich ihr Projektring dehnt";
 "panelChangeCrewReasoning" = "Wie gründlich die Crew nachdenkt";
@@ -7919,12 +7920,14 @@
 "settingsLevelsPickerNone" = "Kein Modell mit diesem Namen";
 "settingsLevelsPillNew" = "%1$@, neu";
 "settingsLevelsPillRemove" = "%2$@ aus %1$@ entfernen";
+"settingsLevelsReasoning" = "Standard-Denkaufwand";
 "settingsLevelsRemove" = "Entfernen";
 "settingsLevelsRemoveAll" = "Aus allen Stufen entfernen";
 "settingsLevelsRemoveAllLabel" = "%1$@ aus allen Stufen entfernen";
 "settingsLevelsRemoveAllLine" = "Es übernimmt sofort keine %1$@ mehr.";
 "settingsLevelsRemoveAllNone" = "Es ist in keiner Stufe.";
 "settingsLevelsRemoveFromLevelOnly" = "Nur aus %1$@ entfernen";
+"settingsLevelsRestoreReasoning" = "%1$@ wiederherstellen";
 "settingsLevelsTurnOff" = "Nicht mehr anheften";
 "settingsLevelsTurnOffLabel" = "%1$@ nicht mehr anheften";
 "settingsLevelsUsedAt" = "Übernimmt %1$@.";

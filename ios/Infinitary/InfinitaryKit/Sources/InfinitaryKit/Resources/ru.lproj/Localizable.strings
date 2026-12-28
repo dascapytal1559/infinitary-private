@@ -3785,6 +3785,7 @@
 "panelChangeCostLimit" = "Когда задача спрашивает, прежде чем потратить больше";
 "panelChangeCrewGrouping" = "Как анимация группирует экипаж";
 "panelChangeCrewLabels" = "Что показывают подписи экипажа";
+"panelChangeCrewLevelReasoning" = "Рассуждения по умолчанию для каждого уровня экипажа";
 "panelChangeCrewModelNames" = "Показывать подписи экипажа";
 "panelChangeCrewMotion" = "Размер, скорость и размер колец орбит в анимации экипажа и то, насколько растягивается кольцо проектов";
 "panelChangeCrewReasoning" = "Глубина рассуждений экипажа";
@@ -7919,12 +7920,14 @@
 "settingsLevelsPickerNone" = "Нет модели с таким названием";
 "settingsLevelsPillNew" = "%1$@, новая";
 "settingsLevelsPillRemove" = "Убрать модель %2$@ — %1$@";
+"settingsLevelsReasoning" = "Рассуждения по умолчанию";
 "settingsLevelsRemove" = "Убрать";
 "settingsLevelsRemoveAll" = "Убрать со всех уровней";
 "settingsLevelsRemoveAllLabel" = "Убрать модель %1$@ со всех уровней";
 "settingsLevelsRemoveAllLine" = "Модель сразу перестанет брать %1$@.";
 "settingsLevelsRemoveAllNone" = "Модель не стоит ни на одном уровне.";
 "settingsLevelsRemoveFromLevelOnly" = "Убрать только отсюда (%1$@)";
+"settingsLevelsRestoreReasoning" = "Вернуть: %1$@";
 "settingsLevelsTurnOff" = "Открепить";
 "settingsLevelsTurnOffLabel" = "Открепить %1$@";
 "settingsLevelsUsedAt" = "Берёт %1$@.";

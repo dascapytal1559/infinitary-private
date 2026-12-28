@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-level-reasoning",
+      "kind": "improvement",
+      "title": "Default reasoning by level",
+      "body": "In Settings → Intelligence → Models, you can choose the reasoning that models on Auto use in each level, including models you add later.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

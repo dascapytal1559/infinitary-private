@@ -42,6 +42,7 @@ export const REQUEST_COPY = {
   // The first mate's computer's channel, changed from a window that controls it.
   "inf:home-update:channel": UPDATE_CHANNEL,
   "inf:models:speed:set": { fallback: "Could not save crew speed. Please try again.", prefix: "" },
+  "inf:models:level-reasoning:set": REASONING_SAVE,
   "inf:models:reasoning:set": REASONING_SAVE,
   // Persistent is a reasoning choice too, saved on its own channel.
   "inf:models:reasoning:persistent:set": REASONING_SAVE,

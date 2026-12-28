@@ -1,5 +1,6 @@
 // The fork's own members of the window's API, which `windowApi.ts` joins to its namespaces.
 import type { SystemModeRead } from "./channels/shell";
+import type { ModelSlotsView, ReasoningChoice, Slot } from "./modelSlots";
 import type { PhonePushKeySet, PhonePushKeyView } from "./phonePushKey";
 import type { ProgramUpdateRequest, ProgramUpdatesView } from "./programUpdates";
 import type { ProjectGroupAsk, ProjectGroupPreview } from "./projectGroups";
@@ -32,6 +33,10 @@ export type ForkDevicesApi = {
   pushKey: () => Promise<PhonePushKeyView>;
   setPushKey: (key: PhonePushKeySet) => Promise<PhonePushKeyView>;
   removePushKey: () => Promise<PhonePushKeyView>;
+};
+
+export type ForkModelsApi = {
+  setLevelReasoning: (slot: Slot, level: ReasoningChoice | null) => Promise<ModelSlotsView>;
 };
 
 export type ForkProjectsApi = {

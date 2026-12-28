@@ -3928,6 +3928,7 @@ panelChangeCopyStop
 panelChangeCostLimit		
 panelChangeCrewGrouping		
 panelChangeCrewLabels		
+panelChangeCrewLevelReasoning		
 panelChangeCrewModelNames		
 panelChangeCrewMotion		
 panelChangeCrewReasoning		
@@ -8218,12 +8219,14 @@ settingsLevelsPickerMore
 settingsLevelsPickerNone		
 settingsLevelsPillNew	provider	
 settingsLevelsPillRemove	level,model	
+settingsLevelsReasoning		
 settingsLevelsRemove		
 settingsLevelsRemoveAll		
 settingsLevelsRemoveAllLabel	model	
 settingsLevelsRemoveAllLine	levels	
 settingsLevelsRemoveAllNone		
 settingsLevelsRemoveFromLevelOnly	level	
+settingsLevelsRestoreReasoning	reasoning	
 settingsLevelsTurnOff		
 settingsLevelsTurnOffLabel	model	
 settingsLevelsUsedAt	levels	

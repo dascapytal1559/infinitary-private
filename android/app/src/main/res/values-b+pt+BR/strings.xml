@@ -4508,6 +4508,7 @@
     <string name="panelChangeCostLimit">Quando uma tarefa pergunta antes de gastar mais</string>
     <string name="panelChangeCrewGrouping">Como a animação agrupa a tripulação</string>
     <string name="panelChangeCrewLabels">O que os rótulos da tripulação mostram</string>
+    <string name="panelChangeCrewLevelReasoning">Raciocínio padrão para cada nível da tripulação</string>
     <string name="panelChangeCrewModelNames">Mostrar os rótulos da tripulação</string>
     <string name="panelChangeCrewMotion">O tamanho, a velocidade e o tamanho dos anéis das órbitas da animação da tripulação, e quanto o anel de projetos se estica</string>
     <string name="panelChangeCrewReasoning">Quanto a tripulação pensa</string>
@@ -9422,12 +9423,14 @@
     <string name="settingsLevelsPickerNone">Nenhum modelo com esse nome</string>
     <string name="settingsLevelsPillNew">%1$s, novo</string>
     <string name="settingsLevelsPillRemove">Remover %2$s de %1$s</string>
+    <string name="settingsLevelsReasoning">Raciocínio padrão</string>
     <string name="settingsLevelsRemove">Remover</string>
     <string name="settingsLevelsRemoveAll">Remover de todos os níveis</string>
     <string name="settingsLevelsRemoveAllLabel">Remover %1$s de todos os níveis</string>
     <string name="settingsLevelsRemoveAllLine">Ele deixa de executar %1$s imediatamente.</string>
     <string name="settingsLevelsRemoveAllNone">Ele não está em nenhum nível.</string>
     <string name="settingsLevelsRemoveFromLevelOnly">Remover só de %1$s</string>
+    <string name="settingsLevelsRestoreReasoning">Restaurar %1$s</string>
     <string name="settingsLevelsTurnOff">Desafixar</string>
     <string name="settingsLevelsTurnOffLabel">Desafixar %1$s</string>
     <string name="settingsLevelsUsedAt">Executa %1$s.</string>

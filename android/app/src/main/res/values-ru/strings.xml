@@ -4652,6 +4652,7 @@
     <string name="panelChangeCostLimit">Когда задача спрашивает, прежде чем потратить больше</string>
     <string name="panelChangeCrewGrouping">Как анимация группирует экипаж</string>
     <string name="panelChangeCrewLabels">Что показывают подписи экипажа</string>
+    <string name="panelChangeCrewLevelReasoning">Рассуждения по умолчанию для каждого уровня экипажа</string>
     <string name="panelChangeCrewModelNames">Показывать подписи экипажа</string>
     <string name="panelChangeCrewMotion">Размер, скорость и размер колец орбит в анимации экипажа и то, насколько растягивается кольцо проектов</string>
     <string name="panelChangeCrewReasoning">Глубина рассуждений экипажа</string>
@@ -9722,12 +9723,14 @@
     <string name="settingsLevelsPickerNone">Нет модели с таким названием</string>
     <string name="settingsLevelsPillNew">%1$s, новая</string>
     <string name="settingsLevelsPillRemove">Убрать модель %2$s — %1$s</string>
+    <string name="settingsLevelsReasoning">Рассуждения по умолчанию</string>
     <string name="settingsLevelsRemove">Убрать</string>
     <string name="settingsLevelsRemoveAll">Убрать со всех уровней</string>
     <string name="settingsLevelsRemoveAllLabel">Убрать модель %1$s со всех уровней</string>
     <string name="settingsLevelsRemoveAllLine">Модель сразу перестанет брать %1$s.</string>
     <string name="settingsLevelsRemoveAllNone">Модель не стоит ни на одном уровне.</string>
     <string name="settingsLevelsRemoveFromLevelOnly">Убрать только отсюда (%1$s)</string>
+    <string name="settingsLevelsRestoreReasoning">Вернуть: %1$s</string>
     <string name="settingsLevelsTurnOff">Открепить</string>
     <string name="settingsLevelsTurnOffLabel">Открепить %1$s</string>
     <string name="settingsLevelsUsedAt">Берёт %1$s.</string>

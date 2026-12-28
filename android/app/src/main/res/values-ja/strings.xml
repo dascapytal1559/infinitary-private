@@ -4220,6 +4220,7 @@
     <string name="panelChangeCostLimit">タスクが追加の支出前に確認するタイミング</string>
     <string name="panelChangeCrewGrouping">乗組員のアニメーションのまとめ方</string>
     <string name="panelChangeCrewLabels">乗組員のラベルの表示内容</string>
+    <string name="panelChangeCrewLevelReasoning">クルーのレベルごとの標準の推論</string>
     <string name="panelChangeCrewModelNames">乗組員のラベルを表示</string>
     <string name="panelChangeCrewMotion">乗組員のアニメーションの軌道の大きさ、速さ、リングの大きさと、プロジェクトのリングの伸び</string>
     <string name="panelChangeCrewReasoning">クルーの思考の深さ</string>
@@ -8822,12 +8823,14 @@
     <string name="settingsLevelsPickerNone">その名前のモデルはありません</string>
     <string name="settingsLevelsPillNew">%1$s、新規</string>
     <string name="settingsLevelsPillRemove">%1$s から %2$s を外す</string>
+    <string name="settingsLevelsReasoning">標準の推論</string>
     <string name="settingsLevelsRemove">外す</string>
     <string name="settingsLevelsRemoveAll">すべてのレベルから外す</string>
     <string name="settingsLevelsRemoveAllLabel">%1$s をすべてのレベルから外す</string>
     <string name="settingsLevelsRemoveAllLine">すぐに%1$sの担当をやめます。</string>
     <string name="settingsLevelsRemoveAllNone">どのレベルにも入っていません。</string>
     <string name="settingsLevelsRemoveFromLevelOnly">%1$s からのみ外す</string>
+    <string name="settingsLevelsRestoreReasoning">%1$s に戻す</string>
     <string name="settingsLevelsTurnOff">固定を解除</string>
     <string name="settingsLevelsTurnOffLabel">%1$s の固定を解除</string>
     <string name="settingsLevelsUsedAt">%1$sを担当します。</string>
