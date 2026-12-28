@@ -53,11 +53,14 @@ it("rests after each step as long as the step took, at most the idle wait, so th
 
 // INF-16648: while this change waited, main took numbers 195 to 197, so a record main opened held
 // this step's old number as another step's, and would have kept no word index for good.
-it("makes the word index on a record that main's newest step, number 197, already ran on", async () => {
+// This fork's own steps come before those, so its record has them at later numbers.
+it("makes the word index on a record that already ran the plugin listing step, main's newest before it", async () => {
   vi.useRealTimers();
   const dir = scratchDir("task-search-after-main");
-  const older = openDatabase(dir, 197);
-  expect(MIGRATIONS[197 - 1]).toBe(pluginListing);
+  const older = openDatabase(dir, MIGRATIONS.indexOf(pluginListing) + 1);
+  expect(older.pragma("table_info(plugins)")).toContainEqual(
+    expect.objectContaining({ name: "listing_json" }),
+  );
   expect(
     older.prepare("SELECT name FROM sqlite_master WHERE name LIKE 'task_search%'").all(),
   ).toEqual([]);

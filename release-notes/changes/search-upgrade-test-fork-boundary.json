@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "search-upgrade-test-fork-boundary",
+      "reason": "Test-only: the word index's upgrade check finds the step an older record stopped at by the step itself, since the fork's own two steps give it another number than upstream's. No saved data or migration changes."
+    }
+  ]
+}

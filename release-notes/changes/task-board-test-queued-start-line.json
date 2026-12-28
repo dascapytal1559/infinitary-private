@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "task-board-test-queued-start-line",
+      "reason": "Test-only: the task board journey turns on Show wait reasons before it reads when a queued task starts, since this fork's queued rows take one line until then. The Tasks panel behaves as before."
+    }
+  ]
+}

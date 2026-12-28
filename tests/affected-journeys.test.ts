@@ -1152,19 +1152,26 @@ describe("complete journey selection", () => {
       read: readRepository,
     });
     expect(readsHook(byHook)).toBe(0);
-    // Among no more journeys than the cap, the same edit still selects its readers.
+    // Read by no more journeys than the cap, the same edit still selects them.
+    // The journeys that do not read the hook stay in the catalog: a helper more
+    // than half the catalog imports is ignored, and most read the hook through
+    // two shared helpers, so a catalog of readers alone can select none.
     const imports = new Map<string, string[]>();
-    const some = actualSpecs
-      .filter((spec) =>
-        closureOf(spec, readRepository, imports).some((file) =>
-          holdsHook(readRepository(file) ?? "", hook),
-        ),
-      )
-      .slice(0, JOURNEY_SELECTION_CAP);
+    const readers = actualSpecs.filter((spec) =>
+      closureOf(spec, readRepository, imports).some((file) =>
+        holdsHook(readRepository(file) ?? "", hook),
+      ),
+    );
+    const some = readers.slice(0, JOURNEY_SELECTION_CAP);
     expect(some).toHaveLength(JOURNEY_SELECTION_CAP);
-    expect(
-      readsHook(select({ changed: [screen], sourceDiff: "", specs: some, read: readRepository })),
-    ).toBeGreaterThan(0);
+    const others = actualSpecs.filter((spec) => !readers.includes(spec));
+    const underCap = select({
+      changed: [screen],
+      sourceDiff: "",
+      specs: [...some, ...others],
+      read: readRepository,
+    });
+    expect(readsHook(underCap)).toBeGreaterThan(0);
   });
 
   // INF-2486 cut B, approved by the captain: "Unit tests stop selecting
