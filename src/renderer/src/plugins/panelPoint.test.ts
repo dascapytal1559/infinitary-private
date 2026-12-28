@@ -1,3 +1,4 @@
+import { type Card, MERGE_HELD_MARK } from "@shared/cards";
 import type { TaskBoard } from "@shared/tasks";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { shownCard } from "../app/stack";
@@ -29,7 +30,8 @@ vi.mock("./reads/appExecutor", () => ({
   searchedTask: (id: string) => (id === found.id ? found : undefined),
 }));
 const picked = vi.fn((_projectId: string | null) => {});
-vi.mock("../app/projectFocus", () => ({
+vi.mock("../app/projectFocus", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../app/projectFocus")>()),
   projectFocus: { pick: (id: string | null) => picked(id) },
   useProjectFocus: () => ({ focus: null }),
 }));
@@ -323,6 +325,9 @@ describe("the view a panel that reads the board is handed", () => {
       shownTaskId: "t-open",
       litTaskId: null,
       focusedProjectId: null,
+      stackCardIds: [],
+      newCardIds: [],
+      putAsideCardIds: [],
     });
     shell().emitPanelCard("desk", { ...reader, id: "r" }, true);
     shell().aimPanelCard("desk", "r", "t-waits");
@@ -331,6 +336,60 @@ describe("the view a panel that reads the board is handed", () => {
       shownTaskId: "t-waits",
       litTaskId: null,
       focusedProjectId: null,
+      stackCardIds: [],
+      newCardIds: [],
+      putAsideCardIds: [],
+    });
+  });
+
+  // Intent: "a personal panel can mark the cards the captain has not seen, and the ones they put
+  // aside, exactly as the card stack does", and "on screen" must be what the stack holds: "I can
+  // have no cards on screen and it'll still say 2 on screen".
+  it("lists the cards of the stack, the unseen ones and those put aside, by id alone", () => {
+    const card = (id: string, extra: Partial<Card> = {}): Card => ({
+      id,
+      author: "firstmate",
+      title: `Title of ${id}`,
+      meta: "firstmate",
+      body: "",
+      actions: [],
+      priority: 0,
+      createdAt: 1,
+      currentUpdateId: `${id}-v1`,
+      currentUpdateSeen: false,
+      status: "ready",
+      ...extra,
+    });
+    const lists = () => {
+      const { stackCardIds, newCardIds, putAsideCardIds } = panelViewOf(panelViewKey(shell()));
+      return { stackCardIds, newCardIds, putAsideCardIds };
+    };
+    const held = card("c-held", { body: `<p ${MERGE_HELD_MARK}="[]">A newer version.</p>` });
+    const away = card("c-away", { awaiting: "answer" });
+    const aside = [
+      card("c-aside", { taskId: "t-1", minimized: true }),
+      card("c-aside-too", { taskId: "t-1", minimized: true }),
+    ];
+    const read = card("c-read", { currentUpdateSeen: true });
+    shell().applyCards([read, card("c-new"), card("c-newer"), held, away, ...aside]);
+    expect(lists()).toEqual({
+      stackCardIds: ["c-read", "c-new", "c-newer", "c-held"],
+      newCardIds: ["c-new", "c-newer", "c-held"],
+      putAsideCardIds: ["c-aside", "c-aside-too"],
+    });
+    shell().applyCards([read, card("c-new", { currentUpdateSeen: true }), card("c-newer")]);
+    expect(lists().newCardIds).toEqual(["c-newer"]);
+    // The crewmate's answer is an update the captain has not seen.
+    shell().applyCards([read, card("c-new", { currentUpdateId: "c-new-v2" }), card("c-newer")]);
+    expect(lists().newCardIds).toEqual(["c-new", "c-newer"]);
+    useShellStore.setState({ heldBackCardIds: ["c-newer"] });
+    expect(lists()).toMatchObject({ stackCardIds: ["c-read", "c-new"], newCardIds: ["c-new"] });
+    // Nothing on the stack: the rest are put aside or with their authors.
+    shell().applyCards([...aside, { ...held, minimized: true }, away]);
+    expect(lists()).toEqual({
+      stackCardIds: [],
+      newCardIds: [],
+      putAsideCardIds: ["c-aside", "c-aside-too", "c-held"],
     });
   });
 

@@ -638,6 +638,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
             PhoneLinkInputSheet(session: session, opening: opening).environment(messageContext)
         }
         .modifier(PhoneCardMenus(home: PhoneHomeMenus(session: session, context: messageContext)))
+        .modifier(PhonePanelCardIdsWatch(session: session, panels: panels))
         // The first reading is the layout the workspace opens in, so the bar starts there.
         .onChange(of: paged, initial: true) { old, paged in if old == paged { wideBar = paged } else { settle(paged) } }
         .onChange(of: shown == .home, initial: true) { _, visible in messageContext.cardsVisible = visible; panels.homeVisible = visible }
@@ -1304,4 +1305,14 @@ private struct HomeGeometry: Equatable {
 /// The key window's own top inset, which is all that is left above a page once the top bar and the lines under it have gone.
 @MainActor func phoneWindowTop() -> CGFloat {
     UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).first(where: \.isKeyWindow)?.safeAreaInsets.top ?? 0
+}
+
+/// Reads the cards in a body of its own, so a card change redraws no more of the workspace.
+private struct PhonePanelCardIdsWatch: ViewModifier {
+    let session: ReadOnlySession
+    let panels: PhonePanelsModel
+
+    func body(content: Content) -> some View {
+        content.onChange(of: session.panelCardIds, initial: true) { _, ids in panels.cardIds = ids }
+    }
 }

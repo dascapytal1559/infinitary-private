@@ -245,17 +245,31 @@ export function frameView(state: unknown): PanelView {
         shownTaskId?: unknown;
         litTaskId?: unknown;
         focusedProjectId?: unknown;
+        stackCardIds?: unknown;
+        newCardIds?: unknown;
+        putAsideCardIds?: unknown;
       };
     } | null
   )?.view;
-  const openTaskIds = Array.isArray(view?.openTaskIds)
-    ? view.openTaskIds.filter((id): id is string => typeof id === "string")
-    : [];
+  const ids = (list: unknown): string[] =>
+    Array.isArray(list) ? list.filter((id): id is string => typeof id === "string") : [];
+  const openTaskIds = ids(view?.openTaskIds);
+  const stackCardIds = ids(view?.stackCardIds);
+  const newCardIds = ids(view?.newCardIds);
+  const putAsideCardIds = ids(view?.putAsideCardIds);
   const shownTaskId = typeof view?.shownTaskId === "string" ? view.shownTaskId : null;
   const litTaskId = typeof view?.litTaskId === "string" ? view.litTaskId : null;
   const focusedProjectId =
     typeof view?.focusedProjectId === "string" ? view.focusedProjectId : null;
-  return { openTaskIds, shownTaskId, litTaskId, focusedProjectId };
+  return {
+    openTaskIds,
+    shownTaskId,
+    litTaskId,
+    focusedProjectId,
+    stackCardIds,
+    newCardIds,
+    putAsideCardIds,
+  };
 }
 
 /**

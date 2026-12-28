@@ -1611,6 +1611,12 @@ declare module "@infinitary/contracts" {
      * null for every project. A panel that lists tasks narrows to it.
      */
     focusedProjectId: string | null;
+    /** The cards the stack holds, in its order. */
+    stackCardIds: string[];
+    /** The cards on the stack the captain has not seen, the ones "N new" counts. */
+    newCardIds: string[];
+    /** The cards the captain put aside. */
+    putAsideCardIds: string[];
   };
 
   /**

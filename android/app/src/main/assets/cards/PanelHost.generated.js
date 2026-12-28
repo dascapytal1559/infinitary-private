@@ -33589,10 +33589,13 @@ svg { ${pinned} }
   let scale = 1;
   const sendScale = () => frame?.contentWindow?.postMessage({ fm: FRAME_BRIDGE_VERSION, type: "text-scale", scale }, "*");
   let state = { collapsed: false, shown: true, asks: {} };
-  const NO_VIEW = { openTaskIds: [], shownTaskId: null, litTaskId: null, focusedProjectId: null };
+  const NO_VIEW = { openTaskIds: [], shownTaskId: null, litTaskId: null, focusedProjectId: null, stackCardIds: [], newCardIds: [], putAsideCardIds: [] };
   let focusedProjectId = null;
+  let stackCardIds = [];
+  let newCardIds = [];
+  let putAsideCardIds = [];
   function viewOf() {
-    return input.panel.reads.includes("tasks.board") ? { ...NO_VIEW, focusedProjectId } : NO_VIEW;
+    return input.panel.reads.includes("tasks.board") ? { ...NO_VIEW, focusedProjectId, stackCardIds, newCardIds, putAsideCardIds } : NO_VIEW;
   }
   function viewState() {
     if (input.card) {
@@ -33720,6 +33723,9 @@ svg { ${pinned} }
       input = value;
       changes = phonePanelChanges(value.panel, tapped, ask);
       focusedProjectId = value.focusedProjectId ?? null;
+      stackCardIds = value.stackCardIds ?? [];
+      newCardIds = value.newCardIds ?? [];
+      putAsideCardIds = value.putAsideCardIds ?? [];
       scale = textScale(value.textScale);
       const { panel, mount, card } = value;
       const boot = value.lib[FRAME_LIB_BOOT];
@@ -33823,6 +33829,9 @@ svg { ${pinned} }
     state(value) {
       state = { collapsed: value.collapsed, shown: value.shown, asks: value.asks ?? state.asks };
       if (value.focusedProjectId !== void 0) focusedProjectId = value.focusedProjectId;
+      stackCardIds = value.stackCardIds ?? stackCardIds;
+      newCardIds = value.newCardIds ?? newCardIds;
+      putAsideCardIds = value.putAsideCardIds ?? putAsideCardIds;
       controller?.setState(viewState());
     },
     card(value) {

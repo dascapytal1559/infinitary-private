@@ -296,6 +296,10 @@ describe("pointing, moves, the view and the rail in the frame realm", () => {
           shownTaskId: "t1",
           litTaskId: "t2",
           focusedProjectId: "p1",
+          // Intent: a panel marks the unseen and put-aside cards, by id.
+          stackCardIds: ["c1", 3],
+          newCardIds: ["c1", 3],
+          putAsideCardIds: ["c2"],
         },
       }),
     ).toEqual({
@@ -303,12 +307,18 @@ describe("pointing, moves, the view and the rail in the frame realm", () => {
       shownTaskId: "t1",
       litTaskId: "t2",
       focusedProjectId: "p1",
+      stackCardIds: ["c1"],
+      newCardIds: ["c1"],
+      putAsideCardIds: ["c2"],
     });
     expect(frameView(null)).toEqual({
       openTaskIds: [],
       shownTaskId: null,
       litTaskId: null,
       focusedProjectId: null,
+      stackCardIds: [],
+      newCardIds: [],
+      putAsideCardIds: [],
     });
     const bridge = fakeBridge();
     const rail = frameRail({ collapsed: true }, bridge.api, () => {});

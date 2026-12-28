@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-panels-hear-new-and-put-aside-cards",
+      "reason": "Internal: a panel that reads the board is now handed the ids of the stack's, new and put-aside cards, for a panel to draw; nothing the app itself shows changes."
+    }
+  ]
+}

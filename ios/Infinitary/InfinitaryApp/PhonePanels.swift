@@ -28,6 +28,10 @@ import SwiftUI
     var focus: String? {
         didSet { if focus != oldValue { for host in pages { host.setFocus(focus) }; tellStates() } }
     }
+    /// The new and put-aside card ids every page hears in its view.
+    var cardIds = PhonePanelCardIds(stack: [], new: [], putAside: []) {
+        didSet { if cardIds != oldValue { for host in pages { host.setCardIds(cardIds) } } }
+    }
     /// The status mark's presses on their way to the computer, by panel and button (`statusPress`).
     private(set) var pressing: Set<String> = []
     /// The panels' cards on Home, held on this phone only.
