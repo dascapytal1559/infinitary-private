@@ -20,7 +20,7 @@ import { capWithOverflow } from "../overflow";
 import { crewmateHandoverDir } from "../paths";
 import { NotOpenThere, UseOnRefusal } from "../placed/crewMachines";
 import { localYesRefusalOf } from "../policy/localYes";
-import { LOCAL_MACHINE_ID, StoppedBeforeStartError } from "../session/session";
+import { LOCAL_MACHINE_ID, StillWorkingError, StoppedBeforeStartError } from "../session/session";
 import { type InboxRow, STUCK_REFUSAL_LIMIT } from "../storage/inboxStore";
 import { verifyHandoverFiles } from "../tasks/handoverFiles";
 import { TaskService } from "../tasks/taskService";
@@ -219,6 +219,12 @@ export class CrewTurns {
     images: TurnImage[] | undefined,
     options: { announce?: boolean; rows?: readonly InboxRow[]; lead?: string },
   ): Promise<void> {
+    // The session would refuse a prompt over a running one, but `beginTurn` would
+    // have replaced that turn's record by then: the rows wait for its end instead.
+    if (task.turn.running) {
+      this.core.options.inbox.reparkUndelivered(inboxIds);
+      return;
+    }
     // Use on (docs/subscriptions-tab.md) now leaves the project out of this account, or the crew's
     // approval mode its backend (`approvalLeftOut`): no turn; its rows go back unspent and the
     // lane's reopen binds an allowed account or model, or waits (`openResumed`).
@@ -392,6 +398,10 @@ export class CrewTurns {
       // turn: its words go back unspent, as for a turn an update stopped first.
       if (caught instanceof NotOpenThere && !task.turn.pause && !task.turn.closing)
         task.turn.hold({ unstarted: true, notOpen: true });
+      // Its session runs a turn this record does not know of: no model took the words.
+      const stillWorking =
+        caught instanceof StillWorkingError && !task.turn.pause && !task.turn.closing;
+      if (stillWorking) task.turn.hold({ unstarted: true, notOpen: true });
       // Its computer holds for an update no pause of this Mac's follows: its words go back
       // unspent, and go again once that save is let go (docs/helper.md, "Saving its work before
       // an update"), never a failure that closes the task and removes its working copy.
@@ -439,7 +449,7 @@ export class CrewTurns {
         if (caught instanceof StoppedBeforeStartError)
           task.turn.hold({ ...task.turn.pause, unstarted: true });
         task.lastTurnError ??= message;
-        this.turnComplete(task);
+        this.turnComplete(task, { stillWorking });
       } else if (caught instanceof OrderTooLongError) {
         // Its computer's link refused the prompt as longer than one frame before it was sent: no
         // model took it. The same words are refused the same way however long a retry waits, so
@@ -769,7 +779,7 @@ export class CrewTurns {
    */
   private turnComplete(
     task: TaskRuntime,
-    options: { interrupted?: boolean; promptUnread?: boolean } = {},
+    options: { interrupted?: boolean; promptUnread?: boolean; stillWorking?: boolean } = {},
   ): void {
     const step = this.core.options.step;
     if (step) step("turn-end", () => this.endTurn(task, options));
@@ -778,7 +788,7 @@ export class CrewTurns {
 
   private endTurn(
     task: TaskRuntime,
-    options: { interrupted?: boolean; promptUnread?: boolean },
+    options: { interrupted?: boolean; promptUnread?: boolean; stillWorking?: boolean },
   ): void {
     this.clearWait(task);
     const placement = this.core.options.tasks.get(task.id)?.placement;
@@ -970,7 +980,7 @@ export class CrewTurns {
       this.core.options.tasks.turns.setActivity(task.id, "idle");
       this.turnEnded(task.id);
       this.core.facts.broadcastCrewCounts();
-      this.afterTurn(task);
+      this.afterTurn(task, false, options.stillWorking);
       return;
     }
     const consumed = inFlight.filter((id) => !unread.has(id));
@@ -1404,7 +1414,7 @@ export class CrewTurns {
     }
     if (!turnError && !options.interrupted && !paused && !quiet)
       this.askForCheckBack(task, declared);
-    this.afterTurn(task, recoverContext);
+    this.afterTurn(task, recoverContext, options.stillWorking);
   }
 
   /**
@@ -1419,11 +1429,15 @@ export class CrewTurns {
   }
 
   /** Every idle boundary hands off its deferred work through this one exit. */
-  private afterTurn(task: TaskRuntime, recoverContext = false): void {
+  private afterTurn(task: TaskRuntime, recoverContext = false, stillWorking = false): void {
     // A captured settle owns this idle boundary: the one waiting goes on now,
     // and no other queued guidance turn starts before its close/CI gates run.
     const settleWaited = this.core.settling.locks.turnEnded(task.id);
-    const deliver = () => this.deliverPendingToTask(task, { announce: true });
+    // A session still in another turn would refuse the rows again at once, without
+    // end: they wait for the lane's next sweep.
+    const deliver = () => {
+      if (!stillWorking) this.deliverPendingToTask(task, { announce: true });
+    };
     if (settleWaited || this.core.options.tasks.get(task.id)?.pendingSettle) {
       // The settle's own outcome speaks for this boundary.
     } else if (recoverContext) {

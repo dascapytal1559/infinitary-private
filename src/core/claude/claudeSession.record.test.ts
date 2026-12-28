@@ -23,7 +23,7 @@ import {
 } from "../../../tests/helpers/scriptedClaudeQuery";
 import { crewmateContractStamp } from "../orchestrator/crewSession";
 import { followCompletions } from "../session/followCompletions";
-import type { SessionEvent } from "../session/session";
+import { type SessionEvent, StillWorkingError } from "../session/session";
 import type { BoundTool } from "../session/tools";
 import { SessionRecordStore } from "../storage/sessionRecordStore";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
@@ -690,7 +690,7 @@ describe("the session's own guardrails", () => {
     });
     const session = await createClaudeSession(baseSpec, factory);
     const first = session.prompt("one");
-    await expect(session.prompt("two")).rejects.toThrow(/still working/);
+    await expect(session.prompt("two")).rejects.toBeInstanceOf(StillWorkingError);
     // The first turn is still live and still settles - it was not dropped:
     // a dismissal interrupts it and lets it end.
     await vi.waitFor(() => expect(session.isStreaming()).toBe(true));

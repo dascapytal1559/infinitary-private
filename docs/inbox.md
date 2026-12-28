@@ -317,6 +317,16 @@ The idle witnesses do not count that deliberately stopped lane as deliverable wo
 A cancel instead closes the task and records its unserved brief and guidance as never delivered.
 Every turn exit takes its carried batch through the same phase owner before acknowledging or releasing its rows; no runtime field independently holds a second copy.
 
+## A turn asked over another
+
+A crewmate's conversation runs one turn at a time, and a second one asked meanwhile never closes its task.
+At an app start, several waiters can share one open of a conversation, such as a stopped job's end, the lane's sweep and an idle nudge, and the first to go on may start a turn.
+
+- The sweep looks again once the conversation is open: with a turn running or closing, its rows go back unspent (`CrewWatch.sweepTaskLane`).
+- `CrewTurns.runTurn` starts nothing over a running turn, whose record stays as it is; the rows go back unspent and follow as the next turn.
+- A Claude session that refuses a prompt because it still works (`StillWorkingError`) leaves the task open and its rows unspent.
+  They wait for the lane's next sweep, since asking again at once would be refused again without end.
+
 ## A turn a quit or crash cut
 
 A quit or a crash cuts the turn a lane's rows were in and leaves those rows in flight: nothing releases them on the way down.

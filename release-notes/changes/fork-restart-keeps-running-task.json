@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-restart-keeps-running-task",
+      "kind": "fix",
+      "title": "A restart never closes a running task as failed",
+      "body": "When the app started again and two messages reached a task while its conversation was opening, such as a stopped job's news and a nudge, both could start a turn, and the task closed as failed. It now stays open and takes them one after the other.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

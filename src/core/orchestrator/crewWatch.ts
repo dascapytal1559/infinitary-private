@@ -756,6 +756,11 @@ export class CrewWatch {
     const ids = this.core.turns.deliverRows(taskId, due);
     try {
       const resumed = await this.core.sessions.resumeTask(taskId, "lane-resume");
+      // Another waiter on the same open may have started a turn first.
+      if (resumed.turn.busy || resumed.turn.closing) {
+        this.core.options.inbox.reparkUndelivered(ids);
+        return;
+      }
       const served = this.core.sessions.withStandingNow(taskId, due);
       void this.core.turns.runTurn(resumed, laneTurnText(served), ids, pictures.images, {
         rows: served,

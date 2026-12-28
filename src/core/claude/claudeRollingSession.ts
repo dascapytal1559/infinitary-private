@@ -29,6 +29,7 @@ import {
   type SessionResume,
   type SessionSpec,
   type SteerInQuestion,
+  StillWorkingError,
   StoppedBeforeStartError,
   type ThinkingLevel,
   type WritingModel,
@@ -351,7 +352,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     if (this.isStreaming()) {
       // Overwriting the running turn would orphan whoever awaits it; work
       // for a running turn belongs in steer().
-      return Promise.reject(new Error("This session is still working on its current turn."));
+      return Promise.reject(new StillWorkingError());
     }
     this.served = undefined;
     this.joinedInput = undefined;
