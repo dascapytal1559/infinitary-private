@@ -4829,7 +4829,7 @@
         {
           "from": "building",
           "to": "cancelled",
-          "why": "someone cancels from a phone or at the computer",
+          "why": "someone cancels from a phone",
           "by": "dispatcher"
         },
         {
