@@ -98,8 +98,9 @@ on:
       - "fm/task-*"
   pull_request:
 
-# The change's base reads the batch's runs to find an earlier batch version a
-# pushed branch is built on (.github/actions/change-base).
+# The change's base reads where main was when the run was created, and the
+# batch's runs to find an earlier batch version a pushed branch is built on
+# (.github/actions/change-base).
 permissions:
   contents: read
   actions: read
@@ -144,6 +145,8 @@ jobs:
       # The parts of the tests a change reaches past REACH_PARTS_AT_ONCE,
       # which reached-tests-wide-parts runs; empty when they take no more.
       reach-parts: ${{ steps.reach-parts.outputs.later }}
+      # The base those parts were counted from, which each of them measures from.
+      base: ${{ steps.base.outputs.base }}
       # 'true' when the version changes what the job order stand-ins run or check.
       job-order: ${{ steps.job-order.outputs.run }}
     steps:
@@ -587,12 +590,13 @@ jobs:
       # The code checks' two checkout steps, which say why.
       - *pull-request-checkout
       - *branch-checkout
-      # The code checks' step, which says why.
+      # The code checks' step, from the base they counted these parts from:
+      # a branch leaves that commit at the commit itself.
       - name: Find the change's base
         id: base
         uses: ./.github/actions/change-base
         with:
-          from: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/main' }}
+          from: ${{ needs.code-checks.outputs.base }}
       - uses: ./.github/actions/pnpm
         if: ${{ steps.base.outputs.batch == '' }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -812,12 +816,15 @@ jobs:
       statuses: write
     outputs:
       parts: ${{ steps.parts.outputs.parts }}
+      base: ${{ steps.version.outputs.base }}
     steps:
       # The branch checkout's fetch, which says why, for two commits: this
       # run's, whose scripts are copied out of the checkout so the version's
       # tests never see them, and the version itself.
+      # The parts measure from the base this job counted them from (COUNTED_BASE).
       - &rounds-checkout
         name: Check out the version, with this run's scripts beside it
+        id: version
         env:
           TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.edited_rounds }}
@@ -848,7 +855,9 @@ jobs:
           ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/rounds/node_modules"
           git checkout -q --force --detach "$VERSION"
           unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
-          echo "CHANGE_BASE=$(git merge-base origin/main "$VERSION")" >> "$GITHUB_ENV"
+          base=${COUNTED_BASE:-$(git merge-base origin/main "$VERSION")}
+          echo "CHANGE_BASE=$base" >> "$GITHUB_ENV"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
       - name: Mark the version's rounds as running
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         env:
@@ -889,6 +898,8 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.edited-rounds-list.outputs.parts) }}
+    env:
+      COUNTED_BASE: ${{ needs.edited-rounds-list.outputs.base }}
     steps:
       - *rounds-checkout
       - uses: ./.github/actions/pnpm

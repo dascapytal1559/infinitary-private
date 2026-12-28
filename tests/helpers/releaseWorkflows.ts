@@ -294,6 +294,8 @@ export type CiJob = {
   needs?: unknown;
   "runs-on": string;
   "continue-on-error"?: boolean;
+  outputs?: Record<string, string>;
+  env?: Record<string, string>;
   strategy?: { matrix: Record<string, unknown[]>; "fail-fast"?: boolean };
   steps: Array<{
     id?: string;

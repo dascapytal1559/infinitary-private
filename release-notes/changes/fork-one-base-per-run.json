@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-one-base-per-run",
+      "reason": "CI only: every job of a branch check compares with the same commit, even when main moves while the check runs; nothing in the app changes."
+    }
+  ]
+}
