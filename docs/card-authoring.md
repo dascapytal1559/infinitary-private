@@ -2111,6 +2111,7 @@ Findings it settled itself are listed in a fold, and again on the builder's merg
 Its head names the review task, as every crewmate card's does, and the card's strip beside the buttons names the builder's change alone - its project, change, lines and care - with none of its states (`taskFactsPartOf`, `src/shared/cards.ts`).
 The checks, their causes and the review's own verdict bear on the merge, so they stay on the builder's merge card and never pull the eye from the card's question.
 The captain's choice goes to the builder the review reads, and a reply under the card goes to the reviewer.
+A choice that leaves no question of the review's open also ends the wait on the captain its reviewer declared.
 The question is the builder's: it outlives the review's passing close, keeps the builder's merge from closing the task while it stands, and leaves with the builder.
 The first mate may still pass `review_task_id` with its builder's `task_id` when it puts a blocked review to the captain (INF-63, accepted direction B); the host refuses a missing or unrelated review, and the card is the first mate's own, headed first mate with no task key (INF-2714).
 The native phone reader shows the same label without running the body or offering buttons.
