@@ -2521,7 +2521,14 @@ A request of no named parts after a failed one keeps the failed request's passes
 The `last-pass` step (`lastFailure` in `scripts/phone-last-pass.ts`) also reads the branch's newest earlier run titled `phone · affected request` or `phone · whole request`, passing over cancelled runs and runs that failed only in a request job, such as a repeat the guard below refused, and names its version and run when that run failed in a check job (`scripts/phone-request-jobs.ts` names the request jobs).
 Each dealt job keeps its gate's record of the passes its run has passed, whatever the gate's end, as the artifact `phone-passes-<job key>`, which a rerun of the job replaces with the record of every attempt; the `request` job keeps the passes it kept itself as `phone-passes-kept`, so a chain of failed requests carries each kept pass on.
 The next affected request downloads those records and hands them and the failed version to the chooser, which reaches parts from the change's own edits since that version exactly as it does after a pass (`--since`), and leaves out each pass of its selection, by device, part and round, that a record names and whose part those edits reach none of (`keptPasses` and `failedRequestPasses` in `scripts/affected-phone.ts`).
-A pass of a reached part, and one that failed, stopped or never started, runs again, and a request whose every pass is kept takes no phone Mac and passes.
+A pass of a reached part,
+and one that failed,
+stopped or never started,
+runs again,
+and a request whose every pass is kept takes no phone Mac and passes,
+unless no job of the failed request passed the Swift package tests:
+its first pass then runs again,
+so its first job runs those tests.
 The summary and `phone-placement` (`failed`) name the failed version, the parts reached since and every kept pass.
 An unread run list, a record or comparison that cannot be read, or a failed request older than this change's records keeps nothing, so the whole selection runs.
 A passing request that kept passes is the change's proof together with the failed request whose passes it kept, as a request after a pass is with its pass ("What a task branch requests"); a request that names its parts or runs every part keeps nothing.

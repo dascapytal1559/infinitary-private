@@ -13,7 +13,7 @@ import { before, catalogFileLines, changedMessages, changedSides, diffHunks, hos
 import {
   dealPhonePasses, PHONE_CORE_PARTS, PHONE_DEVICES, PHONE_JOURNEY, PHONE_PART_TIMES, PHONE_PARTS, type PhoneDealtJob, type PhoneDevice,
   type PhoneJob, type PhonePassTimes, partDevices, partIdentifier, partTimes, PHONE_STORE_TEST, phonePassName, phonePasses,
-  phoneToolEntry, readPhonePasses,
+  phoneToolEntry, PHONE_PACKAGE_TESTS_PASS, readPhonePasses,
 } from "./phone-test-plan.ts";
 
 export { partTimes };
@@ -1025,9 +1025,12 @@ export function packageTestJob(tests: readonly string[]): RequestJob {
  * A pass is kept when that request passed it, or kept it itself, by its name (`phonePassName`: device, part and round),
  * and the change's own edits since that request's version reach none of its part (`reached`, as the chooser reaches
  * parts for a request). A pass of a reached part, or one that failed, stopped or never started there, runs again.
+ * The Swift package tests run in a request's first job, and a request that keeps every pass deals none; so when no
+ * job of the failed request passed them, the first pass runs again and its job runs them.
  */
 export function keptPasses(passes: readonly PhoneJob[], passed: readonly string[], reached: readonly string[]): PhoneJob[] {
-  return passes.filter((pass) => !reached.includes(pass.part) && passed.includes(phonePassName(pass)));
+  const kept = passes.filter((pass) => !reached.includes(pass.part) && passed.includes(phonePassName(pass)));
+  return kept.length === passes.length && !passed.includes(PHONE_PACKAGE_TESTS_PASS) ? kept.slice(1) : kept;
 }
 
 /**

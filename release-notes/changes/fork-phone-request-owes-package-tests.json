@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-request-owes-package-tests",
+      "reason": "Checks of this fork: a phone check request after a failed one runs the Swift package tests again until they pass; nothing in the app changes."
+    }
+  ]
+}

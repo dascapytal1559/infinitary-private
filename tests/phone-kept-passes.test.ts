@@ -12,6 +12,7 @@ import {
 } from "../scripts/affected-phone";
 import { AFFECTED_REQUEST_TITLE, lastFailure, type PhoneRun } from "../scripts/phone-last-pass";
 import {
+  PHONE_PACKAGE_TESTS_PASS,
   PHONE_PART_TIMES,
   PHONE_PARTS,
   type PhoneJob,
@@ -151,7 +152,10 @@ describe("a request after a failed one", () => {
   ];
   const selection = chooseRequest(["task-files", "cards-media", "rest"], reach, { screens: true });
   const plan = requestPasses(selection);
-  const passed = names(plan).filter((name) => name !== "iphone cards-media");
+  const passed = [
+    ...names(plan).filter((name) => name !== "iphone cards-media"),
+    PHONE_PACKAGE_TESTS_PASS,
+  ];
 
   it("runs again only the failed pass and the passes of parts the edits since reach", () => {
     const kept = keptPasses(plan, passed, ["task-files", "cards-media"]);
@@ -175,11 +179,30 @@ describe("a request after a failed one", () => {
         ...PHONE_PARTS.map((p) => p.name),
       ]),
     ).toEqual([]);
-    expect(requestJobs(selection, TIMES, keptPasses(plan, names(plan), []))).toEqual([]);
+    expect(
+      requestJobs(
+        selection,
+        TIMES,
+        keptPasses(plan, [...names(plan), PHONE_PACKAGE_TESTS_PASS], []),
+      ),
+    ).toEqual([]);
+  });
+
+  // Phone run 52532748873: every part passed and the Swift package tests hung. A request that kept every part dealt no
+  // job after it, so it passed with those tests never run.
+  it("deals a first job for package tests the failed request never passed, though every part passed", () => {
+    const parts = chooseRequest(["cards-media", "rest"], [], { device: "iphone" });
+    const jobs = requestJobs(
+      parts,
+      TIMES,
+      keptPasses(requestPasses(parts), ["iphone cards-media", "iphone rest"], []),
+    );
+    // The gate step runs the package tests in the job keyed job-1 alone.
+    expect(jobs.map((job) => [job.key, names(job.passes).length])).toEqual([["job-1", 1]]);
   });
 
   // Formal verification, property: for any request a chooser selection deals, any passes the failed request passed and
-  // any parts the edits since reach, the dealt jobs hold each pass of the plan exactly once unless that pass passed and
+  // any parts the edits since reach, once the failed request passed its package tests, the dealt jobs hold each pass of the plan exactly once unless that pass passed and
   // its part is not reached, and nothing else. Each case varies the kept parts and their distances, the app screen
   // rule, the passed names (some from outside the plan) and the reached parts. Seed 20261222, 300 cases.
   it("keeps exactly the passes that passed on parts the edits since do not reach", () => {
@@ -200,6 +223,7 @@ describe("a request after a failed one", () => {
       const casePassed = [
         ...names(casePlan).filter(() => random() < 0.7),
         ...every.filter(() => random() < 0.05).map((part) => `iphone ${part} round 3`),
+        PHONE_PACKAGE_TESTS_PASS,
       ];
       const reached: string[] = every.filter(() => random() < 0.2);
       const dealt = names(
