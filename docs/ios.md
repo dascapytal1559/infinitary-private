@@ -988,7 +988,15 @@ The sample shows Report too, and its Send sends nothing and says so.
 ### Sharing a card as a link
 
 The phone shares a card as the Mac does (`docs/card-links.md`, "Sharing from the app"); the computer builds, seals and sends the copy, and the phone only names the card and the author's choices.
-While the computer's welcome lists `card-links` and sharing is not turned off, every card, open or past, carries the card menu (`card-menu`, labeled Card menu) before its thread icon; the menu asks the computer whether the card can be shared now and offers Share… (`card-share`) and, with a link open, Copy link (`card-copy-link`), or one line saying why not.
+While the computer's welcome lists `card-links` and sharing is not turned off,
+every card,
+open or past,
+carries the card menu (`card-menu`,
+labeled Card menu) before its thread icon;
+the menu asks the computer whether the card can be shared now and offers Share… (`card-share`) and,
+with a link open,
+Copy link (`card-copy-link`),
+or one line saying why not.
 The Share sheet (`PhoneShareSheet`,
 `share-sheet`) follows the Mac's panel section by section:
 the finished page drawn by the card host's `phoneCard.preview` in a web view of its own (`share-preview`),
