@@ -11,6 +11,7 @@ import type { CutOffClass } from "@shared/authFailure";
 import type { ReplyRefused } from "@shared/customReplyRules";
 import { formatDurationShort } from "@shared/durationWords";
 import type { Slot } from "@shared/modelSlots";
+import { besideProvider, type TypedFailure } from "@shared/plainProblem";
 import { seatTool } from "../axi/appToolWords";
 import { formatServedLocalTime } from "../prompts/timeZone";
 import type { RegisteredStops } from "./registeredStops";
@@ -343,7 +344,7 @@ export function stillDownOnce(since: number): string {
 
 export function stillDownWake(
   task: WakeTask & { key: string; crewmate?: string },
-  outage: { since: number; failures: number; beside?: boolean },
+  outage: { since: number; failures: number; typed?: TypedFailure | undefined },
   now: number,
 ): TypedWake {
   return {
@@ -355,7 +356,7 @@ export function stillDownWake(
       since: outage.since,
       downMs: now - outage.since,
       failures: outage.failures,
-      ...(outage.beside ? { beside: true as const } : {}),
+      ...(besideProvider(outage.typed) ? { beside: true as const } : {}),
     },
     once: stillDownOnce(outage.since),
   };
@@ -427,7 +428,7 @@ export function crashHeldWake(
 export function recoveredWake(
   task: WakeTask & { crewmate: string },
   failures: number,
-  beside = false,
+  typed?: TypedFailure | undefined,
 ): TypedWake {
   return {
     facts: {
@@ -435,7 +436,7 @@ export function recoveredWake(
       task: { id: task.id, title: task.title },
       crewmate: task.crewmate,
       failures,
-      ...(beside ? { beside: true as const } : {}),
+      ...(besideProvider(typed) ? { beside: true as const } : {}),
     },
   };
 }
