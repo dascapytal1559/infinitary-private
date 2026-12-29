@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-direct-task-joins-in-published-sql-views",
+      "kind": "fix",
+      "area": "fork",
+      "title": "Direct task joins in published SQL views",
+      "body": "Live panel queries now read tasks directly instead of materializing the full task record view on every query, cutting query time and stopping repeated query worker timeouts.",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

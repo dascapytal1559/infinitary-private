@@ -97,6 +97,24 @@ const MODE_FROM_COLUMN = "json_extract(t.delivery_json, '$.mode')";
 const PLACEMENT_TASK = "/* placement task */";
 
 /**
+ * Retired task columns still read by published views (`v_tasks_v1.goal` and
+ * `v_feed_v1`'s delivery check): read from their split tables by primary key
+ * so views join `tasks` directly instead of materializing `task_records`.
+ */
+// i18n-exempt: SQL, never shown
+const GOAL_VALUE = "/* task goal value */";
+// i18n-exempt: SQL, never shown
+const GOAL_FROM_SPECIFICATIONS =
+  "(SELECT s.goal FROM task_specifications s WHERE s.id = t.specification_id)";
+// i18n-exempt: SQL, never shown
+const HAS_DELIVERY = "/* has delivery */";
+// i18n-exempt: SQL, never shown
+const HAS_DELIVERY_FROM_HISTORY =
+  "EXISTS (SELECT 1 FROM task_record_history h WHERE h.task_id = t.id AND h.delivery_json IS NOT NULL)";
+// i18n-exempt: SQL, never shown
+const HAS_DELIVERY_FROM_COLUMN = "t.delivery_json IS NOT NULL";
+
+/**
  * A repository's rigor as new tasks take it, written in place of this marker
  * when the views are made: the rigor its own `.infinitary/settings.json`
  * applied over the saved column (docs/project-files.md, "Settings"), or, on
@@ -322,7 +340,7 @@ WHERE e.kind <> 'decided'`,
       "cache_write",
       "cost",
     ],
-    select: `WITH labels AS MATERIALIZED (
+    select: `WITH labels AS (
   SELECT json_extract(p.value, '$.accountId') AS account_id,
          MAX(json_extract(p.value, '$.panelAccountLabel')) AS label
   FROM quota_snapshots q, json_each(q.json, '$.providers') p
@@ -360,7 +378,7 @@ LEFT JOIN labels l ON l.account_id = u.account_id`,
   e.at AS at,
   fm_feed_kind(e.kind, e.data_json) AS kind,
   fm_panel_names(fm_feed_text(e.kind, e.text, e.data_json, t.assignee,
-    CASE WHEN t.delivery_json IS NOT NULL THEN json_object('mode', ${DELIVERY_MODE}) END),
+    CASE WHEN ${HAS_DELIVERY} THEN json_object('mode', ${DELIVERY_MODE}) END),
     ${PANEL_SIGN_IN_NAMES}) AS text,
   t.key AS task_key
 FROM task_events e
@@ -819,7 +837,7 @@ function hasTable(db: SchemaReader, name: string): boolean {
 }
 
 function publishedViews(db: SchemaReader): PublishedView[] {
-  return storedViews(db).map((view) => ({ ...view, select: heldAs(view.select, STORED) }));
+  return storedViews(db, STORED);
 }
 
 type Held = Record<
@@ -842,7 +860,7 @@ type Held = Record<
 /** Each held value as the record stores it: the published views' own SQL. */
 const STORED: Held = {
   [TASK_TITLE]: "t.title",
-  [TASK_GOAL]: "t.goal",
+  [TASK_GOAL]: GOAL_VALUE,
   [TASK_BRANCH]: "NULLIF(t.branch, '')",
   [EVENT_TEXT]: `fm_panel_names(e.text, ${PANEL_SIGN_IN_NAMES})`,
   // i18n-exempt: SQL, never words a person reads
@@ -931,7 +949,7 @@ const FOR_AGENTS: Held = {
   // i18n-exempt: SQL, never words a person reads
   [TASK_TITLE]: `CASE WHEN ${TITLE_HELD("t.id")} THEN ${readerWords("t.key")} ELSE t.title END`,
   // i18n-exempt: SQL, never words a person reads
-  [TASK_GOAL]: `CASE WHEN ${TITLE_HELD("t.id")} THEN ${readerWords("t.key")} ELSE t.goal END`,
+  [TASK_GOAL]: `CASE WHEN ${TITLE_HELD("t.id")} THEN ${readerWords("t.key")} ELSE ${GOAL_VALUE} END`,
   // i18n-exempt: SQL, never words a person reads
   [TASK_BRANCH]: `CASE WHEN ${TITLE_HELD("t.id")} THEN ${readerWords("t.key")} ELSE NULLIF(t.branch, '') END`,
   // i18n-exempt: SQL, never words a person reads
@@ -978,10 +996,10 @@ function heldAs(select: string, held: Held): string {
  * (`FOR_AGENTS`), reading `fm_reader_hold` (`registerAgentViewFunctions`).
  */
 export function agentViewSql(db: SchemaReader): { name: SqlAgentViewName; sql: string }[] {
-  const stored = new Map(storedViews(db).map((view) => [view.name, view.select]));
+  const stored = new Map(storedViews(db, FOR_AGENTS).map((view) => [view.name, view.select]));
   return SQL_AGENT_VIEWS.map((name) => ({
     name,
-    sql: `CREATE TEMP VIEW ${quoted(name)} AS\n${heldAs(stored.get(name) ?? "", FOR_AGENTS)}`,
+    sql: `CREATE TEMP VIEW ${quoted(name)} AS\n${stored.get(name) ?? ""}`,
   }));
 }
 
@@ -1022,15 +1040,18 @@ export function registerAgentViewFunctions(db: ViewConnection, held: () => Agent
   );
 }
 
-function storedViews(db: SchemaReader): PublishedView[] {
+function storedViews(db: SchemaReader, held: Held): PublishedView[] {
   const basis = hasTable(db, "task_references") ? BASIS_FROM_REFERENCES : BASIS_FROM_SHAPE;
   const executing = hasTable(db, "task_execution");
   const mode = hasTable(db, "task_delivery_evidence") ? MODE_FROM_EVIDENCE : MODE_FROM_COLUMN;
-  const specified = hasTable(db, "task_specifications");
+  const goal = hasTable(db, "task_specifications") ? GOAL_FROM_SPECIFICATIONS : "t.goal";
+  const hasDelivery = hasTable(db, "task_record_history")
+    ? HAS_DELIVERY_FROM_HISTORY
+    : HAS_DELIVERY_FROM_COLUMN;
   const tagged = hasTable(db, "task_tags") && hasTable(db, "project_tags");
   return PUBLISHED_VIEWS.map((view) => ({
     ...view,
-    select: view.select
+    select: heldAs(view.select, held)
       .replace(TAG_ROWS, tagged ? TAG_ROWS_FROM_TABLES : NO_TAG_ROWS)
       .replace(
         TYPED_CARD,
@@ -1038,8 +1059,8 @@ function storedViews(db: SchemaReader): PublishedView[] {
       )
       .replace(CARD_MODEL, hasColumn(db, "cards", "model") ? "c.model" : "NULL")
       .replaceAll(CARD_ANSWERS, hasColumn(db, "cards", "answers_json") ? "c.answers_json" : "NULL")
-      .replaceAll(/(FROM|JOIN) tasks ([a-z]) /g, specified ? "$1 task_records $2 " : "$1 tasks $2 ")
-      .replaceAll(/(FROM|JOIN) tasks ([a-z])$/gm, specified ? "$1 task_records $2" : "$1 tasks $2")
+      .replace(GOAL_VALUE, goal)
+      .replace(HAS_DELIVERY, hasDelivery)
       .replace(BASIS_COLUMN, basis)
       .replace(
         DELIVERABLE_COLUMN,
