@@ -718,11 +718,14 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   A lone picture is a group of its own; a card holds as many groups as the answer needs.
   Because it is only the stylesheet, a body's own `data:` pictures in the same figure look identical.
 - **Captions.**
-  A `<figcaption>` stands 4 px under its picture,
-  or under its group's strip,
-  and a figure with one keeps 24 px after it unless it comes last,
-  so its words always read as that picture's and never as the next one's.
-  Figures side by side in an `.inf-row` keep the row's own gap.
+  A `<figcaption>` draws first in its figure, wherever its author wrote it:
+  4 px above whatever the figure holds - a picture, a group, a drawing, a table, a Before and After pair, a demo, a sound clip or two wordings - in `--fg-1`, as its heading.
+  A figure with one keeps 24 px after it unless it comes last,
+  and 24 px from a part right before it that has no caption,
+  so its words always read as its own figure's and never as another one's.
+  A New tag stands before the caption's first word, on its line.
+  Only the drawing order changes: a screen reader, find in card and a selection keep the order the author wrote.
+  Figures side by side in an `.inf-row` keep the row's own gap and each caption where its author wrote it, in `--fg-3`.
 - **Pictures offered as options.**
   Each picture a question offers sits in its own `<figure class="inf-option">` opening with `<figcaption><b>2</b> its words</figcaption>`, numbered as in the question.
   The frame stylesheet draws the figure as one outlined box:
@@ -780,7 +783,11 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   Recordings and pictures share the card's 64 MB.
   The host copies the recording to `userData/crewmates/<taskId>/cards/<taskId>-<32 hex>.mp4` (or `.gif`) and rewrites only the figure's `data-inf-demo` (to `app-frame://media/<that name>`) and `data-inf-demo-duration` (its length in milliseconds, from the file), and writes `data-inf-demo-sound="true"` when the MP4 keeps a sound track (an author's own mark on a silent one becomes `false`); the poster's own record on the card carries the recording's id, kind (`mp4` or `gif`), size, length, byte size and SHA-256 (`CardPicture.demo`).
   The frame scheme's `media` host answers those names a byte range at a time (206, or 416 past the end; `src/main/frames/mediaResponse.ts`); a card's own frame still loads no media.
-  In the body the bridge draws a Play button with the length under the poster (`Play · 12 s`, and `Play · 12 s · sound` for a demo that keeps its sound); the button opens the picture viewer playing the recording one pass, and the poster opens it resting on the poster.
+  In the body the bridge draws a Play button with the length under the poster,
+  whose caption stands above it (`Play · 12 s`,
+  and `Play · 12 s · sound` for a demo that keeps its sound);
+  the button opens the picture viewer playing the recording one pass,
+  and the poster opens it resting on the poster.
   An MP4 plays in the viewer's `<video>` with Play, Pause, Replay and a seek slider, with its sound when it keeps one; a demo with sound starting to play stops any card's sound clip, so one sound plays at a time.
   A GIF is drawn only once Play is pressed, as an `<img>` of the served copy laid over its poster, at a fresh address each press so it starts from its first frame; its control reads Play, Stop and Replay, Stop takes the animation away, and once its verified length has played the poster returns with Replay.
   The viewer plays only a recording the card's body names, starts it at once only on the captain's own press (the window's user activation, which a body's script cannot give), pauses an MP4 and stops a GIF when the window is hidden and never loops either; its keys are its controls' own (the design skill's `PictureViewer.prompt.md`, "A demo").
@@ -793,7 +800,11 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   At the `emit_card` boundary `verifyCardImages` reads the clip from its own bytes, never its name (`readSoundClip`, `src/core/soundFormat.ts`: an M4A's boxes in bounds, not fragmented, one AAC sound track and no video track, every sample inside its media data; a WAV's RIFF size, PCM format and one data chunk; an MP3's frames from its tags to its end), and then plays it in the host's probe (`src/main/mediaProbe.ts`) in a muted page of its own, which must read its length and seek to its start, middle and end with sound ready at each within five seconds, at the length its bytes state.
   A sound figure on or inside a demo or another sound figure, and a clip copied from another card's `app-frame://media/` address are refused; a failure refuses the whole card with what to fix, and nothing is copied.
   The host copies the clip to `userData/crewmates/<taskId>/cards/<taskId>-<32 hex>.m4a` (or `.mp3`, `.wav`) and rewrites only the figure's `data-inf-sound` (to `app-frame://media/<that name>`) and `data-inf-sound-duration` (its length in milliseconds, from the file); the card's record carries no field for it.
-  On a surface that plays sound - the Mac window's shown card, and on the phone a card that can still be answered (`docs/ios.md`, "Cards on the phone") - the bridge draws a Listen button with the clip's length at the start of the figure (`Listen · 2:10`; `src/shared/plugins/frameSoundScript.ts`); a surface that plays none draws no button and shows the caption alone.
+  On a surface that plays sound - the Mac window's shown card,
+  and on the phone a card that can still be answered (`docs/ios.md`,
+  "Cards on the phone") - the bridge draws a Listen button with the clip's length under the caption (`Listen · 2:10`;
+  `src/shared/plugins/frameSoundScript.ts`);
+  a surface that plays none draws no button and shows the caption alone.
   A press plays the clip in the card's sound strip, host chrome under the body (`CardSound`, `src/renderer/src/cards/CardSound.tsx`; the design skill's `ResponseCard.prompt.md`, "A sound strip"): the caption, Play or Pause, a seek slider and the time, at normal speed.
   The window plays only a clip the card's body names, starts it only on the captain's own press, and plays one sound at a time, so a new press replaces the one before.
   The clip keeps playing while the window is hidden, and stops on Pause, at its end, or when its card leaves the front; `cards.sound` presses the strip's Play or Pause from the keyboard (`docs/keyboard.md`).
@@ -948,7 +959,7 @@ Each quote takes its label from the catalog, Current wording and Proposed wordin
 Words the proposed wording removes are a `del` struck through on `--danger-dim`, and words it adds an `ins` on `--ok-dim`, both `--fg-1`; punctuation is compared apart from words and an emoji is marked whole (`markWordings`).
 Two wordings past 600 pieces on either side, or sharing fewer than a quarter of the longer one's words, show whole and unmarked.
 The two sides stand side by side while each keeps 20rem and stack on a narrower card, and a body holding the figure is wide (`src/core/pi/cardWidth.ts`).
-A `<figcaption>` in the figure takes a line of its own across both sides.
+A `<figcaption>` in the figure takes a line of its own above both sides, wherever its author wrote it ("What contains a body", **Captions**).
 A figure the app cannot draw - one missing a quote, holding two of one kind, or left unclosed, or whose quote holds markup or is left unclosed - stays as written, as does the figure in a view or phone too old to know it: the two quotes still read whole, one above the other.
 
 ### Text to take out

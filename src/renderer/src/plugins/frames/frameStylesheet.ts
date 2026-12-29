@@ -44,6 +44,14 @@ export function hasAppRelativeFontUrl(css: string): boolean {
   return css.includes(FONT_ASSET_PREFIX);
 }
 
+/**
+ * A figure whose caption heads it: any with a caption, save one in an .inf-row, whose figures stand side by side and
+ * keep the caption where their author wrote it. Read inside :where, so an author's own sheet still wins.
+ */
+const HEADED = ":has(> figcaption):not(.inf-row > *)";
+/** What a headed figure's caption must stand clear of: a part right before it that has no caption, whose own margin is small. */
+const AFTER_UNCAPTIONED = ":where(figure:not(:has(> figcaption)), img, svg, table) +";
+
 export const FRAME_BASE_STYLE = `
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -64,6 +72,15 @@ export const FRAME_BASE_STYLE = `
   h6 { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; }
   p, ul, ol, pre, blockquote, figure, dl, table, details { margin: 0 0 var(--space-2); }
   figcaption { font-size: var(--text-sm); color: var(--fg-3); margin-top: var(--space-1); }
+  /* Every caption is its figure's heading, first wherever its author wrote it, so a reader never has to guess whether
+     it names what stands over it or under it. A grid item keeps the width it had in plain flow only when told to
+     stretch: side margins of auto would shrink it to its words. */
+  figure:where(${HEADED}) { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+  figure:where(${HEADED}[hidden]) { display: none; }
+  :where(figure${HEADED} > :is(div, section, p, ul, ol, dl, pre, blockquote, details, figure)) { width: -webkit-fill-available; width: stretch; }
+  figure:where(${HEADED}) > figcaption { order: -3; margin: 0 0 var(--space-1); color: var(--fg-1); }
+  /* What ends the figure leaves the space after it to the figure's own margin. */
+  figure:where(${HEADED}) > :where(:last-child, :has(+ figcaption:last-child)):not(figcaption) { margin-bottom: 0; }
   /* A quote reads as the captain's words do in the task record: a hairline at its start. */
   blockquote { padding-inline-start: var(--space-3); border-inline-start: 1px solid var(--line-1); }
   blockquote > :last-child { margin-bottom: 0; }
@@ -88,6 +105,8 @@ export const FRAME_BASE_STYLE = `
      every column would hold an empty third one open. */
   [data-inf-wording]:has(> [data-inf-wording-side]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(20rem, 40%)), 1fr)); gap: var(--space-2) var(--space-4); }
   [data-inf-wording] > figcaption { grid-column: 1 / -1; }
+  /* The grid's own gap stands under the caption; it takes half of it back, to sit --space-1 over its wordings. */
+  [data-inf-wording]:where(${HEADED}):has(> [data-inf-wording-side]) > figcaption { margin-bottom: calc(-1 * var(--space-1)); }
   [data-inf-wording-side] { min-width: 0; }
   [data-inf-wording-side] > blockquote { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   [data-inf-wording-side] :is(del, ins) { color: var(--fg-1); border-radius: var(--radius-xs); }
@@ -139,7 +158,7 @@ export const FRAME_BASE_STYLE = `
      <figure class="inf-pictures"> around several <img>. The first leads under
      the plain img rule, alone on its line; the rest are 88 x 60 thumbnails
      cropped to their top; five show, and past that a mono "+N" tile counts
-     the ones not shown. The author's figcaption is the group's caption. All
+     the ones not shown. The author's figcaption heads the group. All
      of it is this stylesheet, so a group a body builds from its own data:
      pictures looks the same as one the host verified. */
   .inf-pictures {
@@ -172,14 +191,19 @@ export const FRAME_BASE_STYLE = `
     background: var(--bg-1); border: 1px solid var(--line-1); border-radius: var(--radius-s);
     cursor: zoom-in;
   }
-  /* The strip's pictures each keep --space-2 below them; the caption takes half of it back, to sit --space-1 under them. */
-  .inf-pictures > figcaption { order: 1; flex: 0 0 100%; margin: calc(-1 * var(--space-1)) 0 0; }
-  .inf-pictures:where(:has(> figcaption)) { margin-bottom: var(--space-2); }
-  /* A caption belongs to its own figure: --space-5 before what follows, so its words are never as near the next picture.
-     :where keeps each selector as weak as the margin it replaces, so an author's own sheet still wins. Figures in an
-     .inf-row stand side by side, centered, and uneven margins would set them off that line. */
-  figure:where(:has(> figcaption):not(:last-child, .inf-row > *)),
-  .inf-pictures:where(:has(> figcaption):not(:last-child, .inf-row > *)) { margin-bottom: var(--space-5); }
+  /* A line of its own, over the lead. In an .inf-row it stays under the strip, whose pictures each keep --space-2 below
+     them; there it takes half of that back. */
+  .inf-pictures > figcaption { order: -3; flex: 0 0 100%; margin: 0 0 var(--space-1); }
+  :where(.inf-row) > .inf-pictures > figcaption { order: 1; margin: calc(-1 * var(--space-1)) 0 0; }
+  .inf-pictures:where(.inf-row > :has(> figcaption)) { margin-bottom: var(--space-2); }
+  /* A caption belongs to its own figure: --space-5 before what follows, and after an uncaptioned part before it, so its
+     words are never as near another part. :where keeps each selector as weak as the margin it replaces, so an author's
+     own sheet still wins. Figures in an .inf-row stand side by side, centered, and uneven margins would set them off
+     that line. A strip's pictures hold --space-2 of it themselves. */
+  figure:where(${HEADED}:not(:last-child)) { margin-bottom: var(--space-5); }
+  .inf-pictures:where(${HEADED}:not(:last-child)) { margin-bottom: calc(var(--space-5) - var(--space-2)); }
+  ${AFTER_UNCAPTIONED} figure:where(${HEADED}:not(.inf-grid > *)),
+  ${AFTER_UNCAPTIONED} figure:is(.inf-pictures, .inf-option):where(${HEADED}:not(.inf-grid > *)) { margin-top: var(--space-5); }
   /* A picture offered as an option (docs/card-authoring.md "Pictures offered as options"): one outlined box, opening with
      its caption as a heading row, the option's number in a neutral square. Every box keeps the same margin, the last of a
      grid included, so boxes side by side stand equally tall. */
@@ -210,6 +234,7 @@ export const FRAME_BASE_STYLE = `
      clip and the line's transform read it, so a move lays nothing out. */
   .inf-compare { box-sizing: border-box; min-width: 0; margin: 0 0 var(--space-2); border: 1px solid var(--line-1); border-radius: var(--radius-m); overflow: hidden; }
   [data-inf-compare-cell] { padding: 0; }
+  figure:where(${HEADED}) > .inf-compare { margin-bottom: 0; }
   :is([data-inf-compare-cell], .inf-option) > .inf-compare { margin: 0; border: 0; border-radius: 0; }
   .inf-compare-head {
     display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-2);
@@ -283,12 +308,12 @@ export const FRAME_BASE_STYLE = `
     border-color: transparent transparent transparent currentColor;
   }
   /* A sound clip (docs/card-authoring.md "Sound clips"): the bridge draws a
-     Listen button with the clip's length at the start of its figure, above
-     its caption; a press plays it in the card's sound strip under the body.
+     Listen button with the clip's length at the start of its figure, drawn
+     under its caption; a press plays it in the card's sound strip under the body.
      Nothing in the body plays. */
   figure[data-inf-sound] { margin: var(--space-2) 0; }
-  figure[data-inf-sound]:where(:has(> figcaption):not(:last-child, .inf-row > *)) { margin-bottom: var(--space-5); }
-  figure[data-inf-sound] > figcaption { margin-top: var(--space-1); }
+  figure[data-inf-sound]:where(${HEADED}:not(:last-child)) { margin-bottom: var(--space-5); }
+  ${AFTER_UNCAPTIONED} figure[data-inf-sound]:where(${HEADED}:not(.inf-grid > *)) { margin-top: var(--space-5); }
   [data-inf-sound-play] {
     display: flex; align-items: center; gap: var(--space-2); width: max-content;
     background: var(--bg-2); font-variant-numeric: tabular-nums;
@@ -334,6 +359,10 @@ export const FRAME_BASE_STYLE = `
     padding: 1px var(--space-1); pointer-events: none;
     font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-1);
     background: var(--accent-dim); border: 1px solid var(--accent); border-radius: var(--radius-s);
+  }
+  /* The tag stands before the caption's first word, on its line, so it never covers the words. */
+  [data-inf-new]:where(${HEADED}:not(.inf-option)) > figcaption {
+    padding-block-start: calc(var(--space-1) + 1px); text-indent: calc(1.8 * var(--text-xs) + 5 * var(--space-1) + 2px);
   }
   /* An option's number holds the first corner. */
   .inf-option[data-inf-new]::before { inset-inline: auto var(--space-1); }

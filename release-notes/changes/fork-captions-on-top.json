@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-captions-on-top",
+      "kind": "improvement",
+      "title": "A caption above both wordings",
+      "body": "Every caption on a card now stands at the top of the picture, drawing, table or wording it describes, with clear space before the next one, so you can tell which part it belongs to.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
