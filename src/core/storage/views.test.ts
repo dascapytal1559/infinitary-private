@@ -1,6 +1,7 @@
 import { READER_HOLD, SQL_VIEWS, SQL_VIEWS_MAJOR, SQL_VIEWS_MINOR } from "@shared/sql";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { seedTask } from "../tasks/seedTask";
 import { recentFeed } from "../tasks/taskFeed";
 import { TaskService } from "../tasks/taskService";
@@ -781,26 +782,15 @@ describe("direct task joins in published views", () => {
     "keeps v_tasks_v1.goal and v_feed_v1 delivery formatting identical at schema %s",
     (version) => {
       const db = openDatabase(scratchDir("views-direct-joins-"), version);
-      db.prepare(
-        "INSERT INTO repos (id, path, name, added_at, setup_kind, origin, delivery, autonomy, rigor, kind) VALUES ('r-inplace', '/fleet/personal', 'personal', 1, 'in-place', NULL, 'in-place', 1, 'standard', 'personal')",
-      ).run();
       let now = T0;
-      const tasks = new TaskService({
-        db,
-        repos: {
-          get: (id) => (id === "r-inplace" ? { delivery: "in-place" as const } : undefined),
-        },
-        now: () => ++now,
-        strict: true,
-      });
-      tasks.projects.ensureForRepo({ id: "r-inplace", name: "personal" });
+      const tasks = new TaskService({ db, now: () => ++now, strict: true });
       const withGoalAndDelivery = seedTask(tasks, {
         id: "t-with",
         title: "Ship direct joins",
-        repoId: "r-inplace",
         intent: { goal: "Avoid task_records in published views", userWords: "fix views.ts" },
         status: "running",
       });
+      seedDelivery(tasks, withGoalAndDelivery.id, { mode: "in-place" });
       const withoutGoalOrDelivery = seedTask(tasks, {
         id: "t-without",
         title: "Plain task",
