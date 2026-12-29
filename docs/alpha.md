@@ -302,7 +302,8 @@ It uses the fork updater's own build, save, installer, record copy and way back 
   The phone's Cancel restart ends it at any point before that, and the computer's own once the build is ready and work is waited for.
 - **What survives.**
   The run is kept in a file beside the builds, not in the saved data an install may put back, so the next app reads how it ended.
-  The new app says it worked only if it is itself the confirmed commit and has opened the saved data;
+  The new version has 3 minutes to finish its start (`FORK.md`, "Updating itself", "The swap").
+  It says it worked only if it is itself the confirmed commit, and only once the installer, which waits for that start to be done, has ended;
   a build put back,
   an install that never replaced the app and an app that closed meanwhile each say so.
   No start resumes a run: it needs a new confirmation.

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { wiredHomeUpdates } from "../../../tests/helpers/homeUpdateWired";
-import { saveMacUpdateChannel } from "./macUpdates";
 import { asAView } from "../askedFromAView";
+import { saveMacUpdateChannel } from "./macUpdates";
 
 // INF-7992's approved plan: a paired view's Update reaches the window beside
 // this Mac's first mate as an install, the same one Update there asks.
@@ -67,7 +67,7 @@ describe("who may confirm Restart to latest", () => {
 
   function wired() {
     const started: string[] = [];
-    const { handlers, installs } = wiredHomeUpdates({
+    const { handlers, installs, openWindow } = wiredHomeUpdates({
       devices: [{ id: "device-phone", name: "Pocket phone" }],
       toLatest: {
         state: () => ({ running: RUNNING, main: TARGET, ahead: true }),
@@ -79,6 +79,7 @@ describe("who may confirm Restart to latest", () => {
         },
       },
     });
+    openWindow();
     return { handlers, installs, started };
   }
 
@@ -107,7 +108,10 @@ describe("who may confirm Restart to latest", () => {
   });
 
   it("offers no restart on a computer whose copy has none", async () => {
-    const { handlers } = wiredHomeUpdates({ devices: [{ id: "device-phone", name: "Phone" }] });
+    const { handlers, openWindow } = wiredHomeUpdates({
+      devices: [{ id: "device-phone", name: "Phone" }],
+    });
+    openWindow();
     const offered = await handlers["inf:home-update:restart-offer"]();
     expect(offered.offer).toBeNull();
     expect(offered.home.restart).toBeUndefined();

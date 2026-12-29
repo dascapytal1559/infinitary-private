@@ -23,7 +23,7 @@ import { loadCatalog } from "../releaseNotes/startup";
 import { noteVersion } from "../releaseTracking";
 import { readSelfSource } from "../selfSource/resolve";
 import { git } from "../workspace/git";
-import { readForkBuild } from "./forkUpdates";
+import { noteForkStarted, readForkBuild } from "./forkUpdates";
 
 // The captain's report that the app closed for its update and did not reopen,
 // and the fix they approved: the way back holds no working copies, the app
@@ -399,9 +399,13 @@ async function restartsToLatest(startSeconds: number) {
   program(join(bin, "launchctl"), "exit 1");
   const script = `#!/bin/bash
 if [ "$1" = --build-only ]; then
+  repo=$3
   while [ $# -gt 0 ]; do [ "$1" = --into ] && into=$2; shift; done
-  mkdir -p "$into/Infinitary.app/Contents"
-  basename "$into" >"$into/Infinitary.app/Contents/version"
+  contents="$into/Infinitary.app/Contents"
+  mkdir -p "$contents/Resources"
+  basename "$into" >"$contents/version"
+  printf '{"commit":"%s","repo":"%s","installPath":"%s"}' "$(basename "$into")" "$repo" "$FORK_INSTALL_PATH" \
+    >"$contents/Resources/fork-build.json"
   exit
 fi
 # Unset, the installer would take the app and the data of whoever runs this test.
@@ -443,7 +447,14 @@ exec bash "${SCRIPT}" "$@"
       timeout: 20_000,
       interval: 50,
     });
-  return { ...f, next, bin, record, opened, confirm, opens, version };
+  /** The app in place, past the end of its own start, as `src/main/app.ts` says it. */
+  const startDone = () =>
+    noteForkStarted({
+      packaged: true,
+      resourcesDir: join(f.installPath, "Contents", "Resources"),
+      userDataDir: f.dataDir,
+    });
+  return { ...f, next, bin, record, opened, confirm, opens, startDone, version };
 }
 
 // The person's ask: "I just want the ability to be able to remotely command a
@@ -456,7 +467,7 @@ describe.runIf(process.platform === "darwin")(
   () => {
     forkUpdatersEachTest();
 
-    it("puts the confirmed commit in place, and says so once that build has opened the data", async () => {
+    it("puts the confirmed commit in place, and says so once that build's start is done", async () => {
       const f = await restartsToLatest(20);
       await f.confirm();
       await f.opens([f.next]);
@@ -465,6 +476,7 @@ describe.runIf(process.platform === "darwin")(
 
       // The installer still waits for the new build's word, so nothing says done yet.
       expect(updated.toLatest?.state().run?.state).toBe("restarting");
+      await f.startDone();
       await vi.waitFor(() => expect(updated.toLatest?.state().run?.state).toBe("done"), {
         timeout: 10_000,
       });
@@ -473,9 +485,11 @@ describe.runIf(process.platform === "darwin")(
       expect(readFileSync(f.record, "utf8")).toBe("old record");
     });
 
-    it("puts the old build and its data back when the new one never opens it, and says that", async () => {
+    it("puts the old build and its data back when the new one's start never ends, and says that", async () => {
       const f = await restartsToLatest(2);
-      // The new build keeps the record, changes it, and never says it started.
+      const read = join(f.bin, "read");
+      // The new build keeps the record and changes it, and the installer's wait for its word
+      // begins once the test has read what its updater says meanwhile.
       program(
         join(f.bin, "open"),
         `cat "$2/Contents/version" >>"${f.opened}"
@@ -483,9 +497,14 @@ if [ "$(cat "$2/Contents/version")" = ${f.next} ]; then
   mkdir -p "${f.dataDir}/before-source-run"
   cp "${f.record}" "${f.dataDir}/before-source-run/firstmate.db"
   echo migrated >"${f.record}"
+  for _ in $(seq 200); do [ -f "${read}" ] && break; sleep 0.1; done
 fi`,
       );
       await f.confirm();
+      const failing = f.start(undefined, f.next);
+      expect(failing.toLatest?.state().run?.state).toBe("restarting");
+      failing.dispose();
+      writeFileSync(read, "");
       await f.opens([f.next, f.installed]);
 
       const back = f.start();
