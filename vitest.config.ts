@@ -74,6 +74,9 @@ const isolatedUnit = [
   // Loses every folder event by mocking node:fs, whose silent watch folderWatch.ts
   // would keep for every later file of a shared worker.
   "src/core/personal/personalExtensions.lostEvent.test.ts",
+  // Loses or refuses a folder watch by mocking node:fs, which a shared worker may
+  // already hold through folderWatch.ts's other importers.
+  "src/core/standby/streamRescan.test.ts",
   // Holds one folder's read by autospying node:fs/promises, whose spies stay on Node's own fs objects.
   "src/core/workspace/heldReads.test.ts",
   // Holds a read, or changes a file just after its check, by autospying

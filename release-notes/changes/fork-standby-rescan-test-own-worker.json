@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-standby-rescan-test-own-worker",
+      "reason": "Runs the standby rescan test in a worker of its own, so it passes whichever test files ran before it; nothing in the app changes."
+    }
+  ]
+}
