@@ -1,7 +1,8 @@
 import { type PersonalExtensionView, personalDraftPanelId } from "@shared/personal/manifest";
 import { useSyncExternalStore } from "react";
 import { PanelHeaderButtons } from "../plugins/PanelHeaderButtons";
-import { panelRail, useRailSaid } from "../plugins/panelRail";
+import { openParts, panelRail, useRailSaid } from "../plugins/panelRail";
+import { SaidParts } from "../plugins/SaidParts";
 import { SidePanelChrome } from "../plugins/SidePanelChrome";
 import { FramedPanelBody, FramedPanelStatus } from "./FramedPanelBody";
 import { framedCodeOf } from "./framedCode";
@@ -57,6 +58,7 @@ function DraftPanel({ view }: { view: PersonalExtensionView }) {
   const said = useRailSaid(id);
   const code = framedCodeOf(view);
   if (!code) return null;
+  const whileOpen = openParts(said.summary);
   return (
     <SidePanelChrome
       id={id}
@@ -70,6 +72,7 @@ function DraftPanel({ view }: { view: PersonalExtensionView }) {
       // Its own code decides, as on a rail: off it, there is nothing to photograph.
       hidden={view.ownPresence && said.shown !== true}
       keepBody
+      compact={whileOpen ? <SaidParts parts={whileOpen} fit /> : undefined}
       headerTool={
         view.header.length > 0 ? (
           <PanelHeaderButtons

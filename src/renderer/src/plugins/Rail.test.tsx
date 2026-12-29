@@ -149,6 +149,31 @@ describe("Rail", () => {
     expect(open).not.toContain('data-side-panel-body="" hidden=""');
   });
 
+  // INF-1366, the captain's ask: "I would like this like two oh two billion
+  // tokens today to be in the title row", for panels that ask for it.
+  it("draws only the words marked for an open panel in its title row, and every part once collapsed", () => {
+    panelRail.summarize("board", [
+      { text: "2.01B tokens today", whileOpen: true },
+      { text: "1 working" },
+    ]);
+    const draw = () =>
+      renderToStaticMarkup(
+        <Rail
+          side="left"
+          panels={[panel("board", "three open", { rail: { decides: false } })]}
+          theme="dark"
+        />,
+      );
+    const open = draw();
+    expect(open).toContain('<span data-panel-summary-part="">2.01B tokens today</span>');
+    expect(open).not.toContain("1 working");
+    expect(open).toContain(">Panel board<");
+    railStore.toggleCollapsed("board");
+    const collapsed = draw();
+    expect(collapsed).toContain('<span data-panel-summary-part="">2.01B tokens today</span>');
+    expect(collapsed).toContain('<span data-panel-summary-part="">1 working</span>');
+  });
+
   // INF-8181's plan: a zero said on rest stays on the page for assistive
   // technology, out of sight, and the summary becomes a Tab stop whose rest reads it.
   it("leaves a part said on rest out of the line, on the page, with the summary a Tab stop", () => {

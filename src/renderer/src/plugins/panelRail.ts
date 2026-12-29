@@ -9,6 +9,7 @@ import { panelSummaryOf } from "@shared/plugins/panelSummary";
 import { feedRelativeAge } from "@shared/relativeAge";
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
+import type { SaidPart } from "./SaidParts";
 
 /**
  * A panel on its rail, from its own code (FI3-1014 piece 5; the captain's
@@ -65,6 +66,12 @@ export function shortParts(
 /** The line a summary holds, if it holds one: it takes the title's place in the header. */
 export function summaryLine(summary: readonly PanelSummaryPart[]): PanelSummaryLine | null {
   return summary.find((part): part is PanelSummaryLine => "line" in part) ?? null;
+}
+
+/** The words an open panel keeps in its title row, or null when it marked none `whileOpen`. */
+export function openParts(summary: readonly PanelSummaryPart[] | null): SaidPart[] | null {
+  const parts = (summary ?? []).flatMap((part) => ("text" in part && part.whileOpen ? [part] : []));
+  return parts.length > 0 ? parts : null;
 }
 
 export type RailSaid = {

@@ -25,7 +25,7 @@ export type SidePanelChromeProps = {
    * (design skill Panel.prompt.md, "The status mark").
    */
   status?: React.ReactNode;
-  /** Header-inline summary, shown only while collapsed. */
+  /** Header-inline summary: everything a collapsed panel says, or the words an open one keeps. */
   compact?: React.ReactNode;
   /**
    * The summary is a line that takes the title's place while it shows
@@ -91,7 +91,7 @@ export function SidePanelChrome({
   moveKeys,
   children,
 }: SidePanelChromeProps) {
-  const showCompact = collapsed && compact != null;
+  const showCompact = compact != null;
   const showTitle = !(showCompact && compactReplacesTitle);
   // With no maker's name or summary, the title's run takes the header's
   // room, so what follows it sits at the end; a status mark keeps that room
@@ -129,7 +129,10 @@ export function SidePanelChrome({
           display: "flex",
           alignItems: "center",
           gap: "var(--space-2)",
-          padding: "var(--space-2) var(--space-2) var(--space-2) var(--space-4)",
+          // An open panel's content starts closer under its title row; a
+          // collapsed row keeps the height the rail stacks and moves by. One
+          // shorthand: React clearing a separate paddingBottom would leave none.
+          padding: `var(--space-2) var(--space-2) var(${collapsed ? "--space-2" : "--space-1"}) var(--space-4)`,
           flexShrink: 0,
         }}
       >
@@ -184,7 +187,7 @@ export function SidePanelChrome({
               overflowX: "clip",
               textOverflow: "ellipsis",
               minWidth: 0,
-              // Collapsed with a summary, the maker's name stays beside the
+              // With a summary, the maker's name stays beside the
               // title at its own width, and the summary takes the room left.
               flex: showCompact ? "0 1 auto" : 1,
             }}

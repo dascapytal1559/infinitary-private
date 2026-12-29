@@ -1213,15 +1213,18 @@ export type PanelSettingChanges = {
 // --- the panel on its rail --------------------------------------------------------
 
 /**
- * One part of what a collapsed panel says it holds: short words, the one
- * that matters strong, or a line (`PanelSummaryLine`). The header draws
+ * One part of what a panel says it holds while it is collapsed: short
+ * words, the one that matters strong, or a line (`PanelSummaryLine`). Words
+ * marked `whileOpen` stay in the header beside the title while the panel is
+ * open too, on the desktop; a phone's open header is its title alone. The
+ * header draws
  * whole parts only, in order, and leaves out whole each part that does not
  * fit; an `onRest` part it never draws, such as a zero that would push the
  * news out. Resting on the summary, or its keyboard focus, reads every part
  * whole while any is left out, and assistive technology always does.
  */
 export type PanelSummaryPart =
-  | { text: string; strong?: boolean; onRest?: boolean }
+  | { text: string; strong?: boolean; onRest?: boolean; whileOpen?: boolean }
   | PanelSummaryAge
   | PanelSummaryLine;
 
@@ -1277,8 +1280,9 @@ export type PanelRail = {
    * most 32 characters, such as `[{ text: "2 waiting", strong: true }, { text: "1 working" }]`. One
    * of them may be a line instead (`PanelSummaryLine`), such as `[{ line: "merged", lead: "FI3-12",
    * tone: "ok" }, { text: "now" }]`: it takes the title's place while it shows. A part may be an
-   * age instead (`PanelSummaryAge`, such as `{ since: line.at }`), which the app keeps current. Null
-   * clears it.
+   * age instead (`PanelSummaryAge`, such as `{ since: line.at }`), which the app keeps current. Open,
+   * the desktop's header keeps only the words marked `whileOpen`, so leave those out of the body
+   * there. Null clears it.
    */
   summarize: (parts: PanelSummaryPart[] | null) => void;
   /**
