@@ -265,7 +265,10 @@ export class SecretUseOffers {
         forTask: rows.every((one) => owner.protected.describe(one)?.forTask !== undefined),
         always:
           !options.alwaysOff?.() &&
-          drawn.every(({ ask, use }) => ask.run.kind === "program" && !use.shortReadEligible),
+          drawn.every(
+            ({ ask, use }) =>
+              ask.run.kind === "program" && !ask.run.inside?.provider && !use.shortReadEligible,
+          ),
       };
       const actions = answersForRows({
         owner,
@@ -308,6 +311,8 @@ export class SecretUseOffers {
     // use as eligible: a task's ask, here or on a computer that runs a covered
     // run in place, under no saved rule.
     const forTask = owner.protected.describe(request)?.forTask !== undefined;
+    const always =
+      !options.alwaysOff?.() && !(ask.run.kind === "program" && ask.run.inside?.provider);
     const give = owner.protected.describeBrokered(request)?.facts.give;
     const actions = answersForUse({
       owner,
@@ -324,7 +329,7 @@ export class SecretUseOffers {
         where,
         short: use.shortReadEligible,
         forTask,
-        always: !options.alwaysOff?.(),
+        always,
         give: !!give,
       },
     });
@@ -364,7 +369,7 @@ export class SecretUseOffers {
         secretApprovers(owner.protected),
         noPassword,
         noSensor,
-        !options.alwaysOff?.(),
+        always,
       ),
       offered,
       requesters.first(request),

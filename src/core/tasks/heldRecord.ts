@@ -1,4 +1,5 @@
-import { type Card, isReadyDecision, onStage } from "@shared/cards";
+import { isReadyDecision } from "@shared/cardStanding";
+import { type Card, onStage } from "@shared/cards";
 import { stepOffYou } from "@shared/heldStep";
 import type { TaskRecord } from "../storage/taskRecords";
 

@@ -1,3 +1,4 @@
+import { mergeEffectOf } from "@shared/cardActionEffects";
 import {
   COMPLETION_CARD_HEADINGS,
   type DomNode,
@@ -12,7 +13,6 @@ import {
   cardLabel,
   isPriorityCard,
   isStoryNote,
-  mergeEffectOf,
   onStage,
 } from "@shared/cards";
 import { endedLineWords } from "@shared/endedCard";

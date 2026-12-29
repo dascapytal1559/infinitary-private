@@ -39,6 +39,7 @@ import { ComposerNoticeView } from "../app/ComposerNotice";
 import { useDictationField } from "../app/dictationField";
 import { useCommandKeys } from "../app/keyHints";
 import { pressInputOf } from "../app/pressInput";
+import type { ThreadLine } from "../app/pressLedger";
 import { useShellStore } from "../app/store";
 import { useTypingMark } from "../app/typingMarkState";
 import { VoiceNotice } from "../app/VoiceNotice";
@@ -791,7 +792,7 @@ export function LatestLine({
   total,
 }: {
   cardId: string;
-  messages: readonly CardMessage[];
+  messages: readonly ThreadLine[];
   /** How many messages the thread holds, when `messages` is only its newest page. */
   total?: number | undefined;
   working?: boolean;
@@ -823,7 +824,7 @@ export function LatestLine({
         data-thread-cue-said=""
         data-quiet={waitingText !== undefined || last.who === "host" ? "" : undefined}
       >
-        {waitingText ?? (shownText(last) || pictureOnly(last))}
+        {waitingText ?? (shownText(last) || carriedOnly(last))}
       </span>
       <span data-thread-cue-state="">{working ? m.cardThreadWorking() : count}</span>
       {openIcon}
@@ -841,7 +842,7 @@ export function LiveMessageList({
   working,
 }: {
   card: ThreadCard;
-  messages: readonly CardMessage[];
+  messages: readonly ThreadLine[];
   working?: boolean;
 }) {
   const waiting = useThreadWait(card);
@@ -952,7 +953,7 @@ export function MessageList({
   separator,
   onNearTop,
 }: {
-  messages: readonly CardMessage[];
+  messages: readonly ThreadLine[];
   /** What stands before a message, such as a day line: `previous` is the one above it. */
   separator?: (message: CardMessage, previous: CardMessage | undefined) => ReactNode;
   /** The list is at or near its top, where older messages are read. */
@@ -1321,11 +1322,14 @@ function shownText(message: CardMessage): string {
   return wordedLine(message);
 }
 
-/** A collapsed thread's cue for a line that sent only pictures or files. */
-function pictureOnly(message: CardMessage): string {
-  if (message.sent) return m.shellLastTurnPictureOnly();
+/** A collapsed thread's cue for a line that sent no words: the first of what it carried. */
+function carriedOnly(message: ThreadLine): string {
+  if (message.sent || message.pictures) return m.shellLastTurnPictureOnly();
   const file = message.files?.[0];
-  return !file ? "" : file.pasted ? m.sentFilePasted() : file.name;
+  if (file) return file.pasted ? m.sentFilePasted() : file.name;
+  const note = message.notes?.[0];
+  if (note) return note.comment || m.cardThreadNoComment();
+  return message.answers?.length ? settingsCountWords(settingsRows(message.answers).length) : "";
 }
 
 /**
@@ -1333,7 +1337,7 @@ function pictureOnly(message: CardMessage): string {
  * task's key in them a link to that task, the card's own task's included
  * (FI3-1271), and every address the opener takes a link to that address.
  */
-function Message({ message }: { message: CardMessage }) {
+function Message({ message }: { message: ThreadLine }) {
   const reveal = useMessageEntrance(message.id, message.at);
   const who = WHO[message.who];
   const host = message.who === "host";
@@ -1363,8 +1367,16 @@ function Message({ message }: { message: CardMessage }) {
       >
         {/* Line breaks kept: a multi-line reply reads the way it was typed. */}
         <span style={{ alignSelf: "stretch", overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>
-          <LinkedText text={shownText(message)} />
-          <span style={{ ...TIME_STYLE, color: "var(--fg-3)" }}>{timeOf(message.at)}</span>
+          {/* Its pictures are drawn once the first mate's computer has them. */}
+          <LinkedText
+            text={shownText(message) || (message.pictures ? m.shellLastTurnPictureOnly() : "")}
+          />
+          <span
+            data-thread-sending={message.sending ? "" : undefined}
+            style={{ ...TIME_STYLE, color: "var(--fg-3)" }}
+          >
+            {message.sending ? m.phoneCommonSendingEllipsis() : timeOf(message.at)}
+          </span>
         </span>
         {message.contributor || message.clarification ? (
           <span

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { isPlayableBody } from "@shared/cardBodyShape";
 import { appDeclineOf } from "@shared/cardDecline";
 import {
   ANSWER_DONE,
@@ -18,7 +19,6 @@ import {
   type CardThread,
   cardPresentation,
   cardWord,
-  isPlayableBody,
   type PastCard,
 } from "@shared/cards";
 import type { CardEnded } from "@shared/endedCard";
@@ -248,11 +248,17 @@ export class CardService {
       get: (id) => this.cards.get(id),
       task: (id) => host.tasks.get(id),
       runOf: (taskId) => host.tasks.capture.automationRunKept(taskId),
+      cameFromAChange: (taskId) => host.tasks.capture.cameFromAChange(taskId),
+      captainRepliedOn: (taskId, by) =>
+        host.tasks.graph
+          .startAgainLine(taskId)
+          .some((task) => host.cardStore.captainRepliedOn(task.id, by)),
       validationCard: (task, cardId) =>
         task.delivery?.liveValidation?.permissions.some((item) => item.decision?.card === cardId) ??
         false,
       put: (card, options) => this.put(card, options),
       takeDown: (id, reason) => this.takeDown(id, reason),
+      now: () => host.now(),
     });
     const stack: CardStack = {
       cards: this.cards,
@@ -1323,7 +1329,7 @@ export class CardService {
    * review, docs/card-authoring.md): a card with actions on a task places
    * the captain gate there, naming the card; a host card with actions and
    * no task files an operation row to gate, so "waiting on you" counts the
-   * host's own asks too. A note places nothing.
+   * host's own asks too, and that row keeps the card's current title. A note places nothing.
    */
   private placed(card: Card): void {
     this.ended.close(card.id); // Back under an ended card's id, it is open again.
@@ -1341,7 +1347,11 @@ export class CardService {
     if (listed.length > 0 || card.author !== "host" || cardWord(card) !== "decision") return;
     // A run card's rows are each on its own task, whose gate counts it.
     if (isRunCard(card.id)) return;
-    if (this.host.tasks.capture.openCardTaskFor(card.id)) return;
+    const row = this.host.tasks.capture.openCardTaskFor(card.id);
+    if (row) {
+      this.host.tasks.capture.retitleHostCardTask(row.id, shortTaskTitle(card.title));
+      return;
+    }
     this.host.tasks.capture.fileHostCardTask({
       id: randomUUID().slice(0, 8),
       title: shortTaskTitle(card.title),
@@ -1487,6 +1497,11 @@ export class CardService {
    */
   runCardRows(): ReadonlySet<string> {
     return this.runs.reconcile();
+  }
+
+  /** Draw the stack again once a day has begun, so a run card's title gains its run's date with nothing else moving. */
+  redrawOnNewDay(): void {
+    if (this.runs.dayTurned()) this.scheduleBroadcast();
   }
 
   /** An open card as the views draw it, with the words no reader in the crew is given (`EndedCards.stack`). */

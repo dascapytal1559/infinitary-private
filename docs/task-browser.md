@@ -954,6 +954,10 @@ Chrome can deliver a picture after one it captured later,
 so the host skips a picture up to two seconds older than the last it sent (`overtaken`,
 `src/main/host/pageProtocol.ts`):
 a page at rest after a resize would otherwise stay drawn at its old size.
+Chrome may send a picture at the old size last when a page is resized as it loads,
+so while the newest is not the page's size the host asks for the stream again,
+a quarter second apart and at most eight times (`keepToSize`,
+`src/main/host/pageProtocol.ts`).
 The core keeps each viewer's watches (`BrowserViews`, `src/core/browser/browserViews.ts`): a window on the first mate's computer, or the connection of a computer that controls it, which gets its pictures as `live` frames (`docs/connection.md`, "Live pushes") and hands them to its own windows that watch (`docs/view.md`, "A task's browser on a view").
 The page never enters the app's window, so the app's own menus, More's included, draw over it, and nothing the captain does in the view reaches the page.
 A window that unwatches, loads another document, closes or whose page dies, or a connection that drops, stops its pictures.
@@ -964,6 +968,7 @@ The page lays out at 1280 by 800 (`TASK_BROWSER_PAGE`) unless the captain maximi
 Maximized, the view gives the page its room: the place under its row and the browser's lines, above its foot line, which it asks for on `inf:browser:size`, a core request every view may ask, and asks again when the window's size settles.
 The sharing notice and a refusal line take room from the page, which fits under them.
 The core lays every page of the task's browser out at that size (`TaskBrowsers.sizeView`): its window, its viewport, its pictures and every point the captain presses, and a browser, a second page or Open again that opens while the view stays maximized opens at it.
+A page still opening as the size changes, such as one a sign-in moves to the kept profile, takes the new size once it is there.
 A resize waits only for a click the crewmate's command is making, and a click waits for a resize, so the page never moves between a command finding a control and pressing it; a read, a wait or a load goes on at the new size.
 Restore, Hide or a window that stops watching gives the page back its own size.
 Only a viewer that watches the task may ask, and a size is between 320 by 240 and 3840 by 2400 (`TASK_BROWSER_PAGE_MIN`, `TASK_BROWSER_PAGE_MAX`).
@@ -980,7 +985,7 @@ Both are core requests every view may ask.
 ### Pictures for a small view
 
 A small view, such as a phone, gives its watch options (`paced-browser-pictures`, `src/shared/contract-changes/`), and its pictures come paced, with the focused field's kind and a sharp still.
-No phone app asks for them yet.
+The iPhone, iPad and Android apps ask for them ("From a phone" below).
 A watch without options, as every window's is, gets the page's stream as it comes, with neither.
 
 - `everyMs` is the shortest time between two pictures, at least 100 (`TASK_BROWSER_PICTURE_GAP_MIN_MS`), so at most ten a second.
@@ -1004,6 +1009,12 @@ A watch without options, as every window's is, gets the page's stream as it come
   A still also ends as the page opens another document,
   since Chrome never answers one of a page that has gone,
   and the next page gets its own once it rests.
+  For a few milliseconds more the browser may send the pointer by the still's drawing,
+  so a press on the page could go to another site's frame, at half its place, answered as if it landed.
+  On a page with such frames, a press, a release or a wheel within half a second of a still therefore moves the pointer to its place first,
+  again until the document the page shows there hears it at that very place (`pointerArrives`, `src/main/host/pointerArrival.ts`).
+  It waits no longer than that half second, or a second and a half from the start of a still that runs on, and then goes as it is.
+  A place in a frame from the page's own site, or on a page that keeps moves from its own window, takes that whole wait, since nothing hears the move there.
   A still waits for the pictures and inputs already sent.
   The page's stream stops before a still and is asked for again after it:
   it would catch the page drawn at the still's scale,
@@ -1026,6 +1037,53 @@ A watch without options, as every window's is, gets the page's stream as it come
 One page serves every watch: the shortest interval any of them asked for and a still when any wants one, then each viewer's own pace (`BrowserViews`).
 A view that asks again changes its options, keeps the room it gave the page, and is sent the page as it is now.
 A shorter interval counts at once, from the last picture sent.
+
+### From a phone
+
+The iPhone,
+iPad and Android apps show a task's browser and take it over with the same core requests as a window (`PhoneBrowserPage` in each kit;
+the screens are in [`ios.md`](ios.md),
+"A task's browser",
+and [`android.md`](android.md),
+"A task's browser").
+It opens from a request card's open-browser action, a card's door and the Browser tab of the task's record.
+
+- **Watching** asks for paced pictures, at most one every 150 ms, and draws the page at the size the crewmate works at, fitted, with a pinch to zoom the picture alone.
+- **Taking control** first asks for Face ID, a fingerprint or the device's passcode, afresh each time (the captain's choice `confirm_control` on INF-18544's plan).
+  The check runs before Take control and before a request card's press, since that press itself takes the page (`PhoneBrowserGate`); a no, or a device with no lock, sends nothing.
+  The check is the device's own: the computer hears only the take.
+- **A page the captain holds from another screen** is watched at its own size,
+  with no input,
+  no site's ask and no Return control,
+  until the captain presses Take control there and confirms once (their choice `held_page` on INF-20286's card).
+  `PhoneBrowserHolds` keeps what was confirmed in memory for as long as the app runs, so coming back to the page asks nothing.
+  The fact numbers the captain's holds of a browser (`hold`),
+  so a page returned and taken again elsewhere asks again;
+  a computer that runs work without `numbered-browser-holds` sends no number,
+  and the phone then asks again only when it read the page between the two.
+- **While the captain holds it**,
+  the page is laid out for the phone's room (`inf:browser:size`),
+  and again each time the app comes back to the front;
+  the keyboard covers part of the picture and never resizes the page,
+  so the picture moves to keep the focused field in sight.
+  A return gives the page back its own size.
+- **Input** is the view's own:
+  a tap is a move,
+  a press and a release at that point of the page,
+  one finger scrolls as a wheel,
+  and words the keyboard commits go as the paste command with the words on it (`clipboard`),
+  so no key event spells them;
+  Return,
+  Tab and Backspace go as keys.
+  Nothing is sent unless the captain holds the page and the screen shows it.
+- **The keyboard** opens for the focused field with the content type of its kind (`field` above),
+  so the device offers its saved passwords and the code a message brought;
+  it neither corrects nor learns what is typed there.
+- **Leaving the app** stops the watch, drops the picture and covers the app switcher's own picture of the app; control stays with the captain, and any window can return it.
+  Pictures and typed words are held in memory alone, and no log names them.
+- **A first mate without `paced-browser-pictures`** shows "Update Infinitary on <computer> to show this task's browser here." in place of the page, and the phone asks it for nothing.
+
+A phone has no passkey for the page, no Point at on it and no file to give it; the page's words for a passkey say to look for another way, as on another computer.
 
 ## From a card
 
@@ -1693,6 +1751,9 @@ It uses its installed browser identity and does not suppress its automation indi
   or on Linux no window (`src/main/host/chrome/chromeEngine.ts`).
   Closing the browser ends the context and everything it held.
   The kept profile runs in a separate process whose default context keeps its sign-ins on disk ("Signed-in sites").
+  Remove takes each cookie out of the partition Chrome keeps it in (`HostCookie.partitionKey`),
+  so one the site set inside another site's page goes too;
+  the built-in engine takes a cookie out of every partition by its name and address.
   Remove clears a site's page storage there through a page's session, an open page's or a blank one held at its start for it, since Chrome answers the browser's own session with an internal error.
   Chrome encrypts them there with its own fixed stand-in key (`--use-mock-keychain` on a Mac, `--password-store=basic` on Linux), never one the system keeps, so they are as safe as the computer's login and its disk; Remove all deletes both installed browsers’ kept profiles.
   Chrome binds no site's sign-in to a key in the computer's keychain (device-bound sessions, which Google's sign-in starts, are off), so a sign-in leaves nothing there and never raises the keychain's own dialog.
@@ -2003,7 +2064,10 @@ pictures of a long scrolled page,
 the visible part,
 the whole page from its top and one element,
 taken without the window ever showing and with the page's size and scroll put back,
-and a watched page made larger whose stream's pictures come at its new size,
+a watched page made larger whose stream's pictures come at its new size,
+Remove signing a site out of its frame on another site's page while that page's own sign-ins stay,
+with the kept profile's Chrome running and with it stopped,
+and taking a site's cookies out of every partition and no other site's in a 120-cookie bounded check,
 and the real task browsers on it sending each top-level page,
 a redirect's hop,
 a refused page and a download with its hash to a local collector (`docs/audit-stream.md`).
@@ -2236,6 +2300,8 @@ and sends nothing while Electron takes that frame down.
 `pageField.test.ts` holds that a dialog ends a reading and that a stopped page is asked nothing until it closes.
 `pageStill.test.ts` holds that a press and its release beside a still that never ends go after ten seconds, in order,
 and that a page opened beside a still ends it and gets its own.
+`pointerArrival.bounded.test.ts` holds that every press, release and wheel around a still reaches the document the page shows there, at that place and in the order given,
+for every moment it is given at and however late the browser leaves the still's drawing, up to a bound.
 `chromeEngine.integration.test.ts` holds,
 in the installed Chrome,
 stills the page sees no resize from with no resize lost beside one,

@@ -247,7 +247,10 @@ export type TaskTempFilesOptions = {
    * files from outside, which go at the close whatever the setting, and
    * only clean-temp reaches them there.
    */
-  keep?: Pick<KeptWorkingFiles, "keptUntil" | "keepTemp" | "keepThere" | "keptThere">;
+  keep?: Pick<
+    KeptWorkingFiles,
+    "keptUntil" | "keepTemp" | "keepThere" | "keptThere" | "homeTempWent"
+  >;
 };
 
 type Removal = {
@@ -435,13 +438,15 @@ export class TaskTempFiles {
     const keep = this.options.keep;
     const closedAt = record.closedAt;
     const keeping = keep && closedAt !== null && keep.keptUntil(closedAt) !== null;
-    return removeOwnedTempFolder(
+    const result = await removeOwnedTempFolder(
       join(this.options.paths.crewmatesDir, record.id),
       this.options.paths.worktreeTrashDir,
       record.id,
       this.options.deleteInBackground,
       keeping ? (temp) => keep.keepTemp(record.id, closedAt, temp) : undefined,
     );
+    if (result.status !== "pending") await keep?.homeTempWent(record.id);
+    return result;
   }
 
   private async removeThere(record: TaskRetentionFields, deviceId: string): Promise<TempRemoval> {
@@ -452,7 +457,7 @@ export class TaskTempFiles {
         : undefined;
     const result = await this.options.removePlaced(record, keep);
     if (keep && result.status === "kept")
-      this.options.keep?.keptThere(record.id, keep, [TEMP_DIR_NAME]);
+      await this.options.keep?.keptThere(record.id, keep, [TEMP_DIR_NAME]);
     return result;
   }
 

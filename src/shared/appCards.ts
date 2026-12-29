@@ -46,6 +46,7 @@ const APP_CARD_LABELS: Readonly<Record<string, "attention" | "decision">> = {
 
   // The first mate already works on another model.
   "card-fm-move-back": "decision",
+  "card-fm-quiet": "decision",
   "card-fm-crew-only": "decision",
   // The account works on the login its command line holds.
   "card-claude-own-folder-": "decision",

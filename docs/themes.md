@@ -182,7 +182,7 @@ The iPhone and iPad app offers the built-in themes in its own Theme, beside Dark
 Its Device choice is the computer's System Light/Dark switch, on from the start: the device wears its light pick while it is in Light and its dark pick while it is in Dark, the tiles show a Light theme group and a Dark theme group as the computer's do, and both picks stay while the switch is off (`PhoneThemePicks`); the Android app keeps the same.
 `scripts/generate-phone-theme.ts` runs `workOutTheme` on each built-in theme and writes its palette into `PhoneTheme.generated.swift`,
 with each theme's name and base in InfinitaryKit's `PhoneColorThemes.generated.swift`;
-`pnpm install` and every phone build write both.
+every phone build writes both.
 Every `PhoneTheme` color resolves from the window's traits: the chosen theme's palette when its base matches the window's style, else Dark's or Light's, as `shownTheme` does.
 The window carries the pick twice, as its interface style (the base) and as a trait of its own (`PhoneColorThemeTrait`), which is bridged into SwiftUI's environment, so SwiftUI's own views redraw when the pick moves between two themes on one base.
 Words on an accent-filled control use the theme's `onAccent`, at least 4.5:1.

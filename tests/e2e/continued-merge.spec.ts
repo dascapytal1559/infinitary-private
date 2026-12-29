@@ -150,7 +150,7 @@ test("a continued pull request shows its checks and merges an unchanged conflict
     );
     // GitHub refused the first merge, so the crewmate's next turn declares its repair before this one.
     await expect
-      .poll(() => github.merges(), { timeout: 60_000 })
+      .poll(() => github.merges(), { timeout: 45_000 })
       .toEqual([
         { number: CONTINUED_PULL, sha: repaired, method: "squash", title: pull.title, message: "" },
       ]);

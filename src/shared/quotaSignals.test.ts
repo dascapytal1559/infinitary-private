@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { formatDurationShort } from "./durationWords";
 import type { QuotaProviderView, QuotaWindowView } from "./quota";
 import {
   bandOf,
@@ -6,7 +7,6 @@ import {
   classifyProviderWindows,
   compareBandRank,
   expiryWeightForDays,
-  formatDurationShort,
   providerScopes,
   scopeSignals,
   spendBand,

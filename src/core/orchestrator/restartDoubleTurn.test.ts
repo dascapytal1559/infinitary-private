@@ -72,7 +72,7 @@ describe("a start that opens one conversation for two turns", () => {
       vi.fn(() => opening),
       { now: hostClock, cardStore, inbox },
     );
-    inbox.resetInFlight();
+    inbox.holds.resetInFlight();
     const open = async (swept: Promise<void>) => {
       expect(boot.promptCalls).toEqual([]);
       opened(boot);

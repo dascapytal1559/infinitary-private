@@ -755,7 +755,10 @@ describe("the home's notifiers", () => {
       browsers?: Parameters<typeof cardNotifiers>[0]["browsers"];
     } = {},
   ) {
-    return cardNotifiers({
+    // What was last observed, as `EndedCards.stack` would hold it.
+    let shown: Card[] = [];
+    const notifiers = cardNotifiers({
+      stack: () => shown,
       notifications: { supported: () => false, focused: () => false, show: () => {} },
       someoneHere,
       ...(browsers ? { browsers } : {}),
@@ -778,6 +781,13 @@ describe("the home's notifiers", () => {
       every: () => () => {},
       onProblem: () => {},
     } as unknown as Parameters<typeof cardNotifiers>[0]);
+    return {
+      ...notifiers,
+      observe: (cards: Card[]) => {
+        shown = cards;
+        notifiers.observe(cards);
+      },
+    };
   }
   async function homeWith(keyKept: boolean) {
     const sent: ApnsRequest[] = [];
@@ -806,7 +816,6 @@ describe("the home's notifiers", () => {
       browsers: {
         any: () => true,
         send: (notice) => void heard.push(notice.cardId),
-        observe: () => {},
       },
     });
     notifier.observe([]);

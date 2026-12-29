@@ -9,18 +9,19 @@ internal object PhoneHello {
         PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown, PhoneContract.removalNotice,
         PhoneContract.planStepsInBody, PhoneContract.sentPictures, PhoneContract.sentFiles, PhoneContract.cardLabelFacts, PhoneContract.pastCardFiles,
         PhoneContract.secretsAsk, PhoneContract.secretsBring,
-        // An administrator step's card keeps Run with password for a phone that draws its masked field; one that does
-        // not list it reads the step as a command to copy, with sudo in front.
-        PhoneContract.administratorStep,
         // A picked voice from a later provider, which a computer calls no pick for a phone that does not list it.
         PhoneContract.liveVoiceSources,
         // The call's voice moves this phone's cards, lights a button it waits on the captain's yes for and names a
         // go-to's card by its id.
         PhoneContract.callVoiceMoves, PhoneContract.callVoiceHeldPresses, PhoneContract.callVoiceCardIds,
+        // The call's voice brings a section of the card in front into view, and is given that card by section.
+        PhoneContract.callVoiceSections,
         // The call's voice comes between the parts of a long board or card list, never behind all of it.
         PhoneContract.callBetweenParts,
         // A call's exchanges come whole, each under one key, and each piece of speech names its reply.
         PhoneContract.callTurns,
+        // A call that ended on the voice model's account limit says so, never only that it dropped.
+        PhoneContract.callEndLimited,
         PhoneContract.crewmateTranscriptTails, // A read naming the revision it holds gets only the lines after it.
         // A past card's `carried`, the notes, pictures and files that went with its closing choice, which the computer
         // leaves out for a phone that does not list it.
@@ -41,7 +42,7 @@ internal object PhoneHello {
         // Which stop a waiting automation rule has, so Settings names Use on for one it keeps out, and each
         // integration row's Use on, which the settings pages read.
         PhoneContract.integrationUseOn,
-        PhoneContract.automationStartsTask,
-        PhoneContract.automationStartTaskCap,
+        // A held page's dialog, which this phone draws and answers over the page.
+        PhoneContract.browserDialogs,
     )
 }

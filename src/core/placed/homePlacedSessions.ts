@@ -23,8 +23,8 @@ export function startHomePlacedSessions({
   onDisk,
   homeDevices,
   browsers,
-  leftRecordHome,
   everyOutsideWord,
+  copyReturnedRecord,
   sessionFactories,
   repos,
   workspace,
@@ -42,8 +42,8 @@ export function startHomePlacedSessions({
   | "tasks"
   | "paths"
   | "browsers"
-  | "leftRecordHome"
   | "everyOutsideWord"
+  | "copyReturnedRecord"
   | "now"
   | "onDisk"
   | "selectors"
@@ -82,8 +82,8 @@ export function startHomePlacedSessions({
       return !!device && reachedByCaptainKey(device, (address) => devices.ownKeyPlacedIn(address));
     },
     browsers,
-    leftRecordHome,
     everyOutsideWord,
+    copyReturnedRecord,
     profiles: {
       pi: sessionFactories.pi.controlProfile,
       ...(sessionFactories.antigravity ? { antigravity: ANTIGRAVITY_CONTROL_PROFILE } : {}),

@@ -10,9 +10,13 @@ import { budgetTimer, type DeadlineTimer } from "../tests/helpers/budgets.ts";
 /** A simulator-control command or any other small one: `simctl`, `plutil`, `ps`, `sample`. The longest such command the
  * 3-hour check's own evidence shows (a photo import, about 106 seconds between its logs) doubled and rounded up. */
 export const PHONE_COMMAND_BUDGET_MS = 4 * 60_000;
-/** Building the app for testing, measured at 2.0 to 2.4 minutes on the phone Macs. */
+/** Building the app for testing: 2.0 to 2.6 minutes beside starting simulators, and 0.9 to 1.2 in a step of its own, on
+ * the phone Macs (runs 52280445698 and 52295324545). The limit is about four times the longest. A build near it is
+ * compiling something slow, as the table of message fills was at 5 to 9 minutes (docs/i18n/phone-message-fills.md):
+ * find that before raising it. */
 export const PHONE_BUILD_BUDGET_MS = 10 * 60_000;
-/** The phone's Swift package tests, measured at 0.7 to 1.1 minutes on the phone Macs. */
+/** The phone's Swift package tests, their own build included: 1.3 minutes on a phone Mac in both those runs. The limit
+ * is about four times that. */
 export const PHONE_PACKAGE_TESTS_BUDGET_MS = 5 * 60_000;
 /** The least a part is given, however short its recorded time: its app's start and its own test home. */
 export const PHONE_PART_BUDGET_FLOOR_MS = 3 * 60_000;

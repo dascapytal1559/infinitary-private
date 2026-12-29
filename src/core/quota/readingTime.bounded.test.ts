@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { panelQuotaSnapshot } from "@shared/quota";
+import { panelQuotaSnapshot } from "@shared/panelQuota";
 import { describe, expect, it } from "vitest";
 import { AntigravityAllowance } from "../antigravity/antigravityUsage";
 import { parseUsageReport } from "../antigravity/usageReport";

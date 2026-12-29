@@ -39,6 +39,7 @@ import {
 import { dictationSettingsSchema } from "./dictation";
 import { fmEventSchema } from "./events";
 import { firstMatesViewSchema } from "./firstMates";
+import { firstmateTurnSchema } from "./firstmateTurn";
 import { forgesViewSchema } from "./forges";
 import { homeMoveProgressSchema } from "./homeMove";
 import { integrationsViewSchema } from "./integrations";
@@ -209,7 +210,7 @@ export const HOST_INVOKE_CHANNELS = INVOKE_CHANNELS.filter(
  * ChannelReach): one rule for every view, whatever started its first mate
  * (docs/connection.md, "Requests").
  */
-type ViewInvokeChannel = {
+export type ViewInvokeChannel = {
   [C in CoreInvokeChannel]: (typeof invokeContract)[C]["reach"] extends "views" ? C : never;
 }[CoreInvokeChannel];
 
@@ -365,6 +366,11 @@ export const pushContract = {
   // This fork's own: the kept call words changed (docs/live-voice/kept-words.md).
   "inf:calls:changed": { payload: z.object({}), surface: "core" },
   "inf:event": { payload: fmEventSchema, surface: "core" },
+  // The turn a window can interrupt, whole, whenever it reads differently.
+  "inf:firstmate:turn": {
+    payload: z.object({ turn: firstmateTurnSchema.nullable() }),
+    surface: "core",
+  },
   // Desktop transport only: the core and paired computers keep individual events.
   "inf:events": { payload: z.array(fmEventSchema), surface: "host" },
   "inf:cards": { payload: cardsSnapshotSchema, surface: "core" },

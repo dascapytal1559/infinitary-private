@@ -40,6 +40,7 @@ import {
   recordPersistedFormat,
   UnsupportedSavedDataError,
 } from "./savedDataCompatibility";
+import { fillTaskEventSetsNow, installTaskEventSets } from "./taskEventSets";
 import { addTaskPin } from "./taskPinMigration";
 import {
   migrateTaskDeliveryRecords,
@@ -237,6 +238,13 @@ export function openCheckedDatabase(
   registerViewFunctions(db);
   registerTaskSearch(db);
   migrate(db, throughVersion, options?.deferQueryIndexes === true);
+  // A nested write's statement journal stays in memory: past 64 KiB SQLite
+  // otherwise makes a temporary file for it inside the write and closes it in the commit; macOS can block this thread
+  // during both operations. The statement journal is not used for crash recovery. Set after the
+  // migrations, whose large sorts may still spill to disk, and before any
+  // temporary trigger or view, which changing this setting drops.
+  // i18n-exempt: SQL, never shown to a person
+  db.pragma("temp_store = MEMORY");
   // A home that already moved still names the older folder on a task held
   // elsewhere. Each move is repaired once, and a folder with no move record
   // is left alone (folderMove/taskFolders.ts).
@@ -312,8 +320,12 @@ function migrate(db: AppDatabase, throughVersion?: number, deferQueryIndexes = f
     run();
   });
   if (through === DATABASE_VERSION) {
+    installTaskEventSets(db);
     if (deferQueryIndexes && !fresh) markDeferredQueryIndexes(db);
-    else createQueryIndexes(db);
+    else {
+      createQueryIndexes(db);
+      fillTaskEventSetsNow(db);
+    }
     // The fork's own table, made outside the ledger and before the views
     // are reconciled, since `v_computer_readings_v1` reads it once it exists.
     createComputerReadingsTable(db);

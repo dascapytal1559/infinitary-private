@@ -59,6 +59,7 @@ import {
 } from "./voiceCardActs";
 import {
   failureOf,
+  type VoiceClosed,
   type VoiceClosedDetail,
   type VoiceEvents,
   type VoicePressArgs,
@@ -92,7 +93,7 @@ export type CallListener = {
   viewSwitch?: boolean;
   /** It brings a go-to's card forward by the id the move names (`call-voice-card-ids`). */
   ids?: boolean;
-  /** It brings a section of its card into view (`call-voice-sections`); a phone does not. */
+  /** It brings a section of its card into view (`call-voice-sections`). */
   sections?: boolean;
   /** It lights a held button while it waits for the captain's yes, and opens a hand-off's browser (`call-voice-held-presses`). */
   held?: boolean;
@@ -101,6 +102,8 @@ export type CallListener = {
   /** It reads the call's turns and the reply each piece of audio belongs to (`call-turns`). */
   turns?: boolean;
   messageHold?: boolean;
+  /** It reads a call that ended on the account's limit as `limited` (`call-end-limited`). */
+  limited?: boolean;
 };
 
 const CALL_VOICE_MOVES = contractChange("call-voice-moves");
@@ -110,6 +113,7 @@ const CALL_VOICE_SECTIONS = contractChange("call-voice-sections");
 const CALL_VOICE_HELD_PRESSES = contractChange("call-voice-held-presses");
 const CALL_HOLD = contractChange("fork-call-hold");
 const CALL_TURNS = contractChange("call-turns");
+const CALL_END_LIMITED = contractChange("call-end-limited");
 
 export function callCapabilities(changes: readonly string[] | null | undefined) {
   return {
@@ -120,6 +124,7 @@ export function callCapabilities(changes: readonly string[] | null | undefined) 
     held: listsChange(changes, CALL_VOICE_HELD_PRESSES),
     turns: listsChange(changes, CALL_TURNS),
     messageHold: listsChange(changes, CALL_HOLD),
+    limited: listsChange(changes, CALL_END_LIMITED),
   };
 }
 
@@ -244,14 +249,31 @@ type Call = {
 /**
  * Why a call that opened no session is over. `unavailable` sends the person
  * to Settings, so only a sign-in, key or approval that is not there reads as
- * it; a network, a limit or a provider's fault may pass, and the same call may
- * work again.
+ * it; a network or a provider's fault may pass, and the same call may work
+ * again. A limit is the account's, so it reads as its own end.
  */
 function endOf(why: NoVoice["why"]): CallEnd {
   if (typeof why === "string") return why;
-  const gone =
-    why.outcome === "unreachable" && (why.reason === "sign-in" || why.reason === "no-account");
-  return gone ? "unavailable" : "failed";
+  if (why.outcome !== "unreachable") return "failed";
+  if (why.reason === "sign-in" || why.reason === "no-account") return "unavailable";
+  return why.reason === "limited" ? "limited" : "failed";
+}
+
+/** How a session's close ends the call. */
+function closedEnd(how: VoiceClosed): CallEnd {
+  if (how === "failed") return "failed";
+  return how === "provider-limited" ? "limited" : "provider-closed";
+}
+
+/**
+ * The end as this listener reads it: one whose connection does not list
+ * `call-end-limited` hears a limit as the end it heard before, `failed` for a
+ * call that never came on and `provider-closed` for one that did, since its
+ * schema refuses a member it does not know.
+ */
+function endFor(listener: CallListener, reason: CallEnd, live: boolean): CallEnd {
+  if (reason !== "limited" || listener.limited) return reason;
+  return live ? "provider-closed" : "failed";
 }
 
 /**
@@ -264,9 +286,9 @@ function canArm(call: Call): boolean {
   return call.listener.held === true && call.opened?.namesTurns === true;
 }
 
-/** Whether the listener's window brings sections into view, whatever its voice can do. */
+/** Whether the listener's window or phone brings sections into view, whatever its voice can do. */
 const showsSections = (listener: CallListener): boolean =>
-  listener.moves === true && listener.sections === true && listener.phone !== true;
+  listener.moves === true && listener.sections === true;
 
 type Refusal = Extract<VoiceCardActResult, { refused: string }>;
 
@@ -326,7 +348,7 @@ export class Calls {
     } catch (error) {
       const reason = error instanceof NoVoice ? endOf(error.why) : "failed";
       this.finish(call, reason, { error: failureOf(error) });
-      return { started: false, reason };
+      return { started: false, reason: endFor(listener, reason, false) };
     }
     if (call.ended) {
       call.opened.session.close();
@@ -452,7 +474,7 @@ export class Calls {
       kind: "state",
       callId: call.id,
       state: "ended",
-      ended: reason,
+      ended: endFor(call.listener, reason, call.opened !== undefined),
     });
   }
 
@@ -585,8 +607,7 @@ export class Calls {
           usage,
         });
       },
-      closed: (how, detail) =>
-        this.finish(call, how === "failed" ? "failed" : "provider-closed", detail),
+      closed: (how, detail) => this.finish(call, closedEnd(how), detail),
       taken: (item) => {
         if (!item) return;
         if (!call.taken.has(item)) {

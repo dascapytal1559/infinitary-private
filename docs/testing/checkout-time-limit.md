@@ -1,20 +1,12 @@
 # A checkout that hangs or crawls
 
-A git fetch that hangs or crawls never fails on its own, so its next try never starts and the job runs until GitHub's 6-hour limit.
-One checkout of the Linux journeys took 53 minutes and ended without an error, while the other 16 in its run took 128 seconds at most.
-So each checkout below that fetches `main`'s whole history ends after 10 minutes (`timeout-minutes` on the step):
+Every checkout ends at a limit of its own, waits until GitHub takes the job's token and runs once more ([a-failed-checkout.md](a-failed-checkout.md)).
+Three checkouts also end each try of their own download, so one stall does not use the whole step, and their limit is 10 minutes (`timeout-minutes`) to fit the tries:
 
-- `source-journeys.yml`, both checkouts.
-  Each try of the fetch ends after 240 seconds ("The whole-history tries").
-  A checkout that reaches its limit counts as failed, so the wait and the second checkout run as they do after a refusal (`docs/testing.md`, "GitHub refusing a job's token").
 - `ci.yml`, the branch check.
-  Its checkout downloads twice, the history and then the pushed commit's files, and tries each download up to three times inside the 10 minutes ("The branch check's tries").
-- `phone.yml`, the request's checkout.
-  Each try of the fetch ends after 240 seconds too, and a checkout that still reaches its limit fails the job, which can then run again.
-- `journeys.yml`.
-  It checks out once, so the limit fails the job, which can then run again.
-
-`android.yml`'s checkout needs none, since its whole job ends after 10 minutes.
+  Its checkout downloads twice, the history and then the pushed commit's files, and tries each download up to three times ("The branch check's tries").
+- `source-journeys.yml`, the journeys' checkout of the whole history ("The whole-history tries").
+- `phone.yml`, the request's checkout, as the journeys'.
 
 ## The branch check's tries
 
@@ -29,7 +21,7 @@ four for 2 to 5 minutes in the fetch,
 and one in the file download until the step's 10 minutes ended the job.
 
 So each try of either download ends after 75 seconds, and the next starts after 10 seconds, then 20.
-All six tries and their pauses take 8.5 minutes at most, which leaves the step's own limit as the last resort.
+All six tries and their pauses take 8.5 minutes at most, which leaves the step's own limit, and the second checkout, as the last resort.
 `tests/fork-checkout-stall.test.ts` runs the step against a server that stalls.
 
 ## The whole-history tries

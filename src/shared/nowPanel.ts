@@ -1,6 +1,6 @@
 import { putOffStep } from "./heldStep";
 import * as m from "./i18n/messages.generated.ts";
-import { stepAsksCaptain } from "./requiredActions.ts";
+import { waitsOnCaptain } from "./stepWaits.ts";
 import { handedStatus, taskStatusOf } from "./taskPresentation";
 import type { TaskView } from "./tasks";
 
@@ -97,31 +97,6 @@ export type NowGroupInput = Pick<
   | "activity"
 > &
   Partial<Pick<TaskView, "backlogSince" | "workPosture" | "firstmate" | "flags">>;
-
-/**
- * Whether a task waits on the captain now, so it lists under Waiting on you
- * and counts there: a note's answer or a card of it put aside, or, while it
- * is live, a ready decision (`waitingCardId`, which only `isReadyDecision`
- * cards make) or a step whose card is up (`stepAsksCaptain`, less one put off
- * with Not now, `putOffStep`). Anything else a card or step waits on - other work, a
- * tag, an event, a review or a merge held behind its change - is not the
- * captain's to act on yet, so it never lists the task here. Every reader of
- * Waiting on you asks this: the panel's groups, the counts, each project's
- * count and, through the generated table, both phone apps.
- */
-export function waitsOnCaptain(
-  task: Pick<
-    NowGroupInput,
-    "status" | "requiredAction" | "waitingCardId" | "minimizedCardId" | "answerNoteId"
-  >,
-): boolean {
-  if (task.answerNoteId || task.minimizedCardId) return true;
-  if (task.status !== "open" && task.status !== "active") return false;
-  return Boolean(
-    task.waitingCardId ||
-      (task.requiredAction && stepAsksCaptain(task.requiredAction) && !putOffStep(task)),
-  );
-}
 
 export function nowGroupOf(task: NowGroupInput): NowGroup | null {
   if (waitsOnCaptain(task)) return "waiting";

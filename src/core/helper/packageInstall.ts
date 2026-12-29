@@ -12,6 +12,7 @@ import {
   STAGE_READY_LINE,
   STAGE_RECEIVED_LINE,
   SUDO_PROMPT,
+  sudoRefusesAccount,
   sudoRejected,
   sudoStageCommand,
   writeSecret,
@@ -123,8 +124,8 @@ export async function installPackageHere(
     child.stderr.setEncoding("utf8");
     child.stderr.on("data", (chunk: string) => {
       if (err.length < 16_384) err += chunk;
-      // An account sudo asks a password of may still not be let install, once it typed it.
-      if (NOT_A_SUDOER.test(err)) {
+      // Classic sudo refuses such an account only after its password, sudo-rs before any prompt.
+      if (sudoRefusesAccount(err)) {
         mayNot = true;
         ready.hear(false);
         stop();

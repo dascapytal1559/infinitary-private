@@ -5,8 +5,9 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, statSync } from "nod
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import type { ResourceObservation } from "@shared/resources";
-import { beforeAll, describe, expect, it, test, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, test, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
+import { requestDeadlinesOnLoadClock, unitLoadClock } from "../../../tests/helpers/budgets";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { AxiChannel } from "../axi/channel";
 import { hostEnv } from "../hostEnv";
@@ -24,13 +25,10 @@ vi.mock("./processResources", async (original) => {
   return { ...real, readProcesses: vi.fn(real.readProcesses) };
 });
 
-// These cases prove which writer is paused and when: one cut reading empties the brake's history.
-vi.mock("./openFiles", async (original) =>
-  (await import("../../../tests/helpers/readLimitsOnLoadClock")).openFilesOnLoadClock(original),
-);
-vi.mock("@shared/resourceReadTimeout", async (original) =>
-  (await import("../../../tests/helpers/readLimitsOnLoadClock")).readTimeoutOnLoadClock(original),
-);
+// The brake takes an open-file listing stopped at the app's 3-second limit as no open
+// files and starts its two minutes again. On a loaded Mac one listing took over 13 seconds,
+// so the app's read limits count on this test's load clock.
+beforeEach(() => requestDeadlinesOnLoadClock(unitLoadClock()));
 
 const runsHere = process.platform === "darwin";
 const MIB = 1024 ** 2;

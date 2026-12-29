@@ -15,7 +15,7 @@ extension ReadOnlySession {
         PhoneContract.pastCardFiles, PhoneContract.crewmateTranscriptTails,
         PhoneContract.homeMoveReachPhone,
         PhoneContract.liveVoiceSources, PhoneContract.callVoiceMoves, PhoneContract.callVoiceHeldPresses, PhoneContract.callHoldChange,
-        PhoneContract.callVoiceCardIds,
-        PhoneContract.callBetweenParts, PhoneContract.callTurns
+        PhoneContract.callVoiceCardIds, PhoneContract.callVoiceSections,
+        PhoneContract.callBetweenParts, PhoneContract.callTurns, PhoneContract.browserDialogs, PhoneContract.callEndLimited
     ]
 }

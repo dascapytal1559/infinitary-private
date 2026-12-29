@@ -6,6 +6,11 @@ extension ReadOnlySession: PhoneMessageHoldLink {
     func holdMessage(_ callID: String, on: Bool) async throws {
         _ = try await request(.callHold, args: [callID, on], as: PhoneJSON.self, waits: false)
     }
+}
+
+extension ReadOnlySession: PhoneCallLink {
+    /// Whether the message box offers a call now.
+    public var offersCall: Bool { homeOffersCalls && canChange && !isSample }
     public func liveVoiceState() async throws -> String { try await request(.liveVoice, as: PhoneLiveVoice.self).state }
     public func startCall(card: String?) async throws -> PhoneCallStarted {
         let answer = try await request(.callStart, args: [card.map { ["cardId": $0] } ?? [:]], as: PhoneCallStarted.self, waits: false)

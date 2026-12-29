@@ -1,4 +1,5 @@
 import { ReadRound } from "../plugins/reads/oneTime";
+import { askingFor, homeCardsOf } from "./predictedCards";
 import { pressesSoFar } from "./presses";
 import type { ShellGet } from "./store";
 
@@ -13,12 +14,14 @@ export function readCardsAgain(
   settled?: () => void,
   round = new ReadRound(),
 ): Promise<boolean> {
-  const stackAtRead = get().cards;
+  const stackAtRead = homeCardsOf(get());
+  const reading = askingFor("cards");
   return round
     .ask("inf:cards:list", [], () => window.infinitary.cards.list())
     .then((cards) => {
-      const applies = get().cards === stackAtRead;
-      if (applies) get().applyCards(cards);
+      const applies = homeCardsOf(get()) === stackAtRead;
+      if (applies) get().applyCards(cards, reading);
+      else get().noteReading(reading, { cards });
       settled?.();
       return applies;
     });

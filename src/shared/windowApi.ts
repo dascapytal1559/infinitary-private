@@ -30,6 +30,7 @@ import type {
   CardLinkResult,
   CardLinksView,
   CardShareState,
+  LinkPost,
   ShareChoices,
   ShareLook,
   SharePreviewResult,
@@ -41,12 +42,11 @@ import type {
   CardAnswer,
   CardSubmission,
   CardThread,
-  DropTaskReview,
   PastCard,
-  TaskLifecycleOp,
   TaskMoveFrom,
   TurnImage,
 } from "./cards";
+import type { ChangeEvent } from "./changePresses";
 import type {
   Idle,
   OpenExternalResult,
@@ -81,6 +81,7 @@ import type { FeedLine } from "./feed";
 import type { FileViewAnswer } from "./fileViewer";
 import type { MoveLeave } from "./firstMateRoles";
 import type { FirstMatesView, ShowFirstMateAnswer } from "./firstMates";
+import type { FirstmateTurnView, InterruptFirstmateResult, TryAgainResult } from "./firstmateTurn";
 import type { CrewWord, FirstRunView } from "./firstRun";
 import type { GenerationSettingsApi } from "./generationSettings";
 import type { SecretAsk, ShownSecret } from "./hiddenSecrets";
@@ -127,13 +128,14 @@ import type {
   PersonalInvokeResult,
   PersonalSnapshot,
   PersonalStoreChange,
-  PersonalStoreRequest,
   PersonalStoreResponse,
 } from "./personal/manifest";
 import type { PanelMounts } from "./personal/mounts";
 import type { OffPanel, PanelRemoveAnswer } from "./personal/panelRemoval";
+import type { PersonalStoreRequest } from "./personal/storeRequest";
 import type { ComputerDirected } from "./placement";
 import type { MediatedFetchCall, MediatedFetchResult } from "./plugins/fetch";
+import type { ReadGrant } from "./plugins/frameReads";
 import type { FrameWindowApi } from "./plugins/frameWindowApi";
 import type {
   Appearance,
@@ -151,7 +153,7 @@ import type {
   QuotaSnapshotView,
   RoutingSettings,
 } from "./quota";
-import type { ReadArgs, ReadGrant, ReadName, ReadResult } from "./reads";
+import type { ReadArgs, ReadName, ReadResult } from "./reads";
 import type { ReleaseNotesView, ShownReleaseNote, StarView } from "./releaseTracking";
 import type {
   PackageUpdateAddressQuestion,
@@ -212,6 +214,7 @@ import type {
   TaskBrowserReturn,
   TaskBrowserSize,
 } from "./taskBrowser";
+import type { DropTaskReview, TaskLifecycleOp } from "./taskLifecycleOps";
 import type {
   MoveAnswer,
   MoveOptions,
@@ -234,6 +237,8 @@ import type {
   UsageConnectionSaved,
   UsageConnectionView,
 } from "./usageConnection";
+import type { UsageWrappedQuery } from "./usageReadArgs";
+import type { UsageWrappedRefusal } from "./usageWrapped";
 import type {
   MicAccess,
   RecognizerFailure,
@@ -246,6 +251,11 @@ import type { WorkHours } from "./workHours";
 
 /** The one frozen API surface the preload exposes as `window.infinitary`. */
 export type FirstmateApi = SignInsApi & {
+  /**
+   * Every change request this page makes, told as it leaves and as it settles
+   * (primitives/predicted-changes.md), so the window draws a press at once.
+   */
+  changes: { follow: (listener: (event: ChangeEvent) => void) => () => void };
   secrets: {
     /**
      * Whether this build keeps protected storage; without it Settings offers no Secrets tab.
@@ -370,11 +380,17 @@ export type FirstmateApi = SignInsApi & {
     /** The captain's newest message and the Firstmate's reply line beside it, or null before the first. */
     lastTurn: () => Promise<LastTurn | null>;
     /** Whether the first mate works now, for a window that missed the pushes saying so. */
-    state: () => Promise<{ busy: boolean }>;
+    state: () => Promise<{ busy: boolean; turn?: FirstmateTurnView | null | undefined }>;
     /** One page of the conversation, newest first (docs/composer.md "The conversation"). */
     thread: (request?: ConversationPageRequest) => Promise<ConversationPage>;
     /** Take back the newest message within the window (docs/task-capture.md, "Taking back a message"). */
     takeBack: (askId: string) => Promise<TakeBackResult>;
+    /** The turn this window can interrupt, whole, each time it reads differently; null once none runs. */
+    onTurn: (listener: (turn: FirstmateTurnView | null) => void) => () => void;
+    /** Interrupt the first mate's turn `turnId` names; one that has ended is `over` (docs/composer.md, "Interrupting your first mate"). */
+    interrupt: (turnId: string) => Promise<InterruptFirstmateResult>;
+    /** Serve again a message whose turn the captain interrupted. */
+    tryAgain: (askId: string) => Promise<TryAgainResult>;
     /** One picture the captain sent, by a view shape's `sent` owner and its number from 1. */
     sentPicture: (owner: SentPictureOwner, number: number) => Promise<SentPictureRead>;
   } & import("./callWords").CallWordsApi;
@@ -1182,6 +1198,8 @@ export type FirstmateApi = SignInsApi & {
     getUsageConnection: () => Promise<UsageConnectionView>;
     saveUsageConnection: (input: UsageConnectionSave) => Promise<UsageConnectionSaved>;
     removeUsageConnection: () => Promise<UsageConnectionView>;
+    /** Why the home's last Wrapped read of a period failed (docs/usage.md, "Wrapped"). */
+    getUsageWrappedRefusal: (query: UsageWrappedQuery) => Promise<UsageWrappedRefusal>;
     /** The person's Crew actions pick and what the policy allows (docs/managed-policy.md). */
     getCrewActions: () => Promise<CrewActionsView>;
     setCrewActions: (pick: ApprovalMode) => Promise<CrewActionsView>;
@@ -1336,6 +1354,10 @@ export type FirstmateApi = SignInsApi & {
       choices: ShareChoices | null,
       look: ShareLook,
     ) => Promise<SharePreviewResult>;
+    /** The picture and title the card's link would show in posts and chats, drawn on the first mate's computer. */
+    post: (cardId: string, choices: ShareChoices, look: ShareLook) => Promise<LinkPost>;
+    /** Keeps the switch's state for the next link. */
+    postSwitch: (on: boolean) => Promise<{ ok: true }>;
     create: (cardId: string, choices: ShareChoices, look: ShareLook) => Promise<CardLinkResult>;
     update: (linkId: string, choices: ShareChoices, look: ShareLook) => Promise<CardLinkResult>;
     end: (linkId: string) => Promise<CardLinkEndResult>;

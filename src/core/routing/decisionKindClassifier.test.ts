@@ -152,6 +152,7 @@ function classifierWith(
     ],
     quotaModels: () => CATALOG,
     selectAccount: () => "acct_a",
+    managed: () => true,
     flagshipAccountId: () => null,
     runtimeFor: async () => RUNTIME,
     baseRuntime: RUNTIME,

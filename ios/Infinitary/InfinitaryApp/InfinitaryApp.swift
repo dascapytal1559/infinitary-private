@@ -393,6 +393,7 @@ struct PhoneView: View {
             }
             .environment(\.phoneCloseSettings) { settingsCard.hide() }
             .environment(\.phoneOpenFilter) { filtering = true }
+            .environment(\.phoneCloseSheets) { settingsCard.hide(); filtering = false }
             .environment(\.phoneSentSession, session)
             .environment(\.phoneGlanceOpening, model.glanceOpening)
             .environment(\.phonePushAsking, pushes?.asking == true)

@@ -51,12 +51,16 @@ async function signInPage(stillMs?: number) {
       });
       return { data: "sharp" };
     },
-    "Runtime.evaluate": ({ expression }) =>
-      String(expression).includes("requestAnimationFrame") ? after(2 * FRAME_MS) : {},
+    "Runtime.evaluate": ({ expression }) => {
+      if (String(expression).includes("mousemove")) return { result: { objectId: "heard" } };
+      return String(expression).includes("requestAnimationFrame") ? after(2 * FRAME_MS) : {};
+    },
     "Page.getLayoutMetrics": () => ({ cssVisualViewport: { pageX: 0, pageY: 0 } }),
     "DOM.getNodeForLocation": () => ({ backendNodeId: 1 }),
     "DOM.getFrameOwner": () => ({ backendNodeId: 2 }),
     "Input.dispatchMouseEvent": ({ type, x, y }) => {
+      // The move that only asks where the pointer arrives, before a press (pointerArrival.ts).
+      if (type === "mouseMoved") return {};
       const [left, top] = [Number(x) / scale, Number(y) / scale];
       const inFrame = left < 400 && top >= 100 && top < 300;
       landed.push(`${type} ${inFrame ? `frame ${left},${top - 100}` : `page ${left},${top}`}`);

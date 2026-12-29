@@ -2,9 +2,10 @@ import { answerWaitWords } from "./cardLeave.ts";
 import { heldStep, putOffStep } from "./heldStep.ts";
 import { formatDate, formatTime } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
-import { type RequiredActionStatus, stepWayBackWords } from "./requiredActions.ts";
+import type { RequiredActionStatus } from "./requiredActions.ts";
+import { stepWayBackWords } from "./stepWaits.ts";
 import type { TaskView } from "./tasks";
-import { workPostureLabel } from "./workPosture";
+import { workPostureLabel } from "./workPostureWords";
 
 export type TaskStatus =
   | "backlog"
@@ -349,8 +350,9 @@ export function waitChainWords(
 }
 
 /**
- * When a wait was recorded, in the person's local time: the time of day,
- * with the date in front when it was not today. Never when work stopped.
+ * When a wait was recorded or an automation's run fired, in the person's
+ * local time: the time of day, with the date in front when it was not
+ * today. Never when work stopped.
  */
 export function waitRecordedTime(at: number, now: number): string {
   const date = new Date(at);

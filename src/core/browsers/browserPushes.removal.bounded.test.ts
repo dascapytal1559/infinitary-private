@@ -106,6 +106,7 @@ describe("a removed browser", () => {
             );
           },
         });
+        const cards: Card[] = [];
         const notifier = cardNotifiers({
           notifications: { supported: () => false, focused: () => false, show: () => {} },
           someoneHere,
@@ -120,9 +121,9 @@ describe("a removed browser", () => {
           appleKey: { has: () => false, send: async () => ({ failed: "off" }) },
           relay: "https://push.getinfinitary.com/v1/push",
           browsers,
+          stack: () => cards,
           every: () => () => {},
         });
-        const cards: Card[] = [];
         notifier.observe([]);
         const take = (list: (() => void)[]) => {
           for (const run of list) run();

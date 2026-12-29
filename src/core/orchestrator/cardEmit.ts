@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
+import { mergeEffectOf, settleEffectOf } from "@shared/cardActionEffects";
 import { cardAnswerLines } from "@shared/cardAnswerLines";
 import { withAppDecline } from "@shared/cardDecline";
 import { NOTE_DONE_ACTION_ID } from "@shared/cardLeave";
+import { MERGE_HELD_MARK } from "@shared/cardStanding";
 import {
   CARD_REPLY_MAX_CHARS,
   type Card,
@@ -9,15 +11,12 @@ import {
   type CardWidth,
   FIRSTMATE_CARD_META,
   isPriorityCard,
-  MERGE_HELD_MARK,
-  mergeEffectOf,
   onStage,
   type PastCard,
-  settleEffectOf,
 } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
 import { mergeActionsOf, withoutHeldMark } from "@shared/mergeHeld";
-import { PANEL_READ_NAMES } from "@shared/personal/manifest";
+import { PANEL_READ_NAMES } from "@shared/personal/panelReadNames";
 import { isPublishedView } from "@shared/sql";
 import { appTool, seatTool } from "../axi/appToolWords";
 import { parseStableCardId, resolveFirstmateCardId } from "../pi/cardTool";

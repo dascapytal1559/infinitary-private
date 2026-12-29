@@ -1,16 +1,15 @@
 import type {
   KnowledgeDirection,
-  KnowledgeDirectionArgs,
   KnowledgeDirectionChange,
   KnowledgeDirectionChanged,
   KnowledgeDirectionHeard,
   KnowledgeDirectionRead,
   KnowledgeDirectionRow,
   KnowledgeDirections,
-  KnowledgeDirectionsArgs,
   KnowledgeDirectionUntil,
 } from "@shared/knowledge";
 import { DIRECTION_TITLE_MAX, servedUntil } from "@shared/knowledge";
+import type { KnowledgeDirectionArgs, KnowledgeDirectionsArgs } from "@shared/knowledgeReadArgs";
 import { scopeGroup } from "@shared/projectGroups";
 import { cutText } from "@shared/textCut";
 import type { AppDatabase } from "../storage/db";

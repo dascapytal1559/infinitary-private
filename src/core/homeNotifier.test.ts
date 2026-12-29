@@ -52,6 +52,7 @@ describe("which cards this computer notifies for", () => {
       tasks: { get: () => undefined as never },
       repos: { get: () => undefined as never },
       cardStore: { messages: () => [] },
+      stack: () => [],
       board: () => {
         throw new Error("No phone reads the board.");
       },

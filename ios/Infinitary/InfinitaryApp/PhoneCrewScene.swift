@@ -138,6 +138,7 @@ struct PhoneCrewScene: View {
         .onChange(of: messageContext.openTask != nil || messageContext.pointTask != nil) { _, asked in
             if asked, !PhoneTab.workInBar { record = nil; preview = nil; previewComputer = nil }
         }
+        .onChange(of: messageContext.homeCleared) { _, _ in record = nil; preview = nil; previewComputer = nil }
         // INF-1926: a crewmate's summary is the system's standard sheet; Open task swaps it for the task record.
         .sheet(item: sheet, onDismiss: { if record == nil && !messageContext.recordInPlace { messageContext.taskID = nil } }) { shown in
             switch shown {

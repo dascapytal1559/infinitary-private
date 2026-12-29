@@ -23,6 +23,10 @@
     "ipad": 333838,
     "iphone": 308258
   },
+  "settings-community": {
+    "ipad": 205726,
+    "iphone": 200505
+  },
   "panels": {
     "ipad": 251355,
     "iphone": 216024
@@ -100,6 +104,9 @@
   "cards-run": {
     "iphone": 80941
   },
+  "cards-end": {
+    "iphone": 240000
+  },
   "cards-copy": {
     "iphone": 60000
   },
@@ -141,6 +148,10 @@
   },
   "take-over": {
     "iphone": 148605
+  },
+  "browser": {
+    "iphone": 224856,
+    "ipad": 123846
   },
   "move-reach": {
     "ipad": 96543

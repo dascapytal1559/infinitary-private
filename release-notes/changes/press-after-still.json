@@ -1,8 +1,9 @@
 {
+  "entries": [],
   "exclusions": [
     {
       "id": "press-after-still",
-      "reason": "Where a press beside a sharp still of a task browser's page lands changes; only a small view asks for stills and no app has one yet, so nothing a person sees changes."
+      "reason": "Internal: a press right after a sharp picture of a page in a task's browser could land in another site's frame on that page; it now waits until the pointer is where the page shows it. Only a small view asks for these pictures, and no released app does yet."
     }
   ]
 }
