@@ -1,10 +1,10 @@
 import { writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
-import { createRequire } from "node:module";
 import { join } from "node:path";
 import { _electron, type ElectronApplication } from "@playwright/test";
 import electronPath from "electron";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { bundleBrowserHost } from "../../../tests/e2e/browserHostBundle";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { CrewmateBrowser, TaskBrowsers } from "../../core/browser/taskBrowsers";
 import { TASK_BROWSER_PAGE } from "../../shared/taskBrowser";
@@ -47,22 +47,8 @@ describe.runIf(process.platform === "win32")(
     beforeAll(async () => {
       const dir = scratchDir("task-browser-pictures-");
       evidence = join(dir, "evidence");
-      const require = createRequire(import.meta.url);
-      const fromVite = createRequire(require.resolve("vite"));
-      const { build } = fromVite("esbuild") as { build: (options: unknown) => Promise<unknown> };
-      const bundle = join(dir, "probe.cjs");
-      await build({
-        stdin: {
-          contents: `export { TaskBrowsers } from './src/core/browser/taskBrowsers'; export { createTaskBrowserHost } from './src/main/host/taskBrowser'; export { CAPTURE_MS } from './src/main/host/pageProtocol';`,
-          resolveDir: process.cwd(),
-          loader: "ts",
-        },
-        bundle: true,
-        platform: "node",
-        format: "cjs",
-        external: ["electron"],
-        tsconfig: "tsconfig.node.json",
-        outfile: bundle,
+      const bundle = await bundleBrowserHost({
+        exports: ["export { CAPTURE_MS } from './src/main/host/pageProtocol';"],
       });
       const main = join(dir, "main.cjs");
       // The app stays up with no window of its own.
