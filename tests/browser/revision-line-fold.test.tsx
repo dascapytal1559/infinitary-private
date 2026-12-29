@@ -106,7 +106,7 @@ const folds: [string, string, string, CardMessage][] = [
   ["a message's settings", "[data-thread-settings-toggle]", "[data-thread-settings]", settings],
 ];
 
-// The review of the fold: at the foot of a short thread, opening one sent its first names above the view.
+// A list at its foot follows what grows there, which would send a long fold's first names above the view.
 test.each(folds)(
   "opening %s at the foot keeps its first line in view",
   async (_name, button, _opens, folded) => {
@@ -135,8 +135,8 @@ function sightAt(element: Element): { top: number; bottom: number } {
   return sight;
 }
 
-// The review of the rebase: in a phone's browser the thread stands under the card's words at its
-// full height and the card scrolls, so what a line at the foot opened stayed out of sight.
+// In a phone's browser the thread grows to its full height under the card's words, so the card,
+// not the list, must scroll to show what opens at its foot.
 test.each(
   folds.flatMap(([name, button, opens, folded]) =>
     [
