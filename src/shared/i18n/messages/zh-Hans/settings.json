@@ -1161,7 +1161,6 @@
   "settingsExceptionsHeading": "例外",
   "settingsExceptionsHint": "做这类工作时，大副会指定规则的模型；需要增删规则时，告诉大副即可。",
   "settingsExceptionsModelFor": "{name}使用的模型",
-  "settingsExceptionsNoLevel": "不在任何级别中。",
   "settingsExceptionsNotServed": "没有已登录的账户提供此模型。",
   "settingsExceptionsSpent": "额度已用完，{time} 恢复。指定它的工作会等待。",
   "settingsExceptionsSpentUnknown": "额度已用完。指定它的工作会等待。",

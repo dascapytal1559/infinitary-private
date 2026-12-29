@@ -1209,7 +1209,6 @@
   "settingsExceptionsHeading": "Exceções",
   "settingsExceptionsHint": "Seu imediato indica o modelo de cada regra para esse trabalho e adiciona ou remove regras quando você pede.",
   "settingsExceptionsModelFor": "Modelo para {name}",
-  "settingsExceptionsNoLevel": "Não está em nenhum dos seus níveis.",
   "settingsExceptionsNotServed": "Nenhuma conta conectada oferece este modelo.",
   "settingsExceptionsSpent": "Sem cota até {time}. O trabalho que o nomeia espera.",
   "settingsExceptionsSpentUnknown": "Sem cota. O trabalho que o nomeia espera.",

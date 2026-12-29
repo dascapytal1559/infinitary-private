@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-model-exceptions-no-level-line",
+      "kind": "removal",
+      "title": "Model exceptions",
+      "body": "A rule in Exceptions no longer says its model is in none of your levels.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

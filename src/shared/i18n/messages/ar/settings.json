@@ -1281,7 +1281,6 @@
   "settingsExceptionsHeading": "الاستثناءات",
   "settingsExceptionsHint": "يسمّي مساعدك الأول نموذج كل قاعدة لذلك العمل، ويضيف القواعد أو يزيلها عندما تطلب.",
   "settingsExceptionsModelFor": "نموذج {name}",
-  "settingsExceptionsNoLevel": "ليس في أي من مستوياتك.",
   "settingsExceptionsNotServed": "لا يوفر هذا النموذج أي حساب مسجَّل الدخول.",
   "settingsExceptionsSpent": "لا حصة متبقية حتى {time}. ينتظر العمل الذي يسمّيه.",
   "settingsExceptionsSpentUnknown": "لا حصة متبقية. ينتظر العمل الذي يسمّيه.",

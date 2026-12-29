@@ -1233,7 +1233,6 @@
   "settingsExceptionsHeading": "Výjimky",
   "settingsExceptionsHint": "Tvůj první důstojník u té práce uvede model pravidla a na požádání pravidla přidá nebo odebere.",
   "settingsExceptionsModelFor": "Model pro {name}",
-  "settingsExceptionsNoLevel": "Není v žádné z tvých úrovní.",
   "settingsExceptionsNotServed": "Tento model neposkytuje žádný přihlášený účet.",
   "settingsExceptionsSpent": "Do {time} nezbývá žádný limit. Práce, která ho jmenuje, čeká.",
   "settingsExceptionsSpentUnknown": "Nezbývá žádný limit. Práce, která ho jmenuje, čeká.",

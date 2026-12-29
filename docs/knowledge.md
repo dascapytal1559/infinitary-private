@@ -243,7 +243,7 @@ Each row's menu changes its model through the same change channel as Knowledge's
 so the captain's own change is heard from the window.
 The lane stays a list: adding, rewording and removing a rule are asked of the first mate.
 The lane takes no dragged model.
-A row says when no signed-in account serves its model, when the model is in no level, and when every account reading for it is spent (`spent` on the slot view's rows).
+A row says when no signed-in account serves its model and when every account reading for it is spent (`spent` on the slot view's rows).
 Knowledge shows a rule's model in its list row and on its page, on the computer and the phone.
 
 ### Heard from the captain
