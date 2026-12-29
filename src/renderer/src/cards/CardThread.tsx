@@ -64,7 +64,7 @@ import { isCardOverlayPage } from "../overlay/overlayPage";
 import { AnnotationPopovers, NO_NOTES, NoteAnchor, QueuedNotes } from "./AnnotationControls";
 import { FOLLOW_SLACK_PX } from "./CrewmateView";
 import { LinkedText } from "./LinkedText";
-import { useOpenedInView } from "./openedInView";
+import { ThreadMeasure, useOpenedInView } from "./openedInView";
 import type { CollectAnswers } from "./PrototypeBody";
 import { useAsking } from "./questionSend";
 import { ReplyPictureChips } from "./ReplyPictureChips";
@@ -1159,19 +1159,21 @@ export function MessageList({
           outline: "none",
         }}
       >
-        {earlier.map(({ message, change }, index) => (
-          <Fragment key={message.id}>
-            {separator?.(message, messages[index - 1])}
-            <Message message={message} change={change} />
-          </Fragment>
-        ))}
-        {ended}
-        {later.map(({ message, change }, index) => (
-          <Fragment key={message.id}>
-            {separator?.(message, messages[earlier.length + index - 1])}
-            <Message message={message} change={change} />
-          </Fragment>
-        ))}
+        <ThreadMeasure.Provider value={measure}>
+          {earlier.map(({ message, change }, index) => (
+            <Fragment key={message.id}>
+              {separator?.(message, messages[index - 1])}
+              <Message message={message} change={change} />
+            </Fragment>
+          ))}
+          {ended}
+          {later.map(({ message, change }, index) => (
+            <Fragment key={message.id}>
+              {separator?.(message, messages[earlier.length + index - 1])}
+              <Message message={message} change={change} />
+            </Fragment>
+          ))}
+        </ThreadMeasure.Provider>
         {pending}
         {status !== undefined ? <StatusLine version={status}>{tailRow}</StatusLine> : tailRow}
       </div>

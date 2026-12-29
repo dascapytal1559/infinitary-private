@@ -63,3 +63,57 @@ test.each([240, 340, 700])(
     expect(line().getBoundingClientRect().height).toBeLessThan(oneLine * 1.5);
   },
 );
+
+/** A line of the thread the captain or the first mate wrote, too short to wrap. */
+const said = (id: number, who: "captain" | "firstmate"): CardMessage => ({
+  id,
+  cardId: "c",
+  who,
+  text: `Line ${id}`,
+  at: id,
+});
+const frames = async (count: number) => {
+  for (let at = 0; at < count; at++) await new Promise(requestAnimationFrame);
+};
+
+/** A thread at its foot in a room too short for what `folded` opens, with a line below it. */
+async function atFootOver(folded: CardMessage): Promise<HTMLElement> {
+  host = document.createElement("div");
+  host.style.cssText = "width:240px;height:110px;display:flex;flex-direction:column";
+  document.body.append(host);
+  const lines = [1, 2, 3, 4, 5].map((id) => said(id, id % 2 ? "captain" : "firstmate"));
+  createRoot(host).render(
+    <MessageList messages={[...lines, { ...folded, id: 6 }, said(7, "firstmate")]} />,
+  );
+  await expect.poll(() => host?.querySelector("[data-thread-messages]")).not.toBeNull();
+  const list = host.querySelector("[data-thread-messages]") as HTMLElement;
+  await expect.poll(() => list.scrollTop).toBeGreaterThan(0);
+  await expect
+    .poll(() => list.scrollHeight - list.clientHeight - list.scrollTop)
+    .toBeLessThanOrEqual(1);
+  return list;
+}
+
+// The review of the fold: at the foot of a short thread, opening one sent its first names above the view.
+test.each([
+  ["a revision's line", "[data-revision-more]", revised],
+  [
+    "a message's settings",
+    "[data-thread-settings-toggle]",
+    {
+      ...said(6, "captain"),
+      answers: Array.from({ length: 12 }, (_, at) => ({ name: `setting-${at}`, values: ["on"] })),
+    } as CardMessage,
+  ],
+])("opening %s at the foot keeps its first line in view", async (_name, button, folded) => {
+  const list = await atFootOver(folded);
+  const fold = list.querySelector<HTMLElement>(button) as HTMLElement;
+  expect(fold.getAttribute("aria-expanded")).toBe("false");
+  await userEvent.click(fold);
+  await expect.poll(() => fold.getAttribute("aria-expanded")).toBe("true");
+  await frames(6);
+  expect(list.scrollHeight - list.clientHeight - list.scrollTop).toBeGreaterThan(24);
+  const top = () => fold.getBoundingClientRect().top - list.getBoundingClientRect().top;
+  expect(top()).toBeGreaterThanOrEqual(0);
+  expect(top()).toBeLessThan(list.clientHeight / 2);
+});

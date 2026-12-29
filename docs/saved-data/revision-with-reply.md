@@ -5,4 +5,5 @@ It is absent on every line saved before it, and such a line stays a message of i
 No migration adds it.
 A build from before the field reads such a row's links as unreadable and draws none for that row, and a later build reads them again, unchanged.
 A connected desktop that does not list `revision-with-reply` gets the links without it.
-A connected phone that words no fact gets the shorter line the window draws, never the saved one (`threadLinesFor` in `src/core/connection/cardCompatibility.ts`).
+A connected iPhone or iPad gets the line's words with every changed place named,
+and any other view that words no fact gets them as saved (`threadLinesFor` in `src/core/connection/cardCompatibility.ts`).

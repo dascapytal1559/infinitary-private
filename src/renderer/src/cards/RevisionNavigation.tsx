@@ -308,7 +308,8 @@ export function RevisionLine({ message, after }: { message: CardMessage; after?:
                 return (
                   // An anchor, not a button: a long heading wraps within the sentence.
                   <a
-                    key={target.id}
+                    // biome-ignore lint/suspicious/noArrayIndexKey: as above.
+                    key={at}
                     href={`#change-${target.id}`}
                     draggable={false}
                     data-revision-link={`${message.id}:${target.id}`}

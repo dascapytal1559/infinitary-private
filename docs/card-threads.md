@@ -548,7 +548,12 @@ The thread and its collapsed cue draw that fact shorter, each changed place name
 the title, the card, the preview, the question, the choices, the text and then the sections, three before "N more",
 then how many parts were removed, such as "Changed the title, the question, the text and 4 more · 5 parts removed".
 The thread keeps it to one line, cut at the row's width, until the captain opens it; then it says every place in full, and in the window each is the link to it ("Links on a revision").
-An iPhone or iPad, which draws no links, gets the line with every place named as words in the home's language (`threadLinesFor`) and folds it itself (`PhoneRevisionLine`);
+An iPhone or iPad,
+which draws no links,
+gets the line with every place named as words in the home's language (`threadLinesFor`) and folds it itself (`PhoneRevisionLine`),
+its whole words selectable,
+their web addresses links,
+and its caret alone closing it;
 a desktop that does not list `thread-line-said`, and Android, get the saved line worded there.
 
 A revision written with an answer (`emit_card`'s `reply`) and that answer are one message:
@@ -926,6 +931,13 @@ A move up while the list's scroll room stays the same is always the captain's, h
 Once they scroll up, nothing but their own scroll moves it: no message, turn start or end, crewmate command or waiting line.
 At the foot, new messages taller than the list open at their first line instead, so a long answer reads down from its start; the list then holds there.
 The captain's own reply always takes the list to its foot, so they see the author take it up.
+A fold the captain opens in a message,
+a revision's line or its settings,
+is not an arrival:
+the list never scrolls its first line away to follow the rest,
+brings into view as much of the rest as fits (on an iPhone or iPad the settings open where they stand),
+and follows again only if that leaves it at the foot (`useOpenedInView` in `src/renderer/src/cards/openedInView.ts`;
+`PhoneThreadFold` on the iPhone and iPad).
 A thread opens at its foot, and where the captain is in a thread belongs to that window and is never saved.
 
 While the captain is above the foot, a small jump down floats over the foot of the messages: a plain `↓` until messages arrive below, then `↓ 1 new`, `↓ 2 new` (`threadJumpWords`), counting the author's, the first mate's and the app's lines, never the captain's own; a status change alone counts nothing.

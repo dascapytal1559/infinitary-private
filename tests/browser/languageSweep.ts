@@ -71,7 +71,12 @@ export function inspectScreen(root: Element, authored: ReadonlySet<string> = new
     const wholeOnRest =
       el.matches("[data-list-name]") &&
       el.closest("[title]")?.getAttribute("title") === el.textContent;
-    if (el.clientWidth && el.scrollWidth > el.clientWidth && !wholeOnRest)
+    // A revision's closed line is cut at its row's width by design, and a press shows it whole
+    // (CardThread.prompt.md, "Revision links"). Opened, or in a row that overflows, it is a finding.
+    const wholeOnceOpened = el.matches(
+      "[data-revision-more][aria-expanded=false] > [data-revision-line]",
+    );
+    if (el.clientWidth && el.scrollWidth > el.clientWidth && !wholeOnRest && !wholeOnceOpened)
       failures.push(`${key} horizontal overflow`);
     if (
       el.clientHeight &&

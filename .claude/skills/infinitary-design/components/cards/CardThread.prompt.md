@@ -153,7 +153,7 @@ Each line opens alone, and nothing saves that it is open.
 The question has no destination, so its name is plain words.
 An unavailable-area notice sits under the line it came from.
 When the revision came with an answer, the two are one message: the answer first, this line under it with the answer's inset, and one time.
-On iPhone and iPad the line folds the same way, a tap says all of it, and it has no links; a line that fits whole has no fold.
+On iPhone and iPad the line folds the same way, a tap says all of it as words to select, whose web addresses are links and whose places are not, and a tap on its caret folds it; a line that fits whole has no fold.
 A crewmate's revision the card does not draw yet has no links; under the line one more in the same voice says the new version shows when the crewmate finishes.
 Nothing says it on a past card or the first mate's own revision.
 Legacy rows say Change links unavailable.
