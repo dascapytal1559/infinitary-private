@@ -1116,4 +1116,9 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the run's process group is stopped and the section says when the read failed, keeping the last reading with its age; Refresh runs it again",
     ),
   },
+  "src/core/standby/stream.ts": {
+    MAX_RETRY_MS: record(
+      "consecutive order failures back off from 2 s to 60 s and keep retrying until the copy syncs, is unnamed, or its reach changes, which ends the wait at once",
+    ),
+  },
 };

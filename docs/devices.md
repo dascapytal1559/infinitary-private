@@ -1728,7 +1728,14 @@ SQLite folds nothing past an open read's end and begins no log again under one.
 A fold the thread failed runs on the main thread instead, right after the next read of the log in the same turn.
 A log that began again unread anyway starts a new stream.
 So does a change the home cannot keep on its disk, or a turn that could not read the record's changes: every copy then takes a full copy rather than miss one.
-Any other file of the record is a change when the watch on the record's folders names it, or when the look over the whole record, a minute after the last one ended, finds it changed: a file that only grew sends what it added, any other its whole content, and another database its own consistent copy, taken with SQLite's backup.
+Any other file of the record is a change when the watch on the record's folders names it,
+or when the look over the whole record — 15 minutes after the last one ended while macOS's file watch is healthy,
+or a minute on other systems and on macOS after a watch fails or is lost — finds it changed:
+a file that only grew sends what it added,
+any other its whole content,
+and another database its own consistent copy,
+taken with SQLite's backup.
+A change macOS's file watch misses silently can therefore wait up to 15 minutes before reaching the standby copy; a lost watch still triggers an immediate look and falls back to a minute.
 What the home keeps of each file a copy holds is its size and SHA-256 alone, so a record of a million files costs the home a few hundred bytes a file, never its last bytes.
 A file that only grew is told by its last 4 KB and the hash's state at its end, kept only for the `ENDINGS_KEPT`, 1,024, file contents the home read or saw grow most recently and shared by every copy (`Endings`, `src/core/standby/known.ts`): the home then reads and hashes only what the file added.
 Each kept ending's last bytes sit in memory of their own, never a slice of Node's shared buffer pool (`tailAfter`): a slice would keep its whole pool block, 64 KB in Electron, so the 1,024 endings hold about 4 MB, not about 64 MB.
@@ -1785,7 +1792,7 @@ One order names at most 1 GiB of files (`FULL_PART_BYTES`, `src/core/standby/str
 A full copy cut short is taken up again: the next one keeps each file already in place whose hash is still the one named, and before the swap removes what only the attempt before named.
 What an earlier run of the app put there is not trusted, and is put in place again from the blobs.
 A copy further behind than the home keeps takes a full copy again, as does one that a change does not fit.
-An order that fails is asked again after two seconds, then twice as long after each failure in a row, up to the minute between looks over the record, and a copy in sync starts the wait over.
+An order that fails is asked again after two seconds, then twice as long after each failure in a row, up to a minute (`MAX_RETRY_MS`), and a copy in sync starts the wait over.
 The whole wait holds while the home keeps saving: only the computer coming into or going out of reach, or the copy being stopped, ends it sooner.
 An order whose answer is lost may or may not have been applied, so until the computer says again what it holds, each changed file crosses whole, never as what it added.
 

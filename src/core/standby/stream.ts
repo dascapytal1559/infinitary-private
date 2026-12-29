@@ -108,6 +108,7 @@ export type StandbyStreamHost = {
   thread?: LogFolding;
   /** Whether the record's recursive watches run on a thread of their own (`WatchThread`): on Linux unless a test says otherwise. */
   watchApart?: boolean;
+  platform?: NodeJS.Platform;
 };
 
 /**
@@ -161,17 +162,13 @@ type Follower = {
 
 const PIECE = PLACED_COPY_CHUNK_BYTES;
 
-/**
- * How long after one look over the whole record ends the next begins,
- * beside the watch: a system may drop watch events under load, and a look
- * reads only each file's size and time, on the record's own thread.
- */
+/** Fallback look interval on Linux/Windows, and on macOS after a watch fails or is lost. */
 const RESCAN_MS = 60_000;
-/**
- * How long the home first waits before asking a computer that cannot keep a
- * copy yet, or one that refused, again; each failure in a row doubles it, to
- * at most the look over's interval.
- */
+/** Look interval while macOS's file watch is healthy; a silently missed event waits up to 15 minutes. */
+const HEALTHY_MAC_RESCAN_MS = 15 * 60_000;
+/** Longest retry wait after consecutive order failures, kept separate from `HEALTHY_MAC_RESCAN_MS`. */
+const MAX_RETRY_MS = 60_000;
+/** First retry wait before doubling on each failure in a row, up to `MAX_RETRY_MS`. */
 const ASK_AGAIN_MS = 2_000;
 
 /**
@@ -241,6 +238,8 @@ export class StandbyStream {
   private readonly endings = new Endings();
   private flushing = false;
   private rescanTimer: ReturnType<typeof setTimeout> | null = null;
+  private watchHealthy = true;
+  private activation = 0;
   /** The next telling of the windows, for a lag that will stop reading as in sync then (`LIVE_LAG_MS` in `liveLag.ts`). */
   private lagTimer: ReturnType<typeof setTimeout> | null = null;
   /** The look over now running, and the one asked for since, which starts once it ends. */
@@ -665,6 +664,7 @@ export class StandbyStream {
   private activate(): void {
     if (this.active || this.disposed) return;
     this.active = true;
+    this.watchHealthy = true;
     rmSync(this.host.stagingDir, { recursive: true, force: true });
     mkdirSync(join(this.host.stagingDir, "log"), { recursive: true, mode: 0o700 });
     this.stream = randomUUID();
@@ -696,15 +696,30 @@ export class StandbyStream {
     this.snapshotted = this.listSnapshot(looks);
   }
 
+  private watchDegraded(): void {
+    if (!this.watchHealthy) return;
+    this.watchHealthy = false;
+    if (this.rescanTimer) this.lookLater();
+  }
+
   /** The next look, a while after the last one ended, so looks never run back to back. */
   private lookLater(): void {
     if (!this.active || this.disposed) return;
+    if (this.rescanTimer) clearTimeout(this.rescanTimer);
+    const run = this.activation;
+    const ms =
+      (this.host.platform ?? hostPlatform()) === "darwin" && this.watchHealthy
+        ? HEALTHY_MAC_RESCAN_MS
+        : RESCAN_MS;
     const timer = setTimeout(() => {
+      if (this.rescanTimer !== timer) return;
+      this.rescanTimer = null;
       if (!this.watchThread && this.apartPlaces.length) this.watchApart();
       void (this.host.step ?? unstepped)("standby-rescan", () => this.rescan()).finally(() => {
-        if (this.rescanTimer === timer) this.lookLater();
+        if (this.active && !this.disposed && this.activation === run && !this.rescanTimer)
+          this.lookLater();
       });
-    }, RESCAN_MS);
+    }, ms);
     timer.unref?.();
     this.rescanTimer = timer;
   }
@@ -712,6 +727,8 @@ export class StandbyStream {
   private deactivate(): void {
     if (!this.active) return;
     this.active = false;
+    this.activation += 1;
+    this.watchHealthy = true;
     for (const close of this.unwatch.splice(0)) close();
     this.watchThread?.close();
     this.watchThread = null;
@@ -871,7 +888,7 @@ export class StandbyStream {
           ),
           true,
         );
-    const apart = this.host.watchApart ?? hostPlatform() === "linux";
+    const apart = this.host.watchApart ?? (this.host.platform ?? hostPlatform()) === "linux";
     const here = apart ? places.filter((place) => !place.recursive) : places;
     this.unwatch.push(watchHere(here, [...SKIPPED_IN_TASK], this.watchHeard()));
     if (apart) {
@@ -886,9 +903,14 @@ export class StandbyStream {
       touched: (paths) => {
         for (const abs of paths) this.touched(abs);
       },
-      lost: () => void this.rescan(),
-      failed: (dir, why) =>
-        this.host.log(`could not watch ${dir}; the record is looked over instead: ${why}`),
+      lost: () => {
+        this.watchDegraded();
+        void this.rescan();
+      },
+      failed: (dir, why) => {
+        this.watchDegraded();
+        this.host.log(`could not watch ${dir}; the record is looked over instead: ${why}`);
+      },
     };
   }
 
@@ -902,6 +924,7 @@ export class StandbyStream {
       (why) => {
         if (this.watchThread !== thread) return;
         this.watchThread = null;
+        this.watchDegraded();
         // i18n-exempt: a developer log line.
         this.host.log(`${why}; the record is looked over until it is watched again`);
         void this.rescan();
@@ -1191,7 +1214,7 @@ export class StandbyStream {
         }
         // The whole wait, though the home saves meanwhile: only a stop or a change of reach ends it.
         const until = Date.now() + follower.retryMs;
-        follower.retryMs = Math.min(follower.retryMs * 2, RESCAN_MS);
+        follower.retryMs = Math.min(follower.retryMs * 2, MAX_RETRY_MS);
         while (!follower.stopped && !this.disposed && !follower.reachChanged && Date.now() < until)
           await this.sleep(follower, until - Date.now());
       }
