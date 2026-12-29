@@ -123,6 +123,7 @@
   "shellInterrupting": "Przerywanie…",
   "shellKeyReminderHint": "naciśnij go raz, a to zniknie",
   "shellKeyReminderNotTyping": "gdy nie piszesz",
+  "shellLastTurnBringBack": "Przywróć tę notatkę",
   "shellLastTurnFromCommand": "Z polecenia {command}",
   "shellLastTurnInterrupted": "Przerwano",
   "shellLastTurnPictureOnly": "Obraz",

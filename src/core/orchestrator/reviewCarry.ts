@@ -168,6 +168,45 @@ export function acceptedValidationOf(delivery: TaskDelivery | null | undefined, 
   return acceptedValidation(delivery?.liveValidation, head, sameFilesOf(delivery));
 }
 
+/**
+ * What a merge card at `head` still waits for from the task's validation
+ * record. An independent review writes that record even where no live check
+ * was planned, so there the review's pass is all a task below Careful waits
+ * for; `unplanned` marks that answer. A Careful task waits for live proof
+ * whether or not it planned any.
+ */
+export function deliveryProofOf(
+  tasks: Pick<TaskService, "policiesOf">,
+  record: TaskRecord | undefined,
+  head: string,
+): ReturnType<typeof acceptedValidation> & { unplanned?: true } {
+  const delivery = record?.delivery;
+  const validation = delivery?.liveValidation;
+  if (
+    !validation ||
+    validation.scenarioRevision ||
+    tasks.policiesOf(record)?.rigor.value === "reviewed"
+  )
+    return acceptedValidationOf(delivery, head);
+  if (reviewCoversHead(delivery, head))
+    return {
+      unplanned: true,
+      ready: true,
+      // i18n-exempt: served only to the crewmate in show_merge_card's answer
+      reason: "No live validation was planned, and an independent review passed at this version.",
+    };
+  return {
+    unplanned: true,
+    ready: false,
+    // i18n-exempt: served only to the crewmate in show_merge_card's answer
+    reason: "This version needs an independent review that passes.",
+    // i18n-exempt: served only to the crewmate in show_merge_card's answer
+    missing:
+      "No live validation was planned, so this version waits only for its independent review to pass.",
+    by: "reviewer",
+  };
+}
+
 /** The task's recorded proof that waits for a reader, under its same-files rule. */
 export function proofAwaitingReaderOf(
   delivery: TaskDelivery | null | undefined,

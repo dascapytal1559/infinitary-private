@@ -117,6 +117,7 @@
   "shellInterrupting": "중단하는 중…",
   "shellKeyReminderHint": "한 번 누르면 더 이상 보이지 않아요",
   "shellKeyReminderNotTyping": "입력 중이 아닐 때",
+  "shellLastTurnBringBack": "이 알림 다시 꺼내기",
   "shellLastTurnFromCommand": "{command}에서",
   "shellLastTurnInterrupted": "중간에 멈춤",
   "shellLastTurnPictureOnly": "사진",

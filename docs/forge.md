@@ -4835,6 +4835,7 @@ A merge card's Evidence cell opens the retained pictures in the picture viewer, 
 The public description contains only the author's evidence sentence and uploads none of those files.
 Preparing a story and completing its merge card both measure the card as the window will receive it (`cardSizeRefusal`, `docs/card-authoring.md`, "The size check"), and a card past the window's limit is refused to the author with its size, the limit and each part's size, before anything is saved or shown.
 Awaiting live validation and No running surface show their line without a table; no-surface includes the reviewer's reason.
+A task below Careful that planned no live validation shows no validation section once its independent review passes at that version (`deliveryProofOf`), though the review itself wrote a record.
 A story prepared before acceptance must be prepared again before its merge card can show, while older-format stories and changes with no record keep their existing presentation.
 `verification` keeps commands, file names and counts behind How it was checked on both surfaces; nonempty unfinished work folds under Not done.
 The card keeps its risk radar; the pull request gives one line naming dimensions above low and folds the seven-row assessment.
@@ -4986,10 +4987,20 @@ The optional full story carries the full shape itself (`docs/axi-commands/open-s
 It resolves the change from the checkout.
 On direct pull-request delivery, a selected request pins its number: a different checkout or a request no longer open never opens a replacement, and a request that predates saved stories uses its explicit merge review instead.
 To return to the task’s own branch instead, select its change id with `check_change`.
-It does the app's own steps itself: it prepares the story it was given at the committed version, prepares the same words again once live proof was accepted since the story with the same scenarios, opens the pull request with the story or publishes it on the open one, and reads it back.
+It does the app's own steps itself:
+it prepares the story it was given at the committed version,
+prepares the same words again once live proof was accepted since the story with the same scenarios,
+or once the review passed where a task below Careful planned none,
+opens the pull request with the story or publishes it on the open one,
+and reads it back.
 A change that joins a batch of the person's own opens no pull request: the call confirms its story on the pushed branch and reads that branch as the change, as the card call and `check_change` do ("Batches of your own").
 It stops at the first step someone else supplies, and its answer names what it did, the missing step and who supplies it: the crewmate, the reviewer (the host returns the crewmate's report to its open review, and the first mate starts a review when none is open), the first mate, the captain or the checks.
-The live proof step is the soft hold `proof` (`docs/delivery-rigor.md`, "The holds"): the captain's recorded override that passes `proof` at this version passes it, and the card then opens from the story with its validation table as the record reads, awaiting proof included (INF-3883).
+The live proof step waits only for the independent review's pass where a task below Careful planned no live validation; a Careful task waits for accepted proof whenever a review left a record.
+It is the soft hold `proof` (`docs/delivery-rigor.md`,
+"The holds"):
+the captain's recorded override that passes `proof` at this version passes it,
+and the card then opens from the story with its validation table as the record reads,
+awaiting proof included (INF-3883).
 A pull request that carried the story and closed without merging stops it; it neither reopens nor replaces that pull request, and a change that joins a batch of the person's own goes on as its pushed branch instead ("Batches of your own").
 One that merged outside the app shows its merge card with the story it merged with, as below.
 A failed read of the pull request stops the call before the story step, and the answer says the story words it was given were not saved, so the crewmate passes them again: words saved while a merged pull request cannot be read would be a newer revision than the one it merged with.

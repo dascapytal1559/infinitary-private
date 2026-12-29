@@ -66,11 +66,13 @@ import {
 import { checkModels, computerModelCheck, offersModelCheck } from "../settings/modelChecks";
 import { startSecretsMove } from "../settings/secretsMove";
 import { askWrapped } from "../settings/wrappedAsk";
+import { revertGotIt } from "./bringBackNote";
 import { cardReadyForCommands, cardStage } from "./cardStage";
 import { commandRefusal, FIND_A_TASK, type WindowFacts } from "./commandRefusals";
 import { callRefusal, mainMessageRefusal } from "./composer";
 import { landLostFocus, typingWhereFocusRested } from "./focusLanding";
 import { available, modalOpen } from "./focusRecovery";
+import { newestNoteToRevert } from "./gotItMinute";
 import { checkHomeUpdate, homeLeads, useHomeUpdateState } from "./homeUpdateState";
 import { pressInterrupt } from "./interrupt";
 import { noteNativeFocusPress, pressesSoFar } from "./presses";
@@ -669,6 +671,10 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   },
   "firstmate.interrupt": pressInterrupt,
   "message.take-back": () => void useShellStore.getState().takeBackLast(),
+  "cards.bring-back-note": () => {
+    const cardId = newestNoteToRevert(useShellStore.getState().stripPage?.rounds ?? [], Date.now());
+    if (cardId) void revertGotIt(cardId);
+  },
   "settings.runbooks": () => openSettingsAt("runbooks", RUNBOOKS_STOP),
   "settings.community": () => {
     showCommunityTab("find");

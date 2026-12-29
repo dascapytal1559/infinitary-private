@@ -119,6 +119,7 @@
   "shellInterrupting": "Wird unterbrochen …",
   "shellKeyReminderHint": "einmal drücken, dann endet dieser Hinweis",
   "shellKeyReminderNotTyping": "außer beim Tippen",
+  "shellLastTurnBringBack": "Diese Notiz zurückholen",
   "shellLastTurnFromCommand": "Von {command}",
   "shellLastTurnInterrupted": "Unterbrochen",
   "shellLastTurnPictureOnly": "Ein Bild",

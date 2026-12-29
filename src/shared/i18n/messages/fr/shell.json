@@ -121,6 +121,7 @@
   "shellInterrupting": "Interruption…",
   "shellKeyReminderHint": "appuyez une fois et ce rappel s’arrête",
   "shellKeyReminderNotTyping": "hors saisie",
+  "shellLastTurnBringBack": "Ramener cette note",
   "shellLastTurnFromCommand": "Depuis {command}",
   "shellLastTurnInterrupted": "Interrompu",
   "shellLastTurnPictureOnly": "Une image",

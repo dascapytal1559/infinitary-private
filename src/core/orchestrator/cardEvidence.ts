@@ -23,6 +23,7 @@ import {
   cardSubmissionSchema,
   discardsAsk,
 } from "@shared/cards";
+import type { GotItRecord } from "@shared/noteReturn";
 import { cutText } from "@shared/textCut";
 import { z } from "zod";
 import { updateSightingId } from "../storage/cardStore";
@@ -65,6 +66,14 @@ type StageCause = CardObservationPayload<"availability">["cause"];
 type Opened = {
   lifecycle: "started" | "reopened" | "legacy-initial-snapshot";
   predecessor?: string;
+} & NoteReturnMark;
+
+/** What a note brought back keeps of the opening it returns to (`NoteReturns`). */
+export type NoteReturnMark = {
+  /** The press of Got it the return reverses; absent when the note closed before presses were kept. */
+  undoes?: string;
+  /** When its words were last offered before the return. */
+  offeredAt?: number;
 };
 
 type Stamped = { card: Card; offer: boolean; opened?: Opened };
@@ -134,6 +143,7 @@ export class CardEvidence {
       source: CardObservationSource;
       cause: StageCause;
       shown?: Card;
+      returned?: NoteReturnMark | undefined;
     },
   ): void {
     const store = this.host.cardStore;
@@ -145,7 +155,7 @@ export class CardEvidence {
     if (offer) this.noteOffer(card, how.basis, how.source);
     this.noteStage({ head: card, shown: how.shown ?? card }, how.cause, {
       source: how.source,
-      ...(opened ? { opened } : {}),
+      ...(opened ? { opened: { ...opened, ...how.returned } } : {}),
     });
   }
 
@@ -281,6 +291,8 @@ export class CardEvidence {
       answers?: CardAnswer[] | undefined;
       by: "captain" | "firstmate" | "crewmate" | "host";
       evidence?: CardInteractionEvidence | undefined;
+      /** What a note's Got it recorded besides its close. */
+      gotIt?: GotItRecord | undefined;
     },
   ): string | undefined {
     const { lifecycleId, offerId } = shown;
@@ -335,6 +347,7 @@ export class CardEvidence {
         ...(submission?.input ? { input: submission.input } : {}),
         ...(evidence?.carried ? { carried: evidence.carried } : {}),
         ...(evidence?.automatic ? { automatic: evidence.automatic } : {}),
+        ...(input.gotIt ? { gotIt: input.gotIt } : {}),
       },
     });
     return kept ? id : undefined;

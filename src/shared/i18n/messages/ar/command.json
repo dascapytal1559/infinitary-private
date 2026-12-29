@@ -26,6 +26,8 @@
   "commandCallToggleWords": "صوت, تحدث, هاتف, كلام, إنهاء المكالمة",
   "commandCancel": "الإغلاق أو الرجوع",
   "commandCancelWords": "إلغاء, هروب",
+  "commandCardsBringBackNote": "التراجع عن آخر «فهمت»",
+  "commandCardsBringBackNoteWords": "تراجع, إلغاء, فهمت, استعادة, إعادة فتح, ملاحظة, بطاقة",
   "commandCardsCaptureAllow": "السماح للبطاقة بالكاميرا والميكروفون",
   "commandCardsCaptureAllowWords": "بطاقة، كاميرا، ميكروفون، فيديو، تسجيل، التقاط، سماح، تشغيل",
   "commandCardsCaptureNotNow": "رفض الكاميرا والميكروفون للبطاقة",

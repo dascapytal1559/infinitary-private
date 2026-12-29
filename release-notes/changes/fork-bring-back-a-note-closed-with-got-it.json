@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-bring-back-a-note-closed-with-got-it",
+      "kind": "improvement",
+      "title": "Bring back a note closed with Got it",
+      "body": "A note closed with Got it can come back with its thread and files: press the revert icon beside Got it within a minute, or Bring back on the closed note at any time, on your computer, iPhone and iPad.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

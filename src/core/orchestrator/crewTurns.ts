@@ -51,6 +51,7 @@ import { updatePauseLine } from "./crewUpdates";
 import { HeldWords } from "./heldWords";
 import { type BriefPart, briefText } from "./intentBrief";
 import { checkBackAskOnce } from "./jobWakes";
+import { notesBackTold, notesBackToTell } from "./noteReturnTold";
 import { outageFailedWake, type SameComputer } from "./outageWakes";
 import { commitLiveTurn } from "./personalCommit";
 import { dropOlderNotices, isPriorityNotice } from "./priorityNotice";
@@ -241,6 +242,8 @@ export class CrewTurns {
     // reports again instead of redoing the work.
     const kept = this.keptReportToTell(task);
     const told: ToldPrompt = { kept: kept !== undefined };
+    // A note the captain brought back after its author read their Got it.
+    const notesBack = notesBackToTell(this.core, task.id);
     // A fold since the last input is told ahead of the words that came after it.
     const fold = this.core.sessions.foldToTell(task);
     // A retry leaves out the words its conversation already holds from the
@@ -276,6 +279,7 @@ export class CrewTurns {
         label: task.key || task.id,
         ...(leading.length > 0 ? { leading: laneTurnText(leading) } : {}),
         ...(kept !== undefined ? { kept } : {}),
+        ...(notesBack ? { notesBack: notesBack.text } : {}),
         ...(fold !== undefined ? { fold } : {}),
         lane: laneText,
         laneIds,
@@ -369,7 +373,10 @@ export class CrewTurns {
       // Kept guidance is noted delivered once the session took it. A session on another computer
       // took it only when its read names this prompt's order (`CrewSteer.readInput`): its answer
       // comes for a turn an update stopped before its model, and can come after the turn ended.
-      const taken = () => this.noteKeptGuidance(task.id, ids, options.announce === true);
+      const taken = () => {
+        this.noteKeptGuidance(task.id, ids, options.announce === true);
+        notesBackTold(this.core, task.id, notesBack);
+      };
       const readsLater = task.session?.answersPrompts === true;
       if (!readsLater) taken();
       this.core.steer.handPrompt(

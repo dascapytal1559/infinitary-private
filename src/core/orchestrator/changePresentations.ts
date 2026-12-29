@@ -71,7 +71,7 @@ import { filledSections, type RankedCardSection, unansweredAsk } from "./storySe
 import { batchSquash, observedSquashSource, publishedSquash, squashReading } from "./storySquash";
 import { StoryValidation, withKeptEvidence } from "./storyValidation";
 
-export type PresentationLedger = Pick<TaskService, "get"> & {
+export type PresentationLedger = Pick<TaskService, "get" | "policiesOf"> & {
   delivery: Pick<
     TaskService["delivery"],
     | "changePresentation"
@@ -111,6 +111,13 @@ type ReadStartingCommit = (taskId: string, base: string, head: string) => Promis
 // i18n-exempt: refusal served only to the crewmate
 export const parseStory = (input: unknown): ChangePresentation =>
   parseWithZodRefusal(changePresentationSchema, input, { prefix: "story", lead: "Story refused" });
+
+/** The binding of a story that takes no publication of its own. */
+const ownBinding = (story: ChangePresentation) => ({
+  revision: story.revision,
+  head: story.head,
+  contentHash: presentationContentHash(story),
+});
 
 export class ChangePresentations {
   private readonly proof: StoryValidation;
@@ -156,7 +163,7 @@ export class ChangePresentations {
       ) => Promise<PresentationFile[]>;
     },
   ) {
-    this.proof = new StoryValidation((id) => options.tasks.get(id), options.mediaDir);
+    this.proof = new StoryValidation(options.tasks, options.mediaDir);
     this.attachments = new StoryAttachments({
       tasks: options.tasks,
       mediaDir: options.mediaDir,
@@ -381,11 +388,7 @@ export class ChangePresentations {
                 receipts,
                 ...(localPresentation(destination)
                   ? {
-                      completion: {
-                        revision,
-                        head: story.head,
-                        contentHash: presentationContentHash(story),
-                      },
+                      completion: ownBinding(story),
                     }
                   : // The local merge's binding ends with the local story it named.
                     leavesLocal
@@ -493,7 +496,7 @@ export class ChangePresentations {
             assertBranchStoryAddress(story.destination, opening.branchOrigin());
           return {
             ...this.required(record),
-            completion: { revision, head: story.head, contentHash: presentationContentHash(story) },
+            completion: ownBinding(story),
           };
         },
         at,
@@ -858,7 +861,8 @@ export class ChangePresentations {
    * The newest story again, its words unchanged, once live validation was
    * accepted after it was prepared with the same scenarios (show_merge_card,
    * INF-3717 piece 2): a new revision whose validation summary is the one
-   * accepted now. Undefined when nothing needs it: no live validation on the
+   * accepted now, or that shows none once a passed review is all the version
+   * needed (`deliveryProofOf`). Undefined when nothing needs it: no live validation on the
    * story, proof not accepted yet, the story at another version, a write
    * still being reconciled, or the summary already current. Scenarios that
    * changed refuse, since only the crewmate can write their public rows.
@@ -872,10 +876,10 @@ export class ChangePresentations {
       if ((await this.options.head(taskId)) !== newest.head) return undefined;
       const current = this.proof.validationAt(taskId, newest.head);
       if (
-        !current ||
-        (!current.verdict && !this.proof.repairValidationRequired(taskId, newest.head)) ||
-        (current.revision === newest.liveValidation.revision &&
-          current.label === newest.liveValidation.label)
+        current &&
+        ((!current.verdict && !this.proof.repairValidationRequired(taskId, newest.head)) ||
+          (current.revision === newest.liveValidation.revision &&
+            current.label === newest.liveValidation.label))
       )
         return undefined;
       const story = parseStory({
@@ -889,6 +893,8 @@ export class ChangePresentations {
         (old) => ({
           ...this.required(old),
           revisions: [...this.required(old).revisions, story],
+          // No later step publishes a local story, so its binding moves with the new revision.
+          ...(localPresentation(story.destination) ? { completion: ownBinding(story) } : {}),
         }),
         { number: storyNumberOf(record) },
       );

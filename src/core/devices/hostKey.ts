@@ -7,7 +7,7 @@ import { addressParts, type RemoteLoginReach, type RemoteLoginRefusal } from "@s
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
 import { type HostKey, preferHostKey, RSA_HOST_KEY_ALGORITHMS, sshPathWord } from "./hostTrust";
-import { type SshProgram, sshEnv, systemSshTool } from "./ssh";
+import { type SshProgram, sshEnv, stopSsh, systemSshTool } from "./ssh";
 
 /**
  * The other Mac's check line, read without signing in (docs/devices.md,
@@ -427,7 +427,7 @@ function run(
     child.stderr?.on("data", (chunk: Buffer) => {
       stderr += chunk.toString("utf8");
     });
-    const timer = setTimeout(() => child.kill("SIGTERM"), timeoutMs);
+    const timer = setTimeout(() => stopSsh(child), timeoutMs);
     timer.unref?.();
     let settled = false;
     const finish = (code: number | null) => {

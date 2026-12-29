@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { chmodSync, mkdtempSync, rmSync } from "node:fs";
 import { join, win32 } from "node:path";
 import type { Writable } from "node:stream";
@@ -150,6 +150,36 @@ export function sshEnv(): NodeJS.ProcessEnv {
   return env;
 }
 
+const STOP_GRACE_MS = 2_000;
+
+/**
+ * Stops one ssh, by force when it ignores the ask, and lets go of its output
+ * once it has gone: a program its proxy started can hold that output open, and
+ * waiting for it would leave the caller with no answer. Only ssh itself is
+ * stopped, so such a program may run on until it ends by itself. Stopping its
+ * process group would also cut a connection the person's own settings share
+ * (`ControlPersist`): it detaches, but the proxy it runs through stays in the
+ * group.
+ */
+export function stopSsh(child: ChildProcess): void {
+  const letGo = () => {
+    child.stdout?.destroy();
+    child.stderr?.destroy();
+  };
+  if (child.exitCode !== null || child.signalCode !== null) {
+    letGo();
+    return;
+  }
+  const force = setTimeout(() => child.kill("SIGKILL"), STOP_GRACE_MS);
+  force.unref();
+  child.once("exit", () => {
+    clearTimeout(force);
+    // One more turn of the event loop reads what ssh said as it exited, such as its refusal.
+    setImmediate(() => setImmediate(letGo));
+  });
+  child.kill("SIGTERM");
+}
+
 /** Runs one remote command over the captain's own SSH; never rejects for what the other Mac answered. */
 export function runSsh(options: RunSshOptions): Promise<SshResult> {
   const signal = options.ssh.remoteAccessSignal?.();
@@ -167,12 +197,10 @@ export function runSsh(options: RunSshOptions): Promise<SshResult> {
     let stopped: SshResult["stopped"];
     let settled = false;
     let idle: ReturnType<typeof setTimeout> | undefined;
-    let force: ReturnType<typeof setTimeout> | undefined;
     const stop = (why: NonNullable<SshResult["stopped"]>) => {
-      stopped ??= why;
-      child.kill("SIGTERM");
-      force ??= setTimeout(() => child.kill("SIGKILL"), 2_000);
-      force.unref();
+      if (stopped) return;
+      stopped = why;
+      stopSsh(child);
     };
     let transferring = options.idleTimeoutMs !== undefined;
     let backstop: ReturnType<typeof setTimeout> | undefined;
@@ -226,7 +254,6 @@ export function runSsh(options: RunSshOptions): Promise<SshResult> {
       settled = true;
       if (backstop) clearTimeout(backstop);
       if (idle) clearTimeout(idle);
-      if (force) clearTimeout(force);
       child.stdin?.destroy();
       void input.finally(() => resolve({ code, stdout, stderr, ...(stopped ? { stopped } : {}) }));
     };
@@ -429,9 +456,7 @@ export class SshMaster {
     if (await within(this.exited, graceMs)) return this.exited;
     await this.request(["-O", "exit"]);
     if (await within(this.exited, 1_000)) return this.exited;
-    this.child.kill("SIGTERM");
-    if (await within(this.exited, 2_000)) return this.exited;
-    this.child.kill("SIGKILL");
+    stopSsh(this.child);
     return this.exited;
   }
 

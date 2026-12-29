@@ -12,7 +12,7 @@ extension ReadOnlySession {
         PhoneContract.cardLabelFacts,
         PhoneContract.automationStartsTask,
         PhoneContract.automationStartTaskCap,
-        PhoneContract.pastCardFiles, PhoneContract.crewmateTranscriptTails,
+        PhoneContract.pastCardFiles, PhoneContract.bringBackNote, PhoneContract.crewmateTranscriptTails,
         PhoneContract.homeMoveReachPhone,
         PhoneContract.liveVoiceSources, PhoneContract.callVoiceMoves, PhoneContract.callVoiceHeldPresses, PhoneContract.callHoldChange,
         PhoneContract.callVoiceCardIds, PhoneContract.callVoiceSections,

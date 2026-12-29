@@ -537,6 +537,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
             ? invoke("inf:cards:note-done", cardId, submission, value)
             : invoke("inf:cards:note-done", cardId, submission),
         ),
+      bringBack: (cardId) => invoke("inf:cards:bring-back", cardId),
       onCards: (listener) => subscribe("inf:cards", listener),
       seen: (cardId, offerId) => invoke("inf:cards:seen", cardId, offerId),
       seenUpdate: (cardId, lifecycleId, updateId) =>

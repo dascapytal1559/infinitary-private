@@ -6,7 +6,7 @@ import { join } from "node:path";
 import type { RemoteLoginRefusal } from "@shared/remoteLogin";
 import { cutTextEnd } from "@shared/textCut";
 import { FAR_SYSTEMS } from "./farSystems";
-import { SSH_FAILED, SSH_OPTIONS, type SshProgram, sshArguments, sshEnv } from "./ssh";
+import { SSH_FAILED, SSH_OPTIONS, type SshProgram, sshArguments, sshEnv, stopSsh } from "./ssh";
 import { sshRefusal } from "./sshRefusal";
 
 /**
@@ -209,7 +209,7 @@ export async function placeOwnKey(options: PlaceKeyOptions): Promise<PlaceKeyOut
         }
         if (held.length > KEEP_BYTES) held = "";
       });
-      const timer = setTimeout(() => child.kill("SIGTERM"), options.timeoutMs ?? PLACE_TIMEOUT_MS);
+      const timer = setTimeout(() => stopSsh(child), options.timeoutMs ?? PLACE_TIMEOUT_MS);
       timer.unref?.();
       let settled = false;
       const finish = (code: number | null) => {

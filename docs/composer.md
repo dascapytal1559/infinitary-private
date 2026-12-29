@@ -229,6 +229,17 @@ A round is one thing the captain did and what came back: a message and the reply
   A line whose `askId` names neither round is not drawn.
   A round from a core without the change carries no `askId` or `sentAt`, and draws no revert icon.
   The iPhone and iPad app offers the same take back and replacement: the revert icon beside the newest bubble, and a long press on it for Revert your last message and Edit your last message, which recalls the words as Up does (`docs/ios.md`, "Talk and tasks").
+- **Bringing back a note.**
+  A press of Got it keeps a revert icon beside it for one minute (INF-1283's plan; `NOTE_UNDO_WINDOW_MS`), the same `undo-2` icon button as a message's, labeled Bring back this note.
+  It is always drawn, in `--fg-2`, since the note it returns is already out of sight.
+  Each press keeps its own minute, so the icon stays on an older press when a newer round follows, and every Got it in the Conversation shows it for that press's minute.
+  Pressing it returns the same note to the front of the stack with its thread, files and reply field.
+  The press then reads Reverted before its bubble, which drops to 4% with its words struck, as a message taken back does.
+  Revert your last Got it (`cards.bring-back-note`, `docs/keyboard.md`) does the same from command search for the newest press inside its minute.
+  Past the minute the press opens the closed note, whose Bring back button has no time limit.
+  A note that stays closed says why above that button, and for the icon and the command under the message box.
+  Done on a saved answer and a decision's choices show no icon.
+  What the return reverses is in `docs/card-threads.md`, "Bringing back a note".
 - **What stays.**
   A message sent becomes the newest round at once (`user_turn`, which carries its `askId` and `sentAt`, so a message sent from a card, the command or the phone can be taken back too), the round it follows becomes the older one, and the round before that leaves; one sent while the first mate is busy keeps the spinning mark.
   After a spoken message the window reads the last turn again, since a call's request may have replaced the round it follows (`docs/live-voice.md`, "The bridge").

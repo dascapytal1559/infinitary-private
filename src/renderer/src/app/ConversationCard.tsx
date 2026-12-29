@@ -32,6 +32,7 @@ import { GroupedPills } from "../design/core/GroupedPills";
 import { standsAtEnd, useWindowedRows } from "../design/core/windowedRows";
 import { focusWithRing } from "../design/focus";
 import { SpokenMark } from "../design/voice/CallControls";
+import { changesOff } from "../devices/viewWords";
 import { CallLine, useKeptCalls } from "./conversationCalls";
 import {
   type ConversationLoaded,
@@ -40,7 +41,8 @@ import {
   keptConversationVisit,
   useConversationReads,
 } from "./conversationVisit";
-import { MateMark } from "./LastTurn";
+import { noteToRevert, useRevertEnds } from "./gotItMinute";
+import { BringBackControl, MateMark } from "./LastTurn";
 import { conversationHeading } from "./lastTurnWords";
 import { conversationFocus, focusHoldsBack, useProjectFocus } from "./projectFocus";
 import type { ConversationEntry, ConversationView } from "./stack";
@@ -254,6 +256,7 @@ function You({
   through,
   spoken = false,
   takenBack = false,
+  bringBack,
   replaces,
   sent,
   files,
@@ -268,6 +271,8 @@ function You({
   spoken?: boolean;
   /** The captain took it back: struck, after a quiet Reverted mark. */
   takenBack?: boolean;
+  /** The note this press of Got it closed, while its revert icon stands beside it. */
+  bringBack?: string | undefined;
   /** The words of the message it replaced, folded under an Edited mark. */
   replaces?: string | undefined;
   /** What it sent beside the words, drawn under them. */
@@ -283,6 +288,7 @@ function You({
             {m.shellLastTurnFromCommand({ command: CAPTAIN_COMMAND })}
           </span>
         )}
+        {bringBack && <BringBackControl cardId={bringBack} className="conversation-bring-back" />}
         {takenBack && (
           <span className="conversation-through" data-conversation-reverted="">
             {m.shellLastTurnReverted()}
@@ -411,6 +417,7 @@ function RoundView({
   working: boolean;
   onOpen: (cardId: string) => void;
 }) {
+  const mayChange = useShellStore((s) => !changesOff(s.thisMac));
   if (round.kind === "message") {
     const reply = round.reply;
     return (
@@ -444,6 +451,8 @@ function RoundView({
         <You
           words={m.shellConversationChose({ label: round.label })}
           spoken={round.spoken === true}
+          takenBack={round.takenBack === true}
+          bringBack={mayChange ? noteToRevert(round, Date.now()) : undefined}
           sent={round.sent}
           files={round.files}
         />
@@ -718,6 +727,7 @@ export function ConversationCard({
   const landingOn = useRef<string | null>(null);
 
   const rounds = loaded?.rounds ?? NO_ROUNDS;
+  useRevertEnds(rounds);
   const everything = view === "everything";
   const turns = useCallTurns();
   // Where the rounds read so far begin, while older ones remain.

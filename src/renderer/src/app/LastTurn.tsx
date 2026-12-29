@@ -21,7 +21,10 @@ import { IconButton, useRestLabel } from "../design";
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { useWholeWords } from "../design/core/wholeWords";
 import { SpokenMark } from "../design/voice/CallControls";
+import { changesOff } from "../devices/viewWords";
+import { revertGotIt } from "./bringBackNote";
 import { useConversationReads } from "./conversationVisit";
+import { noteToRevert, useRevertEnds } from "./gotItMinute";
 import { useCommandKeys } from "./keyHints";
 import {
   fadeKey,
@@ -190,6 +193,35 @@ function RevertControl({ onRevert }: { onRevert: () => void }) {
       onClick={(event) => {
         event.stopPropagation();
         onRevert();
+      }}
+    >
+      {REVERT_GLYPH}
+    </IconButton>
+  );
+}
+
+/**
+ * The same icon beside a press of Got it, for that press's own minute
+ * (docs/composer.md, "Bringing back a note"): always drawn, since a press by
+ * mistake is noticed only after its note has gone.
+ */
+export function BringBackControl({
+  cardId,
+  className,
+}: {
+  cardId: string;
+  className?: string | undefined;
+}) {
+  return (
+    <IconButton
+      label={m.shellLastTurnBringBack()}
+      size={20}
+      className={className}
+      style={{ padding: 0, flex: "none" }}
+      data-bring-back={cardId}
+      onClick={(event) => {
+        event.stopPropagation();
+        void revertGotIt(cardId);
       }}
     >
       {REVERT_GLYPH}
@@ -530,6 +562,7 @@ export function LastTurnRound({
   press,
   opens = {},
   onRevert,
+  bringBack,
 }: {
   round: LastRound;
   /** The Firstmate works on the newest round. */
@@ -566,6 +599,8 @@ export function LastTurnRound({
   opens?: ConversationEntry | null;
   /** The newest message may still be taken back: the revert control stands beside it. */
   onRevert?: () => void;
+  /** The note this press of Got it closed, while its revert icon stands beside it. */
+  bringBack?: string | undefined;
 }) {
   const writing = useShellStore((s) => s.firstmateWriting);
   const stopping = useShellStore((s) => s.firstmateTurn?.stopping === true);
@@ -631,6 +666,9 @@ export function LastTurnRound({
           />
         ) : null}
         {onRevert && !act && !older && !leaving ? <RevertControl onRevert={onRevert} /> : null}
+        {bringBack && !leaving && !fading ? (
+          <BringBackControl cardId={bringBack} className="bring-back" />
+        ) : null}
         {round.takenBack ? (
           <span className="reverted" data-last-turn-reverted="">
             {m.shellLastTurnReverted()}
@@ -768,6 +806,7 @@ function StripRoundView({
   dissolving = false,
   announce = false,
   onRevert,
+  bringBack,
 }: {
   shown: Shown;
   busy: boolean;
@@ -776,6 +815,7 @@ function StripRoundView({
   dissolving?: boolean;
   announce?: boolean;
   onRevert?: () => void;
+  bringBack?: string | undefined;
 }) {
   const { strip, older } = shown;
   const press = strip.kind === "turn" ? strip.press : undefined;
@@ -813,11 +853,12 @@ function StripRoundView({
     <LastTurnRound
       round={
         strip.kind === "choice"
-          ? { you: strip.label, reply: null }
+          ? { you: strip.label, reply: null, ...(strip.takenBack ? { takenBack: true } : {}) }
           : { you: strip.you, reply: null, ...(strip.files ? { files: strip.files } : {}) }
       }
       busy={busy}
       act={strip.kind}
+      bringBack={bringBack}
       {...common}
     />
   );
@@ -846,6 +887,7 @@ export function LastTurn() {
     const id = window.setTimeout(() => setTick((tick) => tick + 1), wait);
     return () => window.clearTimeout(id);
   }, [turn]);
+  useRevertEnds(page?.rounds);
   const revertAsk = revertControlFor(turn, Date.now(), thisMac);
   const conversationShown = useConversationShown();
   const cardsView = useConversationReads((s) => s.view === "cards");
@@ -1039,6 +1081,11 @@ export function LastTurn() {
               {...(revertAsk && "round" in shown.strip && shown.strip.round?.askId === revertAsk
                 ? { onRevert: () => void takeBackLast() }
                 : {})}
+              bringBack={
+                shown.strip.kind === "turn" || changesOff(thisMac)
+                  ? undefined
+                  : noteToRevert(shown.strip, Date.now())
+              }
             />
           </div>
         ),

@@ -248,6 +248,28 @@ describe("a round of the last turn above the input", () => {
     expect(markup(() => {}, true)).not.toContain("data-last-turn-revert");
   });
 
+  // The captain's "we cant seem to bring back notes that we accidentally "Got it" on", and the
+  // preview they approved: the icon stands beside the press, and a reverted press reads Reverted.
+  it("puts a revert icon beside a press of Got it whose note may come back, on the older round too, and marks a press reversed", () => {
+    const press = (more: Partial<Parameters<typeof LastTurnRound>[0]>, takenBack = false) =>
+      renderToStaticMarkup(
+        <LastTurnRound
+          round={{ you: "Got it", reply: null, ...(takenBack ? { takenBack } : {}) }}
+          busy={false}
+          act="choice"
+          card={{ id: "card-meter", title: "The meter reads kilowatt hours" }}
+          {...more}
+        />,
+      );
+    for (const older of [false, true])
+      expect(press({ bringBack: "card-meter", older })).toMatch(
+        /<button[^>]*aria-label="Bring back this note"[^>]*data-bring-back="card-meter"|<button[^>]*data-bring-back="card-meter"[^>]*aria-label="Bring back this note"/,
+      );
+    expect(press({})).not.toContain("data-bring-back");
+    expect(press({})).not.toContain("Reverted");
+    expect(press({}, true)).toMatch(/data-last-turn-reverted="">Reverted</);
+  });
+
   it("marks a taken-back message, and says so in its line when no turn read it", () => {
     const unread = render({
       you: "Delete the old logs",

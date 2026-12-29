@@ -20,6 +20,7 @@ import type { InvokeRequest } from "@shared/ipc";
 import { SHARE_AGREEMENT_FIELD, SHARE_AGREEMENT_VALUE } from "@shared/listingShare";
 import { tickedRequests } from "@shared/liveValidation";
 import { heldMerges } from "@shared/mergeHeld";
+import type { BringBackNoteResult } from "@shared/noteReturn";
 import { isTurnReferencedFile } from "@shared/pictureSets";
 import { keptDraftOfAnswers } from "@shared/putOff";
 import { asksSecondRead } from "@shared/reviewAdvice";
@@ -72,6 +73,7 @@ import { type CardStillAsking, stillAskingOf } from "./keepsOpen";
 import { standingAuthorization } from "./mergeAuthorization";
 import { MergeCardActions } from "./mergeCardActions";
 import { filesRefusal as taskFilesRefusal } from "./messageHandover";
+import { withdrawGotItTold } from "./noteReturnTold";
 import { PlanCritiques } from "./planCritiques";
 import type { ProjectFilter } from "./projectFilter";
 import { ReviewAdvices } from "./reviewAdvices";
@@ -1541,6 +1543,22 @@ export class CardActions {
       .catch((caught: unknown) => {
         console.warn("[crew] answer's Done not delivered:", caught);
       });
+  }
+
+  /**
+   * The captain brings back a note they closed with Got it, by its revert
+   * icon, its Bring back button, their command, or the first mate on their
+   * words (docs/card-threads.md, "Bringing back a note"). A note already up
+   * is only shown.
+   */
+  bringBackNote(cardId: string): BringBackNoteResult {
+    const returned = this.core.cards.bringBack(cardId);
+    if ("refusal" in returned) return returned;
+    if (returned.note) {
+      withdrawGotItTold(this.core, returned.note);
+      this.core.hooks().asksMoved?.();
+    }
+    return { card: returned.card };
   }
 
   /**

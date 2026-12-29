@@ -117,6 +117,7 @@
   "shellInterrupting": "Đang ngắt…",
   "shellKeyReminderHint": "nhấn một lần để ẩn gợi ý này",
   "shellKeyReminderNotTyping": "khi không gõ chữ",
+  "shellLastTurnBringBack": "Đưa ghi chú này trở lại",
   "shellLastTurnFromCommand": "Từ {command}",
   "shellLastTurnInterrupted": "Đã ngắt",
   "shellLastTurnPictureOnly": "Một ảnh",

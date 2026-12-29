@@ -90,7 +90,10 @@ struct PhoneConversationSheet: View {
     /// The strip round pressed to open it, brought into view once read.
     let landing: String?
     let openCard: (String) -> Void
+    let bringBackNote: (String) -> Void
     @Environment(\.dismiss) private var dismiss
+    /// Moves on as a press of Got it leaves its minute, which draws the icons again.
+    @State private var now = Date()
     @State private var position: String?
     @State private var pending: String?
 
@@ -125,6 +128,11 @@ struct PhoneConversationSheet: View {
             position = shown.first { $0.id == pressed }?.id ?? model.place ?? shown.first?.id
         }
         .onDisappear { model.place = position }
+        .task(id: PressesReading(presses: model.rounds.filter(\.bringBack).map(\.id), at: now)) {
+            guard let left = PhoneNoteReturn.nextEnd(model.rounds) else { return }
+            try? await Task.sleep(for: left)
+            if !Task.isCancelled { now = Date() }
+        }
         // Read on opening, again whenever the newest rounds changed or the project focus moved, once the computer is
         // back in reach after a read that could not finish, and for a reading the composer started afresh while the
         // sheet stayed up.
@@ -138,6 +146,8 @@ struct PhoneConversationSheet: View {
             }
         }
     }
+
+    private struct PressesReading: Equatable { let presses: [String]; let at: Date }
 
     private struct ReadKey: Equatable {
         let revision: Int
@@ -175,7 +185,9 @@ struct PhoneConversationSheet: View {
                     let before = index > 0 ? oldestFirst[index - 1] : nil
                     PhoneConversationRoundView(shown: round, before: before,
                                                working: session.firstmateBusy && round.id == newestMessage,
-                                               call: session.call, openCard: openCard)
+                                               call: session.call, openCard: openCard,
+                                               noteToRevert: session.canChange ? PhoneNoteReturn.revertible(round.round, now: max(now, Date())) : nil,
+                                               bringBackNote: bringBackNote)
                         .id(round.id)
                 }
             }
@@ -269,6 +281,9 @@ private struct PhoneConversationRoundView: View {
     let working: Bool
     let call: PhoneCall
     let openCard: (String) -> Void
+    /// The note this press of Got it closed, while its revert icon stands beside it.
+    let noteToRevert: String?
+    let bringBackNote: (String) -> Void
     @State private var showsReplaced = false
 
     var body: some View {
@@ -342,6 +357,9 @@ private struct PhoneConversationRoundView: View {
                 }
                 // A message taken back reads Reverted before its struck bubble, as on the strip and the Mac.
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    if let noteToRevert {
+                        PhoneNoteReturnButton { bringBackNote(noteToRevert) }.accessibilityIdentifier("conversation-bring-back")
+                    }
                     if struck {
                         Text(PhoneMessages.shellLastTurnReverted()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                             .fixedSize().accessibilityIdentifier("conversation-reverted")

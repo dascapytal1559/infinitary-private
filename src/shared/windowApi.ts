@@ -117,6 +117,7 @@ import type { ModelCheck } from "./modelCheck";
 import type { ModelSlotsView, ReasoningChoice, Slot } from "./modelSlots";
 import type { SwitchOptions } from "./modelSwitch";
 import type { NearbyMacsView } from "./nearbyMacs";
+import type { BringBackNoteResult } from "./noteReturn";
 import type { NotificationsSetting, NotifyCards } from "./notificationsSetting";
 import type { ObserveSessionDetail, ObserveSessionSummary } from "./observe";
 import type { OwnList, OwnListRemoval } from "./ownList";
@@ -907,6 +908,8 @@ export type FirstmateApi = SignInsApi & {
       submission?: CardSubmission,
       value?: { answers: CardAnswer[] },
     ) => Promise<{ ok: true }>;
+    /** Brings back a note closed with Got it; answers the card now up, or why it stays closed. */
+    bringBack: (cardId: string) => Promise<BringBackNoteResult>;
     onCards: (listener: (cards: Card[]) => void) => () => void;
     /** The stage showed the captain this version (offer) of the card. */
     seen: (cardId: string, offerId: string) => Promise<{ ok: true }>;

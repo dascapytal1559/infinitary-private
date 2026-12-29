@@ -1346,6 +1346,21 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandMessageTakeBackWords());
     },
   },
+  // Bringing back the note of the newest Got it within its minute
+  // (docs/composer.md "Bringing back a note"): chosen by name, with no default key.
+  "cards.bring-back-note": {
+    get label() {
+      return m.commandCardsBringBackNote();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "close",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandCardsBringBackNoteWords());
+    },
+  },
   "settings.runbooks": {
     get label() {
       return m.commandSettingsRunbooks();

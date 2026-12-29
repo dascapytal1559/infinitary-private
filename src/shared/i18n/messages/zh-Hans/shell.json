@@ -117,6 +117,7 @@
   "shellInterrupting": "正在中断…",
   "shellKeyReminderHint": "按一次后不再显示",
   "shellKeyReminderNotTyping": "不在打字时",
+  "shellLastTurnBringBack": "拿回这张便笺",
   "shellLastTurnFromCommand": "来自 {command}",
   "shellLastTurnInterrupted": "已中断",
   "shellLastTurnPictureOnly": "一张图片",

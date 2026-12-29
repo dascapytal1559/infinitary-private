@@ -26,6 +26,8 @@
   "commandCallToggleWords": "音声, 話す, 電話, しゃべる, 切る",
   "commandCancel": "閉じる、または戻る",
   "commandCancelWords": "キャンセル, エスケープ",
+  "commandCardsBringBackNote": "最後の「了解」を取り消す",
+  "commandCardsBringBackNoteWords": "取り消し, 元に戻す, 了解, 戻す, もう一度開く, お知らせ, カード",
   "commandCardsCaptureAllow": "カードのカメラとマイクを許可",
   "commandCardsCaptureAllowWords": "カード, カメラ, マイク, ビデオ, 録画, 録音, 許可, オン",
   "commandCardsCaptureNotNow": "カードのカメラとマイクを許可しない",

@@ -290,8 +290,9 @@ struct PhoneCardPane: View {
     var line: String? { problem ?? side.refused ?? (phoneOnItsSide(verticalSize) ? session.takenBack[card.id] : nil) }
 
     var hasFoot: Bool {
-        !card.actions.isEmpty || line != nil || takesReply || factsHost != nil || !messages.isEmpty
+        !card.actions.isEmpty || line != nil || takesReply || factsHost != nil || !messages.isEmpty || mayBringBack
     }
+    var mayBringBack: Bool { session.canChange && card.value["bringBack"].flag }
     var hasBack: Bool { Self.hasBack(card, messages) }
     var showsBack: Bool { turned && hasBack }
     /// The thread's lines the captain neither wrote nor read, on this or any device, which the bar's dot and the latest

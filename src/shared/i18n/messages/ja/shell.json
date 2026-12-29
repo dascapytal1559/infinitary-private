@@ -117,6 +117,7 @@
   "shellInterrupting": "中断しています…",
   "shellKeyReminderHint": "一度押すとこの表示は出なくなります",
   "shellKeyReminderNotTyping": "入力中以外",
+  "shellLastTurnBringBack": "このお知らせを戻す",
   "shellLastTurnFromCommand": "{command} から",
   "shellLastTurnInterrupted": "中断しました",
   "shellLastTurnPictureOnly": "画像",

@@ -119,6 +119,7 @@
   "shellInterrupting": "Interrupting…",
   "shellKeyReminderHint": "press it once and this stops",
   "shellKeyReminderNotTyping": "when not typing",
+  "shellLastTurnBringBack": "Bring back this note",
   "shellLastTurnFromCommand": "From {command}",
   "shellLastTurnInterrupted": "Interrupted",
   "shellLastTurnPictureOnly": "A picture",

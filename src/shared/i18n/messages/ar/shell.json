@@ -127,6 +127,7 @@
   "shellInterrupting": "جارٍ المقاطعة…",
   "shellKeyReminderHint": "اضغطه مرة واحدة ولن يظهر هذا بعدها",
   "shellKeyReminderNotTyping": "في غير أثناء الكتابة",
+  "shellLastTurnBringBack": "استعادة هذه الملاحظة",
   "shellLastTurnFromCommand": "من {command}",
   "shellLastTurnInterrupted": "تمت المقاطعة",
   "shellLastTurnPictureOnly": "صورة",

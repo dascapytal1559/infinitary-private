@@ -173,6 +173,45 @@ describe("a past card on the stage", () => {
     expect(html).not.toContain("data-card-reply");
   });
 
+  // The captain's answer on bringing back a note closed with Got it was "Both": a quick undo, and
+  // a button on the closed note with no time limit.
+  it("gives a note closed with Got it one live button, Bring back, and no other past card one", () => {
+    const closed: PastCard = {
+      ...past,
+      actions: [],
+      ending: {
+        how: "chose",
+        at: past.ending.at,
+        actionId: "note-done",
+        label: "Got it",
+        by: "captain",
+      },
+    };
+    const live = (card: PastCard, onBringBack?: () => Promise<string | null>) =>
+      find(
+        parseDocument(
+          renderToStaticMarkup(
+            <PastCardColumn
+              past={card}
+              theme="dark"
+              width="100%"
+              size="regular"
+              onBringBack={onBringBack}
+            />,
+          ),
+        ) as unknown as Node,
+        (n) => n.name === "button" && "data-past-bring-back" in (n.attribs ?? {}),
+      );
+    const bringBack = async () => null;
+    const shown = live({ ...closed, bringBack: true }, bringBack);
+    expect(shown.map(textOf)).toEqual([expect.stringContaining("Bring back")]);
+    expect(shown[0]?.attribs).not.toHaveProperty("disabled");
+    // A window that may change nothing, a note the home does not offer, and a decision.
+    expect(live({ ...closed, bringBack: true })).toEqual([]);
+    expect(live(closed, bringBack)).toEqual([]);
+    expect(live(past, bringBack)).toEqual([]);
+  });
+
   it("draws the thread read-only: its messages and no reply row or close", () => {
     const html = renderToStaticMarkup(<PastThreadColumn past={past} width={300} />);
     const root = parseDocument(html) as unknown as Node;

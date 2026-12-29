@@ -264,6 +264,13 @@ describe("command search's list", () => {
       { id: "browser.card", label: "Back to the card", keys: undefined, refusal: null },
       // INF-6337: the conversation is where a person finds their recent cards.
       { id: "firstmate.reply", label: "Open the conversation", keys: undefined, refusal: null },
+      // INF-1296's plan: the note a Got it closed comes back by name too.
+      {
+        id: "cards.bring-back-note",
+        label: "Revert your last Got it",
+        keys: undefined,
+        refusal: null,
+      },
       { id: "cards.go-to", label: "Go to a card", keys: undefined, refusal: null },
       // The approved section plan: Go to a section is found by the card's name too.
       {
@@ -313,6 +320,7 @@ describe("command search's list", () => {
       ["cards.show-cards", undefined],
       ["browser.card", undefined],
       ["firstmate.reply", undefined],
+      ["cards.bring-back-note", undefined],
       ["cards.go-to", undefined],
       ["cards.show-section", undefined],
     ]);

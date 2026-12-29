@@ -26,6 +26,8 @@
   "commandCallToggleWords": "語音, 說話, 電話, 講話, 掛斷",
   "commandCancel": "關閉或返回",
   "commandCancelWords": "取消, 跳出",
+  "commandCardsBringBackNote": "撤回你上一次的「知道了」",
+  "commandCardsBringBackNoteWords": "撤回, 復原, 知道了, 拿回, 重新打開, 筆記, 卡片",
   "commandCardsCaptureAllow": "允許卡片使用攝影機和麥克風",
   "commandCardsCaptureAllowWords": "卡片, 攝影機, 相機, 麥克風, 影片, 錄製, 允許, 開啟",
   "commandCardsCaptureNotNow": "拒絕卡片使用攝影機和麥克風",

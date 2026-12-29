@@ -38,6 +38,9 @@ export type ComposerNotice =
   | "words-only"
   | "too-large-for-home";
 
+/** The line under the main message box: a notice it words itself, or a refusal's own words. */
+export type ShownNotice = ComposerNotice | { words: string };
+
 export const COMPOSER_NOTICE_WORDS: Record<ComposerNotice, string> = {
   "files-max": "Up to 4 files per message.",
   // A message's attached files together, where paths are not typed (docs/composer.md, "Files").

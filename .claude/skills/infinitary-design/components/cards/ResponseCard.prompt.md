@@ -471,6 +471,9 @@ Hide only hides; the saved card, its thread and its record keep everything.
   A card that ended without a choice marks none.
   No button on a past card runs an effect or resolves the card; its file rows still Save or Open from the kept copy, and acting on the card itself means talking to the first mate while it is shown.
   So a draft starter in the body (`data-inf-draft`) still puts its words in the message box, unsent, as on a live card, and a marked block's Copy (`data-inf-copy`) still copies, while every other body button is disabled and dimmed to `--fg-3` with a `--line-1` border, as the footer's are.
+- **One way back.**
+  A note the captain closed with Got it carries one live button in its footer, Bring back, secondary: it returns the same note to the stack with its thread, and a note that stays closed says why above it in `--danger`.
+  No other past card has a live button.
 - **The thread is read-only beside the card** when it has messages (the same pair placement as a live thread) and has no reply row; a card with no thread draws no column.
   Closing the thread column is not offered.
 - **Keyboard.**

@@ -123,6 +123,7 @@
   "shellInterrupting": "Přerušuje se…",
   "shellKeyReminderHint": "stiskněte ji jednou a tento tip zmizí",
   "shellKeyReminderNotTyping": "když nepíšete",
+  "shellLastTurnBringBack": "Vrátit toto oznámení",
   "shellLastTurnFromCommand": "Z příkazu {command}",
   "shellLastTurnInterrupted": "Přerušeno",
   "shellLastTurnPictureOnly": "Obrázek",
