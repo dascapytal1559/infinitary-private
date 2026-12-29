@@ -12,11 +12,14 @@ import { resetShell } from "./storeTestKit";
 // The store loads first: reached through the return's own module it would build itself from
 // slices that have not loaded yet, and stay broken for each test file its worker runs next.
 
+import { phoneCommand } from "../phone/phoneCommands";
+import { usePhoneStore } from "../phone/phoneStore";
 import { revertGotIt } from "./bringBackNote";
 import { ComposerNoticeView } from "./ComposerNotice";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  usePhoneStore.setState(usePhoneStore.getInitialState());
   resetShell();
 });
 
@@ -43,5 +46,14 @@ describe("a Got it whose note stays closed", () => {
     });
     // The apostrophe is escaped in markup.
     expect(line).toContain("be brought back. Try again.");
+  });
+});
+
+/** "a keyboard beside a tablet or phone reaches" these screens whole (docs/keyboard.md, "On a phone's screen"). */
+describe("Revert your last Got it in a browser at phone width", () => {
+  it("runs, and shows Home from another tab", () => {
+    usePhoneStore.setState({ drawn: true, tab: "tasks" });
+    expect(phoneCommand("cards.bring-back-note")).toBe("window");
+    expect(usePhoneStore.getState().tab).toBe("home");
   });
 });
