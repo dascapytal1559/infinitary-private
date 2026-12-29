@@ -1,5 +1,6 @@
 import { cpSync } from "node:fs";
 import { userInfo } from "node:os";
+import { SCAN_TIMEOUT_MS } from "@core/devices/hostKey";
 import { expect, type Page, test } from "@playwright/test";
 import { joinRunsWorkWords } from "../../src/renderer/src/devices/viewWords";
 import { runLabelOf } from "../../src/shared/codeNames";
@@ -42,8 +43,11 @@ async function joinByItsAddress(page: Page, sshd: SshServer): Promise<void> {
   const nowhere = "sam@no-such-mac.invalid";
   await typeInto(field, nowhere);
   await page.keyboard.press("Enter");
+  // The warning waits on two lookups of the name, the key scan's and then the port probe's or
+  // the system ssh's, each ended by one read's limit, however slow the runner's resolver.
   await expect(aside.locator("[data-join-warn]")).toContainText(
     joinAtRefusalWords("unreachable", nowhere, { step: "key", port: sshd.port }),
+    { timeout: 2 * SCAN_TIMEOUT_MS },
   );
   await focusOn(field);
   await page.keyboard.press("ControlOrMeta+A");
