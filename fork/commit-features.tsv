@@ -501,3 +501,7 @@ f643c4c2ae	checks-by-day,batch-windows-check-on-githubs-machines	chore(fork): me
 258be42519	expiring-allowance-goes-first	feat(routing): rank an expiring allowance by the fork's old curve again
 6beaf11a37	a-press-on-a-rewritten-card	fix(cards): refuse a press on a card's outdated version
 d5b08f3ad3	phone-lines-on-the-mac-mini-and-zm4	chore(phone): rest the laptop's phone place while it is in use
+2ce5d3c897	upstream	test(e2e): let a scripted crewmate wait for a slow command's answer
+5d62075f98	upstream	test: give a scripted crewmate's card its own wait
+e017db35e9	a-card-read-as-its-page-closes-is-not-pushed	test(push): give the home notifier test the settle step it now takes
+81fb5fc749	choices-wait-for-the-checks-on-the-phone	docs(ios): break the frame-drawn sentence by its clauses
