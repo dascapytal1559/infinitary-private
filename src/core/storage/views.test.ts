@@ -1,6 +1,7 @@
-import { SQL_VIEWS, SQL_VIEWS_MAJOR, SQL_VIEWS_MINOR } from "@shared/sql";
+import { READER_HOLD, SQL_VIEWS, SQL_VIEWS_MAJOR, SQL_VIEWS_MINOR } from "@shared/sql";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { seedTask } from "../tasks/seedTask";
 import { recentFeed } from "../tasks/taskFeed";
 import { TaskService } from "../tasks/taskService";
@@ -14,7 +15,7 @@ import {
   openInMemoryDatabase,
   TASK_RECORD_RETIREMENT_VERSION,
 } from "./db";
-import { LEDGER_VIEWS } from "./views";
+import { agentViewSql, LEDGER_VIEWS, registerAgentViewFunctions } from "./views";
 
 /**
  * The published views are a contract (plugin data surface, Phase B): these
@@ -692,3 +693,149 @@ it.each([undefined, TASK_RECORD_RETIREMENT_VERSION - 1])(
     db.close();
   },
 );
+
+// Published and agent views join `tasks` directly instead of materializing
+// `task_records`, drop `AS MATERIALIZED` on `v_usage_v1`, and keep
+// `v_tasks_v1.goal` and `v_feed_v1`'s delivery formatting identical across
+// schemas.
+describe("direct task joins in published views", () => {
+  it("never materializes task_records in live panel query plans or forces AS MATERIALIZED on v_usage_v1", () => {
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, now: () => T0, strict: true });
+    const task = seedTask(tasks, {
+      id: "t-live",
+      title: "Speed up live panels",
+      intent: { goal: "Keep panel SQL under 10 ms", userWords: "fix views.ts" },
+      status: "running",
+    });
+    const cards = new CardStore(db);
+    cards.upsert({
+      id: "card-live",
+      taskId: task.id,
+      author: "crewmate",
+      priority: 30,
+      title: "Check query plans",
+      meta: "crewmate",
+      body: "<p>Check.</p>",
+      actions: [{ id: "ok", label: "Got it", variant: "primary" }],
+      status: "ready",
+      createdAt: T0,
+    });
+
+    const queries = [
+      "SELECT task_id, key, goal FROM v_tasks_v1 WHERE status IN ('open', 'active')",
+      "SELECT task_id, key, text FROM v_task_events_v1 WHERE task_id = 't-live'",
+      "SELECT SUM(input) AS input FROM v_usage_v1 WHERE at >= 0 AND at < 9999999999999",
+      "SELECT at, kind, text, task_key FROM v_feed_v1",
+      "SELECT card_id, key FROM v_cards_v1 WHERE resolved_at IS NULL",
+      "SELECT card_id, key FROM v_card_answers_v1",
+      "SELECT card_id, max(at) FROM v_card_threads_v1 WHERE card_id IN (SELECT card_id FROM v_cards_v1 WHERE resolved_at IS NULL) GROUP BY card_id",
+      "SELECT message_id, key FROM v_captain_messages_v1",
+      "SELECT l.to_task_id, t.closed_at FROM v_task_links_v1 l JOIN v_tasks_v1 t ON t.task_id = l.from_task_id WHERE l.type = 'blocks'",
+      "SELECT minutes FROM v_task_time_v1 WHERE lane = 'checks'",
+      "SELECT key, provider FROM v_routing_v1",
+      "SELECT task_id, key, tag FROM v_task_tags_v1",
+    ];
+    for (const sql of queries) {
+      const plan = all<{ detail: string }>(db, `EXPLAIN QUERY PLAN ${sql}`).map((r) => r.detail);
+      expect(
+        plan.filter((detail) => detail.includes("task_records")),
+        sql,
+      ).toEqual([]);
+    }
+    const usagePlan = all<{ detail: string }>(
+      db,
+      "EXPLAIN QUERY PLAN SELECT SUM(input) AS input FROM v_usage_v1 WHERE at >= ? AND at < ?",
+      0,
+      T0 + MIN,
+    ).map((r) => r.detail);
+    expect(usagePlan.some((detail) => detail.includes("usage_events_at"))).toBe(true);
+
+    const usageSql = all<{ sql: string }>(
+      db,
+      "SELECT sql FROM sqlite_schema WHERE type = 'view' AND name = 'v_usage_v1'",
+    )[0]?.sql;
+    expect(usageSql).not.toContain("AS MATERIALIZED");
+
+    // Agent TEMP views also avoid task_records and still redact a held task's goal.
+    const held = new Map<string, number>([[task.id, READER_HOLD.title]]);
+    registerAgentViewFunctions(db, () => held);
+    const agentViews = agentViewSql(db);
+    for (const view of agentViews) {
+      expect(view.sql, view.name).not.toContain("task_records");
+      expect(view.sql, view.name).not.toContain("AS MATERIALIZED");
+      db.exec(view.sql);
+    }
+    const agentRow = all<{ title: string; goal: string }>(
+      db,
+      "SELECT title, goal FROM v_tasks_v1 WHERE task_id = ?",
+      task.id,
+    )[0];
+    expect(agentRow).toEqual({
+      title: `(reader words: read ${task.key} by key)`,
+      goal: `(reader words: read ${task.key} by key)`,
+    });
+    db.close();
+  });
+
+  it.each([undefined, TASK_RECORD_RETIREMENT_VERSION - 1])(
+    "keeps v_tasks_v1.goal and v_feed_v1 delivery formatting identical at schema %s",
+    (version) => {
+      const db = openDatabase(scratchDir("views-direct-joins-"), version);
+      let now = T0;
+      const tasks = new TaskService({ db, now: () => ++now, strict: true });
+      const withGoalAndDelivery = seedTask(tasks, {
+        id: "t-with",
+        title: "Ship direct joins",
+        intent: { goal: "Avoid task_records in published views", userWords: "fix views.ts" },
+        status: "running",
+      });
+      seedDelivery(tasks, withGoalAndDelivery.id, { mode: "in-place" });
+      const withoutGoalOrDelivery = seedTask(tasks, {
+        id: "t-without",
+        title: "Plain task",
+        status: "running",
+      });
+      // `finished` uses `delivery.mode === "in-place"` to distinguish "Built in place" from "Finished".
+      tasks.close(withGoalAndDelivery.id, { status: "done", reason: "finished", actor: "host" });
+      tasks.close(withoutGoalOrDelivery.id, { status: "done", reason: "finished", actor: "host" });
+
+      const table = version === undefined ? "task_records" : "tasks";
+      expect(all(db, "SELECT task_id, goal FROM v_tasks_v1 ORDER BY task_id")).toEqual(
+        all(db, `SELECT id AS task_id, goal FROM ${table} ORDER BY id`),
+      );
+      expect(all(db, "SELECT task_id, goal FROM v_tasks_v1 ORDER BY task_id")).toEqual([
+        { task_id: "t-with", goal: "Avoid task_records in published views" },
+        { task_id: "t-without", goal: null },
+      ]);
+
+      const closeLines = all<{ task_key: string; text: string }>(
+        db,
+        "SELECT task_key, text FROM v_feed_v1 WHERE task_key IN (?, ?) AND text IN ('Built in place', 'Finished') ORDER BY at",
+        withGoalAndDelivery.key,
+        withoutGoalOrDelivery.key,
+      );
+      expect(closeLines).toEqual([
+        { task_key: withGoalAndDelivery.key, text: "Built in place" },
+        { task_key: withoutGoalOrDelivery.key, text: "Finished" },
+      ]);
+
+      if (version === undefined) {
+        const feed = recentFeed(tasks, new ActivityStore(db), 50).map((line) => ({
+          at: line.at,
+          kind: line.kind,
+          text: line.text,
+          task_key: line.taskKey ?? null,
+        }));
+        const viewFeed = all<(typeof feed)[number]>(
+          db,
+          "SELECT at, kind, text, task_key FROM v_feed_v1",
+        );
+        const sortFeed = (rows: typeof feed) =>
+          [...rows].sort((a, b) => a.at - b.at || a.text.localeCompare(b.text));
+        expect(sortFeed(viewFeed)).toEqual(sortFeed(feed));
+      }
+      db.close();
+    },
+  );
+});
