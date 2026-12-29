@@ -17,6 +17,7 @@ import {
   clearInterimAnswers,
 } from "./cardMigrations";
 import { addCardModelIdColumn } from "./cardModelIdColumn";
+import { addCardThreadReadColumn } from "./cardThreadReadColumn";
 import { createComputerReadingsTable } from "./computerReadingsTable";
 import { addOriginalCaptainText } from "./correctionMigrations";
 import { addCrewResponses } from "./inboxMigrations";
@@ -280,6 +281,7 @@ export function openInMemoryDatabase(throughVersion?: number): AppDatabase {
 export function addForkCardColumns(db: AppDatabase): void {
   addPriorityCardColumn(db);
   addCardModelIdColumn(db);
+  addCardThreadReadColumn(db);
 }
 
 function migrate(db: AppDatabase, throughVersion?: number, deferQueryIndexes = false): void {

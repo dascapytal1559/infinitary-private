@@ -127,7 +127,8 @@ Nothing about this shows on the phone.
 
 The captain's choice on INF-14415 ("Privately to Infinitary Labs, typed facts only, no words"): Google Play asks an app whose AI writes content to let a person report offensive output without leaving the app, so the phone apps offer Report, and a report reaches Infinitary Labs as a few typed facts.
 
-- On Android, iPhone and iPad, Report sits in a card's top bar, on a card the first mate or a crewmate wrote, and in the long-press menu of the first mate's reply on the home screen; the app's own cards have none.
+- On Android, iPhone and iPad, Report sits in the long-press menu of the first mate's reply on the home screen.
+  A card the first mate or a crewmate wrote offers it in its top bar on Android and in the View menu on an iPad; the app's own cards have none.
   The desktop app has no Report and keeps `/feedback`.
 - The sheet asks why (Offensive or hateful, Sexual, Violent or dangerous, Something else) and lists, before Send, exactly what goes and what never does; Send waits, saying why, while the computer is out of reach, needs an update, or cannot send.
 - The phone asks its computer for the preview on `inf:settings:sharing:report-preview` and sends on `inf:settings:sharing:report`; only a paired phone may ask either (`src/core/phoneAsks.ts`), and only of a computer that lists `output-report` (`src/shared/contract-changes/output-report.md`).

@@ -104,6 +104,33 @@ extension ReadOnlySession {
         }
     }
 
+    /// The newest message of the card's thread read on any device, or nil from a home that keeps no such mark.
+    public func threadReadThrough(_ card: String) -> Int? {
+        thread(card)?["readThrough"].numeric.map(Int.init)
+    }
+
+    /// Called only while the thread shows with the app in front: its new lines read as read at once here, and on every
+    /// other device once the home has it.
+    public func markThreadRead(_ card: String, through message: Int) {
+        guard let known = threadReadThrough(card), message > known else { return }
+        threadReads[card] = message
+        refold()
+        if contact == "in-reach" { sendThreadRead(card, through: message) }
+    }
+
+    private func sendThreadRead(_ card: String, through message: Int) {
+        Task { _ = try? await ask(.threadRead, [.string(card), .number(Double(message))]) }
+    }
+
+    /// A read made out of reach, or whose answer was lost, goes again; the home only moves its mark forward, so a second
+    /// one changes nothing.
+    func sendOwedThreadReads() {
+        for (card, message) in threadReads {
+            guard let home = syncedThreads[card]?["readThrough"].numeric, Int(home) < message else { continue }
+            sendThreadRead(card, through: message)
+        }
+    }
+
     func observeCards(_ snapshot: [PhoneCard]) {
         let live = snapshot.filter { $0.awaiting == nil || $0.sentBackAt != nil }
         let news = live.filter { !$0.minimized && primed && (notified[$0.id] == nil || (notified[$0.id] == true && $0.awaiting == nil)) }

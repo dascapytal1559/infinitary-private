@@ -437,4 +437,35 @@ describe("card threads", () => {
     ]);
     cards.dispose();
   });
+
+  // The approved plan for the phone card's thread icon: reading a thread on one device clears its
+  // dot on every device, and the mark only moves forward.
+  it("tells every device how far a thread was read, once each time it moves on", () => {
+    const { make, threads } = fixture();
+    const cards = make();
+    const id = crewCard(cards);
+    const first = cards.addMessage(id, "crewmate", "The panel is small.");
+    const second = cards.addMessage(id, "crewmate", "Watts fit it.");
+    expect(threads.at(-1)?.readThrough).toBe(0);
+    const pushed = threads.length;
+
+    cards.threads.threadRead(id, first.id);
+    expect(threads.slice(pushed).map((thread) => thread.readThrough)).toEqual([first.id]);
+    cards.threads.threadRead(id, first.id);
+    expect(threads).toHaveLength(pushed + 1);
+    // A report past the newest line stops there, so the next line is still new.
+    cards.threads.threadRead(id, second.id + 40);
+    expect(cards.thread(id).readThrough).toBe(second.id);
+    // An older report from a device that was out of reach never moves it back.
+    cards.threads.threadRead(id, first.id);
+    expect(cards.thread(id).readThrough).toBe(second.id);
+    expect(threads).toHaveLength(pushed + 2);
+    expect(cards.addMessage(id, "crewmate", "The label is next.").id).toBeGreaterThan(second.id);
+    expect(threads.at(-1)?.readThrough).toBe(second.id);
+    cards.dispose();
+    // A restart keeps it.
+    const restarted = make();
+    expect(restarted.thread(id).readThrough).toBe(second.id);
+    restarted.dispose();
+  });
 });

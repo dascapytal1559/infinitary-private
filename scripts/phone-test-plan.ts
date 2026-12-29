@@ -121,7 +121,8 @@ export const PHONE_PARTS = [
   { name: "address", test: "testJoinByAddress", photos: false, devices: ["ipad"], why: "the iPad's number keyboard opens as a pop-up panel that takes the next field's tap" },
   // INF-2095: the pager pick journey launches fresh, so it needs a simulator no other journey joined first.
   { name: "pick", test: "testMenuPickSurvivesAWorkspaceRedraw", photos: false },
-  // INF-2565: a revision while the thread shows keeps the card on its back.
+  // INF-2565: a revision while the thread shows keeps the card on its back; then the bar's thread icon, its dot for a
+  // line not read on any device, and an empty thread opened from it.
   { name: "cards-revise", test: "testRevisionKeepsTheThreadShowing", photos: false },
   // INF-6136: only a card's one-line top bar stays in place, its minus on that line, and its choices can be pressed.
   { name: "cards-top-bar", test: "testCardTopBar", photos: false },

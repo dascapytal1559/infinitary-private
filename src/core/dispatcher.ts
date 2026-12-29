@@ -845,6 +845,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
 
     "inf:cards:thread": (cardId) => services.supervisor.cards.thread(cardId),
+    "inf:cards:thread-read": (cardId, messageId) => {
+      services.supervisor.cards.threads.threadRead(cardId, messageId);
+      return { ok: true as const };
+    },
     "inf:cards:drafts": () => services.cardDrafts.read(),
     "inf:cards:review-models": (cardId, actionId) =>
       services.supervisor.cardActions.reviewModels.read(cardId, actionId),

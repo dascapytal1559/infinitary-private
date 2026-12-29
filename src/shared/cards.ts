@@ -1201,6 +1201,11 @@ export type CardMessage = z.infer<typeof cardMessageSchema>;
 export const cardThreadSchema = z.strictObject({
   cardId: z.string(),
   messages: z.array(cardMessageSchema),
+  /**
+   * The newest message the captain has read, on any device, 0 before the first
+   * (`card-thread-read.md`). A home that sends it takes `inf:cards:thread-read`.
+   */
+  readThrough: z.number().int().nonnegative().optional(),
 });
 export type CardThread = z.infer<typeof cardThreadSchema>;
 

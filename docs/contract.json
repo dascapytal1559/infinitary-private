@@ -49288,6 +49288,39 @@
         ]
       }
     },
+    "inf:cards:thread-read": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "maxLength": 256
+          },
+          {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      }
+    },
     "inf:cards:thread": {
       "effect": "read",
       "reach": "views",
@@ -50221,6 +50254,11 @@
                 "at"
               ]
             }
+          },
+          "readThrough": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -60215,6 +60253,11 @@
                 "at"
               ]
             }
+          },
+          "readThrough": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -217707,6 +217750,11 @@
                 "at"
               ]
             }
+          },
+          "readThrough": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [

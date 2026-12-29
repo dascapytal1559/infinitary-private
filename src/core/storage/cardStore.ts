@@ -1315,6 +1315,14 @@ export class CardStore {
     return this.threads.latestMessageId(cardId);
   }
 
+  threadReadThrough(cardId: string): number {
+    return this.threads.readThrough(cardId);
+  }
+
+  readThread(cardId: string, messageId: number): boolean {
+    return this.threads.readTo(cardId, messageId);
+  }
+
   originalMessagesBefore(
     cardId: string,
     cursor: number,

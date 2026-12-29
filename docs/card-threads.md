@@ -827,6 +827,33 @@ One sharp edge paid for there: `--rail-docked-left|right` are REGISTERED (`@prop
 An unregistered custom property computes to its own token stream, so `--rail-docked-left: var(--rail-width)` reads back through `getComputedStyle` as the literal `max(300px, 20vw)` and parses as `NaN`; the ladder then placed the pair as if nothing were docked and it sat under the rail.
 `useShellLayout` also observes the STAGE's size, because a rail docking or undocking is not a render of the card layer.
 
+### Read on every device
+
+The first mate's computer keeps,
+for each card,
+the newest line of its thread the captain has read on any device (`cards.thread_read_through`,
+`docs/saved-data/card-thread-read.md`),
+and every answer and push of a thread carries it as `readThrough`.
+A line is new when it comes after that mark and the captain did not write it; the app's own lines count too.
+The phone draws a dot on the card's thread icon from it (`docs/ios.md`, "The stage"); the desktop app draws none.
+
+A device that shows a thread sends the newest line it showed as `inf:cards:thread-read`.
+`CardThreads.threadRead` moves the mark forward only, never past the thread's newest line, and pushes the thread when it moved, so reading on one device clears the dot on the others.
+On the phone that is the card's back at rest with the app in front.
+In the desktop app it is an open thread,
+with its card in sight,
+in the window in front,
+once someone is at the computer (`useThreadRead`,
+by the rule a card's sighting follows,
+`docs/card-authoring.md`,
+"Seen"),
+so a window left open overnight clears nothing.
+A phone's browser draws the thread under the card's body, so there it also waits until the thread's newest line has scrolled into view.
+Showing a card without its thread reads nothing.
+
+A thread saved before the mark was kept counts as read.
+A first mate from before it sends no `readThrough` and is never asked (`src/shared/contract-changes/card-thread-read.md`).
+
 ### Keeping your place
 
 The captain asked for a thread that stops pulling them down while they reread a longer reply (INF-3124, direction B).

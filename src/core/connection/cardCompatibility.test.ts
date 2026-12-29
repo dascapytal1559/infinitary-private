@@ -1442,3 +1442,42 @@ describe("a card the app ended", () => {
     expect(pushed(true)).toEqual(card);
   });
 });
+
+// `card-thread-read.md`: an older desktop view reads a thread strictly, so it gets the thread
+// without how far it was read unless its hello lists the change.
+it("sends how far a thread was read only to a view that lists the change", () => {
+  const read = cardThreadSchema.parse({ ...thread(), readThrough: 1 });
+  const channel = "inf:cards:thread";
+  const entry = {
+    seq: 1,
+    channel,
+    frame: JSON.stringify({ t: "push", seq: 1, channel, payload: read }),
+  };
+  const reads: CardReads = {
+    updates: true,
+    ended: true,
+    annotations: true,
+    files: true,
+    fileOrigins: true,
+    through: true,
+    throughVoice: true,
+    skipped: true,
+    places: true,
+    liveReads: true,
+    answeredByCrewmate: true,
+    sent: true,
+    sentFiles: true,
+    lineSaid: true,
+    revisionSaid: true,
+  };
+  for (const heard of [
+    (threadRead: boolean) => threadAnswerFor(channel, read, { ...reads, threadRead }, true),
+    (threadRead: boolean) =>
+      JSON.parse(cardPushFor(entry, OWN_SPELLING, { ...reads, threadRead })).payload,
+  ]) {
+    expect(cardThreadSchema.omit({ readThrough: true }).strict().parse(heard(false))).toEqual(
+      thread(),
+    );
+    expect(heard(true)).toEqual(read);
+  }
+});

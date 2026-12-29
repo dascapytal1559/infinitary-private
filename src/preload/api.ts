@@ -528,6 +528,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       seenUpdate: (cardId, lifecycleId, updateId) =>
         invoke("inf:cards:seen-update", cardId, lifecycleId, updateId),
       thread: (cardId) => invoke("inf:cards:thread", cardId),
+      threadRead: (cardId, messageId) => invoke("inf:cards:thread-read", cardId, messageId),
       drafts: () => invoke("inf:cards:drafts"),
       reviewModels: (cardId, actionId) => invoke("inf:cards:review-models", cardId, actionId),
       draft: (cardId, change) => invoke("inf:cards:draft", cardId, change),
