@@ -319,7 +319,7 @@
     {
       "from": "plugins",
       "to": "character",
-      "why": "shows the crew summary on a peek"
+      "why": "shows the crew summary on a peek and reads window presence for live reads"
     },
     {
       "from": "plugins",
