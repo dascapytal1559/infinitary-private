@@ -1,5 +1,12 @@
 import { EventEmitter } from "node:events";
-import { existsSync, mkdirSync, type PathLike, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  type PathLike,
+  readFileSync,
+  type WatchOptionsWithStringEncoding,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { STANDBY_HELLO_ORDER, type StandbyOrderChannel, type StandbyView } from "@shared/standby";
 import Database from "better-sqlite3";
@@ -43,16 +50,14 @@ vi.mock("node:fs", async (load) => {
       });
     }
     const listener = typeof rest[0] === "function" ? rest[0] : rest[1];
-    const options = typeof rest[0] === "function" ? undefined : rest[0];
+    const options = (
+      typeof rest[0] === "function" ? {} : (rest[0] ?? {})
+    ) as WatchOptionsWithStringEncoding;
     const wrapped = new EventEmitter() as EventEmitter & { close: () => void; unref: () => void };
-    const inner = actual.watch(
-      path,
-      options as Parameters<typeof actual.watch>[1],
-      (event, name) => {
-        if (watching.drop) return;
-        if (typeof listener === "function") listener(event, name);
-      },
-    );
+    const inner = actual.watch(path, options, (event: string, name: string | null) => {
+      if (watching.drop) return;
+      if (typeof listener === "function") listener(event, name);
+    });
     inner.on("error", (error) => wrapped.emit("error", error));
     wrapped.close = () => inner.close();
     wrapped.unref = () => inner.unref();
