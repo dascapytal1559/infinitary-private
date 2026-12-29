@@ -3,7 +3,6 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { userInfo } from "node:os";
 import { dirname, join } from "node:path";
 import { ownNetworkNames } from "@core/devices/computerName";
-import { SCAN_TIMEOUT_MS } from "@core/devices/hostKey";
 import { OWN_KEY_COMMENT } from "@core/devices/ownKey";
 import { expect, type Locator, test } from "@playwright/test";
 import { deviceJoinedLine } from "@shared/deviceJoined";
@@ -116,9 +115,9 @@ test("the captain asks Firstmate to add a Mac at its address: Devices reaches it
     });
     const question = page.locator("[data-device-address-question]");
     const field = question.getByLabel(`The other ${COMPUTER.one}'s address`);
-    // The refusal waits on two lookups of the name, the key scan's and then the port probe's
-    // or the system ssh's, each ended by one read's limit, however slow the runner's resolver.
-    const keyRead = { timeout: 2 * SCAN_TIMEOUT_MS };
+    // The refusal waits on every read of the key the app tries, a Mac's one after the other,
+    // however slow the runner's resolver, so only the journey's own time ends the wait.
+    const keyRead = { timeout: 0 };
     await expect(question).toBeVisible();
     await expect(field).toHaveValue(refusedAddress);
     await expect(question.locator("[data-device-address-refusal]")).toHaveCount(2, keyRead);

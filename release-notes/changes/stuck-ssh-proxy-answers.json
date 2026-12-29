@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "stuck-ssh-proxy-answers",
+      "kind": "fix",
+      "title": "A stuck SSH proxy still ends in an answer",
+      "body": "When you join or add a computer through an SSH proxy that gets stuck, the app now says it could not reach the computer once its time limit passes, instead of waiting with no warning.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
