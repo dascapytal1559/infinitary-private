@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-clean-docs-merge-keeps-its-check",
+      "reason": "How this fork's own changes are checked before a local merge: a docs page that git merges with no conflict no longer sends a change back for a new branch check; nothing in the app changes."
+    }
+  ]
+}
