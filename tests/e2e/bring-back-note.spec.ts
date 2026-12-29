@@ -7,7 +7,15 @@ import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardRound, conversation, conversationTile } from "./lastTurn";
 import { launchApp } from "./launch";
-import { cardReply, cardThread, expectNoCard, noteDone, showCard, shownCard } from "./stack";
+import {
+  cardReply,
+  cardThread,
+  expectNoCard,
+  noteDone,
+  showCard,
+  shownCard,
+  stageAtRest,
+} from "./stack";
 import { pressKey, runFromSearch } from "./windowKeys";
 
 /**
@@ -53,6 +61,8 @@ test("a note closed with Got it comes back with its thread, from the revert icon
   const revert = cardRound(page).locator("[data-bring-back]");
   const returned = async () => {
     await expect(shownCard(page, METER)).toBeVisible();
+    // The closed copy, which has a thread of its own, is still leaving as the note arrives.
+    await stageAtRest(page);
     await expect(cardThread(page, "card-meter-read")).toContainText(ASKED);
     await expect(cardThread(page, "card-meter-read")).toContainText(ANSWERED);
     await expect(cardReply(page).field).toBeEditable();
