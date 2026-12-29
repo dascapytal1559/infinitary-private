@@ -579,7 +579,10 @@ The body's web view never scrolls, zooms or adds insets of its own; it takes its
 Until the body reports drawn, its web view is a 48-point placeholder that clips the body, so native code keeps the web view one closed accessibility element that takes no taps until it has laid the view out at the body's height.
 The page itself never hides the body: on iOS 27.0, a frame hidden from accessibility inside the page stays hidden after it is shown (INF-1651).
 Native code reveals the body from the web view's own layout once its bounds hold the drawn height, never from the SwiftUI update that reads it, which runs before that layout; the footer choices and a note's one button enable at the same moment (INF-1574, INF-14163).
-The shown pane publishes `frame-drawn` for journeys once the choices take a press (`choicesDrawn`): the body's `CardWebHost.cardReady`, which its answers count and swipes read, and on a merge card the fact strip's too.
+The shown pane publishes `frame-drawn` for journeys once the choices take a press (`choicesDrawn`):
+the body's `CardWebHost.cardReady`,
+which its answers count and swipes read,
+and on a merge card the fact strip's too.
 `waitForShownBodyRevealed` requires that marker, or the separate facts host's `facts-drawn` for a merge card's strip.
 In an isolated simulator run the pane also publishes `card-settled` while its scroll phase is idle and the keyboard is between frame changes.
 The keyboard journeys check that signal alongside the field's position and keyboard visibility.
