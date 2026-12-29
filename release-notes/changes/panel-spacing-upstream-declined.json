@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "panel-spacing-upstream-declined",
+      "reason": "Corrects what the fork's Panel spacing record says about an upstream issue, now closed as not planned; no behavior changes."
+    }
+  ]
+}
