@@ -1,8 +1,0 @@
-# An SSH proxy that gets stuck (docs/devices.md, "Your yes on the check
-# line"): Windows' own ssh starts a proxy that leaves a program running,
-# and the app's stop at the time limit, or once remote access is turned
-# off, ends that program too. It reaches no other computer, writes only
-# throwaway folders under the runner account's temporary folder and ends
-# every program it starts.
-name: End a stuck SSH proxy's programs on Windows
-test: src/core/devices/sshJob.windows.integration.test.ts

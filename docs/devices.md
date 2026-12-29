@@ -556,24 +556,18 @@ An Ubuntu package install types that account's password to the installer on an a
 The first reach of an address reads the check line and sends nothing until the captain says this is the Mac (`readHostKey`, `src/core/devices/hostKey.ts`).
 `ssh -G` says where the captain's own SSH would connect, and `ssh-keyscan` reads the key there.
 An address their settings reach through a `ProxyCommand` or `ProxyJump` has no name `ssh-keyscan` can dial, so their own ssh reads the key through that proxy instead.
-Each ssh the app starts leads a process group of its own,
-on Windows a job.
-When the app stops a running ssh,
+When the app stops one of these ssh runs,
 at its time limit or for another reason,
-it ends that whole group,
-by force after 2 seconds (`startSsh` and `stopSsh`,
+it stops ssh alone,
+by force after 2 seconds,
+and then lets go of its output (`stopSsh`,
 `src/core/devices/ssh.ts`).
-So an ssh that ignores the stop,
-or a program its proxy started,
-does not keep the refusal from showing.
-Some programs stay:
-one that left the group,
-one whose ssh ended before the app stopped it,
-since the group's number may be another program's by then,
-and,
-where Windows gives ssh no job and cannot end its tree,
-all but ssh itself.
-A connection the person's own settings share (`ControlPersist`) runs in a session of its own and stays too.
+So neither an ssh that ignores the stop nor a program its proxy started keeps the refusal from showing.
+Such a program may run on until it ends by itself.
+The app leaves it,
+because ending it with ssh's process group would also cut a connection the person's own settings share (`ControlPersist`):
+that connection detaches,
+but the proxy it runs through stays in the group.
 A Windows PC reads the key with its own `ssh.exe` and never runs its `ssh-keyscan.exe`: that offers a key exchange it cannot finish (sntrup761x25519), which every OpenSSH server from 8.5 on picks, and over any network it first waits out its whole timeout, since it never notices its connection open.
 `ssh.exe` reads it with no SSH settings, a known-hosts file of its own that only takes the key it was offered, and no key or password offered, so it stops before it signs in; when it reads none, the PC dials the port once itself, as Linux does, to tell the refusals apart.
 A Mac's `ssh-keyscan` can end on a refused port without a word, so when it reads no key and names no refusal, the Mac's own `ssh` reads the key the same way, and its own "Connection refused" says Remote Login is off there.

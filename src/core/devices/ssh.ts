@@ -1,11 +1,9 @@
-import { type ChildProcess, type SpawnOptions, spawn } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { chmodSync, mkdtempSync, rmSync } from "node:fs";
 import { join, win32 } from "node:path";
 import type { Writable } from "node:stream";
 import { cutTextEnd } from "@shared/textCut";
 import { hostEnv } from "../hostEnv";
-import { killGroup } from "../jobs/jobManager";
-import { windowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
 import { findOnPath } from "../userBin";
 import { shellWord } from "./joinCommand";
@@ -152,86 +150,34 @@ export function sshEnv(): NodeJS.ProcessEnv {
   return env;
 }
 
-/** How long a stopped ssh has to end before it is killed. */
 const STOP_GRACE_MS = 2_000;
 
-/** On Windows, the birth `WindowsJobs.lead` answered for each ssh that leads a job of its own. */
-const led = new WeakMap<ChildProcess, string>();
-
 /**
- * Starts one of the system's SSH tools in a process group of its own, on Windows a job, so an end
- * reaches the programs its `ProxyCommand` started too, and nothing outside it: a connection the
- * person's own settings share (`ControlPersist`) runs in a session of its own. `signal` ends the
- * whole group at once and answers the callers' "error", as Node's own `signal` option does; that
- * option is not used, since it ends ssh first, and Windows finds a tree only while its root runs.
- */
-export function startSsh(
-  program: string,
-  args: readonly string[],
-  options: Pick<SpawnOptions, "env" | "stdio">,
-  signal?: AbortSignal,
-): ChildProcess {
-  const windows = hostPlatform() === "win32";
-  const child = spawn(program, args, { ...options, detached: !windows });
-  const birth = windows && child.pid ? windowsJobs.lead(child.pid) : undefined;
-  if (birth) led.set(child, birth);
-  if (signal) {
-    const aborted = () => {
-      const running = child.pid !== undefined && !exited(child);
-      if (running) endGroup(child, "SIGKILL");
-      letGo(child);
-      if (running)
-        child.emit("error", new Error("The operation was aborted", { cause: signal.reason }));
-    };
-    signal.addEventListener("abort", aborted, { once: true });
-    child.once("close", () => signal.removeEventListener("abort", aborted));
-  }
-  return child;
-}
-
-/**
- * Ends an ssh `startSsh` started and every program in its group: a stop signal, then a kill for
- * what is left once ssh has exited, or `STOP_GRACE_MS` later when it has not. A program that left
- * the group can still hold ssh's output open, and "close" waits for every holder, so the output is
- * let go too. An ssh that already exited only lets go of its output: once its group is empty, the
- * system may give the group's number to another program's group.
+ * Stops one ssh, by force when it ignores the ask, and lets go of its output
+ * once it has gone: a program its proxy started can hold that output open, and
+ * waiting for it would leave the caller with no answer. Only ssh itself is
+ * stopped, so such a program may run on until it ends by itself. Stopping its
+ * process group would also cut a connection the person's own settings share
+ * (`ControlPersist`): it detaches, but the proxy it runs through stays in the
+ * group.
  */
 export function stopSsh(child: ChildProcess): void {
-  if (exited(child)) {
-    letGo(child);
+  const letGo = () => {
+    child.stdout?.destroy();
+    child.stderr?.destroy();
+  };
+  if (child.exitCode !== null || child.signalCode !== null) {
+    letGo();
     return;
   }
-  const force = setTimeout(() => endGroup(child, "SIGKILL"), STOP_GRACE_MS);
-  force.unref?.();
-  endGroupAtExit(child);
+  const force = setTimeout(() => child.kill("SIGKILL"), STOP_GRACE_MS);
+  force.unref();
   child.once("exit", () => {
     clearTimeout(force);
     // One more turn of the event loop reads what ssh said as it exited, such as its refusal.
-    setImmediate(() => setImmediate(() => letGo(child)));
+    setImmediate(() => setImmediate(letGo));
   });
-  endGroup(child, "SIGTERM");
-}
-
-/** Ends what is left in ssh's group the moment ssh exits, however it comes to. */
-function endGroupAtExit(child: ChildProcess): void {
-  child.once("exit", () => endGroup(child, "SIGKILL"));
-}
-
-function exited(child: ChildProcess): boolean {
-  return child.exitCode !== null || child.signalCode !== null;
-}
-
-function endGroup(child: ChildProcess, signal: NodeJS.Signals): void {
-  const birth = led.get(child);
-  killGroup(
-    { child, windows: hostPlatform() === "win32", ...(birth ? { led: birth } : {}) },
-    signal,
-  );
-}
-
-function letGo(child: ChildProcess): void {
-  child.stdout?.destroy();
-  child.stderr?.destroy();
+  child.kill("SIGTERM");
 }
 
 /** Runs one remote command over the captain's own SSH; never rejects for what the other Mac answered. */
@@ -241,12 +187,11 @@ export function runSsh(options: RunSshOptions): Promise<SshResult> {
     return Promise.resolve({ code: SSH_FAILED, stdout: "", stderr: String(signal.reason) });
   const args = sshArguments(options.ssh, options.address, options.command, options.options);
   return new Promise((resolve) => {
-    const child = startSsh(
-      options.ssh.program,
-      args,
-      { env: sshEnv(), stdio: [options.stdin ? "pipe" : "ignore", "pipe", "pipe"] },
-      signal,
-    );
+    const child = spawn(options.ssh.program, args, {
+      env: sshEnv(),
+      stdio: [options.stdin ? "pipe" : "ignore", "pipe", "pipe"],
+      ...(signal ? { signal, killSignal: "SIGKILL" } : {}),
+    });
     let stdout = "";
     let stderr = "";
     let stopped: SshResult["stopped"];
@@ -410,12 +355,11 @@ export class SshMaster {
       options.address,
       options.command.map(shellWord).join(" "),
     ];
-    this.child = startSsh(
-      options.ssh.program,
-      args,
-      { env: sshEnv(), stdio: ["pipe", "pipe", "pipe"] },
-      signal,
-    );
+    this.child = spawn(options.ssh.program, args, {
+      env: sshEnv(),
+      ...(signal ? { signal, killSignal: "SIGKILL" } : {}),
+      stdio: ["pipe", "pipe", "pipe"],
+    });
     let stdout = "";
     let stderr = "";
     let held = "";
@@ -505,11 +449,9 @@ export class SshMaster {
   /**
    * Ends it within `graceMs`: its input first, so the remote command lets
    * go of what it holds, then the master over its control socket, then a
-   * stop signal and, if that is not enough, a kill. A program its proxy
-   * started ends with it, whichever of these ends it.
+   * stop signal and, if that is not enough, a kill.
    */
   async stop(graceMs = 5_000): Promise<SshResult> {
-    endGroupAtExit(this.child);
     this.endInput();
     if (await within(this.exited, graceMs)) return this.exited;
     await this.request(["-O", "exit"]);

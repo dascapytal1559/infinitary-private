@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -5,15 +6,7 @@ import { join } from "node:path";
 import type { RemoteLoginRefusal } from "@shared/remoteLogin";
 import { cutTextEnd } from "@shared/textCut";
 import { FAR_SYSTEMS } from "./farSystems";
-import {
-  SSH_FAILED,
-  SSH_OPTIONS,
-  type SshProgram,
-  sshArguments,
-  sshEnv,
-  startSsh,
-  stopSsh,
-} from "./ssh";
+import { SSH_FAILED, SSH_OPTIONS, type SshProgram, sshArguments, sshEnv, stopSsh } from "./ssh";
 import { sshRefusal } from "./sshRefusal";
 
 /**
@@ -178,12 +171,11 @@ export async function placeOwnKey(options: PlaceKeyOptions): Promise<PlaceKeyOut
       stderr: string;
       typed: boolean;
     }>((resolve) => {
-      const child = startSsh(
-        options.ssh.program,
-        args,
-        { env, stdio: ["pipe", "pipe", "pipe"] },
-        signal,
-      );
+      const child = spawn(options.ssh.program, args, {
+        env,
+        stdio: ["pipe", "pipe", "pipe"],
+        ...(signal ? { signal, killSignal: "SIGKILL" } : {}),
+      });
       let stdout = "";
       let stderr = "";
       let held = "";

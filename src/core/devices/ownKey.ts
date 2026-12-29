@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import {
   chmodSync,
   existsSync,
@@ -10,7 +11,7 @@ import {
 import { join } from "node:path";
 import { z } from "zod";
 import { hostEnv } from "../hostEnv";
-import { startSsh, stopSsh, systemSshTool } from "./ssh";
+import { systemSshTool } from "./ssh";
 
 /**
  * Firstmate's own SSH key (docs/devices.md, "The password, once"): made the
@@ -147,12 +148,12 @@ export function ownKeySshOptions(key: OwnKey): string[] {
 /** ssh-keygen's exit code, with no passphrase and Firstmate's comment. */
 function keygen(path: string): Promise<number | null> {
   return new Promise((resolve) => {
-    const child = startSsh(
+    const child = spawn(
       systemSshTool("ssh-keygen"),
       ["-q", "-t", "ed25519", "-N", "", "-C", OWN_KEY_COMMENT, "-f", path],
       { env: hostEnv(), stdio: ["ignore", "ignore", "ignore"] },
     );
-    const timer = setTimeout(() => stopSsh(child), KEYGEN_TIMEOUT_MS);
+    const timer = setTimeout(() => child.kill("SIGTERM"), KEYGEN_TIMEOUT_MS);
     timer.unref?.();
     let settled = false;
     const finish = (code: number | null) => {
