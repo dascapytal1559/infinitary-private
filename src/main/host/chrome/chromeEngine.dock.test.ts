@@ -6,7 +6,10 @@ import { scratchDir } from "../../../../tests/helpers/scratchDirs";
 import { createChromeEngine } from "./chromeEngine";
 
 const { spawn } = vi.hoisted(() => ({ spawn: vi.fn() }));
-vi.mock("node:child_process", () => ({ spawn }));
+vi.mock("node:child_process", async (original) => ({
+  ...(await original<typeof import("node:child_process")>()),
+  spawn,
+}));
 
 /**
  * The task browser's windows and the Dock on a Mac, with a stand-in for

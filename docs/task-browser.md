@@ -1683,7 +1683,13 @@ It uses its installed browser identity and does not suppress its automation indi
   It neither installs nor wakes Google's updater (`--disable-updater-scheduler`), which would outlive the app, and it starts in its own app folder, so nothing it starts holds a folder of the app's; the updater the person's own Chrome set up still keeps Chrome current.
   It keeps its disk cache, the pages and scripts sites sent it, inside the profile folder (`--disk-cache-dir`), as it does on Windows: left to itself on a Mac, or on Linux under `~/.config`, it keeps a profile's cache at the same path under `~/Library/Caches` or `~/.cache` (`chromeCacheFolder`), outside the profile the files command refuses, Remove all deletes and a fresh profile's stop removes.
   Chrome still makes an empty folder there for each profile: the app removes a fresh profile's once its Chrome exits ("Under the organization's policy"), and every profile's when it starts, the cache an older version left there included (`removeCachesOutside`).
-  It stops once no browser is open, an open that failed included, and when the app quits; the quit waits until Chrome has exited, so nothing writes in the app's data after it.
+  It stops once no browser is open, an open that failed included, and when the app quits; the quit waits until Chrome and its helpers have ended, so nothing writes in the app's data after them.
+  Chrome does not wait for its helpers.
+  Each ends at once when it loses Chrome, but only when it gets to run,
+  and a Mac with every core busy leaves the network helper without processor time for up to minutes, sometimes with the profile's files open.
+  So the engine asks Chrome which helpers it runs (`SystemInfo.getProcessInfo`) just before it tells it to close,
+  and ends each one still there once Chrome has exited (`helpersOf`, `endHolder`).
+  A program Chrome handed an address to, which Chrome starts itself on Linux, is no helper and stays open.
   The kept profile's Chrome is the exception: once a browser opened in it, it runs until the app quits or Remove all, as the built-in engine's kept partition does, so a sign-in a site keeps only in a cookie for the browser's session lasts for a later task allowed it.
 - Each browser outside the kept profile is a separate empty context of its engine,
   in memory only,
@@ -2075,7 +2081,8 @@ and websockets reaching only the port on this computer the browser opened,
 from a page there and from one off it.
 `chromeEngine.profiles.integration.test.ts` also holds the three reasons the built-in engine opens instead,
 with stand-ins for a Chrome too old and one that does not start,
-and Chrome stopped after an open that failed.
+Chrome stopped after an open that failed,
+and a stop that ends a helper that outlives Chrome and leaves any other program Chrome started.
 `requestMakers.bounded.test.ts` holds who made each call to a program,
 through the real Chrome page and `decidePageRequest`,
 in every order the page's events and Chrome's pauses can come:

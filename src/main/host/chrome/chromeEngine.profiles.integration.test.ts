@@ -23,6 +23,7 @@ import {
 } from "../../../../tests/helpers/chromeEngineSite";
 import { writeNodeStandIn } from "../../../../tests/helpers/nodeStandIn";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
+import { readProcesses } from "../../../core/placed/processResources";
 import { type ChromeEngine, ChromeUnavailable, createChromeEngine } from "./chromeEngine";
 import type { InstalledBrowserPolicy } from "./chromePolicy";
 
@@ -94,32 +95,35 @@ require("node:fs").createReadStream(null, { fd: 3 }).on("data", (chunk) => {
     expect(error).toMatchObject({ reason });
   });
 
-  it("stops a Chrome that a failed open was the only use of", async () => {
-    const { open } = await opening();
-    const dir = scratchDir("chrome-refuses-");
+  /**
+   * An engine over a stand-in that answers as a current Chrome but makes no
+   * browser, so an open that failed is the only thing it ran for. It runs
+   * `starts` first, answers SystemInfo.getProcessInfo with its `helpers`, and
+   * leaves `closed` in `dir` when it is told to close.
+   */
+  function refusing(dir: string, starts = "const helpers = [];"): ChromeEngine {
     const executable = join(dir, "chrome");
-    const closed = join(dir, "closed");
-    // Answers as a current Chrome, refuses to make a browser, and marks Browser.close.
     writeNodeStandIn(
       executable,
       `const fs = require("node:fs");
 const out = fs.createWriteStream(null, { fd: 4 });
+${starts}
 fs.createReadStream(null, { fd: 3 }).on("data", (chunk) => {
   for (const text of chunk.toString().split("\\0").filter(Boolean)) {
     const { id, method } = JSON.parse(text);
     if (method === "Browser.close") {
-      fs.writeFileSync(${JSON.stringify(closed)}, "");
+      fs.writeFileSync(${JSON.stringify(join(dir, "closed"))}, "");
       process.exit(0);
     }
     const answer = method === "Target.createBrowserContext"
       ? { id, error: { code: -32000, message: "no browser here" } }
-      : { id, result: method === "Browser.getVersion" ? { product: "Chrome/157.0.0.0" } : {} };
+      : { id, result: { product: "Chrome/157.0.0.0", processInfo: helpers } };
     out.write(JSON.stringify(answer) + "\\0");
   }
 });
 `,
     );
-    const refusing = createChromeEngine({
+    return createChromeEngine({
       executable: () => executable,
       platform: process.platform,
       profileDir: join(dir, "profile"),
@@ -128,8 +132,39 @@ fs.createReadStream(null, { fd: 3 }).on("data", (chunk) => {
       clipboard: NO_CLIPBOARD,
       log: () => undefined,
     });
-    await expect(refusing.open(open)).rejects.toMatchObject({ reason: "would-not-start" });
-    await until(() => existsSync(closed));
+  }
+
+  it("stops a Chrome that a failed open was the only use of", async () => {
+    const { open } = await opening();
+    const dir = scratchDir("chrome-refuses-");
+    await expect(refusing(dir).open(open)).rejects.toMatchObject({ reason: "would-not-start" });
+    await until(() => existsSync(join(dir, "closed")));
+  });
+
+  // INF-1311: on a Mac with every core busy, Chrome's network helper outlived
+  // the engine's stop by up to a minute. Neither program here ends on its own,
+  // and both keep the case's folder as theirs, so a run whose stop left one
+  // behind ends it and fails.
+  it("ends a helper that outlives Chrome, and leaves any other program Chrome started", async () => {
+    const { open } = await opening();
+    const dir = scratchDir("chrome-helper-");
+    const started = join(dir, "started");
+    const engine = refusing(
+      dir,
+      `const { spawn } = require("node:child_process");
+const start = () => spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { cwd: ${JSON.stringify(dir)}, stdio: "ignore" }).pid;
+const helper = start();
+const other = start();
+const helpers = [{ type: "browser", id: process.pid }, { type: "utility", id: helper }];
+fs.writeFileSync(${JSON.stringify(started)}, JSON.stringify({ helper, other }));`,
+    );
+    await expect(engine.open(open)).rejects.toMatchObject({ reason: "would-not-start" });
+    const { helper, other } = JSON.parse(readFileSync(started, "utf8"));
+    await engine.stop();
+    const running = (await readProcesses())?.filter((row) => !row.exited).map((row) => row.pid);
+    if (running?.includes(other)) process.kill(other, "SIGKILL");
+    expect(running).toContain(other);
+    expect(running).not.toContain(helper);
   });
 });
 
