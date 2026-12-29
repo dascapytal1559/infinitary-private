@@ -396,7 +396,7 @@ export function predictionSlice(
       }
       confirming = true;
       clearTimeout(confirmAgain);
-      const reads = [...new Set(replyCards(lost))].map((cardId) =>
+      const reads: Promise<unknown>[] = [...new Set(replyCards(lost))].map((cardId) =>
         askThread(get, cardId, () => window.infinitary.cards.thread(cardId)),
       );
       if (cardPressIds(lost) !== "") reads.push(readCardsAgain(get));

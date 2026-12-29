@@ -15,7 +15,7 @@ type ChangeBase = (
   seconds?: string,
   inputs?: { from: string },
 ) => Promise<Record<string, string | undefined>>;
-type StandIn = { askedOfMain: { authorization?: string }[] };
+type StandIn = { url: string; askedOfMain: { authorization?: string }[] };
 type OneBaseHome = {
   scratch: () => {
     dir: string;

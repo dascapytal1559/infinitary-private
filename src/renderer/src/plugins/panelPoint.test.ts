@@ -1,4 +1,5 @@
-import { type Card, MERGE_HELD_MARK } from "@shared/cards";
+import { MERGE_HELD_MARK } from "@shared/cardStanding";
+import type { Card } from "@shared/cards";
 import type { TaskBoard } from "@shared/tasks";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { shownCard } from "../app/stack";
