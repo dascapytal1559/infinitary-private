@@ -1,12 +1,13 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { ACTIONS } from "../../src/shared/actions";
-import { showCard, shownCard } from "./stack";
+import { expectNoCard, showCard, shownCard, shownEntry } from "./stack";
 
 /**
  * The first mate's hand-over cards as the journeys read them
  * (primitives/app-actions.md, "Hand over"): the card a line offers, worded by
  * the host's own offer from the value and what the window reads, the card
- * once it shows its one dismissal, and the way back from Settings.
+ * once it shows its one dismissal, and the way back from Settings, from
+ * where it stands or once a card a press in it raised is answered.
  * The hand-over journeys import it: settings-handover-cards, device-sign-ins,
  * devices-ssh and view-home-only-cards.
  */
@@ -51,4 +52,20 @@ export async function leaveSettings(page: Page): Promise<void> {
       return settings.count();
     })
     .toBe(0);
+}
+
+/**
+ * `leaveSettings` once the card titled `answered`, which a press in Settings
+ * raised and the captain just answered, has given up the stage. Settings waits
+ * behind that card and is not drawn there, so `leaveSettings` alone finds none
+ * and returns, and Settings then covers what the journey reads next. The entry
+ * after the card says whether Settings came back: another open card goes ahead
+ * of it (`departureIndex`), such as a new computer's own setup card.
+ */
+export async function leaveSettingsAfter(page: Page, answered: string): Promise<void> {
+  await expectNoCard(page, answered);
+  // The answered card keeps the stage, hidden from `shownCard`, while it is not ready to read.
+  const lingering = page.getByRole("region", { name: answered, exact: true, includeHidden: true });
+  await expect(shownEntry(page).filter({ hasNot: lingering })).toHaveCount(1);
+  await leaveSettings(page);
 }
