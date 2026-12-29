@@ -455,7 +455,8 @@ process.stdin.pipe(to).pipe(process.stdout);
     });
     return { onLine, made };
   }
-  const command = ["/bin/sh", "-c", "echo connected; exec sleep 60"];
+  // It writes on, so it ends within a second of its connection, which a silent one would outlive.
+  const command = ["/bin/sh", "-c", "while echo connected; do sleep 1; done"];
 
   it.each(["its limit passes", "remote access is turned off"])(
     "carries on when a sign-in is stopped as %s",

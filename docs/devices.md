@@ -556,13 +556,16 @@ An Ubuntu package install types that account's password to the installer on an a
 The first reach of an address reads the check line and sends nothing until the captain says this is the Mac (`readHostKey`, `src/core/devices/hostKey.ts`).
 `ssh -G` says where the captain's own SSH would connect, and `ssh-keyscan` reads the key there.
 An address their settings reach through a `ProxyCommand` or `ProxyJump` has no name `ssh-keyscan` can dial, so their own ssh reads the key through that proxy instead.
-When the app stops one of these ssh runs,
-at its time limit or for another reason,
-it stops ssh alone,
+When an ssh passes its time limit,
+or the app closes its own kept connection,
+the app stops ssh alone,
 by force after 2 seconds,
 and then lets go of its output (`stopSsh`,
 `src/core/devices/ssh.ts`).
 So neither an ssh that ignores the stop nor a program its proxy started keeps the refusal from showing.
+Turning remote access off kills ssh alone at once instead;
+when that ssh had already ended,
+a program holding its output can delay the answer until the time limit.
 Such a program may run on until it ends by itself.
 The app leaves it,
 because ending it with ssh's process group would also cut a connection the person's own settings share (`ControlPersist`):
