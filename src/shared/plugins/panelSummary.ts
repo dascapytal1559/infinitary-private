@@ -3,7 +3,7 @@ import { feedLineSchema } from "../feed";
 import type { PanelSummaryPart } from "../personal/contracts";
 
 /**
- * What a collapsed panel says it holds (`rail.summarize`), checked like any input from a panel. The
+ * What a panel says it holds in its header (`rail.summarize`), checked like any input from a panel. The
  * window's rail and a phone's panel page read it here, so a part one takes the other takes too.
  */
 
@@ -24,6 +24,7 @@ const summarySchema = z
         text: z.string().min(1).max(PANEL_SUMMARY_TEXT_MAX),
         strong: z.boolean().optional(),
         onRest: z.boolean().optional(),
+        whileOpen: z.boolean().optional(),
       }),
       z.strictObject({ since: z.number().int().nonnegative() }),
       z.strictObject({

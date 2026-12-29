@@ -30,7 +30,14 @@ import { pushPanelFocus } from "./panelCards";
 import { pressPanel, promptRemoveZone, railTargets, railZones, shownOnRail } from "./panelDrag";
 import { noteEndedReads, PANEL_LET_GO_MS, usePanelLetGo } from "./panelLetGo";
 import { isPanelRemoveKey, PANEL_MOVE_KEYS, PANEL_REMOVE_KEYS, panelStepOf } from "./panelMoveKeys";
-import { panelRail, type RailSaid, shortParts, summaryLine, useRailSaid } from "./panelRail";
+import {
+  openParts,
+  panelRail,
+  type RailSaid,
+  shortParts,
+  summaryLine,
+  useRailSaid,
+} from "./panelRail";
 import { removablePanel } from "./panelRemoveQuestion";
 import { railFolds, useRailFolds } from "./railFolds";
 import { headersOnlyRoom, heldByLift, type RailRoom, railRoom } from "./railRoom";
@@ -302,6 +309,7 @@ export function PanelMount({
   const letGo = usePanelLetGo(panel.id, bodyHidden, resting);
   useKeptScroll(panel.id, letGo, content !== null);
   const summary = collapsed && speaks ? said.summary : null;
+  const whileOpen = !collapsed && speaks ? openParts(said.summary) : null;
   const toggle = () => {
     setReveal(true);
     if (folded) railStore.expand(panel.id);
@@ -390,6 +398,8 @@ export function PanelMount({
       compact={
         summary ? (
           <SaidSummary summary={summary} panelTitle={panel.title} onOpen={toggle} />
+        ) : whileOpen ? (
+          <SaidParts parts={whileOpen} fit />
         ) : undefined
       }
       compactReplacesTitle={summary !== null && summaryLine(summary) !== null}

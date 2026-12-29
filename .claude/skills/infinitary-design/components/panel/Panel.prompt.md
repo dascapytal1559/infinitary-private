@@ -53,6 +53,8 @@ Mono `--text-xs` `--fg-3`, right-aligned, one line of at most three short parts 
 The header draws whole parts only, in the panel's order: a part that does not fit is left out whole with every part after it, and only a lone first part too long for the room ends in an ellipsis (`SaidParts.tsx`).
 A part the panel marks `onRest` is never drawn, such as a zero that would push the news off a narrow rail.
 While any part is left out, resting on the summary, or Tab to it, shows every part whole in the app's own label, and Esc lets it go; with every part in view no label shows and the summary is no Tab stop; assistive technology always reads every part.
+A short part the panel marks `whileOpen` stays in the same place and type while the panel is open, for one fact the body would otherwise give a row of its own, such as "2.01B tokens today"; the body leaves it out, and an open panel that marks none shows its title alone.
+An open panel's content starts `--space-1` under its title row's buttons; a collapsed row is `--rail-header-height`.
 A count or two, never a sentence; nothing at all rather than "0 items".
 A panel whose news is a stream (Activity) may instead say its newest line, which takes the title's place: a `FeedLine` row - a 5 px dot in its tone, the task key in mono `--fg-3`, the words in `--text-sm` `--fg-2` cut with an ellipsis - and the short parts after it at the right.
 The header stays one row tall; the line is a chromeless button that opens the panel, and resting the pointer reads it whole.

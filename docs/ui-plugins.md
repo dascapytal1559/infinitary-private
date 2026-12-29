@@ -901,6 +901,11 @@ Every panel of the one shape keeps its body mounted while its dock is collapsed 
   A line with new words rises in over `--dur-med` by `--move-stack` while the one it replaces lifts out over `--dur-fast`; each holds the header at least 0.7 seconds and a burst keeps its newest two, the removed whisper's timing (`git show 2044d5ca^:src/renderer/src/app/wisp.ts`).
   The line on mounting rests, and reduced motion makes both moves a cut.
   A line that holds focus as a newer one replaces it hands focus to the newer line, read as the old line leaves in the commit that draws the swap, so a Shift+Tab that lands on it while the swap waits to draw keeps its place (`tests/browser/collapsed-line-focus-swap.test.tsx`).
+  A short part marked `whileOpen` stays in the title row while the panel is open too,
+  at the right in the same type,
+  whole or cut with an ellipsis,
+  and the title and buttons keep their places (`openParts` in `panelRail.ts`).
+  An open panel that marks none has its title alone, a line or an age is never kept there, and a phone's open header is always its title alone, so the panel keeps the same words in its body there.
 - `rail.show(shown, why?)`: only a panel whose `presence` is `{ "code": true }` decides; it starts off its rail until it says `show(true)`, and off it, its section stays in the rail, `hidden`, its page running.
   Off its rail, `why` (at most 60 characters) is what command search says beside a command that would press into it, as the Tasks panel's "There are no tasks yet"; without one the app says the panel has nothing to show.
 - `rail.refuse(command, why | null)`: while `why` (at most 60 characters) is set, command search lists the panel's own command but says why it cannot run, as the Tasks panel's Filter tasks by tag says "Choose a project to see its tags"; null lets it run again.

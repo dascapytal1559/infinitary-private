@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-open-panel-title-row",
+      "kind": "improvement",
+      "title": "Open panels' title rows",
+      "body": "A panel you made can keep a few words beside its title while it is open, such as a count for today, and every open panel's content now starts a little closer to its title.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
