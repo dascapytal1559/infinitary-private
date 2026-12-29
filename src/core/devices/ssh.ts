@@ -1,9 +1,10 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, type SpawnOptions, spawn } from "node:child_process";
 import { chmodSync, mkdtempSync, rmSync } from "node:fs";
 import { join, win32 } from "node:path";
 import type { Writable } from "node:stream";
 import { cutTextEnd } from "@shared/textCut";
 import { hostEnv } from "../hostEnv";
+import { killGroup } from "../jobs/jobManager";
 import { hostPlatform } from "../platform";
 import { findOnPath } from "../userBin";
 import { shellWord } from "./joinCommand";
@@ -150,20 +151,67 @@ export function sshEnv(): NodeJS.ProcessEnv {
   return env;
 }
 
+/** How long a stopped ssh has to end before it is killed. */
+const STOP_GRACE_MS = 2_000;
+
 /**
- * Stops an ssh at its wait's own end, and lets go of its output once it has exited. A program its
- * `ProxyCommand` started can outlive it with that output still open, and "close" waits for every
- * holder, so without this the wait lasts as long as that program does.
+ * Starts one of the system's SSH tools in a process group of its own, so an end reaches the
+ * programs its `ProxyCommand` started too, and nothing outside it: a connection the person's own
+ * settings share (`ControlPersist`) runs in a session of its own. `signal` ends the whole group at
+ * once; Node's own handling of it reaches ssh alone, and stops listening once ssh has exited.
+ */
+export function startSsh(
+  program: string,
+  args: readonly string[],
+  options: Pick<SpawnOptions, "env" | "stdio">,
+  signal?: AbortSignal,
+): ChildProcess {
+  const child = spawn(program, args, {
+    ...options,
+    detached: hostPlatform() !== "win32",
+    ...(signal ? { signal, killSignal: "SIGKILL" } : {}),
+  });
+  if (signal) {
+    const aborted = () => {
+      endGroup(child, "SIGKILL");
+      letGo(child);
+    };
+    signal.addEventListener("abort", aborted, { once: true });
+    child.once("close", () => signal.removeEventListener("abort", aborted));
+  }
+  return child;
+}
+
+/**
+ * Ends an ssh `startSsh` started and every program in its group: a stop signal, then a kill for
+ * what is left once ssh has exited, or `STOP_GRACE_MS` later when it has not. A program that left
+ * the group can still hold ssh's output open, and "close" waits for every holder, so the output is
+ * let go too.
  */
 export function stopSsh(child: ChildProcess): void {
-  child.kill("SIGTERM");
-  const letGo = () => {
-    child.stdout?.destroy();
-    child.stderr?.destroy();
-  };
-  if (child.exitCode !== null || child.signalCode !== null) letGo();
-  // One more turn of the event loop reads what ssh said as it exited, such as its refusal.
-  else child.once("exit", () => setImmediate(() => setImmediate(letGo)));
+  if (child.exitCode !== null || child.signalCode !== null) {
+    endGroup(child, "SIGKILL");
+    letGo(child);
+    return;
+  }
+  const force = setTimeout(() => endGroup(child, "SIGKILL"), STOP_GRACE_MS);
+  force.unref?.();
+  child.once("exit", () => {
+    clearTimeout(force);
+    endGroup(child, "SIGKILL");
+    // One more turn of the event loop reads what ssh said as it exited, such as its refusal.
+    setImmediate(() => setImmediate(() => letGo(child)));
+  });
+  endGroup(child, "SIGTERM");
+}
+
+function endGroup(child: ChildProcess, signal: NodeJS.Signals): void {
+  killGroup({ child, windows: hostPlatform() === "win32" }, signal);
+}
+
+function letGo(child: ChildProcess): void {
+  child.stdout?.destroy();
+  child.stderr?.destroy();
 }
 
 /** Runs one remote command over the captain's own SSH; never rejects for what the other Mac answered. */
@@ -173,22 +221,21 @@ export function runSsh(options: RunSshOptions): Promise<SshResult> {
     return Promise.resolve({ code: SSH_FAILED, stdout: "", stderr: String(signal.reason) });
   const args = sshArguments(options.ssh, options.address, options.command, options.options);
   return new Promise((resolve) => {
-    const child = spawn(options.ssh.program, args, {
-      env: sshEnv(),
-      stdio: [options.stdin ? "pipe" : "ignore", "pipe", "pipe"],
-      ...(signal ? { signal, killSignal: "SIGKILL" } : {}),
-    });
+    const child = startSsh(
+      options.ssh.program,
+      args,
+      { env: sshEnv(), stdio: [options.stdin ? "pipe" : "ignore", "pipe", "pipe"] },
+      signal,
+    );
     let stdout = "";
     let stderr = "";
     let stopped: SshResult["stopped"];
     let settled = false;
     let idle: ReturnType<typeof setTimeout> | undefined;
-    let force: ReturnType<typeof setTimeout> | undefined;
     const stop = (why: NonNullable<SshResult["stopped"]>) => {
-      stopped ??= why;
+      if (stopped) return;
+      stopped = why;
       stopSsh(child);
-      force ??= setTimeout(() => child.kill("SIGKILL"), 2_000);
-      force.unref();
     };
     let transferring = options.idleTimeoutMs !== undefined;
     let backstop: ReturnType<typeof setTimeout> | undefined;
@@ -242,7 +289,6 @@ export function runSsh(options: RunSshOptions): Promise<SshResult> {
       settled = true;
       if (backstop) clearTimeout(backstop);
       if (idle) clearTimeout(idle);
-      if (force) clearTimeout(force);
       child.stdin?.destroy();
       void input.finally(() => resolve({ code, stdout, stderr, ...(stopped ? { stopped } : {}) }));
     };
@@ -344,11 +390,12 @@ export class SshMaster {
       options.address,
       options.command.map(shellWord).join(" "),
     ];
-    this.child = spawn(options.ssh.program, args, {
-      env: sshEnv(),
-      ...(signal ? { signal, killSignal: "SIGKILL" } : {}),
-      stdio: ["pipe", "pipe", "pipe"],
-    });
+    this.child = startSsh(
+      options.ssh.program,
+      args,
+      { env: sshEnv(), stdio: ["pipe", "pipe", "pipe"] },
+      signal,
+    );
     let stdout = "";
     let stderr = "";
     let held = "";
@@ -446,8 +493,6 @@ export class SshMaster {
     await this.request(["-O", "exit"]);
     if (await within(this.exited, 1_000)) return this.exited;
     stopSsh(this.child);
-    if (await within(this.exited, 2_000)) return this.exited;
-    this.child.kill("SIGKILL");
     return this.exited;
   }
 

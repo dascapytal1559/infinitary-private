@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createConnection, isIP } from "node:net";
 import { tmpdir } from "node:os";
@@ -7,7 +6,7 @@ import { addressParts, type RemoteLoginReach, type RemoteLoginRefusal } from "@s
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
 import { type HostKey, preferHostKey, RSA_HOST_KEY_ALGORITHMS, sshPathWord } from "./hostTrust";
-import { type SshProgram, sshEnv, stopSsh, systemSshTool } from "./ssh";
+import { type SshProgram, sshEnv, startSsh, stopSsh, systemSshTool } from "./ssh";
 
 /**
  * The other Mac's check line, read without signing in (docs/devices.md,
@@ -414,11 +413,7 @@ function run(
 ): Promise<{ code: number | null; stdout: string; stderr: string }> {
   if (signal?.aborted) return Promise.resolve({ code: 255, stdout: "", stderr: "" });
   return new Promise((resolve) => {
-    const child = spawn(program, args, {
-      env,
-      stdio: ["ignore", "pipe", "pipe"],
-      ...(signal ? { signal, killSignal: "SIGKILL" } : {}),
-    });
+    const child = startSsh(program, args, { env, stdio: ["ignore", "pipe", "pipe"] }, signal);
     let stdout = "";
     let stderr = "";
     child.stdout?.on("data", (chunk: Buffer) => {

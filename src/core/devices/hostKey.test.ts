@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type LookupFunction, type Server } from "node:net";
 import { join } from "node:path";
@@ -39,7 +40,7 @@ vi.mock("node:net", async (importOriginal) => {
 });
 
 const { readHostKey, readOwnHostKey, SCAN_TIMEOUT_MS } = await import("./hostKey");
-const { runSsh, SshMaster, systemSshTool } = await import("./ssh");
+const { runSsh, SSH_FAILED, SshMaster, systemSshTool } = await import("./ssh");
 
 const servers: Server[] = [];
 const sshServers: { stop: () => Promise<void> }[] = [];
@@ -224,75 +225,142 @@ describe("reading a computer's SSH key", () => {
 });
 
 /**
- * Joining a computer by its address always ends in an answer (INF-1377). A
- * ProxyCommand that starts a program of its own leaves it running with ssh's
- * output open once ssh is stopped, and each step then waited for that
- * program: the window said it was reaching the computer, with no warning and
- * no Cancel. The system's own ssh runs through such a proxy here. The two
- * steps' limits run on this process's clock, moved once the proxy's program
+ * Joining a computer by its address always ends in an answer, and leaves nothing of its own
+ * running (INF-1377). A ProxyCommand that starts a program of its own left it running with ssh's
+ * output open once ssh was stopped, and each step waited for that program: the window said it was
+ * reaching the computer, with no warning and no Cancel. The system's own ssh runs through such a
+ * proxy here; the program ignores the signals ssh and the first stop send, as one started with
+ * nohup ignores a hangup. The steps' limits run on this process's clock, moved once the program
  * runs.
  */
-describe.skipIf(process.platform === "win32")("an ssh whose proxy left a program running", () => {
+describe.skipIf(process.platform === "win32")("an ssh whose proxy started a program", () => {
   const LIMIT_MS = 15_000;
   const address = "sam@behind-a-proxy.invalid";
-  let ssh: SshProgram;
-  let helper: string;
+  const proxies: StuckProxy[] = [];
 
   beforeEach(() => {
-    const dir = scratchDir("infinitary-left-helper-");
-    helper = join(dir, "helper-pid");
-    const proxy = join(dir, "proxy.sh");
-    writeFileSync(
-      proxy,
-      `sleep 60 &\necho $! > '${helper}.new'\nmv '${helper}.new' '${helper}'\nwait\n`,
-    );
-    const settings = join(dir, "ssh_config");
-    writeFileSync(settings, `Host *\n  ProxyCommand /bin/sh '${proxy}'\n`);
-    ssh = { program: systemSshTool("ssh"), args: ["-F", settings] };
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   });
   afterEach(() => {
     vi.useRealTimers();
-    if (existsSync(helper)) process.kill(Number(readFileSync(helper, "utf8")), "SIGKILL");
+    for (const proxy of proxies.splice(0))
+      for (const pid of proxy.running()) process.kill(pid, "SIGKILL");
   });
 
-  const helperRuns = () =>
-    new Promise<void>((resolve) => {
-      const look = setInterval(() => {
-        if (!existsSync(helper)) return;
-        clearInterval(look);
-        resolve();
-      }, 10);
-    });
-  const expectHelperStillRuns = () =>
-    expect(process.kill(Number(readFileSync(helper, "utf8")), 0)).toBe(true);
+  type StuckProxy = {
+    ssh: SshProgram;
+    /** Resolves once ssh, its proxy and the proxy's program all run; rejects after 10 seconds. */
+    started: () => Promise<void>;
+    /** Those of the three still running, read by number and by this proxy's own folder. */
+    running: () => number[];
+    ended: () => Promise<void>;
+  };
 
-  async function atItsLimit<T>(step: Promise<T>, limitMs: number): Promise<T> {
-    await helperRuns();
-    await vi.advanceTimersByTimeAsync(limitMs);
-    const answer = await step;
-    expectHelperStillRuns();
-    return answer;
+  function stuckProxy({ ignoresStop = false } = {}): StuckProxy {
+    const dir = scratchDir("infinitary-stuck-proxy-");
+    const file = (name: string) => join(dir, name);
+    writeFileSync(
+      file("program.sh"),
+      "trap '' TERM HUP\ni=0\nwhile [ $i -lt 60 ]; do sleep 1; i=$((i + 1)); done\n",
+    );
+    writeFileSync(
+      file("proxy.sh"),
+      [
+        `/bin/sh '${file("program.sh")}' &`,
+        // The shell's parent is ssh, which starts it with exec.
+        `echo "$PPID $$ $!" > '${file("pids.new")}'`,
+        `mv '${file("pids.new")}' '${file("pids")}'`,
+        "wait",
+        "",
+      ].join("\n"),
+    );
+    writeFileSync(file("ssh_config"), `Host *\n  ProxyCommand /bin/sh '${file("proxy.sh")}'\n`);
+    const settings = ["-F", file("ssh_config")];
+    const pids = () =>
+      existsSync(file("pids")) ? readFileSync(file("pids"), "utf8").trim().split(" ") : [];
+    const running = () =>
+      pids()
+        .filter((pid) =>
+          spawnSync("ps", ["-ww", "-o", "args=", "-p", pid], { encoding: "utf8" }).stdout.includes(
+            dir,
+          ),
+        )
+        .map(Number);
+    // setInterval stays on the real clock, which the steps' own limits do not run on.
+    const until = (what: string, met: () => boolean) =>
+      new Promise<void>((resolve, reject) => {
+        let looks = 0;
+        const look = setInterval(() => {
+          looks += 1;
+          if (!met() && looks < 200) return;
+          clearInterval(look);
+          if (met()) resolve();
+          else reject(new Error(`${what}; running: ${running().join(", ") || "none"}`));
+        }, 50);
+      });
+    const proxy: StuckProxy = {
+      ssh: ignoresStop
+        ? {
+            program: "/bin/sh",
+            args: ["-c", `trap '' TERM; exec "$0" "$@"`, systemSshTool("ssh"), ...settings],
+          }
+        : { program: systemSshTool("ssh"), args: settings },
+      started: () =>
+        until("ssh, its proxy and its program did not start", () => running().length === 3),
+      running,
+      ended: () => until("the stopped ssh left a program running", () => running().length === 0),
+    };
+    proxies.push(proxy);
+    return proxy;
   }
 
   it("ends reading the key at its limit, as unreachable", async () => {
-    expect(await atItsLimit(readHostKey(ssh, address), SCAN_TIMEOUT_MS)).toEqual({
-      refusal: "unreachable",
-    });
+    const proxy = stuckProxy();
+    const read = readHostKey(proxy.ssh, address);
+    await proxy.started();
+    await vi.advanceTimersByTimeAsync(SCAN_TIMEOUT_MS);
+    expect(await read).toEqual({ refusal: "unreachable" });
+    await proxy.ended();
+  });
+
+  // An ssh started with the stop signal ignored keeps ignoring it, and only a kill ends it.
+  it("ends reading the key when ssh does not answer the stop", async () => {
+    const proxy = stuckProxy({ ignoresStop: true });
+    const read = readHostKey(proxy.ssh, address);
+    await proxy.started();
+    await vi.advanceTimersByTimeAsync(SCAN_TIMEOUT_MS + 2_000);
+    expect(await read).toEqual({ refusal: "unreachable" });
+    await proxy.ended();
   });
 
   it("ends a sign-in at its limit", async () => {
-    const signIn = runSsh({ ssh, address, command: ["true"], timeoutMs: LIMIT_MS });
-    expect(await atItsLimit(signIn, LIMIT_MS)).toMatchObject({ stopped: "timeout" });
+    const proxy = stuckProxy();
+    const signIn = runSsh({ ssh: proxy.ssh, address, command: ["true"], timeoutMs: LIMIT_MS });
+    await proxy.started();
+    await vi.advanceTimersByTimeAsync(LIMIT_MS);
+    expect(await signIn).toMatchObject({ stopped: "timeout" });
+    await proxy.ended();
+  });
+
+  it("ends a sign-in when remote access is turned off", async () => {
+    const proxy = stuckProxy();
+    const access = new AbortController();
+    const ssh = { ...proxy.ssh, remoteAccessSignal: () => access.signal };
+    const signIn = runSsh({ ssh, address, command: ["true"] });
+    await proxy.started();
+    access.abort();
+    expect(await signIn).toMatchObject({ code: SSH_FAILED });
+    await proxy.ended();
   });
 
   // Its stop takes over a second of its own waits, on the real clock.
   it("ends the app's own kept connection when it is stopped", { timeout: 30_000 }, async () => {
     vi.useRealTimers();
-    const master = new SshMaster({ ssh, address, command: ["true"], onLine: () => {} });
-    await helperRuns();
+    const proxy = stuckProxy();
+    const master = new SshMaster({ ssh: proxy.ssh, address, command: ["true"], onLine: () => {} });
+    await proxy.started();
     await master.stop(0);
     expect(master.alive()).toBe(false);
-    expectHelperStillRuns();
+    await proxy.ended();
   });
 });

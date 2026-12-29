@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -6,7 +5,15 @@ import { join } from "node:path";
 import type { RemoteLoginRefusal } from "@shared/remoteLogin";
 import { cutTextEnd } from "@shared/textCut";
 import { FAR_SYSTEMS } from "./farSystems";
-import { SSH_FAILED, SSH_OPTIONS, type SshProgram, sshArguments, sshEnv } from "./ssh";
+import {
+  SSH_FAILED,
+  SSH_OPTIONS,
+  type SshProgram,
+  sshArguments,
+  sshEnv,
+  startSsh,
+  stopSsh,
+} from "./ssh";
 import { sshRefusal } from "./sshRefusal";
 
 /**
@@ -171,11 +178,12 @@ export async function placeOwnKey(options: PlaceKeyOptions): Promise<PlaceKeyOut
       stderr: string;
       typed: boolean;
     }>((resolve) => {
-      const child = spawn(options.ssh.program, args, {
-        env,
-        stdio: ["pipe", "pipe", "pipe"],
-        ...(signal ? { signal, killSignal: "SIGKILL" } : {}),
-      });
+      const child = startSsh(
+        options.ssh.program,
+        args,
+        { env, stdio: ["pipe", "pipe", "pipe"] },
+        signal,
+      );
       let stdout = "";
       let stderr = "";
       let held = "";
@@ -209,7 +217,7 @@ export async function placeOwnKey(options: PlaceKeyOptions): Promise<PlaceKeyOut
         }
         if (held.length > KEEP_BYTES) held = "";
       });
-      const timer = setTimeout(() => child.kill("SIGTERM"), options.timeoutMs ?? PLACE_TIMEOUT_MS);
+      const timer = setTimeout(() => stopSsh(child), options.timeoutMs ?? PLACE_TIMEOUT_MS);
       timer.unref?.();
       let settled = false;
       const finish = (code: number | null) => {
