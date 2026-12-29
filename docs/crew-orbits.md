@@ -620,14 +620,21 @@ Each crewmate's label shows one thing, the captain's choice in Settings → Appe
 Captain-approved after the playable prototype: the label follows each crewmate’s painted frame, 4 px above its glyph sphere, in secondary 11 px text with a 160 px maximum width (`CREW_MODEL_LABEL`, `crew/modelLabels.ts`).
 It follows the sequenced task board (including reroutes, title changes and a builder's new short title on its reviewer's label) and, for Model, the available catalog, including by-name offerings (`crewLabelNames`, `crew/useCrewBoard.ts`).
 An unknown model falls back to its ID; before assignment a model label stays empty (captain: “when it's not assigned yet, just leave it empty”).
-Every letter of every label carries a 1 px ring of the stage's colour (`--bg-0` at 90%), so a label reads over whatever passes under it, a project's sun above all, whose colours a blur alone keeps (captain's picked answer: the halo “on every label, all the time”).
-The ring is a 2 px stroke painted under each letter's fill; the words' clip box is 4 px wider each side and 3 px taller each way than the line, with matching negative margins, so the ring is not cut and nothing moves.
+Every letter of every label carries a 1 px ring of the stage's colour (`--bg-0` at 90%),
+so a label reads over whatever passes under it,
+a project's sun above all (captain's picked answer:
+the halo “on every label,
+all the time”).
+The ring is a 2 px stroke painted under each letter's fill; the words clip with `overflow: clip` and a 4 px clip margin so the ring is not cut and the label's box stays its own size.
 Where two labels overlap, the one further along the crew's turn is in front: the right one near six o'clock, the left one near twelve (captain: “at six o'clock position we favor the card on the right, and at twelve o'clock position, we favor the card on the left”).
-The label in front blurs what lies under its words by 3 px, full strength over each line and 2 px each side and gone 6 px further out, with no plate, so the labels and shapes under it soften rather than show through sharp.
+Each label carries a soft stage-colour radial fade (`--bg-0` fading to transparent,
+with no plate or `backdrop-filter` blur) inside a layout-contained box behind its words,
+so the front label stays legible over crossing text without per-frame compositor blur readbacks (INF-1371,
+revising INF-66).
 A ring has no first place, so each ring's order starts where the fewest overlapping pairs break the rule (`crewLabelOrder`, `crew/modelLabels.ts`); where two groups' labels overlap, the center orbit (`HOME_GROUP`, holding Scratch and built-in projects) sits in front of every other group (`crewRingOrder`), and between two other groups the later group is in front.
 While one project is lit ("The project focus" above), a lit crewmate's label is in front of every unlit one, whatever the turn, so a dimmed label never covers the lit one; two lit or two unlit labels keep the order.
 The label of the crewmate being read, its shape or name pointed at or its name focused, is in front of every other while it is read.
-Nothing above a label may carry opacity below 1, a filter or a mask once it has faded in, which would leave the blur nothing behind to soften, so the depth fade is on the words.
+The depth fade stays on the words so a front label's stage-colour fade still clears crossing text behind it.
 Known OpenRouter maker prefixes are removed for display by the namespace-keyed exact map in `src/shared/modelDisplayName.ts`.
 Every other unknown or custom name remains unchanged; catalog labels, provider/model identity and routing are untouched.
 
