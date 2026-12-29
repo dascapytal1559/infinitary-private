@@ -461,18 +461,18 @@ describe("a call through the app's own call service", { timeout: 20_000 }, () =>
   async function start(): Promise<string> {
     const started = await calls.start(
       {},
-      { hear: (live) => heard.push(live), onGone: () => {}, turns: true },
+      { hear: (live) => heard.push(live), onGone: () => {}, turns: true, messageHold: true },
     );
     if (!started.started) throw new Error(`call did not start: ${started.reason}`);
     return started.callId;
   }
 
   /** The microphone for `ms`, a piece as each ends; each piece carries its own `value`, so the test can find it. */
-  async function speak(callId: string, ms: number, value: number): Promise<string[]> {
+  async function speak(callId: string, ms: number, value: number, each = 100): Promise<string[]> {
     const pieces: string[] = [];
-    for (let done = 0; done < ms; done += 100) {
-      await wait(100);
-      const pcm = Buffer.alloc(100 * FRAMES_MS * 2);
+    for (let done = 0; done < ms; done += each) {
+      await wait(each);
+      const pcm = Buffer.alloc(each * FRAMES_MS * 2);
       for (let i = 0; i < pcm.length; i += 2) pcm.writeInt16LE(value, i);
       pieces.push(pcm.toString("base64"));
       calls.audio(callId, pieces.at(-1) as string);
@@ -543,5 +543,36 @@ describe("a call through the app's own call service", { timeout: 20_000 }, () =>
     // The hum's last moment went along with the speech; the second before it reached nobody.
     expect(given(40)).toBeLessThan(15);
     expect(held(40)).toBe(given(40) * 100 * FRAMES_MS);
+  });
+
+  // The goal: the file "holds only what the home received and sent to the voice model". A window's
+  // pieces last 128 ms, so the 200 ms Hold sends from before the first word starts inside one.
+  it("holds no more of the moment before a held message than the voice model was sent", async () => {
+    await serve(20_000);
+    const callId = await start();
+    calls.hold(callId, true);
+    await speak(callId, 640, 40, 128);
+    await speak(callId, 384, 5_000, 128);
+    standIn.hears("Is the phone fix out yet?");
+    await wait(300);
+    calls.end(callId);
+    await ended(callId);
+
+    const samples = standIn.received
+      .filter((message) => message.type === "input_audio_buffer.append")
+      .flatMap((message) => {
+        const pcm = Buffer.from(String(message.audio), "base64");
+        return Array.from({ length: pcm.length / 2 }, (_, i) => pcm.readInt16LE(i * 2));
+      });
+    const { captain } = wav(callId);
+    const first = captain.indexOf(40);
+    const count = (of: number[], value: number) => of.filter((sample) => sample === value).length;
+    expect(count(samples, 40)).toBe(200 * FRAMES_MS);
+    expect(count(captain, 40)).toBe(200 * FRAMES_MS);
+    expect(captain.slice(first, first + 200 * FRAMES_MS).every((sample) => sample === 40)).toBe(
+      true,
+    );
+    expect(captain[first + 200 * FRAMES_MS]).toBe(5_000);
+    expect(count(captain, 5_000)).toBe(384 * FRAMES_MS);
   });
 });

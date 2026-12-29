@@ -657,7 +657,7 @@ export class Calls {
       },
       provider: (event) => call.trace.provider(event),
       scored: (score) => call.trace.score(score),
-      sent: (pcm) => call.sound.sent(pcm),
+      sent: (pcm, leftOut) => call.sound.sent(pcm, leftOut),
       reopened: (why, fromAudioMs) => call.trace.session(why, fromAudioMs),
     };
   }

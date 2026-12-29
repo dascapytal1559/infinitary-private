@@ -1,4 +1,4 @@
-import { type FileHandle, mkdir, open, readdir, rm, stat } from "node:fs/promises";
+import { type FileHandle, mkdir, open, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { KeptCall } from "@shared/callWords";
 import { CARD_FILE_PIECE_BYTES, type CardFilePiece } from "@shared/cardFiles";
@@ -96,7 +96,7 @@ export class CallSounds {
     this.going.set(callId, () => writer.stop());
     return {
       heard: (pcm) => writer.heard(pcm),
-      sent: (pcm) => writer.sent(pcm),
+      sent: (pcm, leftOut) => writer.sent(pcm, leftOut),
       said: (pcm) => writer.said(pcm),
       cut: () => writer.cut(),
       close: async () => {

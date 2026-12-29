@@ -146,7 +146,8 @@ type Heard = {
   offset: number;
   /** Its place in the file, once settled. */
   at?: number;
-  sent: boolean;
+  /** What of it went to the voice model, once it did. */
+  sent?: Buffer;
 };
 
 type Placed = { side: 0 | 1; at: number; samples: Buffer };
@@ -202,19 +203,28 @@ export class SoundWriter {
       const start = Math.min(stretch.start, end - frames - stretch.frames);
       stretch.start = Math.max(stretch.after, start);
     }
-    const piece: Heard = { pcm, frames, arrivedMs, stretch, offset: stretch.frames, sent: false };
+    const piece: Heard = { pcm, frames, arrivedMs, stretch, offset: stretch.frames };
     stretch.frames += frames;
     this.hearing.push(piece);
     this.unsent.set(pcm, piece);
   }
 
-  /** The piece went to the voice model. One sent again, to a new session, is already here. */
-  sent(pcm: Buffer): void {
+  /**
+   * The piece went to the voice model, all but its first `leftOut` bytes. One
+   * sent again, to a new session, is already here.
+   */
+  sent(pcm: Buffer, leftOut = 0): void {
     const piece = this.unsent.get(pcm);
     if (!piece || this.over) return;
     this.unsent.delete(pcm);
-    piece.sent = true;
-    if (piece.at !== undefined) this.ready.push({ side: 0, at: piece.at, samples: pcm });
+    piece.sent = pcm.subarray(leftOut);
+    this.place(piece);
+  }
+
+  /** Readies what was sent of a piece whose place in the file is known. */
+  private place({ at, sent, pcm }: Heard): void {
+    if (at === undefined || !sent) return;
+    this.ready.push({ side: 0, at: at + framesOf(pcm) - framesOf(sent), samples: sent });
   }
 
   /** The voice's speech, which plays now or right after what is still playing. */
@@ -293,7 +303,7 @@ export class SoundWriter {
       const piece = this.hearing.shift() as Heard;
       piece.stretch.settled = true;
       piece.at = piece.stretch.start + piece.offset;
-      if (piece.sent) this.ready.push({ side: 0, at: piece.at, samples: piece.pcm });
+      this.place(piece);
     }
     const until = Number.isFinite(untilMs) ? framesAt(untilMs) : untilMs;
     const played = this.before(this.playing, until);
