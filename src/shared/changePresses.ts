@@ -123,6 +123,18 @@ export const CHANGE_PRESSES: { [C in ViewInvokeChannel]?: PressClass<C> } = {
  * A request leaves this list as it joins `CHANGE_PRESSES`, and none joins it.
  */
 export const NOT_YET_MOVED: ReadonlySet<ViewInvokeChannel> = new Set<ViewInvokeChannel>([
+  // The fork's requests that were already here when this table arrived.
+  "inf:calls:delete",
+  "inf:devices:push-key:set",
+  "inf:devices:push-key:remove",
+  "inf:cards:bring-back",
+  "inf:cards:step-password",
+  "inf:cards:thread-read",
+  "inf:models:level-reasoning:set",
+  "inf:program-updates:update",
+  "inf:call:hold",
+  "inf:projects:set-icon",
+  "inf:fork:star",
   "inf:converse",
   "inf:conversation:take-back",
   "inf:firstmate:interrupt",

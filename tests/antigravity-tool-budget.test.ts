@@ -26,9 +26,10 @@ import { firstmateTools } from "./helpers/firstmateTools";
 /**
  * The most the app's own tools may take of the budget; the rest is the
  * person's. Over upstream's 17,000 by the fork's request-to-remove fields on
- * `close_card`, which would not fit under it.
+ * `close_card` and its direction field on `note_progress`, which would not
+ * fit under it.
  */
-const CEILING = 17_200;
+const CEILING = 17_250;
 
 function servedBy(tools: readonly BoundTool[]) {
   return new AcpToolServer(tools).served;
