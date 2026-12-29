@@ -115,7 +115,7 @@ After every sync:
   whose `Unit tests (Mac)` runs the Mac-only tests on GitHub's Mac,
   and wait for both to pass;
   a red run keeps the sync out of `main`.
-  The sync merges on that pass alone,
+  The sync merges on those two passes alone,
   and a sync that is waiting or red holds no other task's merge.
   Once the sync has merged,
   request every iPhone part of the phone check at the commit `main` then holds,
