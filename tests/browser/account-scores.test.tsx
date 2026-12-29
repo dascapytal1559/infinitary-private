@@ -113,6 +113,19 @@ test("each computer's rows end with the home's scores under one head, next on on
   expect(right(digits("acct_later"))).toBeCloseTo(right(digits("acct_soon")) ?? 0, 0);
   expect(right(heads()[0])).toBeCloseTo(right(digits("acct_soon")) ?? 0, 0);
 
+  // The ask: "standardize the font size of the next row and put the next label ... above the number".
+  const size = (id: string) => getComputedStyle(digits(id) as Element).fontSize;
+  expect(size("acct_soon")).toBe(size("acct_later"));
+  const word = scoreIn("acct_soon")?.firstElementChild;
+  const top = (element: Element | null | undefined) => element?.getBoundingClientRect().top ?? 0;
+  expect(word?.getBoundingClientRect().bottom).toBeLessThanOrEqual(top(digits("acct_soon")) + 0.5);
+  expect(right(word)).toBeCloseTo(right(digits("acct_soon")) ?? 0, 0);
+  // The figure stands as high in its row as every other row's, and the word above it stays inside the row.
+  const row = (id: string) => scoreIn(id)?.closest(".fm-subs-row");
+  const drop = (id: string) => top(digits(id)) - top(row(id));
+  expect(drop("acct_soon")).toBeCloseTo(drop("acct_later"), 0);
+  expect(top(word)).toBeGreaterThan(top(row("acct_soon")));
+
   // Tab reaches the score from the row, and its label says what the figure means.
   const meaning =
     "Score 28, set by weekly. The next ordinary task goes to this account. 1 running or just-placed task counts and sets aside 1%.";

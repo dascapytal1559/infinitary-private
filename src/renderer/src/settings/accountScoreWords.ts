@@ -7,7 +7,7 @@ import type { QuotaProviderView, QuotaSnapshotView } from "@shared/quota";
 export type ScoreView = {
   /** The figure, or a dash while there is none to rank by. */
   text: string;
-  /** The word before the figure of the account a new ordinary task gets. */
+  /** The word above the figure of the account a new ordinary task gets. */
   next?: string;
   /** `quiet` reads apart from the scores that compete: a dash, a 0, or an account no level uses. */
   tone: "next" | "ranked" | "quiet";

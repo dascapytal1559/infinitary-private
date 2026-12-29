@@ -95,8 +95,8 @@ function AccountRow({a,first,firstmate,onMenu,onSignIn,renaming,onRename,onCance
         {!a.enabled?<span style={mono}>paused</span>:a.verdict&&<span style={{fontFamily:"var(--font-mono)",fontSize:"var(--text-xs)",color:tones[a.verdict.tone]}}>{a.verdict.text}</span>}
       </>}
     </div>
-    <span style={{justifySelf:"end",display:"inline-flex",alignItems:"baseline",gap:6,fontFamily:"var(--font-mono)",whiteSpace:"nowrap"}}>
-      {a.enabled&&!a.signIn&&a.next&&<span style={{fontSize:"var(--text-xs)",color:"var(--accent)"}}>next</span>}
+    <span style={{justifySelf:"end",display:"inline-flex",flexDirection:"column",alignItems:"flex-end",marginTop:a.enabled&&!a.signIn&&a.next?"calc(-1 * var(--text-xs))":0,fontFamily:"var(--font-mono)",whiteSpace:"nowrap"}}>
+      {a.enabled&&!a.signIn&&a.next&&<span style={{fontSize:"var(--text-xs)",lineHeight:1,color:"var(--accent)"}}>next</span>}
       {a.enabled&&!a.signIn&&a.score&&<span style={{fontSize:"var(--text-base)",fontWeight:a.next?600:400,color:a.next?"var(--fg-1)":a.score==="—"?"var(--fg-3)":"var(--fg-2)"}}>{a.score}</span>}
     </span>
     <RowMenu label={`${a.provider} ${a.label} actions`} items={items}/>

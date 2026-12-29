@@ -211,18 +211,22 @@ private struct PhoneAccountRow: View {
     }
 }
 
-/// An account's score at the end of its name's line, with "next" before the one a new task gets. VoiceOver reads what
+/// An account's score at the end of its name's line, with "next" above the one a new task gets. VoiceOver reads what
 /// the figure means.
 private struct PhoneAccountScore: View {
     let score: PhoneIntelligencePage.Score
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
+        VStack(alignment: .trailing, spacing: 0) {
             if let next = score.next { Text(next).font(PhoneFont.micro).foregroundStyle(PhoneTheme.accent) }
             Text(score.text).font(PhoneFont.figure).fontWeight(score.next == nil ? .regular : .semibold)
                 .foregroundStyle(score.tone == "next" ? PhoneTheme.text : score.tone == "ranked" ? PhoneTheme.secondary : PhoneTheme.muted)
         }
         .fixedSize()
+        // The figure keeps the name's line, and the word above it takes some of the row's own padding, so the row's
+        // first line stays near its top.
+        .alignmentGuide(.firstTextBaseline) { $0[.lastTextBaseline] }
+        .padding(.top, score.next == nil ? 0 : -PhoneTheme.space2)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(score.label)
     }
