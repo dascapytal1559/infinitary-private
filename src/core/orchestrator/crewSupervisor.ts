@@ -221,7 +221,6 @@ export class CrewSupervisor {
   readonly postures: WorkPostures;
   /** A started task's hold that an event ends sooner, through a one-run Automation rule (INF-5145). */
   readonly holdRules: HoldRules;
-  /** The tasks Automation rules start by themselves (docs/automation.md, "A rule that starts a task"). */
   readonly ruleStarts: RuleStarts;
   private recoveredPendingSettles = false;
   /** Every running program (INF-799 piece 2, docs/programs.md). */
@@ -1043,8 +1042,7 @@ export class CrewSupervisor {
       this.readDirectionsAhead();
       this.settling.settle.resumePendingSettles();
       this.settling.kept.resumeMergeAuthorizations();
-      // A direction that changed, or stopped counting for a task's project,
-      // while the app was closed ends the override that cited it now.
+      // A direction changed or out of scope while the app was closed ends its override now.
       this.directionsChanged();
       this.holdRules.wakePathReady();
       // Once after the update that asks every outside action for its moment.
@@ -1640,14 +1638,13 @@ export class CrewSupervisor {
       // the shell takes no signal from its session.
       this.options.killJobs?.(record.id, { inLimit: true });
       const runtime = this.tasks.get(record.id);
-      if (runtime) {
-        runtime.turn.request("cancel");
-        const session = runtime.session;
-        await session?.abort().catch(() => {});
-        this.sessions.releaseSession(runtime, true);
-        this.tasks.delete(record.id);
-        if (session) closing.set(record.id, session.closed());
-      }
+      if (!runtime) continue;
+      runtime.turn.request("cancel");
+      const session = runtime.session;
+      await session?.abort().catch(() => {});
+      this.sessions.releaseSession(runtime, true);
+      this.tasks.delete(record.id);
+      if (session) closing.set(record.id, session.closed());
     }
     const refusals = await removePurgedFolders(
       records.map((record) => {

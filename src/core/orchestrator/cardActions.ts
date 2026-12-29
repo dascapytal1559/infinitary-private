@@ -39,6 +39,7 @@ import type { IntegrationAskTaken } from "../integrations";
 import { MOVE_FROM_A_VIEW, SECRETS_FROM_A_VIEW } from "../secrets/fromAWindow";
 import { checklistApprovesNothing, StaleValidationDecisionError } from "../tasks/liveValidation";
 import { TaskService } from "../tasks/taskService";
+import { endAnsweredReviewWait } from "./answeredReviewWait";
 import { answerTaskChoice } from "./answerTaskResponse";
 import { cardClickHolds } from "./automaticChoice";
 import { carriedText, type WakeChoice } from "./captainWakes";
@@ -1452,7 +1453,7 @@ export class CardActions {
       console.warn("[crew] the advice on an answered finding card did not stop:", caught);
     });
     const review = this.core.options.tasks.get(reviewId);
-    this.core.ladder.endAnsweredReviewWait(reviewId, this.core.now());
+    endAnsweredReviewWait(this.core, reviewId, this.core.now());
     const builder = review?.parentId ? this.core.options.tasks.get(review.parentId) : undefined;
     if (!builder || TaskService.isClosed(builder)) return;
     const wake: TypedWake = {

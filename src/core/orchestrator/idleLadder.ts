@@ -812,7 +812,7 @@ export class IdleLadder {
     return this.host.place ? this.host.place(id) : ON_STACK;
   }
 
-  private cardOpen(id: string): boolean {
+  cardOpen(id: string): boolean {
     for (const card of this.host.openCards()) if (card.id === id) return true;
     return false;
   }
@@ -1608,21 +1608,6 @@ export class IdleLadder {
     if (sameGate(want, liveGates(record).decision)) return;
     this.host.tasks.placement.setGate(taskId, want ?? this.timedWaits.checkBackGate(record));
     this.restartClock(record, now);
-  }
-
-  /**
-   * End the wait a reviewer declared once the card it named is gone and no
-   * question of its review is open. The captain's choice there goes to the
-   * builder, so no turn of the reviewer's starts to end it
-   * (`TaskTurns.clearDeclaration`).
-   */
-  endAnsweredReviewWait(reviewId: string, now: number): void {
-    const { tasks } = this.host;
-    const wait = tasks.get(reviewId)?.delivery?.captainWait;
-    if (!wait || (wait.cardId && this.cardOpen(wait.cardId))) return;
-    if (this.openQuestions().has(reviewId)) return;
-    tasks.delivery.clearCaptainWait(reviewId);
-    this.syncCaptainGate(reviewId, now);
   }
 
   private captainGateFor(record: TaskRecord): TaskGate | null {
