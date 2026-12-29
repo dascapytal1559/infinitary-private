@@ -311,7 +311,14 @@ So the browser project's plugin (`tests/helpers/browserLibraries.ts`) names ever
 A saved bundle that lacks a listed library though its hash matches is bundled again too.
 A worker's imports are left out, as Vite's own scan leaves them, so a test that starts a worker bundles that worker's libraries as it starts it.
 Vitest imports a project's global setups together in one Vite module runner, and Vite 7 hands a module in an import cycle to a second importer unfinished, so two setups of one project never reach the same import cycle (`tests/global-setup-cycles.test.ts`).
-A pull request version that touches the renderer or its browser tests runs the whole browser project in `ci.yml`'s `browser-tests` jobs, three groups split by `--shard` and the browser files' measured times on machines of their own, each about four minutes with its minute of setup, where one job took a median of about eight; any other version runs only the browser files that import or read a changed file, in the reader step ("Notes", "What a pull request runs").
+A pull request version that touches the renderer or its browser tests runs the whole browser project in `ci.yml`'s `browser-tests` jobs,
+three groups split by `--shard` and the browser files' measured times on machines of their own,
+each about four minutes with its minute of setup,
+where one job took a median of about eight;
+any other version runs only the browser files that import or read a changed file or call a browser command whose helper changed,
+in the reader step ("Notes",
+"What a pull request runs";
+`docs/testing/browser-command-reach.md`).
 `verify.yml`'s browser test group,
 a job of every swept batch's check and of main's,
 runs every browser file,
@@ -2097,7 +2104,12 @@ The `verify.yml` Linux checks lane still sets up Go and runs the helper tests an
 The phone contract flag, `scripts/phone-contract-flag.ts`, compares the contract's major and view floor in `src/shared/protocolVersion.ts` with the change's base (`src/shared/ipc.ts` at a base from before that file), and when either moved it names, as a warning that never fails the check, the phone build the next alpha waits for (`docs/alpha.md`, "The phone goes first"); a local `pnpm check:changed` prints the same, and the change's story carries that build as an after-merge step (INF-4500).
 Its paths step, `scripts/pr-paths.ts`, reads the change against the merge commit's base parent and decides two things.
 The build and the critical path run unless every changed path is a test (under `tests/`, or a `.test` or `.spec` file), docs (`docs/`, `primitives/` or any Markdown file), a release note, a phone app (`ios/`, except the shared font notice, or `android/`, which `android.yml` builds and checks instead) or the docs site (`docs-site/`, which `docs-site.yml` builds and checks instead; `docs/docs-site.md`).
-Every browser test runs only when a path is under `src/renderer/` or `tests/browser/`, or is a browser test helper (`tests/helpers/browser*`); otherwise `browser-tests` stops after its paths step, and the reader step runs the browser tests that import or read a changed file, such as those reading `src/shared/cards.ts` ("Notes").
+Every browser test runs only when a path is under `src/renderer/` or `tests/browser/`,
+or is a browser test helper (`tests/helpers/browser*`);
+otherwise `browser-tests` stops after its paths step,
+and the reader step runs the browser tests that import or read a changed file,
+such as those reading `src/shared/cards.ts`,
+or call a browser command whose helper changed ("Notes").
 An empty change or an unreadable diff runs everything.
 No pull request runs the Linux startup fixtures, the node-headers proof or the adherence lint: none caught a problem on a pull request, the swept batch or main's full check runs all three, and the adherence lint's rules only warn, so it never fails a check.
 `tests/pr-paths.test.ts` holds the two decisions to real changes on main, and `tests/release-workflows-pr-checks.test.ts` holds the jobs' steps to them.
