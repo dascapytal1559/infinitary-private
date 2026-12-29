@@ -119,7 +119,8 @@ test("a paired browser is notified of a card while its page is closed, opens it 
     expect(cards[2]?.cardId).toBe(asked);
     for (const post of service.posts)
       expect(JSON.stringify([post.path, post.headers, post.body.toString("latin1")])).not.toMatch(
-        /harbour|tide|crane|morning/i,
+        // Phrases with spaces: one short word turns up by chance in a random key, token or sealed body.
+        /east harbour|harbour choice|tide table|does the crane|from eight/i,
       );
 
     // The page's own worker shows them, and tells the computer, which Settings then says.
