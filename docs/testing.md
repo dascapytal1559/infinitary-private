@@ -1586,7 +1586,13 @@ Main's check,
 an alpha cut and an outside pull request never start it,
 since a main check is never retried and an outside run waits for a review's pass (`docs/public-ci.md`,
 "Starting a reviewed version").
-GitHub runs a `workflow_run` workflow from the default branch, so it checks out only `scripts/unplaced-jobs.mjs` and `scripts/batch-pull.mjs` from there, never the checked code, reads jobs and annotations from GitHub as data, holds only Actions writes and check and pull request reads, uses no secret beyond its own token, and runs on GitHub's hosted Ubuntu.
+GitHub runs a `workflow_run` workflow from the default branch,
+so it checks out only `scripts/unplaced-jobs.mjs` and `scripts/batch-pull.mjs` from there,
+never the checked code,
+reads jobs and annotations from GitHub as data,
+holds only Actions writes and check and pull request reads,
+uses no secret beyond its own token,
+and runs on GitHub's hosted Ubuntu.
 Its job summary names each job GitHub never placed and why it reran or did not.
 Started by hand with either run's id, and an attempt when wanted, it is a dry run: its summary says what it would do, and it reruns nothing.
 `tests/unplaced-jobs.test.ts` runs the workflow's own step on recorded batch runs:
