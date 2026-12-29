@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-a-refused-address-sign-in-always-ends",
+      "kind": "fix",
+      "title": "A refused address sign-in on the phone always ends",
+      "body": "Joining a computer by its address on the iPhone or iPad now always says when the computer refuses the sign-in; before, it could rarely keep waiting forever.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
