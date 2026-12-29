@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  findPassingRun,
   hasPassingBatchPhoneJobs,
   isPassingPhoneRun,
   parseGitHubRepo,
+  type WorkflowJob,
 } from "../fork/phone-release-check";
 import { AFFECTED_REQUEST_TITLE } from "../scripts/phone-last-pass";
 import { WHOLE_REQUEST_TITLES } from "../scripts/phone-repeat-request";
@@ -199,7 +201,8 @@ describe("fork/phone-release-check helpers", () => {
     expect(parseGitHubRepo("/local/path/repo")).toBeUndefined();
   });
 
-  it("accepts only passing phone.yml runs on the target commit", () => {
+  // The captain's TestFlight rule asks for a whole iPhone check, so a pass of the parts near a change is not one.
+  it("accepts only passing whole phone.yml runs on the target commit", () => {
     expect(
       isPassingPhoneRun(
         {
@@ -223,7 +226,7 @@ describe("fork/phone-release-check helpers", () => {
         },
         sha,
       ),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       isPassingPhoneRun(
         {
@@ -249,6 +252,47 @@ describe("fork/phone-release-check helpers", () => {
         sha,
       ),
     ).toBe(false);
+  });
+
+  // INF-1393's approved plan, piece 1: a whole passed deal of phone-daily.yml at the exact commit is a release's proof.
+  // The run and its jobs are GitHub's own record of the fork's first daily run.
+  describe("the daily phone run", () => {
+    type DailyRun = { id: number; head_sha: string; conclusion: string | null };
+    const daily = JSON.parse(readFileSync("tests/fixtures/phone-daily-run.json", "utf8")) as {
+      run: DailyRun;
+      jobs: WorkflowJob[];
+    };
+    const phone = (job: WorkflowJob) => job.name.includes("Phone checks (job ");
+    /** What the gate finds at `commit` when GitHub holds only that run, with `jobs`. */
+    const found = (jobs: WorkflowJob[], commit = daily.run.head_sha, run = daily.run) =>
+      findPassingRun(FORK_REPO, commit, <T>(path: string) => {
+        if (path.includes("/phone-daily.yml/runs")) return { workflow_runs: [run] } as T;
+        return (path.includes(`/runs/${run.id}/jobs`) ? { jobs } : { workflow_runs: [] }) as T;
+      });
+    const pass = { kind: "phone-daily.yml", id: daily.run.id };
+
+    it("proves the commit it dealt every iPhone part at", async () => {
+      expect(daily.jobs.filter(phone)).toHaveLength(9);
+      expect(await found(daily.jobs)).toEqual(pass);
+      expect(await found(daily.jobs, sha)).toBeUndefined();
+    });
+
+    it("is read by its phone jobs, never by its own conclusion", async () => {
+      const failed = { ...daily.run, conclusion: "failure" };
+      expect(await found(daily.jobs, failed.head_sha, failed)).toEqual(pass);
+      // A night its choosing step skips deals no phone job, and the run still ends in success.
+      expect(daily.run.conclusion).toBe("success");
+      expect(await found(daily.jobs.filter((job) => !phone(job)))).toBeUndefined();
+    });
+
+    it("is no proof with a part failed or missing", async () => {
+      const last = daily.jobs.findLast(phone)!;
+      const failing = daily.jobs.map((job) =>
+        job === last ? { ...job, conclusion: "failure" } : job,
+      );
+      expect(await found(failing)).toBeUndefined();
+      expect(await found(daily.jobs.filter((job) => job !== last))).toBeUndefined();
+    });
   });
 
   it("requires every batch iPhone phone job to have passed", () => {
