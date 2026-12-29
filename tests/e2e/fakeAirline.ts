@@ -30,7 +30,9 @@ export const BOOKING_REFERENCE = "AUR-7K2Q";
 export const SYNTHETIC_EMAIL = "sam@aurora.example";
 export const SYNTHETIC_PASSWORD = "aurora-synthetic-pass-7";
 export const SYNTHETIC_CARD = "0000 1111 2222 3333";
-export const SYNTHETIC_EXPIRY = "12/29";
+// A journey searches the app's files for this, and log lines there start with the date
+// (2026/12/29): no date holds a day past 31.
+export const SYNTHETIC_EXPIRY = "11/44";
 export const SYNTHETIC_CODE = "7406";
 
 export type FakeAirline = {
