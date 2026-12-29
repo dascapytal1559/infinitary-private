@@ -213,9 +213,18 @@ jobs:
           echo "::add-mask::$auth"
           export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
           # git's low-speed limit misses some stalls, so each try also ends after
-          # 240 seconds: a stalled try and a whole one after it fit in the
-          # step's 10 minutes (docs/testing/checkout-time-limit.md).
-          fetch() { timeout 240 git -c protocol.version=2 fetch --no-tags --no-recurse-submodules origin "$@"; }
+          # 75 seconds (docs/testing/checkout-time-limit.md). The history comes
+          # without file contents (blob:none), as the branch check's does.
+          fetch() { timeout 75 git -c protocol.version=2 fetch --no-tags --no-recurse-submodules --filter=blob:none origin "$@"; }
+          # The two downloads after the history, tried as the fetch is.
+          download() {
+            for try in 1 2 3; do
+              timeout 75 "$@" && return 0
+              echo "Try $try of 3 to download from GitHub failed or ran out of time."
+              [ "$try" = 3 ] || sleep $((try * 10))
+            done
+            return 1
+          }
           # Reject refspec syntax in an input that names a single source version.
           git check-ref-format --allow-onelevel "$SOURCE_REF" || exit 1
           source_spec() {
@@ -265,9 +274,18 @@ jobs:
                 ;;
             esac
           fi
-          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
-          git checkout -q --force --detach refs/infinitary/checkout
+          # The blobless fetch left the files behind, so these two keep the
+          # token. The journeys' step reads the older files of the comparison
+          # with its base and holds no sign-in, so they come down here.
+          download git checkout -q --force --detach refs/infinitary/checkout
           git update-ref -d refs/infinitary/checkout
+          # The base as scripts/journey-runs.ts reads it.
+          base=${BASE_REF:-origin/main}
+          git rev-parse --verify --quiet --end-of-options "$base^{commit}" >/dev/null || base="origin/$base"
+          if git merge-base "$base" HEAD >/dev/null 2>&1; then
+            download git diff --no-renames --output=/dev/null "$base...HEAD"
+          fi
+          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
       - name: Wait until GitHub takes the job's token
         if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
         working-directory: ${{ runner.temp }}
