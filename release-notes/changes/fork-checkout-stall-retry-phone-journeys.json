@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-checkout-stall-retry-phone-journeys",
+      "reason": "CI only: the phone request's and the Linux journeys' checkouts end a stalled fetch after 240 seconds and try it again instead of waiting for the 10-minute limit; nothing in the app changes."
+    }
+  ]
+}
