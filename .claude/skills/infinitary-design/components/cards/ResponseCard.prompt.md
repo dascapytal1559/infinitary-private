@@ -141,8 +141,8 @@ Figures are free-form and all of SVG renders.
 No shape is prescribed.
 Give each SVG a `viewBox`, 750 units wide with `width="100%"` when it is full width, or its pixel width when it is smaller so the card only shrinks it; use theme tokens so it follows light and dark, `--accent` for the single most-current or lit element within each figure - one accent per figure, not one per card - non-accent tokens for everything else it draws, and `--ok`, `--warn`, or `--danger` only for real state.
 A picture never reaches past the body's width; one that would stand taller than 360 px shrinks to fit 360 px, whole, letterboxed on `--bg-1` - never cropped.
-Several in a `figure.inf-pictures` are a group, lead and strip: the first leads, the rest are 88 x 60 thumbnails cropped to their top, five shown and a mono `+N` tile for the rest, the `figcaption` under them; the frame stylesheet draws all of it, so a group of the body's own `data:` pictures looks the same.
-A `figcaption` stands `--space-1` under its picture or strip, and a captioned figure keeps `--space-5` after it, so words never read as the next picture's.
+Several in a `figure.inf-pictures` are a group, lead and strip: the first leads, the rest are 88 x 60 thumbnails cropped to their top, five shown and a mono `+N` tile for the rest, the `figcaption` above them; the frame stylesheet draws all of it, so a group of the body's own `data:` pictures looks the same.
+A `figcaption` stands `--space-1` above whatever its figure holds, wherever its author wrote it, and a captioned figure keeps `--space-5` after it, so words never read as another figure's; figures side by side in an `.inf-row` stay as written.
 A picture offered as an option is a `figure.inf-option`: a `--line-1` / `--radius-m` box, `--space-5` from the next, whose `figcaption` comes first as its heading row with the option's number in a 22 px `--bg-3` / `--line-2` square in `--font-mono` - neutral, since nothing is picked yet - and the picture centred under it.
 A click on any picture, or on a group's `+N` tile, opens the picture viewer over the window, paging every picture of the card (`PictureViewer.prompt.md`).
 
@@ -154,7 +154,7 @@ Above it a header row holds Before at the start, After at the end and, in the mi
 Side by side draws the two pictures in two columns split by a `--line-1` rule, with the switch where it was.
 
 **A demo.**
-A `figure[data-inf-demo]` is a recording of the app being used, where the motion is the point: a body shows only its poster, a still from the recording, sized like any picture, with its `figcaption` under it.
+A `figure[data-inf-demo]` is a recording of the app being used, where the motion is the point: a body shows only its poster, a still from the recording, sized like any picture, with its `figcaption` above it.
 Between the two the frame draws one Play button: `Play · 12 s` with a small play triangle before it, in the body's own button look (`--text-sm` in `--fg-1`, a `--line-2` border, `--radius-m`) on `--bg-2`, `--space-2` under the poster, at its content's width, with the body's focus ring.
 Its name says the length in words: "Play the demo, 12 seconds".
 A demo that keeps its sound - only one about something that needs to be heard - says so before the press: `Play · 12 s · sound`, named "Play the demo with sound, 12 seconds".
@@ -257,7 +257,7 @@ When the site never confirms, the crewmate's decision says the outcome is unknow
 While that request stands the strip is attention: `--warn-dim` behind it with `--radius-m`, `--space-2` inside it, and the line reads `paused for your help`; while the captain has control it is the captain's violet (`--captain-dim`) and reads `you have control`.
 The card's open-browser action does not answer it: the card docks beside the page while the captain has control (`TaskBrowser.prompt.md`, "The request beside the page"), and the captain's Return control takes it down, as it does when the captain took the browser from the task's record, so the captain never comes back to a request the captain has already answered.
 **A sound strip.**
-A card body may carry sound clips (`docs/card-authoring.md`, "Sound clips"): in the body each is its figure with a Listen button the bridge draws at its start, the demo Play button's look with the clip's length (`Listen · 2:10`), above the author's caption; a surface that plays no sound draws no button.
+A card body may carry sound clips (`docs/card-authoring.md`, "Sound clips"): in the body each is its figure with a Listen button the bridge draws, the demo Play button's look with the clip's length (`Listen · 2:10`), under the author's caption; a surface that plays no sound draws no button.
 A press plays the clip in a strip of host chrome in the live attachment's place and style, above any file rows: the micro label `SOUND`, a 28 px icon Button for Play, Pause or Replay, the caption in `--fg-2` that gives way with an ellipsis and the whole caption on hover, a seek slider in `--accent` that takes the rest, and the time in mono `--fg-3` (`0:42 / 2:10`).
 The slider moves five seconds an arrow press; the button reads Play, Pause or Replay like the picture viewer's and carries the `cards.sound` key hint.
 One sound plays in the whole window, at normal speed: a new press replaces the strip, it keeps playing while the window is hidden, and the strip goes when its card leaves the front, which stops it.
