@@ -779,7 +779,7 @@ describe("ReadExecutor", () => {
     }
 
     it("pauses scheduled invalidations while unseen, skips untouched reads on return, and flushes stale reads once immediately", async () => {
-      const { fake, read, set, emit, setSeen, seenListenerCount } = seenApi();
+      const { fake, emit, setSeen, seenListenerCount } = seenApi();
       const sqlRows = (n: number) => ({
         columns: ["n"],
         rows: [{ n }],
@@ -791,13 +791,13 @@ describe("ReadExecutor", () => {
       const repoValues: unknown[] = [];
       let sqlCount = 1;
       let crewCount = 1;
-      read.mockImplementation(async (name) => {
+      const read = vi.fn(async (name: string) => {
         if (name === "sql") return sqlRows(sqlCount);
         if (name === "crew.counts") return { working: crewCount, idle: 0, queued: 0 };
         return ["repo-a"];
       });
 
-      const executor = new ReadExecutor(fake);
+      const executor = new ReadExecutor({ ...fake, read });
       const stopSql = executor.subscribe(
         "sql",
         { sql: "SELECT COUNT(*) AS n FROM v_tasks_v1" },
@@ -841,7 +841,6 @@ describe("ReadExecutor", () => {
         { working: 4, idle: 0, queued: 0 },
       ]);
       expect(repoValues).toEqual([["repo-a"]]);
-      set("unused");
 
       stopSql();
       stopCrew();
