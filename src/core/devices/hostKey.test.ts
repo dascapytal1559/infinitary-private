@@ -414,14 +414,17 @@ process.stdin.pipe(to).pipe(process.stdout);
         proxy: [`'${process.execPath}' '${relay}'`],
         ssh: server.ssh(),
       });
-      const connected = Promise.withResolvers<void>();
+      let connected = () => {};
+      const connecting = new Promise<void>((resolve) => {
+        connected = resolve;
+      });
       const master = new SshMaster({
         ssh: proxy.ssh,
         address: server.address,
         command: ["/bin/sh", "-c", `echo connected; exec ${command.join(" ")}`],
-        onLine: () => connected.resolve(),
+        onLine: () => connected(),
       });
-      await connected.promise;
+      await connecting;
       await proxy.started();
       // A stop signal would answer no code at all.
       expect(await master.stop(graceMs)).toMatchObject({ code });
