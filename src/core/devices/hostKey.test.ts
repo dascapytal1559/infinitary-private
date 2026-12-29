@@ -448,11 +448,15 @@ process.stdin.pipe(to).pipe(process.stdout);
   }
 
   /** Resolves once the command the app runs on `inner` has written a line there. */
-  function connection(): { onLine: () => void; made: Promise<void> } {
-    let onLine = () => {};
+  function connection(): { onLine: () => boolean; made: Promise<void> } {
+    let connected = () => {};
     const made = new Promise<void>((resolve) => {
-      onLine = resolve;
+      connected = resolve;
     });
+    const onLine = () => {
+      connected();
+      return true;
+    };
     return { onLine, made };
   }
   // It writes on, so it ends within a second of its connection, which a silent one would outlive.
