@@ -142,7 +142,7 @@ test.each(
     [
       { place: "in a tall card", card: 640, screen: 640 },
       { place: "in a card shorter than what it opens", card: 170, screen: 170 },
-      { place: "in a card the screen cuts off", card: 640, screen: 300 },
+      { place: "in a card the screen cuts off", card: 640, screen: 240 },
     ].map((size) => ({ name, button, opens, folded, ...size })),
   ),
 )("under the card's words, opening $name $place shows as much as fits", async (story) => {

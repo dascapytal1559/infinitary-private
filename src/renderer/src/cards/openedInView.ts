@@ -29,12 +29,17 @@ export function useOpenedInView(
     const rest = shown.current;
     // What an inner box still cuts off is no outer one's to bring into view.
     let cut = Number.POSITIVE_INFINITY;
+    // An inner box knows only its own top, so it can carry the fold's line past
+    // an outer one's: that one scrolls back, by no more than it was carried.
+    let carried = 0;
     if (open && line && rest)
       for (let scroller = scrollerOf(line); scroller; scroller = scrollerOf(scroller)) {
         const box = scroller.getBoundingClientRect();
         const over = Math.min(rest.getBoundingClientRect().bottom + AIR_PX, cut) - box.bottom;
         const room = line.getBoundingClientRect().top - box.top - AIR_PX;
-        if (over > 0) scroller.scrollTop += Math.min(over, Math.max(0, room));
+        const from = scroller.scrollTop;
+        scroller.scrollTop += Math.min(Math.max(0, over), Math.max(-carried, room));
+        carried += scroller.scrollTop - from;
         cut = scroller.getBoundingClientRect().bottom;
       }
     measure();
