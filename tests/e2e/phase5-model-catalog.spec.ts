@@ -404,7 +404,11 @@ test("crew chip providers use muted UI type without renaming their models", asyn
   await expect(panel).toBeVisible();
   await pressKey(panel.getByRole("button", { name: /^Close / }), "Enter");
   await expect(panel).toHaveCount(0);
+  // Tab goes through the chip as it reads: its name, its reasoning menu, then its ×.
   await pressKey(modelName(pill, model.label), "Tab");
+  const reasoning = pill.getByRole("combobox");
+  await expect(reasoning).toBeFocused();
+  await pressKey(reasoning, "Tab");
   const remove = pill.getByRole("button", {
     name: `Remove ${model.label} from ${levelList([level])}`,
     exact: true,
