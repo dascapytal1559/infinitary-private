@@ -1,6 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
 import { changesOff } from "../devices/viewWords";
-import { openCardJustRaised } from "./stackActions";
+import { openCardJustRaised } from "./cardsReadAgain";
 import { useShellStore } from "./store";
 
 /**
