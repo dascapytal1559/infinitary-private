@@ -26,10 +26,11 @@ const ACTIONS: CardAction[] = [
 ];
 // No question here has a default. The language sweep may read the first screen before or after the
 // questions put their count in the footer, and a count with defaults in it needs a second row there.
+// "both" holds its title and description in one element, as an author may write them, so the mark has to be found there too.
 const BODY = `
   <fieldset><legend>What does the first release search?</legend>
     <label><input type="radio" name="scope" value="titles" data-inf-current required> Titles only<br><small class="inf-muted">Ready this week; words inside a page stay unfound.</small></label>
-    <label><input type="radio" name="scope" value="both" data-inf-recommended required> Titles and page text<br><small class="inf-muted">Ready next week; the index takes about 200 MB.</small></label>
+    <label><input type="radio" name="scope" value="both" data-inf-recommended required> <span>Titles and page text<br><small class="inf-muted">Ready next week; the index takes about 200 MB.</small></span></label>
     <label><input type="radio" name="scope" value="other" data-inf-write-in required> Something else</label>
   </fieldset>
   <fieldset><legend>Which extras come with it?</legend>
