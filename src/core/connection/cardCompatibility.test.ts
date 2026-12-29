@@ -41,6 +41,7 @@ import {
   threadLinesFor,
   withoutFileKinds,
 } from "./cardCompatibility";
+import { cardReadsFor } from "./viewHello";
 
 /** Intent: the approved desktop annotation must not break strict older desktop readers or leave phone replies blank. */
 function thread() {
@@ -257,8 +258,9 @@ describe("card writer model compatibility", () => {
   });
 });
 
-// `card-work-goes-on.md`: an older desktop view reads a card strictly, so it is
-// sent the app's own card without the mark that says work goes on.
+// The captain's ask (INF-1051): an app card reads Attention only when work is stopped, on the phone
+// too, which reads that from the mark. An older desktop view reads a card strictly, so it is sent
+// the app's own card without it (`card-work-goes-on.md`).
 describe("card work goes on compatibility", () => {
   const card = cardSchema.parse({
     id: "card-project-change-t1",
@@ -272,26 +274,17 @@ describe("card work goes on compatibility", () => {
     createdAt: 1,
     workGoesOn: true,
   });
-  const reads = {
-    updates: true,
-    ended: true,
-    annotations: true,
-    files: true,
-    fileOrigins: true,
-    through: true,
-    skipped: true,
-    places: true,
-    answeredByCrewmate: true,
-    sent: true,
-    planSteps: true,
-    liveReads: true,
-  };
+  const sentTo = (system: string, changes: string[]) =>
+    legacyCardSnapshot(
+      [card],
+      cardReadsFor({ protocolVersion: "16.0.0", system, changes }),
+    ) as unknown[];
 
-  it("leaves the mark out for a view without the change", () => {
+  it("sends the mark to a phone and to a view that lists the change, and to no other view", () => {
     const { workGoesOn: _mark, ...rest } = card;
-    const older = legacyCardSnapshot([card], { ...reads, workGoesOn: false }) as unknown[];
-    expect(cardSchema.omit({ workGoesOn: true }).parse(older[0])).toEqual(rest);
-    expect(legacyCardSnapshot([card], { ...reads, workGoesOn: true })).toEqual([card]);
+    expect(sentTo("ios", [])).toEqual([card]);
+    expect(sentTo("macos", ["card-work-goes-on"])).toEqual([card]);
+    expect(cardSchema.omit({ workGoesOn: true }).parse(sentTo("macos", [])[0])).toEqual(rest);
   });
 });
 
