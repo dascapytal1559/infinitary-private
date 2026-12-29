@@ -44,9 +44,13 @@ Nothing in a sync pushes to `upstream` or installs `/Applications/Infinitary.app
 12. Commit the merge as `chore(fork): sync with upstream main (<short-sha>, <N> commits)`, listing kept departures, resolved overlaps and any captain decisions in the body.
 13. Run `fork/ledger.sh`, which prints each fork commit with no row id and each changed file no row names, and nothing when all are accounted for.
     For each line, name the row, add one, or put upstream's text back; a commit already on `main` gets its row id in `fork/commit-features.tsv`.
+    Commit the fixes and run it again, since it reads commits alone, until it prints nothing at the commit the sync will merge.
 14. List the workflows the sync adds: `git diff --no-renames --name-only --diff-filter=A <sync commit>^1 <sync commit> -- .github/workflows`, which also lists a renamed file, since GitHub reads a new name as a new workflow.
     Keep each one that starts itself, by any trigger besides `workflow_call`, for "Workflows a sync adds" below.
 15. Run the checks under "Checks", then deliver through the local-only merge card and report.
+    Request `verify.yml` only at a commit where `fork/ledger.sh` prints nothing and a `ci.yml` run's code checks and build have passed, since the whole request runs both again.
+    At goodnight that run is the `mac_tests` request, made first: `verify.yml` waits for its `Manual request · Code checks (Linux)` and `Manual request · Build (Linux)` jobs, never for its Mac job.
+    A commit added after a passing whole run needs all three again at that commit.
 
 ## Workflows a sync adds
 
@@ -141,6 +145,6 @@ After every sync:
 1. Range merged (`<old-base>..<upstream-head>`), commit count and any new stable tag fetched.
 2. Fork departures kept untouched, departures adapted onto upstream refactors and departures moved to "Superseded by upstream" or changed by captain choice.
 3. Database migration slots preserved and any data backfills added.
-4. Exact checks run and outcomes, plus any fix tasks filed during a goodnight run.
+4. Exact checks run and outcomes, with the commit, the ledger reading and the `ci.yml` run before each `verify.yml` request, plus any fix tasks filed during a goodnight run.
 5. Each workflow the sync adds that starts itself, and the `afterMerge` step that turns it off on `origin`.
 6. Confirmation that nothing was installed or pushed to upstream.

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-sync-cheap-checks-first",
+      "reason": "Checks and tooling of this fork: the upstream sync runbook reads the ledger and passes a code check before each whole Linux request, with no change to the app."
+    }
+  ]
+}
