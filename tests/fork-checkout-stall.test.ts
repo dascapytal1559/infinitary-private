@@ -6,7 +6,7 @@ import { delimiter, join } from "node:path";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { cleanGitEnv, startGitHttpHost } from "./helpers/gitHttpHost";
 import { BRANCH_CHECKOUT } from "./helpers/prCheckJobs";
-import { loadCi } from "./helpers/releaseWorkflows";
+import { loadCi, loadYamlFile, type WorkflowStep } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
 
 /**
@@ -15,7 +15,9 @@ import { scratchDir } from "./helpers/scratchDirs";
  * within its 10 minutes (docs/testing/checkout-time-limit.md). In run
  * 52508542455 the fetch took 4 seconds and the file download after it then
  * said nothing until the step's limit; four other checkouts stalled in the
- * fetch.
+ * fetch. The same then went to the two other checkouts whose fetch was counted
+ * stalling: the phone request's (run 52461865804 failed on it) and the Linux
+ * journeys'.
  */
 vi.setConfig({ testTimeout: 20_000 });
 
@@ -31,7 +33,7 @@ const SIGN_IN = `basic ${Buffer.from(`x-access-token:${TOKEN}`).toString("base64
  * against it. Each git download opens with one request for the host's refs;
  * `stalls` says, in order, which of those the host never answers.
  */
-async function pushedBranch(stalls: boolean[]) {
+async function pushedBranch(stalls: boolean[], script = step.run) {
   const dir = scratchDir("infinitary-checkout-stall-");
   const env = {
     ...cleanGitEnv(),
@@ -90,7 +92,7 @@ async function pushedBranch(stalls: boolean[]) {
       const child = execFile(
         "bash",
         // A runner's own command for a step that names no shell.
-        ["-e", "-c", step.run],
+        ["-e", "-c", script],
         {
           cwd: checked,
           env: {
@@ -100,6 +102,7 @@ async function pushedBranch(stalls: boolean[]) {
             GITHUB_REPOSITORY: "owner/project",
             GITHUB_SHA: git(work, "rev-parse", "HEAD"),
             GITHUB_REF_NAME: "inf/pushed",
+            GITHUB_WORKSPACE: checked,
             ...extra,
           },
         },
@@ -108,6 +111,17 @@ async function pushedBranch(stalls: boolean[]) {
       );
     });
   return { dir, checked, git, run, downloads: () => downloads };
+}
+
+/** A folder for the front of PATH, holding the given scripts under their names. */
+function standIns(dir: string, scripts: Record<string, string>) {
+  const bin = join(dir, "bin");
+  mkdirSync(bin);
+  for (const [name, script] of Object.entries(scripts)) {
+    writeFileSync(join(bin, name), `#!/bin/sh\n${script}`);
+    chmodSync(join(bin, name), 0o755);
+  }
+  return `${bin}${delimiter}${process.env.PATH}`;
 }
 
 const SHORT = { CHECKOUT_TRY_SECONDS: "3", CHECKOUT_PAUSE_SECONDS: "0" };
@@ -131,20 +145,60 @@ describe("a stalled download in the branch check's checkout (ci.yml)", () => {
     const { dir, run } = await pushedBranch([]);
     // The clock alone is stood in for: `timeout` notes its limit and lets only
     // the third try, the fetch's last, reach git; `sleep` notes its pause.
-    const bin = join(dir, "bin");
     const spent = join(dir, "spent");
-    mkdirSync(bin);
-    writeFileSync(
-      join(bin, "timeout"),
-      `#!/bin/sh\necho "$1" >> '${spent}'\nshift\n[ "$(grep -c . '${spent}')" = 5 ] && exec "$@"\nexit 124\n`,
-    );
-    writeFileSync(join(bin, "sleep"), `#!/bin/sh\necho "$1" >> '${spent}'\n`);
-    for (const name of ["timeout", "sleep"]) chmodSync(join(bin, name), 0o755);
-    const { status, log } = await run({ PATH: `${bin}${delimiter}${process.env.PATH}` });
+    const PATH = standIns(dir, {
+      timeout: `echo "$1" >> '${spent}'\nshift\n[ "$(grep -c . '${spent}')" = 5 ] && exec "$@"\nexit 124\n`,
+      sleep: `echo "$1" >> '${spent}'\n`,
+    });
+    const { status, log } = await run({ PATH });
     expect(status, log).toBe(1);
     const seconds = readFileSync(spent, "utf8").trim().split("\n").map(Number);
     // Three tries of each download, and a pause after the first two of each.
     expect(seconds).toHaveLength(10);
     expect(seconds.reduce((sum, each) => sum + each, 0)).toBeLessThan(step["timeout-minutes"] * 60);
   });
+});
+
+describe("a stalled fetch in a checkout of the whole history", () => {
+  for (const { file, job, name, env } of [
+    {
+      file: "phone.yml",
+      job: "request",
+      name: "Check out the request with main, the batches and the practice versions",
+      env: { BASE_REF: "" },
+    },
+    {
+      file: "source-journeys.yml",
+      job: "source-desktop",
+      name: "Check out the source with main, the batches and the comparison base",
+      env: { SOURCE_REF: "refs/heads/inf/pushed", BASE_REF: "origin/main", CHECKOUT_PATH: "." },
+    },
+  ])
+    it(`${file} gives up on it with time left for a whole try`, async () => {
+      const workflow = loadYamlFile(`.github/workflows/${file}`) as {
+        jobs: Record<string, { steps: WorkflowStep[] }>;
+      };
+      const checkout = workflow.jobs[job]?.steps.find((each) => each.name === name) as {
+        run: string;
+        "timeout-minutes": number;
+      };
+      const { dir, checked, run, downloads } = await pushedBranch([true], checkout.run);
+      const spent = join(dir, "spent");
+      // The clock alone is stood in for: each notes the seconds it was given,
+      // and `timeout` then ends the real git after 3.
+      const PATH = standIns(dir, {
+        timeout: `echo "$1" >> '${spent}'\nshift\nPATH="\${PATH#*:}" exec timeout 3 "$@"\n`,
+        sleep: `echo "$1" >> '${spent}'\n`,
+      });
+      const { status, log } = await run({ ...env, PATH });
+      expect(status, log).toBe(0);
+      expect(downloads()).toBeGreaterThanOrEqual(2);
+      expect(readFileSync(join(checked, "pushed.txt"), "utf8")).toBe("pushed\n");
+      // The stalled try, the pause after it and the whole of the next try.
+      const seconds = readFileSync(spent, "utf8").trim().split("\n").slice(0, 3).map(Number);
+      expect(seconds).toHaveLength(3);
+      expect(seconds.reduce((sum, each) => sum + each, 0)).toBeLessThan(
+        checkout["timeout-minutes"] * 60,
+      );
+    });
 });

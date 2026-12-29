@@ -212,7 +212,10 @@ jobs:
           auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
           echo "::add-mask::$auth"
           export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
-          fetch() { git -c protocol.version=2 fetch --no-tags --no-recurse-submodules origin "$@"; }
+          # git's low-speed limit misses some stalls, so each try also ends after
+          # 240 seconds: a stalled try and a whole one after it fit in the
+          # step's 10 minutes (docs/testing/checkout-time-limit.md).
+          fetch() { timeout 240 git -c protocol.version=2 fetch --no-tags --no-recurse-submodules origin "$@"; }
           # Reject refspec syntax in an input that names a single source version.
           git check-ref-format --allow-onelevel "$SOURCE_REF" || exit 1
           source_spec() {
@@ -233,6 +236,7 @@ jobs:
               '+refs/tags/v*:refs/tags/v*'; then
               break
             fi
+            echo "Try $try of 3 to download from GitHub failed or ran out of time."
             [ "$try" = 3 ] && exit 1
             sleep $((try * 10))
           done
