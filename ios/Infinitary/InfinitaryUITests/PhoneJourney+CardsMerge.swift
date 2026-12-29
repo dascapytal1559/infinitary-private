@@ -38,6 +38,9 @@ extension PhoneJourney {
         let handle = try XCTUnwrap(fixture["handle"] as? String)
         showCard(title)
         waitForShownBodyRevealed()
+        // A choice the card offers stays where it is: the fact strip, which pushes the choices down, has drawn by then.
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "facts-drawn").firstMatch.exists,
+                      "The card offered its choices before its fact strip drew\n\(app.debugDescription)")
         let chip = app.descendants(matching: .any).matching(identifier: "card-theirs").firstMatch
         XCTAssertTrue(chip.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertEqual(chip.label, "@\(handle)'s pull request")

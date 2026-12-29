@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-choices-wait-for-the-checks-on-the-phone",
+      "kind": "fix",
+      "title": "Choices wait for the checks on the phone",
+      "body": "On the fork's iPhone and iPad app, a merge card's buttons take no press until its checks have drawn above them, so a press no longer lands above a button the checks just pushed down.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

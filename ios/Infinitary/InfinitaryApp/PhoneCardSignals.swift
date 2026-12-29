@@ -2,7 +2,7 @@ import SwiftUI
 
 extension PhoneCardPane {
     @ViewBuilder var journeySignals: some View {
-        if host.cardReady { drawMarker("frame-drawn") }
+        if choicesDrawn { drawMarker("frame-drawn") }
         #if targetEnvironment(simulator)
         if PhoneCardMotion.enabled {
             SettledMarker(motion: journeyMotion)

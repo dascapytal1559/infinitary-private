@@ -112,7 +112,7 @@ extension PhoneCardPane {
 
     @ViewBuilder func choiceRow(back: Bool) -> some View {
         if shown, back == showsBack, !card.isPast, discardOffer == PhoneSwipeCardVersion(card), let discard = card.actions.first(where: { $0["confirmDiscard"].flag }) {
-            DiscardQuestion(enabled: !host.changing && session.canChange && host.cardReady && !carry.holds) { confirm in
+            DiscardQuestion(enabled: !host.changing && session.canChange && choicesDrawn && !carry.holds) { confirm in
                 discardOffer = nil
                 if confirm { sendChoice(discard) }
             }
@@ -122,7 +122,7 @@ extension PhoneCardPane {
                   let words = PhoneTheirs.carefulQuestion(card.value, action: careful) {
             ConfirmQuestion(
                 words: words, yes: PhoneMessages.cardCarefulConfirmYes(), style: .primary, identifier: "card-careful",
-                enabled: !host.changing && session.canChange && host.cardReady && !carry.holds
+                enabled: !host.changing && session.canChange && choicesDrawn && !carry.holds
             ) { confirm in
                 carefulOffer = nil
                 if confirm { sendChoice(careful) }
@@ -151,7 +151,7 @@ extension PhoneCardPane {
                         }
                     }
                     .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : .primary))
-                    .disabled(host.changing || !session.canChange || !host.cardReady || carry.holds)
+                    .disabled(host.changing || !session.canChange || !choicesDrawn || carry.holds)
                     .accessibilityHint(rest(noteDone.rest))
                     .accessibilityIdentifier("note-done")
                 }
@@ -183,7 +183,7 @@ extension PhoneCardPane {
                                 }
                             }
                             .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : footerKind(action), chosen: chosenID == action["id"], armed: lit))
-                            .disabled(card.isPast || host.changing || !session.canChange || !host.cardReady || carry.holds || bringsNothing(action))
+                            .disabled(card.isPast || host.changing || !session.canChange || !choicesDrawn || carry.holds || bringsNothing(action))
                             .accessibilityValue(lit ? PhoneMessages.uiCallArmed() : chosenID == action["id"] ? PhoneMessages.phoneCardsChosen() : "")
                             .accessibilityIdentifier("card-action-\(action["id"].text ?? "")")
                         }
@@ -208,7 +208,7 @@ extension PhoneCardPane {
             read: { try await session.ask(.reviewModels, [.string(card.id), .string(id)]) },
             choose: { session.cardDrafts.pick(card.id, reviewModel: $0) },
             press: { if !endsTypingInstead() { choose(action) } })
-            .disabled(host.changing || !session.canChange || !host.cardReady || carry.holds)
+            .disabled(host.changing || !session.canChange || !choicesDrawn || carry.holds)
     }
 
     /// The Mac's count of the picks, as a stepper through the frame's reachable questions (docs/keyboard.md, "Moving between a

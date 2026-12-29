@@ -579,7 +579,7 @@ The body's web view never scrolls, zooms or adds insets of its own; it takes its
 Until the body reports drawn, its web view is a 48-point placeholder that clips the body, so native code keeps the web view one closed accessibility element that takes no taps until it has laid the view out at the body's height.
 The page itself never hides the body: on iOS 27.0, a frame hidden from accessibility inside the page stays hidden after it is shown (INF-1651).
 Native code reveals the body from the web view's own layout once its bounds hold the drawn height, never from the SwiftUI update that reads it, which runs before that layout; the footer choices and a note's one button enable at the same moment (INF-1574, INF-14163).
-The shown pane publishes `frame-drawn` for journeys from `CardWebHost.cardReady`, the same value its buttons, answers count and swipes read.
+The shown pane publishes `frame-drawn` for journeys once the choices take a press (`choicesDrawn`): the body's `CardWebHost.cardReady`, which its answers count and swipes read, and on a merge card the fact strip's too.
 `waitForShownBodyRevealed` requires that marker, or the separate facts host's `facts-drawn` for a merge card's strip.
 In an isolated simulator run the pane also publishes `card-settled` while its scroll phase is idle and the keyboard is between frame changes.
 The keyboard journeys check that signal alongside the field's position and keyboard visibility.
@@ -663,6 +663,7 @@ A step brings the question into the card's view with the revision highlight for 
 WebKit gives a number key or Return no keydown inside the body even while its frame holds that focus, so the body's view hands each one it receives to the body's bridge, which presses it on the focused question's control.
 While a required question has no answer the default choice is drawn muted, and a press of it asks for the missing answer; a pressed choice shows a pending mark while its answers are read from the body.
 Above the choices sit the host's fact strip, which the body's page splits off as the Mac does and a second read-only web view draws, then the reply field.
+The choices take no press until the body and that strip have both drawn (`choicesDrawn`), since the strip loads after the body and moves the choices down as it draws.
 The strip is the Mac's status line, drawn from the same markup and styles, with the line on whether the merge closes the task as its last line, above the phone's own buttons.
 What happens after the merge follows the body, as on the Mac: the captain's actions under their lead in the warning color, then the crew's steps with their goal, what they wait for and who does them, every one written out, scrolling with the body; a card that merges nothing leads its body with the steps only the captain can do.
 The reply field reads "anything to add?", takes photos from the library or the camera, and its words also go with a choice, the note's own Done or Got it included, as the `anything_else` answer, as the Mac's field does.
