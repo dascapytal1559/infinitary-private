@@ -310,7 +310,7 @@ it.each(["none", "changed-work", "expired"] as const)(
         requireRepairAttestation(tasks, read(), currentCarefulApproval(read())!, NEXT);
         expect(routineRepairReviewDeferred(read(), NEXT)).toBe(false);
         expect(carefulRepairValidation(read(), NEXT)).toBeUndefined();
-        const story = new StoryValidation(tasks.get.bind(tasks), () => {
+        const story = new StoryValidation(tasks, () => {
           throw new Error("No accepted proof files");
         });
         expect(story.repairAttestationRequired(TASK, NEXT)).toBe(true);

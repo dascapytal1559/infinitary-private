@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-passed-review-no-live-checks",
+      "kind": "fix",
+      "title": "A passed review with no live checks holds no merge card",
+      "body": "A change that planned no live validation shows its merge card once its independent review passes, unless it is Careful.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

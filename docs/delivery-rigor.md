@@ -121,8 +121,19 @@ The brief's `tests-required` constraint asks for tests of the task's stated inte
 | **Careful** | `reviewed` | Default, then the careful-change skill: an independent review of the committed code, then live proof run once and read by a reviewer, before the push, the pull request and the merge card, with routine findings, proof and pass handoffs delivered by the host (`resources/runbooks/care/careful.json` and its `skills/careful-change`) | only when asked for: the captain's words (`rigor_ask`) or a repository configured `reviewed` |
 
 The middle care is **Default** (stored `standard`), not "checked" (captain's call): it is what a careful engineer does by default, not an extra step layered on.
-The host knows the three names as a typed fact on the record: it selects guidance by them (`Runbooks.crewSections`), shows them on the fact strip, in `crew_status` and in the brief's one care line (`renderRigorSection`), and holds nothing by them - no review hold, no live-proof hold, no refusal of an early card (INF-1876).
-Three host rules still read the name as a fact: a Quick task is exempt from the merge card's picture check, the delivery judgment is served only to pull request delivery (direct-pr or queue-pr), and a Careful builder's report wakes the first mate while its committed work has no review open and no pass covering it (`docs/report-sort.md`, row 0e).
+The host knows the three names as a typed fact on the record:
+it selects guidance by them (`Runbooks.crewSections`),
+shows them on the fact strip,
+in `crew_status` and in the brief's one care line (`renderRigorSection`),
+and holds nothing else by them - no review hold,
+no refusal of an early card (INF-1876).
+Four host rules still read the name as a fact:
+the merge card of a Careful task whose review recorded a validation record waits for live proof even where none was planned,
+while below Careful such a review's pass is enough (`deliveryProofOf`),
+a Quick task is exempt from the merge card's picture check,
+the delivery judgment is served only to pull request delivery (direct-pr or queue-pr),
+and a Careful builder's report wakes the first mate while its committed work has no review open and no pass covering it (`docs/report-sort.md`,
+row 0e).
 The review and live proof Careful's guidance orders are recorded when they happen, and the host reads those records only to attest a pull request (`docs/forge.md`, "No-mistakes' attestation") and to show them beside the checks.
 
 ### What Default asks
@@ -1450,7 +1461,7 @@ The last column names exceptions, not the normal owner.
 | `waits` | soft | record | close, merge | crewmate, outside, firstmate | a close or merge card while a wait on other work stands, and the first mate's own close as done while a gate the captain does not own holds the task | the override, or the captain's words on the close |
 | `parts` | soft | record | close, merge | crewmate | a close while the task's planned parts are open | `proceed_with_open`, the override, or the captain's words on the close |
 | `checks` | soft | record | merge | outside | a merge card or merge while the checks failed or are running | Merge anyway on the merge card, or the override |
-| `proof` | soft | record | close, merge | crewmate | the first mate's own close as done while its crewmate has not reported, its own pull request is open, or its unmerged work goes nowhere the close names; and the merge card while the live proof at its version is not accepted | the override, or the captain's words on the close |
+| `proof` | soft | record | close, merge | crewmate | the first mate's own close as done while its crewmate has not reported, its own pull request is open, or its unmerged work goes nowhere the close names; and the merge card while the live proof at its version is not accepted, or, below Careful with none planned, while the independent review that recorded a validation record has not passed there | the override, or the captain's words on the close |
 | `story` | soft | consent | publish, merge | crewmate | a GitHub or GitLab pull request opened, or merged, without its current published story | the override |
 | `escalation` | soft | made-up number | escalate | captain | a stronger model past the ladder's top | the captain names the model |
 | `program-bound` | soft | consent | file | firstmate, crewmate | a program's task() call past its bound | on the captain's words the crewmate that started it raises the bound with `start_program`, or the first mate with `update_task program_bound` |
@@ -1948,5 +1959,5 @@ The captain need not visit the task record to understand what was and was not de
 Commands, supporting transcripts and detailed observations sit under How it was checked or equivalent disclosures.
 The existing task record retains Live validation as supporting history under Details, with scenario disclosures and kept evidence reachable by pointer or keyboard.
 Its accepted labels are Demonstrated for this version, No running surface and Proceeding without live proof.
-Awaiting live validation appears only for an approved early publication that is still waiting for proof.
+Awaiting live validation appears only for an approved early publication that is still waiting for proof; a story below Careful with none planned drops it once its review passes.
 Selected evidence and captain answers survive restarts with the review and repair records.

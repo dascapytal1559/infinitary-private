@@ -642,6 +642,7 @@
         "!src/core/orchestrator/localReviewBase.git.test.ts",
         "!src/core/orchestrator/carefulRepair.local.git.test.ts",
         "!src/core/orchestrator/mergeCard.unpushed.test.ts",
+        "!src/core/orchestrator/mergeCardSteps.unplanned.local.git.test.ts",
         "!src/core/orchestrator/crewmateCards.localRework.test.ts",
         "!src/core/orchestrator/mergeDirections.bounded.test.ts",
         "!src/core/orchestrator/mergeDirections.lifetime.test.ts",

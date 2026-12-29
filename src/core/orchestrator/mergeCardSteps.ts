@@ -1,7 +1,6 @@
 import type { StagedChangePresentation } from "@shared/changePresentation";
 import { hasChangeRequests } from "@shared/forge";
 import { overridePasses, softHoldWords } from "@shared/holds";
-import { acceptedValidation } from "@shared/liveValidation";
 import { localPresentation } from "@shared/presentationDestination";
 import { deliveryForRecord } from "@shared/repos";
 import { appTool } from "../axi/appToolWords";
@@ -23,7 +22,7 @@ import {
   LOCAL_BRANCH_WORDS,
 } from "./changePublication";
 import { type MergedStory, mergedAheadWords, mergedStory } from "./mergedStory";
-import { sameFilesOf } from "./reviewCarry";
+import { deliveryProofOf } from "./reviewCarry";
 import { carryTakenOverReview } from "./takeoverCarry";
 
 /**
@@ -427,10 +426,9 @@ export class MergeCardSteps {
     // their words, so the card no longer waits for proof they let go.
     const currentRecord = options.tasks.get(taskId);
     const delivery = currentRecord?.delivery;
-    const validation = delivery?.liveValidation;
     let shown = newest.revision;
-    if (validation) {
-      const acceptance = acceptedValidation(validation, head, sameFilesOf(delivery));
+    if (delivery?.liveValidation) {
+      const acceptance = deliveryProofOf(options.tasks, currentRecord, head);
       if (
         !acceptance.ready &&
         !overridePasses(delivery, "proof", head) &&
@@ -457,10 +455,13 @@ export class MergeCardSteps {
           shown = refreshed;
           const fallback = await presentations.recordFallbackWords(taskId, refreshed);
           did.push(
-            acceptance.ready
-              ? `Prepared story revision ${refreshed} with the same words and the live validation accepted since.`
-              : // i18n-exempt: tool progress served only to the crewmate
-                `Prepared story revision ${refreshed} with the same words and the repaired version’s validation record.`,
+            acceptance.unplanned && acceptance.ready
+              ? // i18n-exempt: tool progress served only to the crewmate
+                `Prepared story revision ${refreshed} with the same words and no live validation, since none was planned and the independent review passed.`
+              : acceptance.ready
+                ? `Prepared story revision ${refreshed} with the same words and the live validation accepted since.`
+                : // i18n-exempt: tool progress served only to the crewmate
+                  `Prepared story revision ${refreshed} with the same words and the repaired version’s validation record.`,
             ...(fallback ? [fallback] : []),
           );
         }

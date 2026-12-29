@@ -3,6 +3,7 @@ import { overridePasses } from "@shared/holds";
 import { runWithCarried } from "@shared/liveValidation";
 import { appTool } from "../axi/appToolWords";
 import { verifyKeptValidationRunsSync } from "../pi/validationEvidence";
+import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import {
   carefulRepairValidation,
@@ -10,7 +11,7 @@ import {
   routineRepairReviewDeferred,
 } from "./carefulRepair";
 import {
-  acceptedValidationOf,
+  deliveryProofOf,
   reviewCoversHead,
   storyValidationOf,
   validationSummaryOf,
@@ -41,12 +42,12 @@ export function withKeptEvidence(
 
 export class StoryValidation {
   constructor(
-    private readonly get: TaskService["get"],
+    private readonly tasks: Pick<TaskService, "get" | "policiesOf">,
     private readonly mediaDir: (taskId: string) => string,
   ) {}
 
   repairAttestationRequired(taskId: string, head: string): boolean {
-    return currentCarefulApproval(this.get(taskId))?.attestationHead === head;
+    return currentCarefulApproval(this.tasks.get(taskId))?.attestationHead === head;
   }
 
   repairGate(taskId: string, head: string): boolean {
@@ -56,19 +57,25 @@ export class StoryValidation {
   }
 
   repairValidationRequired(taskId: string, head: string): boolean {
-    const record = this.get(taskId);
+    const record = this.tasks.get(taskId);
     return Boolean(record && routineRepairReviewDeferred(record, head));
   }
 
+  /** The delivery whose live validation a story shows; none once a passed review is all it needed. */
+  private shownDelivery(record: TaskRecord | undefined, head: string) {
+    const proof = deliveryProofOf(this.tasks, record, head);
+    return proof.unplanned && proof.ready ? undefined : record?.delivery;
+  }
+
   validationAt(taskId: string, head: string) {
-    const record = this.get(taskId);
-    const factual = validationSummaryOf(record?.delivery, head);
+    const record = this.tasks.get(taskId);
+    const factual = validationSummaryOf(this.shownDelivery(record, head), head);
     return factual?.verdict ? factual : (carefulRepairValidation(record, head) ?? factual);
   }
 
   storyValidation(taskId: string, head: string, rows: ChangePresentation["validationRows"]) {
-    const record = this.get(taskId);
-    const publicRows = storyValidationOf(record?.delivery, head, rows);
+    const record = this.tasks.get(taskId);
+    const publicRows = storyValidationOf(this.shownDelivery(record, head), head, rows);
     if (publicRows?.verdict) return publicRows;
     const repair = carefulRepairValidation(record, head);
     if (!repair) return publicRows;
@@ -91,7 +98,7 @@ export class StoryValidation {
   }
 
   currentValidation(taskId: string, story: ChangePresentation) {
-    const record = this.get(taskId);
+    const record = this.tasks.get(taskId);
     const delivery = record?.delivery;
     const current = this.validationAt(taskId, story.head);
     const repair = carefulRepairValidation(record, story.head);
@@ -119,10 +126,14 @@ export class StoryValidation {
     if (!current?.verdict && !this.repairValidationRequired(taskId, story.head)) {
       // INF-3883: the captain's recorded override passes the proof hold at
       // this version, so the card shows the story's table as it reads now.
-      if (overridePasses(this.get(taskId)?.delivery, "proof", story.head)) return current;
+      if (overridePasses(this.tasks.get(taskId)?.delivery, "proof", story.head)) return current;
       // INF-3717 piece 1: the refusal names which part of acceptance is
       // missing and who supplies it; a new story changes none of them.
-      const acceptance = acceptedValidationOf(delivery, story.head);
+      const acceptance = deliveryProofOf(this.tasks, record, story.head);
+      if (acceptance.ready)
+        throw new Error(
+          `The independent review passed after this story was prepared, and no live validation was planned. Prepare the story again at this version with ${appTool("prepare_change")}, publish it where the branch is pushed, then show its revision.`,
+        );
       throw new Error(
         `Live validation is not accepted for this version, so preparing the story again changes nothing yet. Missing: ${acceptance.missing ?? acceptance.reason}`,
       );
