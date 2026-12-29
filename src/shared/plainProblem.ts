@@ -249,7 +249,7 @@ const GIT_RULES: readonly WordedRule[] = [
  * The review refresh's own refusals (`WorkspaceService.createTaskWorktree`),
  * keyed on the sentences it throws. Each ends the review's turn as an app
  * error, which keeps the task open and tells the first mate
- * (`CrewTurns.turnInWords`), so none asks the person to try again.
+ * (`CrewTurns.runTurn`), so none asks the person to try again.
  */
 const REVIEW_COPY_RULES: readonly Rule[] = [
   {

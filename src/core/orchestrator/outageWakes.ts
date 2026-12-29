@@ -646,7 +646,11 @@ function cutOffWayBack(facts: CutOffFacts, timeZone?: string): string {
   }
 }
 
-/** Who refused a stuck lane's turn, how often and in which words. A custom reply's words name the app's own rule, so they never blame the provider, and an app error's never do either. */
+/**
+ * What stopped a stuck lane's turn, how often and in which words. A custom
+ * reply's words name the app's own rule, and an app error's name the app, its
+ * client or a tool, so neither blames the provider.
+ */
 function stuckCause(facts: Extract<OutageFacts, { kind: "provider-stuck" }>): string {
   const since = new Date(facts.since).toISOString();
   if (facts.replyRefused?.conversation)
