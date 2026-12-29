@@ -101,7 +101,8 @@ test("the lane lists the rules that name a model and changes one's model from it
   expect(lane().hasAttribute("data-drop-level")).toBe(false);
   const row = lane().querySelector('[data-exception="performance"]');
   expect(row?.textContent).toContain("Performance work");
-  expect(row?.textContent).toContain(m.settingsExceptionsNoLevel());
+  // The person's ask: a model in no level puts no note on its rule's row.
+  expect(row?.querySelector(".fm-exc-note")).toBeNull();
   expect(lane().querySelector('[data-exception="old-work"]')?.textContent).toContain(
     m.settingsExceptionsNotServed(),
   );

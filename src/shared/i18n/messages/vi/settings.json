@@ -1161,7 +1161,6 @@
   "settingsExceptionsHeading": "Ngoại lệ",
   "settingsExceptionsHint": "Thuyền phó chỉ định model của mỗi quy tắc cho công việc đó, và thêm hoặc xóa quy tắc khi bạn yêu cầu.",
   "settingsExceptionsModelFor": "Model cho {name}",
-  "settingsExceptionsNoLevel": "Không thuộc cấp nào của bạn.",
   "settingsExceptionsNotServed": "Không tài khoản đã đăng nhập nào cung cấp model này.",
   "settingsExceptionsSpent": "Hết hạn mức đến {time}. Công việc chỉ định nó sẽ chờ.",
   "settingsExceptionsSpentUnknown": "Hết hạn mức. Công việc chỉ định nó sẽ chờ.",

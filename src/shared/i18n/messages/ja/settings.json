@@ -1161,7 +1161,6 @@
   "settingsExceptionsHeading": "例外",
   "settingsExceptionsHint": "その作業では一等航海士が各ルールのモデルを指定します。ルールの追加や削除は一等航海士に頼めます。",
   "settingsExceptionsModelFor": "{name}のモデル",
-  "settingsExceptionsNoLevel": "どのレベルにも入っていません。",
   "settingsExceptionsNotServed": "サインイン中のアカウントでこのモデルを提供しているものはありません。",
   "settingsExceptionsSpent": "{time}まで利用枠がありません。このモデルを指定した作業は待機します。",
   "settingsExceptionsSpentUnknown": "利用枠がありません。このモデルを指定した作業は待機します。",
