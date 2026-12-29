@@ -61,7 +61,7 @@ import {
   selectSlots,
 } from "../../cards/stageSlots";
 import { cardWidth, THREAD_CARD_MAX, THREAD_STAGE_MARGIN } from "../../cards/threadGeometry";
-import { StageInSight, useSeenReport } from "../../cards/useSeenReport";
+import { useSeenReport } from "../../cards/useSeenReport";
 import { CardStack } from "../../design";
 import type { CardFind } from "../../design/cards/CardFind";
 import { CardMenu } from "../../design/cards/CardMenu";
@@ -718,12 +718,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     shownKey !== undefined &&
     drawn.current.get(shownKey) === drawKey(card, view);
   // Under the resting list the lit row's card is drawn but unseen: it stays new.
-  const seeShown = useSeenReport(
-    isHeldEntry(card) ? undefined : card,
-    shownReady && stage.revealed && !listing && !covered,
-  );
+  const inSight = shownReady && stage.revealed && !listing && !covered;
+  const seeShown = useSeenReport(isHeldEntry(card) ? undefined : card, inSight);
   // The same drawn reading tells "N new" this card was read (`newCardIndex`).
-  const drawnAtRest = shownReady && stage.revealed && !listing && !covered ? card : undefined;
+  const drawnAtRest = inSight ? card : undefined;
   useEffect(() => {
     if (drawnAtRest) noteNewDrawn(drawnAtRest);
   }, [drawnAtRest, noteNewDrawn]);
@@ -1634,37 +1632,36 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
                 : undefined
             }
           >
-            <StageInSight.Provider value={stage.revealed && !listing && !covered}>
-              {drawStageSlots({
-                stage,
-                card,
-                warm,
-                view,
-                candidateView,
-                maximized,
-                forward,
-                departed,
-                entrancesReady,
-                bootCardId,
-                count: shown.length,
-                listView,
-                phone,
-                cardSize,
-                cardFind,
-                openPart,
-                theme,
-                drawKey,
-                markDrawn,
-                markHeld,
-                markBorn,
-                cancelGeometry: presentation.cancelGeometry,
-                closeRecord,
-                onCardAction,
-                openPictures,
-                showThread,
-                working,
-              })}
-            </StageInSight.Provider>
+            {drawStageSlots({
+              stage,
+              card,
+              warm,
+              view,
+              candidateView,
+              maximized,
+              forward,
+              departed,
+              entrancesReady,
+              bootCardId,
+              count: shown.length,
+              listView,
+              phone,
+              cardSize,
+              cardFind,
+              openPart,
+              theme,
+              drawKey,
+              markDrawn,
+              markHeld,
+              markBorn,
+              cancelGeometry: presentation.cancelGeometry,
+              closeRecord,
+              onCardAction,
+              openPictures,
+              showThread,
+              working,
+              inSight,
+            })}
             {card && !stage.revealed && stage.outgoing && !departed && (
               // While the drawing is held, a click meant for it lands here,
               // never on the selected card's controls drawn underneath.

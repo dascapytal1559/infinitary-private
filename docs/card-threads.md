@@ -848,6 +848,7 @@ by the rule a card's sighting follows,
 `docs/card-authoring.md`,
 "Seen"),
 so a window left open overnight clears nothing.
+A phone's browser draws the thread under the card's body, so there it also waits until the thread's newest line has scrolled into view.
 Showing a card without its thread reads nothing.
 
 A thread saved before the mark was kept counts as read.

@@ -234,8 +234,32 @@ function useHere() {
   return { ready: present && presenceRead && reachable, away, watched, mac, canReport };
 }
 
-/** False while the resting list covers the stage, whose card and thread stay mounted unseen. */
-export const StageInSight = createContext(true);
+/**
+ * Whether the entry a thread is drawn in can be seen. The stage keeps threads
+ * mounted under its resting list and in the entry behind an open record, and
+ * a phone's thread sits in view until the body above it has drawn.
+ */
+export const ThreadInSight = createContext(true);
+
+/**
+ * Calls `shown` once the thread's line `id` is on the screen. Only the phone
+ * layout waits: it draws the thread under the card's body, out of sight until
+ * someone scrolls to it, where every other thread opens at its foot.
+ */
+function onceLineShows(id: number, shown: () => void): () => void {
+  const line = document.querySelector(`[data-card-thread-below] [data-thread-message-id="${id}"]`);
+  if (!line) {
+    shown();
+    return () => {};
+  }
+  const watch = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    watch.disconnect();
+    shown();
+  });
+  watch.observe(line);
+  return () => watch.disconnect();
+}
 
 /**
  * Tells the first mate the captain read this card's open thread up to
@@ -245,7 +269,7 @@ export const StageInSight = createContext(true);
  */
 export function useThreadRead(cardId: string | undefined, newest: number | undefined): void {
   const { ready, away, watched, mac } = useHere();
-  const inSight = useContext(StageInSight);
+  const inSight = useContext(ThreadInSight);
   const taken = mac !== null && (mac.role !== "view" || mac.threadReads === true);
   useEffect(() => {
     if (!ready || !inSight || !taken || !cardId || !newest) return;
@@ -255,8 +279,13 @@ export function useThreadRead(cardId: string | undefined, newest: number | undef
         await window.infinitary.cards.threadRead(cardId, newest);
       });
     };
-    const stop = reportWhileHere({ away, watched }, Date.now(), report, windowTouches);
+    let stop = () => {};
+    const shown = () => {
+      stop = reportWhileHere({ away, watched }, Date.now(), report, windowTouches);
+    };
+    const stopWatching = onceLineShows(newest, shown);
     return () => {
+      stopWatching();
       stop();
       stopSending();
     };

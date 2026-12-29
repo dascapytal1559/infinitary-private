@@ -2,19 +2,19 @@ import { CardStore } from "../../../src/core/storage/cardStore";
 import { openDatabase } from "../../../src/core/storage/db";
 import type { HomeRead } from "../browserFreshHome";
 
-type Input = { cardId: string; title: string };
+type Input = { cardId: string; title: string; body?: string };
 
 export const asked: HomeRead[] = [["inf:cards:thread", ["fm-thread-read"]]];
 
 /** The first mate's own decision with a question under it and its answer, which no device has shown yet. */
-export default function seed(userDataDir: string, { cardId, title }: Input): void {
+export default function seed(userDataDir: string, { cardId, title, body }: Input): void {
   const db = openDatabase(userDataDir);
   try {
     const cards = new CardStore(db);
     cards.upsert({
       id: cardId,
       title,
-      body: "<p>The release window moves to Thursday, after the long check finishes.</p>",
+      body: body ?? "<p>The release window moves to Thursday, after the long check finishes.</p>",
       author: "firstmate",
       meta: "firstmate",
       priority: 50,
