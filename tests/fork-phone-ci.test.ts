@@ -235,7 +235,6 @@ describe("fork/phone-release-check helpers", () => {
           display_title: "phone",
           status: "completed",
           conclusion: "success",
-          event: "workflow_dispatch",
         },
         sha,
       ),
@@ -254,7 +253,7 @@ describe("fork/phone-release-check helpers", () => {
     ).toBe(false);
   });
 
-  // INF-1393's approved plan, piece 1: a whole passed deal of phone-daily.yml at the exact commit is a release's proof.
+  // FORK.md, "Releasing": a daily run that dealt every part and passed them all is a build's proof.
   // The run and its jobs are GitHub's own record of the fork's first daily run.
   describe("the daily phone run", () => {
     type DailyRun = { id: number; head_sha: string; conclusion: string | null };
@@ -263,7 +262,6 @@ describe("fork/phone-release-check helpers", () => {
       jobs: WorkflowJob[];
     };
     const phone = (job: WorkflowJob) => job.name.includes("Phone checks (job ");
-    /** What the gate finds at `commit` when GitHub holds only that run, with `jobs`. */
     const found = (jobs: WorkflowJob[], commit = daily.run.head_sha, run = daily.run) =>
       findPassingRun(FORK_REPO, commit, <T>(path: string) => {
         if (path.includes("/phone-daily.yml/runs")) return { workflow_runs: [run] } as T;

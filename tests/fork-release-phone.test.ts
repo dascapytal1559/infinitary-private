@@ -145,13 +145,18 @@ process.stdout.write(readFileSync(existsSync(read("${build}")) ? read("${build}"
   writeNodeStandIn(join(bin, "pnpm"), "");
   writeNodeStandIn(
     join(bin, "gh"),
-    `const args = process.argv.slice(2);
+    `const { existsSync, writeFileSync } = require("node:fs");
+const args = process.argv.slice(2);
 const sha = ${JSON.stringify(headSha)};
+const dispatched = ${JSON.stringify(join(root, "dispatched"))};
 if (args[0] === "api") {
   const path = args[1] || "";
   if (path.includes("phone.yml/runs")) {
     if (process.env.PHONE_CHECK_FAILS) {
-      process.stdout.write(JSON.stringify({ workflow_runs: [{ id: 901, head_sha: sha, display_title: "phone · whole request", status: "completed", conclusion: "failure" }] }));
+      // An affected request passed at this commit and is listed before the whole one the release starts.
+      const affected = { id: 901, head_sha: sha, display_title: "phone · affected request", status: "completed", conclusion: "success" };
+      const whole = { id: 902, head_sha: sha, display_title: "phone · whole request", status: "in_progress", conclusion: null };
+      process.stdout.write(JSON.stringify({ workflow_runs: [affected, ...(existsSync(dispatched) ? [whole] : [])] }));
       process.exit(0);
     }
     process.stdout.write(JSON.stringify({ workflow_runs: [{ id: 900, head_sha: sha, display_title: "phone · whole request", status: "completed", conclusion: "success" }] }));
@@ -161,11 +166,12 @@ if (args[0] === "api") {
   process.exit(0);
 }
 if (args[0] === "workflow" && args[1] === "run") {
+  writeFileSync(dispatched, "");
   process.exit(0);
 }
 if (args[0] === "run" && args[1] === "watch") {
-  if (process.env.PHONE_CHECK_FAILS) {
-    console.error("iPhone simulator screen check run 901 failed");
+  if (args[2] === "902") {
+    console.error("iPhone simulator screen check run 902 failed");
     process.exit(1);
   }
   process.exit(0);
@@ -326,7 +332,9 @@ describe.runIf(process.platform === "darwin")(
       expect(readdirSync(builds).sort()).toEqual(["20261225.105410", "20261225.105413"]);
     });
 
-    it("stops before archiving when the iPhone simulator screen check fails", async () => {
+    // The captain's TestFlight rule asks for a whole iPhone check: a nearby-parts pass at the commit, listed first,
+    // let a build through while the whole check it started was failing.
+    it("stops before archiving when the whole iPhone check fails, whatever an affected one did", async () => {
       const { builds, run } = await releases("fixed");
       await expect(run("20261227.220000", "failing phone check")).rejects.toMatchObject({
         stderr: expect.stringContaining("failed: node"),
