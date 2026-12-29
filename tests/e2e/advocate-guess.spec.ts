@@ -1,12 +1,12 @@
-import { join } from "node:path";
+import { randomUUID } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
-import Database from "better-sqlite3";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { scratchDir } from "../helpers/scratchDirs";
 import { type WrittenMark, writeMarks } from "./advocateFixtures";
 import { bodyIn, cardBody } from "./frames";
 import { launchApp } from "./launch";
+import { readSavedData } from "./savedData";
 import { settingRow, settingsGone } from "./settings";
 import { expectNoCard, showCard, shownEntry, stageAtRest } from "./stack";
 
@@ -15,8 +15,8 @@ import { expectNoCard, showCard, shownEntry, stageAtRest } from "./stack";
  * plan asks: one switch in Settings → Appearance that the guessing program reads too, a mark on the
  * guessed choices of the exact version shown, nothing from a bad file, nothing moved by a guess
  * that lands late, and an answer that stays the captain's alone.
- * - Data: a first mate's card revised once before launch, the marks file as the program that
- *   guesses replaces it, and the scripted first mate that reads the answer.
+ * - Data: a first mate's card, the marks file as the program that guesses replaces it, and the
+ *   scripted first mate that reads the answer.
  * - Completion signals: the marks drawn on the card, the settings row an outside reader finds in
  *   the database file, the provider's request with the answer, and the past card.
  * - Platform prerequisites and shared resources: none; the test owns its data folder.
@@ -38,12 +38,9 @@ const BODY = `<fieldset><legend>What does the first release search?</legend>
 
 /** The settings row as a program outside the app reads it. */
 function savedSwitch(userDataDir: string): unknown {
-  const db = new Database(join(userDataDir, "firstmate.db"), { readonly: true });
-  try {
-    return db.prepare("SELECT value FROM settings WHERE key = 'advocate-guess'").pluck().get();
-  } finally {
-    db.close();
-  }
+  return readSavedData(userDataDir, (db) =>
+    db.prepare("SELECT value FROM settings WHERE key = 'advocate-guess'").pluck().get(),
+  );
 }
 
 async function turnSwitch(page: Page, on: boolean): Promise<void> {
@@ -63,31 +60,21 @@ async function turnSwitch(page: Page, on: boolean): Promise<void> {
 test("the advocate's guess shows behind its switch, on the version it was made for, and never answers", async () => {
   const userDataDir = scratchDir("infinitary-advocate-guess-");
   const db = openDatabase(userDataDir);
-  const store = new CardStore(db);
-  const card = {
+  new CardStore(db).upsert({
     id: CARD_ID,
     title: TITLE,
-    author: "firstmate" as const,
+    author: "firstmate",
     priority: 50,
     meta: "firstmate",
-    status: "ready" as const,
+    status: "ready",
     createdAt: Date.now(),
     actions: [
-      { id: "later", label: "Not now", variant: "secondary" as const },
-      { id: "go", label: "Approve and build", default: true, variant: "primary" as const },
+      { id: "later", label: "Not now", variant: "secondary" },
+      { id: "go", label: "Approve and build", default: true, variant: "primary" },
     ],
-  };
-  const offer = () => {
-    const offerId = store.list().find((one) => one.id === CARD_ID)?.offerId;
-    if (!offerId) throw new Error("The card has no version");
-    return offerId;
-  };
-  store.upsert({ ...card, body: "<p>The first draft of this plan.</p>" });
-  const older = offer();
-  store.upsert({ ...card, body: BODY });
-  const shown = offer();
+    body: BODY,
+  });
   db.close();
-  expect(shown).not.toBe(older);
 
   const mark = (offer_id: string, change: Partial<WrittenMark> = {}): WrittenMark => ({
     card_id: CARD_ID,
@@ -101,12 +88,18 @@ test("the advocate's guess shows behind its switch, on the version it was made f
     action: "go",
     ...change,
   });
-  writeMarks(userDataDir, [mark(older), mark(shown)]);
-
   const launched = await launchApp({ userDataDir, withMockProvider: true });
   const { page, mockProvider } = launched;
   try {
     await showCard(page, TITLE);
+    // A card gets its version when the app first offers it, so no mark can be written before launch.
+    const shown = await page.evaluate(
+      async (id) => (await window.infinitary.cards.list()).find((card) => card.id === id)?.offerId,
+      CARD_ID,
+    );
+    if (!shown) throw new Error("The card has no version");
+    const older = randomUUID();
+    writeMarks(userDataDir, [mark(older), mark(shown)]);
     const frame = cardBody(page, TITLE);
     const inRows = frame.locator("label [data-inf-advocate]");
     const onChart = frame.locator("[data-inf-tradeoff-pick] [data-inf-advocate]");

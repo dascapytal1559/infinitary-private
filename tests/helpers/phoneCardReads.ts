@@ -1,5 +1,6 @@
 import type { Core } from "@core/index";
 import { seedTask } from "@core/tasks/seedTask";
+import { phoneAdvocateGuessControls } from "./phoneAdvocateGuess";
 
 /** The title the live card shows on the phone. */
 export const PHONE_LIVE_CARD_TITLE = "Tasks on the record, live";
@@ -16,8 +17,12 @@ export const PHONE_BESIDE_CARD_TITLE = "Tasks on the record, beside";
  * answer on closed cards: "Only while the card is open. Past cards keep what the author wrote, but a closed card stops
  * updating."
  */
-/** `queries`: builds the test home's query process, which the card's `sql` read and the count run in. */
-export function phoneCardReadControls(core: Core, queries: () => Promise<void>) {
+/**
+ * `marksFile`: where the advocate's marks go, whose own steps (phoneAdvocateGuess.ts) this answers too. `queries`: builds the
+ * test home's query process, which the card's `sql` read and the count run in.
+ */
+export function phoneCardReadControls(core: Core, marksFile: string, queries: () => Promise<void>) {
+  const advocateGuess = phoneAdvocateGuessControls(core, marksFile);
   const cards = core.services.supervisor.cards;
   /** Each live card's crewmate task and, once put up, its card. */
   const live = {
@@ -148,7 +153,7 @@ export function phoneCardReadControls(core: Core, queries: () => Promise<void>) 
         "POST live-card-beside-end": this.endBeside,
         "POST live-card-past": this.past,
       };
-      return steps[request]?.();
+      return steps[request]?.() ?? advocateGuess.command(request);
     },
   };
 }

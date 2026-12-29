@@ -643,19 +643,6 @@ export class SettingsStore extends ForkSettingsRows {
   }
 
   /**
-   * Whether the advocate's guesses are on (docs/card-authoring.md, "The advocate's mark"). The
-   * program that guesses reads this row itself, so its name and `true` are fixed for it too.
-   */
-  getAdvocateGuess(): boolean {
-    return this.get("advocate-guess") === true;
-  }
-
-  setAdvocateGuess(on: boolean): void {
-    if (on) this.set("advocate-guess", true);
-    else this.remove("advocate-guess");
-  }
-
-  /**
    * How a call sounds (docs/live-voice/how-it-sounds.md), a row apart from
    * `live-voice`, which an older build reads strictly. Absent, or a row this
    * build cannot read, is Standard on every setting, the session each voice

@@ -332,7 +332,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // INF-6926: the reveal that keeps a typing text box in view, in a card's body (the body-field part) and in a panel's
   // card on Home.
   { parts: [...family("cards"), ...family("panels"), "body-field"], files: ["ios/Infinitary/InfinitaryApp/PhoneTypingWebView.swift"] },
-  { parts: ["cards-reads"], files: ["tests/helpers/phoneCardReads.ts"] },
+  { parts: ["cards-reads", "cards-advocate"], files: ["tests/helpers/phoneCardReads.ts"] },
   { parts: ["cards-advocate"], files: [
     "ios/Infinitary/InfinitaryApp/PhoneAdvocateGuess.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+AdvocateGuess.swift",

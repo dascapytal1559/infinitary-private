@@ -1,5 +1,4 @@
-import { mkdirSync } from "node:fs";
-import { readFile, stat } from "node:fs/promises";
+import { mkdir, readFile, stat } from "node:fs/promises";
 import { basename, dirname } from "node:path";
 import {
   ADVOCATE_MARKS_MAX_BYTES,
@@ -33,7 +32,7 @@ export class AdvocateGuess {
 
   async view(): Promise<AdvocateGuessView> {
     if (this.on()) {
-      this.follow();
+      await this.follow();
       await this.refresh();
     }
     return this.now();
@@ -42,7 +41,7 @@ export class AdvocateGuess {
   async set(on: boolean): Promise<AdvocateGuessView> {
     this.deps.settings.setAdvocateGuess(on);
     if (on) {
-      this.follow();
+      await this.follow();
       await this.read();
     } else {
       this.reads += 1;
@@ -72,12 +71,14 @@ export class AdvocateGuess {
     return this.on() ? { on: true, marks: this.marks } : { on: false, marks: [] };
   }
 
-  private follow(): void {
+  private async follow(): Promise<void> {
     if (this.watcher || this.disposed) return;
     const folder = dirname(this.deps.file);
     try {
       // The folder is watched, not the file, since each write replaces the file by a rename.
-      mkdirSync(folder, { recursive: true });
+      await mkdir(folder, { recursive: true });
+      // The switch, the app or another read may have moved on while the folder was made.
+      if (this.watcher || this.disposed || !this.on()) return;
       const watcher = watchFolder(folder, { persistent: false }, (_event, name) => {
         if (name !== null && name !== basename(this.deps.file)) return;
         void this.refresh();

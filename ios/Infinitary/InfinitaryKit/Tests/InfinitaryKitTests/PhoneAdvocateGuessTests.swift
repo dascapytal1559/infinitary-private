@@ -12,10 +12,10 @@ import Testing
         private(set) var asked = 0, set: [Bool] = []
         init(changes: [String] = ["advocate-guess"]) { self.changes = changes; socket = home.connect() }
 
-        static let mark: [String: Any] = [
-            "cardId": "card-search", "offerId": "offer-2", "percent": 86, "notSure": false,
-            "fields": [["field": "scope", "value": "both"]], "action": "go"
-        ]
+        static var mark: [String: Any] {
+            ["cardId": "card-search", "offerId": "offer-2", "percent": 86, "notSure": false,
+             "fields": [["field": "scope", "value": "both"]], "action": "go"]
+        }
 
         func send(_ message: URLSessionWebSocketTask.Message) async throws {
             guard case .string(let text) = message,
@@ -57,7 +57,8 @@ import Testing
         }
     }
     private func card(_ offer: String) throws -> PhoneCard {
-        try PhoneCard(PhoneJSON.read(["id": "card-search", "title": "Plan the search page", "offerId": offer] as [String: Any]))
+        try PhoneCard(PhoneJSON.read(["id": "card-search", "title": "Plan the search page", "author": "firstmate",
+                                      "body": "<p>Pick what it searches.</p>", "actions": [Any](), "offerId": offer] as [String: Any]))
     }
 
     @Test func onlyTheVersionGuessedIsMarkedInTheWordsTheMacReadsOut() async throws {

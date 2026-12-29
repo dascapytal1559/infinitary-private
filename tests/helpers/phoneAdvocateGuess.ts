@@ -1,6 +1,7 @@
 import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import type { Core } from "@core/index";
+import { clearPhoneCards } from "./phoneCrewCards";
 
 /**
  * The cards-advocate phone part's computer side
@@ -8,11 +9,7 @@ import type { Core } from "@core/index";
  * test home's real core, and the marks file as the program that guesses replaces it, so what the
  * phone draws came through the core's own watch, switch and push.
  */
-export function phoneAdvocateGuessControls(
-  core: Core,
-  marksFile: string,
-  clear: () => Promise<void>,
-) {
+export function phoneAdvocateGuessControls(core: Core, marksFile: string) {
   const cards = core.services.supervisor.cards;
   const story = {
     id: "phone-advocate-guess",
@@ -66,7 +63,7 @@ export function phoneAdvocateGuessControls(
 
   const steps: Record<string, () => Promise<Record<string, unknown>>> = {
     "POST advocate-card": async () => {
-      await clear();
+      await clearPhoneCards(core);
       return put("The survey needs a boat before the crew books the harbour.");
     },
     "POST advocate-guess": () => guess({ percent: 86, not_sure: false }),

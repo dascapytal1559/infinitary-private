@@ -55,7 +55,6 @@ import { fillMapPart, MAP_DATA, MAP_PART } from "./architectureMapPart";
 import { budgetTimer, type DeadlineTimer, keepControlConnection } from "./budgets";
 import { claimedPort } from "./claimedPort";
 import { disposableCustody } from "./disposableCustody";
-import { phoneAdvocateGuessControls } from "./phoneAdvocateGuess";
 import { raiseAskedCard, raiseAskedOriginCards } from "./phoneAskedCards";
 import { phoneBackgroundWaits } from "./phoneBackgroundWaits";
 import { phoneBigHome } from "./phoneBigHome";
@@ -229,12 +228,9 @@ export async function startPhoneHome(
   const settingsRules = options.settings ? await seedRunningPhoneSettings(core) : {};
   const panels = phonePanelControls(core, frameLib);
   const launch = phoneLaunchWorld(core, userData, frameLib, () => connection.settled());
-  const cardReads = phoneCardReadControls(core, async () => {
+  const cardReads = phoneCardReadControls(core, paths.advocateMarksFile, async () => {
     sqlEntry ??= await bundleSqlProcess();
   });
-  const advocateGuess = phoneAdvocateGuessControls(core, paths.advocateMarksFile, () =>
-    clearPhoneCards(core),
-  );
   const readings = {
     cards: 0,
     feed: 0,
@@ -2922,7 +2918,6 @@ export async function startPhoneHome(
             (await cardReads.command(`${request.method} ${command}`)) ??
             (await shareStandIn.command(core, `${request.method} ${command}`)) ??
             (await runCard.command(`${request.method} ${command}`)) ??
-            (await advocateGuess.command(`${request.method} ${command}`)) ??
             (await taskBrowser.command(`${request.method} ${command}`)) ??
             (await phoneFaceCommand(controls, `${request.method} ${command}`));
           result ??= await launch.command(`${request.method} ${command}`, () =>

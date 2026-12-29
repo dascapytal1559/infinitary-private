@@ -684,6 +684,7 @@ describe("declaration-aware phone selection", () => {
     expect(live([{ path: waits, old: pattern, next: `${pattern} ` }])).toEqual(
       named(
         "testCardForm",
+        "testCardAdvocateGuess",
         "testCardsSwipeToDecide",
         "testLayoutFollowsTheFold",
         "testCharacterAndPastChoices",

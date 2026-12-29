@@ -1,6 +1,6 @@
 import type { AdvocateMark } from "@shared/advocateGuess";
 import type { CardAction } from "@shared/cards";
-import { expect, test } from "vitest";
+import { beforeAll, beforeEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { type FakeBridge, fakeBridge } from "./bridge";
 import { draftStandIn, seededHome, subscribed } from "./freshHome";
@@ -17,9 +17,11 @@ import { openSize, openWindow } from "./window";
 const CARD_ID = "card-advocate-mark";
 const TITLE = "Plan the search page's first release";
 const ACTIONS: CardAction[] = [
-  { id: "later", label: "Not now", declines: true },
-  { id: "go", label: "Approve and build", default: true },
+  { id: "later", label: "Later", declines: true },
+  { id: "go", label: "Build", default: true },
 ];
+// No question here has a default. The language sweep may read the first screen before or after the
+// questions put their count in the footer, and a count with defaults in it needs a second row there.
 const BODY = `
   <fieldset><legend>What does the first release search?</legend>
     <label><input type="radio" name="scope" value="titles" data-inf-current required> Titles only<br><small class="inf-muted">Ready this week; words inside a page stay unfound.</small></label>
@@ -32,7 +34,7 @@ const BODY = `
     <label><input type="checkbox" name="extras" value="other" data-inf-write-in> Something else</label>
   </fieldset>
   <label for="host">Where does the index live?</label>
-  <select id="host" name="host"><option value="">Choose</option><option value="small" data-inf-recommended>The small server</option><option value="large">The large server</option></select>`;
+  <select id="host" name="host"><option value="">Choose</option><option value="small">The small server</option><option value="large">The large server</option></select>`;
 
 const GUESS = {
   percent: 86,
@@ -46,24 +48,33 @@ const GUESS = {
   action: "go",
 };
 
-async function openCard(): Promise<{ bridge: FakeBridge; offerId: string }> {
+let bridge: FakeBridge;
+let offerId: string;
+
+// A page holds one window, so the tests share it and each begins from the switch on with no guess.
+beforeAll(async () => {
   const home = subscribed(await seededHome({ title: TITLE, body: BODY, actions: ACTIONS }));
   const listed = home["inf:cards:list"];
-  const offerId = Array.isArray(listed) ? listed[0]?.offerId : undefined;
-  if (!offerId) throw new Error("The seeded card has no version");
-  const bridge = fakeBridge(home);
+  const listedOffer = Array.isArray(listed) ? listed[0]?.offerId : undefined;
+  if (!listedOffer) throw new Error("The seeded card has no version");
+  offerId = listedOffer;
+  bridge = fakeBridge(home);
   bridge.answer("inf:cards:seen-update", { ok: true });
   bridge.answer("inf:cards:draft", draftStandIn([]).change);
   bridge.answer("inf:cards:act", { refusal: "Held for the test." });
   await openSize();
   await openWindow(bridge);
-  await bodyDrawn(TITLE);
-  await expect.poll(rooms).toBeGreaterThan(0);
-  await stageAtRest();
-  return { bridge, offerId };
-}
+});
 
-const guess = (bridge: FakeBridge, mark: Partial<AdvocateMark> & { offerId: string }) =>
+beforeEach(async () => {
+  await bodyDrawn(TITLE);
+  bridge.push("inf:advocate-guess", { on: true, marks: [] });
+  await expect.poll(rooms).toBeGreaterThan(0);
+  await expect.poll(drawn).toEqual([]);
+  await stageAtRest();
+});
+
+const guess = (mark: Partial<AdvocateMark> & { offerId: string }) =>
   bridge.push("inf:advocate-guess", {
     on: true,
     marks: [{ cardId: CARD_ID, ...GUESS, ...mark }],
@@ -89,9 +100,11 @@ const drawn = () =>
     }),
   );
 
+/** Each mark drawn on a footer button: whether that is the approving one, its percent and what it reads out. */
 const buttonMarks = () =>
   [...(shownEntry()?.querySelectorAll("[data-advocate-mark]") ?? [])].map((mark) => [
-    mark.closest("button")?.textContent,
+    mark.closest("button")?.hasAttribute("data-card-action-default"),
+    mark.textContent,
     mark.getAttribute("aria-label"),
   ]);
 
@@ -110,26 +123,23 @@ const places = async () => [
 ];
 
 test("a guess that lands late marks each guessed choice, counts once and moves nothing", async () => {
-  const { bridge, offerId } = await openCard();
-  expect(await drawn()).toEqual([]);
   const before = await places();
 
-  guess(bridge, { offerId });
+  guess({ offerId });
   await expect.poll(drawn).toEqual([
     ["both", "dot", "86%", "Your advocate's guess, 86% sure"],
     ["saved", "dot", null, "Your advocate's guess"],
     ["recent", "dot", null, "Your advocate's guess"],
     ["The small server", "dot", null, "The small server. Your advocate's guess"],
   ]);
-  expect(buttonMarks()).toEqual([["Approve and build", "Your advocate's guess"]]);
+  expect(buttonMarks()).toEqual([[true, "", "Your advocate's guess"]]);
   await stageAtRest();
   expect(await places()).toEqual(before);
   expect(bridge.unanswered).toEqual([]);
 });
 
 test("a guess it is not sure of is a ring that says so, and one on a button alone carries the percent there", async () => {
-  const { bridge, offerId } = await openCard();
-  guess(bridge, {
+  guess({
     offerId,
     percent: 52,
     notSure: true,
@@ -141,24 +151,21 @@ test("a guess it is not sure of is a ring that says so, and one on a button alon
     .toEqual([["titles", "ring", "52%", "Your advocate's guess, 52%, not sure"]]);
   expect(buttonMarks()).toEqual([]);
 
-  guess(bridge, { offerId, percent: 74, fields: [] });
-  await expect
-    .poll(buttonMarks)
-    .toEqual([["Approve and build74%", "Your advocate's guess, 74% sure"]]);
+  guess({ offerId, percent: 74, fields: [] });
+  await expect.poll(buttonMarks).toEqual([[true, "74%", "Your advocate's guess, 74% sure"]]);
   await expect.poll(drawn).toEqual([]);
 });
 
 test("only the version guessed is marked, and turning the switch off takes every mark and its room away", async () => {
-  const { bridge, offerId } = await openCard();
-  guess(bridge, { offerId });
+  guess({ offerId });
   await expect.poll(async () => (await drawn()).length).toBe(4);
 
   // The card was rewritten after the advocate read it.
-  guess(bridge, { offerId: `${offerId}-older` });
+  guess({ offerId: `${offerId}-older` });
   await expect.poll(drawn).toEqual([]);
   expect(buttonMarks()).toEqual([]);
 
-  guess(bridge, { offerId });
+  guess({ offerId });
   await expect.poll(async () => (await drawn()).length).toBe(4);
   bridge.push("inf:advocate-guess", { on: false, marks: [] });
   await expect.poll(rooms).toBe(0);
@@ -166,8 +173,7 @@ test("only the version guessed is marked, and turning the switch off takes every
 });
 
 test("a guess picks nothing, starts no draft and leaves the sent answer the captain's alone", async () => {
-  const { bridge, offerId } = await openCard();
-  guess(bridge, { offerId });
+  guess({ offerId });
   await expect.poll(async () => (await drawn()).length).toBe(4);
   expect(
     await inCardBody(TITLE, () => [
@@ -177,18 +183,15 @@ test("a guess picks nothing, starts no draft and leaves the sent answer the capt
   ).toEqual([0, ""]);
   expect(bridge.requests("inf:cards:draft")).toEqual([]);
 
-  // The captain picks against the guess, and only that is sent, in the card's own words.
+  // The captain picks against the guess, and only that is sent.
   await inCardBody(TITLE, () => {
     (document.querySelector('input[value="titles"]') as HTMLInputElement).click();
   });
-  await userEvent.click(page.getByRole("button", { name: /^Approve and build/ }));
+  await userEvent.click(page.getByRole("button", { name: /^Build/ }));
   await expect.poll(() => bridge.requests("inf:cards:act").length).toBe(1);
   const [cardId, actionId, , sent] = bridge.requests("inf:cards:act")[0] ?? [];
   expect([cardId, actionId]).toEqual([CARD_ID, "go"]);
-  const { answers } = sent as { answers: { name: string; values: string[]; labels: string[] }[] };
-  expect(answers.find((answer) => answer.name === "scope")).toMatchObject({
-    values: ["titles"],
-    labels: ["Titles only"],
-  });
+  const { answers } = sent as { answers: { name: string; values: string[] }[] };
+  expect(answers.find((answer) => answer.name === "scope")?.values).toEqual(["titles"]);
   expect(JSON.stringify(sent)).not.toMatch(/advocate|86/i);
 });

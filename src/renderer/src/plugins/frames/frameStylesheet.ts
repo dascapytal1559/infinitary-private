@@ -742,7 +742,8 @@ export const FRAME_BASE_STYLE = `
     display: block; height: 1lh; margin-top: var(--space-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     color: var(--fg-2); font-size: var(--text-sm);
   }
-  [data-inf-advocate-line] > [data-inf-advocate-room] { margin-inline-start: 0; }
+  /* The line holds the mark and its option alone, so no room is kept for a percent it does not show. */
+  [data-inf-advocate-line] > [data-inf-advocate-room] { width: auto; margin-inline-start: 0; }
   [data-inf-advocate-option]::after { content: attr(data-inf-advocate-option); margin-inline-start: var(--space-2); }
   /* The tradeoff chart (docs/card-authoring.md, "The tradeoff chart"),
      drawn from the author's table marked data-inf-tradeoff: each option one
