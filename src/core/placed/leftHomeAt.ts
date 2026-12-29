@@ -11,7 +11,7 @@ import type { WorkspaceService } from "../workspace/workspaceService";
  */
 export async function leftHomeAt(
   copies: {
-    localReviewBase?: WorkspaceService["localReviewBase"];
+    localReviewBase?: WorkspaceService["reviewBases"]["local"];
     homeRepo: (repoId: string | null) => Promise<string | undefined>;
     bringBranchHome: (taskId: string) => Promise<unknown>;
   },

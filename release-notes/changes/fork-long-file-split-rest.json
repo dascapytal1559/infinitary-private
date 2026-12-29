@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-long-file-split-rest",
+      "reason": "Move this fork's additions out of the remaining files past the 1,800-line warning line into files of their own; no app behavior changes."
+    }
+  ]
+}

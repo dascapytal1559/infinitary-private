@@ -54,7 +54,7 @@ import {
   landInTurn,
   landingBranch,
 } from "./localLand";
-import { homeReviewBase, localReviewBase } from "./localReviewBase";
+import { type LandsLocally, LocalReviewBases } from "./localReviewBase";
 import { type FolderStartReading, ManagedCheckout } from "./managedCheckout";
 import { clearOtherFormat, initRepository, type ObjectFormat } from "./objectFormat";
 import { PNPM_NOT_FOUND, type PnpmCommand, pnpmCommand } from "./pnpmCommand";
@@ -185,7 +185,7 @@ export type WorkspacePaths = Pick<
 > &
   Partial<Pick<AppPaths, "worktreeSeedsDir">>;
 
-export type WorkspaceServiceOptions = {
+export type WorkspaceServiceOptions = LandsLocally & {
   /** The pnpm executable; tests point it at a stub. */
   pnpm?: string;
   /** The search path an install finds pnpm or corepack on and runs with; the host's unless a test names one. */
@@ -209,8 +209,6 @@ export type WorkspaceServiceOptions = {
    * refuses the start.
    */
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined;
-  /** Whether a task's change merges into this repository's own copy of that branch, as local-only work does. */
-  landsLocally?: (taskId: string) => boolean;
   /** Whether the task's commands run in a container, so its working copy is a clone of its own (`makeTaskClone`). */
   ownClone?: (taskId: string) => boolean;
   /**
@@ -278,6 +276,7 @@ export class WorkspaceService {
   private readonly pool: WorktreePool | null;
   private readonly seeds: WorktreeSeeds | null;
   private readonly managedCheckout: ManagedCheckout;
+  readonly reviewBases = new LocalReviewBases(() => this.options);
   /** One fetch from `origin` at a time per repository (`fetchDefaultBranch`). */
   private readonly fetchQueues = new Map<string, Promise<unknown>>();
   private readonly projectHeads = new ProjectFilesHeads((repoDir, fetch) =>
@@ -592,43 +591,20 @@ export class WorkspaceService {
   }
 
   /**
-   * The ref a task's change is measured from when its work merges on this
-   * computer or goes into a branch other than its project's (docs/forge.md,
-   * "A task's own branch"), passed as the readers' `defaultBranch`; undefined
-   * when it follows its project.
+   * The ref a task's change is measured from when its work merges here or into a branch not its
+   * project's (docs/forge.md, "A task's own branch"), as `defaultBranch`; otherwise undefined.
    */
   async taskReviewBase(
     repoDir: string,
     taskId: string,
     fetch: boolean,
-    /** The version to measure, which says whose copy of the branch local-only work left last. */
     headSha?: string | null,
   ): Promise<string | undefined> {
-    const local = await this.localReviewBase(repoDir, taskId, headSha);
+    const local = await this.reviewBases.local(repoDir, taskId, headSha);
     if (local) return local;
     const own = this.options.workingBranch?.(repoDir, taskId)?.trim();
     if (!own || own === this.options.workingBranch?.(repoDir)?.trim()) return undefined;
     return this.workingReviewBase(repoDir, own, fetch);
-  }
-
-  /** `localReviewBase.ts`'s, undefined for work that opens a pull request. */
-  async localReviewBase(
-    repoDir: string,
-    taskId: string,
-    headSha: string | null | undefined,
-  ): Promise<string | undefined> {
-    if (!this.options.landsLocally?.(taskId)) return undefined;
-    return localReviewBase(repoDir, headSha, this.options.workingBranch?.(repoDir, taskId));
-  }
-
-  /** `localReviewBase.ts`'s, on a computer that runs work. */
-  homeReviewBase(
-    repoDir: string,
-    headSha: string,
-    localBase: string,
-    base: string | undefined,
-  ): Promise<string | undefined> {
-    return homeReviewBase(repoDir, headSha, localBase, base, this.options.workingBranch?.(repoDir));
   }
 
   /**

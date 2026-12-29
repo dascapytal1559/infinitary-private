@@ -117,10 +117,10 @@ export type PlacedCopiesOptions = {
   refreshDefaultBranch?: (repoDir: string) => Promise<unknown>;
   /**
    * The branch here a task's local-only work is measured from
-   * (`WorkspaceService.localReviewBase`), undefined for work that opens a
+   * (`LocalReviewBases.local`), undefined for work that opens a
    * pull request; absent, every change is measured there alone.
    */
-  localReviewBase?: WorkspaceService["localReviewBase"];
+  localReviewBase?: WorkspaceService["reviewBases"]["local"];
   /**
    * The project's folder here is missing as a task's branch would come into
    * it: the words refusing it, naming the folder and its repair (INF-572).

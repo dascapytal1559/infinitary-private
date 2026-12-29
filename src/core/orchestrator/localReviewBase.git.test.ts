@@ -308,7 +308,7 @@ async function macMini(
       tasks,
       homeRepo: async () => at.dir,
       projectOrigin: () => ADDRESS,
-      localReviewBase: (dir, task, head) => options.workspace.localReviewBase(dir, task, head),
+      localReviewBase: (dir, task, head) => options.workspace.reviewBases.local(dir, task, head),
     },
   });
   const repoId = tasks.get("titles")?.repoId ?? null;
