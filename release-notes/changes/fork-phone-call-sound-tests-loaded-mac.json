@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-call-sound-tests-loaded-mac",
+      "reason": "Takes the app's real five second limit out of three of the iPhone's call sound tests, so they pass on a loaded Mac; only tests change, and the app keeps its limit."
+    }
+  ]
+}

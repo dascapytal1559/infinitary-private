@@ -101,6 +101,12 @@ import Testing
     /// The phone's notice that the call's sound moved to another output (`AVAudioSession.routeChangeNotification`).
     static let routes = Notification.Name("test route change")
 
+    /// A keeper whose sound may take any time to open: on a busy Mac a test's own steps can outlast the app's five seconds.
+    /// Nothing ends its wait but the test, so close it before awaiting an open that a fault may have left waiting.
+    static func unhurried(_ center: NotificationCenter) -> PhoneCallSoundKeeper {
+        PhoneCallSoundKeeper(label: "test call sound", changes: .AVAudioEngineConfigurationChange, center: center, soundLimit: .infinity)
+    }
+
     /// Everything the keeper was asked so far has run, and the main queue has handed over what it was given.
     static func settleSaid(_ keeper: PhoneCallSoundKeeper) async {
         await settle(keeper)
@@ -212,7 +218,7 @@ import Testing
     // otherwise the response comes back and the user cannot hear anything."
     @Test func theSoundOpensOnlyOnceThePhonePlayedItsFirstSilenceOut() async throws {
         let center = NotificationCenter(), made = Made(), opened = Flag()
-        let keeper = PhoneCallSoundKeeper(label: "test call sound", changes: .AVAudioEngineConfigurationChange, center: center)
+        let keeper = Self.unhurried(center)
         let open = Task {
             try await keeper.open(make: { let engine = Engine(center: center, playsOut: false); made.add(engine); return engine },
                                   lost: {})
@@ -232,16 +238,18 @@ import Testing
         #expect(!opened.up, "The stopped engine's player opened the sound")
 
         engine.playOut()
-        try await open.value
-        #expect(opened.up && engine.running && made.all.count == 1)
+        await Self.settle(keeper)
+        #expect(engine.running && made.all.count == 1)
         keeper.close()
+        try await open.value
+        #expect(opened.up)
     }
 
     // The release note's "A call now waits until its sound is actually playing before it ... starts listening": the call
     // drops what it is given before it is on, so a piece kept until the sound opened would be sent after all.
     @Test func whatTheMicrophoneHearsWhileTheSoundOpensIsHandedOverThen() async throws {
         let center = NotificationCenter(), made = Made(), heard = Kept<[Float]>()
-        let keeper = PhoneCallSoundKeeper(label: "test call sound", changes: .AVAudioEngineConfigurationChange, center: center)
+        let keeper = Self.unhurried(center)
         let open = Task {
             try await keeper.open(make: { let engine = Engine(center: center, playsOut: false); made.add(engine); return engine },
                                   hear: { heard.add($0) }, lost: {})
@@ -253,11 +261,12 @@ import Testing
         await Self.settleSaid(keeper)
         #expect(heard.all == [[0.5]], "What was said before the call was on is still to come")
         engine.playOut()
-        try await open.value
+        await Self.settle(keeper)
         engine.hear([0.25])
         await Self.settleSaid(keeper)
         #expect(heard.all == [[0.5], [0.25]])
         keeper.close()
+        try await open.value
     }
 
     @Test func soundThatNeverPlaysOutOpensNoCallAndGivesTheSoundBack() async throws {
@@ -274,7 +283,7 @@ import Testing
 
     @Test func hangingUpWhileTheSilencePlaysOutOpensNothing() async throws {
         let center = NotificationCenter(), made = Made()
-        let keeper = PhoneCallSoundKeeper(label: "test call sound", changes: .AVAudioEngineConfigurationChange, center: center)
+        let keeper = Self.unhurried(center)
         let open = Task {
             try await keeper.open(make: { let engine = Engine(center: center, playsOut: false); made.add(engine); return engine },
                                   lost: {})
@@ -282,9 +291,10 @@ import Testing
         while made.all.isEmpty { await Task.yield() }
         await Self.settle(keeper)
         keeper.close()
-        await #expect(throws: PhoneError.self) { try await open.value }
+        await Self.settle(keeper)
         let engine = try #require(made.all.first)
-        #expect(!engine.running && engine.halts == 1)
+        try #require(!engine.running && engine.halts == 1, "The hang-up left the sound opening")
+        await #expect(throws: PhoneError.self) { try await open.value }
         engine.playOut()
         await Self.settle(keeper)
         #expect(engine.halts == 1)
