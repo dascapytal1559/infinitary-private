@@ -34,6 +34,7 @@ import {
 import { TASK_BROWSER_PASTE_MAX } from "@shared/taskBrowser";
 import { furnishDocument, guardDocument, prepareDocument } from "./pageDocument";
 import { focusedField } from "./pageField";
+import { drawnAtOwnScale, overtaken } from "./pageFrameOrder";
 import { answerScript, type Holding, holdPage, newHolding } from "./pageHold";
 import { inputsBesideStill, takeStill, WATCH_QUALITY } from "./pageStill";
 import { cropPng } from "./pngCrop";
@@ -797,21 +798,6 @@ export async function prepareProtocolPage(
   await layOut(send, state);
 }
 
-/** How far behind the last picture an overtaken one can be. Further back, the computer's clock was set back. */
-const OVERTAKEN_S = 2;
-
-/**
- * Whether a newer picture already reached the watcher. The browser encodes
- * its stream's frames side by side, so one captured before a resize can
- * arrive after the first at the new size, even from a stream already
- * stopped, and a page at rest draws no other to replace it.
- */
-function overtaken(state: ProtocolState, capturedAt: number | undefined): boolean {
-  if (capturedAt === undefined || state.watchedAt === undefined) return false;
-  const behind = state.watchedAt - capturedAt;
-  return behind > 0 && behind < OVERTAKEN_S;
-}
-
 /** The page is laid out at its own size whatever shows it, at one pixel per point. */
 export function layOut(send: ProtocolSend, state: ProtocolState): Promise<unknown> {
   return send("Emulation.setDeviceMetricsOverride", {
@@ -883,20 +869,6 @@ export function pageDrawn(send: ProtocolSend, bound = FRAME_WAIT_MS): Promise<un
     }).catch(() => undefined),
     new Promise((resolve) => setTimeout(resolve, bound)),
   ]);
-}
-
-/**
- * Settles once the page is on screen at its own scale after a picture at
- * another one. The browser finds which document a point belongs to by the
- * picture on screen when the page holds a frame from another site, and two
- * frames begun by the page, or six, may come before that picture is replaced
- * on a busy computer. A picture at the page's own scale is answered from the
- * screen itself, so only after it. It costs one more picture, so a page with
- * no such frame, whose every press goes to its own document, takes no second.
- */
-function drawnAtOwnScale(send: ProtocolSend, frames: PageFrames): Promise<unknown> {
-  if (frames.sessions().length === 0) return pageDrawn(send);
-  return send("Page.captureScreenshot", { format: "jpeg", quality: 1 });
 }
 
 /**
@@ -1588,7 +1560,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
     still: () =>
       takeStill(send, state, {
         layOut: () => layOut(send, state),
-        drawn: () => drawnAtOwnScale(send, frames),
+        drawn: () => drawnAtOwnScale(send, frames, () => pageDrawn(send)),
         restream: (shown) => restream(send, state, shown),
       }),
     field: () => focusedField(page, state, (target) => boxOf(target, false)),

@@ -1707,7 +1707,7 @@ This placement applies in every build, without a development gate.
   The clone's `origin` and every other task's remote stay as they were.
   Work that merges on the home (local-only) goes into the home's own copy of that branch, whose commits that computer's clone may lack, as after a move there.
   The home then brings the task's branch here when it lacks the version, and names the commit that version left the home's branch at as `localBase` (`src/core/placed/leftHomeAt.ts`), which the version always holds.
-  That computer measures from it, and answers it as `base`, unless the version left its own copy of the branch later, as work that started there from a newer `origin` did (`WorkspaceService.homeReviewBase`).
+  That computer measures from it, and answers it as `base`, unless the version left its own copy of the branch later, as work that started there from a newer `origin` did (`LocalReviewBases.home`).
   The merge card's line count and the files the merge question reads ask the same way; a computer whose hello lacks the change (`src/shared/contract-changes/local-review-base.md`) is sent no such commit and measures from `origin`'s branch.
   An ask whose reading the home compares with another says so (`freshReading`), and the computer brings the working branch the ask names up to date first, or else its default branch when its last-read tip is part of the version; a read for a line count alone never fetches.
   An unreadable address falls back to the default branch that computer last fetched from it; with none, the read refuses rather than measuring against the former project.

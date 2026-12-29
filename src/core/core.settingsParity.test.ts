@@ -167,9 +167,7 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     ).toEqual(["Crew animation grouped by computer"]);
   });
 
-  // INF-219, the captain's "toggle between project icon and project names":
-  // the first mate turns it as the Settings row does, and each turn leaves one
-  // Activity line.
+  // INF-219, the captain's "toggle between project icon and project names".
   it("names the project groups and shows their icons again when asked", async () => {
     const was = await appearance();
     const named = await asked("project-labels", { labels: "names" });

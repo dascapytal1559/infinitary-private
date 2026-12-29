@@ -31,6 +31,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { destination, move, oldHome, sh } from "../../../tests/helpers/homeMoveHarness";
 import { recordDigest } from "../../../tests/helpers/recordDigest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { copyLineCases, linesTold } from "../../../tests/helpers/standbyCopyLines";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { createKeyIdentity } from "../devices/identity";
 import { PACK_BYTES, packBytes, sha256Of } from "../homeMove/packs";
@@ -269,20 +270,7 @@ function stream(at: Home, computers: Computer[], takeOver?: Partial<StandbyStrea
       if (process.env.STANDBY_DEBUG) console.log(JSON.stringify(views));
       return views.find((view) => view.deviceId === deviceId);
     },
-    /** Each line a computer's row read, in the order the windows were told, a line told twice in a row once. */
-    lines: (deviceId: string) => {
-      const lines: string[] = [];
-      for (const each of told) {
-        const view = each.find((one) => one.deviceId === deviceId);
-        const line = !view
-          ? "none"
-          : view.state === "catching-up"
-            ? `catching-up ${view.behind}`
-            : view.state;
-        if (lines.at(-1) !== line) lines.push(line);
-      }
-      return lines;
-    },
+    lines: (deviceId: string) => linesTold(told, deviceId),
     reach: (there: Computer, reach: boolean) => {
       there.reach = reach;
       for (const listener of listeners) listener(there.id);
@@ -1798,53 +1786,4 @@ describe("turning a copy off while its full copy crosses", () => {
   });
 });
 
-describe("where a copy stands while the home saves", () => {
-  // The reported fault: on a busy home whose copy was healthy, the line
-  // under Can run your first mate changed between in sync and catching up
-  // several times a second (docs/devices.md, "Where each copy stands").
-  // Seconds between saves, read from a busy home's record database log.
-  const BUSY_HOME_GAPS_MS = [
-    260, 270, 310, 260, 1090, 490, 130, 1990, 160, 250, 850, 20, 20, 140, 20,
-  ];
-
-  it("a copy that keeps up with a busy home reads in sync from the first save to the last", async () => {
-    const at = home();
-    const one = computer("one");
-    const { s, state, lines } = stream(at, [one]);
-    s.start();
-    s.name("one", true);
-    await until(() => state("one")?.state === "in-sync", "in sync");
-    // A quiet moment first, as before a turn's saves: longer than a lag may read in sync.
-    await new Promise((resolve) => setTimeout(resolve, 2_500));
-    const before = lines("one").length;
-    for (const [index, gap] of BUSY_HOME_GAPS_MS.entries()) {
-      seedTask(at.tasks, { id: `busy-${index}`, title: `Busy ${index}`, status: "queued" });
-      await new Promise((resolve) => setTimeout(resolve, gap));
-    }
-    await s.settled();
-    expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
-    expect(lines("one").slice(before - 1)).toEqual(["in-sync"]);
-  });
-
-  it("a copy whose change stays on its way reads catching up, then in sync once it lands", async () => {
-    const at = home();
-    const one = computer("one");
-    unwatched();
-    const { s, state } = stream(at, [one]);
-    s.start();
-    s.name("one", true);
-    await until(() => state("one")?.state === "in-sync", "in sync");
-    let release = () => {};
-    one.gate = new Promise((resolve) => {
-      release = resolve;
-    });
-    seedTask(at.tasks, { id: "slow", title: "Slow", status: "queued" });
-    s.flush();
-    await until(() => one.inFlight === 1, "the change on its way");
-    await until(() => state("one")?.state === "catching-up", "catching up");
-    one.gate = undefined;
-    release();
-    await until(() => state("one")?.state === "in-sync", "in sync again");
-    expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
-  });
-});
+copyLineCases({ home, computer, stream, until, copyOf, unwatched });

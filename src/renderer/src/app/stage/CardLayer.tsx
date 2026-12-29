@@ -125,8 +125,9 @@ import {
 } from "./entryView";
 import { entryCrewmateWorking, entryWorking } from "./entryWorking";
 import type { StackedCardProps } from "./StackedCard";
+import { coversMessageBox, fromStageCentre, STAGE_CEILING } from "./stageSides";
 import { useColumnBand, useColumnFocusRequest } from "./useColumnFocus";
-import { useStartedTasks } from "./useStartedTasks";
+import { useRecordThreads } from "./useStartedTasks";
 import {
   CARD_COLUMN,
   CONVERSATION_COLUMN,
@@ -141,11 +142,6 @@ import { listSlides, slideList, useViewTurn, viewStageMove } from "./viewTurn";
 
 /** Depth's one move: the stack's page duration, for its scale and its fade alike. */
 const DEPTH_EASE = "opacity var(--dur-page) var(--ease-out), scale var(--dur-page) var(--ease-out)";
-
-/** Same symmetric clearance as the script, applied in the resize's layout. */
-const STAGE_CEILING = `calc(100vw - var(--stage-insets, 2 * max(var(--occupied-rail-left, 0px), var(--occupied-rail-right, 0px))) - ${THREAD_STAGE_MARGIN}px)`;
-/** The stage's centre, `x` px along: the window's, unless a side shows nothing (design/styles.css, "Sides"). */
-const fromStageCentre = (x: number) => `calc(50% + var(--stage-shift, 0px) + ${x}px)`;
 
 /**
  * A maximized card's top: 16 px under the top bar (design skill
@@ -262,8 +258,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const openThread = useShellStore((s) => s.openThread);
   const requestColumns = useShellStore((s) => s.requestColumns);
   const setRequestColumn = useShellStore((s) => s.setRequestColumn);
-  const foldedRecordThreads = useShellStore((s) => s.foldedRecordThreads);
-  const setRecordThread = useShellStore((s) => s.setRecordThread);
   const cardDrags = useShellStore((s) => s.cardDrags);
   const defaultCardSize = useShellStore((s) => s.defaultCardSize);
   const keepCardsMaximized = useShellStore((s) => s.keepCardsMaximized);
@@ -287,9 +281,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const closeRecord = useShellStore((s) => s.closeRecord);
   const closeHeldEntry = useShellStore((s) => s.closeHeldEntry);
   const shown = stackOf({ cards, heldBackCardIds, records });
-  const threadTasks = useStartedTasks(
-    records.flatMap((record) => ("taskId" in record ? [record.taskId] : [])),
-  );
+  const { setRecordThread, ...recordThreads } = useRecordThreads();
   const index = Math.min(cardIndex, shown.length - 1);
   const layout = useShellLayout();
   // Side by side (docs/renderer.md, "Side-by-side views"): from the room a
@@ -372,9 +364,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const focusRequest = useShellStore((s) => s.focusRequest);
   const cardFocusRequest = useShellStore((s) => s.cardFocusRequest);
   const cardFocusTarget = useShellStore((s) => s.cardFocusTarget);
-  // Settings opens maximized every time, whatever size it or another card
-  // was left at, and its size is its own: it never carries to other cards
-  // under Keep cards maximized (docs/renderer.md, "Settings on the stage").
+  // Settings' size is its own: it opens maximized and never carries over (docs/renderer.md).
   const settingsCard = card?.settings === true;
   const entryOpensMaximized = opensMaximized || settingsCard;
   const openingSize = {
@@ -432,14 +422,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     defaultCardSize,
     cards,
     requestColumns,
-    threadTasks,
-    foldedRecordThreads,
+    ...recordThreads,
   };
   const view = card ? entryView(card, pastRead, facts, maximized) : undefined;
-  // A maximized Settings card keeps the message box under it, where any
-  // other maximized card puts it aside (docs/renderer.md, "Settings on the
-  // stage"): it takes the stage's width at a card's own height.
-  const coversPrompt = maximized && card?.settings !== true;
+  const coversPrompt = coversMessageBox(maximized, card);
   const folded = !listing && (view?.folded ?? false);
   // A panel asked into sight over this entry (`askPanelRoom`), as Find a task
   // asks the Tasks panel, takes its docks back: the entry gives up what folds

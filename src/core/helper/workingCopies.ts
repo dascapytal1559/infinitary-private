@@ -839,7 +839,7 @@ export class WorkingCopies {
           )
         : undefined);
     const base = localBase
-      ? await this.workspace.homeReviewBase(workspace.repoDir, head, localBase, named)
+      ? await this.workspace.reviewBases.home(workspace.repoDir, head, localBase, named)
       : named;
     if (fileStats) {
       const files = await changeFileStats(workspace.repoDir, base, head, batchBases);

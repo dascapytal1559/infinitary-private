@@ -8,6 +8,7 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { batchBase } from "../scripts/affected-phone.ts";
 import { reachTimings } from "../scripts/unit-repeats.ts";
 import { startGitHttpHost } from "./helpers/gitHttpHost";
+import { answeredOfMain, type MainMoves } from "./helpers/mainMovesStandIn";
 import { pathWithOwnPython } from "./helpers/ownPython";
 import {
   ciJobs,
@@ -108,12 +109,6 @@ describe("the change's base (ci.yml)", () => {
     jobs,
   });
 
-  /** When this check's run was created, and main's moves, oldest first, as GitHub's activity record gives them. */
-  type MainMoves = {
-    created_at: string;
-    moves: { before: string; after: string; timestamp: string }[];
-    refuseFirst?: number;
-  };
   const OWN_RUN = "52273088650";
 
   /**
@@ -136,30 +131,8 @@ describe("the change's base (ci.yml)", () => {
     const askedOfMain: typeof asked = [];
     const server = createServer((request, response) => {
       const path = request.url ?? "";
-      const ownRun = path === `/repos/${repository}/actions/runs/${OWN_RUN}`;
-      if (ownRun || path.startsWith(`/repos/${repository}/activity?`)) {
-        askedOfMain.push({ path, authorization: request.headers.authorization });
-        if (main.refuseFirst && askedOfMain.length <= main.refuseFirst) {
-          response.writeHead(502).end();
-          return;
-        }
-        if (ownRun) {
-          response.writeHead(200, { "content-type": "application/json" });
-          response.end(JSON.stringify({ created_at: main.created_at }));
-          return;
-        }
-        const query = new URL(path, "http://x").searchParams;
-        const from = Number(query.get("after") ?? "0");
-        const to = from + Number(query.get("per_page"));
-        const newestFirst = query.get("ref") === "refs/heads/main" ? main.moves.toReversed() : [];
-        const next = `http://${request.headers.host}${path.replace(/&after=.*/, "")}&after=${to}`;
-        response.writeHead(200, {
-          "content-type": "application/json",
-          ...(newestFirst.length > to ? { link: `<${next}>; rel="next"` } : {}),
-        });
-        response.end(JSON.stringify(newestFirst.slice(from, to)));
-        return;
-      }
+      const own = `/repos/${repository}/actions/runs/${OWN_RUN}`;
+      if (answeredOfMain(request, response, { repository, ownRun: own, main, askedOfMain })) return;
       asked.push({ path, authorization: request.headers.authorization });
       if ("status" in answer) {
         response.writeHead(answer.status).end();
