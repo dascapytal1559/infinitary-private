@@ -12,6 +12,7 @@ const MADE_UP = [
   "card-app-asker",
   "card-app-firstmate",
   "card-app-nobody",
+  "card-chart",
   "card-check-",
   "card-consent",
   "card-fseventsd-auto-off",
@@ -25,7 +26,14 @@ const MADE_UP = [
   "task-sign-in",
 ];
 
+// Upstream numbers these cards after its made-up tasks ("card-t4", "t8-3"). The
+// digit keeps a kind that only starts with the letter, such as "card-task-",
+// refused.
+const MADE_UP_NUMBERED = /^(?:card-)?t\d/;
+
 // Every app card a test raises with a button must have chosen Attention or
 // Decision (src/shared/appCards.ts): a new kind, or one an upstream sync
 // brings, fails the tests that raise it until someone decides.
-refuseUnlabelledAppCards((id) => !MADE_UP.some((start) => id.startsWith(start)));
+refuseUnlabelledAppCards(
+  (id) => !MADE_UP.some((start) => id.startsWith(start)) && !MADE_UP_NUMBERED.test(id),
+);
