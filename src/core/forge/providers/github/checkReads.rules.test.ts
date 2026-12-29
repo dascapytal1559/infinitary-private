@@ -35,6 +35,8 @@ type Scenario = {
   branchRules?: unknown[];
   /** The checks the branch's own classic protection requires. */
   protects?: string[];
+  /** The branch's own `protected`; undefined leaves it out of the answer. */
+  isProtected?: boolean;
   /** `GET /actions/jobs/<id>` by the job's id; one left out answers 404. */
   jobs?: Record<number, unknown>;
 };
@@ -153,7 +155,15 @@ async function github(scenario: Scenario) {
     else if (req.method === "GET" && path === `${PROJECT}/branches/main`)
       json({
         name: "main",
-        protection: { required_status_checks: { contexts: scenario.protects ?? [] } },
+        protected: scenario.isProtected,
+        protection: {
+          enabled: true,
+          required_status_checks: {
+            enforcement_level: "non_admins",
+            contexts: scenario.protects ?? [],
+            checks: (scenario.protects ?? []).map((context) => ({ context, app_id: 15368 })),
+          },
+        },
       });
     else if (req.method === "GET" && scenario.jobs?.[Number(path.split("/actions/jobs/")[1])])
       json(scenario.jobs[Number(path.split("/actions/jobs/")[1])]);
@@ -423,6 +433,44 @@ describe("checks GitHub holds a pull request for without a check run or status (
       stop: "checks",
     });
   });
+
+  // Intent: a follow-up from a repository that deleted its workflows: GitHub answered
+  // `protected: false` for its main and read the pull request clean, yet the check its old
+  // protection still names held every merge card. The branch answer is the one GitHub gave
+  // on 2026-12-30; it refused the rules list there, as this server does with none given.
+  it.each([
+    ["lets", "says is not in force", false, true],
+    ["does not let", "says is in force", true, false],
+    ["does not let", "does not say is in force", undefined, false],
+  ])(
+    "%s declared absent checks pass a check named only by a protection GitHub %s",
+    async (_lets, _says, isProtected, passes) => {
+      const { delivery, tasks } = await github({
+        mergeableState: "clean",
+        checkRuns: [],
+        statuses: [],
+        workflowRuns: [],
+        protects: ["test"],
+        isProtected,
+      });
+      await delivery.checkTool.checkForCrew("t1", {
+        pull: NUMBER,
+        absentChecks: {
+          headSha: HEAD,
+          evidence: "The project left GitHub Actions and deleted its workflows.",
+          localGate: "make test passed, 75 of 75.",
+        },
+      });
+      const review = tasks.get("t1")?.delivery?.mergeReviews?.[0];
+      if (!review) throw new Error("no review stored");
+      const refusal = await delivery.reviews.reviewGate("t1", review.id);
+      if (passes) expect(refusal).toBeUndefined();
+      else expect(refusal).toMatch(/^Card refused: .*checks/);
+      expect(tasks.get("t1")?.delivery?.checks?.items.map((item) => item.name)).toEqual(
+        passes ? [] : ["test"],
+      );
+    },
+  );
 
   it("says the reading may be incomplete when GitHub reads blocked for a rule it cannot read", async () => {
     // Such as a rule that asks for signed commits, which no check shows.

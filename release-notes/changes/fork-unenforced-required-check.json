@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-unenforced-required-check",
+      "kind": "fix",
+      "title": "A required check GitHub does not enforce holds nothing",
+      "body": "A merge card no longer waits for a check that only an old branch protection names, once GitHub says that protection is not in force.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

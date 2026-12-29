@@ -862,6 +862,10 @@ export class GitHubChecks {
    * rule sets and its branch protection, or undefined where GitHub does not
    * say. The branch itself names what its protection requires to anyone who
    * can read it; the protection's own address answers only an administrator.
+   * GitHub keeps naming the checks of a protection it does not enforce, such as
+   * one a private repository's plan no longer covers, and answers
+   * `protected: false`; it refuses no merge for those, so they are left out.
+   * An answer that does not say counts as enforced.
    * A change that names no base, as a batch's does, has it read from the pull
    * request.
    */
@@ -875,10 +879,12 @@ export class GitHubChecks {
       (await this.known<{ base?: { ref?: string } }>(`pulls/${change.number}`))?.base?.ref;
     if (!base) return undefined;
     const branch = await this.known<{
+      protected?: boolean;
       protection?: { required_status_checks?: { contexts?: string[] } };
     }>(`branches/${base.split("/").map(encodeURIComponent).join("/")}`);
     if (!branch) return undefined;
     const { required } = await rulesOf(base);
+    if (branch.protected === false) return required;
     return [...required, ...(branch.protection?.required_status_checks?.contexts ?? [])];
   }
 
