@@ -16,26 +16,29 @@ describe.runIf(process.platform === "win32")("an ssh whose proxy left a program 
   function stuckProxy() {
     const dir = scratchDir("infinitary-stuck-proxy-");
     const file = (name: string) => join(dir, name);
-    const starts = (script: string) =>
-      `require("node:child_process").spawn(process.execPath, [${JSON.stringify(file(script))}], { stdio: "inherit" });\n`;
-    // It ends by itself after a minute, should a stop miss it.
-    const waits = "setTimeout(() => {}, 60_000);\n";
+    // Each part is a command file, since Node hangs as it starts on the pipe Windows' ssh gives a
+    // proxy. The program ends by itself after a minute, should a stop miss it.
     writeFileSync(
       file("program.cjs"),
-      `require("node:fs").writeFileSync(${JSON.stringify(file("pid"))}, String(process.pid));\n${waits}`,
+      `require("node:fs").writeFileSync(${JSON.stringify(file("pid"))}, String(process.pid));
+setTimeout(() => {}, 60_000);
+`,
     );
-    writeFileSync(file("between.cjs"), `${starts("program.cjs").replace(/;\n$/, ".unref();\n")}`);
-    writeFileSync(file("proxy.cjs"), `${starts("between.cjs")}${waits}`);
-    const word = (path: string) => `"${path.replaceAll("\\", "/")}"`;
+    const lines = (name: string, ...each: string[]) =>
+      writeFileSync(file(name), ["@echo off", ...each, ""].join("\r\n"));
+    lines(
+      "between.cmd",
+      `start "" /b "${process.execPath}" "${file("program.cjs")}" < NUL > NUL 2> NUL`,
+    );
+    lines(
+      "proxy.cmd",
+      `"%ComSpec%" /c "${file("between.cmd")}" < NUL`,
+      "ping -n 60 127.0.0.1 < NUL > NUL",
+    );
     return {
       ssh: {
         program: systemSshTool("ssh"),
-        args: [
-          "-F",
-          "NUL",
-          "-o",
-          `ProxyCommand=${word(process.execPath)} ${word(file("proxy.cjs"))}`,
-        ],
+        args: ["-F", "none", "-o", `ProxyCommand=${process.env.ComSpec} /c "${file("proxy.cmd")}"`],
       },
       program: () => (existsSync(file("pid")) ? Number(readFileSync(file("pid"), "utf8")) : 0),
     };
