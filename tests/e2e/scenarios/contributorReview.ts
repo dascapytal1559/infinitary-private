@@ -26,6 +26,9 @@ export const contributorReviewAfter =
     const review = results
       .find((result) => result.includes("Merge review mr"))
       ?.match(/Merge review (mr[0-9a-f]+)/)?.[1];
+    // Ending quietly here would leave a journey with an idle crewmate, no card and no reason.
+    if (results.length === 2 && !review)
+      throw new Error(`No merge review in check_change's answer: ${results[1]}`);
     if (results.length === 2 && review)
       return {
         calls: [
