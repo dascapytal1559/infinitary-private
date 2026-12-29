@@ -14,8 +14,8 @@ Where a control sits says how far it reaches (captain's pick from the three-way 
 - **Inside a lane, a control changes that one level.**
   The × on a pill removes the model from that level only, never from the others.
   "Add model" adds one here.
-  Each used model sits in a full-width row, its existing draggable pill on the left and a mono reasoning menu beside it.
-  The row wraps naturally on narrow layouts, never clipping the menu.
+  Each used model sits in a row of its own, and its pill holds its reasoning menu between the name and the ×, "Claude Opus 5.6 | Auto | ×" (`components/core/ChipSegment.prompt.md`).
+  In a narrow column the pill's name wraps, never clipping the menu, and under a finger the pill is 44px tall.
   Under each work hint, Default reasoning pairs a native menu with a Fork badge.
   Its five choices run from Low to Max, with a final option to restore the built-in value.
   The label wraps above the menu and badge when space is tight.
@@ -23,14 +23,15 @@ Where a control sits says how far it reaches (captain's pick from the three-way 
   The menu includes Use level default and only the backend's supported choices from Low through Extra high.
   A GPT model whose ChatGPT list offers Persistent adds Persistent after Max, saved per level as Max plus a Persistent mark so an older version reads Max; a saved Persistent the list stopped offering stays visible beside its effective Max.
   Beside it, muted mono words name the effective level and whether it is inherited or chosen, including Quick care.
-  Fixed models show None or Model's own without a menu; unknown support says reasoning choices are unavailable.
+  Fixed models show None or Model's own in the pill without a menu; unknown support says after the pill that reasoning choices are unavailable.
   A saved choice that lost support stays visible beside its effective value, and Use level default can clear it.
-  A refused save shows a short inline explanation and keeps the saved choice; keyboard focus returns after saving.
+  A refused save shows a short explanation after the pill and keeps the saved choice; keyboard focus returns after saving.
   Reasoning reaches crew conversations when they open or ordinarily reopen, never a running turn, the first mate or Decisions.
 - **Dragging a pill moves it.**
   A plain drop on another lane moves the model there; ⌥ held at the drop keeps it at both; a drop on Not in use removes it from every level.
   While a pill is over a lane the lane carries a dashed drop pill saying what the drop will do - "Move to simple tasks", "Also use for simple tasks", "Use for hard tasks", "Stop using for hard and normal tasks", "Already takes normal tasks" - so nothing surprises.
-  The dragged pill stays under the pointer where it was grabbed, at its own width; the pill it left dims to 35 percent until the drop.
+  Only the name drags.
+  The dragged pill stays under the pointer where it was grabbed, at its own width without its reasoning, which stays with the level; the pill it left dims to 35 percent until the drop.
   Escape cancels.
   Every drag has a click path: the × and Add model, or the panel.
 - **The model panel changes the model as a whole.**

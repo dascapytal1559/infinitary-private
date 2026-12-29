@@ -1,5 +1,6 @@
 import "../../src/renderer/src/design/styles.css";
 import "../../src/panels/knowledge/browser.css";
+import "../../src/renderer/src/design/core/chipSegment.css";
 import "../../src/renderer/src/accounts/customApi.css";
 import "../../src/renderer/src/settings/budgetSheet.css";
 import "../../src/renderer/src/settings/devices.css";
@@ -43,6 +44,7 @@ const SELECTS: {
   { name: "usage filters", wrap: "fm-usage-filters", pad: 8 },
   { name: "usage sort", wrap: "fm-usage-task-sort", pad: 8 },
   { name: "model reasoning", wrap: "fm-models-reasoning", pad: 8 },
+  { name: "chip segment", wrap: "fm-chip-segment", pad: 8 },
   { name: "model speed", wrap: "fm-models-speed", pad: 8 },
   { name: "device address", own: "fm-devices-address", pad: 8 },
   { name: "Runs on", own: "fm-runs-on", pad: 8 },

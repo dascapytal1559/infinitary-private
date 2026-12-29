@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-reasoning-in-model-chip",
+      "kind": "improvement",
+      "title": "Reasoning inside the model chip",
+      "body": "In Settings → Intelligence → Models, each model’s reasoning menu now sits inside its chip, beside the model’s name.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

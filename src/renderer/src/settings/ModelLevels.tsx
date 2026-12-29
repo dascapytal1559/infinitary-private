@@ -281,7 +281,8 @@ export function ModelLevels({
       startY: event.clientY,
       grabX: event.clientX - box.left,
       grabY: event.clientY - box.top,
-      width: box.width,
+      // The dragged pill leaves its reasoning out: that choice stays with the level.
+      width: box.width - (pill.querySelector<HTMLElement>(".fm-chip-segment")?.offsetWidth ?? 0),
       x: event.clientX,
       y: event.clientY,
       dragging: false,
@@ -380,7 +381,7 @@ export function ModelLevels({
     );
   };
 
-  const pill = (model: SlotModelView, level: LevelTarget) => {
+  const pill = (model: SlotModelView, level: LevelTarget, segment?: ReactNode) => {
     const key = offeringKey(model);
     const pinned = isPinned(model);
     return (
@@ -422,6 +423,7 @@ export function ModelLevels({
         >
           {face(model)}
         </PillName>
+        {segment}
         {level !== "off" && (
           <PillRemove
             className="fm-models-chip-x"
@@ -533,10 +535,13 @@ export function ModelLevels({
         </div>
         <div className="fm-models-chips">
           {rows.map((model) => (
-            <div key={offeringKey(model)} className="fm-models-reasoning-row">
-              {pill(model, slot)}
-              <ReasoningControl model={model} slot={slot} onSave={onSetReasoning} />
-            </div>
+            <ReasoningControl
+              key={offeringKey(model)}
+              model={model}
+              slot={slot}
+              chip={(segment) => pill(model, slot, segment)}
+              onSave={onSetReasoning}
+            />
           ))}
           {rows.length === 0 && !plan && (
             <span className="fm-models-hint">{EMPTY_HINT[slot]()}</span>

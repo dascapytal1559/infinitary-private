@@ -1,0 +1,36 @@
+.fm-chip-segment {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  border-inline-start: 1px solid var(--line-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+}
+
+.fm-chip-segment > span {
+  padding-inline: var(--space-2);
+}
+
+.fm-chip-segment > select {
+  align-self: stretch;
+  /* As wide as the choice it shows, not as its longest one. */
+  field-sizing: content;
+  font: inherit;
+  color: var(--fg-1);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0 var(--space-2);
+  cursor: pointer;
+}
+
+.fm-chip-segment > select:hover {
+  background: var(--bg-3);
+}
+
+/* A chip clips what lies outside it, so the ring is drawn inside. */
+.fm-chip-segment > select:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring-inset);
+}
