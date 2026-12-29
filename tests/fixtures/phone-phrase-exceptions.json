@@ -180,8 +180,8 @@
         "taskWaitOnUntil",
         "taskWaitOnUpdate"
       ]
-      },
-      {
+    },
+    {
       "reason": "The fork's revert icon and Bring back button for a note closed with Got it are built for the iPhone and iPad only (FORK.md, Bring back a note closed with Got it); the fork leaves upstream's Android app as upstream has it.",
       "phrases": ["cardBringBack", "cardBringBackFailed", "shellLastTurnBringBack"]
     }
