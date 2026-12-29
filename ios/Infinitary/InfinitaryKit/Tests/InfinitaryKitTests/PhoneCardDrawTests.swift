@@ -12,4 +12,15 @@ import Testing
             }
         }
     }
+
+    /// The fleet's ask on the phone's fact strip: choices wait for a strip still drawing, and never stay dead on a card
+    /// with no strip or one whose strip stopped.
+    @Test func strip() {
+        let loading = PhoneCardDraw.ready(revealed: false, stopped: false, hasChoices: false)
+        let stopped = PhoneCardDraw.ready(revealed: false, stopped: true, hasChoices: false)
+        #expect(!PhoneCardDraw.offersChoices(body: true, strip: loading))
+        #expect(PhoneCardDraw.offersChoices(body: true, strip: nil))
+        #expect(PhoneCardDraw.offersChoices(body: true, strip: stopped))
+        #expect(!PhoneCardDraw.offersChoices(body: false, strip: nil))
+    }
 }

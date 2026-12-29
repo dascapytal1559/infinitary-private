@@ -225,7 +225,13 @@ struct PhoneCardPane: View {
     var reachable: Bool { session.contact == "in-reach" }
     /// The choices take a press once the body and a merge card's fact strip have both drawn: the strip loads after the
     /// body and moves the choices down as it draws, so a press aimed before then lands above them.
-    var choicesDrawn: Bool { host.cardReady && (host.facts == nil || factsHost?.cardReady == true) }
+    var choicesDrawn: Bool { PhoneCardDraw.offersChoices(body: host.cardReady, strip: stripReady) }
+    private var stripReady: Bool? {
+        guard let facts = host.facts else { return nil }
+        if let factsHost { return factsHost.cardReady }
+        // A strip no host can be made for never draws, so nothing waits for it.
+        return card.factsStrip(facts) == nil ? nil : false
+    }
     var replyWords: String { reply.trimmingCharacters(in: .whitespacesAndNewlines) }
     /// INF-5448's plan, the captain's Approve and build ("Dim in place and take no press until you stop typing"): the reply
     /// types while its field has the keyboard and holds words or a photo. The choices and a note's Done or Got it then draw
