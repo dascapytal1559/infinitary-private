@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-browser-host-journey-bundle",
+      "reason": "Internal: the tests that load the browser host on its own share one bundle builder, which keeps the native call library outside the bundle so the host loads. Nothing in the app changes."
+    }
+  ]
+}

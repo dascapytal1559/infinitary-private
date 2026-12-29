@@ -1,14 +1,13 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { createRequire } from "node:module";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { expect, test } from "@playwright/test";
 import type { TaskBrowsers } from "../../src/core/browser/taskBrowsers";
 import type { OrgTelemetry } from "../../src/core/usageReport/orgTelemetry";
 import { closeCollectors, collector, managedSettings, records } from "../helpers/otlpCollector";
 import { scratchDir } from "../helpers/scratchDirs";
+import { bundleBrowserHost } from "./browserHostBundle";
 import { launchApp } from "./launch";
 import { closeSite } from "./taskBrowser";
 
@@ -30,36 +29,8 @@ test("the crew's browser sends each page, hop, refusal and download to the manag
   test.setTimeout(120_000);
   const dir = scratchDir("infinitary-browser-audit-");
   const evidence = join(dir, "evidence");
-  const require = createRequire(import.meta.url);
-  const fromVite = createRequire(require.resolve("vite"));
-  const { build } = fromVite("esbuild") as { build: (options: unknown) => Promise<unknown> };
-  const bundle = join(dir, "probe.cjs");
-  await build({
-    stdin: {
-      contents: `export { TaskBrowsers } from './src/core/browser/taskBrowsers'; export { createTaskBrowserHost } from './src/main/host/taskBrowser'; export { createOrgTelemetry } from './src/core/usageReport/createOrgTelemetry';`,
-      resolveDir: process.cwd(),
-      loader: "ts",
-    },
-    bundle: true,
-    platform: "node",
-    format: "cjs",
-    external: ["electron"],
-    tsconfig: "tsconfig.node.json",
-    outfile: bundle,
-    // The Claude SDK finds its own place through import.meta.url, which a
-    // CommonJS bundle leaves empty, so its settings resolver throws and the
-    // sender sees no managed setup; it stays its own module, as in the app's build.
-    plugins: [
-      {
-        name: "claude-sdk-outside",
-        setup(build: { onResolve: (filter: { filter: RegExp }, then: () => unknown) => void }) {
-          build.onResolve({ filter: /^@anthropic-ai\/claude-agent-sdk$/ }, () => ({
-            path: pathToFileURL(require.resolve("@anthropic-ai/claude-agent-sdk")).href,
-            external: true,
-          }));
-        },
-      },
-    ],
+  const bundle = await bundleBrowserHost({
+    exports: ["export { createOrgTelemetry } from './src/core/usageReport/createOrgTelemetry';"],
   });
   const server = createServer((req, res) => {
     if (req.url === "/hop") {

@@ -275,26 +275,14 @@ export async function crew() {
 }
 
 export async function browser(evidence: string) {
-  const { build } = await import("vite");
-  const { resolve } = await import("node:path");
+  const { bundleBrowserHost } = await import("../../tests/e2e/browserHostBundle");
   const { default: electronPath } = await import("electron");
-  const output = scratchDir("fm-windows-browser-entry-");
-  await build({
-    configFile: false,
-    resolve: { alias: { "@core": resolve("src/core"), "@shared": resolve("src/shared") } },
-    ssr: { noExternal: true, external: ["electron"] },
-    build: {
-      ssr: resolve("scripts/windows-feasibility/browser.ts"),
-      outDir: output,
-      minify: false,
-      rollupOptions: { output: { entryFileNames: "browser.mjs" } },
-    },
-  });
+  const entry = await bundleBrowserHost({ entry: "scripts/windows-feasibility/browser.ts" });
   try {
     const log = execFileSync(
       electronPath as unknown as string,
       [
-        join(output, "browser.mjs"),
+        entry,
         `--user-data-dir=${process.env.APPDATA}`,
         "--enable-logging=stderr",
       ],
