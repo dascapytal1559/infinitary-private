@@ -70,8 +70,13 @@ extension PhoneJourney {
             let composer = app.otherElements["phone-composer"].firstMatch
             let before = composer.frame
             let reading = app.scrollViews["card-scroll"]
-            reading.swipeUp()
+            waitForShownBodyRevealed()
             waitForSteadyTarget(reading)
+            let body = app.webViews.matching(identifier: "card-body").firstMatch
+            let bodyAtTop = body.frame.minY
+            // A swipe a busy app misses scrolls nothing, and the message box would then stand still with nothing checked.
+            for _ in 0..<6 where body.frame.minY > bodyAtTop - 1 { reading.swipeUp(); waitForSteadyTarget(reading) }
+            XCTAssertLessThanOrEqual(body.frame.minY, bodyAtTop - 1, "The swipe never scrolled the card: \(app.debugDescription)")
             if UIDevice.current.userInterfaceIdiom == .phone {
                 let from = reading.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
                 from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: 80)))

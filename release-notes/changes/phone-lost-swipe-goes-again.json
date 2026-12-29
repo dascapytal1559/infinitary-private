@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-lost-swipe-goes-again",
+      "reason": "Internal: the iPhone journeys that scroll the Conversation's long reply and a long card swipe again when a busy app missed the first swipe, one that long-presses the last turn presses again when a busy app took the press for a tap, and each still fails when nothing can scroll or no menu opens. Nothing a person sees in the app changes."
+    }
+  ]
+}

@@ -151,10 +151,8 @@ extension PhoneJourney {
         // Closing the Conversation took the box's focus, and the hero card is still up.
         focusBoxForLastTurn()
         let line = app.buttons["last-turn-reply"]
-        waitForSteadyTarget(line)
-        line.press(forDuration: 1.2)
         let report = app.buttons["last-turn-reply-report"]
-        XCTAssertTrue(report.waitForPresence(timeout: 10), "A long press on the reply offers Report: \(app.debugDescription)")
+        XCTAssertTrue(longPress(line, opens: report), "A long press on the reply offers Report: \(app.debugDescription)")
         XCTAssertEqual(report.label, "Report this reply")
         tapOnPhone(report)
         let send = app.buttons["report-send"]
@@ -171,6 +169,24 @@ extension PhoneJourney {
         picture("reply-report")
         tapOnPhone(app.buttons["report-cancel"])
         XCTAssertTrue(send.waitForAbsence(timeout: 10), app.debugDescription)
+    }
+
+    /// Whether a long press on the last turn's `words` opens the menu holding `item`. An app busy from the touch-down past
+    /// the lift takes the press for a tap, which opens the Conversation instead: in phone run 52503813635 its main thread
+    /// stood still for 1.4 s of a 1.2 s press. So the Conversation is closed and the press goes again, three in all.
+    private func longPress(_ words: XCUIElement, opens item: XCUIElement) -> Bool {
+        let close = app.buttons["close-conversation"]
+        for _ in 0..<3 {
+            waitForSteadyTarget(words)
+            words.press(forDuration: 1.2)
+            _ = waitForPhonePredicate(NSPredicate { _, _ in item.exists || close.exists }, object: nil, timeout: 10)
+            if item.exists { return true }
+            guard close.exists else { continue }
+            tapOnPhone(close)
+            XCTAssertTrue(close.waitForAbsence(timeout: 10), app.debugDescription)
+            focusBoxForLastTurn()
+        }
+        return false
     }
 
     /// INF-2218, kept for the Conversation: realistic saved long and picture-only rounds through the task owner. The
@@ -197,8 +213,15 @@ extension PhoneJourney {
         try await appearances("conversation-long-reply", showing: body)
         let scroll = app.scrollViews["conversation-scroll"]
         if body.frame.maxY > scroll.frame.maxY {
-            scroll.swipeUp()
-            XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in body.frame.maxY <= scroll.frame.maxY + 1 }, object: nil, timeout: 10), .completed)
+            let replyAtOpen = body.frame.minY - scroll.frame.minY
+            // An app too busy to follow the finger gets a swipe's touch-down and lift together and scrolls nothing (phone run
+            // 52475160967), so the swipe goes again until the reply's end shows.
+            for _ in 0..<6 where body.frame.maxY > scroll.frame.maxY + 1 { scroll.swipeUp(); waitForSteadyTarget(scroll) }
+            XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in body.frame.maxY <= scroll.frame.maxY + 1 }, object: nil, timeout: 10), .completed,
+                           "The long reply's end never came into view: \(app.debugDescription)")
+            // When the Conversation cannot scroll, the swipe makes its half-height sheet taller, which shows the reply's end too.
+            XCTAssertLessThan(body.frame.minY - scroll.frame.minY, replyAtOpen - 1,
+                              "The long reply never scrolled inside the Conversation: \(app.debugDescription)")
             picture("conversation-long-reply-scrolled")
         }
         tapOnPhone(app.buttons["close-conversation"])
@@ -507,10 +530,8 @@ extension PhoneJourney {
         XCTAssertTrue(cardHeading(notice).waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertTrue(app.webViews.matching(identifier: "card-body").firstMatch.waitForPresence(timeout: 10), app.debugDescription)
         waitForShownBodyRevealed()
-        waitForSteadyTarget(app.staticTexts["last-turn-you"])
-        app.staticTexts["last-turn-you"].press(forDuration: 1.2)
         let edit = app.buttons["last-turn-menu-edit"]
-        XCTAssertTrue(edit.waitForPresence(timeout: 10), "A long press offers Edit: \(app.debugDescription)")
+        XCTAssertTrue(longPress(app.staticTexts["last-turn-you"], opens: edit), "A long press offers Edit: \(app.debugDescription)")
         XCTAssertTrue(app.buttons["last-turn-menu-revert"].exists, "and Revert")
         tapOnPhone(edit)
         XCTAssertTrue(app.staticTexts["replacing-mark"].waitForPresence(timeout: 10), app.debugDescription)
