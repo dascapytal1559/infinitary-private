@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-wrapped-option-titles-over-descriptions",
+      "kind": "fix",
+      "title": "Option titles stay apart from descriptions",
+      "body": "A card option whose title and description were written inside one element now shows them apart on its tradeoff chart, the description on its own line in the muted color, and its As built and Recommended pills follow the title there and in a plain list of options.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

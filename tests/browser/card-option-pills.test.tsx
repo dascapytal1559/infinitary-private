@@ -11,8 +11,12 @@ const ACTIONS: CardAction[] = [
   { id: "go", label: "Approve", default: true },
   { id: "later", label: "Not now", declines: true },
 ];
-/** The captain's card, its options each a title line and a description under it, then one-line options. */
+/**
+ * The captain's card, its options each a title line and a description under it, then one-line options,
+ * then options that each wrap title and description in one element, as another card of theirs does.
+ */
 const BODY = `
+  <style>.grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px } .wrapped small { display: block }</style>
   <fieldset><legend>May one measuring day for the engine run as groundwork, before the climb?</legend>
     <label><input type="radio" name="measure" value="yes" data-inf-recommended required> Yes, run it when its parts are ready<br><small class="inf-muted">One agent for about a day and at most US$25 of the engine's US$200; shows whether a climb is worth your allowance.</small></label>
     <label><input type="radio" name="measure" value="no" data-inf-current required> No, hold it with the climb<br><small class="inf-muted">Spends nothing now; the climb's worth and the new engine's size stay unknown until you start the climb.</small></label>
@@ -22,6 +26,11 @@ const BODY = `
     <label><input type="radio" name="start" value="keep" data-inf-current data-inf-recommended required> Keep it as it is</label>
     <label><input type="radio" name="start" value="change" required> Change it</label>
     <label><input type="radio" name="start" value="other" data-inf-write-in required> Something else</label>
+  </fieldset>
+  <fieldset class="wrapped"><legend>What should the bots do while the hold stands?</legend>
+    <label class="grid"><input type="radio" name="hold" value="move" data-inf-recommended required><span>Move both back<small>A stop can then cut no price.</small></span></label>
+    <label><input type="radio" name="hold" value="stay" data-inf-current required><span>Leave both<small>No bot is touched.</small></span></label>
+    <label><input type="radio" name="hold" value="other" data-inf-write-in required><span>Something else</span></label>
   </fieldset>`;
 
 type Box = { left: number; right: number; top: number; bottom: number };
@@ -33,7 +42,7 @@ type Option = {
 };
 
 /**
- * Each tagged option's last line of its title (its words before a line break),
+ * Each tagged option's last line of its title (its words before its description),
  * its description's box, and every pill drawn in its row in the order drawn,
  * wherever the stylesheet generates it: a pill is a ::before or ::after box,
  * so a hidden probe anchored to it reads where it paints.
@@ -68,12 +77,12 @@ const readOptions = () =>
       ),
     ].map((label) => {
       const control = label.querySelector("input") as HTMLInputElement;
-      const lineBreak = label.querySelector(":scope > br");
+      const small = label.querySelector("small");
       // The title's own text, never a pill: a range over an element would take in its generated boxes.
       const lines: DOMRect[] = [];
       const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
       for (let text = walker.nextNode(); text; text = walker.nextNode()) {
-        if (lineBreak && lineBreak.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_FOLLOWING)
+        if (small && small.compareDocumentPosition(text) & Node.DOCUMENT_POSITION_CONTAINED_BY)
           break;
         const range = document.createRange();
         range.selectNodeContents(text);
@@ -86,7 +95,6 @@ const readOptions = () =>
       const titleRight = Math.max(
         ...lines.filter((rect) => rect.top === last.top).map((rect) => rect.right),
       );
-      const small = label.querySelector("small");
       const pills = [label, ...label.querySelectorAll("*")].flatMap((element) =>
         (["::before", "::after"] as const).flatMap((which) => {
           const words = getComputedStyle(element, which).content;
@@ -121,6 +129,8 @@ test("an option's As built and Recommended pills follow its title on the title's
     ["yes", ["Recommended"]],
     ["no", [AS_BUILT_WORDS]],
     ["keep", [AS_BUILT_WORDS, "Recommended"]],
+    ["move", ["Recommended"]],
+    ["stay", [AS_BUILT_WORDS]],
   ]);
   for (const option of options) {
     for (const { words, box } of option.pills) {

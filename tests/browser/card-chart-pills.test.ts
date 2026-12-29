@@ -21,6 +21,7 @@ import { commands, page } from "vitest/browser";
  * between title and description. description should also be a different shade
  * to the title": the same holds where no line break stands between the two,
  * only a <small> or a block, and emphasis inside a title stays in the title.
+ * They asked again of a card whose options each wrap both in one <span>.
  *
  * The phone's own card page (`cardHost.ts`) draws the body with the desktop's
  * chart and frame stylesheet, beside a stand-in for the phone's native code.
@@ -134,7 +135,7 @@ const readMarks = () =>
       };
       return [...document.querySelectorAll("[data-inf-tradeoff-pick]")].map((mark) => {
         const words = mark.querySelector("[data-inf-tradeoff-words]") as HTMLElement;
-        const description = words.querySelector("small, div");
+        const description = words.querySelector("small, div:not(:empty)");
         // The title's own text, never a pill: a range over an element would take in its generated boxes.
         const lines: DOMRect[] = [];
         const walker = document.createTreeWalker(words, NodeFilter.SHOW_TEXT);
@@ -269,12 +270,14 @@ const readColors = () =>
       const muted = resolve("--fg-3");
       return [...document.querySelectorAll("[data-inf-tradeoff-pick]")].flatMap((mark) => {
         const words = mark.querySelector("[data-inf-tradeoff-words]");
-        const description = words?.querySelector("small, div");
+        const description = words?.querySelector("small, div:not(:empty)");
         const title =
           words &&
-          [...words.childNodes].find(
-            (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
-          );
+          document
+            .createNodeIterator(words, NodeFilter.SHOW_TEXT, (node) =>
+              node.textContent?.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
+            )
+            .nextNode();
         if (!description || !title?.parentElement) return [];
         return [
           {
@@ -296,8 +299,13 @@ test("a charted option's title is drawn in the primary text color and its descri
 test("a charted option's description with no line break before it starts under its title and pills, muted", async () => {
   await mountBody();
   await page.viewport(402, 700);
-  for (const tag of ["small", "div"]) {
-    await mount(NO_BREAK.replace(/(<\/?)small>/g, `$1${tag}>`));
+  const written = {
+    small: NO_BREAK,
+    div: NO_BREAK.replace(/(<\/?)small>/g, "$1div>"),
+    wrapped: NO_BREAK.replace(/(<label[^>]*>)(.*?)<\/label>/g, "$1<span>$2</span></label>"),
+  };
+  for (const [tag, body] of Object.entries(written)) {
+    await mount(body);
     await expect
       .poll(async () => (await readMarks()).map((mark) => mark.value))
       .toEqual(["warm", "first", "fix"]);
