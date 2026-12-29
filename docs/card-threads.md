@@ -938,6 +938,8 @@ the list never scrolls its first line away to follow the rest,
 brings into view as much of the rest as fits,
 and follows again only if that leaves it at the foot (`useOpenedInView` in `src/renderer/src/cards/openedInView.ts`;
 `PhoneThreadFold` on the iPhone and iPad).
+In a phone's browser, where the thread stands under the card's words and the card scrolls in the list's place,
+the same rule scrolls the card.
 A thread opens at its foot, and where the captain is in a thread belongs to that window and is never saved.
 
 While the captain is above the foot, a small jump down floats over the foot of the messages: a plain `↓` until messages arrive below, then `↓ 1 new`, `↓ 2 new` (`threadJumpWords`), counting the author's, the first mate's and the app's lines, never the captain's own; a status change alone counts nothing.

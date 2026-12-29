@@ -1,11 +1,17 @@
 import { createContext, type RefObject, useContext, useEffect, useRef } from "react";
+import { scrollerOf } from "./cardFind";
 
 /** Has a thread's list read again whether it stands at its foot, which decides whether it follows. */
 export const ThreadMeasure = createContext(() => {});
 
+/** The air kept between a fold's words and the edge they are scrolled to. */
+const AIR_PX = 8;
+
 /**
  * What a fold in a thread's list shows scrolls into view as far as it can
- * without scrolling the fold's own line away. The list then measures itself
+ * without scrolling the fold's own line away, in each box that scrolls it: the
+ * list, or the card's body where the thread stands below it at its full
+ * height, then whatever cuts that box off. The list then measures itself
  * before its own scroll event, which reads a list that grew at its foot as
  * one to take back there, past the first of what was opened.
  */
@@ -19,13 +25,18 @@ export function useOpenedInView(
   useEffect(() => {
     if (was.current === open) return;
     was.current = open;
-    const list = fold.current?.closest("[data-thread-messages]");
-    if (open && fold.current && shown.current && list) {
-      const box = list.getBoundingClientRect();
-      const over = shown.current.getBoundingClientRect().bottom - box.bottom;
-      const room = fold.current.getBoundingClientRect().top - box.top - 8;
-      if (over > 0) list.scrollTop += Math.min(over, Math.max(0, room));
-    }
+    const line = fold.current;
+    const rest = shown.current;
+    // What an inner box still cuts off is no outer one's to bring into view.
+    let cut = Number.POSITIVE_INFINITY;
+    if (open && line && rest)
+      for (let scroller = scrollerOf(line); scroller; scroller = scrollerOf(scroller)) {
+        const box = scroller.getBoundingClientRect();
+        const over = Math.min(rest.getBoundingClientRect().bottom + AIR_PX, cut) - box.bottom;
+        const room = line.getBoundingClientRect().top - box.top - AIR_PX;
+        if (over > 0) scroller.scrollTop += Math.min(over, Math.max(0, room));
+        cut = scroller.getBoundingClientRect().bottom;
+      }
     measure();
   }, [open, fold, shown, measure]);
 }
