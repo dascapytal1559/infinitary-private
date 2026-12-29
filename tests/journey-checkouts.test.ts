@@ -145,8 +145,12 @@ describe("narrow journey checkouts", () => {
           route,
         ).not.toBe(0);
       }
+      // A checkout without file contents would download a commit it lacks as soon as git is asked about it.
       expect(
-        spawnSync("git", ["cat-file", "-e", unrelated], { cwd: checkout, env }).status,
+        spawnSync("git", ["cat-file", "-e", unrelated], {
+          cwd: checkout,
+          env: { ...env, GIT_NO_LAZY_FETCH: "1" },
+        }).status,
         route,
       ).not.toBe(0);
       expect(git(checkout, "for-each-ref", "--format=%(refname)"), route).not.toMatch(
