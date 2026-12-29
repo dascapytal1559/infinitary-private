@@ -49,6 +49,7 @@ export const DESKTOP_SUITES = [
   "browser-door-reopened.spec.ts",
   "browser-door-tailnet.spec.ts",
   "browser-door.spec.ts",
+  "call-sound.spec.ts",
   "call-words.spec.ts",
   "card-annotations.spec.ts",
   "card-block-copy.spec.ts",

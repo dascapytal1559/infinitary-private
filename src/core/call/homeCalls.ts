@@ -164,7 +164,7 @@ export function openHomeCalls(input: {
   const callSounds = new CallSounds({
     db: input.db,
     dir: callsDir,
-    on: () => input.settings.getLiveVoiceSound(),
+    on: () => input.settings.keepsCallSound(),
     changed: input.callsChanged,
   });
   callSounds.start();

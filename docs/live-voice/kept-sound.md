@@ -43,6 +43,7 @@ After a quit or a crash mid-call the next start makes the file's header fit what
 An opened call's line has **Play** (`CallSoundPlay`, `src/renderer/src/app/conversationCallSound.tsx`).
 It opens the app's own file viewer, whose Save puts the file in the Downloads of the computer whose window asked.
 Another computer's window reads the bytes through the first mate's computer a piece at a time (`inf:calls:sound`), as it reads a card's file.
+A paired browser plays no file, so there the viewer says it cannot show it and offers Save, the browser's own download (`docs/browser-door.md`).
 A call going on now has no Play.
 
 - Sound older than 30 days (`SOUND_KEEP_MS`) goes at the next start or within the hour, and its words stay.

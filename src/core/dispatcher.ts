@@ -1437,11 +1437,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:settings:live-voice:set": (sent) => services.liveVoice.set(sent),
     "inf:settings:live-voice:style": (sent) => services.liveVoice.setStyle(sent),
     // This fork's own (FORK.md, "Call sound").
-    "inf:settings:live-voice:sound": () => ({ on: services.settings.getLiveVoiceSound() }),
+    "inf:settings:live-voice:sound": () => ({ on: services.settings.keepsCallSound() }),
     "inf:settings:live-voice:sound:set": async ({ on }) => {
-      services.settings.setLiveVoiceSound(on);
+      services.settings.setKeepsCallSound(on);
       if (!on) await services.callSounds.switchedOff();
-      return { on: services.settings.getLiveVoiceSound() };
+      return { on: services.settings.keepsCallSound() };
     },
     "inf:live-voice:sample": (pick) => services.voiceSamples.hear(pick),
     "inf:live-voice:key:set": (key) => services.liveVoice.setKey(key),

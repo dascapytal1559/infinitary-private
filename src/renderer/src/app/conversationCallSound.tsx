@@ -1,5 +1,5 @@
 import type { KeptCall } from "@shared/callWords";
-import type { FileView } from "@shared/fileViewer";
+import type { FileViewAnswer } from "@shared/fileViewer";
 import { formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { type RefObject, useEffect, useRef, useState } from "react";
@@ -26,7 +26,7 @@ export function CallSoundPlay({
   button: RefObject<HTMLButtonElement | null>;
 }) {
   const [opening, setOpening] = useState<Opening>("no");
-  const [view, setView] = useState<FileView | null>(null);
+  const [view, setView] = useState<FileViewAnswer | null>(null);
   const here = useRef(true);
   useEffect(() => {
     here.current = true;
@@ -45,9 +45,12 @@ export function CallSoundPlay({
     setOpening("asked");
     window.infinitary.conversation.viewCallSound(call.callId).then(
       (answer) => {
-        if ("refused" in answer) return setOpening("failed");
+        const refused = "refused" in answer;
+        // A paired browser plays no file (docs/browser-door.md), and the viewer's Save still takes it.
+        if (refused && answer.refused !== "not-viewable") return setOpening("failed");
         // The line went while its file opened, so no viewer is left to close it.
-        if (!here.current) return void window.infinitary.cards.closeView(answer.id);
+        if (!here.current)
+          return refused ? undefined : void window.infinitary.cards.closeView(answer.id);
         setOpening("no");
         setView(answer);
       },
@@ -88,7 +91,7 @@ function CallSoundViewer({
   onClose,
 }: {
   call: KeptCall;
-  view: FileView;
+  view: FileViewAnswer;
   onClose: () => void;
 }) {
   const [saving, setSaving] = useState(false);
@@ -109,7 +112,7 @@ function CallSoundViewer({
           .saveCallSound(call.callId)
           .then(
             (saved) => setSaveLine(cardFileSavedWords(saved.savedAs)),
-            () => setSaveLine(cardFileNotSavedWords(view.name)),
+            () => setSaveLine(cardFileNotSavedWords("name" in view ? view.name : name)),
           )
           .finally(() => setSaving(false));
       }}

@@ -128,6 +128,23 @@ test("shows Play as busy only once opening takes longer than an instant, and say
   expect(document.querySelector("[data-file-viewer]")).toBeNull();
 });
 
+/**
+ * "From another computer's window too" (INF-1149): a paired browser is one,
+ * and it plays no file (docs/browser-door.md), so its viewer offers Save.
+ */
+test("offers Save where the window cannot play the call's sound", async () => {
+  bridge.answer("inf:calls:view-sound", { refused: "not-viewable" });
+  bridge.answer("inf:calls:save-sound", { savedAs: VIEW.name, path: "" });
+  await openLine(CALL);
+  button(m.uiPictureViewerPlay())?.click();
+
+  const viewer = await shown("[data-file-viewer]");
+  await expect.poll(() => viewer.textContent).toContain(m.uiFileViewerNotViewable());
+  viewer.querySelector<HTMLButtonElement>("[data-file-viewer-save]")?.click();
+  await expect.poll(() => viewer.textContent).toContain(VIEW.name);
+  expect(bridge.requests("inf:calls:save-sound")).toEqual([[CALL.callId]]);
+});
+
 test("says a call's sound is incomplete, and offers no Play where there is none", async () => {
   await openLine({ ...CALL, sound: { plays: true, incomplete: true } });
   expect(mount.textContent).toContain(m.shellConversationCallSoundIncomplete());

@@ -407,7 +407,7 @@ Every frame answer says `nosniff` and `cross-origin` for its resources,
 so the frames' opaque origin reads it,
 and comes only to a request whose `Origin` is the frames' `null`,
 the door's own or absent.
-The file viewer is the desktop program's still: a card file a browser opens says it cannot be viewed here.
+The file viewer is the desktop program's still: a card file or a call's sound a browser opens says it cannot be viewed here.
 
 ## Notifications
 

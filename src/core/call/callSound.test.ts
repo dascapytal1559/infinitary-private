@@ -35,7 +35,7 @@ const store = (more: Partial<ConstructorParameters<typeof CallSounds>[0]> = {}) 
   new CallSounds({
     db,
     dir,
-    on: () => settings.getLiveVoiceSound(),
+    on: () => settings.keepsCallSound(),
     changed: () => {},
     ...more,
   });
@@ -44,7 +44,7 @@ beforeEach(() => {
   db = openInMemoryDatabase();
   dir = join(scratchDir("call-sound-"), "calls");
   settings = new SettingsStore(db);
-  settings.setLiveVoiceSound(true);
+  settings.setKeepsCallSound(true);
   sounds = store();
 });
 
@@ -263,7 +263,7 @@ describe("a call's sound file, on a clock the test moves", () => {
 
   it("follows the switch as it stands when a call starts, and keeps what was kept", async () => {
     await keep(CALL, T0);
-    settings.setLiveVoiceSound(false);
+    settings.setKeepsCallSound(false);
     await keep(CALL.replace("0f0e", "aaaa"), T0 + DAY);
     expect(readdirSync(dir)).toEqual([`${CALL}.wav`]);
   });
@@ -284,12 +284,12 @@ describe("a call's sound file, on a clock the test moves", () => {
       }
     };
     await talk(0, 4_000);
-    settings.setLiveVoiceSound(false);
+    settings.setKeepsCallSound(false);
     await sounds.switchedOff();
     const atOff = readFileSync(join(dir, `${CALL}.wav`));
     expect(atOff.length).toBeGreaterThan(HEAD + 2_000 * FRAMES_MS * 4);
     await talk(4_000, 7_000);
-    settings.setLiveVoiceSound(true);
+    settings.setKeepsCallSound(true);
     await talk(7_000, 10_000);
     await call.close();
 

@@ -429,6 +429,7 @@ const ANSWERS: Record<string, Answer> = {
     ),
   "inf:plugins:save-kept-file": ([panelId, fileId], context) =>
     savePieces(context, "inf:plugins:kept-file", [panelId, fileId]),
+  "inf:calls:save-sound": ([callId], context) => savePieces(context, "inf:calls:sound", [callId]),
 
   // Dictation stays with the app: no recognizer here, so the microphone never shows. Its choice
   // and model belong to the window's own computer (docs/view.md, "Settings on a view"), and the
@@ -449,6 +450,7 @@ const ANSWERS: Record<string, Answer> = {
   "inf:cards:view-file": () => ({ refused: "not-viewable" }),
   "inf:cards:view-close": () => ok,
   "inf:plugins:view-kept-file": () => ({ refused: "not-viewable" }),
+  "inf:calls:view-sound": () => ({ refused: "not-viewable" }),
 
   // The app-frame: scheme is the desktop program's; in a browser the door serves the frame
   // hosts under /frame/<key>/ (docs/browser-door.md, "Frames"), and the first mate mounts them.
