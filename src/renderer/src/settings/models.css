@@ -130,7 +130,7 @@
   display: inline-flex;
   align-items: stretch;
   max-width: 100%;
-  border: 1px solid var(--line-1);
+  border: 1px solid var(--field-line, var(--line-1));
   border-radius: var(--radius-pill);
   background: var(--bg-1);
   overflow: hidden;
@@ -166,6 +166,13 @@
   user-select: none;
 }
 
+/* A finger's press needs a 44px chip; each of its parts stretches to that height. */
+@media (pointer: coarse) {
+  .fm-models-chip-name {
+    padding-block: calc((44px - 1lh) / 2);
+  }
+}
+
 .fm-models-chip-label {
   font-family: var(--font-mono);
   color: var(--fg-1);
@@ -198,7 +205,7 @@
   display: inline-flex;
   align-items: center;
   padding: 0 9px 0 7px;
-  border-inline-start: 1px solid var(--line-1);
+  border-inline-start: 1px solid var(--field-line, var(--line-1));
   color: var(--fg-2);
   font-size: var(--text-base);
   line-height: 1;
@@ -364,9 +371,6 @@
   gap: var(--space-2);
   width: 100%;
   min-width: 0;
-}
-.fm-models-reasoning-row > .fm-models-chip {
-  margin-inline-end: auto;
 }
 .fm-models-reasoning {
   display: flex;

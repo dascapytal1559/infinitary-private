@@ -10,8 +10,9 @@ import {
 } from "@shared/modelSlots";
 import { reasoningWord } from "@shared/reasoning";
 import { levelDefaultReasoning } from "@shared/routingPolicy";
-import { useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Button } from "../design";
+import { ChipSegment } from "../design/core/ChipSegment";
 import { focusWithRing } from "../design/focus";
 import { ForkBadge } from "./forkSettings";
 import { REASONING_WORDS, reasoningLabel } from "./reasoningWords";
@@ -29,8 +30,9 @@ function useReasoningSave<T>(onSave: (value: T | null) => Promise<boolean> | und
         root.current?.contains(document.activeElement)
       ) {
         const target =
-          root.current?.querySelector<HTMLElement>("select,button") ??
-          root.current?.parentElement?.querySelector<HTMLElement>(".fm-models-chip-name");
+          root.current?.querySelector<HTMLElement>("select") ??
+          root.current?.querySelector<HTMLElement>(":scope > button") ??
+          root.current?.querySelector<HTMLElement>(".fm-models-chip-name");
         if (target) focusWithRing(target);
       }
     }
@@ -106,14 +108,20 @@ export function LevelReasoningControl({
   );
 }
 
-/** One control reaches only this offering in this level. Saved state is never optimistic. */
+/**
+ * One control reaches only this offering in this level. Saved state is never optimistic.
+ * `chip` draws the model's chip around the choice; what a chip has no room for, such as
+ * a refused save's words, follows it in the row.
+ */
 export function ReasoningControl({
   model,
   slot,
+  chip = (segment) => segment,
   onSave,
 }: {
   model: SlotModelView;
   slot: Slot;
+  chip?: (segment: ReactNode) => ReactNode;
   onSave?: (key: string, slot: Slot, value: ReasoningPick | null) => Promise<boolean>;
 }) {
   const { root, saving, save, failure } = useReasoningSave<ReasoningPick>((value) =>
@@ -129,9 +137,9 @@ export function ReasoningControl({
     ...(capabilities?.persistent ? (["persistent"] as const) : []),
   ];
   const unavailable = chosen && !offered.includes(chosen);
-  return (
-    <span ref={root} className="fm-models-reasoning">
-      {offered.length > 0 ? (
+  const segment =
+    offered.length > 0 ? (
+      <ChipSegment>
         <select
           aria-label={reasoningLabel(model, slot)}
           value={chosen ?? ""}
@@ -150,13 +158,16 @@ export function ReasoningControl({
             </option>
           ))}
         </select>
-      ) : (
-        <span>
-          {capabilities?.fixed
-            ? reasoningWord({ level: capabilities.fixed })
-            : m.settingsReasoningUnavailable()}
-        </span>
-      )}
+      </ChipSegment>
+    ) : capabilities?.fixed ? (
+      <ChipSegment>
+        <span>{reasoningWord({ level: capabilities.fixed })}</span>
+      </ChipSegment>
+    ) : null;
+  return (
+    <span ref={root} className="fm-models-reasoning-row">
+      {chip(segment)}
+      {!segment && <span className="fm-models-hint">{m.settingsReasoningUnavailable()}</span>}
       {chosen && offered.length === 0 && (
         <Button variant="ghost" size="sm" onClick={() => void save(null)}>
           {REASONING_WORDS.useLevelDefault}
