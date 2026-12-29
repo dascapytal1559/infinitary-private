@@ -56,6 +56,13 @@ struct PhoneRestartToLatestTests {
         #expect(home(step: "saving", run: run("saving")).aboutToRestart && home(run: run("restarting")).aboutToRestart)
     }
 
+    /// Nobody is sent to a computer that is still going back by itself: its installer waits 180 s for the new version,
+    /// and going back took 28 s more when it was measured. An ordinary update keeps its 180 s.
+    @Test func waitsForTheComputerToGoBack() {
+        for state in ["saving", "restarting"] { #expect(home(run: run(state)).restartPatience > 180 + 28, "\(state)") }
+        #expect(home(step: "restarting").restartPatience == 180)
+    }
+
     /// What the person reads on return, under the message box: the exact commit that runs, or why it does not.
     @Test func saysHowItEnded() {
         let line = { (update: PhoneHomeUpdate) in update.line(name: "Mac mini", checks: true, now: Self.now) }

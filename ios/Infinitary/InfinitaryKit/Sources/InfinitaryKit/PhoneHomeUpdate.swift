@@ -66,6 +66,11 @@ public struct PhoneHomeUpdate: Decodable, Equatable, Sendable {
         return step == "saving" || step == "restarting"
     }
 
+    /// How long this computer has to come back before the phone sends someone to it.
+    var restartPatience: TimeInterval {
+        restart?.run?.underWay == true ? PhoneHomeRestart.patienceToLatest : PhoneHomeRestart.patience
+    }
+
     /// Update starts the offered version: a newer one is offered, or the last try failed and it still is. Never beside
     /// Restart to latest: what such a computer has ready can be an older commit than its main.
     public var offersUpdate: Bool { restart == nil && offered != nil && (step == "offered" || step == "failed") }
@@ -199,6 +204,9 @@ public struct PhoneHomeUpdate: Decodable, Equatable, Sendable {
 /// How long a computer restarting for an update has to come back before the phone says it has not.
 public enum PhoneHomeRestart {
     public static let patience: TimeInterval = 180
+    /// Restart to latest goes back by itself: its installer gives the new version 3 minutes to start (`START_SECONDS`,
+    /// fork/go-live.sh), then puts the old one back, which gets as long again.
+    static let patienceToLatest: TimeInterval = 360
 }
 
 extension ReadOnlySession {

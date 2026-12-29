@@ -2176,6 +2176,10 @@ While the run is under way the row and the line under the message box say buildi
 How it ended stays under the row, and under the message box for an hour when it worked: the commit that now runs, why nothing was installed, or that the computer went back to the build it had.
 A later update of the computer, from any press, ends that: the computer no longer says how the restart came out.
 A phone that reads only, as across a version split, asks for it too (`PhoneReadOnlyAsks.swift`).
+A computer silent for 6 minutes after it began this restart says someone needs to check it there:
+the new version has 3 minutes to start (`docs/alpha.md`,
+"Restart to latest"),
+and the version put back in its place gets as long.
 The iPad shows the same row and sheet; the Android app has no Restart to latest, and reads a run as an update that builds or saves, whose Update later cancels it.
 The `talk-drafts` part confirms one restart,
 follows it to its end and cancels another (`PhoneJourney+HomeUpdate.swift`),
