@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-a-push-to-a-main-branch-on-your-yes",
+      "kind": "improvement",
+      "title": "A push to a main branch on your yes",
+      "body": "When you say yes to one push to a main branch, such as the first push to a new repository, a crewmate now makes that push itself instead of handing you a command to run; a merge still waits for its merge card.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

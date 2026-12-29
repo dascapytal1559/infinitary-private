@@ -137,8 +137,9 @@ describe("the crew prompt of work that goes into its own branch", () => {
       await vi.waitFor(() => expect(sessionSpecs).toHaveLength(1));
       const prompt = sessionSpecs[0]?.instructions.base ?? "";
       expect(prompt).toContain("git rebase onto `hotfix`, the branch this task goes into");
+      // FORK.md, "A push to a main branch on your yes": the branch stands before "or a default branch".
       expect(prompt).toContain(
-        "Never merge a pull request or push to `hotfix`, the branch this task goes into, or to a default branch from your shell",
+        "Nothing reaches `hotfix`, the branch this task goes into, or a default branch by your own choice or your goal's: a pull request merges only through a merge card",
       );
       expect(prompt).not.toContain("`staging`");
     } finally {
