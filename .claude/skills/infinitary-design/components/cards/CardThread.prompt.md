@@ -145,7 +145,7 @@ A 750-unit drawing can shrink below its linted 11px size beside a thread; no new
 
 A revision reads as one sentence naming each changed place once: "Changed the title, the question, the text and 4 more · 5 parts removed".
 It is one line, folded by default, whatever the width: the settings line's caret, then the sentence cut with an ellipsis, then the time whole.
-The whole line is the button, a real one with `aria-expanded`, `--fg-2` on hover, and it holds no link.
+The caret and the sentence are the button, a real one with `aria-expanded`, `--fg-2` on hover, and it holds no link; the time stands outside it.
 Opened, the caret turns down and the sentence takes its place in full, every place named and each name the link to it; the caret's column, as tall as the sentence, folds it again.
 It compares with the immediate predecessor, not the last-seen bars.
 The line is the host row's quiet voice, sans `--fg-3` at `--text-xs`; its links are `--fg-2`, underlined, at the same size; hover is `--accent`, and keyboard focus uses `--focus-ring`.

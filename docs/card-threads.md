@@ -549,7 +549,7 @@ the title, the card, the preview, the question, the choices, the text and then t
 then how many parts were removed, such as "Changed the title, the question, the text and 4 more · 5 parts removed".
 The thread keeps it to one line, cut at the row's width, until the captain opens it; then it says every place in full, and in the window each is the link to it ("Links on a revision").
 An iPhone or iPad,
-which draws no links,
+which links no changed place,
 gets the line with every place named as words in the home's language (`threadLinesFor`) and folds it itself (`PhoneRevisionLine`),
 its whole words selectable,
 their web addresses links,
@@ -935,7 +935,7 @@ A fold the captain opens in a message,
 a revision's line or its settings,
 is not an arrival:
 the list never scrolls its first line away to follow the rest,
-brings into view as much of the rest as fits (on an iPhone or iPad the settings open where they stand),
+brings into view as much of the rest as fits,
 and follows again only if that leaves it at the foot (`useOpenedInView` in `src/renderer/src/cards/openedInView.ts`;
 `PhoneThreadFold` on the iPhone and iPad).
 A thread opens at its foot, and where the captain is in a thread belongs to that window and is never saved.

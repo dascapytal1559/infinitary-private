@@ -36,11 +36,13 @@ extension PhoneJourney {
         picture("1-thread-open-before-revision")
         let revised = try await home("flip-card-revise")
         let added = try XCTUnwrap(revised["added"] as? String)
+        let answer = try XCTUnwrap(revised["answer"] as? String)
         XCTAssertNotEqual(fixture["offerId"] as? String, revised["offerId"] as? String, "The revision kept its offer")
-        // The revision has reached the phone once the thread counts its "revised:" line and the answer after it, on
-        // whichever side shows.
+        // The revision's line and the answer written with it are one message, so the thread counts three on whichever
+        // side shows. The line can arrive before its answer, which counts three too, so the back waits for the answer.
         let arrived = NSPredicate { _, _ in
-            (count.exists && count.label == "THREAD · 4") || (cue.exists && cue.label.hasSuffix("4"))
+            (count.exists && count.label == "THREAD · 3" && back.staticTexts[answer].exists)
+                || (cue.exists && cue.label.hasSuffix("3"))
         }
         XCTAssertEqual(waitForPhonePredicate(arrived, object: nil, timeout: 20), .completed, app.debugDescription)
         picture("2-after-revision")
@@ -57,9 +59,8 @@ extension PhoneJourney {
         XCTAssertLessThan(closed, 44, "The closed line takes more than one line")
         tapOnPhone(fold)
         XCTAssertTrue(change.waitForPresence(timeout: 10), "A tap did not open the revision's line\n\(app.debugDescription)")
-        XCTAssertTrue(change.label.contains("the text, “How long the four builds have waited”"), change.label)
-        XCTAssertTrue(change.label.contains("and “Which builds another computer could take”"), change.label)
-        XCTAssertTrue(change.label.contains("2 parts removed"), change.label)
+        XCTAssertEqual(change.label, "Changed the text, “How long the four builds have waited”, “What the long check still has "
+            + "to finish” and “Which builds another computer could take” · 2 parts removed")
         waitForSteadyTarget(fold)
         XCTAssertGreaterThan(fold.frame.height, closed * 1.5, "The open line is still cut to one line")
         let thread = app.scrollViews["card-thread"].frame

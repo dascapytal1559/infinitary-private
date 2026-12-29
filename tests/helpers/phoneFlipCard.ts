@@ -1,4 +1,5 @@
 import type { Core } from "@core/index";
+import { clearPhoneCards } from "./phoneCrewCards";
 
 const TITLE = "Yes, crewmates on the Mac mini are waiting in its test line";
 const FIRST_WORDS = "<p>Four builds wait in the Mac mini's test line behind one long check.</p>";
@@ -6,6 +7,7 @@ const ADDED = "The Mac mini has memory to spare: it is not running out.";
 /** A line that hands off answers nothing (INF-2225), so the captain's question still waits on the revision. */
 const HAND_OFF =
   "I can't see the mini's live memory from here, so I don't know yet. I'll update this card with the answer.";
+const ANSWER = "No: it has memory to spare. I added that to the card.";
 const ACTIONS = [
   { id: "backlog", label: "Move the four newest builds to the backlog" },
   { id: "drain", label: "Let it drain", default: true },
@@ -42,12 +44,7 @@ export function phoneFlipCard(core: Core) {
     /** Raises the card alone on the test home, with SECTIONS in its body when `body` is "sections". */
     async raise(body: string) {
       sections = body === "sections";
-      // A note leaves through its own Got it; the corner only puts a card aside (INF-2794).
-      for (const card of await core.dispatch("inf:cards:list", []))
-        await core.dispatch(
-          card.noteDone && !card.noteDone.closesTask ? "inf:cards:note-done" : "inf:cards:close",
-          [card.id],
-        );
+      await clearPhoneCards(core);
       const { supervisor } = core.services;
       id = supervisor.addFirstmateCard({
         id: "phone-flip",
@@ -71,11 +68,16 @@ export function phoneFlipCard(core: Core) {
         title: TITLE,
         body: `${FIRST_WORDS}<p>${ADDED}</p>${sections ? SECTIONS.revised : ""}`,
         actions: ACTIONS,
-        reply: "No: it has memory to spare. I added that to the card.",
+        reply: ANSWER,
         answersMessage: question,
       });
       settle();
-      return { added: ADDED, offerId: offerId(), messages: supervisor.cards.thread(id) };
+      return {
+        added: ADDED,
+        answer: ANSWER,
+        offerId: offerId(),
+        messages: supervisor.cards.thread(id),
+      };
     },
   };
 }
