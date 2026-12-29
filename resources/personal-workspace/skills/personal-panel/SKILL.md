@@ -282,10 +282,8 @@ be a line instead, the newest thing it holds: `{ line: "merged", lead: "FI3-12",
 title's place while it shows, rises in when its words change, and opens the panel on a click.
 A part may be an age, `{ since: line.at }` (milliseconds since 1970): the app draws it as now,
 3m, 2h or 1d and keeps it current, so never tick an age yourself.
-Open, the header is the title alone, except short words marked to stay beside it:
-`{ text: "2.01B tokens today", whileOpen: true }`. Leave those words out of the body on the
-desktop, and keep them there on a phone (`@media (hover: none) and (pointer: coarse)`), whose
-open header never draws them.
+Words marked `{ text: "2.01B tokens today", whileOpen: true }` also show beside the title while
+the panel is open, on the desktop alone: a phone's open header is its title.
 
 Out of sight for a minute while nobody touches the window, the panel's page may be let go and
 born again when it shows, when the window is touched, when a read it held changes, or when its
