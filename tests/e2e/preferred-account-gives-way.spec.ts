@@ -12,7 +12,7 @@ import {
 import type { LaunchedApp } from "./launch";
 import { MOCK_KEY_PROVIDER_ID } from "./mockModels";
 import { type MockProviderServer, SPAWN_PROMPT_MARKER, startMockProvider } from "./mockProvider";
-import { feedLine } from "./rails";
+import { activityFrame, expandDock, feedLine } from "./rails";
 import { readSavedData } from "./savedData";
 import { claudeStarter } from "./starters";
 
@@ -87,7 +87,16 @@ async function startTask(app: LaunchedApp, title: string) {
   return chosen();
 }
 
-const shown = (page: Page) => feedLine(page, LINE);
+/**
+ * Activity is opened and drawn before the line is counted. `feedLine` alone opens a collapsed Activity in the
+ * background, and a count of none passes at once, so that press could land between the next message's words and
+ * its Enter and take the Enter.
+ */
+async function expectNoPassedOverLine(page: Page) {
+  await expandDock(page, "activity");
+  await expect(activityFrame(page).locator("[data-feed-row]").first()).toBeVisible();
+  await expect(feedLine(page, LINE)).toHaveCount(0);
+}
 
 test("crew work stays on a nearly spent preferred Claude account while it has anything left, and Activity says nothing of it", async () => {
   test.setTimeout(3 * 60_000);
@@ -124,14 +133,14 @@ test("crew work stays on a nearly spent preferred Claude account while it has an
     ).flatMap((row) => JSON.parse(row.reasons_json) as string[]),
   );
   expect(reasons.filter((reason) => reason.includes("giving way"))).toEqual([]);
-  await expect(shown(launched.page)).toHaveCount(0);
+  await expectNoPassedOverLine(launched.page);
   expect(await startTask(launched, "Coil the mooring lines")).toEqual(onPreferred);
-  await expect(shown(launched.page)).toHaveCount(0);
+  await expectNoPassedOverLine(launched.page);
   await launched.close();
 
   launched = await launch(userDataDir);
   expect(await startTask(launched, "Polish the binnacle")).toEqual(onPreferred);
-  await expect(shown(launched.page)).toHaveCount(0);
+  await expectNoPassedOverLine(launched.page);
   const accounts = await launched.page.evaluate(() => window.infinitary.accounts.list());
   expect(accounts.find((account) => account.id === CLAUDE_CREW_ACCOUNT)?.pinned).toBe(true);
 });
