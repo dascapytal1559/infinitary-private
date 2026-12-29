@@ -114,6 +114,7 @@ export function startForkHomeServices({
       // The minute under way is kept as far as it went.
       computerReadings.dispose();
       accountScores?.dispose();
+      advocateGuess.dispose();
     },
   };
 }
