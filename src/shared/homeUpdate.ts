@@ -122,7 +122,7 @@ export const HOME_RESTART = "home-restart-to-latest";
  * - `waiting`: it is built, and the restart waits for `waitingFor`.
  * - `saving`: running work is being saved, and the restart follows.
  * - `restarting`: the installer has the build; nothing can be cancelled now.
- * - `done`: the home runs the confirmed commit and opened its data with it.
+ * - `done`: the home runs the confirmed commit, and its start there is done.
  * - `failed`: nothing was installed; `problem` says why.
  * - `rolled-back`: the new version did not start, and the one before is back.
  * - `cancelled`: a person let it go before the installer had it.

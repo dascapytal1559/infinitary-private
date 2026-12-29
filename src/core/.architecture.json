@@ -1991,7 +1991,7 @@
     {
       "from": "update",
       "to": "orchestrator",
-      "why": "reads the Pacific day for the active mark, and whether the first mate's turn runs before a restart asked from afar"
+      "why": "reads the Pacific day for the active mark, keeps the host's clock and asks whether the first mate's turn runs before a restart asked from afar"
     },
     {
       "from": "update",
@@ -4877,13 +4877,13 @@
         {
           "from": "restarting",
           "to": "done",
-          "why": "the confirmed build opened the saved data",
+          "why": "the confirmed build runs and the installer, which waits for its start to be done, has ended",
           "by": "update"
         },
         {
           "from": "restarting",
           "to": "rolled-back",
-          "why": "the new build did not open the data, so the installer put the old app back",
+          "why": "the new build did not finish its start in time, so the installer put the old app and record back",
           "by": "update"
         },
         {

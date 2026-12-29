@@ -80,7 +80,7 @@ describe("Restart to latest", { timeout: 30_000 }, () => {
     expect(f.work.save).not.toHaveBeenCalled();
     expect(f.work.saveUncut).toHaveBeenCalledTimes(1);
 
-    // The installed build starts: it opened the data, so it is what says the restart is done.
+    // The confirmed build runs and no installer waits for it: that is what says the restart is done.
     const updated = f.start(undefined, f.next);
     expect(latest(updated).state()).toMatchObject({
       running: f.next,
