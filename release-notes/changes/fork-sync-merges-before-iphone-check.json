@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-sync-merges-before-iphone-check",
+      "reason": "Checks and tooling of this fork: the nightly upstream sync merges on its Linux pass, and the whole iPhone check runs on main after that merge, with no change to the app."
+    }
+  ]
+}
