@@ -174,13 +174,17 @@ describe("a stalled download in the branch check's checkout (ci.yml)", () => {
   });
 });
 
-const HISTORY_CHECKOUTS = [
-  {
-    file: "phone.yml",
-    job: "request",
-    name: "Check out the request with main, the batches and the practice versions",
-    env: { BASE_REF: "" },
-  },
+type HistoryCheckout = { file: string; job: string; name: string; env: Record<string, string> };
+
+const PHONE_CHECKOUT: HistoryCheckout = {
+  file: "phone.yml",
+  job: "request",
+  name: "Check out the request with main, the batches and the practice versions",
+  env: { BASE_REF: "" },
+};
+
+const HISTORY_CHECKOUTS: HistoryCheckout[] = [
+  PHONE_CHECKOUT,
   {
     file: "source-journeys.yml",
     job: "source-desktop",
@@ -236,15 +240,11 @@ describe("a checkout of the whole history", () => {
   }
 
   it("phone.yml's chooser downloads an older file as it reads it, signed", async () => {
-    const [phone] = HISTORY_CHECKOUTS;
-    const checkout = jobStep(phone!.file, phone!.job, phone!.name);
-    const chooser = jobStep(
-      phone!.file,
-      phone!.job,
-      "Choose affected parts for a crewmate request",
-    );
+    const { file, job, name, env } = PHONE_CHECKOUT;
+    const checkout = jobStep(file, job, name);
+    const chooser = jobStep(file, job, "Choose affected parts for a crewmate request");
     const { dir, run, version } = await pushedBranch([], checkout.run);
-    expect((await run(phone!.env)).status).toBe(0);
+    expect((await run(env)).status).toBe(0);
     // The chooser's program is stood in for by one read of a file's version
     // the checkout left out, as its reads at another version than main's are.
     const PATH = standIns(dir, { node: `git cat-file blob ${version("main~1:main.txt")}\n` });

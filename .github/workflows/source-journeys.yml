@@ -279,7 +279,7 @@ jobs:
           # with its base and holds no sign-in, so they come down here.
           download git checkout -q --force --detach refs/infinitary/checkout
           git update-ref -d refs/infinitary/checkout
-          # The base as scripts/journey-runs.ts reads it.
+          # The base as the journey runner reads it.
           base=${BASE_REF:-origin/main}
           git rev-parse --verify --quiet --end-of-options "$base^{commit}" >/dev/null || base="origin/$base"
           if git merge-base "$base" HEAD >/dev/null 2>&1; then
