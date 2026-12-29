@@ -61,11 +61,6 @@ import {
   savedServedStartersSchema,
   servedBaselinesSchema,
 } from "@shared/modelSlots";
-import {
-  type NotificationsSetting,
-  type NotifyCards,
-  notifyCardsSchema,
-} from "@shared/notificationsSetting";
 import { type OfferDecline, offerDeclinesSchema } from "@shared/offerAnswers";
 import { ownColorThemesSchema, type SavedOwnTheme } from "@shared/ownColorThemes";
 import type { OwnList, OwnListChange } from "@shared/ownList";
@@ -99,7 +94,6 @@ import {
   splitSize,
   themeSchema,
 } from "@shared/preferences";
-import { type ProjectGroupRecord, projectGroupRecordsSchema } from "@shared/projectGroups";
 import {
   type PiModelRefView,
   piModelRefViewSchema,
@@ -133,6 +127,7 @@ import { type InterruptedRun, interruptedRunSchema } from "../orchestrator/first
 import { type SeatDigestEntry, seatDigestEntrySchema } from "../orchestrator/seatDigest";
 import { ComputerDictation } from "./computerDictation";
 import type { AppDatabase } from "./db";
+import { ForkSettingsRows } from "./forkSettingsRows";
 import { prepared } from "./statements";
 
 const personalSeenSchema = z.object({ version: z.string(), since: z.number() });
@@ -296,8 +291,6 @@ export type SavedSearchService = { service: SearchService; ref: string; refused?
  * A model a newer build added keeps its reference here as written.
  */
 const savedDecisionKeysSchema = z.looseObject({ keys: z.record(z.string(), z.unknown()) });
-/** The `phone-push-key` row: the Apple push key's Secrets reference, never the key. */
-const savedPhonePushKeySchema = z.looseObject({ ref: z.string().min(1) });
 /** The `live-voice-key` row: the Gemini key's Secrets reference, never the key. */
 const savedLiveVoiceKeySchema = z.looseObject({ ref: z.string().min(1) });
 
@@ -335,7 +328,7 @@ const CREW_LABELS_MOVED = "crew-labels-short-v1";
 /** The row naming the first mate's rolling Claude session (`getFirstmateClaudeSession`). */
 export const FIRSTMATE_CLAUDE_SESSION = "firstmate-claude-session";
 
-export class SettingsStore {
+export class SettingsStore extends ForkSettingsRows {
   private projection: Map<string, unknown> | undefined;
 
   /** Share validated settings only for one synchronous derived read. */
@@ -377,13 +370,15 @@ export class SettingsStore {
      * `desktopConventions`). The core passes its host's.
      */
     private readonly dictationKey: DictationKey = DEFAULT_DICTATION.key,
-  ) {}
+  ) {
+    super();
+  }
 
-  private has(key: string): boolean {
+  protected has(key: string): boolean {
     return prepared(this.db, "SELECT 1 FROM settings WHERE key = ?").get(key) !== undefined;
   }
 
-  private get(key: string): unknown {
+  protected get(key: string): unknown {
     const row = prepared(this.db, "SELECT value FROM settings WHERE key = ?").get(key) as
       | { value: string }
       | undefined;
@@ -395,7 +390,7 @@ export class SettingsStore {
     }
   }
 
-  private set(key: string, value: unknown): void {
+  protected set(key: string, value: unknown): void {
     this.projection?.delete(key);
     this.db
       .prepare(
@@ -404,7 +399,7 @@ export class SettingsStore {
       .run(key, JSON.stringify(value));
   }
 
-  private remove(key: string): void {
+  protected remove(key: string): void {
     this.projection?.delete(key);
     this.db.prepare("DELETE FROM settings WHERE key = ?").run(key);
   }
@@ -647,24 +642,6 @@ export class SettingsStore {
     else this.remove("live-voice-key");
   }
 
-  /** The Secrets reference of the Apple push key kept for direct phone pushes, when one is named. */
-  getPhonePushKey(): string | undefined {
-    const parsed = savedPhonePushKeySchema.safeParse(this.get("phone-push-key"));
-    return parsed.success ? parsed.data.ref : undefined;
-  }
-
-  /** Every reference the row names, or undefined when it cannot be read, so Secrets forgets no key it may name. */
-  readPhonePushKeys(): string[] | undefined {
-    if (!this.has("phone-push-key")) return [];
-    const parsed = savedPhonePushKeySchema.safeParse(this.get("phone-push-key"));
-    return parsed.success ? [parsed.data.ref] : undefined;
-  }
-
-  setPhonePushKey(ref: string | undefined): void {
-    if (ref) this.set("phone-push-key", { ref });
-    else this.remove("phone-push-key");
-  }
-
   /**
    * How a call sounds (docs/live-voice/how-it-sounds.md), a row apart from
    * `live-voice`, which an older build reads strictly. Absent, or a row this
@@ -808,17 +785,6 @@ export class SettingsStore {
           ? { themePicks: picks.data }
           : {}),
     });
-  }
-
-  /**
-   * The fork features an earlier build starred, from the `fork-feature-stars`
-   * row it kept beside the look, which goes as they are read: the panel store
-   * keeps them now (`forkStarHandlers`).
-   */
-  takeForkFeatureStars(): string[] {
-    const stars = z.array(z.string()).safeParse(this.get("fork-feature-stars"));
-    this.remove("fork-feature-stars");
-    return stars.success ? stars.data : [];
   }
 
   private crewMotion(): Pick<Appearance, "crewMotion" | "crewSpotlight"> {
@@ -1155,18 +1121,6 @@ export class SettingsStore {
 
   setReleaseTracking(record: ReleaseTrackingRecord): void {
     this.set("release-tracking", releaseTrackingSchema.parse(record));
-  }
-
-  /** Where each project an organization brought in stands (`ProjectGroups` is their one writer); undefined before any were kept. */
-  getProjectGroups(): ProjectGroupRecord[] | undefined {
-    const saved = this.get("project-groups");
-    if (saved === undefined || saved === null) return undefined;
-    const parsed = projectGroupRecordsSchema.safeParse(saved);
-    return parsed.success ? parsed.data : [];
-  }
-
-  setProjectGroups(records: ProjectGroupRecord[]): void {
-    this.set("project-groups", projectGroupRecordsSchema.parse(records));
   }
 
   /**
@@ -1601,24 +1555,6 @@ export class SettingsStore {
   /** Notifications when the window is not front (P2): default on. */
   getNotificationsEnabled(): boolean {
     return this.get("notifications") !== false;
-  }
-
-  /**
-   * On or off, and which cards notify while on: priority cards alone unless
-   * the person chose every card. Two keys, so a switch turned off before the
-   * choice existed stays off.
-   */
-  getNotifications(): NotificationsSetting {
-    const cards = notifyCardsSchema.safeParse(this.get("notification-cards"));
-    return {
-      enabled: this.getNotificationsEnabled(),
-      cards: cards.success ? cards.data : "priority",
-    };
-  }
-
-  setNotifications(enabled: boolean, cards?: NotifyCards): void {
-    this.set("notifications", enabled);
-    if (cards) this.set("notification-cards", cards);
   }
 
   /**

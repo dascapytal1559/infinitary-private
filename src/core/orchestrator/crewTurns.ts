@@ -34,6 +34,7 @@ import { installSaid } from "../workspace/installText";
 import { syncTaskClone } from "../workspace/taskClone";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import { AccountRefusals } from "./accountRefusals";
+import { endAnsweredReviewWait } from "./answeredReviewWait";
 import { takeAppReport } from "./appTakenReports";
 import { computerOfTask, openTasksOn, tellConnectionBack } from "./crewConnection";
 import type { CrewCore } from "./crewCore";
@@ -1302,7 +1303,7 @@ export class CrewTurns {
       if (declared?.wait) this.core.ladder.syncCaptainGate(task.id, this.core.now());
       // The captain can answer a reviewer's card before the turn that asked ends.
       if (declared?.wait?.cardId && this.core.reviewBuilderOf(tasks.get(task.id)))
-        this.core.ladder.endAnsweredReviewWait(task.id, this.core.now());
+        endAnsweredReviewWait(this.core, task.id, this.core.now());
       return reportEventId;
     };
     // Ongoing work commits every personal turn without waking the first mate
