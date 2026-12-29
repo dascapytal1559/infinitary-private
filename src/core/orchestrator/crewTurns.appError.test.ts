@@ -123,7 +123,9 @@ describe("a crewmate's turn an app error ends", () => {
     expect(wake).toContain("an error of the app, its client or a tool, not of its provider");
     expect(wake).not.toContain("stuck at its provider");
     expect(wake).toContain("It registered no stops.");
-    expect(wake).toContain(`update_task task ${tasks.get(taskId)?.key} unstick restart`);
+    expect(wake).toContain(
+      `infinitary-task-axi update task ${tasks.get(taskId)?.key} unstick restart`,
+    );
     expect(statusOf(harness)).not.toBe(atProviderWords("stuck"));
     const line = recentFeed(harness.tasks, new ActivityStore(harness.db), 200).find(({ text }) =>
       text.includes("3 tries in a row"),
