@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-checkout-stall-retry",
+      "reason": "CI only: the branch check's checkout ends a stalled download after 75 seconds and tries it again instead of failing its job at the 10-minute limit; nothing in the app changes."
+    }
+  ]
+}

@@ -6,7 +6,25 @@ So each checkout below that fetches `main`'s whole history ends after 10 minutes
 
 - `source-journeys.yml`, both checkouts.
   A checkout that reaches its limit counts as failed, so the wait and the second checkout run as they do after a refusal (`docs/testing.md`, "GitHub refusing a job's token").
-- `journeys.yml`, `ci.yml` and `phone.yml`.
+- `ci.yml`, the branch check.
+  Its checkout downloads twice, the history and then the pushed commit's files, and tries each download up to three times inside the 10 minutes ("The branch check's tries").
+- `journeys.yml` and `phone.yml`.
   They check out once, so the limit fails the job, which can then run again.
 
 `android.yml`'s checkout needs none, since its whole job ends after 10 minutes.
+
+## The branch check's tries
+
+Git gives up on a download that averages under 1000 bytes a second for 60 seconds (`GIT_HTTP_LOW_SPEED_TIME`),
+but it does not count while a connection is still opening:
+against a server that takes the connection and never finishes the secure handshake,
+git waits on in silence.
+In 521 branch check checkouts,
+half took 14 seconds or less and 99% took 32 or less,
+but five stalled without an error:
+four for 2 to 5 minutes in the fetch,
+and one in the file download until the step's 10 minutes ended the job.
+
+So each try of either download ends after 75 seconds, and the next starts after 10 seconds, then 20.
+All six tries and their pauses take 8.5 minutes at most, which leaves the step's own limit as the last resort.
+`tests/fork-checkout-stall.test.ts` runs the step against a server that stalls.

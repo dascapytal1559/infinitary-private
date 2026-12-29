@@ -206,20 +206,26 @@ jobs:
           auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
           echo "::add-mask::$auth"
           export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
-          # Three tries, as actions/checkout makes, for a fetch the network drops.
-          for try in 1 2 3; do
-            if git -c protocol.version=2 fetch --no-tags --no-recurse-submodules --filter=blob:none origin "$GITHUB_SHA" \
-              '+refs/heads/main:refs/remotes/origin/main' \
-              '+refs/heads/infinitary-batch/*:refs/remotes/origin/infinitary-batch/*' \
-              '+refs/tags/v*:refs/tags/v*'; then
-              break
-            fi
-            [ "$try" = 3 ] && exit 1
-            sleep $((try * 10))
-          done
+          # Three tries, as actions/checkout makes, for a download the network
+          # drops. git's low-speed limit does not count while a connection is
+          # still opening, so each try also ends after 75 seconds, over twice
+          # the slowest healthy checkout. All six tries and their pauses fit in
+          # the step's 10 minutes (docs/testing/checkout-time-limit.md).
+          download() {
+            for try in 1 2 3; do
+              timeout "${CHECKOUT_TRY_SECONDS:-75}" "$@" && return 0
+              echo "Try $try of 3 to download from GitHub failed or ran out of time."
+              [ "$try" = 3 ] || sleep $((try * ${CHECKOUT_PAUSE_SECONDS:-10}))
+            done
+            return 1
+          }
+          download git -c protocol.version=2 fetch --no-tags --no-recurse-submodules --filter=blob:none origin "$GITHUB_SHA" \
+            '+refs/heads/main:refs/remotes/origin/main' \
+            '+refs/heads/infinitary-batch/*:refs/remotes/origin/infinitary-batch/*' \
+            '+refs/tags/v*:refs/tags/v*'
           # The checkout downloads the pushed commit's files, which the
           # blobless fetch left behind, so it keeps the token for that read.
-          git checkout -q --force -B "$GITHUB_REF_NAME" "$GITHUB_SHA"
+          download git checkout -q --force -B "$GITHUB_REF_NAME" "$GITHUB_SHA"
           unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
       # Where the change starts, for the notes and phone flag steps here, and
       # the paths, reader and critical-path steps of the other two jobs, which
