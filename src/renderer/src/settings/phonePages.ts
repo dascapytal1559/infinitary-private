@@ -212,7 +212,7 @@ export type PhoneAccountRow = {
   dotLabel: string;
   /**
    * Where the account stands for the next crewmate, as the computer's row
-   * draws it: the figure, "next" before the one a new task gets, and what
+   * draws it: the figure, "next" above the one a new task gets, and what
    * VoiceOver reads. Its verdict then sits under the allowances.
    */
   score?: ScoreView;

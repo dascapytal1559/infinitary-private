@@ -14,5 +14,5 @@ Lay several in a wrapping flex flow with `gap: 6px 16px`, and end the flow with 
 An allowance that lasts to its reset says nothing there: the account's score, in its own column before the row's menu, says how it stands.
 
 **The score column** (Settings → Intelligence): 60px, right-aligned, `--text-base` mono with one decimal below 10 and none from 10, under the quiet head "Score".
-The account a new task gets leads with `next` in 11px mono `--accent`, 6px before a `--fg-1` figure at weight 600; the others are `--fg-2`, and a dash, a 0 or an account no level uses is `--fg-3`.
+The account a new task gets carries `next` in 11px mono `--accent` directly above a `--fg-1` figure at weight 600, which keeps the size, right edge and height in the row of every other figure; the others are `--fg-2`, and a dash, a 0 or an account no level uses is `--fg-3`.
 A narrow list keeps the score on the name's line, before the menu.

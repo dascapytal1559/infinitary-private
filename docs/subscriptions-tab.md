@@ -94,7 +94,7 @@ The window never ranks: it draws what the home sent (`accountScoreOf` and `score
 
 - A score reads one decimal below 10 and whole from 10, right-aligned in mono under the head "Score" (`ScoreHead`).
   The head sits on the tab strip's line, or on the section's heading line when there is one computer.
-- "next" in the accent color stands before the score of the one account a new ordinary task on that computer would get.
+- "next" in the accent color stands above the score, at the same size as every other, of the one account a new ordinary task on that computer would get.
   No row carries it when no account there can take work.
 - An account near the first mate's reserve shows a dash and "kept for first mate" where its verdict goes.
 - An account with no current reading shows a dash beside its "as of" time.

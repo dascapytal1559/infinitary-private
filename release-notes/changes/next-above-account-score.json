@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "next-above-account-score",
+      "kind": "improvement",
+      "title": "Each account's score in Settings",
+      "body": "In Settings, under Intelligence, \"next\" now sits above the score of the account a new task gets, so every score lines up alike, on your computer, iPhone and iPad.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

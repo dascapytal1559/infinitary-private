@@ -326,9 +326,8 @@
   margin-inline: calc(-1 * var(--space-1));
   border-radius: var(--radius-s);
   display: inline-flex;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: 6px;
+  flex-direction: column;
+  align-items: flex-end;
   justify-self: end;
   font-family: var(--font-mono);
   font-size: var(--text-base);
@@ -336,7 +335,10 @@
   color: var(--fg-2);
 }
 
+/* The margin takes back the height of the word above the figure, so the row
+   centers the figure as it does every other row's and grows no taller. */
 .fm-subs-score[data-account-score="next"] {
+  margin-top: calc(-1 * var(--text-xs));
   font-weight: 600;
   color: var(--fg-1);
 }
@@ -347,6 +349,7 @@
 
 .fm-subs-score-next {
   font-size: var(--text-xs);
+  line-height: 1;
   font-weight: 400;
   color: var(--accent);
 }
