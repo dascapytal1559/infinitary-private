@@ -133,7 +133,7 @@ import XCTest
 
         shown.frame.size.width = narrow
         try await until("the sidebar folded away for the card") {
-            !takesTouch(rail(in: shown), in: shown) && takesTouch(box(in: shown), in: shown)
+            !takesTouch(rail(in: shown), in: shown) && takesTouch(pager(in: shown), in: shown) && takesTouch(box(in: shown), in: shown)
         }
         XCTAssertTrue(takesTouch(pager(in: shown), in: shown), "The card and its pager stay on the stage")
         field = try XCTUnwrap(box(in: shown))
