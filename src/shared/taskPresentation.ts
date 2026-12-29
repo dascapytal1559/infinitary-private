@@ -115,6 +115,22 @@ const words: Record<TaskStatus, () => string> = {
 };
 
 /**
+ * Where a task handed to the first mate stands (docs/task-graph.md, "A task
+ * assigned to the first mate"); null for every other task. The first mate
+ * works on it with its own tools, so it is Working although no crewmate holds
+ * it and it never went active. While it waits on other work it is Queued
+ * whatever its start policy: its start already happened, so it goes on by
+ * itself once that wait ends. The row's status and the Tasks groups and counts
+ * (`nowGroupOf`) both ask this; `PhoneTask.handedStatus` is the iPhone's copy.
+ */
+export function handedStatus(
+  task: Pick<TaskView, "status"> & Partial<Pick<TaskView, "firstmate" | "flags">>,
+): "working" | "queued" | null {
+  if (task.status !== "open" || task.firstmate !== "handed") return null;
+  return task.flags?.blocked ? "queued" : "working";
+}
+
+/**
  * Presentation only. Lifecycle and ready decisions take precedence over stale
  * activity. Open work reads by its start policy, the Tasks panel's Backlog
  * and Queued groups (src/shared/nowPanel.ts): Backlog waits for the
@@ -235,13 +251,11 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
     const mark = task.startPolicy === "on-request" ? "backlog" : "queued";
     return reading(mark, m.taskStatusCouldNotStart());
   }
-  // The first mate has it (docs/task-graph.md, "A task assigned to the
-  // first mate"): it works on it with its own tools, so the task reads as
-  // Working although no crewmate holds it and it never went active.
-  if (task.status === "open" && task.firstmate === "handed")
-    return reading("working", m.taskStatusWithFirstmate());
+  const handed = handedStatus(task);
+  if (handed === "working") return reading("working", m.taskStatusWithFirstmate());
   if (task.status === "open") {
-    const mark = task.partsStatus ?? (task.startPolicy === "on-request" ? "backlog" : "queued");
+    const mark =
+      task.partsStatus ?? handed ?? (task.startPolicy === "on-request" ? "backlog" : "queued");
     if (task.queueWait) return reading(mark, task.queueWait.line);
     const parts = task.children.total;
     const holds = task.flags.blocked

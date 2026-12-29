@@ -182,11 +182,11 @@ public struct PhoneTaskFacts: Sendable {
         if task.startNotice != nil && (task.status == "open" || task.status == "active") {
             return reading(onRequest ? "backlog" : "queued", PhoneMessages.phoneTaskFactsCouldNotStart())
         }
-        // The first mate has it, as on the Mac (`taskStatusOf`): Working, though no crewmate holds it.
-        if task.status == "open" && task.firstmate == "handed" { return reading("working", PhoneMessages.taskStatusWithFirstmate()) }
+        // The first mate works on it, as on the Mac (`taskStatusOf`): Working, though no crewmate holds it.
+        if task.handedStatus == "working" { return reading("working", PhoneMessages.taskStatusWithFirstmate()) }
         if task.status == "open" {
             // A backlog parent reads its open parts' most pressing word, its own reason beside it (INF-6805 piece 2).
-            let mark = (followParts ? task.partsStatus : nil) ?? (onRequest ? "backlog" : "queued")
+            let mark = (followParts ? task.partsStatus : nil) ?? task.handedStatus ?? (onRequest ? "backlog" : "queued")
             if let wait = task.queueWait { return reading(mark, wait.line) }
             let parts = task.children?.total ?? 0
             let holds = task.flags?.blocked == true ? PhoneMessages.phoneTaskFactsBlockedByAnother()
