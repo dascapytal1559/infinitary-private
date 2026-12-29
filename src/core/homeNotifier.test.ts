@@ -56,6 +56,8 @@ describe("which cards this computer notifies for", () => {
         throw new Error("No phone reads the board.");
       },
       homeName: () => "Mac mini",
+      // No card broadcast waits in this window-only notifier.
+      settle: () => {},
     });
     notifier.observe([]);
     return {
