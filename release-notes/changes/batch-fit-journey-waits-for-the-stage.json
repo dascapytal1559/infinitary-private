@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "batch-fit-journey-waits-for-the-stage",
+      "reason": "Test-only: the journey for changes tried before their checks pass waits until its four cards are on the stage before it pages to one. The app is the same."
+    }
+  ]
+}
