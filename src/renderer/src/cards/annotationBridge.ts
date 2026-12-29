@@ -277,6 +277,9 @@ export function useAnnotationBridge(
     bridges.set(cardId, bridge);
     controller.current?.update({
       onAnnotation: (picked, box, focusComment, keys) => {
+        // The frame lights every selection it reports. With Point at off, words only selected are no
+        // note yet, so it drops that light, even while a reply is sending and none can be offered.
+        if (!focusComment && useShellStore.getState().pointAtCard !== cardId) sync();
         if (latest.current.admit?.() === false || useShellStore.getState().sendingReplies[cardId])
           return;
         whenFrameHeld(

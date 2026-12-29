@@ -84,6 +84,22 @@ test("selection keeps usual Copy, unrelated typing does not repaint, and an abse
     expect(useShellStore.getState().annotationOffer).toBeNull();
     expect(frame.isConnected).toBe(true);
 
+    // The captain's ask that words no note was made on lose their highlight once the person clicks
+    // away: three real presses select a paragraph, and one press on the next lets it go.
+    const words = page.frameLocator(page.elementLocator(frame));
+    await userEvent.tripleClick(words.getByText("A change the queue sent back"));
+    await expect.element(annotate).toBeVisible();
+    await userEvent.click(words.getByText("The card now names the batch"));
+    await expect.element(annotate).not.toBeInTheDocument();
+    await expect
+      .poll(() =>
+        inCardBody(ANNOTATION_TITLE, () => ({
+          selected: window.getSelection()?.toString(),
+          lit: Array.from(CSS.highlights.get("inf-point") ?? []).map((range) => range.toString()),
+        })),
+      )
+      .toEqual({ selected: "", lit: [] });
+
     // With Point at on, a selection opens the editor at once with the caret in its comment.
     await userEvent.click(pointAt);
     await selectWords();

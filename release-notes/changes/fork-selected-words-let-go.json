@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-selected-words-let-go",
+      "kind": "fix",
+      "title": "Selected words let go of their highlight",
+      "body": "On your computer, words you select in a card no longer stay highlighted after you click elsewhere in the card without making a note.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
