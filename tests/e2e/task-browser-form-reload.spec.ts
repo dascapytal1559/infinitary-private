@@ -1,7 +1,5 @@
 import { writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { createRequire } from "node:module";
-import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { BrowserAnswer } from "../../src/core/browser/crewmateCommands";
 import {
@@ -18,6 +16,7 @@ import {
 } from "../../src/core/host";
 import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
+import { bundleBrowserHost } from "./browserHostBundle";
 import { launchApp } from "./launch";
 import { closeSite } from "./taskBrowser";
 
@@ -53,24 +52,7 @@ test("POST popups refuse reload for both drivers while GET documents still reloa
 }, info) => {
   void browserName;
   const dir = scratchDir("infinitary-form-reload-");
-  const require = createRequire(import.meta.url);
-  const { build } = createRequire(require.resolve("vite"))("esbuild") as {
-    build: (options: unknown) => Promise<unknown>;
-  };
-  const bundle = join(dir, "probe.cjs");
-  await build({
-    stdin: {
-      contents: `export { TaskBrowsers } from './src/core/browser/taskBrowsers'; export { createTaskBrowserHost } from './src/main/host/taskBrowser';`,
-      resolveDir: process.cwd(),
-      loader: "ts",
-    },
-    bundle: true,
-    platform: "node",
-    format: "cjs",
-    external: ["electron"],
-    tsconfig: "tsconfig.node.json",
-    outfile: bundle,
-  });
+  const bundle = await bundleBrowserHost();
   const requests: { path: string; method: string; body: string }[] = [];
   const server = createServer(async (request, response) => {
     const chunks: Buffer[] = [];

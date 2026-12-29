@@ -1,10 +1,9 @@
 import { createServer } from "node:http";
-import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { CrewmateBrowser, TaskBrowsers } from "../../src/core/browser/taskBrowsers";
 import { TASK_BROWSER_PAGE } from "../../src/shared/taskBrowser";
-import { scratchDir } from "../helpers/scratchDirs";
+import { bundleBrowserHost } from "./browserHostBundle";
 import { launchApp } from "./launch";
 import { closeSite } from "./taskBrowser";
 
@@ -34,23 +33,8 @@ test("several task browser pictures in a row, and after a scroll, each come back
 }, info) => {
   void browserName;
   test.setTimeout(120_000);
-  const dir = scratchDir("infinitary-browser-pictures-");
-  const require = createRequire(import.meta.url);
-  const fromVite = createRequire(require.resolve("vite"));
-  const { build } = fromVite("esbuild") as { build: (options: unknown) => Promise<unknown> };
-  const bundle = join(dir, "probe.cjs");
-  await build({
-    stdin: {
-      contents: `export { TaskBrowsers } from './src/core/browser/taskBrowsers'; export { createTaskBrowserHost } from './src/main/host/taskBrowser'; export { CAPTURE_MS } from './src/main/host/pageProtocol';`,
-      resolveDir: process.cwd(),
-      loader: "ts",
-    },
-    bundle: true,
-    platform: "node",
-    format: "cjs",
-    external: ["electron"],
-    tsconfig: "tsconfig.node.json",
-    outfile: bundle,
+  const bundle = await bundleBrowserHost({
+    exports: ["export { CAPTURE_MS } from './src/main/host/pageProtocol';"],
   });
   const server = createServer((_req, res) => res.end(SITE));
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));

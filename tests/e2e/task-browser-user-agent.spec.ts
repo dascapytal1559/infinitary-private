@@ -1,15 +1,14 @@
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { createRequire } from "node:module";
 import { homedir } from "node:os";
-import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { CrewmateBrowser, TaskBrowsers } from "../../src/core/browser/taskBrowsers";
 import { findChrome } from "../../src/main/host/chrome/findChrome";
 import { ENGINE_SWITCH } from "../../src/main/host/engineChoice";
 import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
+import { bundleBrowserHost } from "./browserHostBundle";
 import { launchApp } from "./launch";
 import { closeSite, pageSays } from "./taskBrowser";
 
@@ -61,24 +60,7 @@ test("sites and their popups see Chrome from the first request without replaying
 }, info) => {
   void browserName;
   const dir = scratchDir("infinitary-browser-user-agent-");
-  const require = createRequire(import.meta.url);
-  const { build } = createRequire(require.resolve("vite"))("esbuild") as {
-    build: (options: unknown) => Promise<unknown>;
-  };
-  const bundle = join(dir, "probe.cjs");
-  await build({
-    stdin: {
-      contents: `export { TaskBrowsers } from './src/core/browser/taskBrowsers'; export { createTaskBrowserHost } from './src/main/host/taskBrowser';`,
-      resolveDir: process.cwd(),
-      loader: "ts",
-    },
-    bundle: true,
-    platform: "node",
-    format: "cjs",
-    external: ["electron"],
-    tsconfig: "tsconfig.node.json",
-    outfile: bundle,
-  });
+  const bundle = await bundleBrowserHost();
   const requests: {
     path: string;
     userAgent: string;
