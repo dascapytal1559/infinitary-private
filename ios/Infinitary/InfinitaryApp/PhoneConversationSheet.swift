@@ -120,6 +120,7 @@ struct PhoneConversationSheet: View {
         // On an iPad, about the page width the desktop gives the Conversation; on an iPhone, the whole width.
         .presentationSizing(.page)
         .phoneSheetSurface()
+        .eraseToAnyView()
         .onAppear {
             pending = landing
             // A round the list does not hold yet never sets the position: it left a conversation shorter than the sheet

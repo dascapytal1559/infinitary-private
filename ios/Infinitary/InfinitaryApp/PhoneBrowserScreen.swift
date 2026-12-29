@@ -105,6 +105,7 @@ struct PhoneBrowserScreen: View {
         .ignoresSafeArea(.keyboard)
         .modifier(PhoneBrowserCover())
         .modifier(PhoneBrowserWatch(page: page, session: session, viewer: "screen", active: true))
+        .eraseToAnyView()
         .onAppear { page.onCopied = { UIPasteboard.general.string = $0 } }
         .onChange(of: page.held) { _, held in if !held { keyboard = false; typing = false; returning = false } }
         .sheet(isPresented: $returning) { PhoneBrowserReturnSheet(page: page, giveBack: giveBack) }
