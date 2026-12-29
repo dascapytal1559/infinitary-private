@@ -113,19 +113,26 @@ After every sync:
   the task and a reason,
   and wait for it to pass;
   a red run keeps the sync out of `main`.
-  Request every iPhone part of the phone check as below unless it already passed at that commit,
+  The sync merges on that pass alone,
+  and a sync that is waiting or red holds no other task's merge.
+  Once the sync has merged,
+  request every iPhone part of the phone check at the commit `main` then holds,
+  with `device` `iphone`,
+  `task` and `reason`,
+  unless it already passed at that commit,
   whether or not the sync touches phone inputs;
-  add one review read of the day's merges and every upstream commit touching a fork feature;
+  no merge waits for that run.
+  Add one review read of the day's merges and every upstream commit touching a fork feature;
   file a ready-to-start fix task for each failure.
 - **A sync that touches phone inputs,
   by day or at goodnight**:
   before merging to `main`,
-  run `fork/release-phone.sh --check --ref <sync commit>`,
-  push a `tmp/` branch at `<sync commit>` to `origin`,
-  request `phone.yml` with `device` `iphone` (`affected: true` with `base` set to the pre-sync `main` for a daytime sync,
-  or every iPhone part with `task` and `reason` at goodnight),
-  wait for it to pass and stop on failure,
-  then delete the `tmp/` branch.
+  run `fork/release-phone.sh --check --ref <sync commit>`.
+  A daytime sync also pushes a `tmp/` branch at `<sync commit>` to `origin`,
+  requests `phone.yml` with `device` `iphone`,
+  `affected: true` and `base` set to the pre-sync `main`,
+  waits for it to pass and stops on failure,
+  then deletes the `tmp/` branch.
 
 ## What the report names
 
