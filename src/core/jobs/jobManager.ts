@@ -822,6 +822,10 @@ export function killGroup(
       stdio: "ignore",
       windowsHide: true,
     });
+    // It answers a tree it could not end with a nonzero exit, and the shell may still run then.
+    kill.once("exit", (code) => {
+      if (code !== 0) job.child.kill(signal);
+    });
     kill.once("error", () => job.child.kill(signal));
     return;
   }

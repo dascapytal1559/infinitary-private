@@ -253,10 +253,27 @@ describe.skipIf(process.platform === "win32")("an ssh whose proxy started a prog
     started: () => Promise<void>;
     /** Those of the three still running, read by number and by this proxy's own folder. */
     running: () => number[];
+    /** Resolves once ssh and its proxy have ended by themselves and the program still runs. */
+    onlyProgram: () => Promise<void>;
     ended: () => Promise<void>;
   };
 
-  function stuckProxy({ ignoresStop = false } = {}): StuckProxy {
+  /** Every line of `proxy` runs in the proxy's shell once its program has started. */
+  function stuckProxy({
+    ignoresStop = false,
+    ownGroup = false,
+    program = "&",
+    proxy: after = ["wait"],
+    ssh: { program: ssh, args } = { program: systemSshTool("ssh"), args: ["-F", "/dev/null"] },
+  }: {
+    ignoresStop?: boolean;
+    /** Whether the proxy's program leaves ssh's process group. */
+    ownGroup?: boolean;
+    /** How the proxy's shell starts its program. */
+    program?: string;
+    proxy?: string[];
+    ssh?: SshProgram;
+  } = {}): StuckProxy {
     const dir = scratchDir("infinitary-stuck-proxy-");
     const file = (name: string) => join(dir, name);
     writeFileSync(
@@ -266,16 +283,16 @@ describe.skipIf(process.platform === "win32")("an ssh whose proxy started a prog
     writeFileSync(
       file("proxy.sh"),
       [
-        `/bin/sh '${file("program.sh")}' &`,
+        ...(ownGroup ? ["set -m"] : []),
+        `/bin/sh '${file("program.sh")}' ${program}`,
         // The shell's parent is ssh, which starts it with exec.
         `echo "$PPID $$ $!" > '${file("pids.new")}'`,
         `mv '${file("pids.new")}' '${file("pids")}'`,
-        "wait",
+        ...after,
         "",
       ].join("\n"),
     );
-    writeFileSync(file("ssh_config"), `Host *\n  ProxyCommand /bin/sh '${file("proxy.sh")}'\n`);
-    const settings = ["-F", file("ssh_config")];
+    const settings = [...args, "-o", `ProxyCommand=/bin/sh '${file("proxy.sh")}'`];
     const pids = () =>
       existsSync(file("pids")) ? readFileSync(file("pids"), "utf8").trim().split(" ") : [];
     const running = () =>
@@ -302,12 +319,17 @@ describe.skipIf(process.platform === "win32")("an ssh whose proxy started a prog
       ssh: ignoresStop
         ? {
             program: "/bin/sh",
-            args: ["-c", `trap '' TERM; exec "$0" "$@"`, systemSshTool("ssh"), ...settings],
+            args: ["-c", `trap '' TERM; exec "$0" "$@"`, ssh, ...settings],
           }
-        : { program: systemSshTool("ssh"), args: settings },
+        : { program: ssh, args: settings },
       started: () =>
         until("ssh, its proxy and its program did not start", () => running().length === 3),
       running,
+      onlyProgram: () =>
+        until(
+          "ssh and its proxy did not end, or their program did",
+          () => pids().length === 3 && running().join() === pids()[2],
+        ),
       ended: () => until("the stopped ssh left a program running", () => running().length === 0),
     };
     proxies.push(proxy);
@@ -362,5 +384,119 @@ describe.skipIf(process.platform === "win32")("an ssh whose proxy started a prog
     await master.stop(0);
     expect(master.alive()).toBe(false);
     await proxy.ended();
+  });
+
+  // Such a program holds none of ssh's output, so nothing but the group says it is still there.
+  it.runIf(SSH_SERVER_AVAILABLE).each([
+    { ends: "its input ends", command: ["cat"], graceMs: 10_000, code: 0 },
+    {
+      ends: "it is asked to on its control socket",
+      command: ["sleep", "60"],
+      graceMs: 0,
+      code: 255,
+    },
+  ])(
+    "ends a quiet program of the proxy's when a kept connection stops as $ends",
+    { timeout: 30_000 },
+    async ({ command, graceMs, code }) => {
+      vi.useRealTimers();
+      const server = await startSshServer();
+      sshServers.push(server);
+      const relay = join(scratchDir("infinitary-relay-"), "relay.cjs");
+      writeFileSync(
+        relay,
+        `const to = require("node:net").connect(${server.port}, "127.0.0.1");
+process.stdin.pipe(to).pipe(process.stdout);
+`,
+      );
+      const proxy = stuckProxy({
+        program: "< /dev/null > /dev/null 2>&1 &",
+        proxy: [`'${process.execPath}' '${relay}'`],
+        ssh: server.ssh(),
+      });
+      const connected = Promise.withResolvers<void>();
+      const master = new SshMaster({
+        ssh: proxy.ssh,
+        address: server.address,
+        command: ["/bin/sh", "-c", `echo connected; exec ${command.join(" ")}`],
+        onLine: () => connected.resolve(),
+      });
+      await connected.promise;
+      await proxy.started();
+      // A stop signal would answer no code at all.
+      expect(await master.stop(graceMs)).toMatchObject({ code });
+      await proxy.ended();
+    },
+  );
+
+  // Once ssh and its group are gone, the system may give the group's number to a stranger's.
+  it.each(["its time limit passes", "remote access is turned off"])(
+    "signals nothing when %s after ssh ended by itself",
+    async (then) => {
+      const proxy = stuckProxy({
+        // It keeps ssh's own output alone, not the connection, so ssh sees the connection close.
+        program: "< /dev/null > /dev/null &",
+        proxy: ["exit 1"],
+        ownGroup: true,
+      });
+      const access = new AbortController();
+      const ssh = { ...proxy.ssh, remoteAccessSignal: () => access.signal };
+      const signIn = runSsh({ ssh, address, command: ["true"], timeoutMs: LIMIT_MS });
+      await proxy.onlyProgram();
+      const kill = vi.spyOn(process, "kill");
+      try {
+        if (then === "its time limit passes") await vi.advanceTimersByTimeAsync(LIMIT_MS);
+        else access.abort();
+        expect(await signIn).toMatchObject({ code: SSH_FAILED });
+        expect(kill).not.toHaveBeenCalled();
+      } finally {
+        kill.mockRestore();
+      }
+    },
+  );
+
+  describe("where Windows gave ssh no job of its own", () => {
+    beforeEach(() => {
+      on.platform = "win32";
+    });
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    /** A `taskkill` that runs `lines`, called as Windows' own: `/F /T /PID <number>`. */
+    function taskkill(...lines: string[]): void {
+      const root = scratchDir("infinitary-system-root-");
+      mkdirSync(join(root, "System32"));
+      const file = join(root, "System32", "taskkill.exe");
+      writeFileSync(file, ["#!/bin/sh", ...lines, ""].join("\n"));
+      chmodSync(file, 0o755);
+      vi.stubEnv("SystemRoot", root);
+    }
+
+    it("ends ssh itself when the tree could not be ended", async () => {
+      taskkill("exit 1");
+      const proxy = stuckProxy();
+      const signIn = runSsh({ ssh: proxy.ssh, address, command: ["true"], timeoutMs: LIMIT_MS });
+      await proxy.started();
+      await vi.advanceTimersByTimeAsync(LIMIT_MS);
+      expect(await signIn).toMatchObject({ stopped: "timeout" });
+    });
+
+    // As Windows' own does, this one finds the tree from its root alone.
+    it("ends the tree while ssh still runs when remote access is turned off", async () => {
+      taskkill(
+        'kill -0 "$4" || exit 128',
+        'tree() { for child in $(pgrep -P "$1"); do tree "$child"; done; kill -KILL "$1"; }',
+        'tree "$4"',
+      );
+      const proxy = stuckProxy();
+      const access = new AbortController();
+      const ssh = { ...proxy.ssh, remoteAccessSignal: () => access.signal };
+      const signIn = runSsh({ ssh, address, command: ["true"] });
+      await proxy.started();
+      access.abort();
+      expect(await signIn).toMatchObject({ code: SSH_FAILED });
+      await proxy.ended();
+    });
   });
 });
