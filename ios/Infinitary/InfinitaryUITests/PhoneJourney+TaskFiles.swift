@@ -152,6 +152,8 @@ extension PhoneJourney {
         revealInRecord(olderLink); tapOnPhone(olderLink)
         XCTAssertTrue(cardHeading(olderTitle).waitForPresence(timeout: 20), app.debugDescription)
 
+        try await recordDirectionAndWaits()
+
         // INF-14151: in Arabic with a region that writes Arabic digits, as Egypt's does, the viewer writes the picture's
         // place in the same digits as the total, ٢ من ٣ at the second of three, never 2 من ٣. Foundation may set the
         // place apart as its own direction (U+2068 and U+2069 around it), so the count reads as either form.
@@ -175,6 +177,94 @@ extension PhoneJourney {
         try await appearances("task-files-picture-viewer-arabic", showing: caption)
         let position = app.staticTexts.matching(NSPredicate(format: "label IN %@", ["٢ من ٣", "\u{2068}٢\u{2069} من ٣"])).firstMatch
         XCTAssertTrue(position.waitForPresence(timeout: 10), "The count's place and total are not both in Arabic digits\n\(app.debugDescription)")
+    }
+
+    /// INF-1174: a task record's Info leads with the note named as its direction, and says a started task's waits in
+    /// Waits on alone, with no orange box. A task with no direction, or one taken away, has no row; a newer direction
+    /// replaces the older; a task that has not started keeps its box; a failure's red box stays above the direction.
+    /// Data: `raiseTaskDirections` (tests/helpers/phoneTaskFiles.ts).
+    private func recordDirectionAndWaits() async throws {
+        let fixture = try await home("task-directions-fixture")
+        let waited = try XCTUnwrap(fixture["waited"] as? String)
+        let direction = app.descendants(matching: .any).matching(identifier: "task-record-direction").firstMatch
+        let inDirection = { (words: String) in
+            direction.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+        }
+        let box = app.descendants(matching: .any).matching(NSPredicate(format: "identifier CONTAINS %@", "task-record-attention")).firstMatch
+        let waits = app.descendants(matching: .any).matching(identifier: "task-record-waits-on").firstMatch
+        let title = app.staticTexts["task-record-title"]
+        tab("Tasks")
+
+        openListedRecord("one")
+        // The picture comes before the checks, so a run without the direction still shows the record as it then reads.
+        _ = direction.waitForPresence(timeout: 10)
+        _ = inDirection("services first").waitForPresence(timeout: 15)
+        try await appearances("task-record-direction", showing: title)
+        XCTAssertTrue(direction.exists, app.debugDescription)
+        XCTAssertTrue(inDirection("The two Macs, as agreed").exists, app.debugDescription)
+        XCTAssertTrue(waits.exists, app.debugDescription)
+        XCTAssertLessThan(direction.frame.minY, waits.frame.minY, "The direction comes first, Waits on later")
+        XCTAssertFalse(box.exists, "A started wait shows in Waits on alone\n\(app.debugDescription)")
+        XCTAssertEqual(app.staticTexts["task-record-reason"].label, "Waiting on \(waited)")
+        closeListedRecord()
+
+        openListedRecord("none")
+        XCTAssertFalse(direction.exists, "No note, no row\n\(app.debugDescription)")
+        closeListedRecord()
+
+        openListedRecord("replaced")
+        XCTAssertTrue(inDirection("The second split").waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(inDirection("The first split").exists, "The newer direction replaces the older")
+        closeListedRecord()
+
+        openListedRecord("taken")
+        XCTAssertFalse(direction.exists, "A direction taken away leaves no row\n\(app.debugDescription)")
+        closeListedRecord()
+
+        openListedRecord("unstarted", in: "backlog")
+        XCTAssertTrue(box.waitForPresence(timeout: 10), "A task that has not started keeps its box\n\(app.debugDescription)")
+        XCTAssertTrue(app.buttons["task-record-key-\(waited)"].exists, app.debugDescription)
+        closeListedRecord()
+
+        openListedRecord("failed")
+        XCTAssertTrue(box.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(direction.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertLessThan(box.frame.minY, direction.frame.minY, "A failure's box sits above the direction")
+        // The note's body draws after its row; the picture waits for its words.
+        XCTAssertTrue(inDirection("services first").waitForPresence(timeout: 15), app.debugDescription)
+        try await appearances("task-record-direction-failed", showing: title)
+        closeListedRecord()
+        tab("Home")
+    }
+
+    /// Opens a fixture's record from its row. The list's search needs no typing here: `group` is opened when it is folded.
+    private func openListedRecord(_ id: String, in group: String? = nil) {
+        if let group {
+            let header = app.buttons["group-\(group)"]
+            revealInList(header)
+            if header.value as? String != "Expanded" { tapOnPhone(header) }
+        }
+        let row = app.buttons["task-direction-\(id)"]
+        revealInList(row)
+        tapOnPhone(row)
+        XCTAssertTrue(app.staticTexts["task-record-title"].waitForPresence(timeout: 10), app.debugDescription)
+    }
+
+    /// Rows above and below the last one read may both be out of view, so a row not yet built is sought downward first,
+    /// then back up.
+    private func revealInList(_ element: XCUIElement) {
+        let list = app.scrollViews["tasks-list"]
+        for attempt in 0..<16 where !(element.exists && element.isHittable) {
+            let above = element.exists ? element.frame.midY < list.frame.midY : attempt >= 8
+            if above { list.swipeDown() } else { list.swipeUp() }
+            waitForSteadyTarget(list)
+        }
+        XCTAssertTrue(element.isHittable, app.debugDescription)
+    }
+
+    private func closeListedRecord() {
+        tapOnPhone(app.buttons["close-record"])
+        XCTAssertTrue(app.staticTexts["task-record-title"].waitForAbsence(timeout: 10), app.debugDescription)
     }
 
     /// The record scrolls in its own scroller, not the card's, so `reveal` cannot reach into it: this drags the scroller

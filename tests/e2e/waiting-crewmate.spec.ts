@@ -5,13 +5,14 @@ import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { DEPENDENCY_VISUAL } from "../../src/shared/dependencyVisual";
+import { formatDateTime } from "../../src/shared/i18n/format";
 import {
   dependencyWaitWords,
   taskStatusLabel,
   taskStatusOf,
 } from "../../src/shared/taskPresentation";
 import type { TaskView } from "../../src/shared/tasks";
-import { taskWaitSummary, taskWaitText } from "../../src/shared/taskWaits";
+import { taskWaitSummary } from "../../src/shared/taskWaits";
 import { scratchDir } from "../helpers/scratchDirs";
 import { crewFormation } from "./crew";
 import { launchApp } from "./launch";
@@ -162,8 +163,12 @@ test("a started crewmate idle on one blocker circles it past queued work, and it
     await pressKey(waiterRow, "Enter");
     await expect(recordCard(page)).toHaveAttribute("data-task-record", "waiter");
     await expectRecordBody(page);
-    await expect(recordCard(page).locator("[data-record-attention-title]")).toContainText(
-      taskWaitText(dependency, Date.now()),
+    // INF-1174: the Waits on row names the blocker, its age saying the recorded date on rest.
+    const waitsRow = recordCard(page).locator('[data-record-row="waits"]');
+    await expect(waitsRow).toContainText(blocker.key);
+    await expect(waitsRow.locator("[data-task-fact-age]")).toHaveAttribute(
+      "aria-label",
+      new RegExp(formatDateTime(since).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
     );
     await hideRecord(page).click();
     await expect(recordCard(page)).toHaveCount(0);

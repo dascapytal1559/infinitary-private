@@ -32,7 +32,6 @@ import { openSize, openWindow } from "./window";
 
 const RECORD_LABELS = [
   m.cardRecordPartOf,
-  m.cardRecordWaitsOn,
   m.cardRecordHoldsUp,
   m.cardRecordParts,
   m.cardRecordGoal,
@@ -40,6 +39,7 @@ const RECORD_LABELS = [
   m.recordFactTags,
   m.uiTaskFactsNow,
   m.uiTaskFactsProgress,
+  m.cardRecordWaitsOn,
 ];
 const SUMMARY_LABELS = [
   m.crewSummaryParts,

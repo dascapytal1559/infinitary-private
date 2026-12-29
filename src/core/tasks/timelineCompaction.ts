@@ -35,6 +35,9 @@ export type CompactedEventData = {
    */
   plan?: unknown[];
   planAt?: number;
+  /** The newest direction the folded events said, null where they took it away (`directionOf`). */
+  direction?: string | null;
+  directionAt?: number;
   /**
    * The newest version of the home's personal set the folded events say a
    * conversation read, under the field they carried it in, so the Info tab
@@ -67,6 +70,10 @@ function asCompacted(data: Record<string, unknown> | null): CompactedEventData |
     ...(Array.isArray(data.plan) && typeof data.planAt === "number"
       ? { plan: data.plan, planAt: data.planAt }
       : {}),
+    ...((typeof data.direction === "string" || data.direction === null) &&
+    typeof data.directionAt === "number"
+      ? { direction: data.direction, directionAt: data.directionAt }
+      : {}),
     ...(data.programLines && typeof data.programLines === "object"
       ? { programLines: data.programLines as CompactedEventData["programLines"] }
       : {}),
@@ -85,7 +92,16 @@ function keepLatest(
   plan: unknown,
   planAt: number,
   lines: CompactedEventData["programLines"],
+  direction?: unknown,
+  directionAt = planAt,
 ): void {
+  if (
+    (typeof direction === "string" || direction === null) &&
+    directionAt >= (data.directionAt ?? Number.NEGATIVE_INFINITY)
+  ) {
+    data.direction = direction;
+    data.directionAt = directionAt;
+  }
   if (Array.isArray(plan) && planAt >= (data.planAt ?? Number.NEGATIVE_INFINITY)) {
     data.plan = plan;
     data.planAt = planAt;
@@ -152,7 +168,14 @@ export function compactTimeline(events: TaskEventStore, taskId: string): TaskEve
       for (const [kind, n] of Object.entries(prior.kinds)) {
         data.kinds[kind] = (data.kinds[kind] ?? 0) + n;
       }
-      keepLatest(data, prior.plan, prior.planAt ?? 0, prior.programLines);
+      keepLatest(
+        data,
+        prior.plan,
+        prior.planAt ?? 0,
+        prior.programLines,
+        prior.direction,
+        prior.directionAt ?? 0,
+      );
       for (const id of prior.delivered ?? []) delivered.add(id);
       if (event.data?.[PERSONAL_READ_FIELD] !== undefined)
         data.personal = event.data[PERSONAL_READ_FIELD];
@@ -172,6 +195,7 @@ export function compactTimeline(events: TaskEventStore, taskId: string): TaskEve
       (line?.op === "log" || line?.op === "phase") && typeof line.n === "number"
         ? { [line.op]: line.n }
         : undefined,
+      event.kind === "progress" ? event.data?.direction : undefined,
     );
   }
   if (delivered.size > 0) data.delivered = [...delivered].sort((a, b) => a - b);

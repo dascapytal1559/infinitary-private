@@ -204,6 +204,21 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public let replacedBy: String?
     public let captainWait: Bool?
     public let waits: [Wait]?
+    /// Where a lone wait's line stops (`waitChain`, src/shared/tasks.ts).
+    public let waitChain: WaitChain?
+    public struct WaitChain: Decodable, Sendable {
+        public let on: String
+        public let end: String?
+        public let until: Double?
+        public let update: Bool?
+    }
+    /// The note drawn first on Info (`taskDirectionSchema`, src/shared/tasks.ts).
+    public let direction: Direction?
+    public struct Direction: Decodable, Sendable {
+        public let cardId: String
+        public let title: String
+        public let at: Double
+    }
     public let repo: Repo?
     public let cards: [CardRow]?
     public let runsOn: RunsOn?
@@ -242,6 +257,9 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public let since: Double?
         public let next: Next?
         public struct Next: Decodable, Sendable { public let kind: String; public let at: Double }
+        public var taskKeys: [String]? = nil
+        /// The waited task was dropped, so the wait cannot end by itself.
+        public var dropped: Bool? = nil
     }
     public struct Repo: Decodable, Sendable {
         public let name: String

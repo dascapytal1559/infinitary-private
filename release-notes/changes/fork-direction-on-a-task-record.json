@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-direction-on-a-task-record",
+      "kind": "feature",
+      "title": "Direction on a task record",
+      "body": "A task's record can show an agreed note first on Info as its Direction, and Waits on follows Progress, holding a started task's waits in place of the orange box.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

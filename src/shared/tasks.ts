@@ -24,6 +24,7 @@ import { riskAssessmentSchema } from "./risk";
 import { deliverableSchema } from "./routingPolicy";
 import { projectTagViewSchema, taskTagViewSchema } from "./tags";
 import { taskBrowserFactSchema } from "./taskBrowser";
+import { taskDirectionSchema } from "./taskDirection";
 import { taskCardHoldsShape } from "./taskFiles";
 import { taskMatchSchema } from "./taskMatch";
 import { taskPlanSchema } from "./taskPlan";
@@ -1233,6 +1234,8 @@ const taskDetailObject = taskViewSchema.extend({
    * the whole list as declared, with its time; null when it never sent one.
    */
   plan: taskPlanSchema.nullable(),
+  /** The note drawn first on Info; absent with none, and from an older home. */
+  direction: taskDirectionSchema.optional(),
   /**
    * How a closed row closed: when, and the words recorded with the close
    * (a drop's reason) when there were any beyond the reason's own word, with

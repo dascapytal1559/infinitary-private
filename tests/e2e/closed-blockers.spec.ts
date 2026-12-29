@@ -114,16 +114,14 @@ test("an active task names only its open and active blockers", async () => {
   expect(current?.flags.blocked).toBe(true);
   const detail = await page.evaluate(() => window.infinitary.tasks.detail("mixed"));
   expect(detail.blockedBy).toEqual(current?.blockedBy);
-  await expect(recordCard(page).locator("[data-record-attention]")).toBeVisible();
+  // INF-1174: a started wait is said in the Waits on row alone.
+  await expect(recordCard(page).locator("[data-record-attention]")).toBeHidden();
+  const waits = recordCard(page).locator('[data-record-row="waits"]');
   for (const id of ["live-open", "live-active"]) {
-    await expect(recordCard(page).locator("[data-record-attention]")).toContainText(
-      key(id) as string,
-    );
+    await expect(waits).toContainText(key(id) as string);
   }
   for (const id of ["merged", "dropped", "discarded"]) {
-    await expect(recordCard(page).locator("[data-record-attention]")).not.toContainText(
-      key(id) as string,
-    );
+    await expect(waits).not.toContainText(key(id) as string);
   }
 });
 

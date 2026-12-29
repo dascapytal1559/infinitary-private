@@ -19,6 +19,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { inTurns } from "../turnParts";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import { CrewTurnSpans } from "./crewTurnSpans";
+import { directionNote } from "./direction";
 import type { startHomeCrewRecords } from "./homeCrewRecords";
 import { startHoldsOf } from "./startWaits";
 import { TaskProtocol } from "./taskProtocol";
@@ -166,6 +167,10 @@ export function startHomeTaskProtocol({
       forTask: (taskId, extraIds, evidence) =>
         taskCardRowsWithHolds(cardStore, taskId, extraIds, evidence),
       observationsForTask: (taskId) => cardStore.observationsForTaskParts(taskId),
+      direction: (taskId, cardId) => {
+        const read = directionNote(cardStore, taskId, cardId);
+        return "direction" in read ? read.direction : undefined;
+      },
     },
     beforePush: () => late.cardStack?.cards.flushBroadcast(),
     step,

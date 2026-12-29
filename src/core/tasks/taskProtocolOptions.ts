@@ -16,6 +16,7 @@ import type { ProjectGroupRef } from "@shared/projectGroups";
 import type { KeptPutOff } from "@shared/putOff";
 import type { RepoDelivery } from "@shared/repos";
 import type { TaskBrowserFact } from "@shared/taskBrowser";
+import type { TaskDirection } from "@shared/taskDirection";
 import type { PolicyRepo, TaskRunsOn } from "@shared/taskPolicies";
 import type { TaskActionLine, TaskCardRow, TaskDetail, TaskPlace, TaskView } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
@@ -69,6 +70,8 @@ export type TaskProtocolOptions = {
      * them to its time, timeline and Cards row, which would each read them again (#2092).
      */
     observationsForTask?(taskId: string): Parts<readonly CardObservation[]>;
+    /** The note a task names as its direction, while it still qualifies. */
+    direction?(taskId: string, cardId: string): TaskDirection | undefined;
   };
   /** Live host presentation, independent of the persisted turn activity. */
   workPosture?: (record: TaskRecord) => WorkPosture;

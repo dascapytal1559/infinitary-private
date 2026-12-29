@@ -992,6 +992,7 @@ export function TaskFactRows({
   withTask = false,
   project,
   afterProject,
+  afterPlan,
   planView,
   omitStrip = false,
   strip = "full",
@@ -1017,6 +1018,8 @@ export function TaskFactRows({
   project?: string;
   /** Rows the record draws after the project: its Tags row (docs/task-tags.md). */
   afterProject?: ReactNode;
+  /** The record's Waits on row, after Progress and its steps, or after Now with no plan. */
+  afterPlan?: ReactNode;
   /**
    * How the plan is drawn (FI3-734): `dots` on the summary, `list` on the
    * record; absent, the plan is not drawn.
@@ -1128,6 +1131,7 @@ export function TaskFactRows({
       )}
       {plan && planView === "dots" && <PlanDots plan={plan} />}
       {plan && planView === "list" && <PlanList plan={plan} now={now} focusable={focusable} />}
+      {afterPlan}
       {facts.browser && onOpenBrowser && (
         <div className="row browser">
           <div className="label" data-task-fact-label="">

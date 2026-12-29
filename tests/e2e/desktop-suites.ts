@@ -276,6 +276,7 @@ export const DESKTOP_SUITES = [
   "reader-record-words.spec.ts",
   "reader-web-pages.spec.ts",
   "rebuild-first-in-line.spec.ts",
+  "record-direction.spec.ts",
   "record-info-tab.spec.ts",
   "record-replacement.spec.ts",
   "record-tall-open.spec.ts",

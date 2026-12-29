@@ -46,7 +46,14 @@ import { recordOpenSections, recordReadingPlaceId, useCardReadingPlace } from ".
 import type { HtmlCardBody } from "./PrototypeBody";
 import { privateSitesNow } from "./privateSitesView";
 import { RecordCost } from "./RecordCost";
-import { RecordAttention, RecordDelivered, RecordGoal, RecordRelations } from "./RecordHead";
+import { RecordDirection } from "./RecordDirection";
+import {
+  RecordAttention,
+  RecordDelivered,
+  RecordGoal,
+  RecordRelations,
+  RecordWaits,
+} from "./RecordHead";
 import { RecordModelValue, RecordTierValue } from "./RecordModelMenu";
 import { RecordPaneChrome, RecordPaneFooter } from "./RecordPaneChrome";
 import { RecordTags } from "./RecordTags";
@@ -101,8 +108,10 @@ function recordWords(detail: TaskDetail | null, parentKey: string | undefined): 
 const WORDS_SECTION = "words";
 /** The name the window keeps a folded parts list by; the list starts unfolded. */
 const PARTS_FOLDED = "parts-folded";
+/** The name the window keeps a folded direction by; it starts unfolded. */
+const DIRECTION_FOLDED = "direction-folded";
 /** The remembered rows the window draws itself, which the frame never reports. */
-const WINDOW_SECTIONS: readonly string[] = [WORDS_SECTION, PARTS_FOLDED];
+const WINDOW_SECTIONS: readonly string[] = [WORDS_SECTION, PARTS_FOLDED, DIRECTION_FOLDED];
 
 const DELIVERY_WORDS: Record<string, string> = {
   get "direct-pr"() {
@@ -482,6 +491,15 @@ export function RecordCard({
     const rest = (recordOpenSections.get(taskId) ?? []).filter((n) => n !== PARTS_FOLDED);
     recordOpenSections.set(taskId, open ? rest : [PARTS_FOLDED, ...rest]);
   };
+  const [directionOpen, setDirectionOpen] = useState(() => !openAtBirth.includes(DIRECTION_FOLDED));
+  useEffect(() => {
+    setDirectionOpen(!(recordOpenSections.get(taskId) ?? []).includes(DIRECTION_FOLDED));
+  }, [taskId]);
+  const toggleDirection = (open: boolean) => {
+    setDirectionOpen(open);
+    const rest = (recordOpenSections.get(taskId) ?? []).filter((n) => n !== DIRECTION_FOLDED);
+    recordOpenSections.set(taskId, open ? rest : [DIRECTION_FOLDED, ...rest]);
+  };
   // A parent that never runs leaves out the facts of a run: Now, Delivery,
   // Runs on and Use; Spend stays (INF-6805's plan, run_facts: hidden).
   const quiet = shown ? partsDoTheWork(shown) : false;
@@ -587,11 +605,24 @@ export function RecordCard({
         {view === "info" && facts && shown && (
           <div className="fm-record-facts" style={{ marginBottom: "var(--space-3)" }}>
             <MacPrompt key={taskId} task={shown} />
-            <RecordAttention detail={shown} onOpenChange={openLink} />
             <TaskFactRows
               facts={quiet ? { ...facts, now: null } : facts}
               lead={
                 <>
+                  <RecordAttention detail={shown} onOpenChange={openLink}>
+                    {shown.direction && (
+                      <RecordDirection
+                        key={shown.direction.cardId}
+                        direction={shown.direction}
+                        theme={theme}
+                        open={directionOpen}
+                        onToggle={toggleDirection}
+                        onPicture={onPicture}
+                        onRefusedLink={(href) => setRefusedState({ taskId, href })}
+                        onOpenedLink={() => setRefusedState(null)}
+                      />
+                    )}
+                  </RecordAttention>
                   <RecordDelivered detail={shown} />
                   <RecordRelations
                     detail={shown}
@@ -604,6 +635,7 @@ export function RecordCard({
               }
               {...(projectWords ? { project: projectWords } : {})}
               afterProject={<RecordTags detail={shown} />}
+              afterPlan={<RecordWaits detail={shown} />}
               planView="list"
               omitStrip
               pullRequests

@@ -513,9 +513,15 @@ export type CrewmateToolDelegate = {
   onStartProgram?: (input: StartProgramInput, signal?: AbortSignal) => Awaitable<string>;
   /**
    * One progress line onto this crewmate's own timeline (P2), with the
-   * whole plan when the note carries one (FI3-734). Returns the tool text.
+   * whole plan when the note carries one (FI3-734), and the direction it
+   * names, a note's card id or `none`. Returns the tool text.
    */
-  onProgress?: (text: string, plan?: unknown, signal?: AbortSignal) => Awaitable<string>;
+  onProgress?: (
+    text: string,
+    plan?: unknown,
+    direction?: string,
+    signal?: AbortSignal,
+  ) => Awaitable<string>;
   /**
    * The crewmate's explicit report for the turn in flight (WI-1), with its
    * own one-line headline when it gave one. Returns the tool text.

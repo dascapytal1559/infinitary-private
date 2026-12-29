@@ -130,9 +130,14 @@ public enum PhoneRecord {
     }
 
     /// `taskWaitStatus`: the waits the attention sentence does not own join the reason, unless a typed warning stands.
-    static func waitStatus(_ task: PhoneTask, _ reading: PhoneTaskFacts.Status, now: Double, zone: TimeZone) -> PhoneTaskFacts.Status {
-        guard let waits = task.waits, !waits.isEmpty, reading.mark != "done", reading.mark != "dropped" else { return reading }
-        let owned = Set(attentionWaits(task).map(\.id))
+    static func waitStatus(_ task: PhoneTask, _ read: PhoneTaskFacts.Status, now: Double, zone: TimeZone) -> PhoneTaskFacts.Status {
+        guard let waits = task.waits, !waits.isEmpty, read.mark != "done", read.mark != "dropped" else { return read }
+        let rows = rowWaits(task)
+        // A timed hold's general words would hide which tasks the row says it waits on.
+        let waited = rows.filter { $0.kind == "dependency" }.map { $0.taskKeys?.first ?? $0.label }
+        let reading = !waited.isEmpty && task.workPosture?.reason == "timed-wait" && !read.outOfReach
+            ? read.with(reason: PhoneTaskFacts.dependencyWaitWords(waited)) : read
+        let owned = Set((attentionWaits(task) + rows).map(\.id))
         let remaining = waits.filter { !checksWait($0) && !owned.contains($0.id) && !noticeOwns($0, task) }
         let reason = remaining.map { wait in
             let named = wait.kind == "decision" && reading.mark == "waiting" && !reading.reason.isEmpty
@@ -141,10 +146,11 @@ public enum PhoneRecord {
         }.joined(separator: "; ")
         if reading.mark == "waiting" && remaining.contains(where: { $0.kind == "decision" }) { return reading.with(reason: reason) }
         let posture = task.workPosture?.reason
-        let represented = reading.reason.isEmpty || posture == "checks" || posture == "job" || posture == "dependency"
+        // A wait the Waits on row says has no box sentence, so the list's short reason stays beside the pill.
+        let represented = reading.reason.isEmpty || posture == "checks" || posture == "job"
             || (posture == "captain" && waits.contains { owned.contains($0.id) && $0.kind == "decision" })
-            || posture == "timed-wait" || (posture == "access" && task.workPosture?.hold?.class == "no_headroom")
-            || task.status == "open"
+            || (posture == "access" && task.workPosture?.hold?.class == "no_headroom")
+            || (rows.isEmpty && (posture == "dependency" || posture == "timed-wait" || task.status == "open"))
         let warning = reading.outOfReach || ["starting", "interrupted", "waiting"].contains(reading.mark) || task.startNotice != nil
         if !warning && represented { return reading.with(reason: reason) }
         return reason.isEmpty ? reading : reading.with(reason: [reading.reason, reason].filter { !$0.isEmpty }.joined(separator: " · "))
@@ -157,14 +163,104 @@ public enum PhoneRecord {
         wait.kind == "backlog" && task.startNotice != nil
     }
 
-    /// The waits the attention sentence says: all but checks, a decision whose card is up, and a failed start's
+    // MARK: The Waits on row
+
+    /// Whether work on it has begun, which moves its task waits and timed hold from the box to the Waits on row.
+    static func hasStarted(_ task: PhoneTask) -> Bool {
+        task.status != "done" && task.status != "dropped"
+            && !(task.status == "open" && task.startedAt == nil && task.activity == nil)
+    }
+
+    /// The waits the Waits on row says (the Mac's `recordRowWaits`): on a started task, its waits on tasks that can
+    /// still close and its timed hold. A dropped task keeps the box, since it needs a decision.
+    public static func rowWaits(_ task: PhoneTask) -> [PhoneTask.Wait] {
+        guard hasStarted(task) else { return [] }
+        return (task.waits ?? []).filter {
+            ($0.kind == "dependency" && $0.dropped != true) || ($0.kind == "start" && $0.next != nil)
+        }
+    }
+
+    /// One line of the Waits on row: tasks with when their wait was recorded, or one sentence.
+    public struct WaitLine: Equatable, Sendable {
+        /// Each task it names, by key, with the words the line writes for it.
+        public let tasks: [Named]
+        /// The sentence of a timed hold, or of where a lone wait's line stops.
+        public let words: String?
+        public let since: Double?
+        public struct Named: Equatable, Sendable { public let key: String; public let words: String }
+    }
+
+    /// The row's lines (the Mac's `recordWaitLines`). Waits recorded at the same age share a line.
+    public static func waitLines(_ task: PhoneTask, now: Double, zone: TimeZone = .current) -> [WaitLine] {
+        let rows = rowWaits(task)
+        if rows.isEmpty {
+            return task.blockedBy.isEmpty ? [] : [WaitLine(tasks: task.blockedBy.map { .init(key: $0, words: $0) }, words: nil, since: nil)]
+        }
+        var lines: [WaitLine] = []
+        var named: [(line: WaitLine.Named, since: Double?)] = []
+        let stops = waitStops(task)
+        for wait in rows where wait.kind == "dependency" {
+            let key = wait.taskKeys?.first ?? wait.label
+            if let stops, stops.wait.id == wait.id {
+                lines.append(WaitLine(tasks: [.init(key: key, words: chainWords(stops.line, now: now, zone: zone))], words: nil, since: wait.since))
+            } else {
+                named.append((.init(key: key, words: wait.label), wait.since))
+            }
+        }
+        // A key a computer sent no wait for stays named, as the Mac's row keeps it.
+        let said = Set((task.waits ?? []).flatMap { $0.taskKeys ?? [$0.label] })
+        named += task.blockedBy.filter { !said.contains($0) }.map { (.init(key: $0, words: $0), nil) }
+        let age = { (since: Double?) in since.map { PhoneFormats.relativeAge($0, now: max(now, $0)) } }
+        while let first = named.first {
+            let same = named.filter { age($0.since) == age(first.since) }
+            lines.append(WaitLine(tasks: same.map(\.line), words: nil, since: first.since))
+            named.removeAll { age($0.since) == age(first.since) }
+        }
+        for wait in rows where wait.kind == "start" {
+            guard let next = wait.next else { continue }
+            let time = clock(next.at, now: now, zone: zone)
+            lines.append(WaitLine(tasks: [], words: next.at <= now
+                ? PhoneMessages.taskRecordHoldDue(reason: wait.label, time: time)
+                : PhoneMessages.taskRecordHoldUntil(reason: wait.label, time: time), since: nil))
+        }
+        return lines
+    }
+
+    /// `waitStopsOf`: a lone task wait whose line says more than the task's key.
+    static func waitStops(_ task: PhoneTask) -> (wait: PhoneTask.Wait, line: PhoneTask.WaitChain)? {
+        guard let waits = task.waits, waits.count == 1, let wait = waits.first, wait.kind == "dependency",
+              let line = task.waitChain, (wait.taskKeys?.first ?? wait.label) == line.on,
+              line.end != nil || line.until != nil || line.update == true else { return nil }
+        return (wait, line)
+    }
+
+    /// `waitChainWords`.
+    static func chainWords(_ line: PhoneTask.WaitChain, now: Double, zone: TimeZone) -> String {
+        if line.update == true {
+            return line.end.map { PhoneMessages.taskWaitChainUpdate(end: $0, on: line.on) } ?? PhoneMessages.taskWaitOnUpdate(on: line.on)
+        }
+        if let until = line.until {
+            let time = clock(until, now: now, zone: zone)
+            return line.end.map { PhoneMessages.taskWaitChainUntil(end: $0, on: line.on, time: time) }
+                ?? PhoneMessages.taskWaitOnUntil(on: line.on, time: time)
+        }
+        return line.end.map { PhoneMessages.taskWaitChainVia(end: $0, on: line.on) } ?? PhoneMessages.taskWaitOn(on: line.on)
+    }
+
+    // MARK: The box
+
+    /// The waits the attention sentence says: all but checks, what the Waits on row says, a decision whose card is up, and a failed start's
     /// Waiting for Start, which its notice owns, once the box shows.
     public static func attentionWaits(_ task: PhoneTask) -> [PhoneTask.Wait] {
-        let waits = (task.waits ?? []).filter { !checksWait($0) && !noticeOwns($0, task) && ($0.kind != "decision" || task.waitingCardId == nil) }
-        let box = task.hold != nil || task.queueWait != nil || !task.blockedBy.isEmpty || task.activity == "interrupted"
+        let rows = Set(rowWaits(task).map(\.id))
+        let waits = (task.waits ?? []).filter { !rows.contains($0.id) && !checksWait($0) && !noticeOwns($0, task) && ($0.kind != "decision" || task.waitingCardId == nil) }
+        let box = (task.hold != nil && !rowsHaveHold(task)) || task.queueWait != nil || (!task.blockedBy.isEmpty && !hasStarted(task)) || task.activity == "interrupted"
             || waits.contains { $0.kind != "job" }
         return box ? waits : []
     }
+
+    /// The timed hold the record's `hold` words is said by the Waits on row.
+    static func rowsHaveHold(_ task: PhoneTask) -> Bool { rowWaits(task).contains { $0.kind == "start" } }
 
     /// `taskWaitText`: the wait's name, its next event at the local clock, and when the wait was recorded. A wait with
     /// no next event says nothing of time, except background work, which says when it started, and a task wait's bare key reads Waiting on it.
@@ -291,9 +387,11 @@ public enum PhoneRecord {
             guidance = task.hold?.text ?? ""
             urgent = task.flags?.blocked == true
         } else if live && !task.blockedBy.isEmpty {
-            title = PhoneMessages.phoneRecordAttentionWaitingOn(keys: task.blockedBy.joined(separator: ", "))
-            guidance = task.heldStep ? PhoneMessages.taskRecordHeldStepGuidance()
-                : PhoneMessages.phoneRecordAttentionBlockedGuidance()
+            if !hasStarted(task) {
+                title = PhoneMessages.phoneRecordAttentionWaitingOn(keys: task.blockedBy.joined(separator: ", "))
+                guidance = task.heldStep ? PhoneMessages.taskRecordHeldStepGuidance()
+                    : PhoneMessages.phoneRecordAttentionBlockedGuidance()
+            }
             urgent = true
         } else if live && task.waitingCardId != nil {
             // The status says a decision waits, and the bar has Show the card.
@@ -307,9 +405,12 @@ public enum PhoneRecord {
         } else if live && task.workPosture?.state == "active" {
             // Checks, jobs and replies still move without the captain.
         } else if live, let hold = task.hold {
-            title = hold.title
-            guidance = hold.text
-        } else if live && (task.flags?.needsYou == true || task.flags?.held == true || task.captainWait == true) {
+            if !rowsHaveHold(task) {
+                title = hold.title
+                guidance = hold.text
+            }
+        // A timed gate alone holds a task whose Waits on row already says so, which is no pause.
+        } else if live && (task.flags?.needsYou == true || (task.flags?.held == true && !rowsHaveHold(task)) || task.captainWait == true) {
             title = PhoneMessages.phoneRecordAttentionPaused()
             guidance = task.outcomeSummary.flatMap { $0.isEmpty ? nil : $0 } ?? PhoneMessages.phoneRecordAttentionPausedGuidance()
         } else if task.status == "open", let children = task.children, children.total > 0 {
