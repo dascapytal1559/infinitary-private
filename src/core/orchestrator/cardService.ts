@@ -62,7 +62,7 @@ import { ENDED_STAYS, EndedCards } from "./endedCards";
 import { questionsEndedWith } from "./endedWithTask";
 import { forkCardParts } from "./forkCardParts";
 import { HostCardStack } from "./hostCardStack";
-import { withHostAnswerer } from "./hostCards";
+import { hostCardGoingUp, withHostAnswerer } from "./hostCards";
 import {
   type AnswerClose,
   type CardStillAsking,
@@ -1193,7 +1193,7 @@ export class CardService {
    * its id. A card raised again under an id it once had reopens its row, so
    * the stack and the row agree and it survives a restart like any other.
    * A host card that names no answerer gets the first mate here, the one door
-   * every such card goes through (`withHostAnswerer`).
+   * every such card goes through (`hostCardGoingUp`).
    */
   put(next: Card, options: { revise?: boolean } = {}): void {
     // A revision keeps the open card's wait for an answer, as an author's
@@ -1202,7 +1202,7 @@ export class CardService {
     // down before it answered the captain's reply (`HostCardStack`).
     const open = this.cards.get(next.id);
     const stamped = this.evidence.stamp({
-      ...withHostAnswerer(next),
+      ...hostCardGoingUp(next),
       ...(open?.awaiting && next.awaiting === undefined ? { awaiting: open.awaiting } : {}),
       ...(open?.sentBackAt !== undefined && next.sentBackAt === undefined
         ? { sentBackAt: open.sentBackAt }

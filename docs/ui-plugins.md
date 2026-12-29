@@ -37,7 +37,13 @@ It refuses any grant the host cannot serve (`PluginCapabilityError`; the host se
 The app's own UI is the first plugin: `src/renderer/src/plugins/builtin/manifest.ts` declares the three card presentations a wire card derives (cards/tasks/agents P1: `decision`, `note`, `attention` - nothing on the wire declares a kind) plus the host-owned task record, and the three settings tabs; `builtin/index.ts` binds the React, and `main.tsx` registers it before the first render.
 Consequences:
 
-- A card presentation's chrome and body policy is a manifest row, read by the card layer through `describeCardKind` with the presentation it derived (`cardPresentation` in `src/shared/cards.ts`: actions = decision, host author = attention, none = note; an undescribed name gets the neutral note dress, never a crash).
+- A card presentation's chrome and body policy is a manifest row,
+  read by the card layer through `describeCardKind` with the presentation it derived (`cardLabel` in `src/shared/cards.ts`:
+  actions = decision,
+  a host author's that stops work = attention,
+  none = note;
+  an undescribed name gets the neutral note dress,
+  never a crash).
   A row says only how a STREAMING body is shown; there is no body profile since the sanitizer was removed (captain decision, 2026-09-15).
   `builtin/index.test.ts` fails if a presentation in `CARD_PRESENTATIONS` ships without a row.
 - A settings tab is a manifest entry plus a binding; `SettingsScreen` renders the registry in `order`, resolving each binding's `enabled` gate (Observe's development and alpha gate) before offering it.

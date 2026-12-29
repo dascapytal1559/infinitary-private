@@ -41,6 +41,7 @@ import {
   threadLinesFor,
   withoutFileKinds,
 } from "./cardCompatibility";
+import { cardReadsFor } from "./viewHello";
 
 /** Intent: the approved desktop annotation must not break strict older desktop readers or leave phone replies blank. */
 function thread() {
@@ -254,6 +255,36 @@ describe("card writer model compatibility", () => {
     const older = legacyCardSnapshot([card], { ...reads, writerModel: false }) as unknown[];
     expect(cardSchema.omit({ modelId: true, writtenAt: true }).parse(older[0])).toEqual(rest);
     expect(legacyCardSnapshot([card], { ...reads, writerModel: true })).toEqual([card]);
+  });
+});
+
+// The captain's ask (INF-1051): an app card reads Attention only when work is stopped, on the phone
+// too, which reads that from the mark. An older desktop view reads a card strictly, so it is sent
+// the app's own card without it (`card-work-goes-on.md`).
+describe("card work goes on compatibility", () => {
+  const card = cardSchema.parse({
+    id: "card-project-change-t1",
+    author: "host",
+    priority: 20,
+    title: "Change website?",
+    meta: "website",
+    body: "<p>Merge finished work on its own.</p>",
+    actions: [{ id: "change", label: "Change it", default: true }],
+    status: "ready",
+    createdAt: 1,
+    workGoesOn: true,
+  });
+  const sentTo = (system: string, changes: string[]) =>
+    legacyCardSnapshot(
+      [card],
+      cardReadsFor({ protocolVersion: "16.0.0", system, changes }),
+    ) as unknown[];
+
+  it("sends the mark to a phone and to a view that lists the change, and to no other view", () => {
+    const { workGoesOn: _mark, ...rest } = card;
+    expect(sentTo("ios", [])).toEqual([card]);
+    expect(sentTo("macos", ["card-work-goes-on"])).toEqual([card]);
+    expect(cardSchema.omit({ workGoesOn: true }).parse(sentTo("macos", [])[0])).toEqual(rest);
   });
 });
 

@@ -2,7 +2,8 @@ import React from "react";
 import {Badge} from "../core/Badge.jsx";
 import {IconButton} from "../core/IconButton.jsx";
 // The chip is DERIVED, never declared: a card with actions is a decision, one without a note,
-// one the app itself raised (a provider needs sign in, Firstmate is down) an attention.
+// one the app itself raised an attention when work is stopped until the user acts (a provider
+// needs sign in, Firstmate is down).
 // `record` is a task's record (no card actions; its
 // footer is the host's lifecycle toggles, TaskRecord.prompt.md).
 const cardKinds={decision:{label:"Decision",tone:"accent"},note:{label:"Note",tone:"neutral"},attention:{label:"Attention",tone:"warn"},record:{label:"Task",tone:"neutral"},ended:{label:"Ended",tone:"neutral"}};

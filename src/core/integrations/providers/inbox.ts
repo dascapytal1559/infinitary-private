@@ -147,8 +147,8 @@ export type InboxWake = {
 
 /**
  * The old name's warning, as the host raises it: a card the host authors
- * with one button, so it wears the attention badge (the captain's reply on
- * INF-3904), one per folder under an id the folder names.
+ * with one button, so it reads as a decision, since the script still works
+ * until the update (`cardLabel`), one per folder under an id the folder names.
  */
 export type OldNameWarning = Pick<Card, "id" | "title" | "meta" | "body" | "actions">;
 

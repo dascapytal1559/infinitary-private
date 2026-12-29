@@ -1,7 +1,7 @@
 import type { SentFile, SentPictures } from "@shared/attachments";
 import type { DrawnTurn } from "@shared/callShare";
 import type { KeptCall } from "@shared/callWords";
-import { type Card, cardPresentation, onStage } from "@shared/cards";
+import { type Card, cardLabel, onStage } from "@shared/cards";
 import type {
   ConversationPage,
   ConversationRound,
@@ -586,7 +586,7 @@ function answeredCards(rounds: readonly ConversationRound[], waiting: ReadonlySe
 }
 
 function waitingTile(card: Card): Pick<RoundCard, "id" | "title" | "presentation"> {
-  return { id: card.id, title: card.title, presentation: cardPresentation(card) };
+  return { id: card.id, title: card.title, presentation: cardLabel(card) };
 }
 
 function Cards({

@@ -15,7 +15,7 @@ It keeps the upstream change link and follows the maintainers' review, merge or 
 
 **Who writes it.**
 The app writes the card from what it checked, never the first mate, so the button does exactly what the card says.
-It is a host card: the Attention chip with "first mate" as its meta, no reply field, and its id comes from the project, so asking again for the same project revises the one card.
+It is a host card: the Decision chip with "first mate" as its meta, no reply field, and its id comes from the project, so asking again for the same project revises the one card.
 A project already on the list gets no card.
 
 **Adding a repository to a project.**

@@ -4,8 +4,8 @@
 export interface ResponseCardProps {
   /**
    * Derived from what the card is, never declared on the wire: decision = has actions (the user
-   * chooses); note = no actions (a fact); attention = the app's own card (a provider needs sign
-   * in, Firstmate is down); working = mid-revision; record = a task's record (no card actions,
+   * chooses); note = no actions (a fact); attention = the app's own card when work is stopped
+   * until the user acts (a provider needs sign in, Firstmate is down); working = mid-revision; record = a task's record (no card actions,
    * ever; its footer is the host's lifecycle toggles).
    */
   kind?: "decision" | "note" | "attention" | "working" | "record" | "ended";

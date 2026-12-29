@@ -481,6 +481,61 @@ describe("host cards", () => {
     cards.dispose();
   });
 
+  // The captain's ask (INF-1051): an app card reads Attention only when work is
+  // stopped until they act. A phone reads which from this mark (`Card.workGoesOn`).
+  it("marks the app's requests that leave work going, and none that stop it or ask nothing", () => {
+    const { make, tasks } = setup();
+    seedTask(tasks, { id: "t1", title: "Build it", status: "idle" });
+    const cards = make();
+    cards.hostCards.addAuthDecisionCard(FIRSTMATE_SIGN_IN_CARD_ID, "firstmate", "Sign in.");
+    cards.hostCards.raiseHostCard({
+      id: "card-project-change-t1",
+      title: "Change website?",
+      meta: "website",
+      body: "<p>Merge finished work on its own.</p>",
+      actions: [{ id: "change", label: "Change it", default: true }],
+    });
+    cards.hostCards.raiseHostCard(
+      { id: "card-landed-1", title: "1 change merged", meta: "website", body: "", actions: [] },
+      { note: true },
+    );
+    const asked = cards.emitCrewmateCard(
+      "t1",
+      { title: "Which hall?", body: "<p>Two are free.</p>", actions: [{ id: "e", label: "East" }] },
+      "Build it",
+      "model",
+    );
+    expect(cards.snapshot().map((card) => [card.id, card.workGoesOn])).toEqual(
+      expect.arrayContaining([
+        [FIRSTMATE_SIGN_IN_CARD_ID, undefined],
+        ["card-project-change-t1", true],
+        ["card-landed-1", undefined],
+        [asked, undefined],
+      ]),
+    );
+    cards.dispose();
+  });
+
+  // Same ask: a new kind of app card chooses Attention or Decision on purpose,
+  // so one that has not is refused as a test raises it (`hostCardGoingUp`).
+  it("refuses an app card with a button whose kind chose no label", () => {
+    const { make } = setup();
+    const cards = make();
+    const moon = {
+      id: "card-moon-phase-1",
+      title: "Full moon",
+      meta: "sky",
+      body: "<p>Tonight.</p>",
+    };
+    const look = [{ id: "look", label: "Look up", default: true }];
+    expect(() => cards.hostCards.raiseHostCard({ ...moon, actions: look })).toThrow(
+      /card-moon-phase-1/,
+    );
+    cards.hostCards.raiseHostCard({ ...moon, actions: [] }, { note: true });
+    expect(cards.snapshot().map((card) => card.id)).toContain("card-moon-phase-1");
+    cards.dispose();
+  });
+
   it("gives every host card the first mate, the first mate's down cards included, but not the welcome", () => {
     // Intent: INF-6994's approved plan, pieces 1 and 2: every app card takes
     // a typed reply, the cards shown while the first mate is down included
