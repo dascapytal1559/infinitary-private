@@ -5,9 +5,9 @@ extension PhoneJourney {
     /// The captain: "put chat thread as an icon in the top row. Remove the flagging icon. Make the thread icon show a blue
     /// dot if there is a new message in the chat", then "always show the icon so I can start a chat without scrolling down",
     /// with the dot cleared on every device once one of them read the thread (docs/card-threads.md, "Read on every device").
-    /// Data: the long crewmate card of the cards-top-bar part, whose thread holds the captain's question, the revision's
-    /// line and its answer, beside a first mate card with no thread. The icon's value says what the dot shows, how many
-    /// lines are new.
+    /// Data: the long crewmate card of the cards-top-bar part, whose thread holds the captain's question and one message
+    /// for the revision and its answer, beside a first mate card with no thread. The icon's value says what the dot shows,
+    /// how many messages are new.
     /// Completion: the icon stands before the minus and neither side offers Report; a reply that came while the app was
     /// closed counts as new after a fresh start; opening the thread clears it, on the computer too, and a restart keeps it
     /// cleared; a thread read on the computer clears it here; the captain's own line never counts; the card with no thread
@@ -20,7 +20,7 @@ extension PhoneJourney {
         try await showCardAgain(title)
         let icon = app.buttons["card-thread"]
         XCTAssertTrue(icon.waitForPresence(timeout: 10), app.debugDescription)
-        threadIconReads("2 new")
+        threadIconReads("1 new")
         XCTAssertFalse(app.buttons["Report this card"].exists, "The card's front still offers Report")
         XCTAssertEqual(barFitProblems(), [])
         try await appearances("thread-icon-new", showing: icon)
@@ -31,8 +31,8 @@ extension PhoneJourney {
         try await threadLine("crewmate", words)
         try await launchPhoneApp(app)
         try await showCardAgain(title)
-        threadIconReads("3 new")
-        XCTAssertEqual(app.buttons["thread-cue"].value as? String, "3 new", "The foot's latest line and the icon share one count")
+        threadIconReads("2 new")
+        XCTAssertEqual(app.buttons["thread-cue"].value as? String, "2 new", "The foot's latest line and the icon share one count")
 
         tapOnPhone(icon)
         let back = app.descendants(matching: .any).matching(identifier: "card-back").firstMatch
@@ -47,20 +47,20 @@ extension PhoneJourney {
         XCTAssertEqual(state["read"] as? Int, try XCTUnwrap(state["newest"] as? Int), "Opening the thread did not reach the computer")
         tapOnPhone(app.buttons["thread-return"])
         XCTAssertTrue(back.waitForAbsence(timeout: 10), app.debugDescription)
-        threadIconReads("4 messages")
+        threadIconReads("3 messages")
         try await appearances("thread-icon-read", showing: icon)
 
         app.terminate(); try await launchPhoneApp(app)
         try await showCardAgain(title)
-        threadIconReads("4 messages")
+        threadIconReads("3 messages")
 
         // Read on the computer, a new line stops being new here with no press.
         try await threadLine("crewmate", "The harbour office agreed to eight.")
         threadIconReads("1 new")
         _ = try await home("top-bar-thread-read")
-        threadIconReads("5 messages")
+        threadIconReads("4 messages")
         try await threadLine("captain", "Good, book the launch.")
-        threadIconReads("6 messages")
+        threadIconReads("5 messages")
 
         // No thread yet: one press starts it.
         showCard(shortTitle)

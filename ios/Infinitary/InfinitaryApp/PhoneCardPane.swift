@@ -295,8 +295,8 @@ struct PhoneCardPane: View {
     var mayBringBack: Bool { session.canChange && card.value["bringBack"].flag }
     var hasBack: Bool { Self.hasBack(card, messages) }
     var showsBack: Bool { turned && hasBack }
-    /// The thread's lines the captain neither wrote nor read, on this or any device, which the bar's dot and the latest
-    /// line both show. An older computer keeps no read mark, so there the count is of lines since the back last showed.
+    /// The thread's messages the captain neither wrote nor read, on this or any device, which the bar's dot and the latest
+    /// line both show. An older computer keeps no read mark, so there the count is of those since the back last showed.
     var unread: Int {
         guard !showsBack else { return 0 }
         let others = { (line: PhoneJSON) in line["who"].text != "captain" }

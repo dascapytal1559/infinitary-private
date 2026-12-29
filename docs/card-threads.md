@@ -903,6 +903,7 @@ the newest line of its thread the captain has read on any device (`cards.thread_
 `docs/saved-data/card-thread-read.md`),
 and every answer and push of a thread carries it as `readThrough`.
 A line is new when it comes after that mark and the captain did not write it; the app's own lines count too.
+A revision and the answer written with it are one message, so they count once.
 The phone draws a dot on the card's thread icon from it (`docs/ios.md`, "The stage"); the desktop app draws none.
 
 A device that shows a thread sends the newest line it showed as `inf:cards:thread-read`.
