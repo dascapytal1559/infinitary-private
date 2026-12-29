@@ -76,26 +76,37 @@ export const FRAME_TAG_SCRIPT = `  // A question the captain may skip (INF-4425)
     else control.setAttribute("aria-busy", busy);
   }
   // An option's tags follow its title, the words before its first line break
-  // or block, such as a description under it. A label's own ::before and
-  // ::after sit at its very start and end, so the tags ride a span of the
-  // app's own at the title's end: As built its ::before, Recommended or
-  // Default its ::after. A span already in place is left alone, since moving
-  // it would wake the form's watch, which places it again.
+  // or block, such as a description under it, however deep in the author's own
+  // elements. A label's own ::before and ::after sit at its very start and
+  // end, so the tags ride a span of the app's own at the title's end: As
+  // built its ::before, Recommended or Default its ::after. A span already in
+  // place is left alone, since moving it would wake the form's watch, which
+  // places it again.
   var OPTION_TAGS = ["data-inf-current-label", "data-inf-recommended-label", "data-inf-default-label"];
   function titleEnd(owner, control) {
-    for (var child = owner.firstChild; child; child = child.nextSibling) {
-      if (child.nodeType !== 1 || child === control || child.hasAttribute("data-inf-option-tags")) continue;
-      if (child.tagName === "BR") return child;
-      // The control floats, which makes it a block; anything out of the flow
-      // is no line of the label's.
-      var style = getComputedStyle(child);
-      if (style.float !== "none" || style.position === "absolute" || style.position === "fixed") continue;
-      if (!/^(inline|contents|none)/.test(style.display)) return child;
+    var said = false;
+    function find(at) {
+      for (var child = at.firstChild; child; child = child.nextSibling) {
+        if (child.nodeType === 3 && child.data.trim()) said = true;
+        if (child.nodeType !== 1 || child === control || child.hasAttribute("data-inf-option-tags")) continue;
+        if (child.tagName === "BR") return { at: at, before: child };
+        // The control floats, which makes it a block; anything out of the flow
+        // is no line of the label's.
+        var style = getComputedStyle(child);
+        if (style.display === "none" || style.float !== "none" || style.position === "absolute" || style.position === "fixed") continue;
+        var block = !/^(inline|contents)/.test(style.display);
+        if (block && said) return { at: at, before: child };
+        var end = find(child);
+        if (end) return end;
+        // A block holding the title's words and no more ends them itself.
+        if (block && said) return { at: child, before: null };
+      }
+      return null;
     }
-    return null;
+    return find(owner) || { at: owner, before: null };
   }
   function placeTags(owner, control) {
-    var tags = owner.querySelector(":scope > [data-inf-option-tags]");
+    var tags = owner.querySelector("[data-inf-option-tags]");
     if (!OPTION_TAGS.some(function (mark) { return owner.hasAttribute(mark); })) {
       if (tags) { tags.remove(); rename(control); }
       return;
@@ -105,8 +116,8 @@ export const FRAME_TAG_SCRIPT = `  // A question the captain may skip (INF-4425)
       tags.setAttribute("data-inf-option-tags", "");
     }
     var end = titleEnd(owner, control);
-    if (tags.parentNode === owner && tags.nextSibling === end) return;
-    owner.insertBefore(tags, end);
+    if (tags.parentNode === end.at && tags.nextSibling === end.before) return;
+    end.at.insertBefore(tags, end.before);
     rename(control);
   }
   // Recommended is the author's pick; As built (data-inf-current) is what the

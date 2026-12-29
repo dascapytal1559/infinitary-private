@@ -642,8 +642,8 @@ export const FRAME_BASE_STYLE = `
   /* An option's pills ride the app's span at the end of its title, the
      words before any description (frameTagScript.ts): As built its ::before,
      Recommended or Default its ::after, so both follow the words. */
-  label[data-inf-recommended-label] > [data-inf-option-tags]::after,
-  label[data-inf-default-label] > [data-inf-option-tags]::after,
+  label[data-inf-recommended-label] [data-inf-option-tags]::after,
+  label[data-inf-default-label] [data-inf-option-tags]::after,
   [data-inf-recommendation] {
     content: "Recommended"; display: inline-block; color: var(--accent);
     background: var(--accent-dim); border: 1px solid var(--accent-dim); border-radius: var(--radius-pill);
@@ -655,7 +655,7 @@ export const FRAME_BASE_STYLE = `
      untouched its radio or checkbox drawn as a hollow ring in the pill's
      color, the control's own size - a square for a checkbox. Any pick in
      the question takes the ring away. */
-  label[data-inf-default-label] > [data-inf-option-tags]::after { content: "${DEFAULT_WORDS}"; }
+  label[data-inf-default-label] [data-inf-option-tags]::after { content: "${DEFAULT_WORDS}"; }
   input[data-inf-default-ring]:is([type="radio"], [type="checkbox"]) {
     appearance: none; box-sizing: border-box; width: 13px; height: 13px;
     border: 1.5px solid var(--accent); border-radius: 50%; background: transparent;
@@ -664,14 +664,14 @@ export const FRAME_BASE_STYLE = `
   /* What the code does now (data-inf-current, INF-3598): the same pill in
      outline only, after the option's words and before its Recommended; each
      pill stays whole on its line. */
-  label[data-inf-current-label] > [data-inf-option-tags]::before,
+  label[data-inf-current-label] [data-inf-option-tags]::before,
   [data-inf-as-built] {
     content: "${AS_BUILT_WORDS}"; display: inline-block; color: var(--fg-2);
     border: 1px solid var(--line-2); border-radius: var(--radius-pill);
     padding: 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs);
   }
   [data-inf-option-tags]::before, [data-inf-option-tags]::after { margin-inline-start: var(--space-2); white-space: nowrap; }
-  label[data-inf-current-label] > [data-inf-option-tags]::after { margin-inline-start: var(--space-1); }
+  label[data-inf-current-label] [data-inf-option-tags]::after { margin-inline-start: var(--space-1); }
   [data-inf-as-built] { margin-top: var(--space-1); margin-inline-end: var(--space-1); }
   /* The tradeoff chart (docs/card-authoring.md, "The tradeoff chart"),
      drawn from the author's table marked data-inf-tradeoff: each option one

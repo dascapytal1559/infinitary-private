@@ -1,6 +1,7 @@
 import { DomUtils, parseDocument } from "htmlparser2";
 import { describe, expect, it } from "vitest";
 import { cardBodyMarkup } from "./cardBodyMarkup";
+import { questionForms } from "./cardQuestions";
 import { tradeoffProblem, tradeoffTables, withTradeoffCharts } from "./tradeoffChart";
 
 // INF-5510's approved plan, piece 2: the app draws a review question's
@@ -300,6 +301,70 @@ describe("a review question's tradeoff table", () => {
 // also held, so the chart drew three tiles in Something else's words, and a
 // press on any of them picked Something else. A row names its own option by a
 // value, never the write-in and never one another row names.
+/**
+ * The fork captain's words, "when is our fixing for the title body font color
+ * and new line": a mark's description starts under its title, muted, also
+ * where the card's author wrapped both in one element. The first shape is the
+ * card they sent; a small note inside a title stays in the title.
+ */
+describe("a charted option's title and description", () => {
+  const drawn = (label: string) => {
+    const words = DomUtils.findOne(
+      (each) => "data-inf-tradeoff-words" in each.attribs,
+      parseDocument(withTradeoffCharts(question(label))).children,
+    );
+    const description = DomUtils.findOne(
+      (each) => "data-inf-tradeoff-description" in each.attribs,
+      words?.children ?? [],
+    );
+    const all = words ? DomUtils.textContent(words) : "";
+    const under = description ? DomUtils.textContent(description) : "";
+    return { title: all.slice(0, all.length - under.length), description: under };
+  };
+  const question = (label: string) => `<fieldset><legend>What should the bots do?</legend>
+<label><input type="radio" name="bots" value="stay" data-inf-current>${label}</label>
+<label><input type="radio" name="bots" value="move">Move both back</label>
+<table data-inf-tradeoff><tr><td></td><th>Reliability</th><th>Ship fast</th></tr>
+<tr data-inf-option="stay"><td>Stay</td><td data-inf-level="low">a stop cuts prices</td><td data-inf-level="high">now</td></tr>
+<tr data-inf-option="move"><td>Move</td><td data-inf-level="high">no price is cut</td><td data-inf-level="low">two restarts</td></tr></table></fieldset>`;
+
+  it.each([
+    ["one <span>", "<span>Leave both<small>No bot is touched.</small></span>"],
+    ["one <span>, a line break", "<span>Leave both<br><small>No bot is touched.</small></span>"],
+    ["one <div> and a block", "<div>Leave both<p>No bot is touched.</p></div>"],
+    [
+      "two elements deep",
+      "<span><span>Leave <b>both</b><small>No bot is touched.</small></span></span>",
+    ],
+    ["a bold title in it", "<span><b>Leave both</b><small>No bot is touched.</small></span>"],
+    ["an element each", "<b>Leave both</b><span><small>No bot is touched.</small></span>"],
+    ["blocks of its own", "<div><div>Leave both</div><div>No bot is touched.</div></div>"],
+  ])("splits the two in %s, as the saved answer does", (_shape, label) => {
+    expect(drawn(label)).toEqual({ title: "Leave both", description: "No bot is touched." });
+    expect(questionForms(question(label))[0]?.options[0]?.label).toBe(
+      "Leave both · No bot is touched.",
+    );
+  });
+
+  it.each([
+    ["<b>Leave <small>(for now)</small> both</b>", ""],
+    ["<b>Leave both <small>(for now)</small></b>", ""],
+    [
+      "<b>Leave both <small>(for now)</small></b><br><small>No bot is touched.</small>",
+      "No bot is touched.",
+    ],
+    [
+      "<span>Leave both <small>(for now)</small></span><p>No bot is touched.</p>",
+      "No bot is touched.",
+    ],
+  ])("keeps a small note in the title it is written in: %s", (label, description) => {
+    const title = label.startsWith("<b>Leave <small>")
+      ? "Leave (for now) both"
+      : "Leave both (for now)";
+    expect(drawn(label)).toEqual({ title, description });
+  });
+});
+
 describe("a tradeoff row names its own option", () => {
   const INF_8942 = `<form>
 <fieldset><legend>How should I go on?</legend>

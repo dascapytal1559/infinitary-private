@@ -164,30 +164,82 @@ function labelOf(choice: Node, root: Node): Node | undefined {
   return descendants(root, (each) => tagOf(each) === "label" && each.attribs?.for === id)[0];
 }
 
+/** Elements that stress words within a title, so a <small> in one is a note there, never a description. */
+const STRESS = /^(?:b|strong|em|i)$/;
+
+/**
+ * Whether a <small> inside another element of the label is a note in its
+ * title: it sits in stressed words, or words other than a further <small>
+ * follow it. One directly in the label is always a description.
+ */
+function isNote(small: Node, label: Node): boolean {
+  if (small.parent === label) return false;
+  for (let at = small; at.parent && at !== label; at = at.parent) {
+    if (STRESS.test(tagOf(at.parent))) return true;
+    const beside = at.parent.children ?? [];
+    if (beside.slice(beside.indexOf(at) + 1).some((each) => tagOf(each) !== "small" && words(each)))
+      return true;
+  }
+  return false;
+}
+
+/**
+ * What ends a label's title: the first tag after its words that starts a
+ * line, however deep in the author's own elements, as the frame's tag script
+ * reads a label (frameTagScript.ts, `titleEnd`).
+ */
+function titleBreak(label: Node): Node | undefined {
+  let said = false;
+  const find = (node: Node): Node | undefined => {
+    for (const child of node.children ?? []) {
+      const tag = tagOf(child);
+      if (said && LINE_TAGS.test(tag) && !(tag === "small" && isNote(child, label))) return child;
+      if (child.type === ElementType.Text) said ||= Boolean(child.data?.trim());
+      const found = isElement(child) && !NON_COPY.has(tag) ? find(child) : undefined;
+      if (found) return found;
+    }
+    return undefined;
+  };
+  return find(label);
+}
+
 /**
  * A label's own markup, its control left out: the option's words as written,
- * and where in them its title ends, the words its pills follow: at the first
- * tag that starts a line, as the frame's tag script reads a label
- * (frameTagScript.ts, `titleEnd`). A <small> that ends it takes a line break
- * before it, since the author's own style for the label does not reach the
- * chart.
+ * and where in them its title ends, the words its pills follow. Elements
+ * holding both the title and its description close at the title's end and
+ * open again after it, so each part stands whole. A <small> that ends the
+ * title takes an empty block before it, which starts a line, since the
+ * author's own style for the label does not reach the chart.
  */
 function labelWords(label: Node, html: string): { words: string; titleEnd: number } {
+  const end = titleBreak(label);
+  const around: Node[] = [];
+  for (let up = end?.parent; up && up !== label; up = up.parent) around.unshift(up);
   let words = "";
   let titleEnd: number | undefined;
   for (const child of label.children ?? []) {
-    const tag = tagOf(child);
-    if (tag === "input") continue;
-    if (titleEnd === undefined && words.trim() && LINE_TAGS.test(tag)) {
+    if (tagOf(child) === "input") continue;
+    let from = child.startIndex ?? 0;
+    if (end && child === (around[0] ?? end)) {
+      const at = end.startIndex ?? 0;
+      words +=
+        html.slice(from, at) +
+        around
+          .map((each) => `</${tagOf(each)}>`)
+          .reverse()
+          .join("");
       titleEnd = words.length;
-      if (tag === "small") words += "<br>";
+      if (tagOf(end) === "small") words += "<div></div>";
+      for (const each of around)
+        words += html.slice(each.startIndex ?? 0, each.children?.[0]?.startIndex ?? 0);
+      from = at;
     }
-    words += html.slice(child.startIndex ?? 0, (child.endIndex ?? -1) + 1);
+    words += html.slice(from, (child.endIndex ?? -1) + 1);
   }
   const lead = words.length - words.trimStart().length;
   const trimmed = words.trim();
-  const end = (titleEnd ?? words.length) - lead;
-  return { words: trimmed, titleEnd: Math.min(Math.max(end, 0), trimmed.length) };
+  const ends = (titleEnd ?? words.length) - lead;
+  return { words: trimmed, titleEnd: Math.min(Math.max(ends, 0), trimmed.length) };
 }
 
 function readTable(table: Node, root: Node, html: string): Read {
