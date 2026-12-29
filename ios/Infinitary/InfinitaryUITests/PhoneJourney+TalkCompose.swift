@@ -197,8 +197,11 @@ extension PhoneJourney {
         try await appearances("conversation-long-reply", showing: body)
         let scroll = app.scrollViews["conversation-scroll"]
         if body.frame.maxY > scroll.frame.maxY {
-            scroll.swipeUp()
-            XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in body.frame.maxY <= scroll.frame.maxY + 1 }, object: nil, timeout: 10), .completed)
+            // An app too busy to follow the finger gets a swipe's touch-down and lift together and scrolls nothing (phone run
+            // 52475160967), so the swipe goes again until the reply's end shows.
+            for _ in 0..<6 where body.frame.maxY > scroll.frame.maxY + 1 { scroll.swipeUp(); waitForSteadyTarget(scroll) }
+            XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in body.frame.maxY <= scroll.frame.maxY + 1 }, object: nil, timeout: 10), .completed,
+                           "The long reply's end never came into view: \(app.debugDescription)")
             picture("conversation-long-reply-scrolled")
         }
         tapOnPhone(app.buttons["close-conversation"])
