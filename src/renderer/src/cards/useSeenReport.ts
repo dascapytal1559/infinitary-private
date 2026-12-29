@@ -252,13 +252,22 @@ function onceLineShows(id: number, shown: () => void): () => void {
     shown();
     return () => {};
   }
-  const watch = new IntersectionObserver((entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
-    watch.disconnect();
-    shown();
-  });
+  // A line that only touches the scroller's edge counts as intersecting with
+  // none of it drawn, so the overlap decides, above zero to be told once it grows.
+  const watch = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.intersectionRatio > 0)) return;
+      watch.disconnect();
+      shown();
+    },
+    { threshold: 0.01 },
+  );
   watch.observe(line);
-  return () => watch.disconnect();
+  return () => {
+    watch.disconnect();
+    // By the standard, disconnecting still delivers what was already queued.
+    watch.takeRecords();
+  };
 }
 
 /**

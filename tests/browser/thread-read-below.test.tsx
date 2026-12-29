@@ -3,6 +3,7 @@ import { IN_BROWSER_ATTRIBUTE, PLATFORM_ATTRIBUTE } from "@shared/platform";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { fakeBridge } from "./bridge";
+import { frames } from "./cardBodyRoom";
 import { seededHome, subscribed } from "./freshHome";
 import { answerStack, inShown, stageAtRest } from "./stack";
 import { openSize, openWindow } from "./window";
@@ -21,6 +22,23 @@ written, the pictures are in and the help pages went up last week. Releasing tod
 you, without the check's result, and a fault it finds later would then need a second release.</p>`;
 /** The first iPhone SE, the smallest phone screen. */
 const SMALL_PHONE = { width: 320, height: 568 };
+
+function scrollerOf(line: Element): HTMLElement {
+  let box = line.parentElement;
+  while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+  if (!box) throw new Error("The thread's line has nothing that scrolls it");
+  return box;
+}
+
+const movingAround = (line: Element) =>
+  document
+    .getAnimations()
+    .filter(
+      ({ effect, playState }) =>
+        playState === "running" &&
+        effect instanceof KeyframeEffect &&
+        effect.target?.contains(line) === true,
+    );
 
 test("a phone's browser reports a thread below the card's body only once its newest line is scrolled to", async () => {
   document.documentElement.setAttribute(PLATFORM_ATTRIBUTE, "darwin");
@@ -60,6 +78,20 @@ test("a phone's browser reports a thread below the card's body only once its new
     await expect.poll(() => bridge.requests("inf:cards:seen-update").length).toBeGreaterThan(0);
     expect(reads()).toEqual([]);
 
+    const scroller = scrollerOf(line());
+    // The card grows a little as it is revealed, which would carry the line past the edge.
+    await expect.poll(() => movingAround(line())).toEqual([]);
+    // Not clientHeight, whose rounding to a whole pixel leaves a sliver of the line drawn.
+    const below = () =>
+      line().getBoundingClientRect().top - scroller.getBoundingClientRect().bottom;
+    // Whole pixels first, then the fraction of one left over, so the two edges meet exactly.
+    scroller.scrollTop += Math.floor(below());
+    line().style.translate = `0 ${-below()}px`;
+    expect(below()).toBeCloseTo(0, 3);
+    await frames(5);
+    expect(reads()).toEqual([]);
+
+    line().style.translate = "";
     line().scrollIntoView();
     await expect.poll(reads).toEqual([[CARD_ID, newest]]);
   } finally {
