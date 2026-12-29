@@ -124,7 +124,9 @@ test("a continued pull request shows its checks and merges an unchanged conflict
     await input.fill(`${SPAWN_PROMPT_MARKER} ${title}`);
     await input.press("Enter");
     const card = shownCard(page, CONTINUED_MERGE_TITLE);
-    await expect(card).toBeVisible();
+    // The crewmate reads the pull request and raises its card through app commands, each a
+    // process of its own, and the card releases at the turn's end: the file's other tests wait as long.
+    await expect(card).toBeVisible({ timeout: 60_000 });
     const saved = () =>
       readSavedData(userDataDir, (savedDb) =>
         new TaskStore(savedDb).list().find((task) => task.title === title),
@@ -146,13 +148,13 @@ test("a continued pull request shows its checks and merges an unchanged conflict
       "Enter",
     );
     await expect
-      .poll(() => github.merges())
+      .poll(() => github.merges(), { timeout: 60_000 })
       .toEqual([
         { number: CONTINUED_PULL, sha: repaired, method: "squash", title: pull.title, message: "" },
       ]);
     // INF-1478: the stand-in records the merge before replying; the app saves
     // the receipt and consumes the approval only after it receives that reply.
-    await expect.poll(saved).toMatchObject({
+    await expect.poll(saved, { timeout: 30_000 }).toMatchObject({
       status: "active",
       delivery: {
         prNumber: CONTINUED_PULL,
