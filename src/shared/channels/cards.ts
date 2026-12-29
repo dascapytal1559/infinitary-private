@@ -44,6 +44,7 @@ import {
 } from "../cards";
 import { pastedFilesSchema } from "../composer";
 import { FILE_VIEW_ID, fileViewAnswerSchema } from "../fileViewer";
+import { bringBackNoteResultSchema } from "../noteReturn";
 import { messageFilesSchema, messagePicturesSchema } from "../pictureSets";
 import { reviewModelsSchema } from "../reviewModels";
 import { taskBrowserHandleSchema } from "../taskBrowser";
@@ -110,6 +111,15 @@ export const cardChannels = {
     reach: "views",
     request: z.tuple([z.string(), z.unknown().optional(), z.unknown().optional()]),
     response: okSchema,
+  },
+  // The captain brings back a note they closed with Got it, its thread and all
+  // (docs/card-threads.md, "Bringing back a note").
+  "inf:cards:bring-back": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().max(256)]),
+    response: bringBackNoteResultSchema,
   },
   // The stage showed the captain this version of the card - shown, the
   // window visible and focused (1.48.0). The core records it once and

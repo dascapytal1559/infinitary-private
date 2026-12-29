@@ -429,6 +429,11 @@ button[data-last-turn-bubble] {
 [data-last-turn] .revert:is(:hover, :focus-visible) {
   color: var(--fg-1);
 }
+/* The same icon beside a press of Got it (docs/composer.md "Bringing back a
+   note"): in the same place and ink, and always shown. */
+[data-last-turn] .bring-back {
+  margin-inline-end: 6px;
+}
 /* A message the captain took back: its words struck in --fg-3 in a 4%
    bubble, after a quiet "Reverted" mark. */
 [data-last-turn] .row.you .reverted {

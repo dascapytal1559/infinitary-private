@@ -1738,6 +1738,10 @@ Edit puts the message's words in the box, in front of anything typed, marked Rep
 A mark already shown stays even if the minute ends while the captain edits, as on the Mac (`docs/task-capture.md`, "Taking back a message"), and goes once that message is no longer the newest or is taken back (`PhoneTakeBack.replaces`).
 The send carries `replaces`, so the computer takes the old message back as it keeps the new one, and the strip shows both at the tap.
 A message taken back reads Reverted before its faint bubble, its words struck, on the strip and in the Conversation, and a replacement folds the words it replaced under Edited in the Conversation; a reply withdrawn before any turn read the message reads Reverted before your first mate read it.
+A press of Got it keeps the same revert icon for its own minute, on the strip and in the Conversation (`PhoneNoteReturn` in the kit; `docs/composer.md`, "Bringing back a note").
+The icon has a 44-point touch area labeled Bring back this note.
+It returns the note to Home with its thread and reply field, closing the Conversation, and the press reads Reverted; a closed note opened again has a Bring back button with no time limit.
+Both show only while changes are on and the computer says the note may come back (`bringBack`), and a note that stays closed says why.
 Command-Return sends from either message field; native controls retain hardware-keyboard focus, VoiceOver and Dynamic Type.
 Send, and Command-Return through its shortcut, sends only what the button would, so a press that arrives before the emptied box draws, as a repeated key can, sends nothing (INF-7097).
 

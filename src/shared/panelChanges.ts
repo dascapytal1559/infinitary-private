@@ -87,6 +87,10 @@ export const PANEL_CHANGES = {
     "window",
     "Putting a card aside stays the captain's minus, their voice and the first mate on their ask",
   ],
+  "bring-back-note": [
+    "window",
+    "Reversing a Got it stays the captain's own press and the first mate on their ask",
+  ],
   "show-whats-new": true,
   direction: [
     "consent",

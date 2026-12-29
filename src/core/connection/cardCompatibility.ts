@@ -292,6 +292,8 @@ export const FIRSTMATE_CARD_EFFORT = contractChange("firstmate-card-effort");
 
 /** A first mate card's priority mark (`priority-card-mark.md`). */
 export const PRIORITY_CARD_MARK = contractChange("priority-card-mark");
+/** `PastCard.bringBack` (`bring-back-note.md`). */
+export const BRING_BACK_NOTE = contractChange("bring-back-note");
 /** `Card.modelId` and `Card.writtenAt` (`card-writer-model.md`). */
 export const CARD_WRITER_MODEL = contractChange("card-writer-model");
 /** `Card.workGoesOn` (`card-work-goes-on.md`). */
@@ -303,7 +305,8 @@ export const CARD_WORK_GOES_ON = contractChange("card-work-goes-on");
  * `sent-pictures` gets what was carried without the pictures' `sent`, one that does not list
  * `sent-files` gets it without its text files' `files`, one that does not list
  * `past-card-task-key` gets it without its task key, which such a window reads for itself, and one
- * that does not list `past-card-files` gets it without its files for the captain, and one that does not
+ * that does not list `past-card-files` gets it without its files for the captain, one that does not list
+ * `bring-back-note` gets it without its Bring back, and one that does not
  * list `quiet-merge-notes` reads an unshown merge note as taken down by the app. One that
  * does not list `plan-steps-in-body` draws a plan's steps above the body itself, so it gets the body
  * without the host's panel of them.
@@ -320,6 +323,7 @@ export function pastCardFor(
     ...(readsCarried ? [] : ["carried"]),
     ...(listsChange(changes, PAST_CARD_TASK_KEY) ? [] : ["taskKey"]),
     ...(listsChange(changes, PAST_CARD_FILES) ? [] : ["files"]),
+    ...(listsChange(changes, BRING_BACK_NOTE) ? [] : ["bringBack"]),
     ...(readsModelEffort ? [] : ["modelEffort"]),
   ];
   let asSent = value as Record<string, unknown>;

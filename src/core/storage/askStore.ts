@@ -435,7 +435,32 @@ export class AskStore {
       .run(cardId, at, id);
   }
 
-  /** The message is answered, on a card or by a reaction; set once and never moved. */
+  /**
+   * The captain brought back the note they had accepted as the answer: the
+   * message returns to what it held before, unless a newer card has answered
+   * it since. The one write that reopens an answered message.
+   */
+  undoAccepted(id: string, cardId: string, before: { card: string; at: number } | undefined): void {
+    this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown to a person
+        "UPDATE captain_asks SET answer_card_id = ?, accepted_at = ?, answered_at = NULL WHERE id = ? AND answer_card_id = ? AND accepted_at IS NOT NULL",
+      )
+      .run(before?.card ?? null, before?.at ?? null, id, cardId);
+  }
+
+  /** The messages the captain accepted this card as the answer to. */
+  acceptedOn(cardId: string): string[] {
+    const rows = this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown to a person
+        "SELECT id FROM captain_asks WHERE answer_card_id = ? AND accepted_at IS NOT NULL ORDER BY at, rowid",
+      )
+      .all(cardId) as { id: string }[];
+    return rows.map((row) => row.id);
+  }
+
+  /** The message is answered, on a card or by a reaction; only `undoAccepted` moves it again. */
   setAnswered(id: string, cardId: string | null, at: number): void {
     this.db
       .prepare(

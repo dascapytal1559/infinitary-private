@@ -247,6 +247,7 @@ One module owns the walk (`src/core/tasks/askThreads.ts`, `AskThreads`): the thr
   A carried attachment counts as acted on; one the step added (`host:carried`) is never quoted as where work came from, and one it marked keeps the quote it had; the step raises no retry, notice or crewmate ask, and runs once.
 - **A card that can answer it.**
   A card about its work that its author marked `answering`, a merge card's merge, the app's merge line on a story note, or a card the first mate showed for the message; it counts only when it was shown since the message.
+  A note brought back was shown when its words were last offered before it closed (`docs/card-threads.md`, "Bringing back a note").
 - **Accepted.**
   The captain's choice on a decision about its work that is not still asking (`asking`, `continues`), or Done or Got it on a note that can answer it (`CardService` reports each response through `captainResponded`).
   A reply waiting under the note keeps that reply's message open; Got it and Done still accept the note for every other message it can answer.

@@ -82,6 +82,12 @@ struct MessageComposer: View {
         return PhoneTakeBack.revertible(newest, now: Date())
     }
 
+    /// The note this press of Got it closed, while its revert icon stands beside it; `now` only redraws, as above.
+    private func noteToRevert(_ round: PhoneConversationRound) -> String? {
+        _ = now
+        return session.canChange ? PhoneNoteReturn.revertible(round) : nil
+    }
+
     /// The message the Edit draft still replaces, past the minute too.
     private var replaces: String? {
         session.canTakeBack ? PhoneTakeBack.replaces(replacing, newest: session.stripRounds.first) : nil
@@ -245,7 +251,7 @@ struct MessageComposer: View {
             // INF-589 item 12: a soft tap once the computer accepts the message.
             .sensoryFeedback(.phone, trigger: sent)
             .sheet(item: $conversationOpen) { opening in
-                PhoneConversationSheet(session: session, model: opening.model, landing: opening.landing, openCard: openCard)
+                PhoneConversationSheet(session: session, model: opening.model, landing: opening.landing, openCard: openCard, bringBackNote: bringBackNote)
             }
             // A card a tile opened: once Home showed it and it left, the Conversation comes back as it was.
             .background {
@@ -293,7 +299,15 @@ struct MessageComposer: View {
                 try? await Task.sleep(for: left)
                 if !Task.isCancelled { now = Date() }
             }
+            // Each press of Got it keeps its own minute, and its icon leaves when that ends.
+            .task(id: PressesReading(presses: session.stripRounds.filter(\.bringBack).map(\.id), at: now)) {
+                guard let left = PhoneNoteReturn.nextEnd(session.stripRounds) else { return }
+                try? await Task.sleep(for: left)
+                if !Task.isCancelled { now = Date() }
+            }
     }
+
+    private struct PressesReading: Equatable { let presses: [String]; let at: Date }
 
     /// A strip round where it stands. A turn keeps its own identity as it moves up, so its lines settle once; any other
     /// round is its place's, so a message keeps its mark's spin as the computer names it.
@@ -520,7 +534,16 @@ struct MessageComposer: View {
                     }.foregroundStyle(PhoneTheme.secondary).frame(minHeight: 28).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityHint(PhoneMessages.phoneComposerConversationHint())
                     .accessibilityIdentifier("\(id)-card")
-                bubble(round, id: id, newest: round, open: open)
+                HStack(spacing: 4) {
+                    if let note = noteToRevert(round) {
+                        PhoneNoteReturnButton { bringBackNote(note) }.accessibilityIdentifier("\(id)-bring-back")
+                    }
+                    if round.takenBack {
+                        Text(PhoneMessages.shellLastTurnReverted()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
+                            .fixedSize().accessibilityIdentifier("\(id)-reverted")
+                    }
+                    bubble(round, id: id, newest: round, open: open)
+                }
             }
             if working {
                 MateMark(working: true, still: reduceMotion).frame(width: 16, height: 16)
@@ -538,6 +561,11 @@ struct MessageComposer: View {
             conversation.opened = .init(id: id, shown: messageContext.card == .current(id) || messageContext.card == .past(id))
             conversationOpen = nil
         }
+    }
+
+    /// Brings back the note a press of Got it closed, from the strip or the Conversation, which steps away for it.
+    private func bringBackNote(_ id: String) {
+        messageContext.bringBackNote(id, in: session) { conversationOpen = nil }
     }
 
     /// A new newest round starts a fresh 15 seconds; leaving Home, the background, a turn on its side or work in flight
@@ -663,6 +691,19 @@ struct CardRoundRow: Layout {
         let room = width.map { max(0, $0 - Self.logoColumn - Self.gap - bubble.width) }
         let name = subviews[0].sizeThatFits(ProposedViewSize(width: room, height: nil))
         return (CGSize(width: min(name.width, room ?? name.width), height: name.height), bubble)
+    }
+}
+
+/// The revert icon beside a press of Got it, always drawn while the note may come back from it: 44 points each way to
+/// touch, in a row that keeps its 28.
+struct PhoneNoteReturnButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "arrow.uturn.backward").font(.system(size: 14, weight: .medium))
+                .foregroundStyle(PhoneTheme.secondary).frame(width: 44, height: 44).contentShape(Rectangle())
+        }.buttonStyle(.plain).padding(.vertical, -8).accessibilityLabel(PhoneMessages.shellLastTurnBringBack())
     }
 }
 

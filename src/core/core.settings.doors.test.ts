@@ -198,6 +198,46 @@ describe("the doors that bring a card or a release note forward, driven through 
     }
   });
 
+  // The captain's "we cant seem to bring back notes that we accidentally "Got it" on", whose
+  // approved plan lets the first mate bring one back when they ask in words.
+  it("brings back a note closed with Got it for the first mate through the captain's own request", async () => {
+    const events: FmEvent[] = [];
+    const detach = core.events.subscribe((channel, payload) => {
+      if (channel === "inf:event") events.push(payload as FmEvent);
+    });
+    const change = createAppTools({
+      dispatch: core.dispatch,
+      actor: () => ({ kind: "firstmate", wake: "captain" }),
+    }).find((t) => t.name === "app_change");
+    if (!change) throw new Error("Missing app tools");
+    const ask = async (cardId: string) =>
+      (
+        await change.run({
+          action: "bring-back-note",
+          value: { cardId },
+          evidence: "i pressed got it on the weekly note by mistake, bring it back",
+        })
+      ).text;
+    const { supervisor } = core.services;
+    try {
+      supervisor.cards.hostCards.addSystemNoteCard("card-got-it", "Weekly note", "On the stage.");
+      supervisor.pressNote("card-got-it");
+      expect(supervisor.cards.get("card-got-it")).toBeUndefined();
+
+      await ask("card-got-it");
+
+      expect(supervisor.cards.place("card-got-it")).toEqual({ place: "on_stack" });
+      expect(events).toContainEqual({ type: "open_card_shown", cardId: "card-got-it" });
+      expect(events.filter((e) => e.type === "personalized").map((e) => [e.text, e.actor])).toEqual(
+        [['brought back the note "Weekly note"', "firstmate"]],
+      );
+      expect(await ask("no-such-card")).toContain("no longer kept");
+    } finally {
+      detach();
+      supervisor.pressNote("card-got-it");
+    }
+  });
+
   it("brings a release note forward through the one What's new door for the captain and Firstmate alike", async () => {
     const events: FmEvent[] = [];
     const detach = core.events.subscribe((channel, payload) => {

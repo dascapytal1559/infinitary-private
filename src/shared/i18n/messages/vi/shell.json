@@ -110,6 +110,7 @@
   "shellGateWhere": "Tôi nên hoạt động ở đâu? Hãy chọn máy tính luôn bật càng nhiều càng tốt.",
   "shellKeyReminderHint": "nhấn một lần để ẩn gợi ý này",
   "shellKeyReminderNotTyping": "khi không gõ chữ",
+  "shellLastTurnBringBack": "Đưa ghi chú này trở lại",
   "shellLastTurnFromCommand": "Từ {command}",
   "shellLastTurnInterrupted": "Đã ngắt",
   "shellLastTurnPictureOnly": "Một ảnh",

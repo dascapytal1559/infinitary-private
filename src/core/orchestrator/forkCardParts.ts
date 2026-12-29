@@ -1,12 +1,18 @@
 import type { Card } from "@shared/cards";
+import type { CardEvidence } from "./cardEvidence";
 import { cardFold, type FoldMark } from "./cardFold";
 import type { CardService } from "./cardService";
 import type { CardServiceHost } from "./cardStackTypes";
+import { NoteReads } from "./noteReads";
+import { NoteReturns } from "./noteReturns";
 import type { PutOffsHost } from "./putOffs";
 import { answerTypedLine } from "./typedLineReply";
 
 /** What these reach of `CardService` that it keeps to itself. */
 type CardServiceReach = {
+  evidence: CardEvidence;
+  drop: (id: string) => void;
+  push: () => void;
   topPriority: (floor: number) => number;
   /** Shows a held card at once (`CardRelease.now`). */
   showNow: (cardId: string) => void;
@@ -40,7 +46,13 @@ export function forkCardParts(
         },
       }
     : {};
+  const returns = new NoteReturns(host, cards, {
+    put: (card, returned) => stack.put(card, { returned }),
+    topPriority: reach.topPriority,
+  });
   return {
+    reads: new NoteReads(host, reach.evidence, reach),
+    returns,
     wakeFirst,
     /** A reply that names no card may answer a line typed outside one (`answerTypedLine`). */
     typedLine: (

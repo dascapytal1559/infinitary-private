@@ -55,10 +55,14 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
     public let through: Bool
     /// A line typed under the first mate's own card, which is also a message.
     public let typedAsMessage: Bool
-    /// The captain took the message back (docs/task-capture.md, "Taking back a message").
+    /// The captain took the message back (docs/task-capture.md, "Taking back a message"), or brought back the note
+    /// this press of Got it had closed.
     public internal(set) var takenBack: Bool
     /// The words of the message this one replaced, which the captain took back to send it.
     public let replaces: String?
+    /// This press of Got it keeps its note closed, and the captain may bring the note back (docs/card-threads.md,
+    /// "Bringing back a note"); false from an older computer.
+    public let bringBack: Bool
     /// The message's id and when the computer accepted it, from the last turn, which a take back names; nil on a round
     /// the last turn does not hold, or from an older computer.
     public internal(set) var askId: String?
@@ -81,7 +85,7 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
         return files.first?.shownName ?? PhoneMessages.phoneComposerPictureOnly()
     }
 
-    private enum Keys: String, CodingKey { case id, at, kind, you, label, card, reply, answer, through, takenBack, replaces, sent, files, words, spoken, callTurn }
+    private enum Keys: String, CodingKey { case id, at, kind, you, label, card, reply, answer, through, takenBack, replaces, bringBack, sent, files, words, spoken, callTurn }
 
     public init(from decoder: Decoder) throws {
         let keys = try decoder.container(keyedBy: Keys.self)
@@ -97,6 +101,7 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
         typedAsMessage = kind == .reply && keys.contains(.reply)
         takenBack = try keys.decodeIfPresent(Bool.self, forKey: .takenBack) ?? false
         replaces = try keys.decodeIfPresent(String.self, forKey: .replaces)
+        bringBack = try keys.decodeIfPresent(Bool.self, forKey: .bringBack) ?? false
         askId = nil; sentAt = nil
         // A shape this phone does not know is left out, as the Mac's view leaves it, never a round lost.
         sent = (try? keys.decodeIfPresent(PhoneSentPictures.self, forKey: .sent)).flatMap { $0 }
@@ -110,7 +115,7 @@ public struct PhoneConversationRound: Decodable, Identifiable, Sendable, Equatab
     init(held round: PhoneLastRound, id: String) {
         self.id = id; at = 0; kind = .message; you = round.you; card = nil
         reply = round.reply.map(Reply.init); answer = nil; through = false; typedAsMessage = false
-        takenBack = round.takenBack == true; replaces = nil; askId = round.askId; sentAt = round.sentAt
+        takenBack = round.takenBack == true; replaces = nil; bringBack = false; askId = round.askId; sentAt = round.sentAt
         sent = nil; files = round.files ?? []; words = round.words; spoken = round.spoken == true
         callTurn = round.callTurn
     }

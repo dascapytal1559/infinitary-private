@@ -110,6 +110,7 @@
   "shellGateWhere": "我应该住在哪里？请选一台尽量保持开机的电脑。",
   "shellKeyReminderHint": "按一次后不再显示",
   "shellKeyReminderNotTyping": "不在打字时",
+  "shellLastTurnBringBack": "拿回这张便笺",
   "shellLastTurnFromCommand": "来自 {command}",
   "shellLastTurnInterrupted": "已中断",
   "shellLastTurnPictureOnly": "一张图片",

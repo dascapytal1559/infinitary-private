@@ -20,6 +20,7 @@ vi.mock("../utilityQos", async (importOriginal) =>
  */
 const OWN_BRANCH: readonly ActionName[] = [
   "ambient-music",
+  "bring-back-note",
   "card-aside",
   "crew-reasoning",
   "crew-slots",

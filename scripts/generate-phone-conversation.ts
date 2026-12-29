@@ -13,7 +13,8 @@ import { ANDROID_APP_FIXTURES, ANDROID_KIT_FIXTURES, keepGenerated } from "./pho
  * part 3; `PhoneTakeBackTests`). `sent` is a third, where the captain sent a long paste with a message and pictures
  * and a paste on lines under a card (INF-7521's plan, parts 2 and 3; `PhoneSentTests`). `notePressed` is the first
  * conversation as a phone reads it on each side of the captain's Got it on a note, for the Android Conversation that
- * reads again when the strip's page changes (INF-13078; `PhoneSessionStripTest`, `PhoneScreensTest`). The journeys'
+ * reads again when the strip's page changes (INF-13078; `PhoneSessionStripTest`, `PhoneScreensTest`), and `noteReturned`
+ * is that conversation once the captain brought the note back (`PhoneNoteReturnTests`). The journeys'
  * own reply-reading rounds (`seedReplyReading`), a long question and a message that sent only a picture, are a
  * fourth, which only the Android app's screen tests replay (`PhoneScreensTest`), so they are written to its test
  * resources alone.
@@ -218,6 +219,11 @@ try {
       crew: transcriptLines([], "", steers, [], false),
     };
     rmSync(kept, { recursive: true, force: true });
+    // Read last: the return changes what every reading above holds of the note.
+    const noteReturned = () => {
+      cards.bringBack(note);
+      return readConversation(db);
+    };
     const reading = {
       lastTurn: tasks.capture.lastTurn(),
       whole,
@@ -229,6 +235,7 @@ try {
       sent,
       // Last, so the stable stand-ins numbered by first appearance above stay as they were.
       notePressed: { before: beforePress, after: afterPress },
+      noteReturned: noteReturned(),
     };
     // The core draws card ids and offer ids at random; each gets a stable stand-in, the same one wherever it recurs.
     const stable = new Map<string, string>();

@@ -90,6 +90,10 @@ export const conversationRoundSchema = z.discriminatedUnion("kind", [
     sent: sentPicturesSchema.optional(),
     /** The text files it sent, by name and size. */
     files: sentFilesSchema.optional(),
+    /** This Got it is what keeps its note closed, and the captain may bring the note back. */
+    bringBack: z.literal(true).optional(),
+    /** The captain brought back the note this Got it had closed. */
+    takenBack: z.literal(true).optional(),
   }),
   // A line the captain typed under a card.
   z.object({
@@ -165,7 +169,7 @@ export type StripRound = {
   at?: number;
 } & (
   | { kind: "message"; round: LastRound }
-  | { kind: "choice"; label: string; spoken?: true }
+  | { kind: "choice"; label: string; spoken?: true; bringBack?: true; takenBack?: true }
   | { kind: "reply"; you: string; files?: SentFile[]; spoken?: true }
 );
 
@@ -241,6 +245,8 @@ export function stripRounds(input: StripInput): StripRound[] {
         kind: "choice",
         label: read.label,
         ...(read.spoken ? { spoken: true as const } : {}),
+        ...(read.bringBack ? { bringBack: true as const } : {}),
+        ...(read.takenBack ? { takenBack: true as const } : {}),
       });
       continue;
     }

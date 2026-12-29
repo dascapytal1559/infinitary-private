@@ -23,6 +23,7 @@ import {
   type WorkInvokeChannel,
 } from "@shared/ipc";
 import type { KnowledgeDirectionChange, KnowledgeDirectionHeard } from "@shared/knowledge";
+import type { BringBackNoteResult } from "@shared/noteReturn";
 import { PANEL_LINE_WORDS, panelProjectsWords } from "@shared/panelActions";
 import {
   arrangePanels,
@@ -93,6 +94,7 @@ export function heardFromActor<A extends readonly unknown[]>(
 const FIRST_MATE_TRAILS: ReadonlySet<ActionName> = new Set([
   "show-card",
   "card-aside",
+  "bring-back-note",
   "card-view",
 ]);
 const CARD_VIEW_FOLLOWS = contractChange("card-view-follows");
@@ -604,6 +606,9 @@ export function createCatalogDispatch({
         const place = cards.place(args[0] as string);
         const moved = place?.place === "inside" ? place.holder : (args[0] as string);
         trail(name, { title: cards.get(moved)?.title ?? moved }, actor);
+      } else if (name === "bring-back-note") {
+        const { card } = result as BringBackNoteResult;
+        if (card) trail(name, { title: services.supervisor.cards.get(card)?.title ?? card }, actor);
       } else if (name === "show-task") {
         // As show-card: the first mate's pointing is one feed line.
         if (actor.kind === "firstmate") {

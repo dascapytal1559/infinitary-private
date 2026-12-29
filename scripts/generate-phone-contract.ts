@@ -133,6 +133,8 @@ const cardRequests = {
   minimize: "inf:cards:minimize",
   // INF-2794: every live note's one button, Done or Got it.
   noteDone: "inf:cards:note-done",
+  // A note closed with Got it, brought back by its revert icon or the closed note's button.
+  bringBackNote: "inf:cards:bring-back",
   // INF-5445 piece 2: each open card's unsent draft, read at each welcome and changed once the captain pauses.
   drafts: "inf:cards:drafts", draft: "inf:cards:draft",
   // What a review button's model menu lists, read each time the captain opens it.
@@ -274,6 +276,10 @@ try {
   // keeps them for the same minute the home allows.
   const takeBackChange = "take-back-message";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${takeBackChange}.md`))) throw new Error(`No contract change ${takeBackChange}`);
+  // The phone lists it, so its home says which closed notes the captain may bring back, for the closed note's button.
+  const bringBackNoteChange = "bring-back-note";
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${bringBackNoteChange}.md`))) throw new Error(`No contract change ${bringBackNoteChange}`);
+  const { NOTE_UNDO_WINDOW_MS } = await runner.import<typeof import("../src/shared/noteReturn.ts")>(join(REPO_ROOT, "src/shared/noteReturn.ts"));
   // The phone lists it, so its home sends the look's crew grouping, and reads and sets it once its home lists it too.
   const crewGroupingChange = "crew-grouping";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${crewGroupingChange}.md`))) throw new Error(`No contract change ${crewGroupingChange}`);
@@ -414,6 +420,7 @@ try {
     "src/shared/homeUpdate.ts",
     "src/shared/workUpdate.ts",
     "src/shared/takeBack.ts",
+    "src/shared/noteReturn.ts",
     "src/core/secrets/approvals.ts",
     "src/core/secrets/bringCard.ts",
     "src/shared/integrations.ts",
@@ -492,6 +499,7 @@ public enum PhoneContract {
     public static let callAudioInRate = ${CALL_AUDIO_IN_RATE}
     public static let callAudioOutRate = ${CALL_AUDIO_OUT_RATE}
     public static let takeBackMessage = ${JSON.stringify(takeBackChange)}
+    public static let bringBackNote = ${JSON.stringify(bringBackNoteChange)}
     public static let ownThemesWorked = ${JSON.stringify(ownThemesChange)}
     public static let themeLooks = ${JSON.stringify(themeLooksChange)}
     public static let crewGrouping = ${JSON.stringify(crewGroupingChange)}
@@ -527,6 +535,7 @@ public enum PhoneContract {
     public static let shareHiddenWord = ${HIDDEN_WORD_MAX}
     public static let shareName = ${SHARED_NAME_MAX}
     public static let takeBackWindowMs: Double = ${TAKE_BACK_WINDOW_MS}
+    public static let noteUndoWindowMs: Double = ${NOTE_UNDO_WINDOW_MS}
     public static let cards = ${JSON.stringify(reads.cards)}
     public static let feed = ${JSON.stringify(reads.feed)}
     public static let hereWords = ${JSON.stringify([HERE.This, HERE.this])}

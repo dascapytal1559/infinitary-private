@@ -8,6 +8,7 @@ import type {
 } from "@shared/cards";
 import type { CrewResponse } from "@shared/crewResponses";
 import type { FmEvent } from "@shared/events";
+import type { AcceptedAsk } from "@shared/noteReturn";
 import type { KeptCardDraft } from "@shared/putOff";
 import type { StepRunner } from "../freeze/passSteps";
 import type { CardSliceRead } from "../storage/cardSearch";
@@ -134,9 +135,14 @@ export type CardServiceHost = {
   broadcastThread?: (thread: CardThread) => void;
   /**
    * The captain chose an action on a card or closed it: the message it may
-   * answer hears it (INF-1610, `AskEnding.captainResponded`).
+   * answer hears it (INF-1610, `AskEnding.captainResponded`). Answers the
+   * messages it accepted.
    */
-  captainResponded?: (card: Card, response: CardResponse, action?: string) => void;
+  captainResponded?: (
+    card: Card,
+    response: CardResponse,
+    action?: string,
+  ) => readonly AcceptedAsk[] | undefined;
   /**
    * A card was placed, revised or released onto the stage from its
    * close-out hold: a notice it answers may be taken back.

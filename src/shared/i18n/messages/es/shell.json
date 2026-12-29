@@ -112,6 +112,7 @@
   "shellGateWhere": "¿Dónde debo vivir? Elige una computadora que esté encendida el mayor tiempo posible.",
   "shellKeyReminderHint": "presiónala una vez y esto deja de salir",
   "shellKeyReminderNotTyping": "cuando no escribes",
+  "shellLastTurnBringBack": "Recuperar esta nota",
   "shellLastTurnFromCommand": "Desde {command}",
   "shellLastTurnInterrupted": "Interrumpido",
   "shellLastTurnPictureOnly": "Una imagen",

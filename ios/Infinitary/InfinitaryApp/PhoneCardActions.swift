@@ -197,6 +197,17 @@ extension PhoneCardPane {
         }
     }
 
+    static let bringBackID = "bring-back"
+
+    /// A closed note's Bring back: the same note returns to Home with its thread, or the line above says why it stays closed.
+    func bringBack() {
+        perform {
+            pending = Self.bringBackID
+            defer { pending = nil }
+            messageContext.restoring = try await session.bringBackNote(card.id)
+        }
+    }
+
     static let noteDoneID = "note-done"
 
     /// A live note's own button (INF-2794): the computer decides whether it closes the task (Done) or reads the note (Got it).

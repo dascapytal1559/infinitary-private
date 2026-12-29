@@ -125,6 +125,7 @@ describe("the command catalog", () => {
       "firstmate.reply",
       "call.mute", // The overlay has its own system-wide mute key.
       "message.take-back", // INF-6763: taking back the newest message is chosen by name; its icon sits beside the message.
+      "cards.bring-back-note", // INF-1296: reverting the last Got it is chosen by name; its icon sits beside the press.
       // INF-1988: the approved Runbooks tab and folder are chosen by name.
       "settings.runbooks",
       "runbooks.open-folder",
@@ -283,6 +284,7 @@ describe("the command catalog", () => {
       "call.hold",
       "call.mute", // INF-13692: the shell mutes the call on.
       "message.take-back", // INF-6763: the shell takes back the newest message.
+      "cards.bring-back-note", // INF-1296: the shell brings back the note of the newest Got it.
       // INF-1988: the shell opens the approved Runbooks tab and folder.
       "settings.runbooks",
       "runbooks.open-folder",

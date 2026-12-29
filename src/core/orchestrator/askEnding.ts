@@ -1,4 +1,5 @@
 import { type Card, mergeEffectOf } from "@shared/cards";
+import type { AcceptedAsk } from "@shared/noteReturn";
 import type { AskRecord } from "../storage/askStore";
 import type { TaskCoverageFields } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
@@ -552,16 +553,17 @@ export class AskEnding {
    * as settling it (#454, `CardThreads.settle`): it answers as the
    * captain's choice on that card would, so a decision that continues or
    * still asks mid-work answers nothing yet.
+   * Answers each message it accepted, which a Got it keeps to reverse.
    */
   captainResponded(
     card: Card,
     response: "choice" | "close" | "signed-off" | "settled",
     action?: string,
-  ): void {
+  ): AcceptedAsk[] {
     // A choice, a sign-off or a settled line while a reply waits accepts
     // nothing. Got it is a note's close: it accepts every other message, below.
-    if (card.awaiting === "answer" && response !== "close") return;
-    if (response === "close" && card.actions.length > 0) return;
+    if (card.awaiting === "answer" && response !== "close") return [];
+    if (response === "close" && card.actions.length > 0) return [];
     const pending = card.awaiting === "answer" ? this.host.pendingReply?.(card.id) : undefined;
     // Only a choice or a settled line reads its task's record: a close answers
     // without it, and a cold close must not read every covered task (INF-2278).
@@ -575,7 +577,8 @@ export class AskEnding {
       (response === "choice" || response === "settled") &&
       (card.continues || (card.asking && !terminalAnswer))
     )
-      return;
+      return [];
+    const accepted: AcceptedAsk[] = [];
     for (const thread of this.openThreads(true)) {
       // A choice on a decision about its work answers it; an acknowledged
       // note answers it only when shaped as its answer, not a note along the way.
@@ -584,8 +587,13 @@ export class AskEnding {
         response === "close" ? this.candidate(thread, card) : this.about(thread, card);
       if (!answers || this.host.shownAt(card) < thread.ask.at) continue;
       if (this.waitingReply(card, thread, pending)) continue;
-      this.host.tasks.capture.acceptAnswer(thread.ask.id, card.id);
+      const { id, answerCardId, acceptedAt } = thread.ask;
+      this.host.tasks.capture.acceptAnswer(id, card.id);
+      const before =
+        answerCardId && acceptedAt !== null ? { card: answerCardId, at: acceptedAt } : undefined;
+      accepted.push({ ask: id, ...(before ? { before } : {}) });
     }
+    return accepted;
   }
 
   /**

@@ -26,6 +26,8 @@
   "commandCallToggleWords": "voz, hablar, teléfono, conversar, colgar",
   "commandCancel": "Cerrar o volver",
   "commandCancelWords": "cancelar, escape, atrás",
+  "commandCardsBringBackNote": "Revertir tu último «Entendido»",
+  "commandCardsBringBackNoteWords": "revertir, deshacer, entendido, recuperar, reabrir, nota, tarjeta",
   "commandCardsCaptureAllow": "Permitir la cámara y el micrófono de la tarjeta",
   "commandCardsCaptureAllowWords": "tarjeta, cámara, micrófono, video, grabar, captura, permitir, activar",
   "commandCardsCaptureNotNow": "Rechazar la cámara y el micrófono de la tarjeta",

@@ -2235,6 +2235,14 @@
                           "bytes"
                         ]
                       }
+                    },
+                    "bringBack": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "takenBack": {
+                      "type": "boolean",
+                      "const": true
                     }
                   },
                   "required": [
@@ -48168,6 +48176,10 @@
                   }
                 }
               },
+              "bringBack": {
+                "type": "boolean",
+                "const": true
+              },
               "messages": {
                 "type": "array",
                 "items": {
@@ -49153,6 +49165,33 @@
         "required": [
           "ok"
         ]
+      }
+    },
+    "inf:cards:bring-back": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "maxLength": 256
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "card": {
+            "type": "string"
+          },
+          "refusal": {
+            "type": "string"
+          }
+        }
       }
     },
     "inf:cards:seen": {
@@ -55608,6 +55647,10 @@
                   }
                 }
               },
+              "bringBack": {
+                "type": "boolean",
+                "const": true
+              },
               "messages": {
                 "type": "array",
                 "items": {
@@ -57886,6 +57929,10 @@
                 }
               }
             }
+          },
+          "bringBack": {
+            "type": "boolean",
+            "const": true
           },
           "messages": {
             "type": "array",

@@ -96,6 +96,11 @@
   font-size: var(--text-xs);
 }
 
+/* On the bubble's middle, where the row's words sit on their baseline. */
+.conversation-bring-back {
+  align-self: center;
+}
+
 .conversation-bubble {
   box-sizing: border-box;
   max-width: 82%;

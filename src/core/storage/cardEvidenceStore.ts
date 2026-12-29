@@ -12,6 +12,7 @@ import {
 import { cardWrittenText } from "@shared/cardWrittenText";
 import { atOnce, type Parts } from "../turnParts";
 import type { AppDatabase } from "./db";
+import { returnedOfferAt } from "./noteReturnRead";
 import { prepared } from "./statements";
 
 export const ACTION_OBSERVATIONS =
@@ -510,7 +511,9 @@ export class CardEvidenceStore {
    * counts, and of its current update once one was released, or of an update
    * in its quiet run (`QuietUpdates.through`), since an older sighting cannot
    * prove the latest answer was read (docs/card-evidence.md);
-   * a lifecycle its own author withdrew never counts.
+   * a lifecycle its own author withdrew never counts. A sighting of a note
+   * brought back counts as one from before it closed, when its words were
+   * last offered.
    */
   seenCards(taskId: string): { cardId: string; at: number }[] {
     const rows = this.db
@@ -566,7 +569,10 @@ export class CardEvidenceStore {
           : row.offer_id !== version.offerId
       )
         continue;
-      seen.set(row.card_id, Math.max(seen.get(row.card_id) ?? 0, row.recorded_at));
+      const at =
+        (row.offer_id ? returnedOfferAt(this.db, row.card_id, row.offer_id) : undefined) ??
+        row.recorded_at;
+      seen.set(row.card_id, Math.max(seen.get(row.card_id) ?? 0, at));
     }
     return [...seen].map(([cardId, at]) => ({ cardId, at }));
   }

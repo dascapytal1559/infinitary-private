@@ -27,6 +27,7 @@ import { deviceMakeSchema } from "./deviceArrival.ts";
 import { cardEndedSchema } from "./endedCard.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { englishOf, said, saidMark, saidPartSchema, saidSchema, wordSaid } from "./i18n/said.ts";
+import { gotItRecordSchema } from "./noteReturn.ts";
 import { pastCarriedSchema } from "./pastCarried.ts";
 import { putOffUntilSchema } from "./putOff.ts";
 import { reasoningSchema, reasoningWord } from "./reasoning.ts";
@@ -1274,6 +1275,8 @@ export const pastCardSchema = z.strictObject({
   answers: cardAnswersSchema,
   /** What went with the closing choice besides its words; absent when it sent nothing else. */
   carried: pastCarriedSchema.optional(),
+  /** The captain closed this note with Got it and may bring it back (`inf:cards:bring-back`). */
+  bringBack: z.literal(true).optional(),
   messages: z.array(cardMessageSchema),
 });
 export type PastCard = z.infer<typeof pastCardSchema>;
@@ -1632,6 +1635,14 @@ export const cardAvailabilityPayloadSchema = z.strictObject({
   replaces: z.string().optional(),
   lifecycle: z.enum(["started", "reopened", "legacy-initial-snapshot"]).optional(),
   predecessor: z.string().optional(),
+  /** The press of Got it this lifecycle reverses, by its observation id (docs/card-evidence.md). */
+  undoes: z.string().optional(),
+  /**
+   * On a lifecycle the captain opened by bringing a note back: when its words
+   * were last offered before that. A message sent since is one the note was
+   * not shown for (docs/task-capture.md, "A card that can answer it").
+   */
+  offeredAt: z.number().int().nonnegative().optional(),
 });
 
 export { type ChoiceCarriedRecord, choiceCarriedRecordSchema };
@@ -1672,6 +1683,8 @@ export const cardActionPayloadSchema = z.strictObject({
   carried: choiceCarriedRecordSchema.optional(),
   /** The app's automatic choice: the Decision cards value, whose it was and the repository (docs/fleet.md). */
   automatic: automaticChoiceRecordSchema.optional(),
+  /** What a note's Got it recorded besides its close; absent on every other press and on older ones. */
+  gotIt: gotItRecordSchema.optional(),
 });
 
 /**
