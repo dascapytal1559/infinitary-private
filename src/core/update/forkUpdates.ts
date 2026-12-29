@@ -12,6 +12,7 @@ import {
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { AppFollowResult } from "@shared/appFollow";
+import { settingFrom } from "@shared/envSettings";
 import * as m from "@shared/i18n/messages.generated";
 import type {
   ForkUpdate,
@@ -23,6 +24,7 @@ import type {
 import { UPDATE_LATER, UPDATE_PROBLEMS } from "@shared/updateWords";
 import { z } from "zod";
 import { holderAlive } from "../helper/lock";
+import type { HostAppInfo } from "../host";
 import { hostEnv } from "../hostEnv";
 import { git } from "../workspace/git";
 import type { InstalledUpdateChecker } from "./updateChecker";
@@ -177,6 +179,35 @@ const mainHolds = (repo: string, commit: string): Promise<boolean> =>
     () => false,
   );
 
+/**
+ * The bundle folder whose build the app's updater reads. A run that is not
+ * the packaged app may stand one in.
+ */
+export function forkResourcesOf(
+  app: Pick<HostAppInfo, "packaged"> & Partial<Pick<HostAppInfo, "resourcesDir">>,
+  env: NodeJS.ProcessEnv,
+): string | undefined {
+  return (!app.packaged && settingFrom(env, "UPDATE_FORK_RESOURCES")?.trim()) || app.resourcesDir;
+}
+
+/**
+ * Tells the go-live script that installed this build that it started. Without
+ * it the script puts the old app and the record back; with it the script is
+ * done, and a failure after it is never undone. So the app calls this once,
+ * past the last early exit of its start, and only in the program that runs the
+ * crew or in a window with no first mate of its own computer behind it.
+ */
+export async function noteForkStarted(
+  app: Pick<HostAppInfo, "packaged" | "resourcesDir" | "userDataDir">,
+): Promise<void> {
+  const resources = forkResourcesOf(app, process.env);
+  const build = resources ? readForkBuild(resources, app.userDataDir) : null;
+  if (!build) return;
+  const builds = buildsOf(app.userDataDir);
+  await mkdir(builds, { recursive: true });
+  await writeFile(join(builds, "running.json"), `${JSON.stringify({ commit: build.commit })}\n`);
+}
+
 /** Where the fork build at `resourcesDir` was built to install, or null for any other app. */
 export function forkInstallPath(resourcesDir: string): string | null {
   return forkBuildIn(resourcesDir)?.installPath ?? null;
@@ -226,13 +257,6 @@ export type ForkUpdateOptions = {
   channel: () => UpdateChannel;
   /** Saves the crew's work before the copy is replaced (`createUpdateSaving`). */
   saving: UpdateSaving;
-  /**
-   * True in the program whose start says a build it installed opened the
-   * saved data: the one that runs the crew, or a window with no first mate of
-   * its own computer behind it. `go-live.sh` goes back to the old app
-   * without it.
-   */
-  reportsStart?: boolean;
   /** Says a build is ready, where this computer can. */
   notify?: (words: string) => void;
   everyMs?: number;
@@ -289,9 +313,6 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
   let problem: string | undefined;
 
   mkdirSync(builds, { recursive: true });
-  // The script waits for this: the build it installed has opened the saved data.
-  if (options.reportsStart)
-    writeFileSync(join(builds, "running.json"), `${JSON.stringify({ commit: build.commit })}\n`);
   const last = readKept(lastSchema, join(builds, "last.json"));
   if (last && last.outcome !== "installed" && last.commit !== build.commit) {
     problem =

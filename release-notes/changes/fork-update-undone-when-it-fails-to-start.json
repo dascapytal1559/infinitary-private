@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-update-undone-when-it-fails-to-start",
+      "kind": "fix",
+      "title": "The fork's own updater",
+      "body": "An update that fails while it opens your saved work is now undone: the old app and your saved work come back by themselves. A new build has three minutes to start before that.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

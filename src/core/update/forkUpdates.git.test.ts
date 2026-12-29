@@ -88,14 +88,13 @@ async function fork() {
     resuming: () => [],
   };
   const notify = vi.fn();
-  const start = (everyMs = 60 * 60 * 1000, commit = installed, reportsStart = true) => {
+  const start = (everyMs = 60 * 60 * 1000, commit = installed) => {
     const checker = createForkUpdateChecker({
       build: { commit, repo, installPath },
       currentVersion: "0.8.17",
       dataDir,
       channel: () => "stable",
       saving: createUpdateSaving(work),
-      reportsStart,
       notify,
       everyMs,
     });
@@ -804,17 +803,6 @@ describe("the fork's updater following the home's version", { timeout: 30_000 },
       failed: m.updateForkNotInstalled({ commit: short(next) }),
     });
     expect(f.buildsMade()).toBe(1);
-  });
-
-  // go-live.sh goes back to the old app unless the new one writes this.
-  it("says it started only in the program that reports for the build", async () => {
-    const f = await released();
-    f.start(undefined, f.installed, false);
-    expect(existsSync(join(f.builds, "running.json"))).toBe(false);
-    f.start();
-    expect(JSON.parse(readFileSync(join(f.builds, "running.json"), "utf8"))).toEqual({
-      commit: f.installed,
-    });
   });
 });
 

@@ -38,8 +38,10 @@ SIGN_IDENTITY="${FORK_SIGN_IDENTITY:-}"
 # "Moving releases to another Apple team"). `certificate 1` with this field is
 # Apple's issuer of development certificates.
 FORK_REQUIREMENT="identifier \"com.getinfinitary.infinitary\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.1] exists and certificate leaf[subject.OU] = \"$SIGN_TEAM\""
-# How long a build that was just installed has to say its first mate started.
-START_SECONDS="${FORK_START_SECONDS:-60}"
+# How long a build that was just installed has to say it started. A healthy one
+# took 135 s on a busy Mac; upstream waits as long (`UPDATE_RETURN_MS`,
+# src/shared/workUpdate.ts).
+START_SECONDS="${FORK_START_SECONDS:-180}"
 # Where the app's updater reads which step its build is at (src/core/update/forkUpdates.ts).
 BUILD_PROGRESS="${FORK_BUILD_PROGRESS:-}"
 # How many different old apps an update leaves, the one it just copied
@@ -314,7 +316,8 @@ start_app() {
   open -a "$INSTALL_PATH"
 }
 
-# The new build's first mate writes this once it has opened the saved data.
+# The new build writes this once its start is done, past opening the saved data
+# (`noteForkStarted` in src/core/update/forkUpdates.ts).
 started() {
   local commit=$1 builds=$2 waited=0
   while [ "$waited" -lt "$START_SECONDS" ]; do

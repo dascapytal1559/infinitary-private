@@ -23,7 +23,12 @@ import { thisDeviceSystem } from "../platform";
 import { ACTIVE_MARK_HEADER, type ActiveMarks, createActiveMarks } from "./activeMark";
 import { type ChannelPolicy, lockedChannel } from "./channelLock";
 import { DEV_STARTER_SETTING, readStarterSession } from "./devStarter";
-import { createForkUpdateChecker, forkInstallPath, readForkBuild } from "./forkUpdates";
+import {
+  createForkUpdateChecker,
+  forkInstallPath,
+  forkResourcesOf,
+  readForkBuild,
+} from "./forkUpdates";
 import {
   createLinuxInstaller,
   INSTALLS_IN_APP,
@@ -1002,11 +1007,6 @@ export type InstalledUpdateCheckerOptions = {
    * channel"); absent, nothing locks it.
    */
   policy?: ChannelPolicy;
-  /**
-   * The program whose start a build of the fork waits to hear after it
-   * installs (`reportsStart` in ./forkUpdates.ts).
-   */
-  reportsStart?: boolean;
   /** Says a build of the fork is ready, on this computer. */
   notify?: (words: string) => void;
 };
@@ -1069,10 +1069,8 @@ export function createInstalledUpdateChecker(
       ...(options.endForInstaller ? { end: options.endForInstaller } : {}),
       openExternal: options.openExternal,
     });
-  // A build of the fork (FORK.md) updates from the main it was built from. A
-  // run that is not the packaged app may stand one in.
-  const forkResources =
-    (!app.packaged && settingFrom(env, "UPDATE_FORK_RESOURCES")?.trim()) || app.resourcesDir;
+  // A build of the fork (FORK.md) updates from the main it was built from.
+  const forkResources = forkResourcesOf(app, env);
   const fork = forkResources ? readForkBuild(forkResources, app.userDataDir) : null;
   if (fork)
     return createForkUpdateChecker({
@@ -1081,7 +1079,6 @@ export function createInstalledUpdateChecker(
       dataDir: app.userDataDir,
       channel: () => policyChannel() ?? resolveUpdateChannel(app.userDataDir, currentVersion),
       saving: createUpdateSaving(options.work),
-      ...(options.reportsStart ? { reportsStart: true } : {}),
       ...(options.notify ? { notify: options.notify } : {}),
     });
   const installation = options.macDriver?.installation;
