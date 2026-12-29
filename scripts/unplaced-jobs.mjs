@@ -1,6 +1,6 @@
 /**
- * A merge batch's jobs GitHub never placed on a runner (docs/testing.md, "A
- * job GitHub never placed").
+ * A merge batch's or a pushed branch's jobs GitHub never placed on a runner
+ * (docs/testing.md, "A job GitHub never placed").
  *
  * GitHub's own Macs run the batch's native tests and parallel journeys (the
  * `native` kind, docs/testing.md "Each Mac job's kind and size"). When GitHub
@@ -20,10 +20,14 @@
  * batch's own stop - reruns nothing, and the batch's repair reads the run as
  * before: a rerun answers none of those.
  *
+ * A branch check (ci.yml) that ends is read the same way: its Unit tests (Mac)
+ * is a merge's Mac proof of the Mac-only tests a change reaches, so a Mac
+ * GitHub never gives it would hold that merge on a check that judged nothing.
+ *
  * It asks only while the run's attempt is below LAST_ATTEMPT, only while the
- * batch's pull request is open at the run's version, and never once the run
- * is running again or has a newer attempt, so a repair's own rerun is never
- * doubled. Main's check, an alpha cut and an outside pull request are never
+ * batch's pull request is open, or the branch stands, at the run's version, and
+ * never once the run is running again or has a newer attempt, so a repair's own
+ * rerun is never doubled. Main's check, an alpha cut and an outside pull request are never
  * read here: a main check is never retried (the captain's direction), and an
  * outside run waits for a review's pass (scripts/intake/start-checks.mjs).
  *
@@ -41,6 +45,27 @@ export const NEVER_PLACED = "The job was not acquired by Runner of type hosted";
 export const LAST_ATTEMPT = 3;
 
 const PASSED = new Set(["success", "skipped"]);
+
+/** The branches whose own check this reruns: a task's, by its name now or from before, and a check-only one. */
+const CHECKED_BRANCHES = ["inf/", "fm/task-", "tmp/"];
+
+/** Whether `run` is the branch check of a branch of `repository` itself, started by its push or by hand. */
+export const isBranchCheckRun = (run, repository) =>
+  run.path === ".github/workflows/ci.yml" &&
+  (run.event === "push" || run.event === "workflow_dispatch") &&
+  CHECKED_BRANCHES.some((prefix) => (run.head_branch ?? "").startsWith(prefix)) &&
+  run.head_repository?.full_name === repository &&
+  run.repository?.full_name === repository;
+
+/** The commit a branch holds now, or undefined once it is deleted. */
+async function branchHead({ github, owner, repo, branch }) {
+  try {
+    return (await github.rest.repos.getBranch({ owner, repo, branch })).data.commit.sha;
+  } catch (error) {
+    if (error.status === 404) return undefined;
+    throw error;
+  }
+}
 
 /** A job's own name, the innermost level of GitHub's full name. */
 const own = (job) => String(job.name).split(" / ").at(-1);
@@ -106,26 +131,33 @@ export async function judge({ github, owner, repo, run, attempt }) {
   const repository = `${owner}/${repo}`;
   const label = `Run ${Number(run.id)}, attempt ${attempt}`;
   const none = (reason, words, unplaced = []) => ({ act: "none", reason, unplaced, words });
-  if (!isBatchPullRun(run, repository))
-    return none("not-batch", `${label} is not a batch pull request's own run, so nothing reruns.`);
+  const batch = isBatchPullRun(run, repository);
+  if (!batch && !isBranchCheckRun(run, repository))
+    return none("not-batch", `${label} is neither a batch pull request's own run nor a branch check, so nothing reruns.`);
+  const repair = batch ? "the batch's repair" : "the branch's task";
   const { unplaced, others } = await unplacedJobs({ github, owner, repo, runId: run.id, attempt });
   if (unplaced.length === 0 && others.length === 0)
     return none("passed", `${label} passed every job, so nothing reruns.`);
   if (unplaced.length === 0)
-    return none("ended", `${label} has no job GitHub never placed, so nothing reruns; its repair reads it.`);
+    return none("ended", `${label} has no job GitHub never placed, so nothing reruns; ${repair} reads it.`);
   const never = `GitHub never placed these jobs on a runner:\n\n${listed(unplaced)}\n\n`;
   if (others.length > 0)
     return none(
       "others",
-      `${label}: ${never}These jobs ended another way, which a rerun does not answer, so nothing reruns and the batch's repair reads the run:\n\n${listed(others)}`,
+      `${label}: ${never}These jobs ended another way, which a rerun does not answer, so nothing reruns and ${repair} reads the run:\n\n${listed(others)}`,
       unplaced,
     );
   if (attempt >= LAST_ATTEMPT)
     return none(
       "limit",
-      `${label}: ${never}It is the run's attempt ${attempt}, and a run reruns itself only until attempt ${LAST_ATTEMPT}, so nothing reruns and the batch's repair reads the run.`,
+      `${label}: ${never}It is the run's attempt ${attempt}, and a run reruns itself only until attempt ${LAST_ATTEMPT}, so nothing reruns and ${repair} reads the run.`,
       unplaced,
     );
+  const rerun = {
+    act: "rerun",
+    unplaced,
+    words: `${label}: ${never}Every other job passed or skipped, so this run asked GitHub to rerun its failed jobs on the same machines, as attempt ${attempt + 1}.`,
+  };
   const { data: now } = await github.rest.actions.getWorkflowRun({ owner, repo, run_id: run.id });
   if (now.run_attempt !== attempt || now.status !== "completed")
     return none(
@@ -133,6 +165,11 @@ export async function judge({ github, owner, repo, run, attempt }) {
       `${label}: ${never}The run has run again since (attempt ${Number(now.run_attempt)}, ${now.status}), so nothing more reruns.`,
       unplaced,
     );
+  if (!batch) {
+    if ((await branchHead({ github, owner, repo, branch: run.head_branch })) !== run.head_sha)
+      return none("moved", `${label}: ${never}The branch no longer holds this version, so nothing reruns.`, unplaced);
+    return rerun;
+  }
   const pulls = await github.paginate(github.rest.pulls.list, {
     owner,
     repo,
@@ -146,11 +183,7 @@ export async function judge({ github, owner, repo, run, attempt }) {
       `${label}: ${never}The batch's pull request is no longer open at this version, so nothing reruns.`,
       unplaced,
     );
-  return {
-    act: "rerun",
-    unplaced,
-    words: `${label}: ${never}Every other job passed or skipped, so this run asked GitHub to rerun its failed jobs on the same machines, as attempt ${attempt + 1}.`,
-  };
+  return rerun;
 }
 
 /**

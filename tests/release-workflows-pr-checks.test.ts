@@ -346,6 +346,11 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       'node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --windows',
     );
     gated.push(windowsTests);
+    // INF-1295: it names the Mac-only tests the change reaches without editing them, which
+    // mac-tests runs on GitHub's Mac (tests/unit-repeats-workflow.test.ts).
+    const macTests = ci.jobs["journeys-list"]?.steps.find((step) => step.id === "mac-tests");
+    expect(macTests?.run).toBe('node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --mac');
+    gated.push(macTests);
     // INF-18127's development review: journeys-list also says which path-listed
     // checks the change's own files start (tests/own-files-checks.test.ts).
     const ownFiles = ci.jobs["journeys-list"]?.steps.find((step) => step.id === "own-files");
@@ -445,8 +450,8 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     // INF-2915's plan: the critical path is a step of the build check, so
     // ci.yml calls only journeys.yml, for the journeys the change's chooser
     // lists, windows.yml, for the Windows-only tests it reaches
-    // (INF-16142's fix 3), and the four checks a push starts for its own
-    // files, beside the branch check.
+    // (INF-16142's fix 3), verify.yml, for the Mac-only ones (INF-1295), and
+    // the four checks a push starts for its own files, beside the branch check.
     // INF-17868's stand-ins call workflows that do no work (tests/job-order.test.ts).
     expect(Object.keys(ci.calls).filter((id) => !id.startsWith("job-order"))).toEqual([
       "journeys",
@@ -455,6 +460,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       "docs-site",
       "worker-environments",
       "windows-tests",
+      "mac-tests",
     ]);
     // Every machine installs from the lockfile before it runs anything but a
     // change's base, notes, size headroom and paths steps, git and plain Node that need no
@@ -509,9 +515,15 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
           ? [
               count?.run,
               `bash scripts/languages-on-main.sh ${from}`,
-              // A pushed task branch posts the statuses its journeys and Linux packages hold, says which path-listed checks its own files start and lists its Windows-only tests; a pull request has none.
+              // A pushed task branch posts the statuses its journeys and Linux packages hold, says which path-listed checks its own files start and lists its Windows-only and Mac-only tests; a pull request has none.
               ...(eventName === "push"
-                ? [journeyStatus?.run, packageStatus?.run, ownFiles?.run, windowsTests?.run]
+                ? [
+                    journeyStatus?.run,
+                    packageStatus?.run,
+                    ownFiles?.run,
+                    windowsTests?.run,
+                    macTests?.run,
+                  ]
                 : []),
               // Each part that starts at once counts the parts, and a change
               // of one part runs nothing more there.
@@ -1683,6 +1695,7 @@ describe("the journeys the change requests (ci.yml, journeys.yml)", () => {
       "build",
       "journeys",
       "windows-tests",
+      "mac-tests",
     ];
     expect([...(hold?.needs ?? [])].sort()).toEqual([...branchCheck].sort());
     expect(hold?.steps?.[0]?.with?.script).toContain(`context: status`);
@@ -1698,7 +1711,7 @@ describe("the journeys the change requests (ci.yml, journeys.yml)", () => {
               {
                 result:
                   results[id] ??
-                  (id === "reached-tests-wide-parts" || id === "windows-tests"
+                  (["reached-tests-wide-parts", "windows-tests", "mac-tests"].includes(id)
                     ? "skipped"
                     : "success"),
                 outputs: id === "journeys-list" ? { journeys } : {},
@@ -1719,6 +1732,8 @@ describe("the journeys the change requests (ci.yml, journeys.yml)", () => {
     expect(holds("3", { "journeys-list": "failure" })).toBe(false);
     expect(holds("3", { "windows-tests": "success" })).toBe(true);
     expect(holds("3", { "windows-tests": "failure" })).toBe(false);
+    expect(holds("3", { "mac-tests": "success" })).toBe(true);
+    expect(holds("3", { "mac-tests": "failure" })).toBe(false);
   });
 
   it("marks the change proved only after a covering request's journey jobs all passed", () => {

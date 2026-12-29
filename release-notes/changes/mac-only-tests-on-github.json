@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "mac-only-tests-on-github",
+      "reason": "Internal: the Mac-only tests a change reaches without editing them run on GitHub's Mac beside its branch check, no longer on the Mac the change is built on; nothing a person sees in the app changes."
+    }
+  ]
+}

@@ -67,6 +67,12 @@ const alpha107 = JSON.parse(
   readFileSync(new URL("./fixtures/unplaced-jobs/alpha-run-107.json", import.meta.url), "utf8"),
 ) as Fixture;
 
+// Branch check 396 (run 52148292290): GitHub never placed its journeys' Mac, and one browser group failed. Recorded
+// the same way, with the repository's name written as the other recordings name it.
+const branch396 = JSON.parse(
+  readFileSync(new URL("./fixtures/unplaced-jobs/branch-check-396.json", import.meta.url), "utf8"),
+) as Fixture;
+
 const project = { owner: "infinitary-labs", repo: "infinitary-apps" };
 const UNPLACED_91 = 139100151348;
 
@@ -87,11 +93,13 @@ function gitHub(
       head: { sha: string };
     }[],
     refuse = null as null | { after: Partial<Run> },
+    branch = given.run.head_sha as string | null,
   } = {},
 ) {
   const annotationsRead: number[] = [];
   const reruns: unknown[] = [];
   const pullsAsked: unknown[] = [];
+  const branchesAsked: unknown[] = [];
   let current = now;
   const github = {
     rest: {
@@ -128,6 +136,13 @@ function gitHub(
           };
         },
       },
+      repos: {
+        getBranch: async (params: unknown) => {
+          branchesAsked.push(params);
+          if (branch === null) throw Object.assign(new Error("Branch not found"), { status: 404 });
+          return { data: { commit: { sha: branch } } };
+        },
+      },
       pulls: {
         list: async (params: unknown) => {
           pullsAsked.push(params);
@@ -138,7 +153,7 @@ function gitHub(
     paginate: async <T>(list: (params: T) => Promise<{ data: unknown[] }>, params: T) =>
       (await list(params)).data,
   };
-  return { github, annotationsRead, reruns, pullsAsked };
+  return { github, annotationsRead, reruns, pullsAsked, branchesAsked };
 }
 
 function core() {
@@ -681,23 +696,82 @@ describe("each reading of the Mac lanes GitHub never placed waits out GitHub not
   });
 });
 
+// INF-1295: a branch check's Unit tests (Mac) is a merge's Mac proof, so a Mac GitHub never gave it is asked for again.
+describe("a branch check's jobs GitHub never placed on a runner", () => {
+  const FAILED_GROUP = 161253028945;
+  const UNPLACED_396 = 161270674214;
+  // The recording with its one failed test group passing, which leaves the Mac GitHub never placed.
+  const onlyUnplaced: Fixture = {
+    ...branch396,
+    jobs: branch396.jobs.map((each) =>
+      each.id === FAILED_GROUP ? { ...each, conclusion: "success" } : each,
+    ),
+  };
+
+  it("reruns the run's failed jobs when the branch still holds the version", async () => {
+    const api = gitHub(onlyUnplaced);
+    const reported = await runWorkflow(api, { run: onlyUnplaced.run });
+    expect(api.reruns).toEqual([{ ...project, run_id: 52148292290 }]);
+    expect(api.branchesAsked).toEqual([
+      { ...project, branch: "inf/put-direction-on-top-of-a-tasks-record-waits-on-0cb6" },
+    ]);
+    expect(api.pullsAsked).toEqual([]);
+    expect(reported.notices[0]).toContain(
+      `- Branch push · Selected app journeys (Mac) (job ${UNPLACED_396})`,
+    );
+  });
+
+  it("reruns nothing beside a failed test group, which the branch's task repairs", async () => {
+    const api = gitHub(branch396);
+    const reported = await runWorkflow(api, { run: branch396.run });
+    expect(api.reruns).toEqual([]);
+    expect(reported.summary.text[0]).toContain("the branch's task reads the run");
+    expect(reported.summary.text[0]).toContain(`(job ${FAILED_GROUP})`);
+  });
+
+  it.each([
+    ["holds a newer version", "f".repeat(40)],
+    ["is deleted", null],
+  ])("reruns nothing once the branch %s", async (_how, branch) => {
+    const api = gitHub(onlyUnplaced, { branch });
+    const reported = await runWorkflow(api, { run: onlyUnplaced.run });
+    expect(api.reruns).toEqual([]);
+    expect(reported.summary.text[0]).toContain("The branch no longer holds this version");
+  });
+
+  it("reads no job of a run on main or of another person's pull request", async () => {
+    for (const changed of [
+      { head_branch: "main" },
+      { event: "pull_request" },
+      { head_repository: { full_name: "octo-contributor/infinitary-apps" } },
+    ]) {
+      const run = { ...onlyUnplaced.run, ...changed };
+      const api = gitHub({ ...onlyUnplaced, run });
+      await runWorkflow(api, { run });
+      expect(api.reruns).toEqual([]);
+      expect(api.annotationsRead).toEqual([]);
+    }
+  });
+});
+
 describe("unplaced-jobs.yml", () => {
   const text = readFileSync(
     new URL("../.github/workflows/unplaced-jobs.yml", import.meta.url),
     "utf8",
   );
 
-  it("starts when a batch pull request's check ends, or by hand", () => {
+  it("starts when a batch pull request's check or a branch check ends, or by hand", () => {
     expect(Object.keys(workflow.on).toSorted()).toEqual(["workflow_dispatch", "workflow_run"]);
-    expect(workflow.on.workflow_run).toEqual({ workflows: ["batch"], types: ["completed"] });
+    expect(workflow.on.workflow_run).toEqual({ workflows: ["batch", "ci"], types: ["completed"] });
     // workflow_run matches a workflow by its name: line, not its file.
     expect(
       (loadYamlFile(".github/workflows/batch-pull-request.yml") as { name: string }).name,
     ).toBe("batch");
+    expect((loadYamlFile(".github/workflows/ci.yml") as { name: string }).name).toBe("ci");
     expect(workflow.concurrency["cancel-in-progress"]).toBe(false);
   });
 
-  it("runs only for a batch pull request's own run that did not pass, or by hand", () => {
+  it("runs only for a batch pull request's own run or a branch check that did not pass, or by hand", () => {
     const ended = (run: Record<string, unknown>) => ({
       github: {
         event_name: "workflow_run",
@@ -724,6 +798,14 @@ describe("unplaced-jobs.yml", () => {
     ).toBe(false);
     expect(workflowValue(job.if, ended({ head_branch: "inf/some-change" }))).toBe(false);
     expect(workflowValue(job.if, ended({ event: "push" }))).toBe(false);
+    const branch = (run: Record<string, unknown>) =>
+      ended({ event: "push", head_branch: branch396.run.head_branch, ...run });
+    expect(workflowValue(job.if, branch({}))).toBe(true);
+    expect(
+      workflowValue(job.if, branch({ event: "workflow_dispatch", head_branch: "tmp/sync" })),
+    ).toBe(true);
+    expect(workflowValue(job.if, branch({ conclusion: "success" }))).toBe(false);
+    expect(workflowValue(job.if, branch({ head_branch: "main" }))).toBe(false);
     expect(workflowValue(job.if, { github: { event_name: "workflow_dispatch" } })).toBe(true);
   });
 

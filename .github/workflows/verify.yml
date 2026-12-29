@@ -115,16 +115,24 @@ on:
         default: false
       # The live pi.dev catalog probe's place in the Mac unit lane
       # (scripts/mac-unit-tests.ts, LIVE_CATALOG_PROBE): pi.dev serving a newer
-      # model fails it with no change at fault. The swept batch's calls pass
-      # warn, a step of its own that warns and never fails the lane; an alpha
-      # that reuses a batch's or main's Mac lanes passes only, the probe alone
-      # as its gate (release.yml's live-catalog job); every other call gates on
-      # it in the unit step (docs/testing.md, "The swept batch").
+      # model fails it with no change at fault. The swept batch's calls and the
+      # branch check's (ci.yml's mac-tests) pass warn, a step of its own that
+      # warns and never fails the lane; an alpha that reuses a batch's or main's
+      # Mac lanes passes only, the probe alone as its gate (release.yml's
+      # live-catalog job); every other call gates on it in the unit step
+      # (docs/testing.md, "The swept batch").
       live_catalog:
         description: Where the Mac unit lane runs the live pi.dev catalog probe - gate (in the unit step), warn (a step of its own that only warns) or only (the probe alone, as the unit step)
         required: false
         type: string
         default: gate
+      # Only the branch check's call takes it (ci.yml's mac-tests,
+      # docs/testing/edited-tests.md).
+      mac_unit_files:
+        description: The Mac unit test files to run alone in the Mac unit lane, separated by spaces, each listed in scripts/mac-unit-tests.ts; empty runs every listed one
+        required: false
+        type: string
+        default: ''
       # Only main.yml's and contributors.yml's calls and an alpha cut's take
       # it (docs/testing.md, "Main's desktop release check"; docs/alpha.md,
       # "Failed alpha checks"): their runs have no verdict job, so a group
@@ -626,17 +634,21 @@ jobs:
         continue-on-error: ${{ inputs.confirm_lanes_in_group == true }}
         env:
           LIVE_CATALOG: ${{ (inputs.live_catalog == 'warn' || inputs.live_catalog == 'only') && inputs.live_catalog || 'gate' }}
+          NAMED: ${{ inputs.mac_unit_files }}
         # pipefail: the step fails when the tests do, not when the tee does.
         run: |
           set -o pipefail
-          mac_tests="$(node scripts/mac-unit-tests.ts --live-catalog "$LIVE_CATALOG")"
+          mac_tests="$(node scripts/mac-unit-tests.ts --live-catalog "$LIVE_CATALOG" --named "$NAMED")"
+          # With no file named, pnpm test would run the whole suite.
+          if [ -z "$mac_tests" ]; then echo "The live catalog probe is the only file named; the next step runs it."; exit 0; fi
           pnpm test $mac_tests 2>&1 | tee "$RUNNER_TEMP/lane-tests.log"
-      # A swept batch's live pi.dev catalog probe (inputs.live_catalog warn):
-      # its failure is a warning on the run and its summary, never the lane's,
-      # and its log stays out of lane-tests.log, so no confirm reruns it.
+      # A swept batch's or a branch check's live pi.dev catalog probe
+      # (inputs.live_catalog warn): its failure is a warning on the run and its
+      # summary, never the lane's, and its log stays out of lane-tests.log, so
+      # no confirm reruns it.
       - id: live-catalog
         name: Live pi.dev catalog probe (warns, never holds the batch)
-        if: ${{ !cancelled() && matrix.lane == 'mac-unit' && steps.install.outcome == 'success' && inputs.live_catalog == 'warn' }}
+        if: ${{ !cancelled() && matrix.lane == 'mac-unit' && steps.install.outcome == 'success' && inputs.live_catalog == 'warn' && (!inputs.mac_unit_files || contains(inputs.mac_unit_files, 'src/core/pi/piCatalogProbe.test.ts')) }}
         # The probe's own limit is a minute (piCatalogProbe.test.ts), so only
         # a stalled runner reaches this one.
         timeout-minutes: 10

@@ -65,7 +65,13 @@ Record the version, selection reasons, files or parts, required platforms or dev
   except on a conflict repair ("A conflict repair's gate");
   only one that check cannot prove also runs three on a Mac (`docs/testing/edited-tests.md`).
   A run where every round passed keeps its pass in the working copy's git folder, never in a commit: the working copy's tree as the run started and the selection that passed (`scripts/unit-repeats-pass.ts`).
-  A later run reads what changed between that tree and the working copy and runs only what those changes reach: an edited test whose content changed, or that was not among the edited tests that passed, gets its three fresh rounds; an edited test whose content is as it passed but which reads a changed file runs once; an unedited reader runs once when it changed, reads a changed file by the same selector, or was not in the passing selection; the rest stand, and the run's output names the pass it reuses.
+  A later run reads what changed between that tree and the working copy and runs only what those changes reach:
+  an edited test whose content changed,
+  or that was not among the edited tests that passed,
+  gets its three fresh rounds;
+  an edited test whose content is as it passed but which reads a changed file runs once;
+  the rest stand,
+  and the run's output names the pass it reuses.
   A change to `package.json`, `pnpm-lock.yaml`, `vitest.config.ts` or a file it names by a `./` path, which every run reads without the selector seeing it, makes the pass stand for nothing, and `--full` runs every selected file.
   A failed, stopped or interrupted run, and one shard of several, keep nothing, so the next run still measures from the last whole pass (INF-11899's part d).
   Unedited Vitest files that directly import a changed file,
@@ -73,7 +79,9 @@ Record the version, selection reasons, files or parts, required platforms or dev
   replacing reactive rows for non-hub two-hop edges;
   INF-9787 set 25 from a replay of branch checks),
   or reference a changed file's literal path run once (INF-2394 measure 3).
-  The branch check runs every other unedited reader once, a probe included, so the local command leaves those to it and sizes its place from what stays.
+  The branch check runs every unedited reader once,
+  a probe included and a Mac-listed one in its `Unit tests (Mac)` job on GitHub's Mac (`docs/testing/edited-tests.md`),
+  so the local command leaves those to it and sizes its place from what stays.
   The selector resolves relative imports and the node and renderer compilers' aliases, literal paths relative to the project or test file, joined literal path segments, and template directory prefixes such as workflow readers use.
   What a test reads through `node:fs` is chosen by the read ledger instead of by rows ("The read ledger", below), which replaced the path-constant folding, the folder-size rule and the rows for the owners split out of a file.
   A data file a module imports, such as a runbook's JSON in `src/core/pi/piResources.ts` or a stylesheet read as text, is part of that module's text, so a test that imports that module directly reads the data directly too, with no importer cap (INF-2426).
@@ -144,7 +152,7 @@ Record the version, selection reasons, files or parts, required platforms or dev
   Name only files the inventory actually checks that direct imports, capped two-hop reach or the explicit links do not already cover, and add a real-file selector regression with unrelated nonselection.
   Edited inventories get their three rounds; the branch check runs unedited selected inventories once through the same cohort routing and selected-versus-ran reconciliation.
   Otherwise it reads each test file and its direct imports, stopping at two hops through non-hub modules (`TWO_HOP_IMPORTER_CAP`, 25) or one hop through data and served text; it never builds a full transitive closure, except the command process's bundle for the one row whose test forks it, and does not execute dynamically computed paths to discover dependencies.
-  Edited files remain disjoint from that once-only selection; a failed direct-reader round stops the edited-file rounds too.
+  Edited files remain disjoint from that once-only selection.
   Ordinary coverage is included, so do not add a fourth run or repeat the hosted rounds locally.
   Declare the whole batch's processor and memory needs through the local load path, and bound Vitest workers to that declaration.
   `scripts/mac-unit-tests.ts` identifies native prerequisites.
@@ -542,7 +550,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   An edited Mac-listed file runs there too, since Linux runs its portable cases in the merge batch and main's full check.
   It lists apart,
   with the run that owns each,
-  an unedited Mac-listed reader (the crewmate's local round, or GitHub's `Unit tests (Mac)` job when it opens the installed Chrome) and,
+  an unedited Mac-listed reader (the branch check's `Unit tests (Mac)` job) and,
   when the change touches the renderer or its browser tests,
   an unedited browser test (the `browser-tests` job,
   which then runs every browser file).
@@ -1560,20 +1568,38 @@ An alpha cut, a rehearsal's too, makes the same retry in `release.yml` (`planCut
 A cut's lane confirms its own failed tests ("Failed alpha checks" in `docs/alpha.md`) and the cut makes this retry only when no job of the cut failed and every desktop check that neither passed nor skipped is a hosted Mac lane GitHub never placed.
 A passing retry then stands for the desktop checks in the update check's, the upload's and the publication's conditions; a retry GitHub again never places, or one that fails, holds the cut as the first refusal did, and a failed retry lane stops the cut like any failed job.
 GitHub still ends a recovered cut's run failed, though it published.
-`unplaced-jobs.yml` starts when a batch pull request's run of `batch-pull-request.yml` ends without passing, and reads the attempt that ended (`scripts/unplaced-jobs.mjs`).
+`unplaced-jobs.yml` starts when a batch pull request's run of `batch-pull-request.yml` or a pushed branch's `ci.yml` run ends without passing,
+and reads the attempt that ended (`scripts/unplaced-jobs.mjs`).
 When every job of that attempt that neither passed nor skipped is one GitHub never placed, it asks GitHub to rerun the run's failed jobs: those jobs on the same queue, and the jobs after them that skipped, such as the confirms and the last job, while every job that passed keeps its result.
 The rerun is a new attempt of the same run, so the app reads the checks running again and ends the hold by its own reading, as after a repair's rerun, and the batch merges once the new attempt passes.
 Any other ended job reruns nothing, since a rerun does not answer it: a failed test, or a check cancelled by a newer version of the batch or by the batch's own stop; the repair reads that run as before, the job GitHub never placed included.
-It asks at most twice for one run, so the run's third attempt is its last, only while the batch's pull request is open at the run's version, and never once the run has run again, so a repair's own rerun is never doubled; a rerun GitHub refuses because the run started again first counts as that rerun.
+It asks at most twice for one run,
+so the run's third attempt is its last,
+only while the batch's pull request is open,
+or the branch stands,
+at the run's version,
+and never once the run has run again,
+so a repair's own rerun is never doubled;
+a rerun GitHub refuses because the run started again first counts as that rerun.
 The runner policy is unchanged: the rerun asks for the same kind on the same queue, and the desktop journeys keep the project's Macs.
 Main's check,
 an alpha cut and an outside pull request never start it,
 since a main check is never retried and an outside run waits for a review's pass (`docs/public-ci.md`,
 "Starting a reviewed version").
-GitHub runs a `workflow_run` workflow from the default branch, so it checks out only `scripts/unplaced-jobs.mjs` and `scripts/batch-pull.mjs` from there, never the batch's code, reads jobs and annotations from GitHub as data, holds only Actions writes and check and pull request reads, uses no secret beyond its own token, and runs on GitHub's hosted Ubuntu.
+GitHub runs a `workflow_run` workflow from the default branch,
+so it checks out only `scripts/unplaced-jobs.mjs` and `scripts/batch-pull.mjs` from there,
+never the checked code,
+reads jobs and annotations from GitHub as data,
+holds only Actions writes and check and pull request reads,
+uses no secret beyond its own token,
+and runs on GitHub's hosted Ubuntu.
 Its job summary names each job GitHub never placed and why it reran or did not.
-Started by hand with a batch run's id, and an attempt when wanted, it is a dry run: its summary says what it would do, and it reruns nothing.
-`tests/unplaced-jobs.test.ts` runs the workflow's own step on recorded batch runs: one whose only failure was a job GitHub never placed, one with such a job beside a failed journey group, and one whose release notes check failed while a newer version of the batch cancelled the jobs still running or waiting.
+Started by hand with either run's id, and an attempt when wanted, it is a dry run: its summary says what it would do, and it reruns nothing.
+`tests/unplaced-jobs.test.ts` runs the workflow's own step on recorded batch runs:
+one whose only failure was a job GitHub never placed,
+one with such a job beside a failed journey group,
+and one whose release notes check failed while a newer version of the batch cancelled the jobs still running or waiting;
+and on a recorded branch check whose Mac GitHub never placed.
 
 ### A probe of a job GitHub never placed
 
@@ -2078,7 +2104,15 @@ No pull request runs the Linux startup fixtures, the node-headers proof or the a
 
 ### A pushed branch
 
-The same jobs run for a pushed branch as for its pull request, named `Branch push · Code checks (Linux)`, `Branch push · Tests a change reaches (Linux)`, `Branch push · Browser tests (Linux; group 1/3)` to `(Linux; group 3/3)` and `Branch push · Build and critical path (Linux)` (INF-3759's plan, piece 2), with `Branch push · Tests a change reaches (Linux; part 2)` to `(Linux; part 4)` beside them, and `Branch push · Tests a change reaches (Linux; part 5/6)` and so on for a wider change's parts past the fourth, and `Branch push · Windows-only tests a change reaches / Branch push · Run the Windows-only tests` for a change that reaches one.
+The same jobs run for a pushed branch as for its pull request,
+named `Branch push · Code checks (Linux)`,
+`Branch push · Tests a change reaches (Linux)`,
+`Branch push · Browser tests (Linux; group 1/3)` to `(Linux; group 3/3)` and `Branch push · Build and critical path (Linux)` (INF-3759's plan,
+piece 2),
+with `Branch push · Tests a change reaches (Linux; part 2)` to `(Linux; part 4)` beside them,
+and `Branch push · Tests a change reaches (Linux; part 5/6)` and so on for a wider change's parts past the fourth,
+and `Branch push · Windows-only tests a change reaches / Branch push · Run the Windows-only tests` for a change that reaches one,
+and `Branch push · Mac-only tests a change reaches / Branch push · Unit tests (Mac)` for one that reaches a Mac-only test it did not edit (`docs/testing/edited-tests.md`).
 A pull request's change starts at the base parent of its merge commit; a pushed branch has no merge commit, so its change starts at the commit the branch left `main` at.
 Each job's `Find the change's base` step, one shared action (`.github/actions/change-base`), finds that commit, and the release notes check, the paths step, the reader of changed files and the critical path all measure the change from it, so commits `main` gained since are never read as the branch's own.
 The release notes check alone reads the branch merged onto `main`'s current version with that version's `scripts/release-notes.ts` (`scripts/release-notes-change.sh`), as the batch will, so a release notes rule `main` gained after the branch left it refuses the change here rather than in its batch (INF-7820's weekly audit, the captain's pick "Run the release notes check with main's current rules"); a branch that does not merge onto `main` without conflicts keeps its own script, with a notice to bring it up to date.

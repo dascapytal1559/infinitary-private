@@ -367,13 +367,34 @@ describe("the local rounds' place in the load line", () => {
   });
 });
 
-// INF-2394: native prerequisites still apply to unedited direct importers.
-it("identifies native direct readers in the once-only local selection", () => {
+// INF-1295, the captain's pick "on GitHub's Mac, before the merge": a Mac-only test a change reaches without editing it
+// runs in the branch check's Unit tests (Mac), never on a Mac a person uses; an edited one keeps its local rounds.
+describe("a Mac-only test a change reaches", () => {
   const native = "src/main/host/darwinFreshAuthentication.test.ts";
-  const selection = selectLocalUnits(["src/main/host/darwinFreshAuthentication.ts"]);
-  expect(selection.once).toContain(native);
-  expect(selection.onMac).toContain(native);
-  expect(selection.repeat).toEqual([]);
+  const read = "src/main/host/darwinFreshAuthentication.ts";
+
+  it("is left to GitHub's Mac, and named with that job, when the change does not edit it", () => {
+    const selection = selectLocalUnits([read]);
+    expect(selection).toMatchObject({ repeat: [], once: [], onMac: [] });
+    expect(selection.toMacJob).toContain(native);
+    const text = summaryLines("origin/main", selection);
+    expect(text).toContain(`- \`${native}\``);
+    expect(text.at(-1)).toContain("the branch check's own `Unit tests (Mac)` job");
+    expect(selectLinuxReach([read]).mac).toContain(native);
+  });
+
+  it("keeps its three local rounds, and starts no job on GitHub's Mac, when the change edits it", () => {
+    const selection = selectLocalUnits([native]);
+    expect(selection.repeat).toEqual([native]);
+    expect(selection.toMacJob).toEqual([]);
+    expect(selectLinuxReach([native]).mac).toEqual([]);
+  });
+
+  // Kun's review of INF-1295: most fork changes edit a row of FORK.md, and half of a day's merges would have asked
+  // GitHub for a Mac through that page alone.
+  it("is not reached by a change's own row in FORK.md", () => {
+    expect(selectLinuxReach([["FORK", "md"].join(".")]).mac).toEqual([]);
+  });
 });
 
 // INF-17739, the captain's pick "Repeat on GitHub, start now": edited tests repeat in the branch check on hosted Linux,
@@ -428,7 +449,8 @@ describe("what stays local beside the branch check", () => {
         expect(text.slice(at + 1, at + 1 + left.length)).toEqual(
           left.map((file) => `- \`${file}\``),
         );
-        expect(text[at + 1 + left.length]).toContain("request `verify.yml` with `mac_only: true`");
+        expect(text[at + 1 + left.length]).toContain("`Unit tests (Mac)` job");
+        expect(selectLinuxReach(changed).mac).toEqual(left);
       },
     );
 
@@ -465,9 +487,9 @@ describe("what stays local beside the branch check", () => {
   it.each(changes)(
     "leaves the unedited readers the branch check runs to it for a $kind change",
     ({ readers, selection, reach }) => {
-      expect([...selection.once, ...selection.toMacJob].toSorted()).toEqual(
-        readers.filter((file) => localFiles.has(file)),
-      );
+      const onGitHubMac = readers.filter((file) => localFiles.has(file));
+      expect(selection.toMacJob).toEqual(onGitHubMac);
+      expect(reach.mac).toEqual(onGitHubMac);
       expect(selection.toBranchCheck).toEqual(readers.filter((file) => !localFiles.has(file)));
       expect(selection.toBranchCheck.length).toBeGreaterThan(0);
       const covered = new Set([...reach.run, ...reach.elsewhere.map(({ file }) => file)]);
@@ -497,7 +519,7 @@ describe("the pull request's direct-reader round", () => {
     testResults: files.map((file) => ({ name: join(root, file) })),
   });
 
-  it("runs the unedited direct readers of a changed file and leaves a Mac-only one to the local round", () => {
+  it("runs the unedited direct readers of a changed file and leaves a Mac-only one to its Mac job", () => {
     const { run, elsewhere } = selectLinuxReach([
       "src/shared/actions.ts",
       "src/main/host/darwinFreshAuthentication.ts",
@@ -506,7 +528,7 @@ describe("the pull request's direct-reader round", () => {
     expect(run).not.toContain("src/main/host/darwinFreshAuthentication.test.ts");
     expect(elsewhere).toContainEqual({
       file: "src/main/host/darwinFreshAuthentication.test.ts",
-      where: "needs a Mac: the crewmate's local round",
+      where: "needs a Mac: the branch check's Unit tests (Mac) job",
     });
     for (const file of run) expect(MAC_UNIT_FILES).not.toContain(file);
   });
@@ -556,7 +578,7 @@ describe("the pull request's direct-reader round", () => {
       macReader,
     ])
       cpSync(resolve(import.meta.dirname, "..", file), join(checkout, file));
-    expect(selectLocalUnits([words], checkout).once).toEqual([macReader]);
+    expect(selectLocalUnits([words], checkout).toMacJob).toEqual([macReader]);
   });
 
   // INF-2999: two changes on main edited src/shared/cards.ts and no renderer
@@ -607,6 +629,7 @@ describe("the pull request's direct-reader round", () => {
       repeat: [mac],
       elsewhere: [],
       windows: [],
+      mac: [],
     });
   });
 
@@ -634,6 +657,7 @@ describe("the pull request's direct-reader round", () => {
       repeat: [],
       elsewhere: [],
       windows: [],
+      mac: [],
     });
   });
 

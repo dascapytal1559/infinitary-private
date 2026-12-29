@@ -189,3 +189,49 @@ describe("the branch check's Windows-only tests", () => {
     expect((ci["hold-for-journeys"] as { needs?: string[] }).needs).toContain("windows-tests");
   });
 });
+
+// INF-1295, the captain's pick "on GitHub's Mac, before the merge": a merge's Mac proof of the Mac-only tests a change
+// reaches without editing them is verify.yml's own Unit tests (Mac), run by the branch check.
+describe("the branch check's Mac-only tests", () => {
+  type CallJob = Job & {
+    needs?: string;
+    uses?: string;
+    with?: Record<string, unknown>;
+    steps?: { id?: string; run?: string }[];
+  };
+  const ci = jobs as Record<string, CallJob>;
+  const call = ci["mac-tests"];
+  const native = "src/main/host/darwinFreshAuthentication.test.ts";
+  const starts = (event: string, result: string, tests: string, inputs = {}) =>
+    workflowValue(call?.if ?? "", {
+      github: { event_name: event },
+      inputs,
+      needs: { "journeys-list": { result, outputs: { "mac-tests": tests } } },
+    });
+
+  it("runs the Mac unit lane alone, on GitHub's machines, for a push that reaches one", () => {
+    const step = ci["journeys-list"]?.steps?.find((found) => found.id === "mac-tests");
+    expect(step?.run).toBe('node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --mac');
+    expect(call?.uses).toBe("./.github/workflows/verify.yml");
+    expect(call?.with).toMatchObject({
+      hosted: true,
+      lanes: JSON.stringify(["mac-unit"]),
+      live_catalog: "warn",
+    });
+    // The lane then runs those files alone (release-workflows-verification.test.ts).
+    expect(
+      workflowValue(String(call?.with?.mac_unit_files), {
+        needs: { "journeys-list": { outputs: { "mac-tests": native } } },
+      }),
+    ).toBe(native);
+    expect(starts("push", "success", native)).toBe(true);
+    expect(starts("push", "success", "")).toBe(false);
+    expect(starts("push", "failure", native)).toBe(false);
+  });
+
+  // FORK.md, "Where the goodnight checks run": the sync's tmp/ branch asks by name.
+  it("runs for a request that names it, whose journeys list never ran", () => {
+    expect(starts("workflow_dispatch", "skipped", "", { mac_tests: true })).toBe(true);
+    expect(starts("workflow_dispatch", "skipped", "", { mac_tests: false })).toBe(false);
+  });
+});
