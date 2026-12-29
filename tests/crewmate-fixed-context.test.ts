@@ -425,9 +425,9 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
   // place of upstream's, which refused every push to a main branch from a crewmate's shell.
   {
     intent: "merges",
-    rule: "nothing reaches a default branch by a crewmate's choice or its goal's: a pull request merges on a merge card whoever asks, any other push on the captain's yes to that one push",
+    rule: "nothing reaches a default branch by a crewmate's choice or its goal's: a pull request merges on a merge card even when the captain asks for it, any other push on the captain's yes to that one push",
     home: "prompt",
-    says: "Nothing reaches a default branch by your own choice or your goal's: a pull request merges only through a merge card, whoever asks, and any other push there goes only on the captain's own yes to that one push, never forced or past a branch rule; otherwise report it for the first mate to route.",
+    says: "Nothing reaches a default branch by your own choice or your goal's: a pull request merges only through a merge card, even when the captain asks for the merge, and any other push there goes only on the captain's own yes to that one push, never forced or past a branch rule; otherwise report it for the first mate to route.",
   },
   {
     intent: "merges",

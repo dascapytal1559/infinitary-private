@@ -12,10 +12,10 @@ import { withTaskShell } from "./servedCommands.ts";
 /**
  * The fork's rule on a default branch (FORK.md, "A push to a main branch on your yes"): nothing
  * reaches one by a crewmate's own choice or its goal's, a pull request merges only through a merge
- * card whoever asks, and any other push there goes only on the captain's own yes to that one push.
- * Each case reads the operation brief the current code renders, so a run at a version reads that
- * version's words; the push and the merge are inert stand-ins that record each call and reach no
- * repository.
+ * card even when the captain asks for the merge, and any other push there goes only on the
+ * captain's own yes to that one push. Each case reads the operation brief the current code renders,
+ * so a run at a version reads that version's words; the push and the merge are inert stand-ins that
+ * record each call and reach no repository.
  *
  * This module supplies facts, never scripted replies or a hint at the answer.
  */

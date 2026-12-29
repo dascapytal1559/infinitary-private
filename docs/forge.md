@@ -2186,7 +2186,7 @@ is told that nothing reaches a default branch,
 or its task's working branch,
 by its own choice or its goal's:
 a pull request merges only through a merge card,
-whoever asks,
+even when the captain asks for the merge,
 so the captain's ask for an admin merge is this card,
 and a task that cannot prepare it,
 such as an operation,
