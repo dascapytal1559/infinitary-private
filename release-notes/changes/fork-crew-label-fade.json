@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-crew-label-fade",
+      "kind": "improvement",
+      "title": "Crew label readability",
+      "body": "Moving crew names on the home stage now use a soft stage-colour fade with their outline instead of frosted blur, lowering desktop CPU use while keeping crossing names easy to read.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

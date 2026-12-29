@@ -1,14 +1,11 @@
 /* A label follows each painted glyph, never its spin or heat, growing up
    from the glyph. Counter-scale the text when crowded crew fit to a short
    window: 11 px remains 11 px.
-   The label stays plain text: no plate behind it, including while pointed at
-   or focused. A ring of the stage's colour round each letter keeps the words
-   readable over whatever passes under them, a project's icon above all,
-   whose colours the blur alone keeps. Where two labels overlap, the one in front blurs what lies under its
-   words, so it alone reads; CrewOrbit writes the order (modelLabels.ts).
-   Nothing above a label may carry opacity below 1, a filter or a mask once it
-   has faded in: each would become the blur's backdrop root, leaving it nothing
-   behind to blur. So the depth fade is on the words.
+   The label stays plain text: no plate or backdrop blur behind it, including
+   while pointed at or focused. A 1 px ring of the stage's colour round each
+   letter and a soft stage-colour fade behind the line keep the words readable
+   over crossing labels and whatever passes under them; CrewOrbit stacks the
+   label further along the turn in front (modelLabels.ts).
    A label fades in by opacity alone over --dur-med each time it shows: hidden
    labels are display: none, which replays the animation, and CrewOrbit
    replays it when a reroute or a retitle changes its words. Under reduced motion it
@@ -64,6 +61,28 @@
   position: relative;
   max-width: 100%;
 }
+/* Soft stage-colour radial fade behind the words so a front label clears
+   crossing labels behind it without a backdrop-filter or shadow blur pass.
+   Layout containment keeps what reaches past the words out of scroll size,
+   where the language sweep would read it as overflow. */
+.fm-crew-label-fade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  contain: layout;
+  pointer-events: none;
+}
+.fm-crew-label-fade::before {
+  content: "";
+  position: absolute;
+  inset: -7px -18px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--bg-0) 90%, transparent) 55%,
+    color-mix(in srgb, var(--bg-0) 68%, transparent) 78%,
+    transparent 100%
+  );
+}
 .fm-crew-label-words {
   display: block;
   /* The clip that cuts a long title short must not clip the ring, so it
@@ -79,28 +98,6 @@
      fill painted after it covers the inner half. */
   -webkit-text-stroke: 2px color-mix(in srgb, var(--bg-0) 90%, transparent);
   paint-order: stroke fill;
-}
-/* The blur round the label: full over the words and 2 px each side, gone 6 px
-   further out. Two masks intersected, so the corners fade both ways.
-   It sits in a box the label's own size whose layout containment keeps what
-   is drawn past it out of the label's scroll size, where the language sweep
-   would read it as words that do not fit. */
-.fm-crew-label-blur {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  contain: layout;
-  pointer-events: none;
-}
-.fm-crew-label-blur::before {
-  content: "";
-  position: absolute;
-  inset: -6px -8px;
-  backdrop-filter: blur(3px);
-  mask-image:
-    linear-gradient(to right, transparent, black 6px, black calc(100% - 6px), transparent),
-    linear-gradient(to bottom, transparent, black 6px, black calc(100% - 6px), transparent);
-  mask-composite: intersect;
 }
 @keyframes fm-crew-model-name-in {
   from {
