@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-community-journey-waits-for-settings",
+      "reason": "Test-only: the Community lists journey waits for the answered card to leave the stage before it leaves Settings, so a slow machine no longer fails it. The app is the same."
+    }
+  ]
+}
