@@ -556,6 +556,7 @@ An Ubuntu package install types that account's password to the installer on an a
 The first reach of an address reads the check line and sends nothing until the captain says this is the Mac (`readHostKey`, `src/core/devices/hostKey.ts`).
 `ssh -G` says where the captain's own SSH would connect, and `ssh-keyscan` reads the key there.
 An address their settings reach through a `ProxyCommand` or `ProxyJump` has no name `ssh-keyscan` can dial, so their own ssh reads the key through that proxy instead.
+The key read and the sign-in each end at their own time limit even when a program that proxy started runs on and holds ssh's output (`stopSsh`, `src/core/devices/ssh.ts`), so the refusal always shows.
 A Windows PC reads the key with its own `ssh.exe` and never runs its `ssh-keyscan.exe`: that offers a key exchange it cannot finish (sntrup761x25519), which every OpenSSH server from 8.5 on picks, and over any network it first waits out its whole timeout, since it never notices its connection open.
 `ssh.exe` reads it with no SSH settings, a known-hosts file of its own that only takes the key it was offered, and no key or password offered, so it stops before it signs in; when it reads none, the PC dials the port once itself, as Linux does, to tell the refusals apart.
 A Mac's `ssh-keyscan` can end on a refused port without a word, so when it reads no key and names no refusal, the Mac's own `ssh` reads the key the same way, and its own "Connection refused" says Remote Login is off there.

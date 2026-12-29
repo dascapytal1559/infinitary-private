@@ -1,10 +1,11 @@
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type LookupFunction, type Server } from "node:net";
 import { join } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { SSH_SERVER_AVAILABLE, startSshServer } from "../../../tests/helpers/sshServer";
+import type { SshProgram } from "./ssh";
 
 // The key read dials the port itself everywhere but on a Mac, so a test reads it as Linux does
 // unless it names the system the read runs on.
@@ -37,7 +38,8 @@ vi.mock("node:net", async (importOriginal) => {
   };
 });
 
-const { readOwnHostKey } = await import("./hostKey");
+const { readHostKey, readOwnHostKey, SCAN_TIMEOUT_MS } = await import("./hostKey");
+const { runSsh, SshMaster, systemSshTool } = await import("./ssh");
 
 const servers: Server[] = [];
 const sshServers: { stop: () => Promise<void> }[] = [];
@@ -218,5 +220,79 @@ describe("reading a computer's SSH key", () => {
     expect(await readOwnHostKey("127.0.0.1", await claimedPort())).toEqual({
       refusal: "remote-login-off",
     });
+  });
+});
+
+/**
+ * Joining a computer by its address always ends in an answer (INF-1377). A
+ * ProxyCommand that starts a program of its own leaves it running with ssh's
+ * output open once ssh is stopped, and each step then waited for that
+ * program: the window said it was reaching the computer, with no warning and
+ * no Cancel. The system's own ssh runs through such a proxy here. The two
+ * steps' limits run on this process's clock, moved once the proxy's program
+ * runs.
+ */
+describe.skipIf(process.platform === "win32")("an ssh whose proxy left a program running", () => {
+  const LIMIT_MS = 15_000;
+  const address = "sam@behind-a-proxy.invalid";
+  let ssh: SshProgram;
+  let helper: string;
+
+  beforeEach(() => {
+    const dir = scratchDir("infinitary-left-helper-");
+    helper = join(dir, "helper-pid");
+    const proxy = join(dir, "proxy.sh");
+    writeFileSync(
+      proxy,
+      `sleep 60 &\necho $! > '${helper}.new'\nmv '${helper}.new' '${helper}'\nwait\n`,
+    );
+    const settings = join(dir, "ssh_config");
+    writeFileSync(settings, `Host *\n  ProxyCommand /bin/sh '${proxy}'\n`);
+    ssh = { program: systemSshTool("ssh"), args: ["-F", settings] };
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    if (existsSync(helper)) process.kill(Number(readFileSync(helper, "utf8")), "SIGKILL");
+  });
+
+  const helperRuns = () =>
+    new Promise<void>((resolve) => {
+      const look = setInterval(() => {
+        if (!existsSync(helper)) return;
+        clearInterval(look);
+        resolve();
+      }, 10);
+    });
+  const expectHelperStillRuns = () =>
+    expect(process.kill(Number(readFileSync(helper, "utf8")), 0)).toBe(true);
+
+  async function atItsLimit<T>(step: Promise<T>, limitMs: number): Promise<T> {
+    await helperRuns();
+    await vi.advanceTimersByTimeAsync(limitMs);
+    const answer = await step;
+    expectHelperStillRuns();
+    return answer;
+  }
+
+  it("ends reading the key at its limit, as unreachable", async () => {
+    expect(await atItsLimit(readHostKey(ssh, address), SCAN_TIMEOUT_MS)).toEqual({
+      refusal: "unreachable",
+    });
+  });
+
+  it("ends a sign-in at its limit", async () => {
+    const signIn = runSsh({ ssh, address, command: ["true"], timeoutMs: LIMIT_MS });
+    expect(await atItsLimit(signIn, LIMIT_MS)).toMatchObject({ stopped: "timeout" });
+  });
+
+  // Its stop takes over a second of its own waits, on the real clock.
+  it("ends the app's own kept connection when it is stopped", { timeout: 30_000 }, async () => {
+    vi.useRealTimers();
+    const master = new SshMaster({ ssh, address, command: ["true"], onLine: () => {} });
+    await helperRuns();
+    await master.stop(0);
+    expect(master.alive()).toBe(false);
+    expectHelperStillRuns();
   });
 });

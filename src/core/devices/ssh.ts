@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { chmodSync, mkdtempSync, rmSync } from "node:fs";
 import { join, win32 } from "node:path";
 import type { Writable } from "node:stream";
@@ -150,6 +150,22 @@ export function sshEnv(): NodeJS.ProcessEnv {
   return env;
 }
 
+/**
+ * Stops an ssh at its wait's own end, and lets go of its output once it has exited. A program its
+ * `ProxyCommand` started can outlive it with that output still open, and "close" waits for every
+ * holder, so without this the wait lasts as long as that program does.
+ */
+export function stopSsh(child: ChildProcess): void {
+  child.kill("SIGTERM");
+  const letGo = () => {
+    child.stdout?.destroy();
+    child.stderr?.destroy();
+  };
+  if (child.exitCode !== null || child.signalCode !== null) letGo();
+  // One more turn of the event loop reads what ssh said as it exited, such as its refusal.
+  else child.once("exit", () => setImmediate(() => setImmediate(letGo)));
+}
+
 /** Runs one remote command over the captain's own SSH; never rejects for what the other Mac answered. */
 export function runSsh(options: RunSshOptions): Promise<SshResult> {
   const signal = options.ssh.remoteAccessSignal?.();
@@ -170,7 +186,7 @@ export function runSsh(options: RunSshOptions): Promise<SshResult> {
     let force: ReturnType<typeof setTimeout> | undefined;
     const stop = (why: NonNullable<SshResult["stopped"]>) => {
       stopped ??= why;
-      child.kill("SIGTERM");
+      stopSsh(child);
       force ??= setTimeout(() => child.kill("SIGKILL"), 2_000);
       force.unref();
     };
@@ -429,7 +445,7 @@ export class SshMaster {
     if (await within(this.exited, graceMs)) return this.exited;
     await this.request(["-O", "exit"]);
     if (await within(this.exited, 1_000)) return this.exited;
-    this.child.kill("SIGTERM");
+    stopSsh(this.child);
     if (await within(this.exited, 2_000)) return this.exited;
     this.child.kill("SIGKILL");
     return this.exited;
