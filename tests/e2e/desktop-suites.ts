@@ -37,6 +37,7 @@ export const DESKTOP_SUITES = [
   "bitbucket-own-batches.spec.ts",
   "bitbucket-signin.spec.ts",
   "board-without-closed.spec.ts",
+  "bring-back-note.spec.ts",
   "browser-door-call.spec.ts",
   "browser-door-focus.spec.ts",
   "browser-door-home-screen.spec.ts",
