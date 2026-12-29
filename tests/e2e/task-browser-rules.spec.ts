@@ -1,12 +1,12 @@
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingHttpHeaders } from "node:http";
 import { createServer as createSecureServer } from "node:https";
-import { createRequire } from "node:module";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { TaskBrowsers } from "../../src/core/browser/taskBrowsers";
 import { customApiCaFixture } from "../helpers/customApiCaFixture";
 import { scratchDir } from "../helpers/scratchDirs";
+import { bundleBrowserHost } from "./browserHostBundle";
 import { launchApp } from "./launch";
 import { closeSite } from "./taskBrowser";
 
@@ -38,28 +38,12 @@ test("the organization's rules keep the crew's built-in browser from blocked pag
   const evidence = join(dir, "evidence");
   const policyDir = join(dir, "policy");
   mkdirSync(join(policyDir, "managed-policy.d"), { recursive: true });
-  const require = createRequire(import.meta.url);
-  const fromVite = createRequire(require.resolve("vite"));
-  const { build } = fromVite("esbuild") as { build: (options: unknown) => Promise<unknown> };
-  const bundle = join(dir, "probe.cjs");
-  await build({
-    stdin: {
-      contents: [
-        "export { TaskBrowsers } from './src/core/browser/taskBrowsers';",
-        "export { createTaskBrowserHost } from './src/main/host/taskBrowser';",
-        "export { readPolicySources, systemPolicyIo } from './src/core/policy/readPolicy';",
-        "export { strictestOf } from './src/shared/managedPolicy';",
-        "export { browserRulesOf } from './src/shared/browserRules';",
-      ].join("\n"),
-      resolveDir: process.cwd(),
-      loader: "ts",
-    },
-    bundle: true,
-    platform: "node",
-    format: "cjs",
-    external: ["electron"],
-    tsconfig: "tsconfig.node.json",
-    outfile: bundle,
+  const bundle = await bundleBrowserHost({
+    exports: [
+      "export { readPolicySources, systemPolicyIo } from './src/core/policy/readPolicy';",
+      "export { strictestOf } from './src/shared/managedPolicy';",
+      "export { browserRulesOf } from './src/shared/browserRules';",
+    ],
   });
 
   const seen: Seen[] = [];

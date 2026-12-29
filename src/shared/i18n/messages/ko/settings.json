@@ -1163,7 +1163,6 @@
   "settingsExceptionsHeading": "예외",
   "settingsExceptionsHint": "해당 작업에는 일등 항해사가 각 규칙의 모델을 지정하며, 요청하면 규칙을 추가하거나 삭제합니다.",
   "settingsExceptionsModelFor": "{name}의 모델",
-  "settingsExceptionsNoLevel": "어느 레벨에도 없습니다.",
   "settingsExceptionsNotServed": "로그인한 계정 중 이 모델을 제공하는 곳이 없습니다.",
   "settingsExceptionsSpent": "{time}까지 사용량이 남아 있지 않습니다. 이 모델을 지정한 작업은 기다립니다.",
   "settingsExceptionsSpentUnknown": "남은 사용량이 없습니다. 이 모델을 지정한 작업은 기다립니다.",

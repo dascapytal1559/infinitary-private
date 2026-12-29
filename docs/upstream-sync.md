@@ -121,12 +121,12 @@ After every sync:
   a red run keeps the sync out of `main`.
   The sync merges on those two passes alone,
   and a sync that is waiting or red holds no other task's merge.
-  Once the sync has merged,
-  request every iPhone part of the phone check at the commit `main` then holds,
-  with `device` `iphone`,
-  `task` and `reason`,
-  unless it already passed at that commit,
-  whether or not the sync touches phone inputs;
+  Once the sync has merged and `origin`'s `main` holds it,
+  switch `phone-daily.yml` on,
+  start it once on `main`,
+  and switch it off after its last reading (`phone-daily-result.yml`),
+  or once the run ends when it skips the phone parts,
+  since no phone input changed since its last whole pass, and so has no reading;
   no merge waits for that run.
   Add one review read of the day's merges and every upstream commit touching a fork feature;
   file a ready-to-start fix task for each failure.

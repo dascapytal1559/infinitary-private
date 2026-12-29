@@ -1,6 +1,5 @@
 import { execFile } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { expect, test } from "@playwright/test";
@@ -9,6 +8,7 @@ import type { OpenedWindowRun, OpenedWindowStep } from "../fixtures/opened-windo
 import { claimedPort } from "../helpers/claimedPort";
 import { CHROMIUM_HOST_RULES } from "../helpers/closedRun";
 import { scratchDir } from "../helpers/scratchDirs";
+import { bundleBrowserHost } from "./browserHostBundle";
 import { hermeticEnv } from "./launch";
 import { stopWithWorker } from "./workerApps";
 
@@ -24,22 +24,7 @@ import { stopWithWorker } from "./workerApps";
 async function answersTo(steps: OpenedWindowStep[]): Promise<Record<string, unknown>> {
   const dir = scratchDir("infinitary-opened-window-");
   const userDataDir = scratchDir("infinitary-opened-window-data-");
-  const require = createRequire(import.meta.url);
-  const { build } = createRequire(require.resolve("vite"))("esbuild") as {
-    build: (options: unknown) => Promise<unknown>;
-  };
-  const entry = join(dir, "entry.cjs");
-  await build({
-    entryPoints: ["tests/fixtures/opened-window/entry.ts"],
-    bundle: true,
-    platform: "node",
-    format: "cjs",
-    external: ["electron"],
-    tsconfig: "tsconfig.node.json",
-    outfile: entry,
-    // Nothing here loads the Windows path helper that reads `import.meta`.
-    logLevel: "error",
-  });
+  const entry = await bundleBrowserHost({ entry: "tests/fixtures/opened-window/entry.ts" });
   const run: OpenedWindowRun = { steps, evidence: dir, answers: join(dir, "answers.json") };
   const runFile = join(dir, "run.json");
   writeFileSync(runFile, JSON.stringify(run));

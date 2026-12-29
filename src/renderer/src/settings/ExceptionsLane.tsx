@@ -74,7 +74,7 @@ function noteFor(model: SlotModelView | undefined): string | null {
       : m.settingsExceptionsSpent({
           time: formatDateTime(out.resetsAt, { dateStyle: "medium", timeStyle: "short" }),
         });
-  return model.slots.length === 0 ? m.settingsExceptionsNoLevel() : null;
+  return null;
 }
 
 function ExceptionRow({ row, models }: { row: Exception; models: readonly SlotModelView[] }) {

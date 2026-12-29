@@ -1235,7 +1235,6 @@
   "settingsExceptionsHeading": "Wyjątki",
   "settingsExceptionsHint": "Twój pierwszy oficer wskazuje model reguły dla tej pracy, a na prośbę dodaje lub usuwa reguły.",
   "settingsExceptionsModelFor": "Model dla: {name}",
-  "settingsExceptionsNoLevel": "Nie należy do żadnego z twoich poziomów.",
   "settingsExceptionsNotServed": "Żadne zalogowane konto nie udostępnia tego modelu.",
   "settingsExceptionsSpent": "Brak limitu do {time}. Praca, która go wskazuje, czeka.",
   "settingsExceptionsSpentUnknown": "Brak limitu. Praca, która go wskazuje, czeka.",

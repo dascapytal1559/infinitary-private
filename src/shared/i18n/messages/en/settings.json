@@ -1187,7 +1187,6 @@
   "settingsExceptionsHeading": "Exceptions",
   "settingsExceptionsHint": "Your first mate names each rule's model for that work, and adds or removes rules when you ask.",
   "settingsExceptionsModelFor": "Model for {name}",
-  "settingsExceptionsNoLevel": "In none of your levels.",
   "settingsExceptionsNotServed": "No signed-in account serves this model.",
   "settingsExceptionsSpent": "No allowance left until {time}. Work that names it waits.",
   "settingsExceptionsSpentUnknown": "No allowance left. Work that names it waits.",

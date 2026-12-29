@@ -1211,7 +1211,6 @@
   "settingsExceptionsHeading": "Exceptions",
   "settingsExceptionsHint": "Ton second nomme le modèle de chaque règle pour ce travail, et ajoute ou retire des règles à ta demande.",
   "settingsExceptionsModelFor": "Modèle pour {name}",
-  "settingsExceptionsNoLevel": "Dans aucun de tes niveaux.",
   "settingsExceptionsNotServed": "Aucun compte connecté ne propose ce modèle.",
   "settingsExceptionsSpent": "Plus de quota jusqu’à {time}. Le travail qui le nomme attend.",
   "settingsExceptionsSpentUnknown": "Plus de quota. Le travail qui le nomme attend.",

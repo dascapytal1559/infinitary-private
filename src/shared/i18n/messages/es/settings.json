@@ -1211,7 +1211,6 @@
   "settingsExceptionsHeading": "Excepciones",
   "settingsExceptionsHint": "Tu primer oficial indica el modelo de cada regla para ese trabajo y añade o quita reglas cuando se lo pides.",
   "settingsExceptionsModelFor": "Modelo para {name}",
-  "settingsExceptionsNoLevel": "No está en ninguno de tus niveles.",
   "settingsExceptionsNotServed": "Ninguna cuenta con sesión iniciada ofrece este modelo.",
   "settingsExceptionsSpent": "Sin cupo hasta {time}. El trabajo que lo nombra espera.",
   "settingsExceptionsSpentUnknown": "Sin cupo. El trabajo que lo nombra espera.",

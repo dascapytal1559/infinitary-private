@@ -1187,7 +1187,6 @@
   "settingsExceptionsHeading": "Ausnahmen",
   "settingsExceptionsHint": "Dein erster Offizier nennt für diese Arbeit das Modell der Regel und fügt auf Wunsch Regeln hinzu oder entfernt sie.",
   "settingsExceptionsModelFor": "Modell für {name}",
-  "settingsExceptionsNoLevel": "In keiner deiner Stufen.",
   "settingsExceptionsNotServed": "Kein angemeldetes Konto bietet dieses Modell an.",
   "settingsExceptionsSpent": "Kein Kontingent mehr bis {time}. Arbeit, die es nennt, wartet.",
   "settingsExceptionsSpentUnknown": "Kein Kontingent mehr. Arbeit, die es nennt, wartet.",

@@ -1597,7 +1597,8 @@ because GitHub refuses that merge,
 or lets a sign-in the rule exempts past it ("A merge past the branch rules"):
 one a rule set names,
 or one the branch's own protection names,
-which the branch itself says to anyone who can read it (`GET /branches/{base}`).
+which the branch itself says to anyone who can read it (`GET /branches/{base}`),
+unless that answer reads `protected: false`.
 Where GitHub does not say what the branch requires, the check counts as it reads.
 A cancelled or timed-out job its workflow lets fail counts as it reads.
 A check run that finished `neutral`, such as a report or coverage bot's, holds nothing and still reads neutral in the checks cell, since GitHub's required checks pass on success, skipped or neutral (INF-4552).
@@ -1612,6 +1613,11 @@ its active rule sets (`GET /rules/branches/{base}`,
 which the branch itself names (`GET /branches/{base}`,
 `requiredNames`;
 #544).
+GitHub keeps naming the checks of a protection it does not enforce,
+such as one on a private repository whose plan does not offer branch protection,
+and answers `protected: false` for that branch;
+it refuses no merge for them, so those names hold nothing.
+A branch that answers `protected: true`, or does not say, holds as its protection names.
 Each check a `required_status_checks` rule or that protection names with no check run or status of that name at the version reads `expected`,
 as GitHub's page shows it waiting for its status,
 such as when Actions is off and its workflow never runs.

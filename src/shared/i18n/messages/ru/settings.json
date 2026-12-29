@@ -1235,7 +1235,6 @@
   "settingsExceptionsHeading": "Исключения",
   "settingsExceptionsHint": "Первый помощник называет модель правила для такой работы, а по вашей просьбе добавляет или удаляет правила.",
   "settingsExceptionsModelFor": "Модель для «{name}»",
-  "settingsExceptionsNoLevel": "Нет ни на одном из ваших уровней.",
   "settingsExceptionsNotServed": "Ни один вошедший аккаунт не предоставляет эту модель.",
   "settingsExceptionsSpent": "Лимит исчерпан до {time}. Работа с этой моделью ждёт.",
   "settingsExceptionsSpentUnknown": "Лимит исчерпан. Работа с этой моделью ждёт.",

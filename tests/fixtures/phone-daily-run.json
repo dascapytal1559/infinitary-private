@@ -1,0 +1,110 @@
+{
+  "run": {
+    "conclusion": "success",
+    "display_title": "phone-daily",
+    "event": "workflow_dispatch",
+    "head_sha": "8e1143805d1449d7050dbefdf494c102cbc566b6",
+    "id": 52524518809,
+    "run_attempt": 1,
+    "run_number": 1,
+    "status": "completed"
+  },
+  "jobs": [
+    {
+      "conclusion": "success",
+      "id": 162502093812,
+      "name": "Manual request · Choose whether the phone parts run",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "id": 162513747839,
+      "name": "Manual request · Phone checks / Manual request · Check phone check request",
+      "status": "completed"
+    },
+    {
+      "conclusion": "skipped",
+      "id": 162513750704,
+      "name": "Manual request · Phone checks / ${{ (inputs.trigger || 'Manual request') }} · Export phone pictures",
+      "status": "completed"
+    },
+    {
+      "conclusion": "skipped",
+      "id": 162513751298,
+      "name": "Manual request · Phone checks / Manual request · Replace an older request of the same phone check",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "id": 162551172820,
+      "name": "Manual request · Phone checks / Manual request · Phone checks (job 5 of 9: iPhone)",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "id": 162551172875,
+      "name": "Manual request · Phone checks / Manual request · Phone checks (job 2 of 9: iPhone)",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "id": 162551172949,
+      "name": "Manual request · Phone checks / Manual request · Phone checks (job 6 of 9: iPhone)",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "id": 162551172968,
+      "name": "Manual request · Phone checks / Manual request · Phone checks (job 1 of 9: iPhone)",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "id": 162551172969,
+      "name": "Manual request · Phone checks / Manual request · Phone checks (job 8 of 9: iPhone)",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "id": 162551172983,
+      "name": "Manual request · Phone checks / Manual request · Phone checks (job 3 of 9: iPhone)",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "id": 162551173022,
+      "name": "Manual request · Phone checks / Manual request · Phone checks (job 4 of 9: iPhone)",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "id": 162551173062,
+      "name": "Manual request · Phone checks / Manual request · Phone checks (job 9 of 9: iPhone)",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "id": 162551173125,
+      "name": "Manual request · Phone checks / Manual request · Phone checks (job 7 of 9: iPhone)",
+      "status": "completed"
+    },
+    {
+      "conclusion": "skipped",
+      "id": 162551174965,
+      "name": "Manual request · Phone checks / Manual request · Replace a covered request for an older version",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "id": 162643928963,
+      "name": "Manual request · Phone checks / Manual request · Join the phone part times and work",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "id": 162653791175,
+      "name": "Manual request · Ask for the reading of this run",
+      "status": "completed"
+    }
+  ]
+}
