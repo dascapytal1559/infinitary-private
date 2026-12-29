@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
+import { openRevisions } from "./revisions";
 import { inShown, SHOWN_ENTRY } from "./stack";
 import { openSize, openWindow } from "./window";
 
@@ -48,6 +49,7 @@ test("an older missing area keeps its link and does not move the current card", 
   bridge.answer("inf:cards:seen-update", { ok: true });
   await openSize();
   await openWindow(bridge);
+  await openRevisions(3);
   await expect.poll(() => revisionLinks()[0]?.checkVisibility()).toBe(true);
   const link = revisionLinks()[0] as HTMLButtonElement;
   const scroller = inShown("[data-card-body]");

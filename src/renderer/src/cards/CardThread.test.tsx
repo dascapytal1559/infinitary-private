@@ -249,16 +249,10 @@ describe("a revision's line", () => {
   const drawn = (...messages: CardMessage[]) =>
     renderToStaticMarkup(<MessageList messages={messages} />);
 
-  it("names each changed place once, its own words the link to it", () => {
-    const markup = drawn(asked, revised(false));
-    expect(words(markup)).toContain(
+  it("names each changed place once, three before a count of the rest", () => {
+    expect(words(drawn(asked, revised(false)))).toContain(
       "Changed the title, the question, the text and 4 more · 5 parts removed",
     );
-    const links = [...markup.matchAll(/data-revision-link="([^"]*)"[^>]*>([^<]*)</g)];
-    expect(links.map(([, id, name]) => [id, name])).toEqual([
-      ["2:0", "the title"],
-      ["2:1", "the text"],
-    ]);
   });
 
   it("is one message with the answer written with it, the answer first", () => {

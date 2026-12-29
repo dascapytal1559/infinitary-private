@@ -7,13 +7,13 @@ import {
   type ReactNode,
   useContext,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
 import { useShellStore } from "../app/store";
 import { focusWithRing } from "../design/focus";
+import { useOpenedInView } from "./openedInView";
 
 export type RevealBody = (offer: string, start: number, keyboard: boolean) => Promise<boolean>;
 type Navigation = {
@@ -258,92 +258,80 @@ export function RevisionNavigation({
 }
 
 /**
- * A revision's line (docs/card-threads.md, "Links on a revision"): what it
- * changed, each place named once and pressed to go there, then `after`, such
- * as the line's time. Held back with its version, it links nowhere yet.
+ * A revision's line (docs/card-threads.md, "Links on a revision"), then
+ * `after`, such as the line's time. Closed it is one line, cut at the row's
+ * width; opened it says every place it changed, each pressed to go there.
+ * Held back with its version, it links nowhere yet.
  */
 export function RevisionLine({ message, after }: { message: CardMessage; after?: ReactNode }) {
   const navigation = useRevisionNavigation();
-  const [expanded, setExpanded] = useState(false);
+  const [open, setOpen] = useState(false);
   const [missing, setMissing] = useState(false);
-  const line = useRef<HTMLDivElement>(null);
-  const folded = useRef<"key" | "pointer" | null>(null);
-  // "N more" stands within the line and "Show fewer" at its end, so each press takes its own
-  // button away; the one that replaced it takes the keyboard's place.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the press's own render moves focus
-  useLayoutEffect(() => {
-    const by = folded.current;
-    folded.current = null;
-    const fold = by && line.current?.querySelector<HTMLElement>("[data-revision-more]");
-    if (!fold) return;
-    if (by === "key") focusWithRing(fold, { preventScroll: true });
-    else fold.focus({ preventScroll: true });
-  }, [expanded]);
+  const fold = useRef<HTMLButtonElement>(null);
+  const whole = useRef<HTMLSpanElement>(null);
+  useOpenedInView(open, fold, whole);
   const author = useContext(WaitingAuthor);
   const revision = message.revision;
   const released = revision?.released === true;
-  const parts = revisionLineParts(message, expanded);
+  const parts = revisionLineParts(message, open);
   if (!parts) return null;
   const go = async (target: RevisionTarget, opener: HTMLElement, keyboard: boolean) => {
     const shown = await navigation?.go(message, target, opener, keyboard);
     if (shown !== undefined) setMissing(!shown);
   };
-  const fold = (words: string) => (
-    <button
-      type="button"
-      className="revision-link"
-      data-revision-more={message.id}
-      aria-expanded={expanded}
-      onClick={(e) => {
-        if (document.activeElement === e.currentTarget)
-          folded.current = e.detail === 0 ? "key" : "pointer";
-        setExpanded(!expanded);
-      }}
-    >
-      {words}
-    </button>
-  );
   // An unreleased version of a crewmate's writing is the one the stage holds back until its
   // turn ends (`CardRelease`). The first mate's own can show at once, so it says nothing.
   const waits = !released && (message.contributor?.actor ?? author) === "crewmate";
   return (
-    <div
-      ref={line}
-      className="revision-line"
-      {...(released ? { "data-revision-links": message.id } : {})}
-    >
-      <span>
-        <span data-revision-line="">
-          {parts.map((part, at) => {
-            const target = part.kind === "place" ? part.target : undefined;
-            if (released && part.kind === "more")
-              return <Fragment key="more">{fold(part.text)}</Fragment>;
-            // biome-ignore lint/suspicious/noArrayIndexKey: a line's runs keep their order.
-            if (!released || !target) return <Fragment key={at}>{part.text}</Fragment>;
-            return (
-              // An anchor, not a button: a long heading wraps within the sentence.
-              <a
-                key={target.id}
-                href={`#change-${target.id}`}
-                draggable={false}
-                data-revision-link={`${message.id}:${target.id}`}
-                className="revision-link"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={(e) => {
-                  e.preventDefault();
-                  void go(target, e.currentTarget, e.detail === 0);
-                }}
-                // A middle press fires auxclick; left to the browser it would open a window.
-                onAuxClick={(e) => e.preventDefault()}
-              >
-                {part.text}
-              </a>
-            );
-          })}
-          {expanded && <> · {fold(m.cardRevisionShowFewer())}</>}
-        </span>
-        {after}
-      </span>
+    <div className="revision-line" {...(released ? { "data-revision-links": message.id } : {})}>
+      <div className="revision-row">
+        {/* One button in both states, so the keyboard stays on it as it opens and closes. */}
+        <button
+          ref={fold}
+          type="button"
+          className="revision-fold"
+          data-revision-more={message.id}
+          aria-expanded={open}
+          aria-label={open ? m.cardRevisionShowFewer() : undefined}
+          onClick={() => setOpen(!open)}
+        >
+          <span data-thread-settings-caret="" aria-hidden="true" />
+          {!open && <span data-revision-line="">{parts.map((part) => part.text).join("")}</span>}
+        </button>
+        {open ? (
+          <span ref={whole}>
+            <span data-revision-line="">
+              {parts.map((part, at) => {
+                const target = part.kind === "place" ? part.target : undefined;
+                // biome-ignore lint/suspicious/noArrayIndexKey: a line's runs keep their order.
+                if (!released || !target) return <Fragment key={at}>{part.text}</Fragment>;
+                return (
+                  // An anchor, not a button: a long heading wraps within the sentence.
+                  <a
+                    key={target.id}
+                    href={`#change-${target.id}`}
+                    draggable={false}
+                    data-revision-link={`${message.id}:${target.id}`}
+                    className="revision-link"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      void go(target, e.currentTarget, e.detail === 0);
+                    }}
+                    // A middle press fires auxclick; left to the browser it would open a window.
+                    onAuxClick={(e) => e.preventDefault()}
+                  >
+                    {part.text}
+                  </a>
+                );
+              })}
+            </span>
+            {after}
+          </span>
+        ) : (
+          after
+        )}
+      </div>
       {waits && <span data-revision-waits="">{m.cardRevisionWaits()}</span>}
       {missing && <span role="status">{m.cardRevisionAreaGone()}</span>}
     </div>

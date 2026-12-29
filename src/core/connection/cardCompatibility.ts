@@ -473,15 +473,15 @@ export function threadLinesFor(
         said,
         ...line
       } = message as Record<string, unknown>;
-      // A reader that words no fact reads the line in the home's language: the phone, which draws
-      // no change links, as the desktop shows it, and an older desktop as it was saved before.
+      // A reader that words no fact reads the line in the home's language: the iPhone, which draws
+      // no change links and folds the line itself, with every place named, and any other as saved.
       if (!reads.said && typeof line.text === "string") {
         const parsed = saidSchema.safeParse(said);
         const fact = parsed.success ? parsed.data : undefined;
         const revision = cardRevisionSchema.safeParse(line.revision);
         line.text =
           reads.withReply && line.who === "host" && revision.success
-            ? hostLineWords({ text: line.text, said: fact, revision: revision.data })
+            ? hostLineWords({ text: line.text, said: fact, revision: revision.data }, true)
             : wordedLine({ text: line.text, said: fact });
       }
       // A reader without the file rows reads the captain's words and the files' names, never the preview.

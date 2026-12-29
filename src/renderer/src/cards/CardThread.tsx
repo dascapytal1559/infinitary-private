@@ -64,6 +64,7 @@ import { isCardOverlayPage } from "../overlay/overlayPage";
 import { AnnotationPopovers, NO_NOTES, NoteAnchor, QueuedNotes } from "./AnnotationControls";
 import { FOLLOW_SLACK_PX } from "./CrewmateView";
 import { LinkedText } from "./LinkedText";
+import { useOpenedInView } from "./openedInView";
 import type { CollectAnswers } from "./PrototypeBody";
 import { useAsking } from "./questionSend";
 import { ReplyPictureChips } from "./ReplyPictureChips";
@@ -1522,18 +1523,7 @@ function ReplySettings({ answers, at }: { answers: readonly CardAnswer[]; at: nu
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const rows = useMemo(() => settingsRows(answers), [answers]);
-  useEffect(() => {
-    // Opened at the foot of the list, the panel scrolls into view as far as
-    // it can without scrolling its own line away.
-    const toggle = toggleRef.current;
-    const panel = panelRef.current;
-    const list = toggle?.closest("[data-thread-messages]");
-    if (!open || !toggle || !panel || !list) return;
-    const box = list.getBoundingClientRect();
-    const over = panel.getBoundingClientRect().bottom - box.bottom;
-    const room = toggle.getBoundingClientRect().top - box.top - 8;
-    if (over > 0) list.scrollTop += Math.min(over, Math.max(0, room));
-  }, [open]);
+  useOpenedInView(open, toggleRef, panelRef);
   return (
     <>
       <button

@@ -3,6 +3,7 @@ import { userEvent } from "vitest/browser";
 import { useShellStore } from "../../src/renderer/src/app/store";
 import { fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
+import { openRevisions } from "./revisions";
 import { inShown, SHOWN_ENTRY } from "./stack";
 import { openSize, openWindow } from "./window";
 
@@ -63,6 +64,7 @@ test("title and button revision links focus their real regions without choosing 
   bridge.answer("inf:cards:seen-update", { ok: true });
   await openSize();
   await openWindow(bridge);
+  await openRevisions(3);
   await expect.poll(() => newestLinks().length).toBe(2);
   const scroller = inShown("[data-card-body]");
   scroller.scrollTop = scroller.scrollHeight;
@@ -86,6 +88,9 @@ test("title and button revision links focus their real regions without choosing 
   expect(linkWords()).toEqual(["“Sign-in”", "“Checks”", "the title", "the choices"]);
   useShellStore.setState({ language: "de" });
   await expect.poll(() => document.documentElement.lang).toBe("de");
+  // The window redraws in its new language, each line folded again.
+  await expect.poll(linkWords).toEqual([]);
+  await openRevisions(3);
   await expect.poll(linkWords).toEqual(["„Sign-in“", "„Checks“", "Titel", "Auswahl"]);
 
   expect(bridge.requests("inf:cards:act")).toEqual([]);

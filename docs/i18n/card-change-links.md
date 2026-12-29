@@ -5,4 +5,4 @@ The window words a link to the title, the preview, the whole card or the buttons
 A link named by a heading reads as the card's author wrote it, and a numbered link saved before links kept the fact reads its English.
 A desktop that does not list `revision-link-said` gets each link without its fact.
 A revision line saved as "revised:" and its title, before lines said what changed, reads in the window's language with the title as written (`hostLineShown`).
-The phone draws no change links; its line names the same places as words.
+The phones draw no change links; their line names the places as words.

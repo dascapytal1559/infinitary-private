@@ -1017,23 +1017,43 @@ describe("change link fact compatibility", () => {
   };
 
   // `revision-with-reply.md`: a desktop's strict decoder refuses a whole thread over one unknown
-  // field, and the captain's "simplify this message" holds on the phone, which draws no links.
-  it("keeps the answer's mark from an older desktop, and gives a phone the short line", () => {
+  // field. The iPhone folds the line itself ("one collapsed line that I can expand for more
+  // detail"), so it needs every place named.
+  it("keeps the answer's mark from an older desktop, and gives an iPhone every place's name", () => {
     const [saved] = value.messages;
     if (!saved?.revision) throw new Error("missing revision");
+    const headings = ["Cost", "Risk", "Dates"].map((label, at) => ({
+      id: 10 + at,
+      label,
+      region: "body" as const,
+    }));
     const marked = {
       ...value,
-      messages: [{ ...saved, revision: { ...saved.revision, removed: 2, withReply: true } }],
+      messages: [
+        {
+          ...saved,
+          revision: {
+            ...saved.revision,
+            targets: [...saved.revision.targets, ...headings],
+            removed: 2,
+            withReply: true,
+          },
+        },
+      ],
     };
     const read = (reads: { said: boolean; withReply: boolean }) =>
       (threadLinesFor(marked, { ...lineReads, revisionSaid: true, ...reads }) as typeof value)
         .messages[0];
     const older = read({ said: false, withReply: false });
-    expect(older?.revision).toEqual({ ...saved.revision, removed: 2 });
+    expect(older?.revision).toEqual({
+      ...saved.revision,
+      targets: [...saved.revision.targets, ...headings],
+      removed: 2,
+    });
     expect(older?.text).toBe("Changed the text");
     const phone = read({ said: false, withReply: true });
     expect(phone?.revision?.withReply).toBe(true);
-    expect(phone?.text).toBe("Changed the text · 2 parts removed");
+    expect(phone?.text).toBe("Changed the text, “Cost”, “Risk” and “Dates” · 2 parts removed");
   });
 
   it("gives a view without the change each link's English label alone", () => {

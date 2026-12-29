@@ -582,8 +582,12 @@ private struct PhoneThreadMessage: View {
             let files = who == "captain" ? PhoneSentFile.list(message["files"]) : []
             let words = PhoneSentLine.words(message)
             if !words.isEmpty || (message["notes"].list.isEmpty && sent == nil && files.isEmpty) {
-                Text(Self.linkedWords(words, sites: session?.privateSites ?? [])).textSelection(.enabled)
-                    .foregroundStyle(who == "host" ? PhoneTheme.secondary : PhoneTheme.text)
+                if who == "host", message["revision"] != .null {
+                    PhoneRevisionLine(words: words)
+                } else {
+                    Text(Self.linkedWords(words, sites: session?.privateSites ?? [])).textSelection(.enabled)
+                        .foregroundStyle(who == "host" ? PhoneTheme.secondary : PhoneTheme.text)
+                }
             }
             if waits(message) { waitsLine }
             if !message["notes"].list.isEmpty { PhoneThreadNotes(notes: message["notes"].list, onReveal: onNote) }
@@ -593,8 +597,7 @@ private struct PhoneThreadMessage: View {
             let change = message[PhoneThreadEntries.change]
             if change != .null {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(PhoneSentLine.words(change)).textSelection(.enabled).foregroundStyle(PhoneTheme.secondary)
-                        .accessibilityIdentifier("thread-change")
+                    PhoneRevisionLine(words: PhoneSentLine.words(change))
                     if waits(change) { waitsLine }
                     if change["contributor"]["label"] != message["contributor"]["label"] { contributorLine(change) }
                 }.font(PhoneFont.caption)
@@ -691,6 +694,29 @@ private struct PhoneThreadMessage: View {
             let text = (try? JSONEncoder().encode(value)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
             rows.append((path, text))
         }
+    }
+}
+
+/// A revision's line, kept to one line as on the Mac: cut at the thread's width, a tap says all of it, and another folds
+/// it again. The phone draws no change links, so a line that fits whole has nothing more to show and no fold.
+struct PhoneRevisionLine: View {
+    let words: String
+    @State private var open = false
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Text(words).lineLimit(1).textSelection(.enabled)
+            Button { open.toggle() } label: {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    PhoneFoldMark(open: open).font(PhoneFont.micro).accessibilityHidden(true)
+                    Text(words).lineLimit(open ? nil : 1).multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }.contentShape(Rectangle().inset(by: -8))
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(open ? PhoneMessages.phoneTasksGroupExpanded() : PhoneMessages.phoneTasksGroupCollapsed())
+        }
+        .foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("thread-change")
     }
 }
 

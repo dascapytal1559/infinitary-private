@@ -53,13 +53,11 @@ export const REVISION_LINE_NAMED = 3;
 
 /**
  * One run of a revision's line: the app's words, or the name of a place it
- * changed, which a view that draws links makes one, or the count of the
- * places it leaves out.
+ * changed, which a view that draws links makes one.
  */
 export type RevisionLinePart =
   | { kind: "words"; text: string }
-  | { kind: "place"; text: string; target: RevisionTarget | undefined }
-  | { kind: "more"; text: string };
+  | { kind: "place"; text: string; target: RevisionTarget | undefined };
 
 type RevisionLine = Pick<CardMessage, "text" | "said" | "revision">;
 
@@ -102,7 +100,7 @@ export function revisionLineParts(line: RevisionLine, all = false): RevisionLine
   const left = all ? 0 : Math.max(0, named.length - REVISION_LINE_NAMED);
   const items = left > 0 ? named.slice(0, REVISION_LINE_NAMED) : named;
   if (left > 0)
-    items.push({ kind: "more", text: m.cardRevisionLineMore({ count: formatNumber(left) }) });
+    items.push({ kind: "words", text: m.cardRevisionLineMore({ count: formatNumber(left) }) });
 
   const hole = "\uFFFC";
   const sentence =
@@ -147,10 +145,10 @@ function asksNewQuestion(fact: Said | undefined): boolean {
   );
 }
 
-/** A host line's whole words in the reader's language: a revision's as `revisionLineParts` words it. */
-export function hostLineWords(line: RevisionLine): string {
+/** A host line's words in the reader's language: a revision's as `revisionLineParts` words it, `all` or three. */
+export function hostLineWords(line: RevisionLine, all = false): string {
   return (
-    revisionLineParts(line)
+    revisionLineParts(line, all)
       ?.map((part) => part.text)
       .join("") ?? (line.said ? wordedLine(line) : hostLineShown(line.text))
   );

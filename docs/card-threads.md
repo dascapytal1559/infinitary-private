@@ -547,9 +547,9 @@ and a thread written before a language change follows it.
 The thread and its collapsed cue draw that fact shorter, each changed place named once (`revisionLineParts` in `src/shared/threadLines.ts`):
 the title, the card, the preview, the question, the choices, the text and then the sections, three before "N more",
 then how many parts were removed, such as "Changed the title, the question, the text and 4 more · 5 parts removed".
-In the window each named place is the link to it ("Links on a revision").
-A phone, which draws no links, gets the same short line as words in the home's language (`threadLinesFor`);
-a desktop that does not list `thread-line-said` gets the saved line worded there.
+The thread keeps it to one line, cut at the row's width, until the captain opens it; then it says every place in full, and in the window each is the link to it ("Links on a revision").
+An iPhone or iPad, which draws no links, gets the line with every place named as words in the home's language (`threadLinesFor`) and folds it itself (`PhoneRevisionLine`);
+a desktop that does not list `thread-line-said`, and Android, get the saved line worded there.
 
 A revision written with an answer (`emit_card`'s `reply`) and that answer are one message:
 the answer first, the revision's line under it, one time, and one in every count the window makes of its messages (`threadEntries`; `PhoneThreadEntries` on iPhone and iPad).
@@ -1050,7 +1050,7 @@ A reworded line counts as edited, not new (INF-1623, direction C): a part gone a
 The pairing reads only where each part sits, never its words.
 Title, heading-only and button changes target those regions.
 
-Every line names three places, then N more and Show fewer, without a comparison caption.
+The links are inside the folded line: opening it shows them all, without a comparison caption, and Go to the next revised area opens it by itself.
 An older link goes into the current card: the core carries its unique stable area id or unambiguous unchanged heading path through the intervening saved offers.
 It prefers the original changed part if it survives, otherwise the area's heading.
 A missing or ambiguous area stops that identity; a renamed heading needs its unique stable id to keep it.
