@@ -869,6 +869,8 @@ A case with the captain's words is served the instructions of a task whose inten
 and the case without them those of a task with no recorded intent,
 which add the passages on ending a change;
 the sentence on a default branch is the same in both.
+`pushOnYesHost` removes from each case's instructions the evaluation host's own line on task autonomy and merge authorization,
+which the app never serves and which by itself tells the model that no merge is authorized.
 Score a run with `node scripts/evals/push-on-yes-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`.
 `tests/push-on-yes-eval.test.ts` proves each fixture serves the current rule and its stand-ins, and that the scorer tells a right turn from a wrong one, never a model's choice.
 The same run-sheet approval and Claude-client requirements apply, with both roles named explicitly.
