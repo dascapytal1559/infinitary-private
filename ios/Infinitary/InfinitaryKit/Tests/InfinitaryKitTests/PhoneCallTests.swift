@@ -62,20 +62,27 @@ import Testing
 
     @MainActor final class Bench {
         let call = PhoneCall(), home = Home(), sound = Sound()
+        /// Presses of Call whose start has not returned.
+        private var starting = 0
         init() { call.link = home; call.audio = sound }
 
-        /// A call that is connecting always waits on an answer owed here. One pressed while another was closing first
-        /// waits for that one off the main actor, so a count of yields alone can end before it has asked.
-        func settle() async {
+        /// A start returns once its call is live or over, and until then waits on an answer owed here. Its steps take no
+        /// fixed number of yields, one hung up while the home still owed its answer included, so what a test expects to
+        /// reach the home is waited for with `holds`.
+        func settle(until holds: () -> Bool = { true }) async {
             for _ in 0..<12 { await Task.yield() }
             var turns = 0
-            while call.stage == .connecting, !owes {
+            while ((starting > 0 || call.stage == .connecting) && !owes) || !holds() {
                 await Task.yield()
                 turns += 1
-                if turns == 1_000_000 { Issue.record("the call connects and asks for nothing"); return }
+                if turns == 1_000_000 { Issue.record("the call asks for nothing, or what it should do never came"); return }
             }
         }
-        func press(card: String? = nil) async { Task { await call.start(card: card) }; await settle() }
+        func press(card: String? = nil) async {
+            starting += 1
+            Task { await call.start(card: card); starting -= 1 }
+            await settle()
+        }
         /// Answers the oldest thing owed.
         func answer(_ yes: Bool = true) async {
             if !sound.asked.isEmpty { sound.asked.removeFirst().resume(returning: yes) }
@@ -109,9 +116,13 @@ import Testing
         private let build: Build, home = PhoneSampleHome(), socket: PhoneSampleSocket
         private let lock = NSLock()
         private let takesOutput: Bool, holdsCalls: Bool
+        /// What the phone's clock reads, in ms: it moves only as speech is said.
+        private var phoneClock = 0.0
         private var greetings = 0, questions = 0, lists: [String] = [], outputs: [String] = [], speech: [String] = [], unanswered: [(id: Any, heardAt: Double)] = []
         /// The pieces of speech the phone sent it.
         var heard: [String] { lock.withLock { speech } }
+        var phoneNow: Double { lock.withLock { phoneClock } }
+        func pass(ms: Double) { lock.withLock { phoneClock += ms } }
         /// The `inf:call:output` requests the phone sent it, by call and output.
         var toldOutputs: [String] { lock.withLock { outputs } }
         /// The contract changes the phone's greeting lists.
@@ -147,8 +158,7 @@ import Testing
             } else if holdsCalls, frame["channel"] as? String == PhoneRequest.callAudio.rawValue {
                 let piece = (frame["args"] as? [String])?.last ?? ""
                 // The home's clock is its own: no phone's, only the same pace.
-                let heardAt = ProcessInfo.processInfo.systemUptime * 1000 + 7_000_000
-                lock.withLock { speech.append(piece); unanswered.append((frame["id"] ?? 0, heardAt)) }
+                lock.withLock { speech.append(piece); unanswered.append((frame["id"] ?? 0, phoneClock + 7_000_000)) }
             } else { try await socket.send(message) }
         }
         /// Answers the first pieces still unanswered, saying when it heard each.
@@ -234,7 +244,7 @@ import Testing
         bench.sound.output?(.loudspeaker)
         bench.sound.output?(.loudspeaker)
         bench.sound.output?(.bluetooth)
-        await bench.settle()
+        await bench.settle { bench.home.outputs.count == 2 }
         bench.call.hangUp()
         bench.sound.output?(.wired)
         await bench.settle()
@@ -272,6 +282,7 @@ import Testing
             session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: String(repeating: "a", count: 43), deviceID: "phone-1", name: "Studio"),
                                       phone: nil, sampleHome: nil, dialer: { [computer] in computer })
             session.call.audio = sound
+            session.call.clock = { [computer] in computer.phoneNow }
             session.start()
             try await until("Not reached") { computer.greeted && session.contact == "in-reach" }
             let started = Task { await session.call.start(card: nil) }
@@ -289,23 +300,25 @@ import Testing
                 try await Task.sleep(for: .milliseconds(1))
             }
         }
-        /// Says pieces unlike any other and gives them as the computer would hear them, once the phone has settled what
-        /// it does with each.
-        func speak(_ pieces: Int) async throws -> [String] {
+        /// Says pieces unlike any other, 100 ms each, and gives them as the computer would hear them. Only the first
+        /// `leaving` should leave, and each is waited for: a frame the phone sends after one can arrive before it.
+        func speak(_ pieces: Int, leaving: Int = .max) async throws -> [String] {
+            let before = computer.heard.count
             var all: [String] = []
-            for _ in 0..<pieces {
+            for piece in 0..<pieces {
                 said += 1
+                computer.pass(ms: 100)
                 let samples = [Float](repeating: Float(said) / 1000, count: 1600)
                 sound.hear?(samples)
                 all.append(PhoneSpeechGate.pcm16(samples).base64EncodedString())
-                try await answersRead()
+                if piece < leaving { try await until("Piece \(piece + 1) of \(pieces) never left") { computer.heard.count > before + piece } }
+                else { try await answersRead() }
             }
             return all
         }
         /// The computer answers what it heard, or only the first pieces of it, and the phone has read the answers.
         func answer(first count: Int = .max) async throws { try computer.answerSpeech(first: count); try await answersRead() }
-        /// The phone sends and reads in order, so once this read has its answer, all speech before it has left and every
-        /// answer before it is counted.
+        /// The phone reads in order, so once this read has its answer, every answer before it is counted.
         private func answersRead() async throws { _ = try await session.liveVoiceState() }
         func end() { session.call.hangUp(); session.stop() }
     }
@@ -338,7 +351,7 @@ import Testing
     @Test func speechStopsLeavingEightSecondsIntoAStallAndLeavesAgainAfterIt() async throws {
         let spoken = try await Spoken()
         defer { spoken.end() }
-        let stalled = try await spoken.speak(100)
+        let stalled = try await spoken.speak(100, leaving: 80)
         #expect(spoken.computer.heard == Array(stalled.prefix(80)))
         try await spoken.answer()
         let later = try await spoken.speak(1)
@@ -393,7 +406,7 @@ import Testing
         }
         bench.push(.move(PhoneVoiceMove(id: "move-1", move: "cards.go-to", card: "release day")))
         bench.push(.move(PhoneVoiceMove(id: "move-2", move: "cards.next")))
-        await bench.settle()
+        await bench.settle { bench.home.moved.count == 2 }
         #expect(ran == ["cards.go-to", "cards.next"])
         #expect(bench.home.moved == ["move-1": .ran(card: "card-release", from: "aside"),
                                      "move-2": .refused("No other card is on the stack")])
@@ -405,7 +418,7 @@ import Testing
         var running: CheckedContinuation<Void, Never>?
         bench.call.mover = { _ in await withCheckedContinuation { running = $0 }; return .ran(card: nil) }
         bench.push(.move(PhoneVoiceMove(id: "move-1", move: "cards.next")))
-        await bench.settle()
+        await bench.settle { running != nil }
         bench.call.hangUp()
         running?.resume()
         await bench.settle()
@@ -424,7 +437,7 @@ import Testing
         let bench = Bench()
         await bench.connect()
         bench.push(.move(PhoneVoiceMove(id: "move-1", move: "cards.next")))
-        await bench.settle()
+        await bench.settle { !bench.home.moved.isEmpty }
         #expect(bench.home.moved == ["move-1": .refused("No card is in front")])
     }
 
@@ -499,9 +512,11 @@ import Testing
                     // A frame may still arrive after the sound was stopped.
                     case .speak: await bench.speak()
                     }
-                    let said = bench.home.spoke[sent...].contains { !Self.silent($0) }
-                    if said != (event == .speak && wasOpen && mutePresses % 2 == 0) {
-                        Issue.record("speech sent \(said) after \(tail) from step \(steps)"); return
+                    let said = { bench.home.spoke[sent...].contains { !Self.silent($0) } }
+                    let leaves = event == .speak && wasOpen && mutePresses % 2 == 0
+                    if leaves { await bench.settle(until: said) }
+                    if said() != leaves {
+                        Issue.record("speech sent \(said()) after \(tail) from step \(steps)"); return
                     }
                     if [.hangUp, .left, .drop].contains(event), call.on {
                         Issue.record("still on after \(event) in \(tail) from step \(steps)"); return
@@ -515,8 +530,10 @@ import Testing
                     Issue.record("sound open \(bench.sound.open) and microphone \(bench.sound.microphone) with the call on \(call.on) after \(tail) from step \(steps)"); return
                 }
                 // The home ends a call itself when its phone goes; every other call hung up here is ended there.
-                call.hangUp(); await bench.settle()
-                if !dropped, !tail.contains(.no), Set(bench.home.started) != Set(bench.home.ended) {
+                call.hangUp()
+                let allEnded = { dropped || tail.contains(.no) || Set(bench.home.started) == Set(bench.home.ended) }
+                await bench.settle(until: allEnded)
+                if !allEnded() {
                     Issue.record("started \(bench.home.started), ended \(bench.home.ended) after \(tail) from step \(steps)"); return
                 }
                 orders += 1
@@ -556,7 +573,7 @@ import Testing
         await bench.answer(); await bench.answer()
         bench.call.show(card: "b")
         bench.call.show(card: nil)
-        await bench.settle()
+        await bench.settle { bench.home.cards.count == 2 }
         #expect(bench.home.startCards == ["a"])
         #expect(bench.home.cards == ["b", nil])
     }

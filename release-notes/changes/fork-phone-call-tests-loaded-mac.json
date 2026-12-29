@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-call-tests-loaded-mac",
+      "reason": "Makes the iPhone's call tests wait for what they expect and run on a clock of their own, so the local phone check passes on a loaded Mac; the app reads the same phone clock as before, so nothing in it changes."
+    }
+  ]
+}
