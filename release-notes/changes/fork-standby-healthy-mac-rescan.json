@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-standby-healthy-mac-rescan",
+      "kind": "improvement",
+      "area": "fork",
+      "title": "Slower standby walks with a healthy Mac watch",
+      "body": "Slowed the standby copy's fallback folder walk from every minute to every 15 minutes while a Mac's file watch is healthy, keeping live changes immediate and falling back to 60 seconds if the watch is lost.",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

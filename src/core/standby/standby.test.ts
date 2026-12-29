@@ -186,20 +186,7 @@ function computer(id: string, addresses?: () => string[]): Computer {
   };
 }
 
-function stream(
-  at: Home,
-  computers: Computer[],
-  takeOver?: Pick<
-    StandbyStreamHost,
-    | "speaksTakeOver"
-    | "homeFacts"
-    | "nameOf"
-    | "addressesChanged"
-    | "walkSliceMs"
-    | "step"
-    | "watchApart"
-  >,
-) {
+function stream(at: Home, computers: Computer[], takeOver?: Partial<StandbyStreamHost>) {
   const listeners = new Set<(deviceId: string) => void>();
   let views: StandbyView[] = [];
   const told: StandbyView[][] = [];
@@ -862,6 +849,7 @@ describe("the minute between looks over the record", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
       const { s } = stream(at, [one], {
+        platform: "linux",
         step: <T>(name: string, run: () => T): T => {
           if (name !== "standby-rescan") return run();
           looks += 1;
