@@ -313,6 +313,8 @@ struct PhoneSpeechOnItsWay {
     @ObservationIgnored weak var link: (any PhoneCallLink)?
     /// The newest moment on the record as the phone knows it, by the home's clock; given by the session.
     @ObservationIgnored var recorded: @MainActor () -> Double = { 0 }
+    /// When speech leaves, in ms on the phone's own clock; a test gives its own, or a busy Mac reads as a slow upload.
+    @ObservationIgnored var clock: @MainActor () -> Double = { ProcessInfo.processInfo.systemUptime * 1000 }
 
     /// One press of Call, from its start to its end. An answer that comes after the hang-up finds it over and opens
     /// nothing.
@@ -577,7 +579,7 @@ struct PhoneSpeechOnItsWay {
 
     private func hear(_ call: Attempt, _ samples: [Float]) {
         guard !call.over, call.sound, let id = call.id, let piece = gate.hear(samples), call.onItsWay.leaves() else { return }
-        let left = ProcessInfo.processInfo.systemUptime * 1000
+        let left = clock()
         Task { [link] in
             let heard = try? await link?.sendSpeech(id, piece)
             call.onItsWay.answered(took: heard.map { $0 - left })
