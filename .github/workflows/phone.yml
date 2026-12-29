@@ -333,20 +333,21 @@ jobs:
           auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
           echo "::add-mask::$auth"
           export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
-          # Three tries, as actions/checkout makes, for a fetch the network drops. git's low-speed limit misses some
-          # stalls, so each try also ends after 240 seconds: a stalled try and a whole one after it fit in the step's
-          # 10 minutes (docs/testing/checkout-time-limit.md).
-          for try in 1 2 3; do
-            if timeout 240 git -c protocol.version=2 fetch --no-tags --no-recurse-submodules origin "$GITHUB_SHA" \
-              '+refs/heads/main:refs/remotes/origin/main' \
-              '+refs/heads/infinitary-batch/*:refs/remotes/origin/infinitary-batch/*' \
-              '+refs/infinitary/practice/*:refs/infinitary/practice/*'; then
-              break
-            fi
-            echo "Try $try of 3 to download from GitHub failed or ran out of time."
-            [ "$try" = 3 ] && exit 1
-            sleep $((try * 10))
-          done
+          # Three tries, as actions/checkout makes, for a download the network drops. git's low-speed limit misses some
+          # stalls, so each try also ends after 75 seconds (docs/testing/checkout-time-limit.md). The history comes
+          # without file contents (blob:none), as the branch check's does.
+          download() {
+            for try in 1 2 3; do
+              timeout 75 "$@" && return 0
+              echo "Try $try of 3 to download from GitHub failed or ran out of time."
+              [ "$try" = 3 ] || sleep $((try * 10))
+            done
+            return 1
+          }
+          download git -c protocol.version=2 fetch --no-tags --no-recurse-submodules --filter=blob:none origin "$GITHUB_SHA" \
+            '+refs/heads/main:refs/remotes/origin/main' \
+            '+refs/heads/infinitary-batch/*:refs/remotes/origin/infinitary-batch/*' \
+            '+refs/infinitary/practice/*:refs/infinitary/practice/*'
           # A base other than main, such as a stacked branch's, by its branch name or its commit id. One that cannot
           # be fetched is left to the chooser, which refuses it with the reason (readableBase).
           name=${BASE_REF#refs/heads/}
@@ -356,8 +357,17 @@ jobs:
           elif [ -n "$name" ] && [ "$name" != main ]; then
             git fetch --no-tags --quiet origin "+refs/heads/$name:refs/remotes/origin/$name" || true
           fi
+          # The blobless fetch left the files behind, so these downloads keep the token: the pushed commit's, then the
+          # older files where the branch left main and its named base, which the chooser compares with.
+          download git checkout -q --force -B "$GITHUB_REF_NAME" "$GITHUB_SHA"
+          for from in origin/main "$name"; do
+            [ -n "$from" ] || continue
+            git rev-parse --verify --quiet "$from^{commit}" >/dev/null || from="origin/$from"
+            if git merge-base "$from" HEAD >/dev/null 2>&1; then
+              download git diff --no-renames --output=/dev/null "$from...HEAD"
+            fi
+          done
           unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
-          git checkout -q --force -B "$GITHUB_REF_NAME" "$GITHUB_SHA"
       - name: Wait until GitHub takes the job's token
         if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
         env:
@@ -459,6 +469,12 @@ jobs:
         name: Choose affected parts for a crewmate request
         if: github.event_name == 'workflow_dispatch' && !inputs.source_commit && !inputs.waits && !inputs.tools && inputs.evidence_run == ''
         run: |
+          # The chooser also reads older files at versions the checkout did not compare, such as the last pass's, and
+          # git downloads each as it is read: signed, with the token this step holds, since a refused read can pass for
+          # a missing file.
+          auth=$(printf 'x-access-token:%s' "$BATCH_RUNS_TOKEN" | base64 | tr -d '\n')
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
           coverage=(); if [ "$AFFECTED" != true ] || [ -n "$REQUESTED_PARTS" ]; then coverage=(--coverage "$REQUESTED_PARTS"); fi
           since=(); if [ -n "$LAST_PASS" ]; then since=(--since "$LAST_PASS" --since-run "$LAST_PASS_RUN"); fi
           failed=(); if [ -n "$FAILED" ]; then failed=(--failed "$FAILED" --failed-run "$FAILED_RUN" --failed-passes "$RUNNER_TEMP/failed-passes"); fi

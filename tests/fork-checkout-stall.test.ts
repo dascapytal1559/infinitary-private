@@ -17,7 +17,9 @@ import { scratchDir } from "./helpers/scratchDirs";
  * said nothing until the step's limit; four other checkouts stalled in the
  * fetch. The same then went to the two other checkouts whose fetch was counted
  * stalling: the phone request's (run 52461865804 failed on it) and the Linux
- * journeys'.
+ * journeys'. Those two then left file contents out of the fetch, as the branch
+ * check's does, so their time stays flat as main grows; later steps hold no
+ * sign-in, or read with the one their step holds.
  */
 vi.setConfig({ testTimeout: 20_000 });
 
@@ -55,11 +57,15 @@ async function pushedBranch(stalls: boolean[], script = step.run) {
   git(origin, "config", "uploadpack.allowFilter", "true");
   git(origin, "config", "uploadpack.allowAnySHA1InWant", "true");
   git(work, "init", "-q", "-b", "main");
-  writeFileSync(join(work, "main.txt"), "main\n");
+  // A version of the file no comparison reads, then the one the branch left.
+  writeFileSync(join(work, "main.txt"), "first\n");
   git(work, "add", "-A");
-  git(work, "commit", "-q", "-m", "feat: main");
+  git(work, "commit", "-q", "-m", "feat: first");
+  writeFileSync(join(work, "main.txt"), "main\n");
+  git(work, "commit", "-q", "-am", "feat: main");
   git(work, "checkout", "-q", "-b", "inf/pushed");
   writeFileSync(join(work, "pushed.txt"), "pushed\n");
+  writeFileSync(join(work, "main.txt"), "changed\n");
   git(work, "add", "-A");
   git(work, "commit", "-q", "-m", "feat: pushed");
   git(work, "push", "-q", origin, "--all");
@@ -87,12 +93,12 @@ async function pushedBranch(stalls: boolean[], script = step.run) {
 
   const checked = join(dir, "checked");
   mkdirSync(checked);
-  const run = (extra: Record<string, string>) =>
+  const run = (extra: Record<string, string>, step = script) =>
     new Promise<{ status: number; log: string }>((resolve) => {
       const child = execFile(
         "bash",
         // A runner's own command for a step that names no shell.
-        ["-e", "-c", script],
+        ["-e", "-c", step],
         {
           cwd: checked,
           env: {
@@ -110,7 +116,16 @@ async function pushedBranch(stalls: boolean[], script = step.run) {
           resolve({ status: child.exitCode ?? -1, log: `${stdout}${stderr}` }),
       );
     });
-  return { dir, checked, git, run, downloads: () => downloads };
+  /** A file's version the checkout holds, read with no way to download one. */
+  const held = (version: string) =>
+    execFileSync("git", ["cat-file", "blob", version], {
+      cwd: checked,
+      env: { ...env, GIT_NO_LAZY_FETCH: "1" },
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+  const version = (name: string) => git(work, "rev-parse", name);
+  return { dir, checked, git, run, held, version, downloads: () => downloads };
 }
 
 /** A folder for the front of PATH, holding the given scripts under their names. */
@@ -159,46 +174,86 @@ describe("a stalled download in the branch check's checkout (ci.yml)", () => {
   });
 });
 
-describe("a stalled fetch in a checkout of the whole history", () => {
-  for (const { file, job, name, env } of [
-    {
-      file: "phone.yml",
-      job: "request",
-      name: "Check out the request with main, the batches and the practice versions",
-      env: { BASE_REF: "" },
-    },
-    {
-      file: "source-journeys.yml",
-      job: "source-desktop",
-      name: "Check out the source with main, the batches and the comparison base",
-      env: { SOURCE_REF: "refs/heads/inf/pushed", BASE_REF: "origin/main", CHECKOUT_PATH: "." },
-    },
-  ])
-    it(`${file} gives up on it with time left for a whole try`, async () => {
-      const workflow = loadYamlFile(`.github/workflows/${file}`) as {
-        jobs: Record<string, { steps: WorkflowStep[] }>;
-      };
-      const checkout = workflow.jobs[job]?.steps.find((each) => each.name === name) as {
-        run: string;
-        "timeout-minutes": number;
-      };
-      const { dir, checked, run, downloads } = await pushedBranch([true], checkout.run);
-      const spent = join(dir, "spent");
-      // The clock alone is stood in for: each notes the seconds it was given,
-      // and `timeout` then ends the real git after 3.
-      const PATH = standIns(dir, {
-        timeout: `echo "$1" >> '${spent}'\nshift\nPATH="\${PATH#*:}" exec timeout 3 "$@"\n`,
-        sleep: `echo "$1" >> '${spent}'\n`,
+type HistoryCheckout = { file: string; job: string; name: string; env: Record<string, string> };
+
+const PHONE_CHECKOUT: HistoryCheckout = {
+  file: "phone.yml",
+  job: "request",
+  name: "Check out the request with main, the batches and the practice versions",
+  env: { BASE_REF: "" },
+};
+
+const HISTORY_CHECKOUTS: HistoryCheckout[] = [
+  PHONE_CHECKOUT,
+  {
+    file: "source-journeys.yml",
+    job: "source-desktop",
+    name: "Check out the source with main, the batches and the comparison base",
+    env: { SOURCE_REF: "refs/heads/inf/pushed", BASE_REF: "origin/main", CHECKOUT_PATH: "." },
+  },
+];
+
+function jobStep(file: string, job: string, name: string) {
+  const workflow = loadYamlFile(`.github/workflows/${file}`) as {
+    jobs: Record<string, { steps: WorkflowStep[] }>;
+  };
+  return workflow.jobs[job]?.steps.find((each) => each.name === name) as {
+    run: string;
+    "timeout-minutes": number;
+  };
+}
+
+describe("a checkout of the whole history", () => {
+  for (const { file, job, name, env } of HISTORY_CHECKOUTS) {
+    for (const { stalled, stalls } of [
+      { stalled: "the history", stalls: [true] },
+      { stalled: "the version's files", stalls: [false, true] },
+      { stalled: "the older files", stalls: [false, false, true] },
+    ])
+      it(`${file} gives up on ${stalled} with time left for a whole try`, async () => {
+        const checkout = jobStep(file, job, name);
+        const { dir, checked, run, held, version, downloads } = await pushedBranch(
+          stalls,
+          checkout.run,
+        );
+        const spent = join(dir, "spent");
+        // The clock alone is stood in for: each notes the seconds it was given,
+        // and `timeout` then ends the real git after 3.
+        const PATH = standIns(dir, {
+          timeout: `echo "$1" >> '${spent}'\nshift\nPATH="\${PATH#*:}" exec timeout 3 "$@"\n`,
+          sleep: `echo "$1" >> '${spent}'\n`,
+        });
+        const { status, log } = await run({ ...env, PATH });
+        expect(status, log).toBe(0);
+        expect(downloads()).toBeGreaterThanOrEqual(4);
+        expect(readFileSync(join(checked, "pushed.txt"), "utf8")).toBe("pushed\n");
+        // The file as main had it, which a later step compares with, is here
+        // without a sign-in; the version no comparison reads never came.
+        expect(held(version("main:main.txt"))).toBe("main\n");
+        expect(() => held(version("main~1:main.txt"))).toThrow();
+        // Every try and pause of the run, the stalled one among them.
+        const seconds = readFileSync(spent, "utf8").trim().split("\n").map(Number);
+        expect(seconds.reduce((sum, each) => sum + each, 0)).toBeLessThan(
+          checkout["timeout-minutes"] * 60,
+        );
       });
-      const { status, log } = await run({ ...env, PATH });
-      expect(status, log).toBe(0);
-      expect(downloads()).toBeGreaterThanOrEqual(2);
-      expect(readFileSync(join(checked, "pushed.txt"), "utf8")).toBe("pushed\n");
-      // The stalled try, the pause after it and the whole of the next try.
-      const seconds = readFileSync(spent, "utf8").trim().split("\n").slice(0, 3).map(Number);
-      expect(seconds).toHaveLength(3);
-      expect(seconds.reduce((sum, each) => sum + each, 0)).toBeLessThan(
-        checkout["timeout-minutes"] * 60,
-      );
-    });
+  }
+
+  it("phone.yml's chooser downloads an older file as it reads it, signed", async () => {
+    const { file, job, name, env } = PHONE_CHECKOUT;
+    const checkout = jobStep(file, job, name);
+    const chooser = jobStep(file, job, "Choose affected parts for a crewmate request");
+    const { dir, run, version } = await pushedBranch([], checkout.run);
+    expect((await run(env)).status).toBe(0);
+    // The chooser's program is stood in for by one read of a file's version
+    // the checkout left out, as its reads at another version than main's are.
+    const PATH = standIns(dir, { node: `git cat-file blob ${version("main~1:main.txt")}\n` });
+    const chosen = join(dir, "chosen");
+    const { status, log } = await run(
+      { PATH, GITHUB_OUTPUT: chosen, BATCH_RUNS_TOKEN: TOKEN },
+      chooser.run,
+    );
+    expect(status, log).toBe(0);
+    expect(readFileSync(chosen, "utf8")).toBe("first\n");
+  });
 });

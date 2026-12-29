@@ -15,6 +15,8 @@ import type {
   HostPageEvents,
   InstalledBrowser,
 } from "@core/host";
+import { endHolder, type FolderHolder } from "@core/placed/folderHolders";
+import { descendsFrom, readProcesses } from "@core/placed/processResources";
 import { processRoots } from "@core/placed/processRoots";
 import { AskGrants, type ComputerClipboard, cookieUrl, type OwnClipboard } from "../pageProtocol";
 import { CdpPipe } from "./cdpPipe";
@@ -122,6 +124,29 @@ export function fromOutside(url: string | undefined): { url?: string } | undefin
     return undefined;
   }
   return ["http:", "https:", "file:"].includes(parsed.protocol) ? { url: parsed.href } : undefined;
+}
+
+/**
+ * Chrome's own helpers running now: those it names itself, by their births.
+ * Only Chrome can tell them from a program it handed an address to, which it
+ * starts too on Linux and which is the person's.
+ */
+async function helpersOf(child: ChildProcess, pipe: CdpPipe): Promise<FolderHolder[]> {
+  const [asked, rows] = await Promise.all([
+    pipe
+      .send<{ processInfo?: { id: number; type: string }[] }>("SystemInfo.getProcessInfo")
+      .catch(() => undefined),
+    readProcesses(),
+  ]);
+  const chrome = child.pid;
+  if (!asked?.processInfo || !rows || chrome === undefined) return [];
+  const byPid = new Map(rows.map((row) => [row.pid, row]));
+  return asked.processInfo.flatMap(({ id, type }) => {
+    const row = byPid.get(id);
+    return row && descendsFrom(id, chrome, byPid)
+      ? [{ pid: id, started: row.started, name: type }]
+      : [];
+  });
 }
 
 /** Chrome's major version from its product name (`Chrome/157.0.8103.51`). */
@@ -310,7 +335,7 @@ const NOWHERE_PROXY = "127.0.0.1:9";
 export type ChromeEngine = {
   /** Open a browser in Chrome; `ChromeUnavailable` when Chrome cannot. */
   open: (input: HostBrowserOpen) => Promise<HostBrowserPage>;
-  /** End Chrome now, with every browser in it; settles once every Chrome it started has exited. */
+  /** End Chrome now, with every browser in it; settles once every Chrome it started has ended, its helpers included. */
   stop: () => Promise<void>;
   /**
    * Every page open in Chrome now, as a journey reads the built-in engine's
@@ -627,8 +652,14 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
   const stopChrome = (state: Running): void => {
     const child = state.child;
     if (child.exitCode !== null || child.signalCode !== null) return;
+    const helpers = helpersOf(child, state.pipe);
     const exited = new Promise<void>((resolve) => child.once("exit", () => resolve())).then(
       async () => {
+        // A helper ends at once when it loses Chrome, but only when it gets to
+        // run: with every core busy, a Mac leaves Chrome's network helper
+        // without processor time for minutes, sometimes with the profile's files
+        // open. An end request ends it even then, and cuts off nothing it would finish.
+        await Promise.all((await helpers).map((helper) => endHolder(helper)));
         await rm(options.downloadsDir, { recursive: true, force: true }).catch(() => undefined);
         if (!options.fresh) return;
         await removeFreshProfile();
@@ -637,7 +668,8 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     );
     exiting.add(exited);
     void exited.then(() => exiting.delete(exited));
-    void state.pipe.send("Browser.close").catch(() => undefined);
+    // Chrome names its helpers only while it runs, so it is told to close after.
+    void helpers.then(() => state.pipe.send("Browser.close")).catch(() => undefined);
     setTimeout(() => {
       if (child.exitCode === null && child.signalCode === null) child.kill();
     }, STOP_MS).unref();

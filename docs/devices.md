@@ -1495,6 +1495,8 @@ which the first mate updated itself,
 or one of the same version with a confirmed installation,
 is started as it is,
 never replaced by an older one.
+Builds of this fork share a version between two upstream releases,
+so one of the same version built from another commit is replaced.
 Start at login and every later start name that copy, and the first mate updates it in place as any copy in Applications.
 Where the copy cannot be placed, the arrive logs why in `work.log` and starts the first mate from the kept copy, as the Ready list warned.
 A first mate already running from a kept copy, moved by a version before this one, stays there until it is installed into Applications and started from there.

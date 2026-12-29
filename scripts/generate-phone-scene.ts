@@ -102,6 +102,7 @@ try {
   const { earlierRowsOf, failedStartCount, newFilingCount, NOW_GROUPS, OPEN_BY_DEFAULT, PHONE_NEWEST_FIRST, rowsOf, rowTrailing, rowWaitLine, tagChipsOf, wordOf } = await runner.import<NowRows>(join(REPO_ROOT, "src/panels/now/rows.ts"));
   const { failedCountWords, newCountWords } = await runner.import<typeof import("../src/panels/now/words.ts")>(join(REPO_ROOT, "src/panels/now/words.ts"));
   const { recordBarOf } = await runner.import<typeof import("../src/shared/recordBarRule.ts")>(join(REPO_ROOT, "src/shared/recordBarRule.ts"));
+  const { recordWaitLines } = await runner.import<typeof import("../src/shared/taskWaits.ts")>(join(REPO_ROOT, "src/shared/taskWaits.ts"));
   const { partsSentenceSpeaks, partsStatusOf, recordAttentionOf, recordClosedLineOf } = await runner.import<typeof import("../src/shared/recordAttention.ts")>(join(REPO_ROOT, "src/shared/recordAttention.ts"));
   const { recordStartOf } = await runner.import<typeof import("../src/shared/recordStart.ts")>(join(REPO_ROOT, "src/shared/recordStart.ts"));
   const { taskWaitStatus } = await runner.import<typeof import("../src/shared/taskWaits.ts")>(join(REPO_ROOT, "src/shared/taskWaits.ts"));
@@ -1155,6 +1156,15 @@ try {
         parts: [...closedParts, openPart(3043, {})] }, null],
       ["waiting on a task, no time recorded", { activity: "idle", workPosture: { state: "idle", reason: "dependency" }, blockedBy: ["INF-3010"],
         waits: [wait("w-6", "dependency", "INF-3010")] }, null],
+      // A started wait is the Waits on row's alone: tasks of one age on one line, then the timed hold.
+      ["started, waiting on two tasks and a timed hold", { activity: "idle", workPosture: { state: "idle", reason: "dependency" },
+        startedAt: now - 90 * min, blockedBy: ["INF-3010", "INF-3011"],
+        direction: { cardId: "card-3001-a", title: "The chart, as agreed", at: now - 3 * 60 * min },
+        waits: [
+          { ...wait("w-8", "dependency", "INF-3010 (not started)"), taskKeys: ["INF-3010"], since: now - 25 * 60 * min },
+          { ...wait("w-9", "dependency", "INF-3011 (not started)"), taskKeys: ["INF-3011"], since: now - 25 * 60 * min },
+          { ...wait("w-10", "start", "the tide turns"), next: { kind: "start", at: now + 4 * 24 * 60 * min } },
+        ] }, null],
       ["interrupted", { activity: "interrupted", workPosture: undefined, problem: "The model stopped answering.", activityLog: log }, null],
       ["interrupted with no problem said", { activity: "interrupted", workPosture: undefined }, null],
       ["waiting on its decision", { activity: "idle", workPosture: { state: "idle", reason: "captain" }, waitingCardId: "card-3001-b", cards }, null],
@@ -1262,7 +1272,11 @@ try {
       24 * 60 * min, 52 * 60 * min + 30 * min];
     const timeline = { lengths: lengths.map((ms) => [ms, timeWords(ms)]),
       lanes: TASK_TIME_LANES.map((lane) => [lane, laneWords(lane)]) };
-    return { now, filesBound, timeline, cases: cases.map(([name, patch, live]) => {
+    // Where the fork's waits differ from upstream's (FORK.md, "Direction on a task record"), a reading goes in
+    // `forkCases`: the Android tests replay `cases` with upstream's rules, and only the iPhone's replay both.
+    const forkOnly = new Set(["waiting on a task, no time recorded", "back in the backlog, waiting on a task",
+      "started, waiting on two tasks and a timed hold"]);
+    const readings = cases.map(([name, patch, live]) => {
       const given = { ...base, ...patch } as unknown as TaskDetail;
       // The host's own fact on a parent: the most pressing word of its open parts and of the open work under its
       // finished parts (`settlePartsStatus`).
@@ -1284,10 +1298,13 @@ try {
         files: filesReading(row),
         crew: crewStateOf(row, live ? { taskId: row.id, text: "", since: live.since } : null),
         attention: recordAttentionOf(row, now),
+        waitLines: recordWaitLines(row, now, (at) => feedRelativeAge(at, now), "UTC"),
         closed: closed?.map((part) => ("text" in part ? part.text : "at" in part ? checksFinishedAgo(part.at, now) : part.change.words)).join("") ?? null,
         fold: recordWordsFoldName(row), asks: recordAsksOf(row).map((entry) => entry.id),
         drop: end ? { refusal, question } : null };
-    }) };
+    });
+    return { now, filesBound, timeline, cases: readings.filter((each) => !forkOnly.has(each.name)),
+      forkCases: readings.filter((each) => forkOnly.has(each.name)) };
   }
   /**
    * INF-2928 piece 3: the desktop's moves on one row in each state they read - the task board's menu with each entry's

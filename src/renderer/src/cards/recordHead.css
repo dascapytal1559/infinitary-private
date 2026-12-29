@@ -114,6 +114,66 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* Waits on: one line a wait, its age at the right edge where Now keeps its own. */
+.fm-task-facts .waits {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fm-task-facts .waits li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.fm-task-facts .waits li + li {
+  margin-top: 2px;
+}
+.fm-task-facts .waits .hold {
+  min-width: 0;
+  color: var(--fg-3);
+  overflow-wrap: anywhere;
+}
+.fm-task-facts .waits .age {
+  margin-inline-start: auto;
+}
+
+/* Direction: the note drawn first on Info, open until folded (docs/task-record.md). */
+.fm-task-facts .row.direction {
+  margin-bottom: var(--space-3);
+}
+.fm-record-direction {
+  margin: 0;
+  min-width: 0;
+}
+.fm-record-direction > summary {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  color: var(--fg-1);
+}
+.fm-record-direction > summary .title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fm-record-direction > summary .date {
+  flex: none;
+  margin-inline-start: auto;
+  padding-inline-start: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+}
+.fm-record-direction .note-body {
+  margin-top: var(--space-2);
+  overflow: hidden;
+  border: 1px solid var(--line-1);
+  border-radius: var(--radius-m);
+}
+.fm-record-direction .unreadable {
+  margin-top: var(--space-2);
+  color: var(--fg-3);
+}
 
 /* The fold under the goal: a quiet caret line, closed until opened. */
 .fm-record-fold {

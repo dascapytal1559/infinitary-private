@@ -159,24 +159,9 @@ public enum SSHJoin {
         // The fixed commands answer in seconds; a home that holds the sign-in open is let go.
         let limit = channel.eventLoop.scheduleTask(in: .seconds(60)) { channel.close(promise: nil) }
         defer { limit.cancel(); channel.close(promise: nil) }
-        let output = channel.eventLoop.makePromise(of: String.self)
         do {
-            let child = channel.eventLoop.makePromise(of: Channel.self)
-            channel.pipeline.handler(type: NIOSSHHandler.self).whenComplete { result in
-                switch result {
-                case .success(let ssh):
-                    ssh.createChannel(child) { child, type in
-                        guard type == .session else { return child.eventLoop.makeFailedFuture(SSHJoinError.failed(address.host)) }
-                        return child.eventLoop.makeCompletedFuture {
-                            try child.pipeline.syncOperations.addHandler(Exec(command: command, done: output))
-                        }
-                    }
-                case .failure(let error): child.fail(error)
-                }
-            }
-            channel.closeFuture.whenComplete { _ in output.fail(SSHJoinError.failed(address.host)) }
-            _ = try await child.futureResult.get()
-            return try await output.futureResult.get()
+            return try await printed(by: command, on: channel, ssh: channel.pipeline.handler(type: NIOSSHHandler.self),
+                                     host: address.host).get()
         } catch {
             if let seen = host.unknown { throw SSHJoinError.unknownHost(seen) }
             if host.changed { throw SSHJoinError.hostChanged(address.host) }
@@ -188,6 +173,32 @@ public enum SSHJoin {
             }
             throw SSHJoinError.failed(address.host)
         }
+    }
+
+    /// What the command prints, run in a session of its own on this connection. The connection's end ends it.
+    static func printed(by command: String, on channel: Channel, ssh: EventLoopFuture<NIOSSHHandler>,
+                        host: String) -> EventLoopFuture<String> {
+        let output = channel.eventLoop.makePromise(of: String.self)
+        let child = channel.eventLoop.makePromise(of: Channel.self)
+        ssh.whenComplete { result in
+            switch result {
+            case .success(let ssh):
+                ssh.createChannel(child) { child, type in
+                    guard type == .session else { return child.eventLoop.makeFailedFuture(SSHJoinError.failed(host)) }
+                    return child.eventLoop.makeCompletedFuture {
+                        try child.pipeline.syncOperations.addHandler(Exec(command: command, done: output))
+                    }
+                }
+            case .failure(let error): child.fail(error)
+            }
+        }
+        // A refusal can end the connection after its handler was found and before the session is asked of it.
+        // NIOSSHHandler then never answers `child`, so the connection's end fails it as well as `output`.
+        channel.closeFuture.whenComplete { _ in
+            child.fail(SSHJoinError.failed(host))
+            output.fail(SSHJoinError.failed(host))
+        }
+        return child.futureResult.flatMap { _ in output.futureResult }
     }
 
     private static func refusedConnecting(_ error: Error) -> Bool {

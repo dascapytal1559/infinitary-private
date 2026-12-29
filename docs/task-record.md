@@ -823,7 +823,8 @@ Its words say it starts by itself once a model at that level has allowance, and 
 When no allowance reset can end that wait, the gate carries why (`TaskGate.cause`, set by the hold that routed it): `empty` when no model is placed at the level, and `pictures` when the task carries pictures and every model placed there reads text only (`docs/routing.md`, "Pictures").
 The words then say that, and that it starts once a model is placed there, or one there reads pictures; the record's wait and queue line read the same cause, so none of them names allowance.
 Any other gate on queued work is one first mate set with `start_after`: a level's allowance, a plan's allowance by its provider's name, or a time in this computer's zone.
-The captain's own gate and live gates on underway work keep the paused box above.
+On work that has started, a timed gate is said by the Waits on row instead ("The Info tab").
+The captain's own gate and the other live gates on underway work keep the paused box above.
 An allowance gate left over from before the work started does not.
 
 ## The plan a crewmate reports
@@ -840,6 +841,20 @@ A note that omits the list is written and leaves the last list standing; only a 
 A conversation folded into a summary can lose the list, after which the crewmate cannot send it unchanged (INF-9143), so the host hands the saved list back where that may have happened: in the answer to a note that omits it, at the end of a report's answer while an item reads current or next, and in the fold line (`foldRecoveryText`, both forms).
 `savedPlanText` in `src/core/orchestrator/savedPlan.ts` is its one wording: the list's age, its count and current item as the Progress row shows them (`planCounts`), and every item's label, short label and state as JSON the crewmate can send back unchanged, which leaves the saved plan as it is.
 A task with no saved list, which includes every unsafe data reader, hears none of it, and nothing is refused for omitting the list.
+## A task's direction
+
+A crewmate's `note_progress` may also take `direction`: the id of one of its own task's notes, which the record draws first on Info, or `none` to take it away.
+The note tool asks for it only when the captain or the first mate asks for one.
+The newest progress event that says so wins, and it survives the timeline's folding as the plan does (`directionOf`, `src/shared/taskDirection.ts`).
+What is accepted is that task's own note,
+closed by the captain's Got it,
+whose body holds no button,
+form control or script (`directionNote`,
+`src/core/tasks/direction.ts`);
+a refusal says what passes and writes nothing.
+`tasks.detail` carries the note's id, title and date as `direction`, checked again at each read, so a note reopened or rewritten since draws nothing.
+The window reads the body as it reads any past card and draws it in the card frame, in a fold open at first.
+
 The list rides the `progress` event's data (`TaskService.noteProgress`), never a column of its own, and `tasks.detail` reads the newest note that carried one as `plan` (`planOf`, `src/core/tasks/taskDetail.ts`): the items as declared plus `since`, when each first read its state in an unbroken run of notes, matched by label, so a finished item shows when it finished and a folded item reads from the note that folded it.
 Null when no note ever carried one; the board row carries none, so the crew summary shows the plan once the record answers, as it shows Now.
 The shared task facts carry it as `plan` after `now` (`taskFactsOf`), labelled Progress, with the newest list note’s short age at the right edge as on Now, drawn as dots on the summary and as the list on the record (the design skill's NowPanel, Shared task facts); `foldPlan`, `clipPlanLine` and `planCounts` are the one home of the fold past eight items, the line's cut past twelve dots and the count.
@@ -1141,7 +1156,8 @@ On the record, a line's count and what it opens to hold its actions and its fold
 ## The Info tab
 
 The record's Info tab is shaped like the crew summary a task's circle shows on hover (INF-2261), and the summary itself stays as it was.
-The window draws its overview from the shared task facts (`TaskFactRows`, `TaskFactStrip`, `src/renderer/src/design/core/TaskFacts.tsx`), in this order:
+The window draws its overview from the shared task facts (`TaskFactRows`, `TaskFactStrip`, `src/renderer/src/design/core/TaskFacts.tsx`).
+The task's direction comes first ("A task's direction"), under only the attention sentence of a failure or an interruption; the rest follows in this order:
 
 1. The attention sentence, when something is wrong or the task waits: a failure, an interruption, a hold or a wait (`recordAttentionOf`, `src/shared/recordAttention.ts`), with a charted filing's Why and a closed task's one line (`recordClosedLineOf`) beside it (`RecordAttention`, `src/renderer/src/cards/RecordHead.tsx`).
    A task whose start failed leaves the sentence to the bar's Could not start notice, which says why and, for a want of room, that it starts again by itself: neither its wait line nor its Waiting for Start shows there or beside the pill (`recordAttentionWaits`, `taskWaitStatus`), as its board tile hides them.
@@ -1151,14 +1167,34 @@ The window draws its overview from the shared task facts (`TaskFactRows`, `TaskF
    A plan closed as answered with its parts filed under it reads them the same way while any is open, its reason still Answered, so its mark in Tasks and its pill show the work left rather than a tick (INF-13436's rule for a finished plan inside a parent); its own record keeps its run facts and closed line.
    A queued parent, which starts by itself when nothing holds it, and a program say their queue line, `Waiting for its parts · since <date>` (`queueWaitOf`, `src/core/tasks/queueWait.ts`).
 2. On a task closed as done, the Delivered row: each delivery fact the close read, with how it is known (`RecordDelivered`).
-3. The task's place among other tasks as rows of keys: Part of, Waits on, Holds up and Parts, and the outside issue it answers as a link under Issue (`RecordRelations`; `docs/agents-reach.md`, "A reader's offer rows").
+3. The task's place among other tasks as rows of keys:
+   Part of,
+   Holds up and Parts,
+   and the outside issue it answers as a link under Issue (`RecordRelations`;
+   `docs/agents-reach.md`,
+   "A reader's offer rows").
    Parts is a fold, open at first, its summary the count of closed parts and a bar of them by status; open, it lists every part in filing order, each with its status mark, title, key and status word, and pressing a part opens its record (`RecordParts`, `TaskDetail.parts`, INF-6805).
    Past eight parts with some closed, the closed rows fold behind one line counting them.
    A part row has no Start or Show the card: the captain opens the part and acts there.
    Each part row is its own Tab stop, an exception to the one-Tab-stop list rule (`docs/keyboard.md`) that the captain chose for this list.
 4. The goal, whole, with the captain's words folded under it, closed, the fold's name counting them ("Your 2 messages"); the fold also holds why a crew filing was filed and why the first mate built without a plan (`RecordGoal`, `recordWordsFoldName`).
    The title stays the task's one line in the chrome.
-5. Project, Now, Progress and the Browser line, as the summary draws them.
+5. Project, Now, Progress, Waits on and the Browser line.
+   Waits on follows Progress and its steps, or Now with no plan (`RecordWaits`).
+   On a task not started it is the keys of the tasks it waits on.
+   On a started one it also takes the task waits and the timed hold out of the attention sentence (`recordRowWaits`):
+   each task with its state and age,
+   then the hold's time and reason,
+   or that it was due,
+   and a lone wait also says where its line stops.
+   A failure,
+   an interruption,
+   work stuck at its provider,
+   a dropped task it waited on,
+   paused work and every other kind of wait keep the sentence,
+   and the pill then names a row's wait in short,
+   as the Tasks list does,
+   or the waited tasks where the list's reason is only a timed hold's general one.
    Project names the task's project, and in a project of several repositories the repository it works in beside it ("Harbor Ledger · ledger-api"; `projectFact`, `src/renderer/src/character/crew/projectFact.ts`, and `PhoneRecord.projectFact` on the phone).
    Tags follows Project once the project has tags or the task carries one: the tags it carries, then Edit tags (`RecordTags`, `docs/task-tags.md`).
 6. One row of facts under a hairline, as the summary's footer row: the model, the task's Difficulty badge (the level its routing asked for), the reasoning, the change with its checks as one cell, the review, Delivery, Priority when the task is not normal (Urgent, High or Low; `taskPriorityWords`), Runs on, a dim mono Use cell and a Run cell beside it ("Live resource use"), then Why this model.

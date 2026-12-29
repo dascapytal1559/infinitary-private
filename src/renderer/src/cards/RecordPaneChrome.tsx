@@ -196,7 +196,8 @@ export function RecordPaneChrome({
           </>
         )}
         {!findField && taskKey && (
-          <span data-record-key="" {...keyCut} style={{ ...keyText, flex: 1 }}>
+          // A long reason wraps rather than squeezing the key out of the header.
+          <span data-record-key="" {...keyCut} style={{ ...keyText, flex: "1 0 auto" }}>
             {keyLink ?? taskKey}
           </span>
         )}

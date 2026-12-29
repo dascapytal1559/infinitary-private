@@ -16,7 +16,7 @@ import { raiseCompareCard } from "./phoneCompareCard";
 import { raiseLateFontCards, reviseLateFontDecision } from "./phoneLateFontCards";
 import { revisingCardCommand } from "./phoneRevisingCard";
 import { phoneSwipeCommand } from "./phoneSwipeFixture";
-import { raiseTaskFiles } from "./phoneTaskFiles";
+import { raiseTaskDirections, raiseTaskFiles } from "./phoneTaskFiles";
 import {
   changePhoneThreadModel,
   closePhoneThreadTask,
@@ -514,6 +514,7 @@ export const CREW_CARD_FIXTURES: Record<string, (core: Core) => Promise<unknown>
   "preview-settings-card": raiseSurveyPreviewSettings,
   "batch-setup-card": raiseBatchSetupCard,
   "task-files-fixture": (core) => raiseTaskFiles(core, clearPhoneCards),
+  "task-directions-fixture": (core) => raiseTaskDirections(core),
   "late-font-cards": (core) => raiseLateFontCards(core, clearPhoneCards),
   "late-font-revision": reviseLateFontDecision,
   "compare-card": (core) => raiseCompareCard(core, clearPhoneCards),

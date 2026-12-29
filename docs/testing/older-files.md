@@ -23,5 +23,8 @@ A download refused three times fails the step with an `Older files unread` error
 
 A request for a version's edited tests (`edited_rounds`) uses no base step: its own checkout downloads the files that differ at the version's base the same way, before it drops the token.
 
+The phone request's checkout and the Linux journeys' (`source-journeys.yml`) download the same way: the files of the version, then those that differ where it left its base, before they drop the token.
+The phone chooser reads more, such as files at the last pass's version, and holds the run's token itself.
+
 A new step that reads a file at another commit names that commit to the base step's list, or it downloads the file unsigned.
 `tests/release-workflows-change-base.test.ts` holds each commit on the list, and `tests/edited-rounds-checkout.test.ts` the request's checkout.

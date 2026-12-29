@@ -18,6 +18,7 @@ import {
   RecordDelivered,
   RecordGoal,
   RecordRelations,
+  RecordWaits,
   recordWordsFoldName,
 } from "./RecordHead";
 
@@ -457,10 +458,11 @@ describe("the head above the goal", () => {
       />,
     );
     expect(textOf(find(html, "data-record-fact"))).toBe("DEMO-1");
-    expect(html.indexOf('data-record-fact="parent"')).toBeLessThan(
-      html.indexOf('data-record-fact="blocked-by"'),
-    );
-    expect(html).toContain("DEMO-38");
+    // INF-1174: what it waits on is its own row, after Progress.
+    const waits = renderToStaticMarkup(<RecordWaits detail={task({ blockedBy: ["DEMO-38"] })} />);
+    expect(waits).toContain('data-record-fact="blocked-by"');
+    expect(waits).toContain("DEMO-38");
+    expect(html).not.toContain("DEMO-38");
     expect(html).toContain("DEMO-43");
     expect(html).toContain("1 of 3 closed");
     // Part of names a key, never an id: until the parent's key is read, no row.

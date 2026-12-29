@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-checkout-blobless-phone-journeys",
+      "reason": "CI only: the phone request's and the Linux journeys' checkouts fetch history without file contents and end a stalled download after 75 seconds, which only changes how long this repository's own checks take; nothing in the app changes."
+    }
+  ]
+}

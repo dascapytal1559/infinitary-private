@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-chrome-stop-ends-its-helpers",
+      "reason": "Internal: stopping the task browser's Chrome also ends a helper program of Chrome's that stays behind on a busy Mac, so a test run no longer fails for one left running."
+    }
+  ]
+}

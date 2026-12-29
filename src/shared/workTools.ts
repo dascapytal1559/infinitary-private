@@ -140,7 +140,7 @@ export const WORK_TOOL_REQUESTS = {
   "inf:work:progress": {
     tool: "note_progress",
     slot: "onProgress",
-    carries: ["text", "plan"],
+    carries: ["text", "plan", "direction"],
     effect: "change",
     request: asked({
       text: z.string(),
@@ -153,6 +153,7 @@ export const WORK_TOOL_REQUESTS = {
           }),
         )
         .optional(),
+      direction: z.string().optional(),
     }),
     response: toolTextSchema,
   },

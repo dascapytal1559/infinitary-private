@@ -41,6 +41,7 @@ import { ORDINARY_NOTE_READ_ACK } from "../prompts/cardContract";
 import type { FollowupInput } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecords";
 import { keptYeses } from "../tasks/alreadyAllowed";
+import { directionNote } from "../tasks/direction";
 import { firstmateReadsFiling, readerFiled } from "../tasks/filingPriority";
 import { type BranchPublication, retiredCheckAsks } from "../tasks/liveValidation";
 import { DELIVERED_ASK_LIMIT, deliveredAsk, type WholeAsks } from "../tasks/reportEntry";
@@ -1168,15 +1169,21 @@ export class ReportIntake {
    * may have dropped it from the conversation (INF-9143). Only a list no
    * surface could draw is refused in words, writing nothing.
    */
-  noteProgress(task: TaskRuntime, text: string, plan?: unknown): string {
+  noteProgress(task: TaskRuntime, text: string, plan?: unknown, direction?: string): string {
     const line = text.replace(/\s+/g, " ").trim();
     if (!line) throw new Error("text is required: one line of progress.");
     const reader = this.options.tasks.get(task.id)?.shape?.unsafe_data_reader === true;
     // A reader's plan labels would reach the first mate unmarked: its line is kept, its plan never.
-    if (reader && plan !== undefined)
+    if (reader && (plan !== undefined || direction !== undefined))
       throw new Error(
-        `Nothing was noted. An unsafe data reader sends ${appTool("note_progress")} with text only, never a plan.`,
+        `Nothing was noted. An unsafe data reader sends ${appTool("note_progress")} with text only, never a plan or a direction.`,
       );
+    const named = direction?.trim();
+    const facts = named ? { direction: named === "none" ? null : named } : undefined;
+    if (facts?.direction) {
+      const read = directionNote(this.options.cardStore, task.id, facts.direction);
+      if ("refusal" in read) return read.refusal;
+    }
     let items: PlanItem[] | undefined;
     if (plan !== undefined) {
       const read = readPlanItems(plan);
@@ -1191,6 +1198,7 @@ export class ReportIntake {
       reader ? readerDataLine(kept, Date.now()) : kept,
       "crewmate",
       items,
+      facts,
     );
     this.host.noteTaskActivity(task);
     if (items) {

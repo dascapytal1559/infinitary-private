@@ -3,6 +3,9 @@
 Every checkout ends at a limit of its own, waits until GitHub takes the job's token and runs once more ([a-failed-checkout.md](a-failed-checkout.md)).
 Three checkouts also end each try of their own download, so one stall does not use the whole step, and their limit is 10 minutes (`timeout-minutes`) to fit the tries:
 
+- `source-journeys.yml`, both checkouts.
+  Each try of a download ends after 75 seconds ("The whole-history tries").
+  A checkout that reaches its limit counts as failed, so the wait and the second checkout run as they do after a refusal (`docs/testing.md`, "GitHub refusing a job's token").
 - `ci.yml`, the branch check.
   Its checkout downloads twice, the history and then the pushed commit's files, and tries each download up to three times ("The branch check's tries").
 - `source-journeys.yml`, the journeys' checkout of the whole history ("The whole-history tries").
@@ -26,9 +29,18 @@ All six tries and their pauses take 8.5 minutes at most, which leaves the step's
 
 ## The whole-history tries
 
-The phone request and the journeys fetch every file of the history, so a healthy checkout takes far longer than the branch check's:
-on the latest day counted half took 92 seconds or less on Linux, and the slowest healthy one of all took 150.
-Counted over six days of runs:
+The phone request and the Linux journeys fetch `main`'s history without file contents (`--filter=blob:none`), as the branch check does,
+so a healthy download takes well under the limit and the time stays flat as `main` grows.
+Each then downloads the checked out version's files,
+and the older ones where that version left its base, which its choosers compare with.
+With every file of the history in the fetch, half the Linux journeys' checkouts took 92 seconds or less on the latest day counted, up from 57 five days before,
+and the slowest healthy one of all took 150.
+
+The journeys' step drops its token, so their later steps read only files the checkout holds (`docs/testing/older-files.md`).
+The phone chooser also reads versions the checkout did not compare, such as the last pass's,
+and downloads them as it reads them, with the token its own step holds.
+
+Counted over six days of runs with every file in the fetch:
 
 | Checkout | Checkouts | Stalled | What a stall cost |
 | --- | --- | --- | --- |
@@ -37,7 +49,8 @@ Counted over six days of runs:
 | Journeys chooser and Mac journeys (`journeys.yml`) | 243 | 0 | |
 | Edited-tests request (`ci.yml`) | 2 | 0 | |
 
-So each try of the two that stalled ends after 240 seconds.
-A stalled try, its 10 second pause and a whole second try fit in the step's 10 minutes; the third try is for a fetch that is refused or dropped early.
+So in the two that stalled each try of the history fetch and of the two downloads after it ends after 75 seconds, the branch check's limit,
+and each of those is tried up to three times, after 10 seconds, then 20.
+A stalled try and a whole one after it fit in the step's 10 minutes with room to spare; the step's own limit is the last resort.
 A try that ends this way or fails logs "Try 1 of 3 to download from GitHub failed or ran out of time.", which is what to count.
 The two that never stalled have no limit on each try.
