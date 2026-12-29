@@ -160,7 +160,11 @@ export async function takeStill(
   const done = new Promise<void>((resolve) => {
     letGo = resolve;
   });
-  const held = setTimeout(letGo, STILL_HOLD_MS);
+  const held = setTimeout(() => {
+    // What it held goes out beside a still that may yet be drawn.
+    state.strayUntil = Date.now() + STILL_STRAYS_MS;
+    letGo();
+  }, STILL_HOLD_MS);
   state.still = { done, letGo };
   // A page stopped on a dialog may never finish a still.
   if (state.dialogs.size > 0) letGo();

@@ -38,6 +38,7 @@ const after = (ms: number): Promise<void> => new Promise((resolve) => setTimeout
 /** `stillMs` is how long the browser takes to answer a still; without it, it never does. */
 async function signInPage(stillMs?: number) {
   const landed: string[] = [];
+  const asked: string[] = [];
   let answerMs = stillMs;
   let scale = 1;
   let own = Promise.resolve();
@@ -60,7 +61,10 @@ async function signInPage(stillMs?: number) {
     "DOM.getFrameOwner": () => ({ backendNodeId: 2 }),
     "Input.dispatchMouseEvent": ({ type, x, y }) => {
       // The move that only asks where the pointer arrives, before a press (pointerArrival.ts).
-      if (type === "mouseMoved") return {};
+      if (type === "mouseMoved") {
+        asked.push(`${x},${y}`);
+        return {};
+      }
       const [left, top] = [Number(x) / scale, Number(y) / scale];
       const inFrame = left < 400 && top >= 100 && top < 300;
       landed.push(`${type} ${inFrame ? `frame ${left},${top - 100}` : `page ${left},${top}`}`);
@@ -97,6 +101,7 @@ async function signInPage(stillMs?: number) {
   });
   return {
     landed,
+    asked,
     still: page.still,
     press: () => {
       void page.input(pointer("down"));
@@ -168,6 +173,8 @@ it("holds the inputs beside a still the browser never answers for ten seconds, i
   expect(page.landed).toEqual([]);
   await vi.advanceTimersByTimeAsync(1);
   expect(page.landed.map((each) => each.split(" ")[0])).toEqual(["mousePressed", "mouseReleased"]);
+  // The still runs on, so the browser may still draw its layout: the pointer is asked for first.
+  expect(page.asked.length).toBeGreaterThan(0);
 
   page.press();
   await vi.advanceTimersByTimeAsync(0);
