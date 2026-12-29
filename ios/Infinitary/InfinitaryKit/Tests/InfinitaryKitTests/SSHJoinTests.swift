@@ -106,10 +106,45 @@ import Testing
         }
     }
 
+    /// INF-1399: on a busy Mac a refused sign-in never ended. Its connection closed after the sign-in had found the
+    /// connection's SSH handler and before it asked that handler for a session.
+    @Test func endsWhenTheConnectionClosesBeforeTheCommandIsAsked() async throws {
+        let home = try await Home.start()
+        defer { home.stop() }
+        let channel = try await ClientBootstrap(group: MultiThreadedEventLoopGroup.singleton)
+            .channelInitializer { channel in
+                channel.eventLoop.makeCompletedFuture {
+                    try channel.pipeline.syncOperations.addHandler(NIOSSHHandler(
+                        role: .client(.init(userAuthDelegate: SimplePasswordDelegate(username: "kun", password: "wrong"),
+                                            serverAuthDelegate: TrustsHome(key: home.key))),
+                        allocator: channel.allocator, inboundChildChannelInitializer: nil))
+                }
+            }
+            .connect(host: "127.0.0.1", port: home.address.port).get()
+        let ssh = channel.pipeline.handler(type: NIOSSHHandler.self)
+        ssh.whenSuccess { _ in channel.close(promise: nil) }
+        try await channel.closeFuture.get()
+        let ended = NIOLockedValueBox<SSHJoinError?>(nil)
+        SSHJoin.printed(by: PhoneSSHCommand.link, on: channel, ssh: ssh, host: "127.0.0.1")
+            .whenFailure { error in ended.withLockedValue { $0 = error as? SSHJoinError } }
+        // The connection's loop runs its work in order, so an end that is coming has come once this ran.
+        try await channel.eventLoop.submit {}.get()
+        #expect(ended.withLockedValue { $0 } == .failed("127.0.0.1"))
+    }
+
     private func throwsUnknownHost(_ body: () async throws -> some Any) async -> SSHHostKey? {
         do { _ = try await body(); return nil }
         catch SSHJoinError.unknownHost(let key) { return key }
         catch { return nil }
+    }
+}
+
+private final class TrustsHome: NIOSSHClientServerAuthenticationDelegate, Sendable {
+    let key: SSHHostKey
+    init(key: SSHHostKey) { self.key = key }
+    func validateHostKey(hostKey: NIOSSHPublicKey, validationCompletePromise: EventLoopPromise<Void>) {
+        if SSHHostKey(hostKey) == key { validationCompletePromise.succeed(()) }
+        else { validationCompletePromise.fail(SSHJoinError.hostChanged("")) }
     }
 }
 
