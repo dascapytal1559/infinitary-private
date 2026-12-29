@@ -1243,7 +1243,10 @@ describe("each phone's box of letters", () => {
 describe("the phone sender beside a window that has the focus", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  function focusedNotifiers(choice: Pick<PhonePushRegistration, "cards"> = {}) {
+  function focusedNotifiers(
+    choice: Pick<PhonePushRegistration, "cards"> = {},
+    settle?: (show: (cards: Card[]) => void) => void,
+  ) {
     const relay = relayStandIn();
     vi.stubGlobal("fetch", relay.fetch);
     const phone = { ...registration(), ...choice };
@@ -1262,6 +1265,7 @@ describe("the phone sender beside a window that has the focus", () => {
       },
       relay: "https://push.getinfinitary.com/v1/push",
       every: () => () => {},
+      ...(settle ? { settle: () => settle((cards) => notifier.observe(cards)) } : {}),
     });
     const stage: Card[] = [];
     notifier.observe(stage);
@@ -1344,6 +1348,17 @@ describe("the phone sender beside a window that has the focus", () => {
     expect(pushed()).toEqual([]);
     someoneHere.own(false);
     expect(pushed()).toEqual(["card-left-up"]);
+  });
+
+  // The paired-browser journey's intent (tests/e2e/browser-door-notifications.spec.ts): a card read on a page
+  // is not pushed once that page closes, though the close can come before the read's card broadcast.
+  it("drops a held card read just before the last window closed, whose broadcast still waited", () => {
+    const read = stageCard("card-read-then-closed", { currentUpdateSeen: true });
+    const { someoneHere, arrive, pushed } = focusedNotifiers({}, (show) => show([read]));
+    someoneHere.own(true);
+    arrive("card-read-then-closed");
+    someoneHere.own(false);
+    expect(pushed()).toEqual([]);
   });
 
   it("stays quiet while focused where its own program reads nothing", () => {

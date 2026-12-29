@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-a-card-read-as-its-page-closes-is-not-pushed",
+      "kind": "fix",
+      "title": "A card read as its page closes is not pushed",
+      "body": "A card you read just before closing the last window or paired browser page is no longer then sent to your phone or browser.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

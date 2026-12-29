@@ -594,6 +594,12 @@ export function cardNotifiers(options: {
   /** What the record knows about a card, for both notifiers' words. */
   facts?: CardNotifierOptions["facts"];
   /**
+   * Broadcasts the card changes still waiting to go, run before a held moment is
+   * sent: a card read just before the last window closes is marked seen ahead of
+   * its broadcast, and would otherwise still be pushed.
+   */
+  settle?: () => void;
+  /**
    * The task board as a phone reads it, for the widget's facts each push
    * carries (`glanceOf`); without it, or before it is built, a push carries none.
    */
@@ -687,7 +693,10 @@ export function cardNotifiers(options: {
     words: (card, kind) => noticeFor(card, kind, facts),
     done: withdrawable,
   });
-  someoneHere.onLeft(() => hold.left());
+  someoneHere.onLeft(() => {
+    options.settle?.();
+    hold.left();
+  });
   const phone = new CardNotifier({
     enabled: () => pushes.any() || (browsers?.any() ?? false),
     // A program with no window of its own and none in another program to

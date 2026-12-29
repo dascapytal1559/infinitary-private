@@ -647,6 +647,7 @@ async function buildServices(
     cardStore,
     board: () => taskProtocol.builtBoard(),
     homeName,
+    settle: () => supervisor.cards.flushBroadcast(),
   });
   atHome = () => someoneHere.atHome();
   const sourceLocation = ownSourceLocation(host.app, sourceComputer, starter);
