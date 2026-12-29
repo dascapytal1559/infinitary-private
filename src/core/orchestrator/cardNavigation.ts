@@ -5,7 +5,13 @@ import {
   normalizedCardMarkup,
   unmatchedParts,
 } from "@shared/cardParts";
-import type { Card, CardRevisionLinks, RevisionTarget } from "@shared/cards";
+import type {
+  Card,
+  CardMessage,
+  CardObservation,
+  CardRevisionLinks,
+  RevisionTarget,
+} from "@shared/cards";
 import { englishOf, type Said, said } from "@shared/i18n/said";
 import { actionsKey } from "@shared/quietRevision";
 import { cutText } from "@shared/textCut";
@@ -208,5 +214,28 @@ export function resolveRevisionTargets(
       source = originals.length === 1 ? originals[0]! : heading;
     }
     return [{ ...target, start: source.start }];
+  });
+}
+
+/** A thread's lines, each released revision's links pointing at the version the card shows. */
+export function linesOnShown(
+  messages: CardMessage[],
+  shown: Card,
+  offers: readonly Extract<CardObservation, { kind: "offer" }>[],
+): CardMessage[] {
+  const shownAt = offers.findIndex((o) => o.offerId === shown.offerId);
+  return messages.map((message) => {
+    const revision = message.revision;
+    if (!revision?.released || revision.lifecycleId !== shown.lifecycleId) return message;
+    const sourceAt = offers.findIndex((o) => o.offerId === revision.offerId);
+    if (sourceAt < 0 || shownAt < sourceAt) return message;
+    const versions = offers.slice(sourceAt, shownAt + 1).map((o) => o.payload);
+    return {
+      ...message,
+      revisionShown: {
+        offerId: shown.offerId!,
+        targets: resolveRevisionTargets(revision.targets, versions),
+      },
+    };
   });
 }

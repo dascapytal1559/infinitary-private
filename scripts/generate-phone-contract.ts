@@ -132,7 +132,7 @@ const listedWordsMax = contract.requests[requests.listingFind].request.prefixIte
 const phoneLimits = (images: number, messagePictures: number) => `\npublic enum PhoneLimits {\n    public static let images = ${images}\n    public static let messagePictures = ${messagePictures}\n    public static let imageBase64 = ${imageSchema.images.items.properties.data.maxLength}\n    public static let text = ${imageSchema.text.maxLength}\n    public static let steer = ${contract.requests[requests.steer].request.prefixItems[1].maxLength}\n    public static let reply = ${contract.requests["inf:cards:reply"].request.prefixItems[1].anyOf.find((part: { type: string }) => part.type === "object").properties.text.maxLength}\n    public static let listedWords = ${listedWordsMax}\n}\n`;
 const cardRequests = {
   act: "inf:cards:act", close: "inf:cards:close", seen: "inf:cards:seen", seenUpdate: "inf:cards:seen-update",
-  thread: "inf:cards:thread", past: "inf:cards:past", reply: "inf:cards:reply",
+  thread: "inf:cards:thread", threadRead: "inf:cards:thread-read", past: "inf:cards:past", reply: "inf:cards:reply",
   picture: "inf:cards:picture", typeface: "inf:cards:typeface", media: "inf:cards:media", data: "inf:cards:data",
   // A piece of a code library or binary file a card's body names, for the card's own page.
   library: "inf:cards:library",

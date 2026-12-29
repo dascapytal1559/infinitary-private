@@ -81,7 +81,7 @@ Resolve on your own when one side is clearly right:
   and a collection the fork saved at its old schema 7 moves back to upstream's numbers on open (`docs/saved-data-compatibility.md`,
   "The knowledge collection").
   `firstmate.db`'s `computer_readings` takes none either: `openDatabase` makes it after the migrations (`createComputerReadingsTable`).
-  Nor do `cards.priority_card` and `cards.model_id`: `openDatabase` adds them after the migrations (`addForkCardColumns`).
+  Nor do `cards.priority_card`, `cards.model_id` and `cards.thread_read_through`: `openDatabase` adds them after the migrations (`addForkCardColumns`).
   Keep each fork migration at its existing slot, append upstream's new migrations after it in upstream's order, and backfill any column whose data previously lived in a fork field.
 - **Published view versions** (`src/shared/sql.ts`): the fork's `v_computer_readings_v1` is an additive view, so `SQL_VIEWS_MINOR` is upstream's minor plus one; when upstream raises its minor, set the fork's to upstream's new minor plus one and add the fork's line after upstream's in `docs/ui-plugins.md`'s version list.
 - **Generated files, catalogs and docs**: resolve hand-edited sources keeping both sides' keys across every catalog language (`docs/i18n.md`), except those upstream deleted (step 9), then run the generators.

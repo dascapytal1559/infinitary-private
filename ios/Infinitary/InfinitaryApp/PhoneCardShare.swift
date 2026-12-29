@@ -28,6 +28,8 @@ struct PhoneCardQuote: Equatable {
 struct PhoneCardShareControls: View {
     let card: PhoneCard
     let session: ReadOnlySession
+    /// The device's text size for the menu, which the bar around its button stops following at the accessibility sizes.
+    let menuTextSize: DynamicTypeSize
     @Environment(PhoneMessageContext.self) private var messageContext
     @State private var menuOpen = false
 
@@ -55,6 +57,7 @@ struct PhoneCardShareControls: View {
         .accessibilityIdentifier("card-menu")
         .popover(isPresented: $menuOpen, arrowEdge: .bottom) {
             PhoneCardShareMenuList(card: card, session: session) { menuOpen = false }
+                .dynamicTypeSize(menuTextSize)
                 .presentationCompactAdaptation(.popover)
         }
     }

@@ -105,6 +105,8 @@ const INPUTS = [
   // INF-18817: the same part's approval card, which a waiting call joins while it is read.
   "tests/helpers/phoneApprovalCard.ts",
   "tests/helpers/phoneSwipeFixture.ts",
+  // INF-6136: the long card with a thread that the cards-revise and cards-top-bar parts read.
+  "tests/helpers/phoneTopBarCard.ts",
   // INF-7472: the scene-drift part's crew and cards.
   "tests/helpers/phoneSceneDrift.ts",
   // INF-6476: the test home's removal, which many parts start from and the weak-link part's removal check reads.

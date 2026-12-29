@@ -724,12 +724,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     shownKey !== undefined &&
     drawn.current.get(shownKey) === drawKey(card, view);
   // Under the resting list the lit row's card is drawn but unseen: it stays new.
-  const seeShown = useSeenReport(
-    isHeldEntry(card) ? undefined : card,
-    shownReady && stage.revealed && !listing && !covered,
-  );
+  const inSight = shownReady && stage.revealed && !listing && !covered;
+  const seeShown = useSeenReport(isHeldEntry(card) ? undefined : card, inSight);
   // The same drawn reading tells "N new" this card was read (`newCardIndex`).
-  const drawnAtRest = shownReady && stage.revealed && !listing && !covered ? card : undefined;
+  const drawnAtRest = inSight ? card : undefined;
   useEffect(() => {
     if (drawnAtRest) noteNewDrawn(drawnAtRest);
   }, [drawnAtRest, noteNewDrawn]);
@@ -1674,6 +1672,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
               openPictures,
               showThread,
               working,
+              inSight,
             })}
             {card && !stage.revealed && stage.outgoing && !departed && (
               // While the drawing is held, a click meant for it lands here,

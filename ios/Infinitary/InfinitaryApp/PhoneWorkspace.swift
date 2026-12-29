@@ -727,7 +727,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         }
         .environment(messageContext)
         .environment(panels)
-        // One Report sheet for a card's flag, the reply's long press and the View menu's commands.
+        // One Report sheet for the reply's long press and the View menu's commands.
         .sheet(item: Binding(get: { messageContext.report }, set: { messageContext.report = $0 })) { opening in
             PhoneReportSheet(session: session, opening: opening)
         }

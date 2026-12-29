@@ -1,7 +1,7 @@
 {
   "ios": [
     {
-      "reason": "The fork's Thread tab on a task's record is for the iPhone and iPad only (FORK.md, A thread beside each task's record); the fork leaves upstream's Android app as upstream has it.",
+      "reason": "The fork's Thread tab on a task's record and its thread icon in a card's top bar are for the iPhone and iPad only (FORK.md, A thread beside each task's record; Chat thread icon on phone cards); the fork leaves upstream's Android app as upstream has it.",
       "phrases": ["cardThreadLabel"]
     },
     {

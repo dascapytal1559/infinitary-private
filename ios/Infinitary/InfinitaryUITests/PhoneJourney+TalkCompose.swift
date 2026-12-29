@@ -162,6 +162,7 @@ extension PhoneJourney {
         tapOnPhone(report)
         let send = app.buttons["report-send"]
         XCTAssertTrue(send.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(send.isEnabled, "Send waits for a reason")
         XCTAssertEqual(app.staticTexts["report-fact-1"].label, "That it was a reply to your message")
         XCTAssertEqual(app.staticTexts["report-fact-2"].label, "That your first mate wrote it")
         let reason = app.buttons["report-reason-other"]
@@ -171,7 +172,8 @@ extension PhoneJourney {
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label ENDSWITH %@", "has no address to send reports to."),
                                              object: app.staticTexts["report-line"], timeout: 10), .completed, app.debugDescription)
         XCTAssertFalse(send.isEnabled, "A computer with no address to send to keeps Send off")
-        picture("reply-report")
+        XCTAssertTrue(app.staticTexts["report-never"].exists, app.debugDescription)
+        try await appearances("reply-report", showing: reason)
         tapOnPhone(app.buttons["report-cancel"])
         XCTAssertTrue(send.waitForAbsence(timeout: 10), app.debugDescription)
     }

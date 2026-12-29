@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-chat-thread-icon-on-phone-cards",
+      "kind": "improvement",
+      "title": "Chat thread icon on phone cards",
+      "body": "On iPhone and iPad, a speech bubble at the top of a card opens its thread, with a dot for a message you have not read on any device; it takes the place of Report's flag.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

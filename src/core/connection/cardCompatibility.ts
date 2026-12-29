@@ -377,6 +377,9 @@ export const MERGE_CARD_FILES = contractChange("merge-card-files");
 /** A card thread line's fact beside its English (`thread-line-said.md`). */
 export const THREAD_LINE_SAID = contractChange("thread-line-said");
 
+/** How far the captain read a card's thread (`card-thread-read.md`). */
+export const CARD_THREAD_READ = contractChange("card-thread-read");
+
 /** A crewmate card's declared live reads and views (`card-live-reads.md`). */
 export const CARD_LIVE_READS = contractChange("card-live-reads");
 
@@ -412,6 +415,8 @@ export function threadLinesFor(
     said?: boolean;
     /** Whether the view reads a change link's fact (`REVISION_LINK_SAID`). */
     revisionSaid?: boolean;
+    /** Whether the view reads how far the thread was read (`CARD_THREAD_READ`). */
+    readThrough?: boolean;
   },
 ): unknown {
   if (Array.isArray(value)) return value.map((entry) => threadLinesFor(entry, reads));
@@ -434,8 +439,10 @@ export function threadLinesFor(
   }
   // A reader from before `card-answer-skipped` reads answers strictly.
   const answers = (value: unknown) => (reads.skipped === false ? withoutSkipped(value) : value);
+  const { readThrough, ...thread } = record;
   return {
-    ...record,
+    ...thread,
+    ...(reads.readThrough && readThrough !== undefined ? { readThrough } : {}),
     ...("answers" in record ? { answers: answers(record.answers) } : {}),
     messages: record.messages.map((message) => {
       if (!message || typeof message !== "object") return message;
@@ -855,6 +862,8 @@ export type CardReads = {
   lineSaid?: boolean;
   /** A change link's fact beside its English label (`REVISION_LINK_SAID`). */
   revisionSaid?: boolean;
+  /** How far the captain read a card's thread (`CARD_THREAD_READ`). */
+  threadRead?: boolean;
   /** Whether the view leaves out its own steps lead for a body holding the host's (`PLAN_STEPS_IN_BODY`). */
   planSteps?: boolean;
   fseventsd?: boolean;
@@ -1005,7 +1014,8 @@ function readsEveryLineField(reads: CardReads, sharedCards: boolean): boolean {
     reads.sent &&
     reads.sentFiles === true &&
     reads.lineSaid === true &&
-    reads.revisionSaid === true
+    reads.revisionSaid === true &&
+    reads.threadRead === true
   );
 }
 
@@ -1028,6 +1038,7 @@ export function threadAnswerFor(
     sentFiles: reads.sentFiles === true,
     said: reads.lineSaid === true,
     revisionSaid: reads.revisionSaid === true,
+    readThrough: reads.threadRead === true,
   });
 }
 

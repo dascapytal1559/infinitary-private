@@ -140,6 +140,14 @@ export const cardChannels = {
     request: z.tuple([z.string().max(256), z.string().max(64), z.string().max(64)]),
     response: okSchema,
   },
+  // The thread showed to the captain up to this message (`card-thread-read.md`).
+  "inf:cards:thread-read": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().max(256), z.number().int().positive()]),
+    response: okSchema,
+  },
   // The card's thread (cards-as-threads phase 1): read it once when the
   // card comes up, then follow the `inf:cards:thread` push.
   "inf:cards:thread": {

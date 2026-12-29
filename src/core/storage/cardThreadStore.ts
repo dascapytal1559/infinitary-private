@@ -301,6 +301,32 @@ export class CardThreadStore {
     return row?.id ?? 0;
   }
 
+  /** The newest message of the thread the captain has read, on any device; 0 before the first. */
+  readThrough(cardId: string): number {
+    const row = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown
+      "SELECT thread_read_through FROM cards WHERE id = ?",
+    ).get(cardId) as { thread_read_through: number | null } | undefined;
+    return row?.thread_read_through ?? 0;
+  }
+
+  /**
+   * Moves the read mark to `messageId`, never back and never past the thread's
+   * newest message, so a late or wrong report cannot hide a later line. Says
+   * whether it moved.
+   */
+  readTo(cardId: string, messageId: number): boolean {
+    const to = Math.min(messageId, this.latestMessageId(cardId));
+    return (
+      prepared(
+        this.db,
+        // i18n-exempt: SQL, never shown
+        "UPDATE cards SET thread_read_through = ? WHERE id = ? AND COALESCE(thread_read_through, 0) < ?",
+      ).run(to, cardId, to).changes > 0
+    );
+  }
+
   /**
    * Seek earlier source-owner messages newest first, stopping when the caller
    * has its bounded context. Captain text is never reconstructed from an

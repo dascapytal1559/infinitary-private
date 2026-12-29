@@ -24,6 +24,7 @@ import {
   CARD_FILE_KIND,
   CARD_LIVE_READS,
   CARD_NOTE_PLACES,
+  CARD_THREAD_READ,
   CARD_VIEW,
   CARD_VOICE_PRESSES,
   CARD_WORK_GOES_ON,
@@ -185,6 +186,8 @@ export function cardReadsFor(hello: ViewHello): CardReads {
     lineSaid: listsChange(hello.changes, THREAD_LINE_SAID),
     // An older desktop reads a change link strictly, so it reads its English label alone.
     revisionSaid: listsChange(hello.changes, REVISION_LINK_SAID),
+    // An older desktop reads a thread strictly; a phone ignores the field.
+    threadRead: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_THREAD_READ),
     planSteps: listsChange(hello.changes, PLAN_STEPS_IN_BODY),
     fseventsd: listsChange(hello.changes, FSEVENTSD_RESOURCE_READING),
     fseventsdAutomatic: listsChange(hello.changes, FSEVENTSD_AUTO_RESTART),

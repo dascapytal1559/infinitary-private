@@ -31,7 +31,7 @@ struct PhoneHomeMenus: Equatable {
     }
 
     /// Report from the keyboard reaches what Home shows: the shown card when a model wrote it, and the newest reply on the
-    /// strip once it holds a model's words, as the flag and the long press do.
+    /// strip once it holds a model's words, as the long press does.
     @MainActor var reportActions: PhoneReportActions? {
         guard context.cardsVisible else { return nil }
         return PhoneReportActions(card: card.flatMap(PhoneReportOpening.card) != nil, reply: offersReply, home: self)

@@ -34,6 +34,7 @@ export type HomeCardReads = Pick<
   | "crewmateFiles"
   | "taskThread"
   | "seenUpdates"
+  | "threadReads"
   | "cardDrafts"
   | "reviewModelMenu"
 >;
@@ -60,6 +61,7 @@ export function homeCardReads(
     // The thread beside a task's record (`task-thread.md`).
     ...(lists("task-thread") ? { taskThread: true } : {}),
     ...(readsSeenUpdate(version ?? undefined, changes ?? undefined) ? { seenUpdates: true } : {}),
+    ...(lists("card-thread-read") ? { threadReads: true } : {}),
     ...(lists(CARD_DRAFTS) ? { cardDrafts: true } : {}),
     ...(lists(REVIEW_MODEL_MENU) ? { reviewModelMenu: true } : {}),
   };

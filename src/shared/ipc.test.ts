@@ -673,6 +673,7 @@ describe("ipc contract", () => {
       // INF-198: a Mac view runs an administrator step on its home with a typed password.
       "inf:cards:step-password",
       "inf:cards:thread",
+      "inf:cards:thread-read",
       "inf:cards:typeface",
       "inf:claude-policy:get",
       "inf:computers:container-apps",
