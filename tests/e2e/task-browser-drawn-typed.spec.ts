@@ -1,11 +1,10 @@
 import { writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { createRequire } from "node:module";
 import type { AddressInfo } from "node:net";
-import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { TaskBrowsers } from "../../src/core/browser/taskBrowsers";
 import { scratchDir } from "../helpers/scratchDirs";
+import { bundleBrowserHost } from "./browserHostBundle";
 import { drawnCases, KEYS, TYPED_WORDS } from "./drawnTypedCases";
 import { launchApp } from "./launch";
 import { closeSite } from "./taskBrowser";
@@ -28,23 +27,7 @@ test("no picture shows what was typed, or a key, on a page the captain handed ba
   void browserName;
   test.setTimeout(180_000);
   const dir = scratchDir("infinitary-drawn-typed-");
-  const require = createRequire(import.meta.url);
-  const fromVite = createRequire(require.resolve("vite"));
-  const { build } = fromVite("esbuild") as { build: (options: unknown) => Promise<unknown> };
-  const bundle = join(dir, "probe.cjs");
-  await build({
-    stdin: {
-      contents: `export { TaskBrowsers } from './src/core/browser/taskBrowsers'; export { createTaskBrowserHost } from './src/main/host/taskBrowser';`,
-      resolveDir: process.cwd(),
-      loader: "ts",
-    },
-    bundle: true,
-    platform: "node",
-    format: "cjs",
-    external: ["electron"],
-    tsconfig: "tsconfig.node.json",
-    outfile: bundle,
-  });
+  const bundle = await bundleBrowserHost();
   const cases = drawnCases();
   const site = createServer((request, response) => {
     response.setHeader("content-type", "text/html; charset=utf-8");

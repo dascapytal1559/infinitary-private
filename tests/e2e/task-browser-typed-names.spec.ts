@@ -1,11 +1,10 @@
 import { writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { createRequire } from "node:module";
 import type { AddressInfo } from "node:net";
-import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { TaskBrowsers } from "../../src/core/browser/taskBrowsers";
 import { scratchDir } from "../helpers/scratchDirs";
+import { bundleBrowserHost } from "./browserHostBundle";
 import { launchApp } from "./launch";
 import { closeSite } from "./taskBrowser";
 import { pageOfPairs, typedIn, typedNamePairs } from "./typedNamePairs";
@@ -44,23 +43,7 @@ test("no name reads back what was typed on a page the captain handed back, howev
   void browserName;
   test.setTimeout(180_000);
   const dir = scratchDir("infinitary-typed-names-");
-  const require = createRequire(import.meta.url);
-  const fromVite = createRequire(require.resolve("vite"));
-  const { build } = fromVite("esbuild") as { build: (options: unknown) => Promise<unknown> };
-  const bundle = join(dir, "probe.cjs");
-  await build({
-    stdin: {
-      contents: `export { TaskBrowsers } from './src/core/browser/taskBrowsers'; export { createTaskBrowserHost } from './src/main/host/taskBrowser';`,
-      resolveDir: process.cwd(),
-      loader: "ts",
-    },
-    bundle: true,
-    platform: "node",
-    format: "cjs",
-    external: ["electron"],
-    tsconfig: "tsconfig.node.json",
-    outfile: bundle,
-  });
+  const bundle = await bundleBrowserHost();
   const pairs = typedNamePairs();
   const pageOf = (at: number) => pairs.filter((pair) => pair.at % PAGES === at);
   const site = createServer((request, response) => {
