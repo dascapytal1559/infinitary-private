@@ -3,9 +3,10 @@
  * (FORK.md, "The phone app").
  *
  * Before a TestFlight build archives and uploads, confirms that the target
- * commit already passed iPhone simulator screen checks on GitHub (via a
- * passing `phone.yml` run on that commit or a passing batch run's
- * `Phone checks (iPhone)` jobs on that commit). If none exists yet, dispatches
+ * commit already passed the iPhone simulator screen checks on GitHub: a passing
+ * whole `phone.yml` request, a `phone-daily.yml` run that dealt every part and
+ * passed them all, or a passing batch run's `Phone checks (iPhone)` jobs, each
+ * at that exact commit. If none exists yet, dispatches
  * `phone.yml` with `device=iphone` on `origin`, waits for completion, and
  * exits non-zero on failure so the release stops before archiving or uploading.
  *
@@ -15,6 +16,8 @@ import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import type { Run } from "../scripts/phone-order.ts";
+import { passedPhoneRun } from "../scripts/phone-release-passed.ts";
 
 export type WorkflowRun = {
   id: number;
@@ -22,7 +25,6 @@ export type WorkflowRun = {
   display_title?: string;
   status: string;
   conclusion: string | null;
-  event?: string;
 };
 
 export type WorkflowJob = {
@@ -39,13 +41,12 @@ export function parseGitHubRepo(remoteUrl: string): string | undefined {
   return match?.[1];
 }
 
-/** True when a completed `phone.yml` run for `commit` passed an iPhone screen check. */
+// An affected request runs only the parts near a change, so neither its pass nor its run is a release's proof.
+const isWholeRequest = (run: WorkflowRun, commit: string) =>
+  run.head_sha === commit && run.display_title === "phone · whole request";
+
 export function isPassingPhoneRun(run: WorkflowRun, commit: string): boolean {
-  if (run.head_sha !== commit || run.status !== "completed" || run.conclusion !== "success") {
-    return false;
-  }
-  const title = run.display_title ?? "";
-  return title === "phone · whole request" || title === "phone · affected request" || run.event === "workflow_call";
+  return isWholeRequest(run, commit) && run.status === "completed" && run.conclusion === "success";
 }
 
 /** True when a batch run for `commit` ran `Phone checks (iPhone)` jobs and every one passed. */
@@ -67,23 +68,36 @@ function ghJson<T>(path: string, cwd: string): T {
   return JSON.parse(out) as T;
 }
 
-function findPassingRun(repo: string, commit: string, cwd: string): { kind: string; id: number } | undefined {
-  const phoneRuns = ghJson<{ workflow_runs: WorkflowRun[] }>(
+export async function findPassingRun(
+  repo: string,
+  commit: string,
+  read: <T>(path: string) => T,
+): Promise<{ kind: string; id: number } | undefined> {
+  const phoneRuns = read<{ workflow_runs: WorkflowRun[] }>(
     `repos/${repo}/actions/workflows/phone.yml/runs?head_sha=${commit}&status=completed&per_page=30`,
-    cwd,
   ).workflow_runs;
   const passedPhone = phoneRuns.find((run) => isPassingPhoneRun(run, commit));
   if (passedPhone) return { kind: "phone.yml", id: passedPhone.id };
 
-  const batchRuns = ghJson<{ workflow_runs: WorkflowRun[] }>(
+  // The daily run's conclusion is success on a day it skipped every phone part, so only its dealt jobs are read.
+  const dailyRuns = read<{ workflow_runs: Run[] }>(
+    `repos/${repo}/actions/workflows/phone-daily.yml/runs?head_sha=${commit}&per_page=30`,
+  ).workflow_runs;
+  const passedDaily = await passedPhoneRun(
+    dailyRuns,
+    async (run) =>
+      read<{ jobs: WorkflowJob[] }>(`repos/${repo}/actions/runs/${run.id}/jobs?per_page=100`).jobs,
+    commit,
+  );
+  if (passedDaily) return { kind: "phone-daily.yml", id: passedDaily.id };
+
+  const batchRuns = read<{ workflow_runs: WorkflowRun[] }>(
     `repos/${repo}/actions/workflows/batch-pull-request.yml/runs?head_sha=${commit}&status=completed&per_page=10`,
-    cwd,
   ).workflow_runs;
   for (const batch of batchRuns) {
     if (batch.conclusion !== "success") continue;
-    const jobs = ghJson<{ jobs: WorkflowJob[] }>(
+    const jobs = read<{ jobs: WorkflowJob[] }>(
       `repos/${repo}/actions/runs/${batch.id}/jobs?per_page=100`,
-      cwd,
     ).jobs;
     if (hasPassingBatchPhoneJobs(jobs)) return { kind: "batch-pull-request.yml", id: batch.id };
   }
@@ -94,7 +108,7 @@ function sleep(ms: number): void {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const { values } = parseArgs({
     options: {
       commit: { type: "string" },
@@ -121,7 +135,7 @@ function main(): void {
     throw new Error("could not determine GitHub owner/repo from origin remote; pass --repo <owner/name>");
   }
 
-  const existing = findPassingRun(repo, commit, cwd);
+  const existing = await findPassingRun(repo, commit, (path) => ghJson(path, cwd));
   if (existing) {
     console.log(`iPhone simulator screen checks already passed on ${commit.slice(0, 12)} (${existing.kind} run ${existing.id}).`);
     return;
@@ -145,6 +159,13 @@ function main(): void {
   }
 
   try {
+    const wholeRequests = () =>
+      ghJson<{ workflow_runs: WorkflowRun[] }>(
+        `repos/${repo}/actions/workflows/phone.yml/runs?branch=${encodeURIComponent(refName)}&event=workflow_dispatch&per_page=100`,
+        cwd,
+      ).workflow_runs.filter((run) => isWholeRequest(run, commit));
+    // GitHub lists a new run some seconds after its dispatch, so an earlier one must not be taken for it.
+    const earlier = new Set(wholeRequests().map((run) => run.id));
     const startedAt = Date.now();
     console.log(`No passing iPhone simulator screen check on ${commit.slice(0, 12)}; dispatching phone.yml (device=iphone) on ${refName}...`);
     runGh(
@@ -168,11 +189,7 @@ function main(): void {
 
     let runId: number | undefined;
     for (let attempt = 0; attempt < 15; attempt++) {
-      const runs = ghJson<{ workflow_runs: WorkflowRun[] }>(
-        `repos/${repo}/actions/workflows/phone.yml/runs?branch=${encodeURIComponent(refName)}&event=workflow_dispatch&per_page=10`,
-        cwd,
-      ).workflow_runs;
-      const match = runs.find((run) => run.head_sha === commit);
+      const match = wholeRequests().find((run) => !earlier.has(run.id));
       if (match) {
         runId = match.id;
         break;
@@ -204,5 +221,5 @@ function main(): void {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  main();
+  await main();
 }

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "daily-phone-run-release-gate",
+      "reason": "Release tooling and its pages only: the fork's TestFlight script now takes a whole pass of the daily phone run at the exact commit as that build's phone check, and no longer a pass of only the parts near a change; nothing a person using the app notices."
+    }
+  ]
+}
