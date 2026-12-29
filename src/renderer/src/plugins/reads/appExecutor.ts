@@ -17,6 +17,7 @@ import {
 } from "@shared/tasks";
 import { presentBoard, presentProjects, presentTask } from "@shared/taskWaiting";
 import { useShellStore } from "../../app/store";
+import { figuresSeen, onFiguresSeenChange } from "../../character/motion";
 import { type ReadApi, ReadExecutor } from "./executor";
 import { ReadRound } from "./oneTime";
 import { onResync, onRetryFailed } from "./resync";
@@ -319,6 +320,9 @@ export function firstmateReadApi(): ReadApi {
     onPush: (channel, listener) => PUSHES[channel](channel, listener),
     onResync,
     onRetryFailed,
+    isSeen: () => (typeof document === "undefined" ? true : figuresSeen(false)),
+    onSeenChange: (listener) =>
+      typeof document === "undefined" ? () => {} : onFiguresSeenChange(false, listener),
   };
 }
 

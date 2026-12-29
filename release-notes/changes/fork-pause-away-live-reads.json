@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-pause-away-live-reads",
+      "kind": "improvement",
+      "area": "fork",
+      "title": "Live reads pause while away or hidden",
+      "body": "Paused a window's live panel and record reads while the window is hidden or nobody is at the computer, flushing anything that changed once on return.",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

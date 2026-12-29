@@ -465,3 +465,94 @@ describe("the feed lines a peek is checked against", () => {
     );
   });
 });
+
+/**
+ * Intent: INF-1180 / INF-1373 - the app's read executor reuses motion.ts's
+ * figuresSeen(false) presence signal (document.hidden and usePresence.away),
+ * pauses while hidden/locked/asleep, flushes stale reads once on return, and
+ * keeps panel reads live when only the home character is behind the card stack.
+ */
+describe("the app read executor's window presence pause", () => {
+  it("pauses on document.hidden and presence away, ignores characterBehindCards, and flushes once on return", async () => {
+    const events = new Set<(event: unknown) => void>();
+    let count = 1;
+    const read = vi.fn(async () => ({
+      columns: ["n"],
+      rows: [{ n: count }],
+      truncated: false,
+      elapsedMs: 1,
+    }));
+    vi.stubGlobal("window", {
+      infinitary: {
+        plugins: { read },
+        events: {
+          on: (listener: (event: unknown) => void) => {
+            events.add(listener);
+            return () => events.delete(listener);
+          },
+        },
+        quota: { onSnapshot: () => () => {} },
+      },
+    });
+    const docEvents = new EventTarget();
+    const fakeDocument = {
+      hidden: false,
+      addEventListener: docEvents.addEventListener.bind(docEvents),
+      removeEventListener: docEvents.removeEventListener.bind(docEvents),
+    };
+    vi.stubGlobal("document", fakeDocument);
+    const setHidden = (hidden: boolean) => {
+      fakeDocument.hidden = hidden;
+      docEvents.dispatchEvent(new Event("visibilitychange"));
+    };
+
+    const { usePresence } = await import("../../ambient/presence");
+    const { setCharacterBehindCards } = await import("../../character/behindCards");
+    const { appReadExecutor } = await import("./appExecutor");
+    usePresence.setState({ away: false, watched: true, read: true });
+    setCharacterBehindCards(false);
+
+    const seen: unknown[] = [];
+    const stop = appReadExecutor().subscribe(
+      "sql",
+      { sql: "SELECT COUNT(*) AS n FROM v_tasks_v1" },
+      { onValue: (value) => seen.push(value), onError: () => {} },
+      { sql: ["v_tasks_v1"] },
+    );
+    try {
+      await vi.waitFor(() => expect(seen).toHaveLength(1));
+
+      // Character behind cards does not pause panel reads.
+      setCharacterBehindCards(true);
+      count = 2;
+      for (const listener of events) listener({ type: "task_event", taskId: "t1" });
+      await vi.waitFor(() => expect(seen).toHaveLength(2));
+      setCharacterBehindCards(false);
+
+      // Window hidden pauses reads; showing flushes once with latest value.
+      setHidden(true);
+      count = 3;
+      for (const listener of events) listener({ type: "task_event", taskId: "t1" });
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(read).toHaveBeenCalledTimes(2);
+
+      // Overlapping screen lock keeps reads paused even after unhide until unlock.
+      usePresence.setState({ away: true, watched: true, read: true });
+      setHidden(false);
+      count = 4;
+      for (const listener of events) listener({ type: "task_event", taskId: "t1" });
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(read).toHaveBeenCalledTimes(2);
+
+      // Unlocking flushes stale reads once immediately with the newest data.
+      usePresence.setState({ away: false, watched: true, read: true });
+      await vi.waitFor(() => expect(seen).toHaveLength(3));
+      expect(read).toHaveBeenCalledTimes(3);
+      expect(seen.at(-1)).toMatchObject({ rows: [{ n: 4 }] });
+    } finally {
+      stop();
+      setCharacterBehindCards(false);
+      usePresence.setState({ away: false, watched: false, read: false });
+    }
+  });
+});

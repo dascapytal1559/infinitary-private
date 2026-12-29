@@ -751,4 +751,271 @@ describe("ReadExecutor", () => {
     expect(values.at(-1)).toEqual({ seq: 21, n: 2 });
     stop();
   });
+
+  // Intent: INF-1180 / INF-1373 - pause live reads (schedule and pollMs) while the window
+  // is away or hidden, and flush only the reads that went stale once immediately on return.
+  describe("pausing while the window is away or hidden", () => {
+    function seenApi() {
+      const base = api();
+      let seen = true;
+      const seenListeners = new Set<() => void>();
+      const fake: ReadApi = {
+        ...base.fake,
+        isSeen: () => seen,
+        onSeenChange: (listener) => {
+          seenListeners.add(listener);
+          return () => seenListeners.delete(listener);
+        },
+      };
+      return {
+        ...base,
+        fake,
+        setSeen: (next: boolean) => {
+          seen = next;
+          for (const listener of [...seenListeners]) listener();
+        },
+        seenListenerCount: () => seenListeners.size,
+      };
+    }
+
+    it("pauses scheduled invalidations while unseen, skips untouched reads on return, and flushes stale reads once immediately", async () => {
+      const { fake, read, set, emit, setSeen, seenListenerCount } = seenApi();
+      const sqlRows = (n: number) => ({
+        columns: ["n"],
+        rows: [{ n }],
+        truncated: false,
+        elapsedMs: 2,
+      });
+      const sqlValues: unknown[] = [];
+      const crewValues: unknown[] = [];
+      const repoValues: unknown[] = [];
+      let sqlCount = 1;
+      let crewCount = 1;
+      read.mockImplementation(async (name) => {
+        if (name === "sql") return sqlRows(sqlCount);
+        if (name === "crew.counts") return { working: crewCount, idle: 0, queued: 0 };
+        return ["repo-a"];
+      });
+
+      const executor = new ReadExecutor(fake);
+      const stopSql = executor.subscribe(
+        "sql",
+        { sql: "SELECT COUNT(*) AS n FROM v_tasks_v1" },
+        { onValue: (v) => sqlValues.push(v), onError: () => {} },
+        { sql: ["v_tasks_v1"] },
+      );
+      const stopCrew = executor.subscribe(
+        "crew.counts",
+        {},
+        { onValue: (v) => crewValues.push(v), onError: () => {} },
+      );
+      const stopRepos = executor.subscribe(
+        "repos.list",
+        {},
+        { onValue: (v) => repoValues.push(v), onError: () => {} },
+      );
+      await flush();
+      expect(read).toHaveBeenCalledTimes(3);
+      // One shared presence subscription for the whole executor.
+      expect(seenListenerCount()).toBe(1);
+
+      // Go away: burst of events changes sql and crew.counts, but not repos.list.
+      setSeen(false);
+      sqlCount = 7;
+      crewCount = 4;
+      for (let i = 0; i < 5; i++) {
+        emit({ type: "crew_counts", working: i, idle: 0, queued: 0 });
+      }
+      await vi.advanceTimersByTimeAsync(COALESCE_MS * 20);
+      expect(read).toHaveBeenCalledTimes(3);
+      expect(sqlValues).toEqual([sqlRows(1)]);
+      expect(crewValues).toEqual([{ working: 1, idle: 0, queued: 0 }]);
+
+      // Return: stale reads flush once immediately (without waiting COALESCE_MS); untouched repos.list stays quiet.
+      setSeen(true);
+      await flush();
+      expect(read).toHaveBeenCalledTimes(5);
+      expect(sqlValues).toEqual([sqlRows(1), sqlRows(7)]);
+      expect(crewValues).toEqual([
+        { working: 1, idle: 0, queued: 0 },
+        { working: 4, idle: 0, queued: 0 },
+      ]);
+      expect(repoValues).toEqual([["repo-a"]]);
+      set("unused");
+
+      stopSql();
+      stopCrew();
+      stopRepos();
+      expect(seenListenerCount()).toBe(0);
+    });
+
+    it("stops pollMs timers while unseen, skips premature return flushes, and flushes overdue polls once on return", async () => {
+      const { fake, read, setSeen, seenListenerCount } = seenApi();
+      let tick = 1;
+      read.mockImplementation(async () => ({ tick }));
+
+      const executor = new ReadExecutor(fake);
+      const resourcesValues: unknown[] = [];
+      const sessionsValues: unknown[] = [];
+      const stopResources = executor.subscribe(
+        "computers.resources",
+        {},
+        { onValue: (v) => resourcesValues.push(v), onError: () => {} },
+      );
+      const stopSessions = executor.subscribe(
+        "observe.sessions",
+        {},
+        { onValue: (v) => sessionsValues.push(v), onError: () => {} },
+      );
+      await flush();
+      expect(read).toHaveBeenCalledTimes(2);
+
+      // Hide: all poll timers stop immediately so nothing wakes the event loop while away.
+      setSeen(false);
+      expect(vi.getTimerCount()).toBe(0);
+
+      // Brief away (1 s < both 2 s and 5 s pollMs): no reads while away, no spurious flush on return.
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(read).toHaveBeenCalledTimes(2);
+      setSeen(true);
+      await flush();
+      expect(read).toHaveBeenCalledTimes(2);
+
+      // Remaining 1 s completes the 2 s observe.sessions cadence.
+      tick = 2;
+      await vi.advanceTimersByTimeAsync(1_000 + COALESCE_MS);
+      expect(read).toHaveBeenCalledTimes(3);
+      expect(read).toHaveBeenLastCalledWith("observe.sessions", {}, {});
+
+      // Long away (10 s > both 2 s and 5 s pollMs): zero reads while away, both flush once immediately on return.
+      setSeen(false);
+      expect(vi.getTimerCount()).toBe(0);
+      tick = 3;
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(read).toHaveBeenCalledTimes(3);
+
+      setSeen(true);
+      await flush();
+      expect(read).toHaveBeenCalledTimes(5);
+      expect(resourcesValues.at(-1)).toEqual({ tick: 3 });
+      expect(sessionsValues.at(-1)).toEqual({ tick: 3 });
+
+      stopResources();
+      stopSessions();
+      expect(vi.getTimerCount()).toBe(0);
+      expect(seenListenerCount()).toBe(0);
+    });
+
+    it("cancels a pending coalescing timer on hiding, defers mid-flight follow-ups, and defers reads subscribed while away", async () => {
+      const { fake, emit, setSeen } = seenApi();
+      const pending: ((value: unknown) => void)[] = [];
+      const read = vi.fn(() => new Promise((resolve) => pending.push(resolve)));
+      const executor = new ReadExecutor({ ...fake, read });
+
+      const crewValues: unknown[] = [];
+      const stopCrew = executor.subscribe(
+        "crew.counts",
+        {},
+        { onValue: (v) => crewValues.push(v), onError: () => {} },
+      );
+      pending.shift()?.("initial");
+      await flush();
+      expect(read).toHaveBeenCalledTimes(1);
+
+      // Event schedules a COALESCE_MS timer; hiding before it fires cancels it and defers to return.
+      emit({ type: "crew_counts", working: 1, idle: 0, queued: 0 });
+      await vi.advanceTimersByTimeAsync(COALESCE_MS / 2);
+      setSeen(false);
+      expect(vi.getTimerCount()).toBe(0);
+      await vi.advanceTimersByTimeAsync(COALESCE_MS * 10);
+      expect(read).toHaveBeenCalledTimes(1);
+
+      // A new subscription opened while already unseen waits until return.
+      const repoValues: unknown[] = [];
+      const stopRepos = executor.subscribe(
+        "repos.list",
+        {},
+        { onValue: (v) => repoValues.push(v), onError: () => {} },
+      );
+      await flush();
+      expect(read).toHaveBeenCalledTimes(1);
+
+      // Return flushes both once immediately.
+      setSeen(true);
+      expect(read).toHaveBeenCalledTimes(3);
+      pending.shift()?.("after-hide");
+      pending.shift()?.(["repo-1"]);
+      await flush();
+      expect(crewValues).toEqual(["initial", "after-hide"]);
+      expect(repoValues).toEqual([["repo-1"]]);
+
+      // Mid-flight invalidation followed by hiding defers the follow-up until return.
+      emit({ type: "crew_counts", working: 2, idle: 0, queued: 0 });
+      await vi.advanceTimersByTimeAsync(COALESCE_MS);
+      expect(read).toHaveBeenCalledTimes(4);
+      emit({ type: "crew_counts", working: 3, idle: 0, queued: 0 });
+      setSeen(false);
+      pending.shift()?.("in-flight-result");
+      await vi.advanceTimersByTimeAsync(COALESCE_MS * 10);
+      expect(crewValues).toEqual(["initial", "after-hide", "in-flight-result"]);
+      expect(read).toHaveBeenCalledTimes(4);
+
+      setSeen(true);
+      expect(read).toHaveBeenCalledTimes(5);
+      pending.shift()?.("after-return");
+      await flush();
+      expect(crewValues).toEqual(["initial", "after-hide", "in-flight-result", "after-return"]);
+
+      stopCrew();
+      stopRepos();
+    });
+
+    it("keeps valueFromPush and deltaFromPush flowing while unseen and defers only gap fallback reads", async () => {
+      const { fake, read, set, push, setSeen } = seenApi();
+      const board = (seq: number) => ({ seq, at: seq, projects: [], tasks: [], links: [] });
+      set(board(1));
+      const values: unknown[] = [];
+      const stop = new ReadExecutor(fake).subscribe(
+        "tasks.board",
+        {},
+        { onValue: (v) => values.push(v), onError: () => {} },
+      );
+      await flush();
+      expect(read).toHaveBeenCalledTimes(1);
+
+      setSeen(false);
+      // Contiguous delta folds without any read.
+      push("inf:tasks:delta", {
+        baseSeq: 1,
+        seq: 2,
+        at: 2,
+        upserts: [],
+        removed: [],
+        projects: [],
+        links: { added: [], removed: [] },
+      });
+      expect((values.at(-1) as { seq: number }).seq).toBe(2);
+      expect(read).toHaveBeenCalledTimes(1);
+
+      // A delta gap defers its fallback read until return.
+      set(board(9));
+      push("inf:tasks:delta", {
+        baseSeq: 5,
+        seq: 6,
+        at: 6,
+        upserts: [],
+        removed: [],
+        projects: [],
+        links: { added: [], removed: [] },
+      });
+      await vi.advanceTimersByTimeAsync(COALESCE_MS * 10);
+      expect(read).toHaveBeenCalledTimes(1);
+
+      setSeen(true);
+      await flush();
+      expect(read).toHaveBeenCalledTimes(2);
+      expect((values.at(-1) as { seq: number }).seq).toBe(9);
+      stop();
+    });
+  });
 });

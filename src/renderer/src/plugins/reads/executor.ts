@@ -49,6 +49,10 @@ export type ReadApi = {
   onResync?: (listener: (round?: ReadRound) => void) => () => void;
   /** Every read whose last run failed runs again (./resync.ts): the link came back, or the person asked. */
   onRetryFailed?: (listener: (round?: ReadRound) => void) => () => void;
+  /** Whether the window can be seen right now; omitted when reads never pause for visibility. */
+  isSeen?: () => boolean;
+  /** Hears each change of `isSeen`; omitted when reads never pause for visibility. */
+  onSeenChange?: (listener: () => void) => () => void;
 };
 
 export type ReadListener = {
@@ -82,6 +86,8 @@ type Source = { join: (listener: ReadListener, asksLess?: boolean) => () => void
 export class ReadExecutor {
   /** The running pushed reads, by name and request, while any reader holds one. */
   private readonly shared = new Map<string, Source>();
+  private readonly seenListeners = new Set<() => void>();
+  private detachSeen?: () => void;
 
   constructor(
     private readonly api: ReadApi,
@@ -90,6 +96,22 @@ export class ReadExecutor {
       AnyEntry
     >,
   ) {}
+
+  private watchSeen(listener: () => void): () => void {
+    if (!this.api.onSeenChange) return () => {};
+    this.seenListeners.add(listener);
+    if (!this.detachSeen) {
+      this.detachSeen = this.api.onSeenChange(() => {
+        for (const notify of [...this.seenListeners]) notify();
+      });
+    }
+    return () => {
+      if (this.seenListeners.delete(listener) && this.seenListeners.size === 0) {
+        this.detachSeen?.();
+        this.detachSeen = undefined;
+      }
+    };
+  }
 
   /**
    * Starts one subscription. Throws synchronously when the read is not in
@@ -167,7 +189,13 @@ export class ReadExecutor {
       }
     };
 
+    const isSeen = () => this.api.isSeen?.() ?? true;
     let disposed = false;
+    let paused = !isSeen();
+    let stale = false;
+    let lastPollAt = Date.now();
+    let pollTimer: ReturnType<typeof setTimeout> | undefined;
+    let pollInterval: ReturnType<typeof setInterval> | undefined;
     let inFlight = false;
     let inFlightLesser = false;
     let dirty = false;
@@ -213,6 +241,7 @@ export class ReadExecutor {
         return;
       }
       inFlight = true;
+      lastPollAt = Date.now();
       retry = false;
       const forResync = resynced;
       resynced = false;
@@ -278,8 +307,42 @@ export class ReadExecutor {
           }
         });
     };
+    const stopPoll = () => {
+      if (pollTimer !== undefined) {
+        clearTimeout(pollTimer);
+        pollTimer = undefined;
+      }
+      if (pollInterval !== undefined) {
+        clearInterval(pollInterval);
+        pollInterval = undefined;
+      }
+    };
+    const startPoll = () => {
+      if (!entry.invalidate.pollMs || disposed || paused) return;
+      stopPoll();
+      const elapsed = Date.now() - lastPollAt;
+      const delay = Math.max(0, entry.invalidate.pollMs - elapsed);
+      if (delay === 0 || delay === entry.invalidate.pollMs) {
+        pollInterval = setInterval(refresh, entry.invalidate.pollMs);
+      } else {
+        pollTimer = setTimeout(() => {
+          pollTimer = undefined;
+          if (disposed || paused) return;
+          refresh();
+          pollInterval = setInterval(refresh, entry.invalidate.pollMs);
+        }, delay);
+      }
+    };
     const schedule = () => {
-      if (disposed || timer !== undefined) return;
+      if (disposed) return;
+      if (paused || !isSeen()) {
+        paused = true;
+        stopPoll();
+        stale = true;
+        welcome = undefined;
+        return;
+      }
+      if (timer !== undefined) return;
       timer = setTimeout(run, COALESCE_MS);
     };
     const refresh = () => {
@@ -366,9 +429,34 @@ export class ReadExecutor {
       );
     }
     if (invalidate.pollMs) {
-      const poll = setInterval(refresh, invalidate.pollMs);
-      detach.push(() => clearInterval(poll));
+      detach.push(stopPoll);
     }
+    detach.push(
+      this.watchSeen(() => {
+        const seen = isSeen();
+        if (seen === !paused) return;
+        paused = !seen;
+        if (paused) {
+          if (timer !== undefined) {
+            clearTimeout(timer);
+            timer = undefined;
+            stale = true;
+            welcome = undefined;
+          }
+          stopPoll();
+          return;
+        }
+        if (invalidate.pollMs && Date.now() - lastPollAt >= invalidate.pollMs) {
+          stale = true;
+          welcome = undefined;
+        }
+        if (stale) {
+          stale = false;
+          run();
+        }
+        startPoll();
+      }),
+    );
     if (this.api.onResync)
       detach.push(
         this.api.onResync((round) => {
@@ -412,7 +500,9 @@ export class ReadExecutor {
           else if (wantsWhole()) refresh();
         }
         if (first) {
-          run();
+          if (paused) stale = true;
+          else run();
+          startPoll();
         } else if (hasValue) {
           // The held value, handed over after subscribe returns as a read's
           // would be; skipped when a newer value reached this reader first.
