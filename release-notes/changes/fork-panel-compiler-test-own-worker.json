@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-panel-compiler-test-own-worker",
+      "reason": "Runs the panel compiler test in a worker of its own, so it passes whichever test files ran before it; nothing in the app changes."
+    }
+  ]
+}
