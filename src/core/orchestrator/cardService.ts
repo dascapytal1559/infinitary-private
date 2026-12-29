@@ -1,10 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { appDeclineOf } from "@shared/cardDecline";
-import {
-  ANSWER_DONE,
-  ANSWER_DONE_ACTION_ID,
-  GOT_IT,
-} from "@shared/cardLeave";
+import { ANSWER_DONE, ANSWER_DONE_ACTION_ID, GOT_IT } from "@shared/cardLeave";
 import type { CardPlace, CardPlaces } from "@shared/cardPlace";
 import {
   type Card,
