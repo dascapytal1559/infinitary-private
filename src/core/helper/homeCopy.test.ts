@@ -1,7 +1,8 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { forkCommitOf } from "../update/forkUpdates";
 import { type HomeCopySystem, homeCopyPlaced, homeSelfUpdate, placeHomeCopy } from "./homeCopy";
 
 // #1605: a first mate moved onto a Mac whose work keeps a copy in its data folder starts from a
@@ -16,6 +17,21 @@ function bundle(path: string, version: string, receipt?: string): string {
   return path;
 }
 
+/** The bundle at `path` as `fork/go-live.sh` builds it from `commit`, naming the Mac it was built on. */
+function builtFrom(path: string, commit: string): string {
+  const resources = join(path, "Contents", "Resources");
+  mkdirSync(resources, { recursive: true });
+  writeFileSync(
+    join(resources, "fork-build.json"),
+    JSON.stringify({
+      commit,
+      repo: "/Users/old/Projects/infinitary",
+      installPath: "/Applications/Infinitary.app",
+    }),
+  );
+  return path;
+}
+
 function system(fails?: "copy" | "mark"): HomeCopySystem & { copies: string[] } {
   const copies: string[] = [];
   const read = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : null);
@@ -24,7 +40,7 @@ function system(fails?: "copy" | "mark"): HomeCopySystem & { copies: string[] } 
     copy: async (from, to) => {
       if (fails === "copy") throw new Error("ditto: No space left on device");
       copies.push(from);
-      bundle(to, read(join(from, "Contents", "version")) ?? "");
+      cpSync(from, to, { recursive: true });
     },
     mark: async (at) => {
       if (fails === "mark") throw new Error("xattr: Operation not permitted");
@@ -87,6 +103,29 @@ describe("the copy a first mate moved onto a Mac starts from", () => {
       expect(await tools.version(placed)).toBe("0.8.20");
       expect(await tools.receipt(placed)).toBe("direct");
       expect(readdirSync(join(homeDir, "Applications"))).toEqual(["Infinitary.app"]);
+    }
+  });
+
+  // INF-1330: builds of the fork between two upstream releases share a version, so a failed or
+  // earlier move's leftover passed for the arriving build and the first mate started on older code.
+  it("replaces a confirmed copy of the same version unless it is the very build that arrived", async () => {
+    const arriving = "216ab523565e29c409cf5d475fc0644323854d04";
+    const older = "e51f84f5cf43b17345d0ee88a54305c57a981949";
+    for (const [leftover, copied] of [
+      [older, true],
+      // Upstream's own release of that version seals no commit.
+      [null, true],
+      [arriving, false],
+    ] as const) {
+      const { homeDir, kept, placed } = mac();
+      builtFrom(kept, arriving);
+      bundle(placed, "0.8.20", "direct");
+      if (leftover) builtFrom(placed, leftover);
+      const tools = system();
+      expect(await placeHomeCopy({ kept, homeDir, system: tools, log: () => {} })).toBe(placed);
+      expect(forkCommitOf(placed)).toBe(arriving);
+      expect(await tools.receipt(placed)).toBe("direct");
+      expect(tools.copies).toEqual(copied ? [kept] : []);
     }
   });
 
