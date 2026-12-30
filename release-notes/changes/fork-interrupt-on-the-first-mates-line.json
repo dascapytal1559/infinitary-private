@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-interrupt-on-the-first-mates-line",
+      "kind": "improvement",
+      "title": "Interrupt on the first mate's line",
+      "body": "On desktop, the button that interrupts your first mate is now a cross on its own line, shown when you point at it, instead of a square in the message box that looked like it stopped your microphone.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

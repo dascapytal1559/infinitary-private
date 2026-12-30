@@ -24,6 +24,7 @@ Oldest at the top, the newest at the foot, the body scrolled to the foot on open
 - **The first mate's words.**
   Unboxed on the left beside its 14 px mark in `--accent`, `--text-base` in `--fg-1`, line breaks kept, at most 92% of the width; `--danger` for a problem.
   While it works on the newest message the mark turns `--hot` and spins as the strip's does, and "Working…" in `--fg-3` stands in for a reply not yet given.
+  The strip's Interrupt cross stands `--space-2` after those words, level with their first line, and shows on the round's hover or focus; after a press "Interrupting…" in `--fg-3` stands in for "Working…", or under a reply already there.
 - **A card tile.**
   Before each act on a card: a button with a 1 px `--line-1` border, `--radius-m`, `--bg-2` fill (`--bg-3` and `--line-2` on hover), padding `--space-2` by `--space-3`, the card's kind chip, its title cut with an ellipsis, and its task's key in mono `--fg-3`.
   A press of a card's button follows as the captain's bubble, "Chose “Approve and build”"; a line typed under it follows as their bubble, then the author's first answer: the first mate beside its mark, a crewmate after a mono "Crewmate" label.

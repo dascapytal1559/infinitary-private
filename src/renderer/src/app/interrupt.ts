@@ -1,6 +1,5 @@
 import type React from "react";
 import { thisDesktop } from "../design/core/desktop";
-import type { VoiceInputProps } from "../design/voice/VoiceInput";
 import { changesOff } from "../devices/viewWords";
 import { useShellStore } from "./store";
 
@@ -10,11 +9,14 @@ export function pressInterrupt(): void {
   void useShellStore.getState().interruptFirstmate();
 }
 
-/** What the message box offers of it: the window's box and the card overlay's alike. */
-export function useMessageBoxInterrupt(): VoiceInputProps["interrupt"] {
-  const offered = useShellStore((s) => s.firstmateTurn?.offered === true && !changesOff(s.thisMac));
-  const stopping = useShellStore((s) => s.firstmateTurn?.stopping === true);
-  return offered ? { onInterrupt: pressInterrupt, stopping } : undefined;
+/** Whether the first mate's line draws its Interrupt: offered by its computer, and not pressed yet. */
+export function useInterruptOffered(): boolean {
+  return useShellStore(
+    (s) =>
+      s.firstmateTurn?.offered === true &&
+      s.firstmateTurn.stopping !== true &&
+      !changesOff(s.thisMac),
+  );
 }
 
 type FieldKey = Pick<

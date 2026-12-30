@@ -151,39 +151,6 @@ export function CallButton({
   );
 }
 
-/**
- * Interrupts the first mate's turn, from the message box, just before Call or
- * Submit. Neutral, since what it ends can be tried again; the call goes on.
- */
-export function InterruptButton({
-  onInterrupt,
-  stopping,
-  leavesFocusTo,
-}: {
-  onInterrupt: () => void;
-  /** Pressed already, and the turn has not ended yet. */
-  stopping: boolean;
-  leavesFocusTo?: LeavesFocusTo;
-}) {
-  const ref = useRef<HTMLSpanElement>(null);
-  useLeavesFocusTo(ref, leavesFocusTo);
-  return (
-    <span ref={ref} style={{ display: "flex", flexShrink: 0 }}>
-      <IconButton
-        label={stopping ? m.shellInterrupting() : m.commandFirstmateInterrupt()}
-        {...(stopping ? {} : fixedKeys("Interrupt" /* i18n-exempt: key name */))}
-        off={stopping}
-        data-interrupt-firstmate=""
-        onClick={onInterrupt}
-      >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <rect x="4.5" y="4.5" width="15" height="15" rx="3" />
-        </svg>
-      </IconButton>
-    </span>
-  );
-}
-
 function EndButton({ call, size }: { call: CallFace; size: number }) {
   return (
     <IconButton

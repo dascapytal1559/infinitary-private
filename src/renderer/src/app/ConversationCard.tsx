@@ -42,6 +42,8 @@ import {
   useConversationReads,
 } from "./conversationVisit";
 import { noteToRevert, useRevertEnds } from "./gotItMinute";
+import { InterruptControl } from "./InterruptControl";
+import { useInterruptOffered } from "./interrupt";
 import { BringBackControl, MateMark } from "./LastTurn";
 import { conversationHeading } from "./lastTurnWords";
 import { conversationFocus, focusHoldsBack, useProjectFocus } from "./projectFocus";
@@ -329,6 +331,7 @@ function Mate({
   working = false,
   who = "firstmate",
   tryAgain,
+  interrupts = false,
 }: {
   words: string | null;
   problem?: boolean;
@@ -336,24 +339,33 @@ function Mate({
   who?: "firstmate" | "crewmate";
   /** The message an interrupt set aside, which these words answer. */
   tryAgain?: string | undefined;
+  /** The line of the turn at work, which an interrupt ends from here. */
+  interrupts?: boolean;
 }) {
+  const offered = useInterruptOffered();
   const stopping = useShellStore((s) => s.firstmateTurn?.stopping === true);
   return (
-    <div className="conversation-mate" data-conversation-mate={who}>
-      {who === "firstmate" ? (
-        <MateMark working={working} />
-      ) : (
-        <span className="conversation-crew">{m.shellConversationCrewmate()}</span>
-      )}
-      <div
-        className="conversation-words"
-        data-conversation-words=""
-        data-state={words === null ? "working" : problem ? "problem" : "reply"}
-      >
-        {words ?? (stopping ? m.shellInterrupting() : m.shellLastTurnWorking())}
+    <>
+      <div className="conversation-mate" data-conversation-mate={who}>
+        {who === "firstmate" ? (
+          <MateMark working={working} />
+        ) : (
+          <span className="conversation-crew">{m.shellConversationCrewmate()}</span>
+        )}
+        <div
+          className="conversation-words"
+          data-conversation-words=""
+          data-state={words === null ? "working" : problem ? "problem" : "reply"}
+        >
+          {words ?? (stopping ? m.shellInterrupting() : m.shellLastTurnWorking())}
+        </div>
+        {tryAgain && <TryAgain askId={tryAgain} />}
+        {interrupts && offered && <InterruptControl />}
       </div>
-      {tryAgain && <TryAgain askId={tryAgain} />}
-    </div>
+      {interrupts && stopping && words !== null && (
+        <div className="conversation-stopping">{m.shellInterrupting()}</div>
+      )}
+    </>
   );
 }
 
@@ -362,11 +374,14 @@ function TurnView({
   parts,
   live,
   working,
+  interrupts,
 }: {
   parts: readonly MessageRound[];
   live: DrawnTurn | undefined;
   /** The first mate works on the turn's newest message. */
   working: boolean;
+  /** The newest line at work is this turn's. */
+  interrupts: boolean;
 }) {
   const standing = parts.filter((part) => !part.takenBack);
   const takenBack = parts.length > 0 && standing.length === 0;
@@ -396,12 +411,13 @@ function TurnView({
           problem={reply.problem === true}
           tryAgain={reply.interrupted && !takenBack ? id : undefined}
           working={(busy || working) && index === replies.length - 1}
+          interrupts={interrupts && index === replies.length - 1}
         />
       ))}
       {replies.length > 0 ? null : line && line.kind !== "working" ? (
-        <Mate words={line.text} working={working} />
+        <Mate words={line.text} working={working} interrupts={interrupts} />
       ) : busy ? (
-        <Mate words={null} working />
+        <Mate words={null} working interrupts={interrupts} />
       ) : null}
     </>
   );
@@ -410,11 +426,14 @@ function TurnView({
 function RoundView({
   round,
   working,
+  interrupts,
   onOpen,
 }: {
   round: ConversationRound;
   /** The first mate works on this message: its mark spins, and the working words stand in for a reply. */
   working: boolean;
+  /** The newest line at work is this round's. */
+  interrupts: boolean;
   onOpen: (cardId: string) => void;
 }) {
   const mayChange = useShellStore((s) => !changesOff(s.thisMac));
@@ -437,9 +456,10 @@ function RoundView({
             problem={reply.problem === true}
             tryAgain={reply.interrupted && !round.takenBack ? round.id : undefined}
             working={working}
+            interrupts={interrupts}
           />
         ) : working ? (
-          <Mate words={null} working />
+          <Mate words={null} working interrupts={interrupts} />
         ) : null}
       </>
     );
@@ -478,9 +498,10 @@ function RoundView({
           problem={reply.problem === true}
           tryAgain={reply.interrupted ? round.id : undefined}
           working={working}
+          interrupts={interrupts}
         />
       ) : working ? (
-        <Mate words={null} working />
+        <Mate words={null} working interrupts={interrupts} />
       ) : null}
     </>
   );
@@ -518,6 +539,12 @@ function Everything({
   listRef: React.RefObject<HTMLOListElement | null>;
 }) {
   const now = Date.now();
+  // A call's turn works before the record holds its message, so it stands under the newest message.
+  const newestAtWork = shown.findLast(
+    (round) =>
+      (busy && round.id === newestMessage) ||
+      ("parts" in round && round.live?.turn.working === true),
+  )?.id;
   // The rounds above and below the drawn ones stand as a space of their own
   // (docs/renderer.md, "Long lists"), never as the list's padding: a change
   // of padding between a round and the scroller turns scroll anchoring off.
@@ -565,6 +592,7 @@ function Everything({
               <RoundView
                 round={round.round}
                 working={busy && round.id === newestMessage}
+                interrupts={round.id === newestAtWork}
                 onOpen={onOpen}
               />
             ) : (
@@ -572,6 +600,7 @@ function Everything({
                 parts={round.parts}
                 live={round.live}
                 working={busy && round.id === newestMessage}
+                interrupts={round.id === newestAtWork}
               />
             )}
           </li>

@@ -32,9 +32,7 @@ The shell stays clear at every height - its hairline alone, never acrylic, never
 In the card overlay (`docs/card-overlay.md`) the same input hangs 12px under the pager, typed only, no wider than the card or 560px, on the overlay's pill surface (`--bg-1`, `--line-1`, `--shadow-2`) so it reads over any scene; the newest round above it stands on the same surface at `--radius-m`.
 
 Rows, top to bottom: the chip row (only when something is attached), the text, and the foot row (only when the draft is multi-line - it holds a line break, wraps, or carries a chip - or while recording).
-While the first mate works, Interrupt stands just before Call or Submit: a neutral 32 px icon button, a filled 10 px rounded square, never red, since nothing is lost.
-Over the empty field it stands on the field's end and the centered hint keeps its place; a hint that would touch it takes a shorter form.
-Once pressed it rests at 0.4 opacity until the turn ends.
+No button here acts on the first mate's turn: Interrupt stands on its own line ("The last turn").
 The foot row carries the key hint on the left (`--text-sm`, `--fg-3`, keys as `KeyCap` at the kbd style (`--text-sm`): "⏎ send · ⇧⏎ new line"; inside an open code block "in a code block ⏎ adds a line · ⌘⏎ sends"), then the count, then the send control on the right.
 The text keeps the send control's column clear at every height, so no line re-wraps when the control moves down to the foot row.
 
@@ -74,6 +72,9 @@ Each line is one line, its words cut with an ellipsis.
 While the first mate works, the newest round's mark turns `--hot` (ember, the working color a busy crewmate and a busy row's dot share) over `--dur-fast` and spins one steady turn every 2 s, with no dots (INF-2483's plan, the captain's Approve and build: "simply turn the mark to orange and spin it"): working never hides a reply, and a reply's own mark spins beside its words.
 When work ends the mark eases on to its next resting sixth of a turn over `--dur-med` as it fades back to `--accent`; the older round's mark never spins.
 A message with no reply yet shows the spinning mark and "Working…" in `--fg-3` in its reply's place; a failed turn's words are `--danger`.
+While that turn may be interrupted, a cross stands 8 px after the line's words, or after a card round's mark: Lucide's `x` in a 20 px icon button, `--fg-2`, `--fg-1` while rested on or focused, never red, since nothing is lost.
+It shows as the revert icon does, on the round's hover or focus, always a Tab stop with its room kept; with no pointer it always shows, under a 44 px target.
+Once pressed it goes, and the line reads "Interrupting…" in `--fg-3` until the turn ends.
 While a card is up only the newest round shows.
 A new round rises 6 px into place over `--dur-med`, the rounds that stay glide up over `--dur-med`, the newest eases to the older round's strength, and the round pushed out leaves over `--dur-fast`; the working words leave over `--dur-fast` and the reply rises 4 px in over `--dur-med`; under reduced motion every move is a cut and the working mark turns ember and stands still.
 On desktop, becoming second-to-last starts the older round’s 15 seconds of visible reading time, independent of the newest reply or work, then only the older round dissolves in place over `--dur-slow`; the newest stays until the next message.

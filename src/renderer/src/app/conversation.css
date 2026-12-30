@@ -211,6 +211,19 @@
 .conversation-words[data-state="problem"] {
   color: var(--danger);
 }
+/* Under a reply the interrupted turn stands beside, in line with its words. */
+.conversation-stopping {
+  margin-inline-start: calc(14px + var(--space-2));
+  color: var(--fg-3);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+}
+/* Level with the first line, in the room past the words' widest line: its own
+   width and gap taken back, so a long reply never re-wraps as it comes. */
+.conversation-mate .interrupt-control {
+  margin-block-start: calc((var(--text-base) * var(--leading-body) - 20px) / 2);
+  margin-inline-end: calc(-20px - var(--space-2));
+}
 
 .conversation-tile {
   display: flex;
