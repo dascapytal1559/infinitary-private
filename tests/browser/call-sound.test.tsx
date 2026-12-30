@@ -2,6 +2,7 @@ import type { KeptCall } from "@shared/callWords";
 import { formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { LiveVoiceView } from "@shared/liveVoice";
+import { LOST_ANSWER } from "@shared/lostAnswer";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -179,7 +180,59 @@ test("keeps no sound on a new home, and turns on and off from Live voice", async
   await expect.poll(() => keepSound()?.getAttribute("aria-checked")).toBe("true");
   keepSound()?.click();
   await expect.poll(() => keepSound()?.getAttribute("aria-checked")).toBe("false");
+  expect(bridge.requests("inf:settings:live-voice:sound:set")).toEqual([
+    [{ on: true }],
+    [{ on: false }],
+  ]);
+});
+
+/**
+ * The approval says a call's sound "is kept only while Keep the sound of calls
+ * is on", so the switch reads Off once the first mate's computer has it, and
+ * never on the press alone (docs/live-voice/kept-sound.md, "The switch").
+ */
+test.each([
+  { answer: "made", checked: "false", words: null },
+  { answer: "refused", checked: "true", words: m.settingsSaveFailed() },
+  { answer: "lost", checked: "true", words: m.phoneJoinUnconfirmed() },
+])("says a call's sound is still kept until Off is answered: $answer", async (each) => {
+  let answer = () => {};
+  bridge.answer("inf:settings:live-voice", VOICES);
+  bridge.answer("inf:settings:live-voice:sound", { on: true });
+  bridge.answer(
+    "inf:settings:live-voice:sound:set",
+    ({ on }) =>
+      new Promise((resolve, reject) => {
+        answer = () => {
+          if (each.answer === "made") return resolve({ on });
+          const why = new Error("the first mate's computer is out of reach");
+          if (each.answer === "lost") {
+            why.name = LOST_ANSWER;
+            // It stays out of reach, so the saved value cannot be read again either.
+            bridge.answer("inf:settings:live-voice:sound", () => Promise.reject(why));
+          }
+          reject(why);
+        };
+      }),
+  );
+  useShellStore.setState({ callsShown: true });
+  flushSync(() => root.render(<LiveVoiceGroup />));
+  const row = await shown('[data-setting="live-voice-sound"]');
+  await expect.poll(() => keepSound()?.getAttribute("aria-checked")).toBe("true");
+
+  keepSound()?.click();
+  await expect
+    .poll(() => row.querySelector("[data-working]")?.textContent)
+    .toBe(m.uiButtonPending());
+  expect(keepSound()?.getAttribute("aria-checked")).toBe("true");
+
   await expect
     .poll(() => bridge.requests("inf:settings:live-voice:sound:set"))
-    .toEqual([[{ on: true }], [{ on: false }]]);
+    .toEqual([[{ on: false }]]);
+  answer();
+  await expect.poll(() => row.querySelector("[data-working]")).toBeNull();
+  expect(keepSound()?.getAttribute("aria-checked")).toBe(each.checked);
+  const said = row.querySelector('[role="alert"]')?.textContent ?? null;
+  if (each.words === null) expect(said).toBeNull();
+  else expect(said).toContain(each.words);
 });

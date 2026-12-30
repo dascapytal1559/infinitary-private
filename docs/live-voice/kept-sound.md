@@ -10,6 +10,9 @@ Dictation and a card's microphone keep no sound at all.
 **Keep the sound of calls** stands under Live voice in Settings, Intelligence (`CallSoundRow`, `src/renderer/src/settings/CallSoundRow.tsx`).
 It is off until someone turns it on.
 The first mate turns it on or off when asked, with the action `live-voice-sound` (`src/shared/liveVoiceSoundActions.ts`), which sends the same request.
+Pressed, it keeps its place beside "Working..." until the first mate's computer answers,
+so it never says a call's sound is no longer kept while it still is.
+A press refused, or whose answer never came, says so on the row, and the switch stays as that computer last said.
 Turned on, it counts from the next call.
 Turned off, it also stops keeping a call going on (`CallSounds.switchedOff`):
 what that call's file holds so far stays, its line says the sound is incomplete,
