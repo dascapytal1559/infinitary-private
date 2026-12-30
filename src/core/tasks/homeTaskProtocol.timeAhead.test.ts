@@ -94,7 +94,10 @@ it("reads a close's whole time ahead on a turn of its own, again only once the s
 it("reads the time ahead of a task whose session is kept compressed", async () => {
   const { tasks, session, working, stop } = home();
   packSession(session);
-  await tasks.readAheadOfClose("harbour");
+  const reading = tasks.readAheadOfClose("harbour");
+  // Review of INF-1547: the turn that asks decompresses nothing.
+  expect(existsSync(session)).toBe(false);
+  await reading;
   expect(existsSync(session)).toBe(true);
   expect(working()).toBe(120_000);
   stop();

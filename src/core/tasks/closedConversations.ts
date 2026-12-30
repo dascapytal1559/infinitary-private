@@ -1,7 +1,7 @@
 import type { Stats } from "node:fs";
 import { lstat, rm } from "node:fs/promises";
 import { cpus } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Worker } from "node:worker_threads";
 import { entriesOf, kindAt } from "../files/noFollow";
@@ -15,6 +15,7 @@ import {
   type FileFacts,
   isPart,
   isUnchanged,
+  LONGEST_PACKABLE,
   PACKING,
   packedPathOf,
   partPathOf,
@@ -33,12 +34,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Under a disk block there is nothing to save. */
 const SMALLEST_BYTES = 4096;
-
-/**
- * Every reader of a compressed file holds it whole, so a longer one stays as
- * it is. The longest of 9,639 conversations on one busy record held 164 MB.
- */
-const LARGEST_BYTES = 256 * 1024 * 1024;
 
 /** A part file this old belongs to a run that ended before it could remove it. */
 const LEFT_PART_MS = 60 * 60 * 1000;
@@ -164,8 +159,8 @@ export class ClosedConversations {
     for (const { id } of tasks.listClosedRetentionFields(null, now() - DAY_MS)) {
       const dir = crewmateSessionsDir(paths, id);
       try {
-        // A folder that is a link holds another record's files.
-        if ((await kindAt(dir)) !== "folder") continue;
+        // A folder that is a link, or stands in one, holds another record's files.
+        if ((await kindAt(dirname(dir))) !== "folder" || (await kindAt(dir)) !== "folder") continue;
         for (const { name, kind } of await entriesOf(dir)) {
           if (this.stopped) return done;
           if (kind === "file") await this.take(id, join(dir, name), done).catch(failed);
@@ -188,6 +183,8 @@ export class ClosedConversations {
     const started = elapsed();
     try {
       if (await this.options.holdsOutsideWords(file)) return;
+      // Again, since a stop meanwhile has ended the thread for good.
+      if (!this.mayPack(id)) return;
       const packed = await this.pack(file);
       try {
         if (!this.put(id, file, was, packed)) return;
@@ -202,13 +199,17 @@ export class ClosedConversations {
     }
   }
 
+  /** Read anew each time: a pass over a long backlog lasts days, and a task reopened in it may have closed again. */
   private mayPack(id: string): boolean {
-    const record = this.options.tasks.get(id);
+    const { tasks, held, now } = this.options;
+    const record = tasks.get(id);
     return (
-      !this.stopped &&
       record !== undefined &&
       TaskService.isClosed(record) &&
-      !this.options.held(id)
+      record.closedAt !== null &&
+      now() - record.closedAt >= DAY_MS &&
+      !held(id) &&
+      !this.stopped
     );
   }
 
@@ -217,7 +218,7 @@ export class ClosedConversations {
     const facts = await standing(file);
     return facts?.isFile() &&
       facts.size >= SMALLEST_BYTES &&
-      facts.size <= LARGEST_BYTES &&
+      facts.size <= LONGEST_PACKABLE &&
       // The change time, since a file written back keeps its modification time.
       this.options.now() - facts.ctimeMs >= DAY_MS &&
       this.mayPack(id)

@@ -12,7 +12,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { lstat, readFile, rm, utimes, writeFile } from "node:fs/promises";
-import { join, sep } from "node:path";
+import { dirname, join, sep } from "node:path";
 import { promisify } from "node:util";
 import { constants, zstdDecompress as decompressed, zstdDecompressSync } from "node:zlib";
 
@@ -37,7 +37,7 @@ export const PACKED_SUFFIX = ".zst";
 const SESSION_SUFFIX = ".jsonl";
 
 /** A part file's name (`partPathOf`), and no other file's: only these are ever removed as left over. */
-const PART_NAME = /\.jsonl(?:\.zst)?\.[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.part$/;
+export const PART_NAME = /\.jsonl(?:\.zst)?\.[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.part$/;
 
 /**
  * How far back a repeat is found. A conversation carries the same text again
@@ -59,7 +59,20 @@ export const PACKING = {
 /** A Zstandard frame's magic number and the longest header after it. */
 export const LONGEST_HEADER = 18;
 
-export const UNPACKING = { params: { [constants.ZSTD_d_windowLogMax]: WINDOW_LOG } };
+/**
+ * Every reader of a packed file holds the conversation whole, so a longer one
+ * is never packed, and a file that claims to be one is refused where it
+ * stands. The longest of 9,639 conversations on one busy record held 164 MB.
+ */
+export const LONGEST_PACKABLE = 256 * 1024 * 1024;
+
+/** Zstandard adds at most a 256th to bytes it cannot shorten (`ZSTD_COMPRESSBOUND`). */
+export const LONGEST_PACKED = LONGEST_PACKABLE + LONGEST_PACKABLE / 256;
+
+export const UNPACKING = {
+  params: { [constants.ZSTD_d_windowLogMax]: WINDOW_LOG },
+  maxOutputLength: LONGEST_PACKABLE,
+};
 
 /** What tells a file from the same one written to since, or another put in its place. */
 export type FileFacts = Pick<Stats, "ino" | "size" | "mtimeMs" | "ctimeMs">;
@@ -86,16 +99,45 @@ export function plainNameOf(path: string): string {
   return isPacked(path) ? path.slice(0, -PACKED_SUFFIX.length) : path;
 }
 
+/** The path of the same conversation in its other form; null for a file that is no conversation. */
+function otherFormOf(path: string): string | null {
+  if (isPacked(path)) return plainNameOf(path);
+  return path.endsWith(SESSION_SUFFIX) ? packedPathOf(path) : null;
+}
+
+/**
+ * Points a file named before it changed form at the form that stands now:
+ * its place in the record (`path`) and on the disk (`abs`) both. False when
+ * nothing stands in the other form either. One turn lets a form go and
+ * another reads the name, so a copy of the record that took a missing file
+ * for a removed one would be left with neither.
+ */
+export function followForm(file: { path: string; abs: string }): boolean {
+  const abs = otherFormOf(file.abs);
+  const path = otherFormOf(file.path);
+  if (!abs || !path || !factsAt(abs)?.isFile()) return false;
+  file.abs = abs;
+  file.path = path;
+  return true;
+}
+
 /** The bytes of a conversation file in either form, as the plain one holds them. */
 export function savedBytes(path: string): Buffer {
+  if (isPacked(path)) refuseLonger(path, factsAt(path));
   const bytes = readFileSync(path);
   return isPacked(path) ? zstdDecompressSync(bytes, UNPACKING) : bytes;
 }
 
 /** `savedBytes`, off the thread that asks. */
 export async function savedBytesAhead(path: string): Promise<Buffer> {
+  if (isPacked(path)) refuseLonger(path, await lstat(path));
   const bytes = await readFile(path);
   return isPacked(path) ? promisify(decompressed)(bytes, UNPACKING) : bytes;
+}
+
+function refuseLonger(path: string, facts: Stats | undefined): void {
+  if (facts && facts.size > LONGEST_PACKED)
+    throw new Error(`${path} is longer than any conversation is compressed to`);
 }
 
 /**
@@ -136,6 +178,11 @@ export function plainPathsIn(dir: string): string[] {
 function plainPathsOf(dir: string, names: readonly string[]): string[] {
   const plain = names.map(plainNameOf).filter((name) => name.endsWith(SESSION_SUFFIX));
   return [...new Set(plain)].map((name) => join(dir, name)).sort();
+}
+
+/** Whether a folder holds a conversation that stands only packed, told without writing anything. */
+export function hasPacked(dir: string): boolean {
+  return plainPathsIn(dir).some((path) => isPacked(standingForm(path) ?? ""));
 }
 
 /** The path of a conversation's file that stands now: its plain form, else its packed one; null for neither. */
@@ -222,11 +269,12 @@ async function unpackAhead(path: string): Promise<void> {
   }
 }
 
-/** The plain names of the files that stand only packed in a real folder: one reached through a link is another record's. */
+/** The plain names of the files that stand only packed. */
 function packedOnlyIn(dir: string, names: readonly string[]): string[] {
-  const packed = names.filter(isPacked);
-  if (packed.length === 0 || !factsAt(dir)?.isDirectory()) return [];
-  return packed.map(plainNameOf).filter((name) => awaitsUnpacking(join(dir, name)));
+  return names
+    .filter(isPacked)
+    .map(plainNameOf)
+    .filter((name) => awaitsUnpacking(join(dir, name)));
 }
 
 /** Puts a packed conversation's plain file in place and lets the packed one go. */
@@ -252,12 +300,16 @@ function partOptions(was: Stats) {
  * The packed file of a conversation that still stands only packed. Whatever has
  * the plain name, a link included, is never written over: another reader may
  * have written it back first, and a reopened task may have added to it since.
- * Nothing may yield between this look and the rename.
+ * One reached through a link in its sessions folder or its task's is another
+ * record's, and stays as it is. Nothing may yield between this look and the
+ * rename.
  */
 function awaitsUnpacking(path: string): Stats | undefined {
   const packed = packedPathOf(path);
   const facts = isPacked(packed) && !factsAt(path) ? factsAt(packed) : undefined;
   if (!facts?.isFile()) return undefined;
+  const sessions = dirname(path);
+  if (![sessions, dirname(sessions)].every((dir) => factsAt(dir)?.isDirectory())) return undefined;
   for (const root of ended)
     if (path.startsWith(root + sep))
       throw new Error("This record is closing, so its compressed conversations stay as they are");

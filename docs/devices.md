@@ -1864,6 +1864,8 @@ so each file's size and SHA-256 are those of the bytes that crossed,
 which the full copy then names;
 a file gone since it was listed crosses empty,
 and the stream's next change of it says it went.
+A closed task's conversation that was compressed or written back since it was listed crosses in the form it has now (`followForm`, `docs/task-retention.md`, "Closed conversations, compressed").
+A copy keeps the form that went until it has answered for the one that came, so a takeover at any moment opens the conversation, and a part file never crosses.
 The computer keeps each file as a blob by its hash only once every file of the order matched its size and hash, and refuses the whole order otherwise.
 A blob that crosses in pieces is checked against its hash once its last piece is written, read in pieces, since Node reads no file over 2 GiB whole.
 A computer from before takes each file as a blob of its own with `inf:standby:piece`, several files on their way at once.
@@ -1877,7 +1879,7 @@ renamed `going-` first,
 so it goes on answering the home,
 which drops a computer that misses a ping,
 30 seconds apart.
-One order names at most 1 GiB of files (`FULL_PART_BYTES`, `src/core/standby/stream.ts`), but for one larger file, since a computer from before is held for a whole order.
+One order names at most 1 GiB of files (`FULL_PART_BYTES`, `src/core/standby/copyPacks.ts`), but for one larger file, since a computer from before is held for a whole order.
 A full copy cut short is taken up again: the next one keeps each file already in place whose hash is still the one named, and before the swap removes what only the attempt before named.
 What an earlier run of the app put there is not trusted, and is put in place again from the blobs.
 A copy further behind than the home keeps takes a full copy again, as does one that a change does not fit.

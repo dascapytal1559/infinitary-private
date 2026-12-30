@@ -11,6 +11,7 @@ import {
   standbyOrders,
 } from "@shared/standby";
 import { Inflight, PACK_BYTES, packBytes } from "../homeMove/packs";
+import { followForm } from "../storage/packedSessions";
 import { type Known, knownFile, knownOf } from "./known";
 
 /** One file of a full copy: where the home reads it, and what the copy is told it is. */
@@ -30,8 +31,10 @@ export class CopyStopped extends Error {}
  *
  * Each file's size, hash and `known` become those of the bytes that
  * crossed, read once: a small file from one read, a larger one from a
- * staging copy, which nothing writes while it crosses. A file gone since it was
- * listed crosses empty, as the stream's next change of it then says.
+ * staging copy, which nothing writes while it crosses. A conversation that took
+ * its other form since it was listed crosses in that one, under that one's name
+ * (`followForm`); any other file gone since then crosses empty, as the stream's
+ * next change of it then says.
  *
  * Once the copy is stopped, the next file, order or piece throws
  * `CopyStopped` before it reads or asks anything: what landed after the
@@ -67,25 +70,28 @@ export class CopySender {
       if (file.size >= PACK_BYTES) return this.whole(file, async () => ({ abs: file.abs }));
       return this.small(file, await readFile(file.abs));
     }
-    if (file.size >= PACK_BYTES)
-      return this.whole(file, async () => {
-        const own = join(this.way.dir, "clones", randomUUID());
-        mkdirSync(join(this.way.dir, "clones"), { recursive: true, mode: 0o700 });
-        try {
-          // Avoid clonefile(2) on a watched record file: macOS reports a clone as a change on `file.abs`, seeding a loop.
-          await copyFile(file.abs, own, constants.COPYFILE_FICLONE);
-        } catch {
-          return { abs: null };
-        }
-        return { abs: own, done: () => rmSync(own, { force: true }) };
-      });
-    let bytes: Buffer;
+    if (file.size >= PACK_BYTES) return this.whole(file, () => this.clone(file));
+    return this.small(file, await this.bytesOf(file));
+  }
+
+  private async clone(file: CopyFile): Promise<{ abs: string | null; done?: () => void }> {
+    const own = join(this.way.dir, "clones", randomUUID());
+    mkdirSync(join(this.way.dir, "clones"), { recursive: true, mode: 0o700 });
     try {
-      bytes = await readFile(file.abs);
+      // Avoid clonefile(2) on a watched record file: macOS reports a clone as a change on `file.abs`, seeding a loop.
+      await copyFile(file.abs, own, constants.COPYFILE_FICLONE);
     } catch {
-      bytes = Buffer.alloc(0);
+      return followForm(file) ? this.clone(file) : { abs: null };
     }
-    return this.small(file, bytes);
+    return { abs: own, done: () => rmSync(own, { force: true }) };
+  }
+
+  private async bytesOf(file: CopyFile): Promise<Buffer> {
+    try {
+      return await readFile(file.abs);
+    } catch {
+      return followForm(file) ? this.bytesOf(file) : Buffer.alloc(0);
+    }
   }
 
   /** Sends what is left, and answers once every order is answered; throws the first that failed. */
@@ -213,4 +219,33 @@ function crossedAs(file: CopyFile, known: Known): void {
     file.known = known;
   file.size = known.size;
   file.sha256 = known.sha256;
+}
+
+/**
+ * The most bytes one order of a full copy puts in place, but for a single
+ * larger file: a copy whose version is from before `StandbyKeeper` copied off
+ * its thread is held for the whole order, and the home drops a computer that
+ * misses a ping, 30 seconds apart. The slowest disk measured took 67 MB a second.
+ */
+export const FULL_PART_BYTES = 1024 * 1024 * 1024;
+
+/** A full copy's files over its `inf:standby:full` orders, in order; one empty order for no file. */
+export function fullParts<T extends { size: number }>(files: readonly T[]): T[][] {
+  const parts: T[][] = [];
+  let part: T[] = [];
+  let bytes = 0;
+  for (const file of files) {
+    if (
+      part.length >= STANDBY_FILES_PER_ORDER ||
+      (part.length > 0 && bytes + file.size > FULL_PART_BYTES)
+    ) {
+      parts.push(part);
+      part = [];
+      bytes = 0;
+    }
+    part.push(file);
+    bytes += file.size;
+  }
+  parts.push(part);
+  return parts;
 }

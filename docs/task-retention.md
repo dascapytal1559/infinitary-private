@@ -578,8 +578,10 @@ Conversations repeat themselves, since each resume and fold carries earlier text
 `<name>.jsonl` becomes `<name>.jsonl.zst` in the same folder: standard Zstandard, with a 128 MB window, of the same bytes, keeping the file's modification time and rights.
 `zstd -d --long=27 <file>` reads one with no Infinitary.
 `src/core/storage/packedSessions.ts` owns the form, and nothing else is written about it: no row, mark or list says which files are compressed.
-Only regular `.jsonl` files directly in a real `sessions/` folder are, never one reached through a link, and none under 4 KB.
+Only regular `.jsonl` files directly in a real task's real `sessions/` folder are, never one reached through a link, and none under 4 KB.
+A reader writes none back through such a link either, or outside the task's own folder.
 Nor is one over 256 MB, since every reader holds a file whole; the longest of 9,639 conversations on one busy record held 164 MB.
+Every reader keeps to the same length, and refuses a compressed file that opens as more and leaves it where it stands.
 The first mate's own conversations stay as they are.
 
 **Reading one.**
@@ -612,6 +614,7 @@ Before each file, the first included, it rests at least as long as the last one 
 It starts none while under a tenth of the computer's processor time is idle, and looks again every 30 seconds.
 A file that went ten times slower than usual is what a busy disk looks like: the rest is then at least 30 seconds, and twice as long for each slow file after another, up to 32 minutes.
 A file it cannot read or write and a folder it cannot list stay as they are, are counted, and are tried again in the next hour while the rest go on; the log says so once a pass.
+It reads when the task closed again before each file and again before that file's plain form goes, since a pass over a long backlog lasts days and a task reopened meanwhile may have closed again.
 A quit and a move of the whole record stop it at once and wait until it writes nothing more.
 From then on no reader writes a compressed file back either, one part way through included, so a move's last copy meets no file that comes or goes.
 A part file that a crash leaves is removed an hour later, and the next pass goes on with what is still plain.

@@ -6,7 +6,7 @@ import { ClaudeFiles, sessionIdsIn } from "./integrations/outsideDataFiles";
 import { TICK_PERIOD_MS, type Ticker } from "./orchestrator/ticker";
 import { capWithOverflow } from "./overflow";
 import { type AppPaths, firstmateConversationDirs } from "./paths";
-import { PACKED_SUFFIX, UNPACKING } from "./storage/packedSessions";
+import { LONGEST_PACKED, PACKED_SUFFIX, UNPACKING } from "./storage/packedSessions";
 import type { SettingsStore } from "./storage/settingsStore";
 import { sqliteEntry } from "./storage/sqliteThread";
 
@@ -71,7 +71,7 @@ export type CrewReportPass = { removed: number; bytes: number; kept: number; ref
  *   leaves a busy disk to the app and the crew.
  */
 const CORE = `
-function crewReportPass(fs, path, zlib, Database, places, { prefix, nameLength, chunkBytes, packed, unpacking }) {
+function crewReportPass(fs, path, zlib, Database, places, { prefix, nameLength, chunkBytes, packed, longestPacked, unpacking }) {
   const judged = new Map();
   const held = new Set();
   const buffer = Buffer.alloc(nameLength + chunkBytes);
@@ -95,6 +95,8 @@ function crewReportPass(fs, path, zlib, Database, places, { prefix, nameLength, 
   function readPacked(file) {
     let bytes;
     try {
+      if (fs.statSync(file).size > longestPacked)
+        throw new Error(file + " is longer than any conversation is compressed to");
       bytes = fs.readFileSync(file);
     } catch (error) {
       if (gone(error)) return readFile(file.slice(0, -packed.length));
@@ -235,6 +237,7 @@ function runPass(places: Places, chunkBytes: number): Promise<CrewReportPass> {
           nameLength: RANDOM_NAME_LENGTH,
           chunkBytes,
           packed: PACKED_SUFFIX,
+          longestPacked: LONGEST_PACKED,
           unpacking: UNPACKING,
         },
       },

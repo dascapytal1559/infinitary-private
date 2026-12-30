@@ -1,6 +1,7 @@
 import { createHash, type Hash } from "node:crypto";
-import { type FileHandle, open } from "node:fs/promises";
+import { type FileHandle, open, stat } from "node:fs/promises";
 import { PLACED_COPY_CHUNK_BYTES } from "@shared/work";
+import { followForm } from "../storage/packedSessions";
 
 /** How much of a file's end is remembered, to tell a file that only grew from one written anew. */
 const TAIL_BYTES = 4096;
@@ -80,6 +81,27 @@ export async function knownFile(abs: string): Promise<Known> {
     return knownOnly(await endingRead(handle));
   } finally {
     await handle.close();
+  }
+}
+
+/**
+ * What a listed file holds, in the form it has now (`followForm`); null once
+ * it is gone. `read` keeps each by path with the time it was read at, so one
+ * unchanged since is not read again.
+ */
+export async function standingKnown(
+  entry: { path: string; abs: string },
+  read: Map<string, Known & { mtimeMs: number }>,
+): Promise<Known | null> {
+  try {
+    const { size, mtimeMs } = await stat(entry.abs);
+    const kept = read.get(entry.path);
+    if (kept?.size === size && kept.mtimeMs === mtimeMs) return kept;
+    const known = { ...(await knownFile(entry.abs)), mtimeMs };
+    read.set(entry.path, known);
+    return known;
+  } catch {
+    return followForm(entry) ? standingKnown(entry, read) : null;
   }
 }
 

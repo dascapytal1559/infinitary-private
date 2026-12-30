@@ -51,10 +51,11 @@ import {
   type WalkOptions,
 } from "../homeMove/record";
 import { hostPlatform } from "../platform";
+import { followForm, isPart } from "../storage/packedSessions";
 import type { LogFolding } from "../storage/sqliteThread";
-import { type CopyFile, CopySender, CopyStopped } from "./copyPacks";
+import { type CopyFile, CopySender, CopyStopped, fullParts } from "./copyPacks";
 import { packPages } from "./keeper";
-import { Endings, type Known, knownFile } from "./known";
+import { Endings, type Known, standingKnown } from "./known";
 import { liveLagEnds } from "./liveLag";
 import { type PagesChange, type PagesDatabase, StandbyLogs } from "./logs";
 import { LookThread, recordPlaces, type SeenFile } from "./lookThread";
@@ -852,7 +853,7 @@ export class StandbyStream {
       const parts = path.split("/");
       if (parts[0] === "crewmates" && parts.length >= 3 && SKIPPED_IN_TASK.has(parts[2] ?? ""))
         return null;
-      return signInStays(path) ? null : path;
+      return signInStays(path) || isPart(path) ? null : path;
     }
     if (!this.host.claudeDir) return null;
     for (const [index, folder] of CLAUDE_FOLDERS.entries()) {
@@ -1355,6 +1356,30 @@ export class StandbyStream {
     return path !== KEPT_JOBS_RECORD || (this.host.speaksKeptJobs?.(follower.deviceId) ?? false);
   }
 
+  /**
+   * A touched file that no longer stands. While its conversation stands in
+   * the other form (`followForm`), the copy keeps this one until it has
+   * answered for that one: this change carries the other form, and a later
+   * touch of this path removes it.
+   */
+  private async goneChange(
+    follower: Follower,
+    entry: Extract<Entry, { kind: "touch" }>,
+    sentNow: Map<string, Known | null>,
+  ): Promise<StandbyChange> {
+    const { seq, at, path } = entry;
+    const other = { path, abs: this.abs(path) };
+    const first = followForm(other)
+      ? await this.fileChange(follower, { ...entry, path: other.path }, sentNow)
+      : null;
+    if (first) {
+      this.changed([path]);
+      return first;
+    }
+    sentNow.set(path, null);
+    return { kind: "gone", seq, at, path };
+  }
+
   /** What a touched file is now, as a change: gone, added to, or whole. */
   private async fileChange(
     follower: Follower,
@@ -1369,8 +1394,7 @@ export class StandbyStream {
       if (!facts.isFile()) throw new Error("not a file");
       size = facts.size;
     } catch {
-      sentNow.set(entry.path, null);
-      return { kind: "gone", ...base };
+      return this.goneChange(follower, entry, sentNow);
     }
     if (looksLikeDatabase(abs)) {
       let reading = this.readNow.get(entry.path);
@@ -1390,7 +1414,10 @@ export class StandbyStream {
       if (content === null) return { kind: "gone", ...base };
       return this.wholeChange(follower, base, content.data, content.sha256);
     }
-    const before = follower.sent.get(entry.path);
+    // This order may already carry it, for its other form's sake (`goneChange`).
+    const before = sentNow.has(entry.path)
+      ? sentNow.get(entry.path)
+      : follower.sent.get(entry.path);
     if (before && size > before.size && size - before.size <= PIECE / 2) {
       const grown = await this.endings.grown(abs, before, size);
       if (grown) {
@@ -1408,8 +1435,7 @@ export class StandbyStream {
       try {
         data = await readFile(abs);
       } catch {
-        sentNow.set(entry.path, null);
-        return { kind: "gone", ...base };
+        return this.goneChange(follower, entry, sentNow);
       }
       const known = this.endings.of(data);
       if (before?.sha256 === known.sha256) return null;
@@ -1424,8 +1450,7 @@ export class StandbyStream {
         // Avoid clonefile(2) on a watched record file: macOS reports a clone as a change on `abs`, looping forever.
         await copyFile(abs, own, constants.COPYFILE_FICLONE);
       } catch {
-        sentNow.set(entry.path, null);
-        return { kind: "gone", ...base };
+        return this.goneChange(follower, entry, sentNow);
       }
       const known = await this.endings.ofFile(own);
       if (before?.sha256 === known.sha256) return null;
@@ -1613,19 +1638,8 @@ export class StandbyStream {
           });
           continue;
         }
-        let known: Known;
-        try {
-          const facts = statSync(entry.abs);
-          const kept = this.known.get(entry.path);
-          if (kept && kept.size === facts.size && kept.mtimeMs === facts.mtimeMs) known = kept;
-          else {
-            const read = { ...(await knownFile(entry.abs)), mtimeMs: facts.mtimeMs };
-            this.known.set(entry.path, read);
-            known = read;
-          }
-        } catch {
-          continue;
-        }
+        const known = await standingKnown(entry, this.known);
+        if (!known) continue;
         files.push({
           path: entry.path,
           abs: entry.abs,
@@ -1747,35 +1761,6 @@ export class StandbyStream {
     this.suspend();
     this.disposed = true;
   }
-}
-
-/**
- * The most bytes one order of a full copy puts in place, but for a single
- * larger file: a copy whose version is from before `StandbyKeeper` copied off
- * its thread is held for the whole order, and the home drops a computer that
- * misses a ping, 30 seconds apart. The slowest disk measured took 67 MB a second.
- */
-export const FULL_PART_BYTES = 1024 * 1024 * 1024;
-
-/** A full copy's files over its `inf:standby:full` orders, in order; one empty order for no file. */
-export function fullParts<T extends { size: number }>(files: readonly T[]): T[][] {
-  const parts: T[][] = [];
-  let part: T[] = [];
-  let bytes = 0;
-  for (const file of files) {
-    if (
-      part.length >= STANDBY_FILES_PER_ORDER ||
-      (part.length > 0 && bytes + file.size > FULL_PART_BYTES)
-    ) {
-      parts.push(part);
-      part = [];
-      bytes = 0;
-    }
-    part.push(file);
-    bytes += file.size;
-  }
-  parts.push(part);
-  return parts;
 }
 
 /**

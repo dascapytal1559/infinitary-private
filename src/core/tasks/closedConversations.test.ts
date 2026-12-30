@@ -13,7 +13,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import type { WorkerOptions } from "node:worker_threads";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { packSession } from "../../../tests/helpers/packedSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { appPathsFor, crewmateSessionsDir } from "../paths";
@@ -54,11 +55,53 @@ function idleAt(share: () => number) {
   };
 }
 
-/** Settles once a part file stands in the folder: a conversation is changing form. */
-async function partIn(dir: string): Promise<void> {
-  while (!readdirSync(dir).some((name) => name.endsWith(".part")))
-    await new Promise((next) => setImmediate(next));
-}
+/**
+ * Stands between a conversation's part file and its new name, each once: the
+ * compressing thread's answer that it wrote one, and a read ahead's step after
+ * it wrote one. `program` runs in that thread before the pass's own.
+ */
+const boundary = vi.hoisted(() => ({
+  threads: 0,
+  program: "",
+  packed: undefined as (() => void) | undefined,
+  unpacked: undefined as (() => Promise<void>) | undefined,
+}));
+
+vi.mock("node:worker_threads", async (load) => {
+  const actual = await load<typeof import("node:worker_threads")>();
+  class Worker extends actual.Worker {
+    constructor(program: string, options: WorkerOptions) {
+      super(`${boundary.program}\n${program}`, options);
+      boundary.threads += 1;
+    }
+    override emit(event: string | symbol, ...told: unknown[]): boolean {
+      if (event === "message") {
+        const packed = boundary.packed;
+        boundary.packed = undefined;
+        packed?.();
+      }
+      return Reflect.apply(super.emit, this, [event, ...told]);
+    }
+  }
+  return { ...actual, Worker };
+});
+
+vi.mock("node:fs/promises", async (load) => {
+  const actual = await load<typeof import("node:fs/promises")>();
+  const utimes: typeof actual.utimes = async (...dates) => {
+    const unpacked = boundary.unpacked;
+    boundary.unpacked = undefined;
+    await unpacked?.();
+    return actual.utimes(...dates);
+  };
+  return { ...actual, utimes };
+});
+
+afterEach(() => {
+  Object.assign(boundary, { threads: 0, program: "", packed: undefined, unpacked: undefined });
+});
+
+const partsIn = (dir: string) => readdirSync(dir).filter((name) => name.endsWith(".part"));
 
 function setup(options: Partial<ClosedConversationsOptions> = {}) {
   const paths = appPathsFor(scratchDir("closed-conversations-"));
@@ -183,6 +226,32 @@ describe("a closed task's conversations", () => {
     warned.mockRestore();
   });
 
+  // Review of INF-1547: only a file read back byte for byte takes the plain one's place.
+  it("keep a file whose compressed form opens as other words, and go on with the next", async () => {
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    // The first file is compressed whole and in order, with one letter of it another.
+    boundary.program = `{
+      const zlib = require("node:zlib");
+      const compress = zlib.zstdCompressSync;
+      zlib.zstdCompressSync = (bytes, options) => {
+        zlib.zstdCompressSync = compress;
+        const other = Buffer.from(bytes);
+        other[900] ^= 1;
+        return compress(other, options);
+      };
+    }`;
+    const { conversations, pass, task } = setup();
+    const wrong = task("a-wrong");
+    const next = task("b-next");
+    pass(2);
+    expect(await conversations.sweep()).toMatchObject({ files: 1, failed: 1 });
+    expect(readdirSync(wrong.dir)).toEqual([NAME]);
+    expect(readFileSync(wrong.file).equals(words)).toBe(true);
+    expect(readdirSync(next.dir)).toEqual([`${NAME}.zst`]);
+    expect(warned).toHaveBeenCalledOnce();
+    warned.mockRestore();
+  });
+
   it("keep a file whose compressed name is taken and a folder that cannot be listed, and go on with the next", async () => {
     const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { conversations, pass, task } = setup();
@@ -217,6 +286,42 @@ describe("a closed task's conversations", () => {
     expect(await conversations.sweep()).toMatchObject({ files: 1, failed: 0 });
     expect(readdirSync(linked.dir).sort()).toEqual([`${NAME}.zst`, "linked.jsonl"]);
     expect(readdirSync(elsewhere.dir)).toEqual([NAME]);
+  });
+
+  it("leave what a task's own folder leads to through a link as it is", async () => {
+    const { paths, conversations, pass, task } = setup();
+    const elsewhere = task("open", "idle");
+    const linked = task("a-linked-task");
+    renameSync(dirname(linked.dir), join(paths.userData, "moved-away"));
+    symlinkSync(dirname(elsewhere.dir), dirname(linked.dir));
+    pass(2);
+    expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
+    expect(readdirSync(elsewhere.dir)).toEqual([NAME]);
+  });
+
+  // Review of INF-1547: one pass over a long backlog lasts days.
+  it("stay plain for a day after a task reopened during the pass closed again", async () => {
+    const { conversations, tasks, pass, task } = setup({
+      holdsOutsideWords: async () => {
+        if (reopen) {
+          tasks.starts.dispatch("forecast", {
+            workspace: { repoDir: "/work", worktreeDir: "/work/forecast", branch: "inf/forecast" },
+            accountId: null,
+            assignee: "crewmate 1",
+          });
+          tasks.close("forecast", { status: "dropped", reason: "discarded", actor: "captain" });
+        }
+        reopen = false;
+        return false;
+      },
+    });
+    let reopen = true;
+    const { dir } = task("forecast");
+    pass(2);
+    expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
+    expect(readdirSync(dir)).toEqual([NAME]);
+    pass(1.01);
+    expect(await conversations.sweep()).toMatchObject({ files: 1 });
   });
 
   // An earlier version of the app counts a conversation as cleaned though it reads no compressed file.
@@ -281,20 +386,40 @@ describe("a closed task's conversations", () => {
   });
 
   // A move of the record copies its files one last time once the stop settles, and fails over one that goes.
-  it("stop at once for a quit or a move of the record, a file being compressed included", async () => {
+  it("stop for a quit or a move of the record with a file compressed whole and not yet in place", async () => {
     const { conversations, pass, task } = setup();
     const { dir, file } = task("forecast");
-    // Long enough that the thread is still at work when its part file is seen.
-    const long = Buffer.concat(Array.from({ length: 40 }, () => words));
-    writeFileSync(file, long);
     pass(2);
+    let stopped: Promise<void> | undefined;
+    let parts = 0;
+    boundary.packed = () => {
+      parts = partsIn(dir).length;
+      stopped = conversations.stop();
+    };
     const sweep = conversations.sweep();
-    await partIn(dir);
-    await conversations.stop();
-    expect(readdirSync(dir)).toEqual([NAME]);
-    expect(readFileSync(file).equals(long)).toBe(true);
     expect(await sweep).toMatchObject({ files: 0, failed: 0 });
+    await stopped;
+    expect(parts).toBe(1);
+    expect(readdirSync(dir)).toEqual([NAME]);
+    expect(readFileSync(file).equals(words)).toBe(true);
     expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
+  });
+
+  // Review of INF-1547: a thread started after the stop ended the last one would outlive it.
+  it("start no thread for a file whose words were being looked at when they stopped", async () => {
+    let stopped: Promise<void> | undefined;
+    const { conversations, pass, task } = setup({
+      holdsOutsideWords: async () => {
+        stopped = conversations.stop();
+        return false;
+      },
+    });
+    const { dir } = task("forecast");
+    pass(2);
+    expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
+    await stopped;
+    expect(boundary.threads).toBe(0);
+    expect(readdirSync(dir)).toEqual([NAME]);
   });
 
   it("stop at once while they wait for a busy computer", async () => {
@@ -329,15 +454,27 @@ describe("a closed task's conversations", () => {
       { paths, tasks, held: () => false, holdsOutsideWords: async () => false },
       { now: Date.now, register: () => () => {} },
     );
+    let goOn = () => {};
+    const written = new Promise<void>((reached) => {
+      boundary.unpacked = () => {
+        reached();
+        return new Promise((resolve) => {
+          goOn = resolve;
+        });
+      };
+    });
     const reading = unpackSessionsAhead(dir).then(
       () => "read",
       () => "refused",
     );
-    await partIn(dir);
-    await stop();
-    const frozen = readdirSync(dir);
-    expect(await reading).toBe("refused");
+    await written;
+    expect(partsIn(dir)).toHaveLength(1);
+    const stopping = stop().then(() => readdirSync(dir));
+    goOn();
+    // What stood there when the stop settled, and nothing after it.
+    const frozen = await stopping;
     expect(frozen).toEqual([`${NAME}.zst`]);
+    expect(await reading).toBe("refused");
     await expect(unpackSessionsAhead(dir)).rejects.toThrow();
     expect(() => jsonlFilesIn(dir)).toThrow();
     expect(readdirSync(dir)).toEqual(frozen);

@@ -1,4 +1,4 @@
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { isCustomApiProvider } from "@shared/customApi";
 import { COMPUTER, HOME } from "@shared/deviceNames";
 import { isProgressTool } from "@shared/events";
@@ -51,7 +51,7 @@ import {
 } from "../session/session";
 import { isFileToken, tokenFileName } from "../session/tokenFile";
 import { INBOX_ATTEMPT_MAX, type InboxRow } from "../storage/inboxStore";
-import { openable, unpackSessionsAhead } from "../storage/packedSessions";
+import { openable, standingForm, unpackSessionsAhead } from "../storage/packedSessions";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { provisionTaskTemp } from "../tasks/taskTemp";
@@ -699,8 +699,11 @@ export class CrewSessions {
     const named = (dir: string) =>
       isFileToken(token) ? token : join(dir, `${recordNameOf(token)}.jsonl`);
     if (machine === LOCAL_MACHINE_ID) {
-      const path = named(crewmateSessionsDir(this.core.options.paths, taskId));
-      return openable(path) ? path : undefined;
+      const dir = crewmateSessionsDir(this.core.options.paths, taskId);
+      const path = named(dir);
+      // A token can name a file anywhere, and only this task's own folder is written in.
+      const opens = dirname(path) === dir ? openable(path) : standingForm(path) === path;
+      return opens ? path : undefined;
     }
     const folders = this.core.options.machines?.folders(machine, taskId);
     return folders ? named(folders.sessions) : undefined;

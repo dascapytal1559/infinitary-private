@@ -7,8 +7,8 @@
  *
  *   node scripts/unpack-conversations.ts [--user-data <dir>]
  *
- * A file that cannot be read back stays compressed and is named, and the
- * command then answers exit code 1.
+ * A file that cannot be read back, or is reached through a link, stays
+ * compressed and is named, and the command then answers exit code 1.
  */
 
 import { existsSync, readdirSync } from "node:fs";
@@ -25,8 +25,8 @@ export function unpackConversations(userData: string): { restored: number; faile
   for (const path of tasks.flatMap((task) => plainPathsIn(join(crewmates, task, "sessions")))) {
     if (!isPacked(standingForm(path) ?? "")) continue;
     try {
-      openable(path);
-      done.restored += 1;
+      if (openable(path)) done.restored += 1;
+      else done.failed.push(path);
     } catch {
       done.failed.push(path);
     }

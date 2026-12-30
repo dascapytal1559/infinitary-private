@@ -7,16 +7,24 @@ import {
   readFileSync,
   statSync,
   symlinkSync,
+  truncateSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { constants, zstdCompress, zstdCompressSync, zstdDecompressSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { packSession } from "../../../tests/helpers/packedSession";
+import { packedTooLong, packSession } from "../../../tests/helpers/packedSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { PACKING, packedPathOf, plainPathsIn, unpackSessionsAhead } from "./packedSessions";
+import {
+  LONGEST_PACKED,
+  openable,
+  PACKING,
+  packedPathOf,
+  plainPathsIn,
+  unpackSessionsAhead,
+} from "./packedSessions";
 import { jsonlFilesIn, sessionFilesIn, sessionLength } from "./sessionReader";
 
 /**
@@ -114,10 +122,15 @@ describe("a closed task's compressed conversation", () => {
     symlinkSync(join(other.dir, "missing"), own.file);
     const linked = join(scratchDir("packed-link-"), "sessions");
     symlinkSync(other.dir, linked);
+    const task = join(scratchDir("packed-link-"), "task");
+    symlinkSync(dirname(other.dir), task);
     const before = readdirSync(own.dir);
 
     await read(own.dir);
     await read(linked);
+    await read(join(task, "sessions"));
+    expect(openable(join(linked, NAME))).toBe(false);
+    expect(openable(join(task, "sessions", NAME))).toBe(false);
 
     expect(readdirSync(own.dir)).toEqual(before);
     expect(readdirSync(other.dir)).toEqual(names);
@@ -133,6 +146,22 @@ describe("a closed task's compressed conversation", () => {
       writeFileSync(packed, await promisify(zstdCompress)(words.subarray(0, length), PACKING));
       expect(sessionLength(packed)).toBe(length);
     }
+  });
+
+  // Review of INF-1547: a small file can open as more than memory holds.
+  it.each([
+    ["opens as", (packed: string) => writeFileSync(packed, packedTooLong()), /larger than/],
+    ["is itself", (packed: string) => truncateSync(packed, LONGEST_PACKED + 1), /is longer than/],
+  ])("stays as it is when it %s more than any the app compresses", async (_, grow, refusal) => {
+    const { dir, file } = closedSessions();
+    const packed = packSession(file);
+    grow(packed);
+    const { size } = statSync(packed);
+    expect(() => jsonlFilesIn(dir)).toThrow(refusal);
+    await expect(unpackSessionsAhead(dir)).rejects.toThrow(refusal);
+    expect(existsSync(file)).toBe(false);
+    expect(statSync(packed).size).toBe(size);
+    expect(readdirSync(dir).filter((name) => name.endsWith(".part"))).toEqual([]);
   });
 
   it("stays on the disk, with no plain file beside it, when it cannot be read back", () => {

@@ -41,8 +41,9 @@ export type { SessionMirrorOutcome } from "./sessionCopyThread";
  * read the person's Claude credential and copy it into a temporary config
  * dir, and the app never reads a provider token - docs/claude-client.md.)
  *
- * One writer: this class is the only code that writes these files, and
- * nothing here deletes.
+ * One writer: this class is the only code that decides what these files say,
+ * and nothing here deletes. A closed task's file changes form on the disk
+ * with its bytes unchanged, which is `packedSessions.ts`'s alone.
  */
 
 export type SessionRecordEntry = { type: string; uuid?: string; [key: string]: unknown };

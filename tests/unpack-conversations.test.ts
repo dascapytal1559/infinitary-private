@@ -1,4 +1,4 @@
-import { cpSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
@@ -38,4 +38,26 @@ it("writes every task's compressed conversations back word for word, and names o
     expect(readFileSync(join(crewmates, name), "utf8")).toBe(
       readFileSync(join(RECORDED, name), "utf8"),
     );
+});
+
+it("writes nothing back through a link in a task's folder or in place of one, and names each", () => {
+  const userData = scratchDir("unpack-linked-");
+  const crewmates = join(userData, "crewmates");
+  const elsewhere = join(scratchDir("unpack-elsewhere-"), "task");
+  cpSync(RECORDED, elsewhere, { recursive: true });
+  const [task = ""] = readdirSync(elsewhere);
+  const sessions = join(elsewhere, task, "sessions");
+  for (const name of readdirSync(sessions)) packSession(join(sessions, name));
+  const packed = readdirSync(sessions).sort();
+  mkdirSync(join(crewmates, "own"), { recursive: true });
+  symlinkSync(sessions, join(crewmates, "own", "sessions"));
+  symlinkSync(join(elsewhere, task), join(crewmates, "whole"));
+
+  const { restored, failed } = unpackConversations(userData);
+
+  expect(restored).toBe(0);
+  const named = (folder: string) =>
+    packed.map((name) => join(crewmates, folder, "sessions", name.replace(/\.zst$/, "")));
+  expect(failed.sort()).toEqual([...named("own"), ...named("whole")]);
+  expect(readdirSync(sessions).sort()).toEqual(packed);
 });

@@ -13,7 +13,7 @@ import { servedSlots } from "../routing/router";
 import { taskCardRowsWithHolds } from "../storage/cardHolds";
 import type { CardStore } from "../storage/cardStore";
 import type { DecisionStore } from "../storage/decisionStore";
-import { unpackSessionsAhead } from "../storage/packedSessions";
+import { hasPacked, unpackSessionsAhead } from "../storage/packedSessions";
 import type { SettingsStore } from "../storage/settingsStore";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -143,14 +143,19 @@ export function startHomeTaskProtocol({
   // the whole read once: its totals are dropped, but the task's events and
   // cards are then in memory for the close's own read. Sessions still as they
   // were last read mean this whole read has already run.
+  const readBeforeClose = (record: TaskRecord) =>
+    crewTurns.readAhead(record)?.then(async () => {
+      await ownTurn();
+      step("close-ahead", () => timeOf(record));
+      await ownTurn();
+    });
   tasks.keepTimeAtClose(
     (record) => timeOf(record),
+    // Listing the sessions to read would write a compressed one back on this thread.
     (record) =>
-      crewTurns.readAhead(record)?.then(async () => {
-        await ownTurn();
-        step("close-ahead", () => timeOf(record));
-        await ownTurn();
-      }),
+      hasPacked(crewmateSessionsDir(paths, record.id))
+        ? openedAhead(record.id).then(() => readBeforeClose(record))
+        : readBeforeClose(record),
   );
   const taskProtocol = new TaskProtocol({
     tasks,

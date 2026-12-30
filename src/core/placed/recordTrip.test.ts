@@ -177,7 +177,6 @@ describe("a placed task's record copied home", () => {
     },
   );
 
-  // Review of part copies-never-follow-links: refused names pushed an order past what one order may name.
   // INF-1547: that computer names plain files, so one compressed here would come home whole again.
   it("sends no line again for a conversation the home keeps compressed", async () => {
     const { sessions, recordDir, copy, sent } = trip(scratchDir("record-trip-packed-"));
@@ -193,6 +192,7 @@ describe("a placed task's record copied home", () => {
     expect(readFileSync(join(recordDir, "s1.jsonl"), "utf8")).toBe("content of s1.jsonl\n");
   });
 
+  // Review of part copies-never-follow-links: refused names pushed an order past what one order may name.
   it("names no more than one order may once refused names join a copy holding many staged files", async () => {
     const root = scratchDir("record-trip-refused-many-");
     const outsideDir = outside(root);
