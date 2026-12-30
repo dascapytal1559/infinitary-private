@@ -431,24 +431,6 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:conversation:take-back": ({ askId }) => services.firstmate.takeBack(askId),
     "inf:conversation:last-turn": () => services.tasks.capture.lastTurn(),
     "inf:conversation:thread": (request) => services.tasks.capture.conversation(request),
-    // This fork's own (FORK.md, "Call words" and "Call sound").
-    "inf:calls:list": async (since) => {
-      const sounds = await services.callSounds.lines();
-      return {
-        calls: services.callWords.list(since).map((call) => {
-          const sound = sounds.get(call.callId);
-          return sound ? { ...call, sound } : call;
-        }),
-      };
-    },
-    "inf:calls:words": (callId) => ({ pieces: services.callWords.words(callId) }),
-    "inf:calls:sound": (callId, offset) => services.callSounds.piece(callId, offset),
-    "inf:calls:delete": async (callId) => {
-      // The sound first: one that refuses leaves the line, and its Delete, to try again from.
-      await services.callSounds.delete(callId);
-      services.callWords.delete(callId);
-      return { ok: true as const };
-    },
     "inf:tasks:thread": (request) => services.tasks.capture.taskThread(request),
     "inf:pictures:sent": (owner, number) => services.tasks.capture.sentPicture(owner, number),
     "inf:conversation:state": () => ({
@@ -1436,13 +1418,6 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
     "inf:settings:live-voice:set": (sent) => services.liveVoice.set(sent),
     "inf:settings:live-voice:style": (sent) => services.liveVoice.setStyle(sent),
-    // This fork's own (FORK.md, "Call sound").
-    "inf:settings:live-voice:sound": () => ({ on: services.settings.keepsCallSound() }),
-    "inf:settings:live-voice:sound:set": async ({ on }) => {
-      services.settings.setKeepsCallSound(on);
-      if (!on) await services.callSounds.switchedOff();
-      return { on: services.settings.keepsCallSound() };
-    },
     "inf:live-voice:sample": (pick) => services.voiceSamples.hear(pick),
     "inf:live-voice:key:set": (key) => services.liveVoice.setKey(key),
     "inf:live-voice:key:remove": () => services.liveVoice.removeKey(),

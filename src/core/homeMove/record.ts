@@ -121,11 +121,6 @@ export const COPIED_ROOTS: readonly string[] = RECORD_ROOTS.filter(
   (root) => !MOVE_ONLY_ROOTS.includes(root),
 );
 
-/** Whether a record path is one a move alone carries. */
-export function onlyMoves(path: string): boolean {
-  return MOVE_ONLY_ROOTS.some((root) => path === root || path.startsWith(`${root}/`));
-}
-
 /**
  * A task's files that belong to the computer its record is on, with the
  * file a write of each renames into place: its registered stops and keeps
@@ -263,9 +258,13 @@ export function listRecord(
  */
 export const WALK_SLICE_MS = 8;
 
-/** How the walk is paced: `sliceMs` is `WALK_SLICE_MS` unless a test stands in a shorter one. */
+/**
+ * What the walk reads, `RECORD_ROOTS` unless a copy names `COPIED_ROOTS`, and how it is paced:
+ * `sliceMs` is `WALK_SLICE_MS` unless a test stands in a shorter one.
+ */
 export type WalkOptions = {
   kinds?: boolean;
+  roots?: readonly string[];
   sliceMs?: number;
 };
 
@@ -307,7 +306,7 @@ export async function listRecordInTurns(
 function* recordEntries(
   userData: string,
   claudeDir: string | null,
-  { kinds = true }: { kinds?: boolean },
+  { kinds = true, roots = RECORD_ROOTS }: Omit<WalkOptions, "sliceMs">,
 ): Generator<RecordEntry> {
   function* add(abs: string, path: string): Generator<RecordEntry> {
     let facts: ReturnType<typeof lstatSync>;
@@ -348,7 +347,7 @@ function* recordEntries(
       yield* add(join(dir, entry.name), child);
     }
   }
-  for (const root of RECORD_ROOTS) yield* add(join(userData, ...root.split("/")), root);
+  for (const root of roots) yield* add(join(userData, ...root.split("/")), root);
   if (claudeDir)
     for (const [index, folder] of CLAUDE_FOLDERS.entries()) {
       const dir = join(claudeDir, "projects", encodeClaudeProjectDir(join(userData, folder)));

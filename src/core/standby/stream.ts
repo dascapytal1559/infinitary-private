@@ -46,7 +46,6 @@ import {
   hashFile,
   KEPT_JOBS_RECORD,
   listRecordInTurns,
-  onlyMoves,
   SKIPPED_IN_TASK,
   signInStays,
   type WalkOptions,
@@ -1046,8 +1045,8 @@ export class StandbyStream {
 
   private walkOptions(): WalkOptions {
     return this.host.walkSliceMs !== undefined
-      ? { kinds: false, sliceMs: this.host.walkSliceMs }
-      : { kinds: false };
+      ? { kinds: false, roots: COPIED_ROOTS, sliceMs: this.host.walkSliceMs }
+      : { kinds: false, roots: COPIED_ROOTS };
   }
 
   /**
@@ -1353,7 +1352,6 @@ export class StandbyStream {
 
   /** Whether the copy on that computer takes the record's file at `path`. */
   private carries(follower: Follower, path: string): boolean {
-    if (onlyMoves(path)) return false;
     return path !== KEPT_JOBS_RECORD || (this.host.speaksKeptJobs?.(follower.deviceId) ?? false);
   }
 

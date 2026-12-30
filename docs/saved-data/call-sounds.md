@@ -23,6 +23,6 @@ The folder and its files are readable by their user alone.
   Remove under Old copies from a move in Settings,
   General clears it (`docs/devices.md`,
   "What a move set aside").
-  A copy another computer keeps holds the rows and none of the files (`MOVE_ONLY_ROOTS`, `src/core/homeMove/record.ts`), so after a takeover from it no earlier call plays.
+  A copy another computer keeps holds the rows and none of the files (`COPIED_ROOTS`, `src/core/homeMove/record.ts`), so after a takeover from it no earlier call plays.
 - An older build reads neither the table nor the folder, and leaves both as they are.
   Sound kept before going back to one stays past its 30 days until a build that knows it starts again.
