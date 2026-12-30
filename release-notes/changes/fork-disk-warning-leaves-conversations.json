@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-disk-warning-leaves-conversations",
+      "kind": "fix",
+      "title": "Low disk warnings leave an Antigravity crewmate's conversation alone",
+      "body": "A low disk warning no longer blames an Antigravity crewmate's own conversation file, so your first mate no longer asks that crewmate to empty it.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

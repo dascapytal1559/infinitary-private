@@ -1,5 +1,6 @@
 import { relative, sep } from "node:path";
 import { type DiskGrowth, diskGrowthSchema } from "@shared/diskResources";
+import { isCrewConversation } from "../antigravity/antigravityHomes";
 import type { DiskFolder, FolderSize } from "./diskFolders";
 import type { DiskFile } from "./diskOpenFiles";
 import { deepestWriters, type ProcessTable, processTable } from "./diskWriters";
@@ -38,6 +39,16 @@ export function ownedDiskFiles(
       );
     return [{ ...file, birth, ...(folder ? { folder } : {}) }];
   });
+}
+
+/** `path` is `/`-separated, relative to the folder. */
+function ownConversation(folder: DiskFolder, path: string): boolean {
+  const record = "sessions/";
+  return (
+    folder.root === "task" &&
+    path.startsWith(record) &&
+    isCrewConversation(path.slice(record.length))
+  );
 }
 
 function fileIdentity(file: DiskFile): string {
@@ -121,6 +132,9 @@ export function openFileGrowth(
     const [writer, descriptor] = named.writer;
     const program = descriptor.program.slice(0, 256);
     const folder = descriptor.folder;
+    const path = folder && relative(folder.path, descriptor.path).split(sep).join("/");
+    // A warning asks the crewmate to empty the file it names, which would destroy its session.
+    if (folder && path && ownConversation(folder, path)) continue;
     const candidate = diskGrowthSchema.safeParse(
       folder
         ? {
@@ -128,7 +142,7 @@ export function openFileGrowth(
             taskId: folder.taskId,
             root: folder.root,
             program,
-            path: relative(folder.path, descriptor.path).split(sep).join("/"),
+            path,
             sizeBytes: file.size,
             growthBytesPerMinute,
             readsItToo: file.readers.has(writer),

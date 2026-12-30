@@ -66,6 +66,20 @@ export function isCrewStore(recordName: string): boolean {
   return recordName.split("/", 1)[0]?.toLowerCase() === CREW_HOME_NAME;
 }
 
+const CREW_CONVERSATION = new RegExp(
+  `^${[CREW_HOME_NAME, ANTIGRAVITY_APP_DATA_DIR_NAME, "conversation"].join("/")}(s/|_summaries\\.db)`,
+  "i",
+);
+
+/**
+ * Whether a file of a record folder, by its `/`-separated path there, is a
+ * conversation's database, the list of them, or a file SQLite keeps beside
+ * either. `brain/` is not: a command's output goes there and can fill a disk.
+ */
+export function isCrewConversation(recordName: string): boolean {
+  return CREW_CONVERSATION.test(recordName);
+}
+
 /** Whether a program's own folder stands there; a link is none, since what it leads to is not the app's to remove. */
 export async function standsStore(store: string): Promise<boolean> {
   try {
