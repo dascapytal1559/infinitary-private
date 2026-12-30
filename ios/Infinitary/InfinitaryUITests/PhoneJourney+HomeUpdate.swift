@@ -107,12 +107,8 @@ extension PhoneJourney {
             XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in text.exists && text.label == words }, object: text, timeout: 20),
                            .completed, app.debugDescription)
         }
-        // With no restart under way the phone reads again only when asked.
-        func check() {
-            let check = app.buttons["home-update-check"]
-            waitForSteadyTarget(check)
-            tapOnPhone(check, repeatDiscarded: false)
-        }
+        // Each fixture below arrives on the phone's own reads, every 3 seconds while it only reads. Pressing Check for
+        // updates to fetch one races them: a read that finds a restart under way takes the button away before the press.
         reads(commits, on: status)
         for _ in 0..<6 where !status.isHittable { app.swipeUp() }
         let restart = app.buttons["home-restart"], confirm = app.buttons["home-update-confirm"].firstMatch
@@ -146,12 +142,10 @@ extension PhoneJourney {
                        ["inf:home-update:restart-offer", "inf:home-update:restart-offer", "inf:home-update:restart", "inf:home-update:later"],
                        "One confirmation, and never an install of what is ready: \(state)")
         _ = try await home("home-update", body: restartFixture(run: ["state": "rolled-back", "problem": "8e7c3ae did not start, so the previous version is back."]))
-        check()
         reads("8e7c3ae did not start, so the previous version is back.", on: ended)
         reads(commits, on: status)
         picture("home-restart-rolled-back")
         _ = try await home("home-update", body: restartFixture(run: ["state": "waiting", "waitingFor": ["Fix the footer"]]))
-        check()
         reads("8e7c3ae is built. Test Mac mini restarts once its work can stop safely.", on: status)
         picture("home-restart-waiting")
         _ = try await home("home-update", body: restartFixture(run: ["state": "restarting"]))
