@@ -861,6 +861,20 @@ One sharp edge paid for there: `--rail-docked-left|right` are REGISTERED (`@prop
 An unregistered custom property computes to its own token stream, so `--rail-docked-left: var(--rail-width)` reads back through `getComputedStyle` as the literal `max(300px, 20vw)` and parses as `NaN`; the ladder then placed the pair as if nothing were docked and it sat under the rail.
 `useShellLayout` also observes the STAGE's size, because a rail docking or undocking is not a render of the card layer.
 
+### An empty thread
+
+A card nobody has written under has no thread to show,
+so its toggle sits at the reply field's end (`EntryView.emptyThread`,
+drawn by `ReplyRow`),
+whether or not its crewmate works:
+the working row above it opens the Crewmate tab,
+never the thread.
+A click or Enter on the toggle, or ⌘\, opens the empty thread beside the card with the caret in its field, and Collapse thread or ⌘\ closes it again.
+So every card with a reply field always shows one toggle: this one before the first message, the latest line once collapsed, or Collapse thread while open.
+Where the thread takes the body's place, in the card overlay's narrow panel, the toggle turns to it and the segments turn back.
+A card with masked fields keeps its Chat instead, and the phone layout draws no toggle, since its thread takes no column.
+`entryView.test.ts` checks which cards have it, and `tests/browser/card-working-before-thread.test.tsx` presses it through a turn, and `card-overlay-thread.test.tsx` in the overlay.
+
 ### Read on every device
 
 The first mate's computer keeps,

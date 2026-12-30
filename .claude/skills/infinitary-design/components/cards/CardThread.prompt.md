@@ -116,6 +116,12 @@ In a narrow window collapsing brings the folded panels back, and opening folds t
 Any new line - the author's, the app's, or the captain's own reply sent from the collapsed row - opens the thread beside the card again, so nothing written goes unseen; a read that brings nothing new leaves it collapsed.
 The collapse is this window's view of this card while it is up, like a dragged width: nothing is saved or sent to the author.
 
+**An empty thread** has its toggle too, so a card with a reply field always shows one, whether or not its crewmate works (the captain: "let's just make it so that this thread toggle button is always available even if the crew is working").
+Before the first message a 28px `IconButton` sits after the field, `--space-1` from it and level with Send, with the latest line's 14px icon, named "Show thread, 0 messages" with ⌘\ in its drawn label.
+It opens the empty column with the caret in the field; Collapse thread puts it back and focuses it.
+It takes no row of its own, so an idle card keeps its height, and the working row keeps its own chevron to the Crewmate tab.
+A card with masked fields has its Chat instead, and the phone layout has none.
+
 **Working before a thread**: a crewmate's card nobody wrote under has no thread, so while that crewmate's turn runs the card draws a **working row** where the latest line would sit - between the hairline and the field, or above the buttons on a card with no field (INF-16612, the captain: "because I haven't replied to the card, so there's no thread where we show that spinner").
 It is the latest line's shape: the list's still ember dot (`StatusDot` busy, 6px), `working` in mono `--text-xs` `--fg-3`, then the crewmate's Now line once it is no older than the running turn's start, sans `--text-xs` `--fg-3`, one line cut with an ellipsis, and a 14px chevron pointing toward the trailing edge.
 It is a button named "Crewmate working, show its conversation"; a click, Enter or Space opens the task's Crewmate tab in front of the card, which Hide returns to.

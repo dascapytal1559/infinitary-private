@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-thread-toggle-before-messages",
+      "kind": "improvement",
+      "title": "Thread toggle on cards nobody wrote under",
+      "body": "On desktop, a card with no messages now shows the thread toggle beside its message box, even while its crewmate works, so you can open its thread and write there at any time.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

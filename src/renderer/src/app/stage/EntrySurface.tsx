@@ -492,7 +492,17 @@ export function EntrySurface({
                 lead
               ) : undefined
             ) : replyable && !beside ? (
-              <ReplyRow cardId={id} onScrollCard={scrollShownCard} lead={lead} collect={collect} />
+              <ReplyRow
+                cardId={id}
+                onScrollCard={scrollShownCard}
+                lead={lead}
+                collect={collect}
+                onOpenThread={
+                  view.emptyThread && !view.threadOpen
+                    ? (byKey) => onThread?.(true, byKey)
+                    : undefined
+                }
+              />
             ) : undefined
           }
           {...(replyable && !beside && view.chatFirst

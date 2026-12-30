@@ -5,7 +5,7 @@ import { shownEntry as shownStackEntry } from "../../src/renderer/src/app/stack"
 import { useShellStore } from "../../src/renderer/src/app/store";
 import { fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
-import { answerStack, inShown, stageAtRest } from "./stack";
+import { answerStack, inShown, SHOWN_ENTRY, stageAtRest } from "./stack";
 import { openWindow } from "./window";
 
 /**
@@ -16,6 +16,10 @@ import { openWindow } from "./window";
  * what it does in that turn; the row opens the task's Crewmate tab. When the turn
  * ends the row's room goes with it, the captain's reply on the change:
  * "yeah i think we should close the gap".
+ *
+ * The thread toggle at the field's end stands beside that row, the captain
+ * after finding none on such a card: "let's just make it so that this thread
+ * toggle button is always available even if the crew is working."
  */
 
 /** The seeded crewmate task (tests/helpers/browserHomes/card-working-before-thread.ts). */
@@ -23,6 +27,7 @@ const WORKING_TASK = "working-before-thread";
 const TITLE = "Plan: a bigger preview";
 const DOING = "Rendering the preview at 1280 px";
 const ROW = "Crewmate working, show its conversation";
+const TOGGLE = "Show thread, 0 messages";
 
 test("a crewmate's card with no thread shows its running turn at its foot and opens its Crewmate tab", async () => {
   const home = subscribed(
@@ -79,6 +84,8 @@ test("a crewmate's card with no thread shows its running turn at its foot and op
   const footRow = () => inShown("[data-card-reply]");
   const idleHeight = footRow().offsetHeight;
   expect(document.querySelector("[data-working-cue]")).toBeNull();
+  const toggle = page.getByRole("button", { name: TOGGLE, exact: true });
+  await expect.element(toggle).toBeVisible();
 
   moveTask("running");
   const row = page.getByRole("button", { name: ROW, exact: true });
@@ -86,6 +93,23 @@ test("a crewmate's card with no thread shows its running turn at its foot and op
   await expect.element(row).toHaveTextContent(`working${DOING}`);
   const workingHeight = footRow().offsetHeight;
   expect(workingHeight).toBeGreaterThan(idleHeight);
+
+  // The turn still running, the toggle opens the empty thread beside the card, to be written in.
+  const collapse = page.getByRole("button", { name: "Collapse thread", exact: true });
+  const typing = () =>
+    document.activeElement?.matches(`${SHOWN_ENTRY} [data-card-reply-slot] textarea`);
+  await userEvent.click(toggle);
+  await expect.element(collapse).toBeVisible();
+  await expect.element(toggle).not.toBeInTheDocument();
+  await expect.poll(typing).toBe(true);
+  // Collapsed by key, the toggle takes the focus, and Enter on it opens the thread again.
+  collapse.element().focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(toggle).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(typing).toBe(true);
+  await userEvent.click(collapse);
+  await expect.element(row).toBeVisible();
 
   // The turn ends: the row goes and the field's row closes back to its idle height.
   moveTask("idle");

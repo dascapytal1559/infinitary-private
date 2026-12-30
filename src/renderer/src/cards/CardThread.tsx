@@ -298,6 +298,15 @@ export const openIcon = (
 /** A press made by a key: a button's click from Enter or Space counts no clicks. */
 const byKey = (event: MouseEvent) => event.detail === 0;
 
+/** Puts the caret in the shown card's reply field, which carries it along when it moves (`focusCarried`). */
+export function focusReplyField(stage: HTMLElement | null, cardId: string): void {
+  stage
+    ?.querySelector<HTMLElement>(
+      `:scope > [data-stage-entry="shown"] [data-card-reply="${CSS.escape(cardId)}"] textarea`,
+    )
+    ?.focus({ preventScroll: true });
+}
+
 /** The reply field stops growing here inside the card, then scrolls. */
 const REPLY_LINE_CAP = 5;
 
@@ -316,6 +325,7 @@ export function ReplyRow({
   lead,
   collect,
   onScrollCard,
+  onOpenThread,
   popovers = true,
 }: {
   cardId: string;
@@ -326,6 +336,8 @@ export function ReplyRow({
   lead?: ReactNode;
   collect?: CollectAnswers;
   onScrollCard?: (dir: 1 | -1) => boolean;
+  /** Opens the card's thread while it holds nothing (`EntryView.emptyThread`), drawn at the pill's end; `byKey` when a key pressed it. */
+  onOpenThread?: ((byKey: boolean) => void) | undefined;
   /** False where another drawing of the same draft writes its notes: a note has one popover. */
   popovers?: boolean;
 }) {
@@ -347,6 +359,7 @@ export function ReplyRow({
   const sendReply = useShellStore((s) => s.sendReply);
   const [focus, setFocus] = useState(false);
   const replyKeys = useCommandKeys("focus.card-reply");
+  const threadKeys = useCommandKeys("cards.thread");
   const asking = useAsking(cardId);
   const maximized = useContext(CardSizeContext)?.maximized === true;
   const typingMark = useTypingMark(maximized && !focus);
@@ -616,6 +629,18 @@ export function ReplyRow({
             </IconButton>
           </span>
         </div>
+        {onOpenThread && (
+          <IconButton
+            label={threadCueLabel(messageCountWords(0), false)}
+            {...threadKeys}
+            size={28}
+            data-thread-open=""
+            onClick={(event) => onOpenThread(byKey(event))}
+            style={{ alignSelf: "center", marginInlineStart: "var(--space-1)" }}
+          >
+            {openIcon}
+          </IconButton>
+        )}
       </div>
       <DictationMark
         recording={dictation.recording}

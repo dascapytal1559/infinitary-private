@@ -14,7 +14,9 @@ import { openWindow } from "./window";
  * don't show when i reply through the card in the overlay". The overlay's
  * narrow panel holds a card's thread in place, behind the card's `card` ·
  * `thread · N` control, which stayed on the card after a reply. Escape still
- * sends the overlay away with the card waiting, answering nothing.
+ * sends the overlay away with the card waiting, answering nothing. Before any
+ * message the field's toggle turns the panel to the empty thread, the captain:
+ * "let's just make it so that this thread toggle button is always available".
  */
 
 const TITLES = ["Merge the login fix", "Turn on nightly backups"];
@@ -48,6 +50,17 @@ test("a reply in the overlay shows in the card's thread, and so does its answer"
   await openWindow(bridge);
   await expect.element(page.getByRole("region", { name: TITLES[0], exact: true })).toBeVisible();
   await stageAtRest();
+
+  // Section: the toggle turns the panel to the thread nobody wrote in, its field kept, and `card` turns back.
+  const segments = () => inShown("[data-thread-segments]").dataset.threadSegments;
+  await userEvent.click(page.getByRole("button", { name: "Show thread, 0 messages", exact: true }));
+  await expect.element(page.getByRole("button", { name: "thread · 0", exact: true })).toBeVisible();
+  await expect.poll(segments).toBe("thread");
+  await expect
+    .poll(() => document.activeElement === inShown("[data-card-reply] textarea"))
+    .toBe(true);
+  await userEvent.click(page.getByRole("button", { name: "card", exact: true }));
+  await expect.poll(segments).toBe("card");
 
   // Section: the reply sent from the card's field shows in its thread at once.
   const field = inShown("[data-card-reply] textarea");
