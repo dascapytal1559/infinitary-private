@@ -84,9 +84,11 @@
     "other": "{count}分"
   },
   "settleDurationUnderMinute": "不到 1 分",
+  "settleFollowupBacklog": "在待辦清單中",
   "settleFollowupDeferred": "合併後，等待你按下開始",
   "settleFollowupDeferredSentence": "等待這次合併，然後等待你按下開始。它不會拖住這次合併。",
   "settleFollowupFilingVerdict": "大副的判斷：{verdict}",
+  "settleFollowupQueued": "等待啟動",
   "settleHoldAllowance": "它在等你的方案額度恢復，請稍候，或自己合併",
   "settleHoldAlreadyMerged": "它已經合併",
   "settleHoldAnswerTask": "它交付的是答覆而不是變更，所以沒有可以合併的內容",

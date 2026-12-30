@@ -813,7 +813,7 @@
   },
   "recordPartsCountQueued": {
     "plural": "count",
-    "other": "{count} đang xếp hàng"
+    "other": "{count} đang chờ khởi chạy"
   },
   "recordPartsCountStarting": {
     "plural": "count",
@@ -832,7 +832,7 @@
   "recordPartsLastBacklogGuidance": "{key} đang nằm trong kho chờ của bạn. Tác vụ này sẽ tự đóng khi các phần của nó đóng hết.",
   "recordPartsLastIdle": "{key} đang nghỉ. Tác vụ này sẽ tự đóng khi các phần của nó đóng hết.",
   "recordPartsLastInterrupted": "{key} đã bị gián đoạn. Tác vụ này sẽ tự đóng khi các phần của nó đóng hết.",
-  "recordPartsLastQueued": "{key} đang xếp hàng. Tác vụ này sẽ tự đóng khi các phần của nó đóng hết.",
+  "recordPartsLastQueued": "{key} đang chờ khởi chạy. Tác vụ này sẽ tự đóng khi các phần của nó đóng hết.",
   "recordPartsLastStarting": "{key} đang khởi chạy. Tác vụ này sẽ tự đóng khi các phần của nó đóng hết.",
   "recordPartsLastWaiting": "Phần cuối cùng của nó đang chờ bạn",
   "recordPartsLastWaitingGuidance": "{key} có một thẻ dành cho bạn. Tác vụ này sẽ tự đóng khi các phần của nó đóng hết.",

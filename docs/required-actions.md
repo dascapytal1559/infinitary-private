@@ -117,7 +117,7 @@ A merge card's, a step filed now or the first mate's step takes `waits_for` too,
 A cleared wait only raises the step's card: a step never starts a crewmate.
 While a wait holds its card,
 nothing asks the captain yet,
-so the step reads Queued in Tasks,
+so the step reads Waiting to start in Tasks,
 naming the task that holds it,
 and counts in no Waiting on you number;
 its record says its card comes up once that work is done,
@@ -134,7 +134,9 @@ the first mate's backlog counts it in no `waiting_on_you`,
 and its `tasks` row's `waiting` names the work that holds it,
 while its task read names what brings the card up.
 The project's waiting count, the crew's beacon, the widget and both phone apps read the same, the phones through their generated group table.
-A step put off with Not now reads Backlog in Tasks and counts in no Waiting on you number either, since it waits on the captain's word as backlog work does; it reads Waiting on you again once its card is shown.
+A step put off with Not now reads In backlog in Tasks and counts in no Waiting on you number either,
+since it waits on the captain's word as backlog work does;
+it reads Waiting on you again once its card is shown.
 Its captain gate is no captain hold either, and its `tasks` row names no wait.
 A Run in Terminal or Run with password from its card also puts the card away as deferred, but while that run is out (`opened`) the step waits on the captain's run, not on their word.
 Its row carries `requiredAction.opened`, with `password` for a run with the password, and reads Waiting on you, "Open in your terminal" or "Running as administrator", on the desktop and both phone apps (`step-run-out`); once the run's result is heard it reads as the result leaves it.

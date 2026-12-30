@@ -124,9 +124,11 @@
     "other": "{count} د"
   },
   "settleDurationUnderMinute": "أقل من دقيقة",
+  "settleFollowupBacklog": "في المهام المؤجلة",
   "settleFollowupDeferred": "بعد دمج هذا، تنتظر أن تضغط على بدء",
   "settleFollowupDeferredSentence": "تنتظر دمج هذا، ثم تنتظر أن تضغط على بدء. لا تؤخر هذا الدمج.",
   "settleFollowupFilingVerdict": "حكم نائب القبطان: {verdict}",
+  "settleFollowupQueued": "بانتظار البدء",
   "settleHoldAllowance": "تنتظر عودة رصيد باقتك - انتظر، أو ادمجها بنفسك",
   "settleHoldAlreadyMerged": "سبق دمجها",
   "settleHoldAnswerTask": "نتيجتها إجابة وليست تغييرًا، فلا يوجد ما يُدمج",

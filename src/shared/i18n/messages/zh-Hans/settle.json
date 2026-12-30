@@ -84,9 +84,11 @@
     "other": "{count}分"
   },
   "settleDurationUnderMinute": "不到 1 分",
+  "settleFollowupBacklog": "在待办列表中",
   "settleFollowupDeferred": "合并后，等待你按下开始",
   "settleFollowupDeferredSentence": "等待这次合并，然后等待你按下开始。它不会拖住这次合并。",
   "settleFollowupFilingVerdict": "大副的判断：{verdict}",
+  "settleFollowupQueued": "等待启动",
   "settleHoldAllowance": "它在等你的套餐额度恢复——等一等，或者自己合并",
   "settleHoldAlreadyMerged": "它已经合并",
   "settleHoldAnswerTask": "它交付的是答复而不是改动，所以没有可合并的内容",

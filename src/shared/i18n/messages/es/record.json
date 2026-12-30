@@ -871,9 +871,9 @@
   },
   "recordPartsCountQueued": {
     "plural": "count",
-    "one": "{count} en cola",
-    "many": "{count} en cola",
-    "other": "{count} en cola"
+    "one": "{count} esperando para iniciarse",
+    "many": "{count} esperando para iniciarse",
+    "other": "{count} esperando para iniciarse"
   },
   "recordPartsCountStarting": {
     "plural": "count",
@@ -898,7 +898,7 @@
   "recordPartsLastBacklogGuidance": "{key} está en tus pendientes. Esta tarea se cierra sola cuando se cierran sus partes.",
   "recordPartsLastIdle": "{key} está inactiva. Esta tarea se cierra sola cuando se cierran sus partes.",
   "recordPartsLastInterrupted": "{key} se interrumpió. Esta tarea se cierra sola cuando se cierran sus partes.",
-  "recordPartsLastQueued": "{key} está en cola. Esta tarea se cierra sola cuando se cierran sus partes.",
+  "recordPartsLastQueued": "{key} está esperando para iniciarse. Esta tarea se cierra sola cuando se cierran sus partes.",
   "recordPartsLastStarting": "{key} se está iniciando. Esta tarea se cierra sola cuando se cierran sus partes.",
   "recordPartsLastWaiting": "Su última parte te está esperando",
   "recordPartsLastWaitingGuidance": "{key} tiene una tarjeta para ti. Esta tarea se cierra sola cuando se cierran sus partes.",

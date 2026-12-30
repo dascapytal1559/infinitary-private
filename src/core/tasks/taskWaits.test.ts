@@ -741,7 +741,7 @@ it("counts a step for the captain while a run from its card is still out", () =>
     expect(read()).toMatchObject({
       state: "deferred",
       opened: undefined,
-      status: "Backlog · Put off · nothing is set to bring its card back",
+      status: "In backlog · Put off · nothing is set to bring its card back",
       waitingOnYou: 0,
       needsYou: false,
     });

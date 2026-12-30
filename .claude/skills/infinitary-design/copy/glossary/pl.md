@@ -159,6 +159,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | How to get it (an ask for a secret) | Jak go zdobyć | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (where an allowance reader reads from) | hub | |
 | idle (a task or crewmate count) | bezczynne | Agrees with "zadanie"; "bezczynny" for a crewmate. |
+| In backlog (a task's status) | W backlogu | |
 | Infinitary | Infinitary | Never translated or declined: "w Infinitary", "aplikacja Infinitary". |
 | intake round (a docs site guide) | przegląd zgłoszeń | A scheduled task that reads new issues and pull requests and drafts replies. |
 | Integrations | Integracje | The Settings section; one of them is "integracja". |
@@ -352,6 +353,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | vote (on a shared card's options) | głos, głosowanie | "głosy", "głosów"; to vote is "zagłosować". |
 | waiting on others (sub-line under Working) | czeka na innych | |
 | Waiting on you (board lane) | Czeka na ciebie | |
+| Waiting to start (a task's status) | Czeka na uruchomienie | Never the words of "Waiting for Start", which waits for the person's press. |
 | watch (on a crewmate's change while its checks run) | obserwowanie, obserwować | "Obserwowanie kończy się". |
 | web search (Settings > Intelligence list) | wyszukiwanie w sieci | Exa Free keeps its own name. |
 | Website sign-ins | Logowania na stronach | |

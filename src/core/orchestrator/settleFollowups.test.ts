@@ -70,14 +70,14 @@ describe("the follow-up rows on a merge card", () => {
     ];
     // Must close first leads, whatever the filing order. A follow-up waiting
     // for this merge reads its start policy (INF-1283): on request it waits
-    // for your Start after the merge, when ready it starts. Then the Tasks
-    // panel's own words: queued before backlog.
+    // for your Start after the merge, when ready it starts. Then the status
+    // words, in the Tasks panel's order: waiting to start before in backlog.
     expect(rows.map((row) => [row[1], row[3], row[4]])).toEqual([
       ["hold", "SCR-3", "must close first"],
       ["after", "SCR-6", "starts once this merges"],
       ["deferred", "SCR-4", "after this merges, waits for your Start"],
-      ["queued", "SCR-5", "queued"],
-      ["backlog", "SCR-2", "backlog"],
+      ["queued", "SCR-5", "waiting to start"],
+      ["backlog", "SCR-2", "in backlog"],
     ]);
     // Each crew filing's hover adds where it stands with the first mate, as
     // its Backlog wait does: unread, or the first mate's verdict (#690). A

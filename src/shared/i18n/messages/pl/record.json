@@ -900,10 +900,10 @@
   },
   "recordPartsCountQueued": {
     "plural": "count",
-    "one": "{count} w kolejce",
-    "few": "{count} w kolejce",
-    "many": "{count} w kolejce",
-    "other": "{count} w kolejce"
+    "one": "{count} czeka na uruchomienie",
+    "few": "{count} czekają na uruchomienie",
+    "many": "{count} czeka na uruchomienie",
+    "other": "{count} czeka na uruchomienie"
   },
   "recordPartsCountStarting": {
     "plural": "count",
@@ -931,7 +931,7 @@
   "recordPartsLastBacklogGuidance": "Zadanie {key} jest w twoim backlogu. To zadanie zamknie się samo, gdy zamkną się jego części.",
   "recordPartsLastIdle": "Zadanie {key} jest bezczynne. To zadanie zamknie się samo, gdy zamkną się jego części.",
   "recordPartsLastInterrupted": "Zadanie {key} zostało przerwane. To zadanie zamknie się samo, gdy zamkną się jego części.",
-  "recordPartsLastQueued": "Zadanie {key} jest w kolejce. To zadanie zamknie się samo, gdy zamkną się jego części.",
+  "recordPartsLastQueued": "Zadanie {key} czeka na uruchomienie. To zadanie zamknie się samo, gdy zamkną się jego części.",
   "recordPartsLastStarting": "Zadanie {key} uruchamia się. To zadanie zamknie się samo, gdy zamkną się jego części.",
   "recordPartsLastWaiting": "Ostatnia część czeka na ciebie",
   "recordPartsLastWaitingGuidance": "Zadanie {key} ma dla ciebie kartę. To zadanie zamknie się samo, gdy zamkną się jego części.",

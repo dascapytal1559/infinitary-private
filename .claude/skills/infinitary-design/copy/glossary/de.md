@@ -152,6 +152,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | How to get it (an ask for a secret) | So bekommst du es | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (a company's own service Claude Code access goes through) | Hub | |
 | idle (a count under Working) | im Leerlauf | The tasks under Working whose row mark is not the ember working mark, such as one waiting for its checks. |
+| In backlog (a task's status) | Im Backlog | |
 | Infinitary | Infinitary | Never translated. |
 | intake round (a docs site guide) | Eingangsrunde | A scheduled task that reads new issues and pull requests and drafts replies; "Eingang" as in an inbox of what arrived. |
 | Integrations | Integrationen | The Settings section; one of them is "eine Integration". |
@@ -331,6 +332,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | vote (on a shared card's options) | Stimme, abstimmen | Voting is "die Abstimmung". |
 | waiting on others (sub-line under Working) | wartet auf andere | |
 | Waiting on you (board lane) | Wartet auf dich | |
+| Waiting to start (a task's status) | Wartet auf den Start | Never the words of "Waiting for Start", which waits for the person's press. |
 | warm working copy | bereitgehaltene Arbeitskopie |  |
 | watch (on a crewmate's change while its checks run) | Beobachtung, beobachten | "Die Beobachtung endet". |
 | web search (Settings > Intelligence list) | Websuche | Exa Free keeps its own name. |

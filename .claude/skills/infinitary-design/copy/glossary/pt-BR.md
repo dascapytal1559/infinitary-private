@@ -142,6 +142,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | How to get it (an ask for a secret) | Como obter | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (a company's own service Claude Code access goes through) | hub | |
 | idle (a count under Working) | ociosa (a task), ociosas | The tasks under Working whose row mark is not the ember working mark, such as one waiting for its checks. |
+| In backlog (a task's status) | No backlog | |
 | Infinitary | Infinitary | Never translated; masculine article: "o Infinitary". |
 | intake round (a docs site guide) | rodada de recepção | A scheduled task that reads new issues and pull requests and drafts replies; feminine: "a rodada". |
 | Integrations | Integrações | The Settings section. |
@@ -320,6 +321,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | video generation, video (Settings > Intelligence list) | geração de vídeos, vídeo | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
 | vote (on a shared card's options) | voto, votar | Voting is "a votação". |
 | waiting on others (sub-line under Working) | aguardando outras pessoas | |
+| Waiting to start (a task's status) | Aguardando início | Never the words of "Waiting for Start", which waits for the person's press. |
 | warm working copy | cópia de trabalho já preparada |  |
 | watch (on a crewmate's change while its checks run) | acompanhamento, acompanhar | "A mudança é acompanhada", "o acompanhamento termina". |
 | web search (Settings > Intelligence list) | pesquisa na web | Exa Free keeps its own name. |

@@ -92,9 +92,11 @@
     "other": "{count} Min."
   },
   "settleDurationUnderMinute": "unter 1 Min.",
+  "settleFollowupBacklog": "im Backlog",
   "settleFollowupDeferred": "nach dem Zusammenführen wartet sie auf dein Starten",
   "settleFollowupDeferredSentence": "Sie wartet, bis dies zusammengeführt ist, danach auf dein Starten. Sie hält dieses Zusammenführen nicht auf.",
   "settleFollowupFilingVerdict": "Urteil deines ersten Offiziers: {verdict}",
+  "settleFollowupQueued": "wartet auf den Start",
   "settleHoldAllowance": "sie wartet, bis das Kontingent deines Tarifs wieder verfügbar ist – warte darauf oder führe sie selbst zusammen",
   "settleHoldAlreadyMerged": "sie ist bereits zusammengeführt",
   "settleHoldAnswerTask": "sie liefert eine Antwort, keine Änderung, also gibt es nichts zusammenzuführen",

@@ -164,6 +164,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | How to get it (an ask for a secret) | Как его получить | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (where an allowance reader reads from) | хаб | |
 | idle (a task or crewmate count) | простаивает | |
+| In backlog (a task's status) | В бэклоге | |
 | Infinitary | Infinitary | Never translated or declined: "в Infinitary", "приложение Infinitary". |
 | intake round (a docs site guide) | разбор входящих | A scheduled task that reads new issues and pull requests and drafts replies. |
 | Integrations | Интеграции | The Settings section; one of them is "интеграция". |
@@ -359,6 +360,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | vote (on a shared card's options) | голос, голосование | "голоса", "голосов"; to vote is "проголосовать". |
 | waiting on others (sub-line under Working) | ждёт других | |
 | Waiting on you (board lane) | Ждёт вас | |
+| Waiting to start (a task's status) | Ждёт запуска | Never the words of "Waiting for Start", which waits for the person's press. |
 | warm working copy | заранее подготовленная рабочая копия |  |
 | watch (on a crewmate's change while its checks run) | отслеживание, отслеживать | «Отслеживание заканчивается». |
 | web search (Settings > Intelligence list) | веб-поиск | Exa Free keeps its own name. |

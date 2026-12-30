@@ -84,9 +84,11 @@
     "other": "{count} phút"
   },
   "settleDurationUnderMinute": "dưới 1 phút",
+  "settleFollowupBacklog": "trong kho chờ",
   "settleFollowupDeferred": "sau khi gộp, chờ bạn nhấn Bắt đầu",
   "settleFollowupDeferredSentence": "Đang chờ thay đổi này được gộp, rồi chờ bạn nhấn Bắt đầu. Không giữ lần gộp này lại.",
   "settleFollowupFilingVerdict": "Nhận định của thuyền phó: {verdict}",
+  "settleFollowupQueued": "đang chờ khởi chạy",
   "settleHoldAllowance": "tác vụ đang chờ hạn mức gói của bạn có lại - hãy chờ, hoặc tự gộp",
   "settleHoldAlreadyMerged": "đã được gộp rồi",
   "settleHoldAnswerTask": "tác vụ này đưa ra câu trả lời chứ không phải thay đổi, nên không có gì để gộp",

@@ -414,7 +414,7 @@ const FOLLOWUP_STATES: FollowupState[] = [
 ];
 const FOLLOWUP_WORDS: Record<
   Exclude<FollowupState, "deferred">,
-  { word: string; sentence: string }
+  { word: string | Said; sentence: string }
 > = {
   hold: {
     word: "must close first",
@@ -430,11 +430,11 @@ const FOLLOWUP_WORDS: Record<
     sentence: "A crewmate is working on it. It does not hold this merge up.",
   },
   queued: {
-    word: "queued",
+    word: said("settleFollowupQueued"),
     sentence: "It starts by itself when nothing holds it. It does not hold this merge up.",
   },
   backlog: {
-    word: "backlog",
+    word: said("settleFollowupBacklog"),
     sentence: "It waits for your word to start. It does not hold this merge up.",
   },
 };
@@ -1356,18 +1356,19 @@ export class SettleFacts {
       .map(({ followUp, state }) => {
         // A row's title is English like the rest of its sentences; its word
         // is a fact the window words in its own language (`saidMark`).
-        const words =
+        const { word, sentence: stands } =
           state === "deferred"
             ? {
-                word: saidMark(said("settleFollowupDeferred"), "span", 'class="inf-followup-word"'),
+                word: said("settleFollowupDeferred"),
                 sentence: englishOf(said("settleFollowupDeferredSentence")),
               }
-            : {
-                word: `<span class="inf-followup-word">${state === "hold" ? statusDot("warn") : ""}${FOLLOWUP_WORDS[state].word}</span>`,
-                sentence: FOLLOWUP_WORDS[state].sentence,
-              };
-        const sentence = [words.sentence, this.filingSentence(followUp)].filter(Boolean).join(" ");
-        return `<div class="inf-followup" data-followup="${state}" title="${escapeCardText(sentence)}"><span class="inf-followup-key">${escapeCardText(followUp.key || followUp.id)}</span><span class="inf-followup-title">${escapeCardText(followUp.title)}</span>${words.word}</div>`;
+            : FOLLOWUP_WORDS[state];
+        const drawnWord =
+          typeof word === "string"
+            ? `<span class="inf-followup-word">${state === "hold" ? statusDot("warn") : ""}${word}</span>`
+            : saidMark(word, "span", 'class="inf-followup-word"');
+        const sentence = [stands, this.filingSentence(followUp)].filter(Boolean).join(" ");
+        return `<div class="inf-followup" data-followup="${state}" title="${escapeCardText(sentence)}"><span class="inf-followup-key">${escapeCardText(followUp.key || followUp.id)}</span><span class="inf-followup-title">${escapeCardText(followUp.title)}</span>${drawnWord}</div>`;
       })
       .join("");
     return `<div class="inf-followups" data-followups><div class="inf-followups-k">Filed while working on this</div>${html}</div>`;

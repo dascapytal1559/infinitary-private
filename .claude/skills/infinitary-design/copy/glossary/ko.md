@@ -143,6 +143,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | How to get it (an ask for a secret) | 받는 방법 | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (a company's own service Claude Code access goes through) | 허브 | |
 | idle (a count under Working) | 유휴 | The tasks under Working whose row mark is not the ember working mark, such as one waiting for its checks. |
+| In backlog (a task's status) | 백로그에 있음 | |
 | Infinitary | Infinitary | Never translated |
 | inspector | 상세 보기 | Avoids 검사, which is the checks |
 | intake round (a docs site guide) | 접수 라운드 | A scheduled task that reads new issues and pull requests and drafts replies; 접수 as a desk takes in what arrives |
@@ -328,6 +329,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | vote (on a shared card's options) | 투표, 표 | A count takes 표 with no space: "{count}표". |
 | waiting on others (sub-line under Working) | 다른 사람을 기다림 | |
 | Waiting on you (board lane) | 선장님을 기다림 | |
+| Waiting to start (a task's status) | 시작을 기다리는 중 | Never the words of "Waiting for Start", which waits for the person's press. |
 | warm working copy | 미리 준비된 작업 사본 |  |
 | watch (on a crewmate's change while its checks run) | 지켜보기 | "지켜보기가 끝나요". |
 | web search (Settings > Intelligence list) | 웹 검색 | Exa Free keeps its own name. |

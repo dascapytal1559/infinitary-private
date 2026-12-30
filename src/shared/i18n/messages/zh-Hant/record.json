@@ -813,7 +813,7 @@
   },
   "recordPartsCountQueued": {
     "plural": "count",
-    "other": "{count} 個排隊中"
+    "other": "{count} 個等待啟動"
   },
   "recordPartsCountStarting": {
     "plural": "count",
@@ -832,7 +832,7 @@
   "recordPartsLastBacklogGuidance": "{key} 在你的待辦清單中。它的部分全部關閉後，此任務會自動關閉。",
   "recordPartsLastIdle": "{key} 處於閒置。它的部分全部關閉後，此任務會自動關閉。",
   "recordPartsLastInterrupted": "{key} 已中斷。它的部分全部關閉後，此任務會自動關閉。",
-  "recordPartsLastQueued": "{key} 正在排隊。它的部分全部關閉後，此任務會自動關閉。",
+  "recordPartsLastQueued": "{key} 正在等待啟動。它的部分全部關閉後，此任務會自動關閉。",
   "recordPartsLastStarting": "{key} 正在啟動。它的部分全部關閉後，此任務會自動關閉。",
   "recordPartsLastWaiting": "它的最後一個部分在等你",
   "recordPartsLastWaitingGuidance": "{key} 有一張給你的卡片。它的部分全部關閉後，此任務會自動關閉。",

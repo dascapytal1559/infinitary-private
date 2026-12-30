@@ -842,8 +842,8 @@
   },
   "recordPartsCountQueued": {
     "plural": "count",
-    "one": "{count} queued",
-    "other": "{count} queued"
+    "one": "{count} waiting to start",
+    "other": "{count} waiting to start"
   },
   "recordPartsCountStarting": {
     "plural": "count",
@@ -865,7 +865,7 @@
   "recordPartsLastBacklogGuidance": "{key} is in your backlog. This task closes by itself once its parts close.",
   "recordPartsLastIdle": "{key} is idle. This task closes by itself once its parts close.",
   "recordPartsLastInterrupted": "{key} was interrupted. This task closes by itself once its parts close.",
-  "recordPartsLastQueued": "{key} is queued. This task closes by itself once its parts close.",
+  "recordPartsLastQueued": "{key} is waiting to start. This task closes by itself once its parts close.",
   "recordPartsLastStarting": "{key} is starting. This task closes by itself once its parts close.",
   "recordPartsLastWaiting": "Its last part is waiting on you",
   "recordPartsLastWaitingGuidance": "{key} has a card for you. This task closes by itself once its parts close.",

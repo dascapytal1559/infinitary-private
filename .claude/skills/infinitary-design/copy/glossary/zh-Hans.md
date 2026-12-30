@@ -149,6 +149,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | How to get it (an ask for a secret) | 获取方法 | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (a company's own service Claude Code access goes through) | 中转服务 | |
 | idle (a count under Working) | 空闲 | The tasks under Working whose row mark is not the ember working mark, such as one waiting for its checks. |
+| In backlog (a task's status) | 在待办列表中 | |
 | Infinitary | Infinitary | Never translated. |
 | inspector | 检查器 | The Knowledge pane that reads one entry, as Apple's apps say. |
 | intake round (a docs site guide) | 受理轮次 | A scheduled task that reads new issues and pull requests and drafts replies; 受理 as an office takes in what arrives. |
@@ -336,6 +337,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | video generation, video (Settings > Intelligence list) | 视频生成，视频 | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
 | vote (on a shared card's options) | 投票、票 | A count takes 票: “{count} 票”. |
 | waiting on others (sub-line under Working) | 等待他人 | |
+| Waiting to start (a task's status) | 等待启动 | Never the words of "Waiting for Start", which waits for the person's press. |
 | warm working copy | 预先准备好的工作副本 |  |
 | watch (on a crewmate's change while its checks run) | 关注 | “结束关注”. |
 | web search (Settings > Intelligence list) | 网页搜索 | Exa Free keeps its own name. |

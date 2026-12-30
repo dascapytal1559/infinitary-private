@@ -391,7 +391,7 @@ describe("a tile's status under its lane's name", () => {
   it("says nothing on backlog work that only waits for Start", () => {
     const waiting = { waits: [go], queueWait: { line: "Waiting for the first mate’s go" } };
     expect(said(waiting, "backlog")).toEqual({ word: "", reason: "", plain: true });
-    expect(said(waiting, "earlier").word).toBe("Backlog");
+    expect(said(waiting, "earlier").word).toBe("In backlog");
   });
 
   it("keeps why on backlog work that something else holds", () => {

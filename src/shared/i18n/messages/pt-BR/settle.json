@@ -100,9 +100,11 @@
     "other": "{count} min"
   },
   "settleDurationUnderMinute": "menos de 1 min",
+  "settleFollowupBacklog": "no backlog",
   "settleFollowupDeferred": "depois desta mesclagem, aguarda você pressionar Iniciar",
   "settleFollowupDeferredSentence": "Aguarda esta mesclagem e depois que você pressione Iniciar. Não segura esta mesclagem.",
   "settleFollowupFilingVerdict": "Parecer do seu imediato: {verdict}",
+  "settleFollowupQueued": "aguardando início",
   "settleHoldAllowance": "ela espera a franquia do seu plano voltar - aguarde ou mescle você mesmo",
   "settleHoldAlreadyMerged": "ela já foi mesclada",
   "settleHoldAnswerTask": "ela entrega uma resposta, não uma alteração, então não há nada para mesclar",

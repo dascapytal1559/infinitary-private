@@ -173,6 +173,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | hub (a company's own service Claude Code access goes through) | hub | Masculine. |
 | idle (a count under Working) | nečinné | The tasks under Working whose row mark is not the ember working mark, such as one waiting for its checks; "Nečinné: 2". |
 | idle (a crewmate or a task) | nečinný | "Nečinný" as a label. |
+| In backlog (a task's status) | V backlogu | |
 | Infinitary | Infinitary | Never translated and never declined; "aplikace Infinitary" where a case is needed ("v aplikaci Infinitary"). |
 | intake round (a docs site guide) | příjmové kolo | A scheduled task that reads new issues and pull requests and drafts replies. |
 | Integrations | Integrace | The Settings section; one of them is "integrace", feminine. |
@@ -375,6 +376,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | vote (on a shared card's options) | hlas, hlasovat | "hlasy", "hlasů"; voting is "hlasování". |
 | waiting on others (sub-line under Working) | čeká na ostatní | |
 | Waiting on you (board lane) | Čeká na vás | |
+| Waiting to start (a task's status) | Čeká na spuštění | Never the words of "Waiting for Start", which waits for the person's press. |
 | warm working copy | připravená pracovní kopie | |
 | watch (on a crewmate's change while its checks run) | sledování, sledovat | "Sledování končí". |
 | web search (Settings > Intelligence list) | vyhledávání na webu | Exa Free keeps its own name. |

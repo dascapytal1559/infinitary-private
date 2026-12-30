@@ -1878,6 +1878,7 @@ Working,
 Queued,
 Backlog and Done fold and show their count,
 Working and Queued open at first and Backlog and Done folded,
+Queued's header reads Waiting to start and Backlog's In backlog,
 as on the Mac,
 and a count adds "· N could not start" and "· N new" where its group holds such tasks.
 On a home on major 16 or later,

@@ -108,9 +108,11 @@
     "other": "{count} min"
   },
   "settleDurationUnderMinute": "méně než 1 min",
+  "settleFollowupBacklog": "v backlogu",
   "settleFollowupDeferred": "po tomto sloučení čeká na vaše „Spustit“",
   "settleFollowupDeferredSentence": "Čeká, až se tato změna sloučí, a pak na vaše „Spustit“. Toto sloučení nezdržuje.",
   "settleFollowupFilingVerdict": "Verdikt vašeho prvního důstojníka: {verdict}",
+  "settleFollowupQueued": "čeká na spuštění",
   "settleHoldAllowance": "čeká, až se obnoví limit vašeho tarifu – počkejte, nebo ji slučte sami",
   "settleHoldAlreadyMerged": "už je sloučená",
   "settleHoldAnswerTask": "jejím výsledkem je odpověď, ne změna, takže není co sloučit",

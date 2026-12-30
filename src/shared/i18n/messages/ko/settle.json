@@ -84,9 +84,11 @@
     "other": "{count}분"
   },
   "settleDurationUnderMinute": "1분 미만",
+  "settleFollowupBacklog": "백로그에 있음",
   "settleFollowupDeferred": "이 병합 후 시작을 누르기를 기다려요",
   "settleFollowupDeferredSentence": "이 병합을 기다린 뒤 시작을 누르기를 기다려요. 이 병합을 막지 않아요.",
   "settleFollowupFilingVerdict": "일등항해사의 판단: {verdict}",
+  "settleFollowupQueued": "시작을 기다리는 중",
   "settleHoldAllowance": "요금제의 사용 한도가 돌아오기를 기다리고 있어요. 기다리거나 직접 병합하세요",
   "settleHoldAlreadyMerged": "이미 병합됐어요",
   "settleHoldAnswerTask": "변경이 아니라 답변을 내는 작업이라 병합할 것이 없어요",

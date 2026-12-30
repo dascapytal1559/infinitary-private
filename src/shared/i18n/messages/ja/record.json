@@ -813,7 +813,7 @@
   },
   "recordPartsCountQueued": {
     "plural": "count",
-    "other": "キュー{count}件"
+    "other": "開始を待機中{count}件"
   },
   "recordPartsCountStarting": {
     "plural": "count",
@@ -832,7 +832,7 @@
   "recordPartsLastBacklogGuidance": "{key} はバックログにあります。パートがすべて終了すると、このタスクは自動で終了します。",
   "recordPartsLastIdle": "{key} は待機中です。パートがすべて終了すると、このタスクは自動で終了します。",
   "recordPartsLastInterrupted": "{key} は中断されました。パートがすべて終了すると、このタスクは自動で終了します。",
-  "recordPartsLastQueued": "{key} はキューにあります。パートがすべて終了すると、このタスクは自動で終了します。",
+  "recordPartsLastQueued": "{key} は開始を待機中です。パートがすべて終了すると、このタスクは自動で終了します。",
   "recordPartsLastStarting": "{key} は開始中です。パートがすべて終了すると、このタスクは自動で終了します。",
   "recordPartsLastWaiting": "最後のパートがあなたを待っています",
   "recordPartsLastWaitingGuidance": "{key} にあなた宛てのカードがあります。パートがすべて終了すると、このタスクは自動で終了します。",
