@@ -102,7 +102,7 @@ const STRETCHES = [
 ] as const;
 function stretch(said: number) {
   const [from, to] = STRETCHES[said - 1] ?? [0, 0];
-  const wav = readFileSync(join(__dirname, "../fixtures/sound/speech-16k.wav"));
+  const wav = readFileSync(join(import.meta.dirname, "../fixtures/sound/speech-16k.wav"));
   const pcm = wav.indexOf("data", 12, "latin1") + 8;
   return wav.subarray(pcm + from * 32_000, pcm + to * 32_000);
 }
