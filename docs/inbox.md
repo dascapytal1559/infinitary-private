@@ -773,9 +773,9 @@ The cut-off contract on crew lanes (W1 S8; `docs/quota.md`, "Typed cut-offs"): a
   No length of wait is written in code: how long is too long depends on the work, so it is the first mate's judgment (`docs/principles.md`, "Build the agent's reach, never its verdicts").
 - **`unstick move` takes a lane a spent allowance holds**,
   on its whole account or on its one model there,
-  held after a crash or by its provider's refusals too or not (`CrewRenewals.unstickMove`,
+  held for another reason too or not (`CrewRenewals.unstickMove`,
   the one rule the answer and every wake read).
-  The spent allowance is read first, since a move off the provider keeps no level; a lane its provider kept refusing, or a crash holds, with no spent allowance on it moves off that provider.
+  The spent allowance is read first, since a move off the provider keeps no level; a lane held for any other reason, with no spent allowance on it, moves off its provider.
   A started task nothing holds is refused in words that name what passes, and `unstick restart` on a spent allowance is refused naming the move, since a new conversation would meet the same allowance.
   The one move the host makes by itself keeps the model: a task on a spent Claude account moves to another Claude account whose Use on allows its project (`ClaudeRunoutMoves`).
 

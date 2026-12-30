@@ -2,10 +2,10 @@
  * The two rules a spent allowance's carry-on makes (INF-17071's approved plan
  * for #657; docs/inbox.md, "A lane on a withheld account"):
  *
- *   `unstick` move, given no provider's refusal, takes a started task only
- *   while a spent allowance holds its lane, or the lane itself is held after a
- *   crash or by its provider's refusals; any other started task is refused and
- *   nothing of it changes.
+ *   In the mixes checked here, `unstick` move, given no provider's refusal,
+ *   takes a started task while a spent allowance or the lane's own hold keeps
+ *   it, and otherwise refuses it and changes nothing of it. Which holds a move
+ *   answers is `CrewRenewals.unstickMove`'s to say.
  *
  *   The model a spent allowance's wake names for a task is the model `unstick`
  *   move then carries it on with, on the task's own level and never below it,
