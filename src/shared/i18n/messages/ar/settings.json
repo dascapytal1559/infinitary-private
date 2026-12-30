@@ -1450,6 +1450,7 @@
   "settingsGeneralNotifyRefusedWindows": "يحظر Windows إشعارات Infinitary على هذا الحاسوب. شغّلها في إعدادات Windows، ضمن النظام، الإشعارات.",
   "settingsGeneralNotifyUnread": "تعذّر على Infinitary قراءة ما إذا كان macOS يعرض إشعاراته على هذا الحاسوب. تحقّق من «السماح بالإشعارات» في إعدادات النظام، ضمن الإشعارات، Infinitary.",
   "settingsGeneralNotifyUnreadWindows": "تعذّر على Infinitary قراءة ما إذا كان Windows يعرض إشعاراته على هذا الحاسوب. تحقّق منها في إعدادات Windows، ضمن النظام، الإشعارات.",
+  "settingsGeneralNotifyUrgentHigh": "البطاقات العاجلة وعالية الأولوية",
   "settingsGeneralPrivateDetails": "إظهار البيانات الشخصية",
   "settingsGeneralPrivateDetailsDescription": "الإيقاف يغطي عناوين البريد الإلكتروني وعناوين الشبكة والمفاتيح بأشرطة رمادية.",
   "settingsGeneralPrivateDetailsNote": "لمشاركة شاشتك أو تسجيلها. انقر على شريط لإظهار ما يغطيه. الصور لا تتغير.",

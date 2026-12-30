@@ -120,22 +120,27 @@ struct CardValuesTests {
         #expect(try !card("Release the alpha").isFirstmateOwn)
     }
 
-    /// The captain's report on a real priority card: "when I opened the card, it does not say priority. It just says
-    /// decision". A priority card carries the computer's `priorityCard` mark beside its ordinary number (Kun's design
-    /// pass, row 31); a Not until return raised above every other card, and an ordinary decision, carry none.
-    @Test func onlyACardMarkedPriorityIsPriority() throws {
-        func card(_ priority: Double, marked: Bool) throws -> PhoneCard {
+    /// The captain's report on a real priority card: "when I opened the card, it does not say priority", and their plan
+    /// for one level on every card. The computer sends the level; one on an older build sends `priorityCard` alone. A Not
+    /// until return raised above every other card, and an ordinary decision, are Normal; so is a card that ended.
+    @Test func aCardsLevelIsTheComputersOrItsUrgentMark() throws {
+        func card(_ priority: Double, marked: Bool = false, level: String? = nil, ended: Bool = false) throws -> PhoneCard {
             var fields: [String: PhoneJSON] = [
                 "id": .string("card-incident"), "title": .string("The harbour lights are out"), "author": .string("firstmate"),
                 "body": .string("<p>Switch to the spare lamp within minutes.</p>"), "priority": .number(priority),
                 "actions": .array([.object(["id": .string("spare"), "label": .string("Use the spare lamp")])]),
             ]
             if marked { fields["priorityCard"] = .bool(true) }
+            if let level { fields["level"] = .string(level) }
+            if ended { fields["ended"] = .object(["by": .string("firstmate"), "at": .number(1)]) }
             return try PhoneCard(.object(fields))
         }
-        #expect(try card(30, marked: true).isPriority)
-        #expect(try !card(41, marked: false).isPriority)
-        #expect(try !card(30, marked: false).isPriority)
+        #expect(try card(30, marked: true, level: "urgent").level == .urgent)
+        #expect(try card(30, marked: true).level == .urgent)
+        #expect(try card(30, level: "high").level == .high)
+        #expect(try card(41).level == nil)
+        #expect(try card(30).level == nil)
+        #expect(try card(30, marked: true, ended: true).level == nil)
     }
 
     /// INF-499 #4: a reply admitted on the phone must fit the computer's UTF-16 budget.

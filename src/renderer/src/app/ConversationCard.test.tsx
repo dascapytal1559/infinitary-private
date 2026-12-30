@@ -18,11 +18,10 @@ const answered = (
 
 afterEach(forgetConversationVisit);
 
-// The captain's ask that Attention and the first mate's urgent card stop
-// looking alike (INF-962's approved plan): Attention is amber on a
-// conversation tile too, as it is on the card itself.
+// The captain's plan for one level on every card: a card with buttons reads
+// Decision. A home on an older build still sends its saved rounds as Attention.
 describe("a conversation tile's chip", () => {
-  it("draws Attention in the warning color and a decision in the accent", () => {
+  it("draws an older home's Attention as a decision, in the accent", () => {
     keepConversationVisit({
       loaded: {
         rounds: [
@@ -43,8 +42,8 @@ describe("a conversation tile's chip", () => {
       return { color, words: tile.replace(/^[^>]*>/, "").replace(/<[^>]+>/g, "") };
     };
     expect(chip("sign-in")).toEqual({
-      color: "var(--warn)",
-      words: "AttentionYour first mate needs you to sign in again",
+      color: "var(--accent)",
+      words: "DecisionYour first mate needs you to sign in again",
     });
     expect(chip("payments").color).toBe("var(--accent)");
   });

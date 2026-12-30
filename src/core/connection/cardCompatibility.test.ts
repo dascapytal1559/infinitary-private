@@ -258,8 +258,8 @@ describe("card writer model compatibility", () => {
   });
 });
 
-// The captain's ask (INF-1051): an app card reads Attention only when work is stopped, on the phone
-// too, which reads that from the mark. An older desktop view reads a card strictly, so it is sent
+// A phone built before levels reads an app card without the mark as Attention, a label the captain's
+// plan retires. An older desktop view reads a card strictly, so it is sent
 // the app's own card without it (`card-work-goes-on.md`).
 describe("card work goes on compatibility", () => {
   const card = cardSchema.parse({
@@ -285,6 +285,38 @@ describe("card work goes on compatibility", () => {
     expect(sentTo("ios", [])).toEqual([card]);
     expect(sentTo("macos", ["card-work-goes-on"])).toEqual([card]);
     expect(cardSchema.omit({ workGoesOn: true }).parse(sentTo("macos", [])[0])).toEqual(rest);
+  });
+});
+
+// The captain's plan for one level on every card: an older desktop view reads a card strictly, so it is
+// sent one without its level or its author's High mark (`card-level.md`).
+describe("card level compatibility", () => {
+  const card = cardSchema.parse({
+    id: "card-t1-search",
+    author: "crewmate",
+    priority: 15,
+    title: "The search index is rebuilt",
+    meta: "website",
+    body: "<p>It answers in 40 ms now.</p>",
+    actions: [],
+    status: "ready",
+    createdAt: 1,
+    highCard: true,
+    level: "high",
+  });
+  const sentTo = (system: string, changes: string[]) =>
+    legacyCardSnapshot(
+      [card],
+      cardReadsFor({ protocolVersion: "16.0.0", system, changes }),
+    ) as unknown[];
+
+  it("sends both to a phone and to a view that lists the change, and neither to another", () => {
+    const { highCard: _mark, level: _level, ...rest } = card;
+    expect(sentTo("ios", [])).toEqual([card]);
+    expect(sentTo("macos", ["card-level"])).toEqual([card]);
+    expect(cardSchema.omit({ highCard: true, level: true }).parse(sentTo("macos", [])[0])).toEqual(
+      rest,
+    );
   });
 });
 

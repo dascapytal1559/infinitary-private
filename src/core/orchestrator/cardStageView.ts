@@ -40,7 +40,7 @@ export class CardStageView {
     private readonly cards: ReadonlyMap<string, Card>,
     private readonly stage: CardStage,
     private readonly evidence: CardEvidence,
-    private readonly order: Pick<StackOrder, "sort">,
+    private readonly order: Pick<StackOrder, "sort" | "levelled">,
     private readonly ended: Pick<EndedCards, "noteRead">,
     private readonly ops: CardStageViewOps,
   ) {}
@@ -54,12 +54,12 @@ export class CardStageView {
    */
   taskSnapshot(): Card[] {
     this.evidence.pruneChanges(); // Task flags need only the shown version and order.
-    return this.stagedVersions().map((card) => withAppDecline(card));
+    return this.order.sort(this.stagedVersions()).map((card) => withAppDecline(card));
   }
 
-  /** Each card's shown version in stack order, as its author wrote it. */
+  /** Each card's shown version, as its author wrote it. */
   private stagedVersions(): Card[] {
-    return this.order.sort([...this.cards.values()].map((card) => this.stageVersion(card)));
+    return [...this.cards.values()].map((card) => this.stageVersion(card));
   }
 
   /**
@@ -75,7 +75,7 @@ export class CardStageView {
   private snapshotInProjection(): Card[] {
     const asked = new Map<string, CardAsked | undefined>();
     this.evidence.pruneChanges();
-    return this.stagedVersions().map((staged) => {
+    return this.order.levelled(this.stagedVersions()).map(({ card: staged, level }) => {
       const shown = {
         // Corner words and Done belong to the public view, not graph-free task flags;
         // Decline joins after the change marks, which compare the author's versions.
@@ -92,6 +92,7 @@ export class CardStageView {
         ...shown,
         ...(about ? { asked: about } : {}),
         ...cardHostMarks(this.host.tasks, shown),
+        ...(level === "normal" ? {} : { level }),
         ...(theirs ? { theirs } : {}),
       };
     });

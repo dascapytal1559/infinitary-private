@@ -4,7 +4,6 @@ import type { TaskView } from "@shared/tasks";
 import { useRef } from "react";
 import { useProjectFocus } from "../app/projectFocus";
 import { useShellStore } from "../app/store";
-import { TaskPriorityMark } from "../design/core/TaskPriorityMark";
 import {
   ProjectKeyPart,
   SplitTaskKey,
@@ -154,19 +153,18 @@ export function TaskKeyLink({
  * opens its summary as any key's does; a click or Enter on either - only
  * the captain's own - opens the record in front of the card, never the
  * task's waiting decision, which is this card, and Hide or Esc on the
- * record returns to the card (`openRecord` with `from`). The task's priority
- * mark leads it while the task is open or active.
+ * record returns to the card (`openRecord` with `from`). It carries no
+ * priority mark: the chevrons in a card's head are the card's own level.
  */
 export function CardTaskKey({
   task,
   cardId,
 }: {
-  task: Pick<TaskView, "id" | "key" | "projectId" | "priority" | "status">;
+  task: Pick<TaskView, "id" | "key" | "projectId">;
   cardId: string;
 }) {
   return (
-    <span data-card-task-key="" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-      <TaskPriorityMark task={task} />
+    <span data-card-task-key="" style={{ display: "inline-flex", alignItems: "center" }}>
       <SplitKeyLink
         task={task}
         look="quiet"

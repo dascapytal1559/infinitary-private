@@ -1363,6 +1363,7 @@
   "settingsGeneralNotifyRefusedWindows": "Windows bloquea las notificaciones de Infinitary en esta computadora. Actívalas en Configuración de Windows, en Sistema, Notificaciones.",
   "settingsGeneralNotifyUnread": "Infinitary no pudo leer si macOS muestra sus notificaciones en esta computadora. Revisa Permitir notificaciones en Configuración del Sistema, en Notificaciones, Infinitary.",
   "settingsGeneralNotifyUnreadWindows": "Infinitary no pudo leer si Windows muestra sus notificaciones en esta computadora. Revísalas en Configuración de Windows, en Sistema, Notificaciones.",
+  "settingsGeneralNotifyUrgentHigh": "Tarjetas urgentes y de prioridad alta",
   "settingsGeneralPrivateDetails": "Mostrar datos personales",
   "settingsGeneralPrivateDetailsDescription": "Desactivado cubre los correos, las direcciones de red y las claves con barras grises.",
   "settingsGeneralPrivateDetailsNote": "Para compartir o grabar tu pantalla. Haz clic en una barra para mostrar lo que cubre. Las imágenes no cambian.",

@@ -464,10 +464,11 @@ export class CardEmits {
         );
       }
       const revised = buildEmittedCard(resolved, input, context, existing.createdAt);
-      // Pinning or unpinning is a change; a host raise above the base
+      // Another mark is a change; a host raise above the base
       // priority, which the rebuilt card drops, is not.
       const changed =
         isPriorityCard(existing) !== isPriorityCard(revised) ||
+        existing.highCard !== revised.highCard ||
         existing.title !== revised.title ||
         existing.body !== revised.body ||
         JSON.stringify(existing.actions) !== JSON.stringify(revised.actions) ||
@@ -811,7 +812,11 @@ export function buildEmittedCard(
     author: context.author,
     ...(input.reviewTaskId ? { reviewTaskId: input.reviewTaskId } : {}),
     priority: cardPriority(input),
-    ...(input.priority && context.author === "firstmate" ? { priorityCard: true as const } : {}),
+    ...(input.priority && context.author === "firstmate"
+      ? { priorityCard: true as const }
+      : input.high
+        ? { highCard: true as const }
+        : {}),
     title: input.title,
     meta: context.meta,
     ...(context.model ? { model: context.model } : {}),

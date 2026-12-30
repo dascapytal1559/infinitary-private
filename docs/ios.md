@@ -729,13 +729,11 @@ A card's picks, the words in its field and its queued notes are its draft, which
 Native controls own the head, footer choices and reply field; a body cannot draw over or press them.
 The head draws the Mac's,
 in two parts:
-the top bar holds the kind (Urgent in the danger color,
-Attention in the warning color for words,
-`PhoneTheme.warningWords`,
-Decision for an app card its computer marked `workGoesOn` (`docs/card-authoring.md`, "What an app card reads"),
-and Note for a card with nothing to choose,
+the top bar holds the kind (Decision,
+or Note for a card with nothing to choose,
 the app's own included,
 by the Mac's rule in `PhoneConversation.presentation`),
+the card's level in the task priority chevrons (`PhoneCard.level`; `docs/card-authoring.md`, "A card's level"),
 Review finding,
 the task's key in mono and where the task runs,
 which shortens first on a narrow line,

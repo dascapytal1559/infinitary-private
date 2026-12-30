@@ -1392,6 +1392,7 @@
   "settingsGeneralNotifyRefusedWindows": "Windows blokuje upozornění aplikace Infinitary na tomto počítači. Zapněte je v Nastavení Windows, v části Systém, Oznámení.",
   "settingsGeneralNotifyUnread": "Aplikace Infinitary nezjistila, zda macOS na tomto počítači zobrazuje její upozornění. Zkontrolujte „Povolit oznámení“ v Nastavení systému, v části Oznámení, Infinitary.",
   "settingsGeneralNotifyUnreadWindows": "Aplikace Infinitary nezjistila, zda Windows na tomto počítači zobrazuje její upozornění. Zkontrolujte je v Nastavení Windows, v části Systém, Oznámení.",
+  "settingsGeneralNotifyUrgentHigh": "Karty s naléhavou a vysokou prioritou",
   "settingsGeneralPrivateDetails": "Zobrazovat osobní údaje",
   "settingsGeneralPrivateDetailsDescription": "Vypnutím zakryjete e-maily, síťové adresy a klíče šedými pruhy.",
   "settingsGeneralPrivateDetailsNote": "Pro sdílení nebo nahrávání obrazovky. Kliknutím na pruh zobrazíte, co zakrývá. Obrázky se nemění.",

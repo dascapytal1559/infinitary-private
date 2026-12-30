@@ -457,18 +457,20 @@ extension PhoneCardPane {
             onSent()
         }
     }
+    /// What the card asks, Decision or Note, then its level's chevrons, as the computer's card head draws them.
     var kind: some View {
-        let presentation = PhoneConversation.presentation(card)
-        let attention = !card.isPast && presentation == "attention"
+        let note = PhoneConversation.presentation(card) == "note"
         let ended = !card.isPast && card.value["ended"] != .null
-        let priority = !card.isPast && !ended && card.isPriority
-        return Text(card.isPast ? PhoneMessages.cardPastMark() : ended ? PhoneMessages.uiCardKindEnded() : priority ? PhoneMessages.uiCardKindPriority() : attention ? PhoneMessages.uiCardKindAttention()
-            : presentation == "note" ? PhoneMessages.uiCardKindNote() : PhoneMessages.uiCardKindDecision())
-            .font(.custom("JetBrainsMono-Regular", size: 11, relativeTo: .caption2))
-            .foregroundStyle(priority ? PhoneTheme.danger : attention ? PhoneTheme.warningWords : presentation == "note" || card.isPast ? PhoneTheme.secondary : PhoneTheme.accent)
-            .padding(.horizontal, PhoneTheme.space2).padding(.vertical, 4)
-            .background(PhoneTheme.background, in: RoundedRectangle(cornerRadius: PhoneTheme.controlRadius))
-            .lineLimit(1).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("card-kind")
+        return HStack(spacing: 6) {
+            Text(card.isPast ? PhoneMessages.cardPastMark() : ended ? PhoneMessages.uiCardKindEnded()
+                : note ? PhoneMessages.uiCardKindNote() : PhoneMessages.uiCardKindDecision())
+                .font(.custom("JetBrainsMono-Regular", size: 11, relativeTo: .caption2))
+                .foregroundStyle(note || card.isPast ? PhoneTheme.secondary : PhoneTheme.accent)
+                .padding(.horizontal, PhoneTheme.space2).padding(.vertical, 4)
+                .background(PhoneTheme.background, in: RoundedRectangle(cornerRadius: PhoneTheme.controlRadius))
+                .lineLimit(1).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("card-kind")
+            if let level = card.level { PhoneTaskPriorityMark(level: level) }
+        }
     }
     var ending: String {
         let end = card.endingForWords

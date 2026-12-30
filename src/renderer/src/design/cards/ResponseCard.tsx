@@ -1,3 +1,4 @@
+import type { CardLevel } from "@shared/cardLevel";
 import * as m from "@shared/i18n/messages.generated";
 import type React from "react";
 import { useLayoutEffect, useRef } from "react";
@@ -6,17 +7,20 @@ import { ICON_BUTTON_SIZE } from "../core/IconButton";
 import { ModelChip } from "../core/ModelChip";
 import { useCutWords } from "../core/overflowTitle";
 import { useRestLabel } from "../core/restLabel";
+import { CardLevelMark } from "../core/TaskPriorityMark";
 import { useCardFindField } from "./CardFind";
 import { CardCorner } from "./CardSize";
 
 /**
  * The chrome a card wears, derived from what it is and never declared on
  * the wire (cards/tasks/agents P1, ruling D1 a): `decision` has actions,
- * `note` has none, `attention` is the host's own (the agent-down set);
+ * `note` has none; `attention`, the host's own ask, reads as a decision too,
+ * and stays a name of its own because installed plugins' manifests and an
+ * older home's saved rounds use it;
  * `record` is a task's record; `ended` is a card its author, or its task's
  * close, ended while the captain had it up, which stays until they close it.
  */
-export type ResponseCardKind = "decision" | "note" | "attention" | "priority" | "record" | "ended";
+export type ResponseCardKind = "decision" | "note" | "attention" | "record" | "ended";
 
 /**
  * The design skill's adherence lint (`_adherence.oxlintrc.json`) lists these
@@ -30,6 +34,8 @@ export type ResponseCardProps = {
    * of any kind, such as the conversation (docs/composer.md "The conversation").
    */
   kindChip?: boolean;
+  /** How much the card asks of the person, as chevrons right after the kind chip; Normal draws none. */
+  level?: CardLevel;
   /** Host-owned record header on the same card surface. */
   chrome?: React.ReactNode;
   recordTaskId?: string;
@@ -211,16 +217,9 @@ const cardKinds: Record<ResponseCardKind, { readonly label: string; tone: BadgeT
   },
   attention: {
     get label() {
-      return m.uiCardKindAttention();
+      return m.uiCardKindDecision();
     },
-    tone: "warn",
-  },
-  /** A first-mate card marked urgent (`priorityCard`): pinned first, in place of its kind's chip. */
-  priority: {
-    get label() {
-      return m.uiCardKindPriority();
-    },
-    tone: "danger",
+    tone: "accent",
   },
   /** A task's record (task-system P4): never any card actions; its footer is the host's. */
   record: {
@@ -283,6 +282,8 @@ const CAPTURE_FLOOR = "36px";
 
 /** The room between the head's parts: its chips, its meta line, its corner. */
 const HEAD_GAP = 10;
+/** The kind chip and its level read as one, as a key and its priority mark do. */
+const LEVEL_GAP = 6;
 /**
  * The meta line's last part before the model chip widens its gap from the
  * line's own (one mono space) to the head's, at its end, so a chip that
@@ -293,6 +294,7 @@ const beforeChip: React.CSSProperties = { marginInlineEnd: `calc(${HEAD_GAP}px -
 export function ResponseCard({
   kind = "note",
   kindChip = true,
+  level = "normal",
   chrome,
   recordTaskId,
   title,
@@ -412,6 +414,12 @@ export function ResponseCard({
                   <Badge tone={k.tone} dot style={{ flexShrink: 0 }}>
                     {k.label}
                   </Badge>
+                )}
+                {level !== "normal" && (
+                  // Closer to the chip it belongs to than to what follows.
+                  <span style={{ display: "inline-flex", marginInlineStart: LEVEL_GAP - HEAD_GAP }}>
+                    <CardLevelMark level={level} focusable />
+                  </span>
                 )}
                 {reviewFinding && (
                   <Badge tone="warn" style={{ flexShrink: 0 }}>

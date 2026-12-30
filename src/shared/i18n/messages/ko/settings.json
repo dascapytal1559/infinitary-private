@@ -1305,6 +1305,7 @@
   "settingsGeneralNotifyRefusedWindows": "Windows가 이 컴퓨터에서 Infinitary의 알림을 막고 있어요. Windows 설정의 시스템 › 알림에서 켜세요.",
   "settingsGeneralNotifyUnread": "macOS가 이 컴퓨터에서 Infinitary의 알림을 보여 주는지 읽지 못했어요. 시스템 설정의 알림 › Infinitary에서 알림 허용을 확인하세요.",
   "settingsGeneralNotifyUnreadWindows": "Windows가 이 컴퓨터에서 Infinitary의 알림을 보여 주는지 읽지 못했어요. Windows 설정의 시스템 › 알림에서 확인하세요.",
+  "settingsGeneralNotifyUrgentHigh": "긴급 및 높음 카드",
   "settingsGeneralPrivateDetails": "개인 정보 표시",
   "settingsGeneralPrivateDetailsDescription": "끄면 이메일, 네트워크 주소, 키를 회색 막대로 가려요.",
   "settingsGeneralPrivateDetailsNote": "화면을 공유하거나 녹화할 때 써요. 막대를 클릭하면 가린 내용이 보여요. 이미지는 바뀌지 않아요.",

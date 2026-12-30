@@ -352,6 +352,14 @@ async function textOf(
  * served words it names, waits for the captain's approval.
  */
 const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: string }[] = [
+  // The captain's words for one level on every card, confirmed as a rule: "High notifies them and
+  // never wakes them: it blocks other work, it is news they asked to hear".
+  {
+    intent: "what reaches the captain",
+    rule: "a High card notifies the captain, so only blocking work or news they asked for is marked",
+    home: { command: "infinitary-card-axi", verb: "emit", flag: "--high" },
+    says: "Marks the card High, which notifies the captain and never wakes them: it blocks other work, or it is news they asked to hear.",
+  },
   // INF-14952 part C: "moving a task should not break continuity of anything. it should be
   // almost not perceivable by the user".
   {

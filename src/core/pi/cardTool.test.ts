@@ -207,6 +207,8 @@ describe("createEmitCardTool", () => {
       "id",
       "width",
       "holds_place",
+      // The captain's plan for one level on every card: any author may mark High.
+      "high",
       "reply",
       "answering",
       "expected_revision",

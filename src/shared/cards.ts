@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { afterMergeShownListSchema } from "./afterMerge.ts";
 import { allowYesSchema } from "./allowMenu.ts";
-import { appCardStopsWork } from "./appCards.ts";
 import { sentLineFields, sentPicturesSchema } from "./attachments.ts";
 import { mergeEffectOf } from "./cardActionEffects.ts";
 import { cardAnswersSchema, cardPressInputSchema, cardQuestionsSchema } from "./cardAnswers.ts";
@@ -56,9 +55,9 @@ export {
 /**
  * The card model (decision D-9; cards/tasks/agents P1, captain ruling D1 a):
  * ONE card shape on the wire. There is no `kind`. A card with actions is a
- * decision, a card without is a note, and a card the host itself authored
- * reads as attention when work is stopped until the person acts; the badge
- * is derived (`cardLabel`), never declared by an author.
+ * decision and a card without is a note, whoever wrote it; the badge is
+ * derived (`cardLabel`), never declared by an author. How urgent it is, its
+ * level, stands beside the badge (`cardLevel.ts`).
  *
  * What an action DOES is its `effect` (ruling D2: settle and open are the
  * only host semantics an agent may declare). The host dispatches on the
@@ -544,17 +543,19 @@ export function isPriorityCard(card: Pick<Card, "priorityCard">): boolean {
 
 /**
  * The stack's order, which the core snapshot owns: a priority card first,
- * then card priority, the passed-in task rank of the work a card asks about
- * (0 first), then oldest.
+ * then card priority, a High card ahead of a Normal one inside it, the
+ * passed-in task rank of the work a card asks about (0 first), then oldest.
  */
 export function compareStack<C extends Pick<Card, "priorityCard" | "priority" | "createdAt">>(
   a: C,
   b: C,
   rank: (card: C) => number = () => 0,
+  high: (card: C) => boolean = () => false,
 ): number {
   return (
     Number(isPriorityCard(b)) - Number(isPriorityCard(a)) ||
     b.priority - a.priority ||
+    Number(high(b)) - Number(high(a)) ||
     rank(a) - rank(b) ||
     a.createdAt - b.createdAt
   );
@@ -680,10 +681,16 @@ export const cardSchema = z.strictObject({
   /**
    * The first mate marked the card urgent (`emit_card`'s `priority`;
    * `cards.priority_card`): it sits ahead of every card without it whatever
-   * their `priority`, carries the Urgent chip,
+   * their `priority`, carries the Urgent chevrons,
    * sounds on the Mac and pushes to phones at once. Absent on every other card.
    */
   priorityCard: z.literal(true).optional(),
+  /**
+   * Its author marked the card High (`emit_card`'s `high`;
+   * `cards.priority_card`): one reason of several for `level`, which is what a
+   * view reads. Absent on a card marked urgent and on every other.
+   */
+  highCard: z.literal(true).optional(),
   title: z.string(),
   meta: z.string(),
   /**
@@ -907,12 +914,18 @@ export const cardSchema = z.strictObject({
     .array(z.strictObject({ projectId: z.string(), key: z.string(), taskId: z.string() }))
     .optional(),
   /**
-   * The app's own card that asks for something while work goes on, so it
-   * reads Decision and not Attention (`cardLabel`): what a phone, which holds
-   * no list of the app's cards, reads its kind from. Host-computed on the
+   * On every app card with a button: a phone built before `level` reads one
+   * without it as Attention, a label no card has now. Host-computed on the
    * stage's snapshot, never stored on the row and never an author's.
    */
   workGoesOn: z.literal(true).optional(),
+  /**
+   * How urgent the card is (`cardLevelOf`), drawn as chevrons beside its
+   * badge; absent on a Normal card. Host-computed on the stage's snapshot
+   * from the card, its task's rank and the app's table, never stored on the
+   * row and never an author's (`highCard` is).
+   */
+  level: z.enum(["urgent", "high"]).optional(),
   /** Snapshot-only: the captain has seen an offer in this lifecycle, from card observations. */
   seen: z.boolean().optional(),
   /**
@@ -958,14 +971,11 @@ export function cardPresentation(card: Pick<Card, "author" | "actions">): CardPr
 
 /**
  * The kind a card reads to the person, on its chip and in its notification:
- * what it is (`cardPresentation`), but the app's own card reads Attention
- * only while work is stopped until they act, and Decision for any other ask
- * (`appCards.ts`; FORK.md, "Attention only when work is stopped"). A phone
- * reads the same answer off the wire (`Card.workGoesOn`).
+ * Decision with a button, Note without, whoever wrote it. How urgent it is
+ * stands beside it (`cardLevel.ts`).
  */
-export function cardLabel(card: Pick<Card, "id" | "author" | "actions">): CardPresentation {
-  const is = cardPresentation(card);
-  return is === "attention" && !appCardStopsWork(card.id) ? "decision" : is;
+export function cardLabel(card: Pick<Card, "actions">): Exclude<CardPresentation, "attention"> {
+  return card.actions.length === 0 ? "note" : "decision";
 }
 
 /**

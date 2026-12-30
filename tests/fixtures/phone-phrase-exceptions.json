@@ -69,10 +69,6 @@
       ]
     },
     {
-      "reason": "The fork's Urgent chip on a card is built for the iPhone and iPad only (FORK.md, An urgent card); the fork leaves upstream's Android app as upstream has it, and upstream's Android card bar has no Urgent chip.",
-      "phrases": ["uiCardKindPriority"]
-    },
-    {
       "reason": "The fork's count of new and updated cards beside the pager is built for the iPhone and iPad only (FORK.md, New and updated cards told apart); the fork leaves upstream's Android app as upstream has it, with one count.",
       "phrases": ["uiCardStackNewAndUpdated", "uiCardStackUpdated"]
     },
@@ -256,6 +252,10 @@
     }
   ],
   "android": [
+    {
+      "reason": "The fork reads Decision or Note on every card and drops the Attention label on the iPhone and iPad (FORK.md, One level on every card); the fork leaves upstream's Android app as upstream has it, so its cards still read Attention.",
+      "phrases": ["uiCardKindAttention"]
+    },
     {
       "reason": "Android's review model menu says it is reading the models; iOS's system menu draws its own loading row.",
       "phrases": ["recordModelMenuReading"]

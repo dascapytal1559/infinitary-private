@@ -6,8 +6,8 @@ import type { EmittedCardInput } from "../session/tools";
  * set is refused (docs/card-threads.md, "Shared cards"), on a revision and a
  * reply alike. What a card's script may read is its author's grant, and its
  * author hears what that script chooses; the files it hands the captain are
- * its author's too. holds_place is its author's declaration of how the card
- * takes its place, and asks_again only passes a refusal its author's own
+ * its author's too. holds_place and high are its author's declarations of how
+ * the card takes its place and how much it asks, and asks_again only passes a refusal its author's own
  * question got. So the card keeps its own, and a write naming any is refused
  * rather than having them dropped with no word.
  */
@@ -17,6 +17,7 @@ export function authorOnlyRefusal(card: Card, raw: EmittedCardInput): string | u
     raw.sql?.length && "sql",
     raw.files?.length && "files",
     raw.holdsPlace && "holds_place",
+    raw.high && "high",
     raw.asksAgain && "asks_again",
   ].filter(Boolean);
   if (named.length === 0) return undefined;

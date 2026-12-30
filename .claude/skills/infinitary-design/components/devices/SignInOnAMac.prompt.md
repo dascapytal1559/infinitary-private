@@ -104,7 +104,7 @@ Once that device is signed in to GitHub, "+ GitHub" comes first there and adds a
 Each account has its own row, and an open sign-in is drawn once: under the row it signs in, or at the foot when it adds an account.
 A refused sign-out says why in one `--text-sm --danger` line under its row.
 A server's chip opens the same key form, or GitLab's browser setup, as this computer's own (`components/integrations/IntegrationRow.prompt.md`), its words naming that device ("It stays on Mac mini."); the signed-in host then joins the device's rows as "github.example.com · mona" over "clones and pushes".
-When a project is set to run on a device with no GitHub sign-in, the app raises its own card (chip "Attention"), "Sign in to GitHub on Mac mini": "website runs on Mac mini now.
+When a project is set to run on a device with no GitHub sign-in, the app raises its own card (chip "Decision", High), "Sign in to GitHub on Mac mini": "website runs on Mac mini now.
 Mac mini needs its own GitHub sign-in to clone it and push." and "Its next task waits for it.
 This computer's GitHub sign-in is not sent there.", with one primary "Sign in to GitHub on Mac mini" that opens Integrations with that sign-in started.
 The feed says "website's next task waits for Mac mini's own GitHub sign-in."

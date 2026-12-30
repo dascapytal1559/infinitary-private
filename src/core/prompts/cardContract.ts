@@ -655,7 +655,8 @@ export const CARD_PARAMS = {
   asks_again:
     "Only after a refusal for a question the captain already answered: card names the card it cited, why says what changed.",
   priority:
-    "Marks an urgent card: pinned first, and the captain is notified with sound. Only when something they run is down or being harmed now, or someone has access they should not; the crew tried and cannot fix it without them; and it cannot wait until morning. Or when they asked to be alerted about it. Never otherwise for a passcode, sign-in, approval or finished work. A revision without it unpins.",
+    "Marks the card Urgent, which wakes the captain: pinned first, notified with sound. Only when something they run is down or being harmed now, or someone has access they should not; the crew tried and cannot fix it without them; and it cannot wait until morning. Or when they asked to be woken for it. Never otherwise for a passcode, sign-in, approval or finished work. A revision without it unpins.",
+  high: "Marks the card High, which notifies the captain and never wakes them: it blocks other work, or it is news they asked to hear. Leave it out otherwise: a card that waits on them takes its task's level by itself, and any other is Normal and notifies nobody. A revision without it drops the mark.",
   holds_place:
     "Leave unset unless the card needs continuous attention: true brings it forward on arrival. Choices close at once.",
   reply: "Your short answer in this card's thread, saying what changed where.",

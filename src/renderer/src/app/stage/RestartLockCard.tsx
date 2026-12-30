@@ -51,7 +51,8 @@ export function RestartLockCard({ lock, onDrawn }: { lock: RestartLock; onDrawn:
   useEffect(onDrawn, [onDrawn]);
   return (
     <ResponseCard
-      kind="attention"
+      kind="decision"
+      level="high"
       title={m.secretsRestartTitle({ computer })}
       width="100%"
       minHeight={0}

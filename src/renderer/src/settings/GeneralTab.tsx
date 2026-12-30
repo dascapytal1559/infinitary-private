@@ -761,7 +761,7 @@ export function GeneralTab() {
               }
               disabled={notifications === null}
               options={[
-                { value: "priority", label: m.settingsGeneralNotifyPriority() },
+                { value: "priority", label: m.settingsGeneralNotifyUrgentHigh() },
                 { value: "every", label: m.settingsGeneralNotifyEvery() },
                 { value: "off", label: m.settingsGeneralNotifyOff() },
               ]}

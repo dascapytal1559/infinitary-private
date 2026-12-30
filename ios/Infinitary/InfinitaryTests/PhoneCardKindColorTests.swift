@@ -3,44 +3,44 @@ import XCTest
 @testable import Infinitary
 @testable import InfinitaryKit
 
-/// The captain's ask that an urgent card and Attention stop looking alike (INF-962's approved plan): on the phone, as on
-/// the computer, only the card the first mate marked is red, and Attention is amber on a card's head and on its
-/// conversation tile.
+/// The captain's plan for one level on every card: on the phone, as on the computer, a card reads Decision or Note
+/// whoever wrote it, and the chevrons beside it say how urgent: Urgent's in the warning ink and High's in the grey one.
 @MainActor final class PhoneCardKindColorTests: XCTestCase {
-    func testOnlyAnUrgentCardIsRedAndAttentionIsAmber() throws {
-        XCTAssertEqual(try inks(head(author: "firstmate", urgent: true)), ["danger"])
-        XCTAssertEqual(try inks(head(author: "host", urgent: false)), ["warning"])
-        XCTAssertEqual(try inks(PhoneConversationTile(id: "card-sign-in", title: "", presentation: "attention", taskKey: nil) { _ in }),
-                       ["warning"])
+    func testTheChevronsNotTheLabelSayHowUrgentACardIs() throws {
+        XCTAssertEqual(try inks(head(author: "firstmate", level: "urgent")), ["warning", "accent"])
+        XCTAssertEqual(try inks(head(author: "host", level: "high")), ["accent", "secondary"])
+        XCTAssertEqual(try inks(head(author: "host")), ["accent"])
+        XCTAssertTrue(try pixels(head(author: "host")) == pixels(head(author: "crewmate")),
+                      "the app's request does not read as a crewmate's decision does")
+    }
+
+    /// The same plan on a conversation tile. A computer on an older build still names its saved rounds "attention".
+    func testAConversationTileDrawsAWaitingCardsLevelAndAnOlderAttentionAsADecision() throws {
+        func tile(_ presentation: String, _ level: PhoneTaskList.Priority? = nil) -> some View {
+            PhoneConversationTile(id: "card-sign-in", title: "", presentation: presentation, level: level, taskKey: nil) { _ in }
+        }
+        XCTAssertEqual(try inks(tile("decision", .urgent)), ["warning", "accent"])
+        XCTAssertEqual(try inks(tile("decision", .high)), ["accent", "secondary"])
+        XCTAssertTrue(try pixels(tile("attention")) == pixels(tile("decision")), "an older computer's Attention is not a decision")
     }
 
     /// The captain, on his iPhone, about the app's card that a change merged on its own: "This shouldnt be attention."
     /// A card with nothing to choose is a note whoever wrote it, as on the computer (`cardPresentation`).
     func testAnAppCardWithNothingToChooseReadsAsANote() throws {
-        let app = try head(author: "host", urgent: false, asks: false)
-        XCTAssertEqual(try inks(app), ["note"])
-        XCTAssertTrue(try pixels(app) == pixels(head(author: "firstmate", urgent: false, asks: false)),
+        let app = try head(author: "host", asks: false)
+        XCTAssertEqual(try inks(app), ["secondary"])
+        XCTAssertTrue(try pixels(app) == pixels(head(author: "firstmate", asks: false)),
                       "the app's note does not read as the first mate's does")
     }
 
-    /// The captain's ask (INF-1051): Attention "only when work is stopped until you act … Other app requests read
-    /// Decision", as the computer marks them (`workGoesOn`; `cardLabel`).
-    func testAnAppRequestReadsAsADecisionWhileWorkGoesOn() throws {
-        let request = try head(author: "host", urgent: false, workGoesOn: true)
-        XCTAssertEqual(try inks(request), ["accent"])
-        XCTAssertTrue(try pixels(request) == pixels(head(author: "crewmate", urgent: false)),
-                      "the app's request does not read as a crewmate's decision does")
-    }
-
     /// The kind chip a card's head draws.
-    private func head(author: String, urgent: Bool, asks: Bool = true, workGoesOn: Bool = false) throws -> some View {
+    private func head(author: String, level: String? = nil, asks: Bool = true) throws -> some View {
         var fields: [String: PhoneJSON] = [
             "id": .string("card-kind-\(author)"), "title": .string("The price service is down"), "author": .string(author),
             "body": .string("<p>It stopped at noon.</p>"),
             "actions": .array(asks ? [.object(["id": .string("restart"), "label": .string("Restart it")])] : []),
         ]
-        if urgent { fields["priorityCard"] = .bool(true) }
-        if workGoesOn { fields["workGoesOn"] = .bool(true) }
+        if let level { fields["level"] = .string(level) }
         let session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: "kind", deviceID: "kind", name: "Mac"),
                                       phone: try PhoneIdentity.loadOrCreate())
         let card = try PhoneCard(.object(fields))
@@ -54,7 +54,7 @@ import XCTest
     private func inks(_ view: some View) throws -> [String] {
         let bytes = try pixels(view)
         let palette = PhonePalette.dark
-        return [("danger", palette.danger), ("warning", palette.warning), ("accent", palette.accent), ("note", palette.secondary)].filter { _, ink in
+        return [("danger", palette.danger), ("warning", palette.warning), ("accent", palette.accent), ("secondary", palette.secondary)].filter { _, ink in
             var red = CGFloat(0), green = red, blue = red
             ink.getRed(&red, green: &green, blue: &blue, alpha: nil)
             let wanted = [red, green, blue].map { Int(($0 * 255).rounded()) }

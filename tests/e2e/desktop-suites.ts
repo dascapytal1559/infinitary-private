@@ -66,6 +66,7 @@ export const DESKTOP_SUITES = [
   "card-find.spec.ts",
   "card-gesture-panel-focus.spec.ts",
   "card-leave.spec.ts",
+  "card-levels.spec.ts",
   "card-link-input.spec.ts",
   "card-list-view.spec.ts",
   "card-live-reads.spec.ts",

@@ -1,6 +1,7 @@
 import type { SentFile, SentPictures } from "@shared/attachments";
 import type { DrawnTurn } from "@shared/callShare";
 import type { KeptCall } from "@shared/callWords";
+import { type CardLevel, cardLevel } from "@shared/cardLevel";
 import { type Card, cardLabel, onStage } from "@shared/cards";
 import type {
   ConversationPage,
@@ -30,6 +31,7 @@ import { KeyedText } from "../cards/TaskKey";
 import { cardKindChip, ResponseCard } from "../design/cards/ResponseCard";
 import { Badge } from "../design/core/Badge";
 import { GroupedPills } from "../design/core/GroupedPills";
+import { CardLevelMark } from "../design/core/TaskPriorityMark";
 import { standsAtEnd, useWindowedRows } from "../design/core/windowedRows";
 import { focusWithRing } from "../design/focus";
 import { SpokenMark } from "../design/voice/CallControls";
@@ -227,12 +229,12 @@ function stepTiles(event: KeyboardEvent<HTMLButtonElement>): void {
   if (to) focusWithRing(to);
 }
 
-/** A card the captain acted on, drawn small: its kind's chip, its title and its task's key. */
+/** A card the captain acted on, drawn small: its kind's chip, its level while it waits, its title and its task's key. */
 export function CardTile({
   card,
   onOpen,
 }: {
-  card: Pick<RoundCard, "id" | "title" | "presentation" | "taskKey">;
+  card: Pick<RoundCard, "id" | "title" | "presentation" | "taskKey"> & { level?: CardLevel };
   onOpen: (cardId: string) => void;
 }) {
   const chip = cardKindChip(card.presentation);
@@ -247,6 +249,7 @@ export function CardTile({
       <Badge tone={chip.tone} dot style={{ flexShrink: 0 }}>
         {chip.label}
       </Badge>
+      <CardLevelMark level={card.level ?? "normal"} />
       <span className="conversation-tile-title">{card.title}</span>
       {card.taskKey && <span className="conversation-tile-key">{card.taskKey}</span>}
     </button>
@@ -649,8 +652,13 @@ function answeredCards(rounds: readonly ConversationRound[], waiting: ReadonlySe
   return answered;
 }
 
-function waitingTile(card: Card): Pick<RoundCard, "id" | "title" | "presentation"> {
-  return { id: card.id, title: card.title, presentation: cardLabel(card) };
+function waitingTile(card: Card) {
+  return {
+    id: card.id,
+    title: card.title,
+    presentation: cardLabel(card),
+    level: cardLevel(card),
+  };
 }
 
 function Cards({

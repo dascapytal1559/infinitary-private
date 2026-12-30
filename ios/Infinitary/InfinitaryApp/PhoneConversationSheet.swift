@@ -221,7 +221,8 @@ struct PhoneConversationSheet: View {
                     section(PhoneMessages.shellConversationWaitingOnYou(), id: "waiting") {
                         ForEach(waiting) { card in
                             PhoneConversationTile(id: card.id, title: card.title,
-                                                  presentation: PhoneConversation.presentation(card), taskKey: nil, open: openCard)
+                                                  presentation: PhoneConversation.presentation(card), level: card.level, taskKey: nil,
+                                                  open: openCard)
                             Text(PhoneConversationTime.when(card.value["createdAt"].numeric ?? 0))
                                 .font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                         }
@@ -437,18 +438,23 @@ struct PhoneConversationBubble: Shape {
     }
 }
 
-/// A card the captain acted on, drawn small: its kind's chip, its title and its task's key; the tap opens it on Home.
+/// A card drawn small: its kind's chip, its title and its task's key; the tap opens it on Home. A card still waiting
+/// shows its level too; a round keeps none, since it says what was asked, never how urgent it is now.
 struct PhoneConversationTile: View {
     let id: String
     let title: String
     let presentation: String
+    var level: PhoneTaskList.Priority?
     let taskKey: String?
     let open: (String) -> Void
 
     var body: some View {
         Button { open(id) } label: {
             HStack(spacing: PhoneTheme.space2) {
-                chip
+                HStack(spacing: 6) {
+                    chip
+                    if let level { PhoneTaskPriorityMark(level: level) }
+                }
                 Text(title).font(PhoneFont.callout).foregroundStyle(PhoneTheme.text).lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let taskKey { Text(taskKey).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted) }
@@ -460,9 +466,10 @@ struct PhoneConversationTile: View {
     }
 
     private var chip: some View {
-        let tone = presentation == "decision" ? PhoneTheme.accent : presentation == "attention" ? PhoneTheme.warningWords : PhoneTheme.muted
-        let words = presentation == "decision" ? PhoneMessages.uiCardKindDecision()
-            : presentation == "attention" ? PhoneMessages.uiCardKindAttention() : PhoneMessages.uiCardKindNote()
+        // A computer on an older build still names a round's card "attention": it asked for a choice.
+        let note = presentation == "note"
+        let tone = note ? PhoneTheme.muted : PhoneTheme.accent
+        let words = note ? PhoneMessages.uiCardKindNote() : PhoneMessages.uiCardKindDecision()
         return HStack(spacing: 4) {
             Circle().fill(tone).frame(width: 6, height: 6)
             Text(words).font(PhoneFont.micro).foregroundStyle(tone)

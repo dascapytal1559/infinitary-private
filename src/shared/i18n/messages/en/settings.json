@@ -1334,6 +1334,7 @@
   "settingsGeneralNotifyRefusedWindows": "Windows is blocking Infinitary's notifications on this computer. Turn them on in Windows Settings, under System, Notifications.",
   "settingsGeneralNotifyUnread": "Infinitary could not read whether macOS shows its notifications on this computer. Check Allow notifications in System Settings, under Notifications, Infinitary.",
   "settingsGeneralNotifyUnreadWindows": "Infinitary could not read whether Windows shows its notifications on this computer. Check them in Windows Settings, under System, Notifications.",
+  "settingsGeneralNotifyUrgentHigh": "Urgent and High cards",
   "settingsGeneralPrivateDetails": "Show personal details",
   "settingsGeneralPrivateDetailsDescription": "Off covers emails, network addresses and keys with gray bars.",
   "settingsGeneralPrivateDetailsNote": "For sharing or recording your screen. Click a bar to show what it covers. Pictures are not changed.",

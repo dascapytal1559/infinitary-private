@@ -880,7 +880,10 @@ The version that did not start on that computer is never sent there again, by it
 
 ### The card that asks for it
 
-The app raises one Attention card per computer that runs work, is connected on an older Infinitary than this Mac's and was not updated by itself (above; words in `src/shared/deviceUpdateNudge.ts`; design skill `components/devices/UpdateNudge`).
+The app raises one card per computer that runs work,
+is connected on an older Infinitary than this Mac's and was not updated by itself (above;
+words in `src/shared/deviceUpdateNudge.ts`;
+design skill `components/devices/UpdateNudge`).
 A computer on a newer Infinitary, or out of reach, gets none; one that goes out of reach takes its card down without memory.
 The card is "Update Infinitary on Mac mini": both versions, what the gap costs only while it costs something (no new work, or "still takes work"), and how Update it reaches that computer.
 For a computer that takes the package install order, it says that Update it asks for the password of its account there in Devices, then installs the new package over this connection, with no Remote Login.

@@ -40,8 +40,8 @@ Consequences:
 - A card presentation's chrome and body policy is a manifest row,
   read by the card layer through `describeCardKind` with the presentation it derived (`cardLabel` in `src/shared/cards.ts`:
   actions = decision,
-  a host author's that stops work = attention,
   none = note;
+  the card layer still knows the name `attention` from before one level on every card, and draws it as a decision;
   an undescribed name gets the neutral note dress,
   never a crash).
   A row says only how a STREAMING body is shown; there is no body profile since the sanitizer was removed (captain decision, 2026-09-15).

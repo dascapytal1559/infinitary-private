@@ -161,6 +161,8 @@ export type EmittedCardInput = {
   holdsPlace?: boolean;
   /** The first mate's `priority`: the card takes the priority band and holds its place. */
   priority?: boolean;
+  /** Any author's `high`: the card is High whatever its task's rank (`Card.highCard`). */
+  high?: boolean;
   /** The author's short answer to the captain's reply in this card's thread (`reply` on the tool). */
   reply?: string;
   /** A crewmate's `reply` is a progress note: the captain's reply keeps waiting (INF-2884). */

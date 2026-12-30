@@ -1,10 +1,10 @@
 import { CARD_LEAVE, wordedNoteDone } from "@shared/cardLeave";
+import { type CardLevel, cardLevel } from "@shared/cardLevel";
 import {
   type Card,
   cardLabel,
   cardPresentation,
   firstmateOwnCard,
-  isPriorityCard,
   unreadKind,
 } from "@shared/cards";
 import { endedAsideCornerOf } from "@shared/endedCard";
@@ -19,7 +19,7 @@ import { Badge, type BadgeTone } from "../../design/core/Badge";
 import { IconButton } from "../../design/core/IconButton";
 import { useRestLabel } from "../../design/core/restLabel";
 import { StatusDot } from "../../design/core/StatusDot";
-import { TaskPriorityMark } from "../../design/core/TaskPriorityMark";
+import { CardLevelMark } from "../../design/core/TaskPriorityMark";
 import { UnreadMark } from "../../design/core/UnreadMark";
 import { TaskKeyText } from "../../design/panel/TaskKey";
 import { endedUnsent } from "../cardDrafts";
@@ -89,7 +89,7 @@ function arrived(at: number, now = Date.now()): string {
 }
 
 /** A held view's row: its own heading as the title, and the task it shows, if any. */
-function heldHeading(entry: StackEntry): Omit<RowFacts, "chip" | "projects"> {
+function heldHeading(entry: StackEntry): Omit<RowFacts, "chip" | "level" | "projects"> {
   const task = (id: string | undefined) => (id ? taskKeyIndex.byId(id) : undefined);
   const of = (heading: string, id: string | undefined) => ({
     key: task(id)?.key ?? "",
@@ -407,25 +407,24 @@ type RowFacts = {
   /** A first mate card's projects' keys, read before its key (#311). */
   projects?: readonly string[];
   title: string;
-  /** The task it shows, for its priority mark; none for a card about no task. */
-  about?: { priority: number; status: string } | undefined;
+  level: CardLevel;
 };
 
 /**
- * What a card's row says: its kind, its task's key or the first mate after
+ * What a card's row says: its kind and level, its task's key or the first mate after
  * the projects it is about, and its own title.
  */
 function useCardRow(card: Card): RowFacts {
   const task = useCardTask(card);
   const firstmate = firstmateOwnCard(card);
   return {
-    chip: cardKindChip(card.ended ? "ended" : isPriorityCard(card) ? "priority" : cardLabel(card)),
+    chip: cardKindChip(card.ended ? "ended" : cardLabel(card)),
     key: firstmate ? m.crewmateFirstmate() : (task?.key ?? ""),
     ...(firstmate && card.projects
       ? { projects: card.projects.map((project) => project.key) }
       : {}),
     title: card.title,
-    about: firstmate ? undefined : (task ?? undefined),
+    level: cardLevel(card),
   };
 }
 
@@ -455,14 +454,16 @@ function RowKey({ facts }: { facts: Pick<RowFacts, "key" | "projects"> }) {
 }
 
 /**
- * The slot at the head of a row's key cell holding the priority mark of the
- * task it is about (design skill TaskPriorityMark). Every row draws the slot
+ * The slot between a row's kind chip and its key holding the card's level
+ * (design skill ResponseCard, "The level"). Every row draws the slot
  * and `cardList.css` gives it room only while some row holds a mark, so keys
  * and titles stay in line down the list.
  */
-function RowPriority({ facts }: { facts: Pick<RowFacts, "about"> }) {
+function RowLevel({ level }: { level: CardLevel }) {
   return (
-    <span data-list-row-mark="">{facts.about && <TaskPriorityMark task={facts.about} />}</span>
+    <span data-list-row-mark="">
+      <CardLevelMark level={level} />
+    </span>
   );
 }
 
@@ -687,7 +688,7 @@ function ListRow({
           color: "var(--fg-3)",
         }}
       >
-        <RowPriority facts={facts} />
+        {!held && <RowLevel level={card.level} />}
         <RowKey facts={facts} />
       </span>
       <span style={{ ...ellipsis, fontSize: "var(--text-sm)" }}>
@@ -808,7 +809,7 @@ function AsideRow({
           color: "var(--fg-3)",
         }}
       >
-        <RowPriority facts={row} />
+        <RowLevel level={row.level} />
         <RowKey facts={row} />
       </span>
       <span style={{ ...ellipsis, fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>

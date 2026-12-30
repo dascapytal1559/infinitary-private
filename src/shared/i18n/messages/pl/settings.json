@@ -1392,6 +1392,7 @@
   "settingsGeneralNotifyRefusedWindows": "Windows blokuje powiadomienia Infinitary na tym komputerze. Włącz je w Ustawieniach systemu Windows, w sekcji System, Powiadomienia.",
   "settingsGeneralNotifyUnread": "Nie udało się odczytać, czy macOS pokazuje powiadomienia Infinitary na tym komputerze. Sprawdź opcję „Włącz powiadomienia” w Ustawieniach systemowych, w sekcji Powiadomienia, Infinitary.",
   "settingsGeneralNotifyUnreadWindows": "Nie udało się odczytać, czy Windows pokazuje powiadomienia Infinitary na tym komputerze. Sprawdź je w Ustawieniach systemu Windows, w sekcji System, Powiadomienia.",
+  "settingsGeneralNotifyUrgentHigh": "Karty pilne i o wysokim priorytecie",
   "settingsGeneralPrivateDetails": "Pokazuj dane osobowe",
   "settingsGeneralPrivateDetailsDescription": "Wyłączenie zakrywa adresy e-mail, adresy sieciowe i klucze szarymi paskami.",
   "settingsGeneralPrivateDetailsNote": "Do udostępniania lub nagrywania ekranu. Kliknij pasek, aby pokazać, co zakrywa. Obrazy się nie zmieniają.",

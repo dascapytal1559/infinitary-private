@@ -1,5 +1,6 @@
 How the first mate communicates: a card, never a chat bubble.
-ONE card shape; the chip is derived from what the card is, never declared: `decision` (chip "Decision", accent) has actions and asks the user to choose; `note` (chip "Note", neutral) has none and states a fact; `attention` (chip "Attention", warn) is the app's own card when work is stopped until the user acts, and its other requests, such as changing a project setting or updating a computer, read `decision` - a provider needs sign in, the first mate is out of quota or hit an error, or a crewmate has stayed stuck through a nudge and two unanswered wakes (the stall card: "<task> has been stuck for 1h 20m", with Nudge, Back to backlog and a danger Discard); every attention card has a reply row the first mate answers, and one shown while the first mate is down keeps the reply and stays up until the first mate is back and answers it; plus `priority` (chip "Urgent", danger) - an urgent card, one the first mate marked `priority`, pinned above every other card, which draws this chip in place of its kind's and is the only red chip; plus `record` - a task's record (status pill in the task record card; body `TaskRecord`; never any card actions - its footer is the host's action bar, a lead sentence then Drop task and the one next step, Start / Continue / Show the card, and put in, discard and keep stay on cards).
+ONE card shape; the chip is derived from what the card is, never declared: `decision` (chip "Decision", accent) has actions and asks the user to choose; `note` (chip "Note", neutral) has none and states a fact; the app's own cards read the same way, and each keeps a reply row the first mate answers, one shown while the first mate is down staying up until the first mate is back and answers it (the stall card: "<task> has been stuck for 1h 20m", with Nudge, Back to backlog and a danger Discard); plus `record` - a task's record (status pill in the task record card; body `TaskRecord`; never any card actions - its footer is the host's action bar, a lead sentence then Drop task and the one next step, Start / Continue / Show the card, and put in, discard and keep stay on cards).
+How urgent a card is, its level says, never its chip ("The level" below).
 A card the first mate writes is its own: its head says “first mate”, even when its buttons act on a task, and it names the tasks it is about in its words, where each key is a link.
 Before “first mate” its head names the projects of those tasks as project parts, `INF · DOP · first mate`, the first two then `+1` (`../core/TaskKey`, "The card's own key"), so its project reads at a glance as a crewmate card's does.
 A card the app writes about a task - a required action, a closing note, a stuck task - names that task after its key.
@@ -385,7 +386,7 @@ Enter goes to the next match and Shift+Enter to the previous one; the current ma
 One Escape, or Close, closes the field, clears the highlights and gives focus back: to what had it before ⌘F, or to the card menu when Find was picked from it (`docs/keyboard.md`, "Finding in the shown card").
 
 **Maximize.**
-Every card on the stage - a decision, a note, an attention card, a task's record, a past card, a panel's card such as the task board, and a task's browser where the build offers it - carries one size control immediately before its minimize minus, after the card menu where there is one: an `IconButton` with outward diagonal arrows (Lucide `maximize-2`), labelled `Maximize card`.
+Every card on the stage - a decision, a note, a task's record, a past card, a panel's card such as the task board, and a task's browser where the build offers it - carries one size control immediately before its minimize minus, after the card menu where there is one: an `IconButton` with outward diagonal arrows (Lucide `maximize-2`), labelled `Maximize card`.
 While the card is maximized the same control reads `Restore card`, with inward arrows (Lucide `minimize-2`); the minus keeps its presentation-only meaning.
 Maximized, the card takes the window's height and the room between the open side panels: the window's width less the docked panels' room and 16 px at each side, with no width of its own and no drag, from 16 px under the top bar to 16 px above the window's bottom, less a 40 px lane whenever the stack draws one under it, for the pager or the view switch, so a lone card keeps its switch whole above the window's bottom.
 The panels stay beside it while that room keeps a Full card's 1,040 px; under it they fold, as for a wide card on the stage, and the card takes the window's width less 16 px at each side, as it does with no panel open.
@@ -421,6 +422,15 @@ A record, a past card, a panel's card and Settings draw no moon, and iPhone and 
 The shared surface is opaque `--bg-2`, no backdrop blur, a `--line-1` border and the unchanged card shadow, in both themes.
 Legacy `--acrylic-*` tokens alias these values.
 A task record supplies its host header and lifecycle footer to the same surface and scroller, with no thread/reply row.
+
+## The level
+
+Every card has one level, Urgent, High or Normal, drawn as the task priority chevrons right after the chip, 6 px from it (`CardLevelMark`, `../core/TaskPriorityMark`): two up in `--warn` for Urgent, one up in `--fg-2` for High, nothing for Normal.
+The mark is the same after the chip on a card's head, in the card list's row, on a waiting card's tile in the conversation, in the phone layout, and on the iPhone and iPad.
+Its word, Urgent or High, is its accessible name and shows on rest; no chip says it, and no chip is red.
+It is the card's level and never the task's own priority mark: a card's view draws one chevron mark, and the task's stays in Tasks, on the task's record and on a past card.
+An ended card, a past card and a conversation round show none: nothing waits.
+Which card has which level is `docs/card-authoring.md`, "A card's level".
 
 ## A card's camera and microphone
 
@@ -531,7 +541,7 @@ When the merge goes through, each step becomes its task, or starts the task it n
 
 Every card has one leaving control, the neutral Lucide minus after Maximize, with its installed key hint (default ⇧⌘M).
 `src/shared/cardLeave.ts` owns its label and rest words, and `docs/card-authoring.md` carries the checked table.
-Decisions, attention cards and notes stay open under Waiting on you, and the window’s own panels hide.
+Decisions and notes stay open under Waiting on you, and the window’s own panels hide.
 The minus never decides, reads a note, refuses consent or ends a task; ending is a named button.
 A note leaves through its own footer button, Done or Got it; the host never completes an answer by time.
 The separate Close command retires; unsent picks and words stay on a put-away decision without a warning question.

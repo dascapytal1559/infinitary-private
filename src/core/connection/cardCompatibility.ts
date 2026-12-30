@@ -307,6 +307,8 @@ export const BRING_BACK_NOTE = contractChange("bring-back-note");
 export const CARD_WRITER_MODEL = contractChange("card-writer-model");
 /** `Card.workGoesOn` (`card-work-goes-on.md`). */
 export const CARD_WORK_GOES_ON = contractChange("card-work-goes-on");
+/** `Card.level` and `Card.highCard` (`card-level.md`). */
+export const CARD_LEVEL = contractChange("card-level");
 
 /**
  * A past card for its reader, which reads it strictly: one whose hello does not list
@@ -907,6 +909,8 @@ export type CardReads = {
   appNote?: boolean;
   /** Whether the view reads `Card.workGoesOn` (`CARD_WORK_GOES_ON`). */
   workGoesOn?: boolean;
+  /** Whether the view reads `Card.level` and `Card.highCard` (`CARD_LEVEL`). */
+  level?: boolean;
 };
 
 function askedFor(asked: unknown, readsAskedReplied: boolean): unknown {
@@ -947,6 +951,8 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       modelId,
       writtenAt,
       workGoesOn,
+      level,
+      highCard,
       actions,
       asked,
       appNote,
@@ -958,6 +964,8 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       ...(reads.writerModel && modelId !== undefined ? { modelId } : {}),
       ...(reads.writerModel && writtenAt !== undefined ? { writtenAt } : {}),
       ...(reads.workGoesOn && workGoesOn !== undefined ? { workGoesOn } : {}),
+      ...(reads.level && level !== undefined ? { level } : {}),
+      ...(reads.level && highCard !== undefined ? { highCard } : {}),
       ...(priorityCard === undefined
         ? {}
         : reads.priorityCard
@@ -1012,7 +1020,8 @@ function readsEveryCardField(reads: CardReads): boolean {
     reads.priorityCard === true &&
     reads.writerModel === true &&
     reads.appNote === true &&
-    reads.workGoesOn === true
+    reads.workGoesOn === true &&
+    reads.level === true
   );
 }
 

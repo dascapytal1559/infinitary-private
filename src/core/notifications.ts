@@ -7,6 +7,7 @@ import {
   NON_COPY,
   textOf,
 } from "@shared/cardHeadings";
+import { CARD_LEVELS, type CardLevel, cardLevel } from "@shared/cardLevel";
 import {
   type Card,
   type CardMessage,
@@ -39,10 +40,17 @@ export type CardNotifierOptions = {
   /**
    * Shows one notification (Electron Notification behind this, or a phone's
    * push, `./phonePush.ts`); its click opens `cardId`. `kind` says whether
-   * the card is new (or newly marked priority) or its author answered the
+   * the card is new (or newly raised) or its author answered the
    * captain's reply.
    */
   show: (notification: CardNotice) => void;
+  /**
+   * The level a card already shown alerts again at when it rises to it: its
+   * own (`cardLevel`) on a computer, whose first notice of a Normal card may
+   * have been left out by its setting. A phone passes Urgent alone, since it
+   * heard the card when it arrived.
+   */
+  raises?: (card: Card) => CardLevel;
   /**
    * What the record knows about a card that the card itself does not carry
    * (`NoticeFacts`); absent where nothing is known, as in a view of another
@@ -78,6 +86,8 @@ export type CardNotice = {
    * goes to the phone at once, not held while someone is at a computer.
    */
   priority?: true;
+  /** A new or newly High card: a computer that shows only Urgent and High cards posts it, with no sound. */
+  high?: true;
   /**
    * A new card asking to approve a use of a secret: like a priority card it
    * goes to the phone at once, but it is no priority card, so it is worded,
@@ -108,11 +118,10 @@ export class CardNotifier {
    */
   private away = new Set<string>();
   /**
-   * Cards already met with the priority mark, so the mark alerts once a card:
-   * a first mate's revision without `priority` takes it away, and a later one
-   * puts it back.
+   * The highest level each card was met at, so a level alerts once a card: a
+   * revision or its task's rank may lower it, and a later one raise it again.
    */
-  private readonly marked = new Set<string>();
+  private readonly met = new Map<string, CardLevel>();
   /** Ended cards standing in for a closing note, each already offered as one. */
   private notes = new Set<string>();
   private primed = false;
@@ -142,14 +151,17 @@ export class CardNotifier {
       const before = this.seen.get(card.id);
       this.seen.set(card.id, { waiting: card.awaiting !== undefined });
       const shown = before !== undefined || this.away.has(card.id);
-      const raised = shown && isPriorityCard(card) && !this.marked.has(card.id);
-      if (isPriorityCard(card)) this.marked.add(card.id);
+      const level = (this.options.raises ?? cardLevel)(card);
+      const rises =
+        CARD_LEVELS.indexOf(level) < CARD_LEVELS.indexOf(this.met.get(card.id) ?? "normal");
+      const raised = shown && rises;
+      if (rises) this.met.set(card.id, level);
       if (!this.primed) continue;
-      // A new card, an answered reply or a shown card newly marked priority is
+      // A new card, an answered reply or a shown card at a higher level is
       // news; a body update alone is not.
       const answered = before?.waiting === true && card.awaiting === undefined;
       if (before !== undefined && !answered && !raised) continue;
-      // Only a new card carries the priority alert (`noticeFor`), so a raise is one.
+      // Only a new card carries its level's alert (`noticeFor`), so a raise is one.
       const kind = raised || !shown ? "card" : "reply";
       // Infinitary's own note asks nothing of the person when it arrives
       // (#656), though the first mate's answer to a reply under it does:
@@ -165,8 +177,8 @@ export class CardNotifier {
     }
     // Kept while a card is off the stage; a closed card's id starts over.
     const open = new Set(cards.filter((entry) => !entry.ended).map((entry) => entry.id));
-    for (const id of this.marked) {
-      if (!open.has(id)) this.marked.delete(id);
+    for (const id of this.met.keys()) {
+      if (!open.has(id)) this.met.delete(id);
     }
     this.away = away;
     this.primed = true;
@@ -185,7 +197,7 @@ export class CardNotifier {
   forget(): void {
     this.seen.clear();
     this.away.clear();
-    this.marked.clear();
+    this.met.clear();
     this.notes.clear();
     this.primed = false;
   }
@@ -210,6 +222,7 @@ export function noticeFor(
     cardId: card.id,
     ...noticeWords(card, kind, facts),
     ...(kind === "card" && isPriorityCard(card) ? { priority: true as const } : {}),
+    ...(kind === "card" && cardLevel(card) === "high" ? { high: true as const } : {}),
     ...(kind === "card" && asksForSecretUse(card) ? { approval: true as const } : {}),
   };
 }
@@ -248,9 +261,7 @@ function askWord(card: Card, kind: CardNotice["kind"]): string {
   if (card.actions.some((action) => mergeEffectOf(action))) return m.noticeReadyToMerge();
   if (isStoryNote(card)) return m.mergesOnItsOwn();
   if (kind === "reply") return m.noticeReply();
-  const presentation = cardLabel(card);
-  if (presentation === "decision") return m.uiCardKindDecision();
-  return presentation === "attention" ? m.uiCardKindAttention() : m.uiCardKindNote();
+  return cardLabel(card) === "decision" ? m.uiCardKindDecision() : m.uiCardKindNote();
 }
 
 /**

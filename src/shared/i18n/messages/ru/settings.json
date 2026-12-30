@@ -1392,6 +1392,7 @@
   "settingsGeneralNotifyRefusedWindows": "Windows блокирует уведомления Infinitary на этом компьютере. Включите их в Параметрах Windows › Система › Уведомления.",
   "settingsGeneralNotifyUnread": "Infinitary не удалось прочитать, показывает ли macOS его уведомления на этом компьютере. Проверьте «Допуск уведомлений» в Системных настройках › Уведомления › Infinitary.",
   "settingsGeneralNotifyUnreadWindows": "Infinitary не удалось прочитать, показывает ли Windows его уведомления на этом компьютере. Проверьте их в Параметрах Windows › Система › Уведомления.",
+  "settingsGeneralNotifyUrgentHigh": "Срочные карточки и высокий приоритет",
   "settingsGeneralPrivateDetails": "Показывать личные данные",
   "settingsGeneralPrivateDetailsDescription": "Если выключено, адреса почты, сетевые адреса и ключи закрыты серыми полосами.",
   "settingsGeneralPrivateDetailsNote": "Для показа или записи экрана. Нажмите на полосу, чтобы увидеть, что под ней. Изображения не меняются.",

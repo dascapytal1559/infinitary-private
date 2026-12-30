@@ -481,9 +481,10 @@ describe("host cards", () => {
     cards.dispose();
   });
 
-  // The captain's ask (INF-1051): an app card reads Attention only when work is
-  // stopped until they act. A phone reads which from this mark (`Card.workGoesOn`).
-  it("marks the app's requests that leave work going, and none that stop it or ask nothing", () => {
+  // The captain's plan for one level on every card: Attention stops being a
+  // label. A phone built before levels reads it off an app card without this
+  // mark (`Card.workGoesOn`), so each one with a button carries it.
+  it("marks each app card with a button for an older phone, and none that asks nothing", () => {
     const { make, tasks } = setup();
     seedTask(tasks, { id: "t1", title: "Build it", status: "idle" });
     const cards = make();
@@ -507,7 +508,7 @@ describe("host cards", () => {
     );
     expect(cards.snapshot().map((card) => [card.id, card.workGoesOn])).toEqual(
       expect.arrayContaining([
-        [FIRSTMATE_SIGN_IN_CARD_ID, undefined],
+        [FIRSTMATE_SIGN_IN_CARD_ID, true],
         ["card-project-change-t1", true],
         ["card-landed-1", undefined],
         [asked, undefined],

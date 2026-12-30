@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { appCardLevel } from "@shared/appCards";
 import { cardLabel } from "@shared/cards";
 import { INBOX_WORDS } from "@shared/integrations";
 import type { DecisionRecord } from "@shared/provenance";
@@ -278,8 +279,10 @@ describe("the inbox", () => {
     inbox.door.oldNameRan("/scripts/deploy");
     expect(raised).toHaveLength(1);
     const [card] = raised;
-    // The captain's ask (INF-1051): it stops no work, so it reads Decision; and their title on it.
-    expect(card && cardLabel({ ...card, author: "host" })).toBe("decision");
+    // The captain's ask (INF-1051), kept by the plan for one level on every card: it asks for a
+    // decision and stops no work, so it notifies nobody; and their title on it.
+    expect(card && cardLabel(card)).toBe("decision");
+    expect(card && appCardLevel(card.id)).toBe("normal");
     expect(card?.title).toBe(INBOX_WORDS.oldNameWarning.title);
     expect(card?.body).toContain("/scripts/deploy");
     expect(card?.body).toContain(INFINITARY_COMMAND);

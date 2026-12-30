@@ -58,28 +58,43 @@ What a card *is* follows from what it carries, and the host derives the chrome f
 |---|---|---|
 | actions | a **decision** (the "Decision" chip) | where the work stands, a one-sentence answer, then evidence and choices that each say what follows - or a working preview |
 | no actions | a **note** (the "Note" chip) | a semantic HTML fragment: a needed fact and the crew's next step |
-| actions, authored by the app itself | **attention** when work is stopped until the captain acts, else a **decision** ("What an app card reads") | the host's own copy |
 
-### What an app card reads
+The app's own cards read the same way;
+how urgent any card is, its level says.
 
-An app card with a button reads **Attention** only when work is stopped until the captain acts,
-and **Decision** when it only asks for something while work goes on;
-one with no button is a **Note** (FORK.md,
-"Attention only when work is stopped").
+### A card's level
 
-- **Attention:** a sign-in, no allowance left, a stuck, failed or refused task, a paused or failed first mate, a message that got no answer, and a secret or a write a task waits on.
-- **Decision:** a change the first mate proposes in Settings, a project, a computer, a plugin or a runbook, an app update, and any other offer.
+Every card has one level, Urgent, High or Normal,
+drawn as the task priority chevrons beside its chip:
+two for Urgent, one for High, none for Normal (FORK.md, "One level on every card").
+`cardLevelOf` (`src/shared/cardLevel.ts`) is the one rule, read when the stack is sent:
 
-`APP_CARD_LABELS` (`src/shared/appCards.ts`) lists every kind by the start of its card's id,
-and `cardLabel` (`src/shared/cards.ts`) is the one rule the window,
-the conversation and the notifications read.
-A phone holds no list:
-the computer marks each app card that leaves work going (`Card.workGoesOn`,
-stamped in `cardHostMarks`),
-and a phone reads an app card with a button and no mark as Attention,
-as an older computer sends it.
-A new kind of app card chooses its label on purpose: every test refuses one with a button and no row (`checkAppCard`, `tests/helpers/appCardsChoose.ts`), and in the running app it reads Decision.
-Only the words, color and icon of the label follow this rule: what the app does with its own cards and the words agents read still go by who wrote the card (`cardPresentation`).
+| level | which cards | what a computer posts |
+|---|---|---|
+| **Urgent** | its author marked it (`Card.priorityCard`), which only the first mate may | a notification with sound |
+| **High** | its author marked it (`Card.highCard`, any author's `high: true`); or it has a button and its task ranks High or Urgent; or it is an app card with a button whose row says High | a notification without sound |
+| **Normal** | every other card, and every ended one | nothing |
+
+The computer sends the level above Normal on the card (`Card.level`),
+and every view reads it through `cardLevel`.
+A card's task is the one its place in the stack already ranks by (`StackOrder`),
+so a task's new priority changes its waiting cards' level at once.
+The words that tell an author when to mark a card are `CARD_PARAMS.priority` and `CARD_PARAMS.high` (`src/core/prompts/cardContract.ts`).
+
+Inside one kind of card, High comes before Normal; an Urgent card comes before every other (`compareStack`, `src/shared/cards.ts`).
+
+### An app card's level
+
+`APP_CARD_LEVELS` (`src/shared/appCards.ts`) gives every kind of app card its level, by the start of its card's id:
+
+- **High:** a sign-in, no allowance left, a stuck, failed or refused task, a paused or failed first mate, a message that got no answer, and a secret or an integration's action a task waits on.
+- **Normal:** a change the first mate proposes in Settings, a project, a computer, a plugin or a runbook, an app update, and any other offer.
+
+None is Urgent, and an app card about a High or Urgent task is High whatever its row says.
+A new kind of app card chooses its level on purpose: every test refuses one with a button and no row (`checkAppCard`, `tests/helpers/appCardsChoose.ts`), and in the running app it is Normal.
+What the app does with its own cards and the words agents read still go by who wrote the card (`cardPresentation`).
+A phone built before levels reads an app card with a button and no `Card.workGoesOn` as Attention,
+so the computer marks every one of them (`cardHostMarks`).
 
 One general rule shapes every card and decides between the first two:
 every card is written for a captain who has forgotten its work,
@@ -2253,8 +2268,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `cardSchema` is strict with no `kind` and carries `author` (crewmate | firstmate | host);
   the chip is derived (`cardLabel`:
   none = note,
-  actions = decision,
-  and a host author's = attention when it stops work) and the store's `kind` column is history (new rows write `card`).
+  actions = decision) and the store's `kind` column is history (new rows write `card`).
   An action's `effect` is the only host semantics - `settle {merge|discard}` (merge resolved by the task's posture in `mergeModeFor`, so no agent learns merge-pr from land), `open {settings|subscriptions}` (and `open {browser}` on a crewmate's request card, `docs/task-browser.md` "Asking for help"), and the host's own `host` ops on the agent-down cards - and `CardActions.act` dispatches on it, never on an action id; an agent card's action with no effect is a reply to its author, while a host alert's effect-free Keep waiting closes that alert without steering an author.
   There is no author-supplied Keep button because the minus puts the card aside without ending work.
   A card body has NO sanitizer (captain decision 2026-09-15, direction C; review in `docs/live-prototype-security.md`, authoring in `docs/card-authoring.md`): it renders verbatim and the boundary is the sandbox, the frame CSP (`default-src 'none'`, every script by hash, `img-src data: app-frame:` - the body's own pictures and the host's verified copies) and the host's bridge validation - measured end to end by `tests/e2e/card-containment.spec.ts`, which is the corpus the deleted allowlists used to be tested against.
@@ -2573,7 +2587,7 @@ The native phone reader shows the same label without running the body or offerin
 Every card has one leaving control, the minimize minus, after Maximize (INF-1879, direction C).
 `src/shared/cardLeave.ts` owns its icon, label, rest words and operation; the core puts that corner on every live card, and the window reads the table for its own panels.
 The phone draws the received corner and uses generated fallback words with an older core; a client without the corner uses the older safe minimize request instead of its destructive close.
-A decision or attention card stays open under Waiting on you and comes back when its author changes it.
+A decision card stays open under Waiting on you and comes back when its author changes it.
 A note stays open too, and its task stays under Waiting on you until the captain presses the note's own footer button (INF-2794).
 That button is Done on the answer note of an active answer task,
 with a hint that it closes the task when it will,

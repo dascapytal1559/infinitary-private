@@ -96,6 +96,29 @@ describe("which cards this computer notifies for", () => {
     ]);
   });
 
+  // The captain's plan for one level on every card: Urgent with sound, High without, Normal none.
+  it("posts a High card without sound under Urgent and High cards, and a Normal one never", () => {
+    const { settings, notifier, posted } = computer();
+    const high: Card = { ...decision, id: "search", level: "high" };
+    const urgent: Card = { ...incident, level: "urgent" };
+    const arrive = () => {
+      posted.length = 0;
+      notifier.observe([]);
+      notifier.observe([decision, high, urgent]);
+      return [...posted];
+    };
+    expect(arrive()).toEqual([
+      ["search", false],
+      ["incident", true],
+    ]);
+    // The task behind the shown card goes up to High, so its card does too.
+    posted.length = 0;
+    notifier.observe([{ ...decision, level: "high" }, high, urgent]);
+    expect(posted).toEqual([["decision", false]]);
+    settings.setNotifications(false);
+    expect(arrive()).toEqual([]);
+  });
+
   /** A real secret use's approval card, as the app raises it while a crewmate waits on it. */
   async function approvalCard(): Promise<Card> {
     const secrets = fixture();

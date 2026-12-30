@@ -1293,9 +1293,9 @@ describe("the phone sender beside a window that has the focus", () => {
           openAsThePhone(phone.key, phonePushRelayRequestSchema.parse(JSON.parse(post.body)).sealed)
             .cardId,
       );
-    /** The first mate revises a card already on the stage with the priority mark. */
-    const raise = (id: string) =>
-      show(stage.map((card) => (card.id === id ? { ...card, priorityCard: true } : card)));
+    /** A card already on the stage goes up a level: by default the first mate marks it priority. */
+    const raise = (id: string, to: Partial<Card> = { priorityCard: true }) =>
+      show(stage.map((card) => (card.id === id ? { ...card, ...to } : card)));
     return { someoneHere, arrive, raise, pushed, show, end };
   }
 
@@ -1341,6 +1341,16 @@ describe("the phone sender beside a window that has the focus", () => {
     expect(pushed()).toEqual([]);
     raise("card-fm-claude-reset-confirm");
     expect(pushed()).toEqual(["card-fm-claude-reset-confirm"]);
+  });
+
+  // The captain's plan for one level on every card leaves which cards push a phone as they were: a card that
+  // becomes High after the phone heard of it, as its task's priority goes up, is no news there.
+  it("pushes a card once to a phone when it later becomes High", () => {
+    const { someoneHere, arrive, raise, pushed } = focusedNotifiers();
+    someoneHere.own(false);
+    arrive("card-search");
+    raise("card-search", { level: "high" });
+    expect(pushed()).toEqual(["card-search"]);
   });
 
   it("holds an ended card standing in for its task's closing note until nobody is there, and drops one read or closed meanwhile", () => {

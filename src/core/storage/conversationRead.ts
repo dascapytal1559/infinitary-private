@@ -1,6 +1,6 @@
 import { type SentFile, sentFilesOf, sentPicturesOf, shownLineText } from "@shared/attachments";
 import { NOTE_DONE_ACTION_ID } from "@shared/cardLeave";
-import { cardActionSchema, cardAuthorSchema, cardLabel } from "@shared/cards";
+import { cardActionSchema, cardLabel } from "@shared/cards";
 import {
   CONVERSATION_PAGE_DEFAULT,
   type ConversationAnswer,
@@ -104,7 +104,7 @@ const TYPED =
   "SELECT captain_text FROM card_messages WHERE id = ? AND card_id = ? AND who = 'captain'";
 
 // i18n-exempt: SQL, never shown to a person
-const CARD = `SELECT c.id, c.title, c.author, c.actions_json, c.task_id, t.key AS task_key
+const CARD = `SELECT c.id, c.title, c.actions_json, c.task_id, t.key AS task_key
   FROM cards AS c LEFT JOIN tasks AS t ON t.id = c.task_id WHERE c.id = ?`;
 
 /**
@@ -152,7 +152,6 @@ type LineRow = Keyed & {
 type CardRow = {
   id: string;
   title: string;
-  author: string;
   actions_json: string;
   task_id: string | null;
   task_key: string | null;
@@ -420,15 +419,10 @@ function cardRef(db: AppDatabase, id: string): ConversationCard | null {
   } catch {
     // An unreadable list reads as a card with no buttons: a note.
   }
-  const author = cardAuthorSchema.safeParse(row.author);
   return {
     id: row.id,
     title: row.title,
-    presentation: cardLabel({
-      id: row.id,
-      author: author.success ? author.data : "crewmate",
-      actions,
-    }),
+    presentation: cardLabel({ actions }),
     ...(row.task_id ? { taskId: row.task_id } : {}),
     ...(row.task_key ? { taskKey: row.task_key } : {}),
   };

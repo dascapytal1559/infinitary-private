@@ -122,24 +122,24 @@ describe("CardList new and updated rows", () => {
   });
 });
 
-// The captain's ask that an urgent card and Attention stop looking alike
-// (INF-962's approved plan): the first mate's marked card reads Urgent and is
-// the only red chip; Attention, the app's own card, is amber.
-describe("CardList kind chips", () => {
-  it("draws only the marked card in the danger color, as Urgent, and Attention in the warning color", () => {
+// The captain's plan for one level on every card: a row reads Decision or Note
+// whoever wrote its card, and the chevrons beside the chip say how urgent.
+describe("CardList kind chips and levels", () => {
+  it("draws each row's kind and its card's level, two chevrons for Urgent and one for High", () => {
     const entries: Card[] = [
       {
         ...sampleCard("c-urgent", "The price service is down"),
         author: "firstmate",
         priorityCard: true,
+        level: "urgent",
       },
       {
         ...sampleCard("card-fm-auth", "Your first mate needs you to sign in again"),
         author: "host",
+        level: "high",
       },
-      // The captain's ask (INF-1051): the app's own request reads Decision while work goes on.
       { ...sampleCard("card-project-change-t1", "Change website?"), author: "host" },
-      sampleCard("c-decision", "Which payment methods should the first release take?"),
+      { ...sampleCard("c-note", "The export is ready"), actions: [], level: "high" },
     ];
     const html = renderToStaticMarkup(
       <CardList
@@ -157,16 +157,22 @@ describe("CardList kind chips", () => {
         onBringBack={() => {}}
       />,
     );
-    const chips = [
-      ...html.matchAll(
-        /text-transform:uppercase;color:(var\([^)]*\))[^>]*><span[^>]*><\/span>([^<]*)</g,
-      ),
-    ].map(([, color, words]) => [words, color]);
-    expect(chips).toEqual([
-      ["Urgent", "var(--danger)"],
-      ["Attention", "var(--warn)"],
-      ["Decision", "var(--accent)"],
-      ["Decision", "var(--accent)"],
+    const rows = html.split("data-list-row-id=").slice(1);
+    const read = (row: string) => {
+      const [, chip, words] =
+        row.match(
+          /text-transform:uppercase;color:(var\([^)]*\))[^>]*><span[^>]*><\/span>([^<]*)</,
+        ) ?? [];
+      const mark = row.match(/<span[^>]*data-card-level.*?<\/svg>/)?.[0] ?? "";
+      const [, name] = mark.match(/aria-label="([^"]*)"/) ?? [];
+      const [, color] = mark.match(/color:(var\([^)]*\))/) ?? [];
+      return [words, chip, name, color, mark.match(/<path /g)?.length ?? 0];
+    };
+    expect(rows.map(read)).toEqual([
+      ["Decision", "var(--accent)", "Urgent", "var(--warn)", 2],
+      ["Decision", "var(--accent)", "High", "var(--fg-2)", 1],
+      ["Decision", "var(--accent)", undefined, undefined, 0],
+      ["Note", "var(--fg-2)", "High", "var(--fg-2)", 1],
     ]);
   });
 });

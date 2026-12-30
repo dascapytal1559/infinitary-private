@@ -122,8 +122,8 @@ describe("the conversation's read", () => {
     expect(page.rounds[0]).toMatchObject({ card: { presentation: "note" } });
   });
 
-  // The captain's ask (INF-1051): an app card reads Attention only when work is stopped until they act, on its tile too.
-  it("labels the app's own cards by whether they stopped work", () => {
+  // The captain's plan for one level on every card: a card with buttons reads Decision, on its tile too.
+  it("labels the app's own cards with a button as decisions, stopped work or not", () => {
     const { db, cards, tick } = fixture();
     const choice = { id: "yes", label: "Do it", default: true } as const;
     for (const [id, title] of [
@@ -150,7 +150,7 @@ describe("the conversation's read", () => {
       ),
     ).toEqual([
       ["Change website?", "decision"],
-      ["The website copy has stopped", "attention"],
+      ["The website copy has stopped", "decision"],
     ]);
   });
 

@@ -43766,6 +43766,10 @@
               "type": "boolean",
               "const": true
             },
+            "highCard": {
+              "type": "boolean",
+              "const": true
+            },
             "title": {
               "type": "string"
             },
@@ -46043,6 +46047,13 @@
               "type": "boolean",
               "const": true
             },
+            "level": {
+              "type": "string",
+              "enum": [
+                "urgent",
+                "high"
+              ]
+            },
             "seen": {
               "type": "boolean"
             },
@@ -46491,6 +46502,10 @@
                 "type": "number"
               },
               "priorityCard": {
+                "type": "boolean",
+                "const": true
+              },
+              "highCard": {
                 "type": "boolean",
                 "const": true
               },
@@ -48770,6 +48785,13 @@
               "workGoesOn": {
                 "type": "boolean",
                 "const": true
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "urgent",
+                  "high"
+                ]
               },
               "seen": {
                 "type": "boolean"
@@ -55134,6 +55156,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "highCard": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "title": {
                   "type": "string"
                 },
@@ -57410,6 +57436,13 @@
                 "workGoesOn": {
                   "type": "boolean",
                   "const": true
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "urgent",
+                    "high"
+                  ]
                 },
                 "seen": {
                   "type": "boolean"
@@ -199557,6 +199590,9 @@
                   "holdsPlace": {
                     "type": "boolean"
                   },
+                  "high": {
+                    "type": "boolean"
+                  },
                   "reply": {
                     "type": "string"
                   },
@@ -224006,6 +224042,10 @@
               "type": "boolean",
               "const": true
             },
+            "highCard": {
+              "type": "boolean",
+              "const": true
+            },
             "title": {
               "type": "string"
             },
@@ -226282,6 +226322,13 @@
             "workGoesOn": {
               "type": "boolean",
               "const": true
+            },
+            "level": {
+              "type": "string",
+              "enum": [
+                "urgent",
+                "high"
+              ]
             },
             "seen": {
               "type": "boolean"

@@ -182,6 +182,35 @@ describe("the stack orders each card priority group by task priority", () => {
     cards.dispose();
   });
 
+  // The captain's plan for one level on every card: "Urgent first; High ahead of Normal inside its kind".
+  it("puts a card marked High ahead of its kind whatever its task ranks, and pushes a level a task's rank changes", () => {
+    const { tasks, make, pushes } = setup(undefined, now);
+    task(tasks, "low", "Rename the settings labels", 3);
+    task(tasks, "normal", "Plan the payments work", 2);
+    const cards = make();
+    cards.emitCrewmateCard("normal", note("The payments plan is drafted"), "m");
+    cards.emitCrewmateCard("low", { ...note("The labels you asked about"), high: true }, "m");
+    cards.closeOut({ kind: "crewmate", taskId: "normal" }, "report");
+    cards.closeOut({ kind: "crewmate", taskId: "low" }, "report");
+    cards.emitCrewmateCard("normal", question("Which payment methods?"), "m");
+    vi.runAllTimers();
+    const levels = () => pushes.at(-1)?.map((card) => [card.title, card.level]);
+    expect(levels()).toEqual([
+      ["Which payment methods?", undefined],
+      ["The labels you asked about", "high"],
+      ["The payments plan is drafted", undefined],
+    ]);
+    // The order stays; the card that waits on the person takes its task's new level.
+    tasks.updateFields("normal", { priority: 1 }, "firstmate");
+    vi.runAllTimers();
+    expect(levels()).toEqual([
+      ["Which payment methods?", "high"],
+      ["The labels you asked about", "high"],
+      ["The payments plan is drafted", undefined],
+    ]);
+    cards.dispose();
+  });
+
   it("pushes the stack again when a priority change moves its order, and not for a change that leaves it", () => {
     const { tasks, make, pushes } = setup(undefined, now);
     task(tasks, "low", "Rename the settings labels", 3);

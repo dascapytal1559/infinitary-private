@@ -605,7 +605,7 @@ struct PhoneTaskMark: View {
     }
 }
 
-/// TaskPriorityMark: a task's priority as a 12-point chevron in the desktop's 16-unit box - two up for urgent in warning,
+/// TaskPriorityMark: a task's priority, or a card's level beside its kind, as a 12-point chevron in the desktop's 16-unit box - two up for urgent in warning,
 /// one up for high in secondary, one down for low in muted. Its word is its spoken label; a row that names the priority
 /// in its own label hides it.
 struct PhoneTaskPriorityMark: View {

@@ -8,11 +8,8 @@ Screen approval requests is a bounded exception for an integration request withi
 Raise a card only when work cannot move forward without a captain decision, or the captain cannot move forward without seeing that fact.
 A card with actions is a decision: 2 or 3 declared actions with exactly one `default`, the step its author would take.
 A card with no actions is a note: one fact, never a progress update.
-A card authored by the host itself reads as attention when work is stopped until the captain acts (the agent-down set,
-sign-ins,
-refusals,
-a stuck crewmate) and as a decision when it only asks;
-a new kind takes a row in `APP_CARD_LABELS` (`src/shared/appCards.ts`).
+Every card has one level, Urgent, High or Normal (`cardLevelOf`, `src/shared/cardLevel.ts`; `docs/card-authoring.md`, "A card's level"): read it through `cardLevel`, never the marks behind it.
+A new kind of the host's own card takes a level in `APP_CARD_LEVELS` (`src/shared/appCards.ts`).
 Nothing declares a kind; the chrome is derived from what the card carries (`cardLabel` in `src/shared/cards.ts`).
 Every card is the head of a thread between the captain and the card's author (`docs/card-threads.md`).
 Any first mate or crewmate may write on a card it did not author, as itself and with no grant (`docs/card-threads.md`, "Shared cards").

@@ -89,7 +89,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | critic (the model a Critique press asks) | 비평자 | On its plan card's Critique block. |
 | critique (a plan's) | 비평 |  |
 | custom API | 사용자 지정 API | A connection to a model server the person adds themselves; macOS Korean says 사용자 지정 |
-| Decision / Note / Attention | 결정 / 알림 / 주의 | Card kinds |
+| Decision / Note | 결정 / 알림 | Card kinds |
 | Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | 결정 카드 / 나에게 묻기 / 기본값 추천 / 자동으로 결정 | |
 | decision records | 결정 기록 | What Contribution sends; "redacted" is 민감한 내용을 가린 |
 | decisions / decision model | 결정 / 결정 모델 | The Decisions section |

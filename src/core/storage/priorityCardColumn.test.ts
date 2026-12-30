@@ -21,6 +21,35 @@ const earlier: Card = {
   holdsPlace: true,
 };
 
+// The captain's plan for one level on every card: an author's High mark is kept with the card, in the same column.
+describe("a card's mark", () => {
+  it("comes back from the record as it was saved, each mark alone", () => {
+    const dir = scratchDir("infinitary-card-marks-");
+    const db = openDatabase(dir);
+    const { holdsPlace: _held, ...plain } = { ...earlier, priority: 15 };
+    const saved = new CardStore(db);
+    saved.upsert({ ...plain, id: "card-high", highCard: true });
+    saved.upsert({ ...plain, id: "card-urgent", priorityCard: true });
+    saved.upsert({ ...plain, id: "card-plain" });
+    db.close();
+    const reopened = openDatabase(dir);
+    try {
+      const store = new CardStore(reopened);
+      const marks = ["card-high", "card-urgent", "card-plain"].map((id) => {
+        const card = store.get(id);
+        return [card?.highCard, card?.priorityCard];
+      });
+      expect(marks).toEqual([
+        [true, undefined],
+        [undefined, true],
+        [undefined, undefined],
+      ]);
+    } finally {
+      reopened.close();
+    }
+  });
+});
+
 describe("a priority card saved by an earlier build", () => {
   it("moves to its own mark at the first mate's ordinary number", () => {
     const dir = scratchDir("infinitary-priority-card-");

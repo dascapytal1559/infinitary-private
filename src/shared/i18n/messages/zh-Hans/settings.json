@@ -1305,6 +1305,7 @@
   "settingsGeneralNotifyRefusedWindows": "Windows 正在这台电脑上阻止 Infinitary 的通知。请在 Windows“设置”的“系统”›“通知”中开启。",
   "settingsGeneralNotifyUnread": "Infinitary 无法读取 macOS 是否在这台电脑上显示它的通知。请在“系统设置”的“通知”›“Infinitary”中查看“允许通知”。",
   "settingsGeneralNotifyUnreadWindows": "Infinitary 无法读取 Windows 是否在这台电脑上显示它的通知。请在 Windows“设置”的“系统”›“通知”中查看。",
+  "settingsGeneralNotifyUrgentHigh": "紧急和高优先级卡片",
   "settingsGeneralPrivateDetails": "显示个人信息",
   "settingsGeneralPrivateDetailsDescription": "关闭后，用灰色条遮住电子邮件地址、网络地址和密钥。",
   "settingsGeneralPrivateDetailsNote": "用于共享或录制屏幕。点按灰色条即可显示它遮住的内容。图片不会改变。",

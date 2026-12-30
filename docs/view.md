@@ -889,15 +889,14 @@ so it names the card by its own title and shows no project.
 - It posts only while this Mac's window is in the background or shows another first mate; each Mac reads its own window.
   While more than one first mate is kept, each posts with its first mate's name as the subtitle ("Several first mates" above); on Windows and Linux, which show no subtitle, the name is the body's first line.
 - It follows the other Mac's own notification choice (Settings → General there), asked with `inf:settings:notifications:cards`, a `views` read, before each one (`postsNotice`, `src/shared/notificationsSetting.ts`):
-  - Urgent cards only,
+  - Urgent and High cards,
     the default,
     posts a new urgent card,
     with sound,
-    and a new card asking to approve a use of a secret,
-    silently,
-    as a phone pushed directly hears them (`docs/phone-push.md`,
-    "When the computer sends");
-    it posts nothing else,
+    and a new High card,
+    silently (`docs/card-authoring.md`, "A card's level");
+    a card already shown that rises to either posts once more.
+    It posts nothing else,
     an answered reply included.
   - Every card posts each new card and answered reply, silently unless the card is an urgent one.
   - Off posts nothing.
@@ -908,7 +907,7 @@ so it names the card by its own title and shows no project.
   A view whose first mate predates the mark never sees the startup note as news either: every device reloads after the first mate's computer restarts, and the note goes up during that start.
 - A home built before the choice has only its switch,
   so a view reads it as Every card while that is on,
-  and says to update that home when asked for urgent cards only (`src/main/view/notificationCards.ts`).
+  and says to update that home when asked for urgent and High cards (`src/main/view/notificationCards.ts`).
 - A Mac shows none of them while Allow notifications is off for the app in System Settings, and a Windows PC while Notifications is off for every app or for Infinitary in Windows Settings, under System, Notifications, though Electron still says it can post.
   Settings → General then says so under the choice, on the computer whose window is open and whichever first mate it shows, with Open System Settings, which opens the app's page there, or Open Windows Settings, which opens that Notifications page (`NotificationsRefused.tsx`; `inf:app:notifications-refused`, `inf:app:open-notification-settings`).
   The shell reads the system's own answer, which never asks the person, as the section opens and each time the window comes back to the front: macOS's UserNotifications settings (`src/main/host/darwinNotificationSettings.ts`), and on Windows both switches from the person's registry hive under the AppUserModelID the app set at start (`src/main/host/windowsNotificationSettings.ts`).

@@ -51,7 +51,7 @@ test("a Mac that refuses notifications is named beside the choice, which leads t
     await expect(refused).toBeVisible();
 
     // From the choice, Tab reaches the button.
-    await focusOn(choice(m.settingsGeneralNotifyPriority()));
+    await focusOn(choice(m.settingsGeneralNotifyUrgentHigh()));
     await page.keyboard.press("Tab");
     await expect(openSettings).toBeFocused();
     await page.keyboard.press("Enter");

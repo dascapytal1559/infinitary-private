@@ -1,5 +1,5 @@
 import { createCipheriv, randomBytes } from "node:crypto";
-import { type Card, onStage } from "@shared/cards";
+import { type Card, isPriorityCard, onStage } from "@shared/cards";
 import { hereAs } from "@shared/deviceNames";
 import {
   type PhonePushCard,
@@ -717,6 +717,7 @@ export function cardNotifiers(options: {
     // read it, as a core run alone, keeps the rule before presence: quiet
     // while a window of this computer has the focus.
     focused: () => !someoneHere.readsOwn() && notifications.focused(),
+    raises: (card) => (isPriorityCard(card) ? "urgent" : "normal"),
     show: (notice) => {
       if (!goesAtOnce(notice)) return hold.offer(notice);
       hold.forget(notice.cardId);

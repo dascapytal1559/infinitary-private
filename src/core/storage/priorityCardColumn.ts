@@ -3,8 +3,10 @@ import { addColumn } from "./addColumn";
 import type { AppDatabase } from "./db";
 
 /**
- * This fork's `cards.priority_card` (FORK.md, "An urgent card"), 1 on a card
- * the first mate marked priority and null on every other. It is added outside
+ * This fork's `cards.priority_card` (FORK.md, "An urgent card" and "One level
+ * on every card"): 1 on a card the first mate marked urgent, 2 on one its
+ * author marked High and null on every other. A build before 2 reads it as no
+ * mark. It is added outside
  * `MIGRATIONS`, as `computer_readings` is, so upstream's next migration
  * number stays upstream's (docs/upstream-sync.md, "Database migration slot
  * collisions"); an older build of this fork leaves the column unread.

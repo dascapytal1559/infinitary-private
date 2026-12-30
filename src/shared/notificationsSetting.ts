@@ -13,16 +13,19 @@ export type NotificationsSetting = z.infer<typeof notificationsSettingSchema>;
 
 /**
  * Whether a computer posts this notice; a phone has its own rule
- * (`phoneTakesNotice`). Priority cards alone keeps a priority card and a
- * secret approval, whose crewmate waits on the person, but never an answered
- * reply, which neither marks.
+ * (`phoneTakesNotice`). `priority`, read as Urgent and High cards, keeps those
+ * two and a secret approval, whose crewmate waits on the person, but never an
+ * answered reply, which none of them marks.
  */
 export function postsNotice(
   setting: NotificationsSetting,
-  notice: { priority?: boolean; approval?: boolean },
+  notice: { priority?: boolean; high?: boolean; approval?: boolean },
 ) {
   return (
     setting.enabled &&
-    (setting.cards === "every" || notice.priority === true || notice.approval === true)
+    (setting.cards === "every" ||
+      notice.priority === true ||
+      notice.high === true ||
+      notice.approval === true)
   );
 }

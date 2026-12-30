@@ -1,3 +1,4 @@
+import { type CardLevel, cardLevelOf } from "@shared/cardLevel";
 import { type Card, compareStack } from "@shared/cards";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
 import type { TaskService } from "../tasks/taskService";
@@ -21,8 +22,8 @@ type StackRankReader = {
 };
 
 /**
- * Each card's task rank, the stack's second key inside one card priority
- * (`compareStack`): the priority of the task the card asks about, 0 urgent
+ * Each card's task rank, which its level reads (`cardLevelOf`) and the stack
+ * sorts by inside one card priority and level (`compareStack`): the priority of the task the card asks about, 0 urgent
  * to 3 low, read from each task's row without composing its record.
  *
  * - A reviewer's Review finding card asks about its builder (`reviewedTaskOf`).
@@ -60,9 +61,9 @@ function stackRanks(
 }
 
 /**
- * The stack's order, and its push when a task change moved it, such as a
- * priority change, and only then: task writes are frequent (INF-6958), so a
- * change that leaves the order as last pushed pushes nothing. It checks once
+ * The stack's order, and its push when a task change moved it or changed a
+ * card's level, such as a priority change, and only then: task writes are
+ * frequent (INF-6958), so a change that leaves both as last pushed pushes nothing. It checks once
  * after the current turn's changes are in, not once per change.
  */
 export class StackOrder {
@@ -102,11 +103,20 @@ export class StackOrder {
 
   /** These cards in stack order. */
   sort<C extends Card>(cards: readonly C[]): C[] {
-    const rank = this.read.tasks.readProjection(() => stackRanks(this.read, cards));
-    return [...cards].sort((a, b) => compareStack(a, b, rank));
+    return this.levelled(cards).map(({ card }) => card);
   }
 
-  /** The stack went out in its current order. */
+  /** These cards in stack order, each with its level. */
+  levelled<C extends Card>(cards: readonly C[]): { card: C; level: CardLevel }[] {
+    const rank = this.read.tasks.readProjection(() => stackRanks(this.read, cards));
+    const levels = new Map(cards.map((card) => [card.id, cardLevelOf(card, rank(card))]));
+    const level = (card: C) => levels.get(card.id) ?? "normal";
+    return [...cards]
+      .sort((a, b) => compareStack(a, b, rank, (card) => level(card) === "high"))
+      .map((card) => ({ card, level: level(card) }));
+  }
+
+  /** The stack went out in its current order, at its current levels. */
   pushedNow(): void {
     this.pushed = this.orderKey();
   }
@@ -123,8 +133,8 @@ export class StackOrder {
 
   private orderKey(): string {
     const open = [...this.cards.values()].map((card) => this.stack.staged(card));
-    return this.sort([...open, ...this.service.ended.values()])
-      .map((card) => card.id)
+    return this.levelled([...open, ...this.service.ended.values()])
+      .map(({ card, level }) => `${level} ${card.id}`)
       .join("\n");
   }
 

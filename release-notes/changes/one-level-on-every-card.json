@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-one-level-on-every-card",
+      "kind": "improvement",
+      "title": "One level on every card",
+      "body": "Every card is now Urgent, High or Normal, drawn with the chevrons tasks use beside Decision or Note, on the computer, iPhone and iPad. Attention and the red Urgent label are gone. On a computer, an Urgent card notifies with sound and a High one without. A Normal one notifies nobody unless you picked Every card. Inside each kind, High cards come first.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

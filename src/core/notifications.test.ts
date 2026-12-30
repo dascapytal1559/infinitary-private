@@ -140,12 +140,28 @@ describe("CardNotifier", () => {
     expect(show).toHaveBeenCalledTimes(1);
   });
 
-  // The captain's ask (INF-1051): an app card reads Attention "only when work is stopped until you act"; other app requests read Decision.
-  it("words the app's own cards by whether they stopped work", () => {
+  // The captain's plan for one level on every card: a card with buttons reads Decision, whoever wrote it.
+  it("words the app's own card with a button as a decision, stopped work or not", () => {
     const actions = [{ id: "yes", label: "Do it", default: true }];
     const wordOf = (id: string) => noticeOf(card({ id, author: "host", actions })).title;
-    expect(wordOf("card-secrets-use-t1-0")).toBe("Attention");
+    expect(wordOf("card-secrets-use-t1-0")).toBe("Decision");
     expect(wordOf("card-project-change-t1")).toBe("Decision");
+  });
+
+  // The same plan: High notifies and never wakes. A card can become High after it was shown, as its
+  // task's priority goes up, and the setting may have left out its first showing.
+  it("marks a new or newly High card High, once a card and never as urgent, and an urgent one again", () => {
+    const { instance, show } = notifier();
+    const shown = card({ id: "card-search" });
+    const high = { ...shown, level: "high" as const };
+    const urgent = { ...shown, level: "urgent" as const, priorityCard: true as const };
+    instance.observe([]);
+    for (const next of [shown, high, shown, high, urgent, high, urgent]) instance.observe([next]);
+    expect(show.mock.calls.map(([notice]) => [notice.high, notice.priority])).toEqual([
+      [undefined, undefined],
+      [true, undefined],
+      [undefined, true],
+    ]);
   });
 
   // The captain's ask: an urgent card's notification reads Urgent and plays the system sound; every other stays silent.

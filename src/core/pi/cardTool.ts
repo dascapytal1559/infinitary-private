@@ -362,6 +362,8 @@ export type EmittedCard = {
   width?: "wide" | "full";
   /** Replies stay shown and arrivals come forward; every choice still closes. */
   holdsPlace?: boolean;
+  /** Its author marked it High (`Card.highCard`). */
+  high?: boolean;
   /** The short answer to the captain's reply in this card's thread, posted beside a revision. */
   reply?: string;
   /**
@@ -763,6 +765,7 @@ const sharedCardParams = {
   id: Type.Optional(Type.String({ description: CARD_PARAMS.id })),
   width: Type.Optional(stringEnum(["wide", "full"], { description: CARD_PARAMS.width })),
   holds_place: Type.Optional(Type.Boolean({ description: CARD_PARAMS.holds_place })),
+  high: Type.Optional(Type.Boolean({ description: CARD_PARAMS.high })),
   reply: Type.Optional(Type.String({ description: CARD_PARAMS.reply })),
   answering: Type.Optional(Type.Boolean({ description: CARD_PARAMS.answering })),
   // A write on someone else's card, all four served bare
@@ -1391,6 +1394,7 @@ async function emitCard(
       ...(params.reply?.trim() ? { reply: params.reply.trim() } : {}),
       ...(params.reply?.trim() && params.interim === true ? { interim: true } : {}),
       ...(params.holds_place ? { holdsPlace: true } : {}),
+      ...(params.high ? { high: true } : {}),
       ...(params.answering ? { answering: true } : {}),
       ...(params.width ? { width: params.width } : {}),
       ...(params.since_seen?.trim() ? { sinceSeen: params.since_seen.trim() } : {}),
@@ -1531,6 +1535,7 @@ async function emitCard(
     ...(id ? { id } : {}),
     ...(params.width ? { width: params.width } : {}),
     ...(params.holds_place ? { holdsPlace: true } : {}),
+    ...(params.high ? { high: true } : {}),
     ...(firstmate && params.priority ? { priority: true } : {}),
     ...(params.reply?.trim() ? { reply: params.reply.trim() } : {}),
     ...(params.reply?.trim() && params.interim === true ? { interim: true } : {}),

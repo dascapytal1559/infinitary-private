@@ -124,6 +124,29 @@ describe("a priority card", () => {
     expect(cards.get(id)?.holdsPlace).toBeUndefined();
   });
 
+  // The captain's plan for one level on every card: any author may mark a card High.
+  it("keeps any author's High mark on the card until a revision leaves it out, and Urgent over both", () => {
+    const { tasks, make } = setup();
+    seedTask(tasks, { id: "t1", title: "Build it", status: "idle" });
+    const cards = make();
+    const note = { title: "The export is ready", body: "<p>It took 4 minutes.</p>", actions: [] };
+    const crew = cards.emitCrewmateCard("t1", { ...note, high: true }, "m");
+    const own = cards.addFirstmateCard({ ...note, id: "export", high: true });
+    const both = cards.addFirstmateCard({ ...incident, id: "both", high: true, priority: true });
+    expect(
+      [crew, own, both].map((id) => [cards.get(id)?.highCard, cards.get(id)?.priorityCard]),
+    ).toEqual([
+      [true, undefined],
+      [true, undefined],
+      [undefined, true],
+    ]);
+    const levels = () => new Map(cards.snapshot().map((card) => [card.id, card.level]));
+    expect([levels().get(own), levels().get(both)]).toEqual(["high", "urgent"]);
+    cards.addFirstmateCard({ ...note, id: "export" });
+    expect(cards.get(own)?.highCard).toBeUndefined();
+    expect(levels().get(own)).toBeUndefined();
+  });
+
   it("orders ahead by compareStack alone, so every surface that sorts by it shows it first", () => {
     const first = { priority: 30, priorityCard: true as const, createdAt: 9 };
     const urgent = { priority: 40, createdAt: 1 };

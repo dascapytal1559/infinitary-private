@@ -144,6 +144,20 @@ const LEDGER = (await entries<LedgerEntry[]>(LEDGER_DIR)).flatMap(([, moved]) =>
  * served words it names, waits for the captain's approval.
  */
 const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: string }[] = [
+  // The captain's words for one level on every card, confirmed as a rule: "Urgent wakes the captain",
+  // "High notifies them and never wakes them", "Normal notifies nobody".
+  {
+    intent: "what reaches the captain",
+    rule: "only harm happening now that the crew cannot fix wakes the captain, or what they asked to be woken for",
+    home: { tool: "emit_card", parameter: "priority" },
+    says: "Only when something they run is down or being harmed now, or someone has access they should not; the crew tried and cannot fix it without them; and it cannot wait until morning. Or when they asked to be woken for it.",
+  },
+  {
+    intent: "what reaches the captain",
+    rule: "a High card notifies the captain, so only blocking work or news they asked for is marked",
+    home: { tool: "emit_card", parameter: "high" },
+    says: "Marks the card High, which notifies the captain and never wakes them: it blocks other work, or it is news they asked to hear.",
+  },
   // INF-14952 part C: a move stays out of the captain's view, so no card offers one for work
   // its crewmate said needs the computer it is on.
   {

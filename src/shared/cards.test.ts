@@ -1,5 +1,5 @@
 import { describe, expect, it, onTestFinished } from "vitest";
-import { appCardStopsWork, checkAppCard, refuseUnlabelledAppCards } from "./appCards";
+import { appCardLevel, checkAppCard, refuseUnlevelledAppCards } from "./appCards";
 import { isPlayableBody, isPreviewBody } from "./cardBodyShape";
 import { LEGACY_CLOSE_CONTROL_IDS } from "./cardLeave";
 import { opensSettings } from "./cardShellClicks";
@@ -147,53 +147,29 @@ describe("cardPresentation", () => {
   });
 });
 
-// The captain's ask (INF-1051): a card reads Attention "only when work is
-// stopped until you act: a sign-in, no allowance left, a stuck task or a
-// secret approval. Other app requests read Decision."
+// The captain's plan for one level on every card: "a card reads Decision or
+// Note, and the chevron says how urgent".
 describe("cardLabel", () => {
-  const app = { ...card, author: "host" as const };
-
-  it("reads Attention on the app's cards that stop work", () => {
-    for (const id of [
-      "card-auth-account-acct_cl1",
-      "card-fm-no-headroom",
-      "card-stall-t1",
-      "card-secrets-use-t1-0",
-    ]) {
-      expect([id, cardLabel({ ...app, id })]).toEqual([id, "attention"]);
+  it("reads Decision with a button and Note without, whoever wrote the card", () => {
+    for (const author of ["host", "firstmate", "crewmate"] as const) {
+      const own = { ...card, id: "card-fm-auth", author };
+      expect([author, cardLabel(own)]).toEqual([author, "decision"]);
+      expect([author, cardLabel({ ...own, actions: [] })]).toEqual([author, "note"]);
     }
-  });
-
-  it("reads Decision on the app's other asks, and Note where nothing is asked", () => {
-    for (const id of [
-      "card-project-change-t1",
-      "card-project-setup-website",
-      "card-device-update-mini",
-      "card-app-update-0.8.21",
-    ]) {
-      expect([id, cardLabel({ ...app, id })]).toEqual([id, "decision"]);
-      expect([id, cardLabel({ ...app, id, actions: [] })]).toEqual([id, "note"]);
-    }
-    expect(cardLabel({ ...app, id: "card-fm-refused", actions: [] })).toBe("note");
-  });
-
-  it("reads an author's own card as it always did, whatever its id", () => {
-    const id = "card-secrets-use-t1-0";
-    expect(cardLabel({ ...card, id })).toBe("decision");
-    expect(cardLabel({ ...card, id, author: "firstmate", actions: [] })).toBe("note");
   });
 });
 
-// Same ask: a new kind of app card chooses its label on purpose, so every
-// test that shows one is refused until its kind has a row.
-describe("an app card nobody gave a label", () => {
-  it("is refused in tests, and reads Decision in the running app", () => {
+// The captain's ask (INF-1051), kept by the same plan: a new kind of app card
+// chooses its level on purpose, so every test that shows one is refused until
+// its kind has a row.
+describe("an app card nobody gave a level", () => {
+  it("is refused in tests, and is Normal in the running app", () => {
     expect(() => checkAppCard("card-moon-phase-1")).toThrow(/card-moon-phase-1/);
     expect(() => checkAppCard("card-project-change-t1")).not.toThrow();
-    const inTests = refuseUnlabelledAppCards(undefined);
-    onTestFinished(() => void refuseUnlabelledAppCards(inTests));
+    const inTests = refuseUnlevelledAppCards(undefined);
+    onTestFinished(() => void refuseUnlevelledAppCards(inTests));
     expect(() => checkAppCard("card-moon-phase-1")).not.toThrow();
-    expect(appCardStopsWork("card-moon-phase-1")).toBe(false);
+    expect(appCardLevel("card-moon-phase-1")).toBe("normal");
   });
 });
 
@@ -555,6 +531,24 @@ describe("stack order", () => {
       "low",
       "urgent",
     ]);
+  });
+
+  // The captain's plan for one level on every card: "Urgent first; High ahead
+  // of Normal inside its kind".
+  it("puts a High card ahead of a Normal one inside its kind, never ahead of another kind or an urgent card", () => {
+    const highs = ["high-note", "high-ask"];
+    const urgent = { ...card, id: "urgent-note", priority: 15, priorityCard: true as const };
+    const ask = { ...card, id: "ask", priority: 30, createdAt: 1 };
+    const highAsk = { ...card, id: "high-ask", priority: 30, createdAt: 9 };
+    const note = { ...card, id: "note", priority: 15, createdAt: 1 };
+    const highNote = { ...card, id: "high-note", priority: 15, createdAt: 9 };
+    // Its level leads its task's rank: a High card on a normal task is ahead of a Normal one on a high task.
+    const rank = (c: { id: string }) => (highs.includes(c.id) ? 2 : 1);
+    expect(
+      [note, highNote, ask, highAsk, urgent]
+        .sort((a, b) => compareStack(a, b, rank, (c) => highs.includes(c.id)))
+        .map((c) => c.id),
+    ).toEqual(["urgent-note", "high-ask", "ask", "high-note", "note"]);
   });
 });
 

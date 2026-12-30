@@ -1305,6 +1305,7 @@
   "settingsGeneralNotifyRefusedWindows": "Windows がこのコンピューターで Infinitary の通知をブロックしています。Windows の設定の「システム」>「通知」でオンにしてください。",
   "settingsGeneralNotifyUnread": "macOS がこのコンピューターで Infinitary の通知を表示するかどうかを読み取れませんでした。システム設定の「通知」>「Infinitary」で「通知を許可」を確認してください。",
   "settingsGeneralNotifyUnreadWindows": "Windows がこのコンピューターで Infinitary の通知を表示するかどうかを読み取れませんでした。Windows の設定の「システム」>「通知」で確認してください。",
+  "settingsGeneralNotifyUrgentHigh": "優先度が緊急と高のカード",
   "settingsGeneralPrivateDetails": "個人情報を表示",
   "settingsGeneralPrivateDetailsDescription": "オフにすると、メールアドレス、ネットワークアドレス、キーを灰色のバーで隠します。",
   "settingsGeneralPrivateDetailsNote": "画面の共有や録画のためのものです。バーをクリックすると、隠れた内容が表示されます。画像は変わりません。",

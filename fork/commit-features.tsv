@@ -534,3 +534,12 @@ f0148faf03	withdrawn	fix(task-browser): keep a press beside a still out of anoth
 5a946600f9	withdrawn	fix(integrations): try a moved task's files again after a failed delete
 41da6e7344	withdrawn	fix(integrations): clear due words from the Claude files a moved task left here
 2d5eb2008d	withdrawn	fix(integrations): remove a due saved file a moved task left on this computer
+0ee87c6d1f	one-level-on-every-card	feat(cards): read Attention only when work is stopped
+6c2fe295f5	one-level-on-every-card	test(cards): let synced tests' made-up app card ids through the label check
+83c65f3ccb	one-level-on-every-card	test(cards): check a phone is sent the mark that work goes on
+266cc280ec	one-level-on-every-card	test(cards): refuse an app card with no label as it goes up
+7e3a946ca7	one-level-on-every-card	refactor(cards): check an app card's label beside the host cards
+dd91868c7e	one-level-on-every-card	test(cards): let two more made-up app card ids through the label check
+03a5c07e73	one-level-on-every-card	test(cards): put the app card rule back without importing the test setup
+afc9987615	one-level-on-every-card	test(cards): let upstream's made-up app card ids through the label check
+c959eab74b	one-level-on-every-card	feat(cards): read Attention only when work is stopped

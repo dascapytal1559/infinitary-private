@@ -72,6 +72,8 @@ The phone apps need no change for this: their alerts come from these pushes, and
 A shown card that gains the urgent mark is news once, as a new urgent card:
 it goes at once and takes the place of any push held for it,
 and lowering and marking it again sends nothing more.
+One that becomes High is news to a computer alone, once:
+a phone heard of the card when it arrived.
 Each phone hears the moments its own choice lets through ("Each phone's choice"): with Urgent cards only, new urgent cards alone.
 
 - It follows the phone's own settings alone: a phone whose notifications are off, in its system settings or by its own choice, hands no registration ("What the phone hands its computer"), so nothing goes to it.
@@ -81,7 +83,7 @@ Each phone hears the moments its own choice lets through ("Each phone's choice")
   its push goes at once,
   even while someone is at a computer,
   and the Mac's notification for it reads Urgent and plays the system sound,
-  where every other one is silent.
+  where every other one is silent and, under Urgent and High cards, a Normal card posts none (`docs/card-authoring.md`, "A card's level").
   The Mac's still follows its own notification choice and the focused-window rule.
 - A new card asking to approve a use of a secret (the app's own card whose id starts with `SECRET_USE_CARD`;
   `docs/secrets.md`) also goes at once to every phone that picked Every card,
@@ -91,7 +93,7 @@ Each phone hears the moments its own choice lets through ("Each phone's choice")
   a phone that picked Urgent cards only is not pushed it,
   then or once nobody is at a computer,
   and the Mac's notification for it is silent as any other;
-  there both Urgent cards only and Every card show it.
+  there both Urgent and High cards and Every card show it.
 - It holds each other moment while someone is at a computer that shows this first mate, and sends at once when nobody is (`PhoneHold`, `src/core/phoneHold.ts`).
   When the last word that someone is there ends, it sends each held moment as its own push, oldest first, in its card's words at that time; a card held as new and then answered keeps its place as its newer moment.
   It drops a held moment whose card was seen,
@@ -138,9 +140,10 @@ Each other computer the phone keeps learns the pick at its next welcome, since a
 The computer reads the pick through `phonePushCards` (`src/shared/phonePush.ts`) and lets a moment through with `phoneTakesNotice` beside it:
 Urgent cards only keeps a new urgent card,
 never a secret approval or an answered reply.
-A computer's own notifications differ in one thing (`postsNotice`,
+A computer's own notifications have their own rule (`postsNotice`,
 `src/shared/notificationsSetting.ts`):
-there Urgent cards only posts each new secret approval too.
+there the first choice reads Urgent and High cards and posts each new High card too,
+every secret approval among them.
 A phone that names no pick is pushed every moment, what every phone was pushed before the choice.
 The fork's iPhone ("Direct pushes") starts on Urgent cards only and every other build on Every card.
 A computer without the change takes no pick, so the phone shows it none and hands it the registration it handed before; its system setting alone still turns it off.
@@ -150,7 +153,13 @@ A computer without the change takes no pick, so the phone shows it none and hand
 The sealed text is the JSON `{ "v": 1, "kind": "card" | "reply", "cardId", "title", "body", "push", "glance" }` (`phonePushCardSchema`; `glance` is "What the widget is told" below), holding the same words the Mac's own notification shows, which `CardNotifier` writes in three parts (INF-5030's plan, arrangement A; the design skill's vocabulary page, "A notification's words"):
 
 - The title is the ask line: what the card asks, then " · " and the project of the card's task when it has one, cut at 200 characters.
-  The ask comes from typed facts alone: Ready to merge for a card with a merge button, Merges on its own for the story note of a task that merges by itself, Reply for an author's answer to the captain's reply, and otherwise the card's kind chip, Decision, Attention or Note.
+  The ask comes from typed facts alone:
+  Ready to merge for a card with a merge button,
+  Merges on its own for the story note of a task that merges by itself,
+  Reply for an author's answer to the captain's reply,
+  and otherwise Urgent for an urgent card,
+  else the card's kind chip,
+  Decision or Note.
 - The body's first line names the work: for a card that shows its task's saved change story, whose title is a story revision's, the task's title; for every other card, its own title.
 - After a line break, the body says what the card does: on a reply, the author's newest thread message since the captain's reply; on a body that marks its gist with `data-inf-gist`, the first marked words, which the app's cards of labelled rows set on the requester's reason (a secret approval for one use and a bring, `docs/secrets.md`, and a crewmate's single write that offers Allow for this task or an ask-ahead card, `docs/integrations.md`); on a body with the completion headings, the first prose under What changed; otherwise the body's first prose, found by its structure, never a heading, a drawing, a table, a folded section, a form control or the app's own facts strip, follow-ups or merge line.
 

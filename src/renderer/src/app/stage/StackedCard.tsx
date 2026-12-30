@@ -1,6 +1,7 @@
 import { allowMenu, allowReachWords } from "@shared/allowMenu";
 import { mergeEffectOf } from "@shared/cardActionEffects";
 import { NOTE_DONE_ACTION_ID, wordedNoteDone } from "@shared/cardLeave";
+import { cardLevel } from "@shared/cardLevel";
 import { queuedNotesWords } from "@shared/cardNotes";
 import { openCardGrant } from "@shared/cardReads";
 import {
@@ -14,7 +15,6 @@ import {
   cardMetaWords,
   cardTakesReplies,
   firstmateOwnCard,
-  isPriorityCard,
   MERGE_CLOSES_MARK,
   splitMergeClosesLine,
 } from "@shared/cards";
@@ -1038,7 +1038,8 @@ export function StackedCard({
           choicesIn,
         )}
       <ResponseCard
-        kind={card.ended ? "ended" : isPriorityCard(card) ? "priority" : chrome}
+        kind={card.ended ? "ended" : chrome}
+        level={cardLevel(card)}
         bodyRef={bodyRef}
         title={shownTitle}
         titleWords={<KeyedText text={shownTitle} />}

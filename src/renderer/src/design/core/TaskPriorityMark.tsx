@@ -1,3 +1,4 @@
+import { type CardLevel, cardLevelWords } from "@shared/cardLevel";
 import {
   type TaskPriorityLevel,
   taskPriorityLevelWords,
@@ -41,6 +42,36 @@ export function TaskPriorityMark({
       role="img"
       aria-label={words}
       data-task-priority={level}
+      style={{ display: "inline-flex", flexShrink: 0, color: COLORS[level] }}
+    >
+      <Chevrons level={level} />
+    </span>
+  );
+}
+
+/**
+ * A card's level beside its kind chip, in the same chevrons (design skill
+ * ResponseCard, "The level"): two up for Urgent, one up for High, nothing for
+ * Normal. Its word is its accessible name and shows on rest. A card's head is
+ * no control, so there `focusable` makes it a Tab stop as above.
+ */
+export function CardLevelMark({
+  level,
+  focusable = false,
+}: {
+  level: CardLevel;
+  focusable?: boolean;
+}) {
+  const words = level === "normal" ? undefined : cardLevelWords(level);
+  const { onFocus, onBlur, onKeyDown, ...rest } = useRestLabel(words, { fact: true });
+  if (level === "normal") return null;
+  return (
+    <span
+      {...rest}
+      {...(focusable ? { onFocus, onBlur, onKeyDown, tabIndex: 0 } : {})}
+      role="img"
+      aria-label={words}
+      data-card-level={level}
       style={{ display: "inline-flex", flexShrink: 0, color: COLORS[level] }}
     >
       <Chevrons level={level} />

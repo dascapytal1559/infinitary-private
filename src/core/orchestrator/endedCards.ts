@@ -199,11 +199,13 @@ export class EndedCards {
   /** The one keep rule. The draft goes back only after the row is marked ended, which is what its writer takes. */
   private keep({ shown, draft }: LeavingCard, ended: CardEnded, only?: "unsent"): Card | undefined {
     if (!shown) return undefined;
+    // It waits for nothing now, so the level it asked at goes.
+    const { level: _level, ...stays } = shown;
     const kept =
       !only && inFrontOf(shown)
-        ? { ...shown, ended }
+        ? { ...stays, ended }
         : draft?.unsent
-          ? { ...shown, ended: { ...ended, quiet: true as const } }
+          ? { ...stays, ended: { ...ended, quiet: true as const } }
           : undefined;
     this.store.markEnded(shown.id, kept?.ended);
     if (kept && draft) this.host?.endedDrafts?.stay(draft);
