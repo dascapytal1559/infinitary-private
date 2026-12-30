@@ -8,7 +8,7 @@ import type { FirstmateTurnView } from "@shared/firstmateTurn";
 import type { CrewWord, FirstRunView } from "@shared/firstRun";
 import type { LastRound, LastTurn } from "@shared/lastTurn";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
-import type { TaskBoard } from "@shared/tasks";
+import type { TaskBoard, TaskStatus } from "@shared/tasks";
 import { create, type StateCreator, type StoreApi } from "zustand";
 import {
   applyCrewDependencies,
@@ -45,6 +45,7 @@ import { type PredictionSlice, predictionSlice } from "./predictedCards";
 import { conversationFocus, projectFocus } from "./projectFocus";
 import { mirrorReviewModelPicks } from "./reviewModelPicks";
 import { mirrorCardAnswers } from "./savedCardAnswers";
+import { noteLink } from "./sentChanges";
 import { isSettingsRecord, shownEntry, withoutKey } from "./stack";
 import {
   holdOf,
@@ -101,6 +102,8 @@ type ShellCore = {
   firstmateFoldStarts: number;
   /** Active work-task activity, keyed for card-thread indicators. */
   crewActivity: Record<string, import("@shared/tasks").TaskView["activity"]>;
+  /** The tasks not closed, whose crewmate a person can still write to; null until the board is read. */
+  openTaskIds: ReadonlySet<string> | null;
   /** Keyboard settings is recording a key: the window's keys run nothing (docs/keyboard.md). */
   recordingKeys: boolean;
   /**
@@ -447,6 +450,8 @@ function readBoard(round?: ReadRound): Promise<void> {
     .catch(() => {});
 }
 
+const isOpenTask = (status: TaskStatus) => status === "open" || status === "active";
+
 function seatCrew(board: TaskBoard): void {
   seedCrew(crewOrbit(), board.tasks, stageNow());
   reconcileCrew(crewOrbit(), board, stageNow());
@@ -455,6 +460,10 @@ function seatCrew(board: TaskBoard): void {
       board.tasks
         .filter((task) => task.kind === "work" && task.status === "active")
         .map((task) => [task.id, task.activity]),
+    ),
+    // The board keeps a closed row that is pinned or the parent of one it shows.
+    openTaskIds: new Set(
+      board.tasks.filter((task) => isOpenTask(task.status)).map((task) => task.id),
     ),
   });
 }
@@ -491,6 +500,7 @@ const shellStore: StateCreator<ShellState> = (set, get) => ({
   firstmateFolding: false,
   firstmateFoldStarts: 0,
   crewActivity: {},
+  openTaskIds: null,
   recordingKeys: false,
   releaseNotes: null,
   firstRun: null,
@@ -531,6 +541,7 @@ const shellStore: StateCreator<ShellState> = (set, get) => ({
   applyThisMac: (thisMac) => {
     const before = get().thisMac;
     set({ thisMac });
+    noteLink(before, thisMac);
     // The window's own first reads cover what the first answer counts.
     if (get().rereadThrough < 0 && isView(thisMac)) set({ rereadThrough: thisMac.caughtUp });
     // A window whose control is off shows nothing of the first mate, command
@@ -936,6 +947,16 @@ const shellStore: StateCreator<ShellState> = (set, get) => ({
             ? { ...s.crewActivity, [event.taskId]: event.activity }
             : withoutKey(s.crewActivity, event.taskId),
       }));
+    }
+    if (event.type === "task_changed") {
+      const open = isOpenTask(event.status);
+      set((s) => {
+        if (!s.openTaskIds || s.openTaskIds.has(event.taskId) === open) return {};
+        const openTaskIds = new Set(s.openTaskIds);
+        if (open) openTaskIds.add(event.taskId);
+        else openTaskIds.delete(event.taskId);
+        return { openTaskIds };
+      });
     }
     if (event.type === "firstmate_state") {
       firstmateStatesHeard += 1;

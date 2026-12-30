@@ -418,7 +418,7 @@ export class CardStore {
    * version's time, so it is the moment the version before it was replaced.
    * `head` is false for an older version still on the stage.
    */
-  writtenAt(card: Card, head: boolean): number {
+  versionWrittenAt(card: Card, head: boolean): number {
     const older = head
       ? undefined
       : (prepared(
@@ -465,6 +465,12 @@ export class CardStore {
     this.db
       .prepare("UPDATE cards SET ended_json = ? WHERE id = ?")
       .run(ended ? JSON.stringify(ended) : null, cardId);
+  }
+
+  /** Puts an ended card aside or brings it back: its row is resolved, so no revision writes it whole (`upsert`). */
+  moveEnded(cardId: string, aside: boolean): void {
+    // i18n-exempt: SQL, never shown
+    prepared(this.db, "UPDATE cards SET minimized = ? WHERE id = ?").run(aside ? 1 : null, cardId);
   }
 
   /**
@@ -874,11 +880,16 @@ export class CardStore {
    * comes, newest first; `offered`, the card the plan's own offer names, comes
    * alone when it is one of them. A single card answered in words never comes
    * this way, so a prototype the captain chose still wins over a later note.
+   *
+   * `permission` names the cards that asked a permission of their own
+   * crewmate's (`asksPermission`): none comes, even when it is all there is,
+   * so no builder reads a yes that was never given to it.
    */
   answersForTask(
     taskId: string,
     answered?: (card: Card, ending: CardRowEnding) => boolean,
     offered?: string,
+    permission?: (card: Card) => boolean,
   ): Card[] {
     const rows = this.db
       .prepare(
@@ -888,7 +899,7 @@ export class CardStore {
     const cards = rows.flatMap((row) => {
       const card = fromRow(row);
       const { chosen_action: chosen } = row;
-      if (!card) return [];
+      if (!card || permission?.(card)) return [];
       const ending =
         chosen === null ? undefined : rowEnding({ ...row, chosen_action: chosen }, card.actions);
       return [{ card, ending, choice: ending && declaredChoice(ending, card.actions) }];
@@ -1426,6 +1437,10 @@ export class CardStore {
 
   lastSeenOffer(cardId: string, lifecycleId: string, except?: string): string | undefined {
     return this.evidence.lastSeenOffer(cardId, lifecycleId, except);
+  }
+
+  writtenAt(cardId: string, lifecycleId: string, offerId: string): number | undefined {
+    return this.evidence.writtenAt(cardId, lifecycleId, offerId);
   }
 
   seenCards(taskId: string): { cardId: string; at: number }[] {

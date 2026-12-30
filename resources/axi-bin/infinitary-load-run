@@ -348,12 +348,16 @@ if [ -z "$group" ] && [ -z "${INFINITARY_LOAD_HOLD:-}" ]; then
     # the run by its recorded caller, this wrapper: on Windows by the number
     # it named in its claims. The request carries the program's status for the
     # run's ended record. A request that fails prints nothing.
+    # Bash ends a script at a statement whose process the system refuses, with
+    # a status of its own; the exit trap keeps the program's, so a refused
+    # request leaves only the peak unsaid. Bash's own words for it go unsaid too.
     if [ -n "$started" ]; then
+      trap 'exit "$code"' EXIT
       asker=$$
       windows=
       if [ -r "/proc/$$/winpid" ]; then read -r asker < "/proc/$$/winpid"; windows=1; fi
-      peak=$(INFINITARY_SHELL_CAP_MS= FM3000_SHELL_CAP_MS= INFINITARY_SHELL_ID= \
-        /bin/sh "${0%/*}/infinitary-load-axi" peak --caller "$asker" --exit "$code" 2>/dev/null) || peak=
+      { peak=$(INFINITARY_SHELL_CAP_MS= FM3000_SHELL_CAP_MS= INFINITARY_SHELL_ID= \
+        /bin/sh "${0%/*}/infinitary-load-axi" peak --caller "$asker" --exit "$code" 2>/dev/null) || peak=; } 2>/dev/null
       case $peak in
         cancelled:*)
           peak=${peak#*$'\n'}

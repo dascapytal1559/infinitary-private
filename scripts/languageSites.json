@@ -191,6 +191,7 @@
           "ar-XB home/card-drafts-preview",
           "ar-XB home/card-drafts-recommended",
           "ar-XB home/card-find-answer-stays",
+          "ar-XB home/card-footer-long-default",
           "ar-XB home/card-head-narrow",
           "ar-XB home/card-key-late-scroll",
           "ar-XB home/card-maximize-lone-switch",
@@ -201,12 +202,12 @@
           "ar-XB home/card-overlay-message-last-card",
           "ar-XB home/card-overlay-refused-last-card",
           "ar-XB home/card-overlay-waiting",
-          "ar-XB home/card-refusal-same-body",
           "ar-XB home/card-picture-fit",
           "ar-XB home/card-picture-marks",
           "ar-XB home/card-press-input",
           "ar-XB home/card-question-end-focus",
           "ar-XB home/card-question-send-keys",
+          "ar-XB home/card-refusal-same-body",
           "ar-XB home/card-refused-link",
           "ar-XB home/card-resize",
           "ar-XB home/card-seen-frame-focus",
@@ -223,6 +224,8 @@
           "ar-XB home/card-visual-reread",
           "ar-XB home/card-visual-trust",
           "ar-XB home/card-write-in-limit",
+          "ar-XB home/conversation-task-keys",
+          "ar-XB home/conversation-task-keys-call",
           "ar-XB home/devices-tab-update-from-card",
           "ar-XB home/figures-pause",
           "ar-XB home/first-launch-under-card",
@@ -272,6 +275,7 @@
           "pl home/card-drafts-recommended",
           "pl home/card-files-fold",
           "pl home/card-find-answer-stays",
+          "pl home/card-footer-long-default",
           "pl home/card-key-late-scroll",
           "pl home/card-maximize-lone-switch",
           "pl home/card-maximize-panel-slot",
@@ -281,12 +285,12 @@
           "pl home/card-overlay-message-last-card",
           "pl home/card-overlay-refused-last-card",
           "pl home/card-overlay-waiting",
-          "pl home/card-refusal-same-body",
           "pl home/card-picture-fit",
           "pl home/card-picture-marks",
           "pl home/card-press-input",
           "pl home/card-question-end-focus",
           "pl home/card-question-send-keys",
+          "pl home/card-refusal-same-body",
           "pl home/card-refused-link",
           "pl home/card-resize",
           "pl home/card-seen-frame-focus",
@@ -303,6 +307,8 @@
           "pl home/card-visual-reread",
           "pl home/card-visual-trust",
           "pl home/card-write-in-limit",
+          "pl home/conversation-task-keys",
+          "pl home/conversation-task-keys-call",
           "pl home/devices-tab-update-from-card",
           "pl home/figures-pause",
           "pl home/first-launch-under-card",
@@ -338,6 +344,103 @@
       },
       {
         "on": [
+          "ar-XB home/animation-loop-beat",
+          "ar-XB home/board-drop-question",
+          "ar-XB home/board-wait-dot",
+          "ar-XB home/card-action-feedback-accounts",
+          "ar-XB home/card-overlay-message-alone",
+          "ar-XB home/character-supernova",
+          "ar-XB home/character-warp",
+          "ar-XB home/conversation-long",
+          "ar-XB home/crew-link-back",
+          "ar-XB home/crew-planes",
+          "ar-XB home/crew-summary-tags",
+          "ar-XB home/crewmate-tab-files",
+          "ar-XB home/crewmate-tab-long",
+          "ar-XB home/crewmate-tab-pending-send",
+          "ar-XB home/crewmate-tab-said-marks",
+          "ar-XB home/crewmate-tab-scroll-up",
+          "ar-XB home/crewmate-tab-streaming",
+          "ar-XB home/first-launch-remote-off",
+          "ar-XB home/hidden-secrets",
+          "ar-XB home/language-record",
+          "ar-XB home/load-clock",
+          "ar-XB home/past-card-draft-starter",
+          "ar-XB home/projects-tab-added-focus",
+          "ar-XB home/record-activity-ages",
+          "ar-XB home/record-card-kinds",
+          "ar-XB home/record-move-words",
+          "ar-XB home/record-read-again",
+          "ar-XB home/task-browser-hide-page",
+          "ar-XB home/top-bar-pill-room",
+          "en-XA home/animation-loop-beat",
+          "en-XA home/board-drop-question",
+          "en-XA home/board-wait-dot",
+          "en-XA home/card-overlay-message-alone",
+          "en-XA home/character-supernova",
+          "en-XA home/character-warp",
+          "en-XA home/conversation-long",
+          "en-XA home/crew-galaxy-hover",
+          "en-XA home/crew-link-back",
+          "en-XA home/crew-planes",
+          "en-XA home/crew-summary-tags",
+          "en-XA home/crewmate-tab-files",
+          "en-XA home/crewmate-tab-long",
+          "en-XA home/crewmate-tab-pending-send",
+          "en-XA home/crewmate-tab-said-marks",
+          "en-XA home/crewmate-tab-scroll-up",
+          "en-XA home/crewmate-tab-streaming",
+          "en-XA home/first-launch-remote-off",
+          "en-XA home/hidden-secrets",
+          "en-XA home/language-record",
+          "en-XA home/load-clock",
+          "en-XA home/past-card-draft-starter",
+          "en-XA home/projects-tab-added-focus",
+          "en-XA home/record-activity-ages",
+          "en-XA home/record-card-kinds",
+          "en-XA home/record-move-words",
+          "en-XA home/record-read-again",
+          "en-XA home/task-browser-hide-page",
+          "en-XA home/top-bar-pill-room",
+          "pl home/animation-loop-beat",
+          "pl home/board-drop-question",
+          "pl home/board-wait-dot",
+          "pl home/card-action-feedback-accounts",
+          "pl home/card-overlay-message-alone",
+          "pl home/character-supernova",
+          "pl home/character-warp",
+          "pl home/conversation-long",
+          "pl home/crew-galaxy-hover",
+          "pl home/crew-link-back",
+          "pl home/crew-planes",
+          "pl home/crew-summary-tags",
+          "pl home/crewmate-tab-files",
+          "pl home/crewmate-tab-long",
+          "pl home/crewmate-tab-pending-send",
+          "pl home/crewmate-tab-said-marks",
+          "pl home/crewmate-tab-scroll-up",
+          "pl home/crewmate-tab-streaming",
+          "pl home/first-launch-remote-off",
+          "pl home/hidden-secrets",
+          "pl home/language-record",
+          "pl home/load-clock",
+          "pl home/past-card-draft-starter",
+          "pl home/projects-tab-added-focus",
+          "pl home/record-activity-ages",
+          "pl home/record-card-kinds",
+          "pl home/record-move-words",
+          "pl home/record-read-again",
+          "pl home/task-browser-hide-page",
+          "pl home/top-bar-pill-room"
+        ],
+        "issues": [
+          "data-gate-title vertical overflow",
+          "span vertical overflow"
+        ]
+      },
+      {
+        "on": [
+          "ar-XB home/allow-menu",
           "ar-XB home/approval-card-five-actions",
           "ar-XB home/card-close-flash",
           "ar-XB home/card-drafts-prepared",
@@ -346,6 +449,7 @@
           "ar-XB home/card-list-short",
           "ar-XB home/card-maximize-keys",
           "ar-XB home/card-maximize-wide",
+          "ar-XB home/card-overlay-call-elsewhere",
           "ar-XB home/card-overlay-call-mic-first",
           "ar-XB home/card-overlay-call-moves",
           "ar-XB home/card-overlay-call-refusals",
@@ -372,6 +476,7 @@
           "ar-XB home/stage-reveals-plain-next",
           "ar-XB home/story-layout",
           "ar-XB home/story-slider",
+          "pl home/allow-menu",
           "pl home/approval-card-five-actions",
           "pl home/card-close-flash",
           "pl home/card-drafts-prepared",
@@ -380,6 +485,7 @@
           "pl home/card-list-short",
           "pl home/card-maximize-keys",
           "pl home/card-maximize-wide",
+          "pl home/card-overlay-call-elsewhere",
           "pl home/card-overlay-call-mic-first",
           "pl home/card-overlay-call-moves",
           "pl home/card-overlay-call-refusals",
@@ -421,65 +527,136 @@
       },
       {
         "on": [
-          "ar-XB home/board-wait-dot",
-          "ar-XB home/card-action-feedback-accounts",
-          "ar-XB home/card-overlay-message-alone",
-          "ar-XB home/first-launch-remote-off",
+          "ar-XB home/card-brought-over-clear",
+          "pl home/card-brought-over-clear"
+        ],
+        "issues": [
+          "data-button-key vertical overflow",
+          "data-card-envelope horizontal overflow",
+          "data-card-envelope vertical overflow",
+          "data-card-layer horizontal overflow",
+          "data-card-layer vertical overflow",
+          "data-card-slot horizontal overflow",
+          "data-card-title vertical overflow",
+          "div horizontal overflow",
+          "textarea vertical overflow"
+        ]
+      },
+      {
+        "on": [
+          "ar-XB home/crew-galaxy-hover"
+        ],
+        "issues": [
+          "data-crew-formation horizontal overflow",
+          "data-gate-title vertical overflow",
+          "fm-crew-model-names horizontal overflow",
+          "span vertical overflow"
+        ]
+      },
+      {
+        "on": [
+          "ar-XB home/crew-remote-away"
+        ],
+        "issues": [
+          "data-crew-model-name horizontal overflow",
+          "data-gate-title vertical overflow",
+          "div horizontal overflow",
+          "div horizontal overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-words horizontal overflow",
+          "span vertical overflow"
+        ]
+      },
+      {
+        "on": [
+          "ar-XB home/crew-under-rail",
+          "pl home/crew-under-rail"
+        ],
+        "issues": [
+          "data-character-frame horizontal overflow",
+          "data-crew-formation horizontal overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-scene horizontal overflow",
+          "data-gate-title vertical overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-words horizontal overflow",
+          "fm-crew-label-words horizontal overflow",
+          "fm-crew-label-words horizontal overflow",
+          "fm-crew-label-words horizontal overflow",
+          "fm-crew-label-words horizontal overflow",
+          "fm-crew-label-words horizontal overflow",
+          "fm-crew-label-words horizontal overflow",
+          "fm-crew-label-words horizontal overflow",
+          "fm-crew-model-names horizontal overflow",
+          "span vertical overflow"
+        ]
+      },
+      {
+        "on": [
+          "ar-XB home/fact-labels",
+          "en-XA home/fact-labels",
+          "pl home/fact-labels"
+        ],
+        "issues": [
+          "data-gate-title vertical overflow",
+          "span vertical overflow",
+          "span vertical overflow"
+        ]
+      },
+      {
+        "on": [
+          "ar-XB home/first-launch",
+          "en-XA home/first-launch",
+          "pl home/first-launch"
+        ],
+        "issues": [
+          "data-gate-title vertical overflow",
+          "data-last-turn horizontal overflow",
+          "data-last-turn vertical overflow",
+          "data-last-turn-pair horizontal overflow",
+          "data-last-turn-pair vertical overflow",
+          "data-round horizontal overflow",
+          "data-round vertical overflow",
+          "span vertical overflow"
+        ]
+      },
+      {
+        "on": [
           "ar-XB home/knowledge-editor-focus",
           "ar-XB home/knowledge-new-rule-while-editing",
-          "ar-XB home/language-record",
-          "ar-XB home/load-clock",
-          "ar-XB home/past-card-draft-starter",
-          "ar-XB home/projects-tab-added-focus",
-          "ar-XB home/record-activity-ages",
-          "ar-XB home/record-card-kinds",
-          "ar-XB home/record-move-words",
-          "ar-XB home/record-read-again",
           "ar-XB home/record-thread-model",
           "ar-XB home/settings-knowledge-one-scroll",
           "ar-XB home/settings-runbook-files",
           "ar-XB home/settings-runbook-tree",
           "ar-XB home/side-off-pill",
-          "ar-XB home/top-bar-pill-room",
-          "en-XA home/board-wait-dot",
-          "en-XA home/card-overlay-message-alone",
-          "en-XA home/first-launch-remote-off",
           "en-XA home/knowledge-editor-focus",
           "en-XA home/knowledge-new-rule-while-editing",
-          "en-XA home/language-record",
-          "en-XA home/load-clock",
-          "en-XA home/past-card-draft-starter",
-          "en-XA home/projects-tab-added-focus",
-          "en-XA home/record-activity-ages",
-          "en-XA home/record-card-kinds",
-          "en-XA home/record-move-words",
-          "en-XA home/record-read-again",
           "en-XA home/record-thread-model",
           "en-XA home/settings-knowledge-one-scroll",
           "en-XA home/settings-runbook-files",
           "en-XA home/settings-runbook-tree",
           "en-XA home/side-off-pill",
-          "en-XA home/top-bar-pill-room",
-          "pl home/board-wait-dot",
-          "pl home/card-action-feedback-accounts",
-          "pl home/card-overlay-message-alone",
-          "pl home/first-launch-remote-off",
           "pl home/knowledge-editor-focus",
           "pl home/knowledge-new-rule-while-editing",
-          "pl home/language-record",
-          "pl home/load-clock",
-          "pl home/past-card-draft-starter",
-          "pl home/projects-tab-added-focus",
-          "pl home/record-activity-ages",
-          "pl home/record-card-kinds",
-          "pl home/record-move-words",
-          "pl home/record-read-again",
           "pl home/record-thread-model",
           "pl home/settings-knowledge-one-scroll",
           "pl home/settings-runbook-files",
           "pl home/settings-runbook-tree",
-          "pl home/side-off-pill",
-          "pl home/top-bar-pill-room"
+          "pl home/side-off-pill"
         ],
         "issues": [
           "data-character-frame horizontal overflow",
@@ -713,46 +890,9 @@
       },
       {
         "on": [
-          "ar-XB home/character-supernova",
-          "ar-XB home/character-warp",
-          "ar-XB home/crewmate-tab-said-marks",
-          "ar-XB home/hidden-secrets",
-          "ar-XB home/task-browser-hide-page",
-          "en-XA home/crew-summary-tags",
-          "pl home/character-supernova",
-          "pl home/character-warp",
-          "pl home/crewmate-tab-said-marks",
-          "pl home/hidden-secrets",
-          "pl home/task-browser-hide-page"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-gate-title vertical overflow",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
-          "ar-XB home/conversation-long",
           "ar-XB home/crew-label-ring",
-          "ar-XB home/crew-summary-tags",
-          "ar-XB home/crewmate-tab-files",
-          "ar-XB home/crewmate-tab-long",
-          "ar-XB home/crewmate-tab-pending-send",
-          "ar-XB home/crewmate-tab-scroll-up",
-          "ar-XB home/crewmate-tab-streaming",
           "en-XA home/crew-label-ring",
-          "pl home/conversation-long",
-          "pl home/crew-label-ring",
-          "pl home/crew-summary-tags",
-          "pl home/crewmate-tab-files",
-          "pl home/crewmate-tab-long",
-          "pl home/crewmate-tab-pending-send",
-          "pl home/crewmate-tab-scroll-up",
-          "pl home/crewmate-tab-streaming"
+          "pl home/crew-label-ring"
         ],
         "issues": [
           "data-character-frame horizontal overflow",
@@ -779,37 +919,6 @@
           "div horizontal overflow",
           "fm-crew-label-model horizontal overflow",
           "fm-crew-label-words horizontal overflow",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
-          "ar-XB home/crew-galaxy-hover"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-gate-title vertical overflow",
-          "fm-crew-model-names horizontal overflow",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
-          "ar-XB home/crew-link-back",
-          "ar-XB home/crew-planes",
-          "pl home/crew-galaxy-hover",
-          "pl home/crew-link-back",
-          "pl home/crew-planes"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-gate-title vertical overflow",
           "span vertical overflow"
         ]
       },
@@ -901,24 +1010,6 @@
       },
       {
         "on": [
-          "ar-XB home/crew-remote-away"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-scene horizontal overflow",
-          "data-gate-title vertical overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-words horizontal overflow",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
           "ar-XB home/crew-scratch-zorder",
           "en-XA home/crew-scratch-zorder",
           "pl home/crew-scratch-zorder"
@@ -933,84 +1024,6 @@
           "div horizontal overflow",
           "div horizontal overflow",
           "fm-crew-model-names horizontal overflow",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
-          "ar-XB home/crew-under-rail",
-          "pl home/crew-under-rail"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-scene horizontal overflow",
-          "data-gate-title vertical overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-words horizontal overflow",
-          "fm-crew-label-words horizontal overflow",
-          "fm-crew-label-words horizontal overflow",
-          "fm-crew-label-words horizontal overflow",
-          "fm-crew-label-words horizontal overflow",
-          "fm-crew-label-words horizontal overflow",
-          "fm-crew-label-words horizontal overflow",
-          "fm-crew-label-words horizontal overflow",
-          "fm-crew-model-names horizontal overflow",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
-          "ar-XB home/fact-labels",
-          "en-XA home/fact-labels",
-          "pl home/fact-labels"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-gate-title vertical overflow",
-          "span vertical overflow",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
-          "ar-XB home/first-launch",
-          "en-XA home/first-launch",
-          "pl home/first-launch"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
-          "data-gate-title vertical overflow",
-          "data-last-turn horizontal overflow",
-          "data-last-turn vertical overflow",
-          "data-last-turn-pair horizontal overflow",
-          "data-last-turn-pair vertical overflow",
-          "data-round horizontal overflow",
-          "data-round vertical overflow",
           "span vertical overflow"
         ]
       },
@@ -1039,12 +1052,6 @@
           "pl home/last-turn-whole-words"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
           "data-gate-title vertical overflow",
           "data-last-turn horizontal overflow",
           "data-last-turn vertical overflow",
@@ -1080,10 +1087,6 @@
           "pl home/project-focus-still-click"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
           "data-gate-title vertical overflow",
           "data-pf-count vertical overflow",
           "span vertical overflow"
@@ -1096,10 +1099,6 @@
           "pl home/project-focus-tail-language"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
           "data-gate-title vertical overflow",
           "data-pf-count vertical overflow",
           "data-pf-count vertical overflow",
@@ -1116,12 +1115,6 @@
           "pl home/quiet-messages-light"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
           "data-gate-title vertical overflow",
           "data-last-turn horizontal overflow",
           "data-last-turn vertical overflow",
@@ -1200,12 +1193,6 @@
           "ar-XB home/usage-cost-filters"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
           "data-gate-title vertical overflow",
           "span vertical overflow",
           "span vertical overflow",
@@ -1263,51 +1250,6 @@
       },
       {
         "on": [
-          "en-XA home/approval-card-five-actions"
-        ],
-        "issues": [
-          "data-card-envelope horizontal overflow",
-          "data-card-envelope vertical overflow",
-          "data-card-layer horizontal overflow",
-          "data-card-layer vertical overflow",
-          "data-card-slot horizontal overflow",
-          "data-card-title vertical overflow",
-          "data-task-key-part text: SCR",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "span text: Not now",
-          "span text: ⇧⌘L",
-          "textarea vertical overflow"
-        ]
-      },
-      {
-        "on": [
-          "en-XA home/card-action-feedback-accounts"
-        ],
-        "issues": [
-          "b text: OpenRouter",
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
-          "data-gate-title vertical overflow",
-          "fm-connect-chip-note text: install Claude Code first",
-          "span text: Amazon Bedrock",
-          "span text: Antigravity",
-          "span text: Claude",
-          "span text: Codex",
-          "span text: Copilot",
-          "span text: Grok",
-          "span text: Kimi Code",
-          "span text: OpenCode Go",
-          "span text: Personal",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
           "en-XA home/call-turns-beside-cards",
           "en-XA home/card-action-feedback-pending",
           "en-XA home/card-action-refusal-in-view",
@@ -1329,6 +1271,7 @@
           "en-XA home/card-drafts-preview",
           "en-XA home/card-drafts-recommended",
           "en-XA home/card-find-answer-stays",
+          "en-XA home/card-footer-long-default",
           "en-XA home/card-maximize-lone-switch",
           "en-XA home/card-maximize-panel-slot",
           "en-XA home/card-menu",
@@ -1336,11 +1279,11 @@
           "en-XA home/card-overlay-message-last-card",
           "en-XA home/card-overlay-refused-last-card",
           "en-XA home/card-overlay-waiting",
-          "en-XA home/card-refusal-same-body",
           "en-XA home/card-picture-marks",
           "en-XA home/card-press-input",
           "en-XA home/card-question-end-focus",
           "en-XA home/card-question-send-keys",
+          "en-XA home/card-refusal-same-body",
           "en-XA home/card-refused-link",
           "en-XA home/card-resize",
           "en-XA home/card-threads",
@@ -1353,6 +1296,8 @@
           "en-XA home/card-visual-reread",
           "en-XA home/card-visual-trust",
           "en-XA home/card-write-in-limit",
+          "en-XA home/conversation-task-keys",
+          "en-XA home/conversation-task-keys-call",
           "en-XA home/devices-tab-update-from-card",
           "en-XA home/figures-pause",
           "en-XA home/language-window",
@@ -1378,6 +1323,26 @@
           "div horizontal overflow",
           "span text: ⇧⌘L",
           "textarea vertical overflow"
+        ]
+      },
+      {
+        "on": [
+          "en-XA home/card-action-feedback-accounts"
+        ],
+        "issues": [
+          "b text: OpenRouter",
+          "data-gate-title vertical overflow",
+          "fm-connect-chip-note text: install Claude Code first",
+          "span text: Amazon Bedrock",
+          "span text: Antigravity",
+          "span text: Claude",
+          "span text: Codex",
+          "span text: Copilot",
+          "span text: Grok",
+          "span text: Kimi Code",
+          "span text: OpenCode Go",
+          "span text: Personal",
+          "span vertical overflow"
         ]
       },
       {
@@ -1475,6 +1440,23 @@
       },
       {
         "on": [
+          "en-XA home/card-brought-over-clear"
+        ],
+        "issues": [
+          "data-button-key vertical overflow",
+          "data-card-envelope horizontal overflow",
+          "data-card-envelope vertical overflow",
+          "data-card-layer horizontal overflow",
+          "data-card-layer vertical overflow",
+          "data-card-slot horizontal overflow",
+          "data-card-title vertical overflow",
+          "div horizontal overflow",
+          "span text: ⇧⌘L",
+          "textarea vertical overflow"
+        ]
+      },
+      {
+        "on": [
           "en-XA home/card-changes-chrome",
           "en-XA home/card-changes-missing"
         ],
@@ -1521,6 +1503,7 @@
           "en-XA home/card-list-keys",
           "en-XA home/card-maximize-keys",
           "en-XA home/card-maximize-wide",
+          "en-XA home/card-overlay-call-elsewhere",
           "en-XA home/card-overlay-call-mic-first",
           "en-XA home/card-overlay-call-moves",
           "en-XA home/card-overlay-call-refusals",
@@ -1619,6 +1602,8 @@
       },
       {
         "on": [
+          "en-XA home/allow-menu",
+          "en-XA home/approval-card-five-actions",
           "en-XA home/card-list-room",
           "en-XA home/card-list-short"
         ],
@@ -1735,32 +1720,6 @@
       },
       {
         "on": [
-          "en-XA home/character-supernova",
-          "en-XA home/character-warp",
-          "en-XA home/conversation-long",
-          "en-XA home/crew-galaxy-hover",
-          "en-XA home/crew-link-back",
-          "en-XA home/crew-planes",
-          "en-XA home/crewmate-tab-files",
-          "en-XA home/crewmate-tab-long",
-          "en-XA home/crewmate-tab-pending-send",
-          "en-XA home/crewmate-tab-said-marks",
-          "en-XA home/crewmate-tab-scroll-up",
-          "en-XA home/crewmate-tab-streaming",
-          "en-XA home/hidden-secrets",
-          "en-XA home/task-browser-hide-page"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-gate-title vertical overflow",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
           "en-XA home/crew-computer-wings"
         ],
         "issues": [
@@ -1799,7 +1758,6 @@
         ],
         "issues": [
           "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
           "data-crew-model-name horizontal overflow",
           "data-crew-scene horizontal overflow",
           "data-gate-title vertical overflow",
@@ -1817,7 +1775,6 @@
         "issues": [
           "data-character-frame horizontal overflow",
           "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
           "data-crew-model-name horizontal overflow",
           "data-crew-model-name horizontal overflow",
           "data-crew-model-name horizontal overflow",
@@ -2049,12 +2006,6 @@
           "en-XA home/usage-cost-filters"
         ],
         "issues": [
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
           "data-gate-title vertical overflow",
           "div horizontal overflow",
           "div horizontal overflow",
@@ -2103,42 +2054,6 @@
           "fm-crew-label-model horizontal overflow",
           "fm-crew-label-words horizontal overflow",
           "fm-crew-model-names horizontal overflow",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
-          "pl home/crew-remote-away"
-        ],
-        "issues": [
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-model-name horizontal overflow",
-          "data-crew-scene horizontal overflow",
-          "data-gate-title vertical overflow",
-          "fm-crew-label-model horizontal overflow",
-          "fm-crew-label-words horizontal overflow",
-          "fm-crew-model-names horizontal overflow",
-          "span vertical overflow"
-        ]
-      },
-      {
-        "on": [
-          "pl home/usage-cost-filters"
-        ],
-        "issues": [
-          "data-character-frame horizontal overflow",
-          "data-character-frame vertical overflow",
-          "data-crew-formation horizontal overflow",
-          "data-crew-formation vertical overflow",
-          "data-crew-scene horizontal overflow",
-          "data-crew-scene vertical overflow",
-          "data-gate-title vertical overflow",
-          "div horizontal overflow",
-          "div horizontal overflow",
-          "span vertical overflow",
-          "span vertical overflow",
-          "span vertical overflow",
           "span vertical overflow"
         ]
       },
@@ -2201,6 +2116,35 @@
           "data-card-file-line text: 2.7 MB",
           "data-card-file-line text: 53 KB",
           "data-card-files-count-line text: 10.2 MB"
+        ]
+      },
+      {
+        "on": [
+          "pl home/crew-remote-away"
+        ],
+        "issues": [
+          "data-crew-formation horizontal overflow",
+          "data-crew-model-name horizontal overflow",
+          "data-crew-scene horizontal overflow",
+          "data-gate-title vertical overflow",
+          "fm-crew-label-model horizontal overflow",
+          "fm-crew-label-words horizontal overflow",
+          "fm-crew-model-names horizontal overflow",
+          "span vertical overflow"
+        ]
+      },
+      {
+        "on": [
+          "pl home/usage-cost-filters"
+        ],
+        "issues": [
+          "data-gate-title vertical overflow",
+          "div horizontal overflow",
+          "div horizontal overflow",
+          "span vertical overflow",
+          "span vertical overflow",
+          "span vertical overflow",
+          "span vertical overflow"
         ]
       }
     ],

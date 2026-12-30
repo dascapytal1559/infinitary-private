@@ -117,14 +117,14 @@ export function crewLabelOrder(labels: readonly StackedLabel[], read: string | n
     : order;
 }
 
-/** Fits labels inside the existing canvas without shifting their character.
+/** Fits labels inside the stage without shifting their character.
  * The crowded formation scales the character, not the label's text.
  */
 export function crewModelLabelPlacement(
   frame: Pick<CrewmateFrame, "x" | "y" | "size">,
   extent: number,
   scale: number,
-  /** Half the crew canvas's width, px: the formation's square, or the window-wide scene's. */
+  /** Half the stage's width, px: the formation's square, or the window-wide scene's. */
   halfWidth: number = extent / 2,
 ) {
   return {

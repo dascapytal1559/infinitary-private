@@ -520,6 +520,12 @@ ${FRAME_QUESTION_SCRIPT}
     });
     if (due.length > 0) fillForm(due, true);
   }
+  function asWritten(control) {
+    var kind = kindOf(control);
+    if (kind === "radio" || kind === "checkbox") control.checked = control.defaultChecked;
+    else if (kind === "select") for (var i = 0; i < control.options.length; i++) control.options[i].selected = control.options[i].defaultSelected;
+    else control.value = (kind === "hidden" ? form.first.get(control) : control.defaultValue) || "";
+  }
   // A draft by name: a new document's (\`live\` false), or another window's
   // change to the body on screen (\`live\` true), which waits on the
   // question being typed in and takes back a field emptied to its proposal.
@@ -555,20 +561,33 @@ ${FRAME_QUESTION_SCRIPT}
       }
       if (!group || group.staged) return;
       if (live) delete form.waiting[answer.name];
-      if (live && typingIn(group)) {
+      // A clear is the captain's own press on this screen, so it takes even the question they were typing in.
+      if (live && !answer.cleared && typingIn(group)) {
         form.waiting[answer.name] = { answer: answer, over: JSON.stringify(answerOf(group)) };
         return;
       }
       delete form.unshown[answer.name];
       // A skip is the card's own proposal: a live form leaves the question
       // untouched, so it still shows and sends its Default; a past card
-      // draws the Default the skip sent. Another window's skip over a pick
-      // here is that window clearing it with a second press, so it clears here.
+      // draws the Default the skip sent. One that held a pick had it cleared:
+      // by Clear on picks brought over, as if never made, so it stands as the
+      // card wrote it, or by a second press in another window, so it clears here.
       if (answer.skipped && !form.locked) {
-        if (live && !untouched(group)) {
+        if (!live) return;
+        if (answer.cleared) {
+          if (form.touched[answer.name] !== true) return;
+          form.touched[answer.name] = false;
+          group.controls.forEach(asWritten);
+          // A field that hides keeps its words for its row's next pick; brought over, they go with the pick.
+          writeInRows(group).forEach(function (row) {
+            var emptied = form.fields.get(row);
+            if (emptied) emptied.value = "";
+          });
+        } else {
+          if (untouched(group)) return;
           unpick(group);
-          touched.push.apply(touched, group.controls);
         }
+        touched.push.apply(touched, group.controls);
         return;
       }
       // Boxes the author wrote ticked and the captain left so are the card's

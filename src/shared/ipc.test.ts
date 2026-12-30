@@ -486,8 +486,12 @@ describe("ipc contract", () => {
       "inf:window:fence",
       // How long this computer went untouched, for a card's seen report (src/main/presence.ts).
       "inf:window:idle",
+      // INF-21934's approved plan: whether the window is parked past a display's edge.
+      "inf:window:parked",
       // Whether someone is at this computer, for the ambient music (src/main/presence.ts).
       "inf:window:presence",
+      // The Mac window's see-through material taken away under a page that covers it (docs/translucent-window.md, "Truly solid").
+      "inf:window:solid",
       "inf:window:state",
       // This computer's own Light or Dark: a computer that controls another follows its own
       // mode (docs/themes.md, "Following the computer").
@@ -524,6 +528,8 @@ describe("ipc contract", () => {
       "inf:window:state",
       // This computer switched between Light and Dark, told only to its own windows.
       "inf:window:system-mode",
+      // INF-21934's approved plan: the window parked past a display's edge, or back.
+      "inf:window:parked",
       "inf:window:presence",
       // INF-17658's approved plan: a card's capture ended by the computer locking, sleeping or another window.
       "inf:capture:ended",
@@ -625,11 +631,13 @@ describe("ipc contract", () => {
       "inf:browsers:remove",
       "inf:browsers:stop",
       "inf:browsers:tailscale-certificate",
+      "inf:browsers:tailscale-permission",
       "inf:call:audio",
       "inf:call:card",
       "inf:call:end",
       "inf:call:hold",
       "inf:call:moved",
+      "inf:call:now",
       "inf:call:output",
       "inf:call:shown",
       "inf:call:start",
@@ -819,6 +827,8 @@ describe("ipc contract", () => {
       "inf:knowledge:uses",
       "inf:live-voice:key:remove",
       "inf:live-voice:key:set",
+      "inf:live-voice:openai-key:remove",
+      "inf:live-voice:openai-key:set",
       "inf:live-voice:sample",
       "inf:models:available",
       "inf:models:check",
@@ -940,6 +950,7 @@ describe("ipc contract", () => {
       "inf:settings:listings:get",
       "inf:settings:listings:look",
       "inf:settings:listings:mine",
+      "inf:settings:listings:picture",
       "inf:settings:live-voice",
       "inf:settings:live-voice:set",
       "inf:settings:live-voice:style",

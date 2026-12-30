@@ -3,7 +3,7 @@ import { AS_BUILT_WORDS, DEFAULT_WORDS } from "./bridge";
 /**
  * Trusted bridge code that tags a card body's marked options - As built,
  * Recommended, and on a question the captain may skip its Default (INF-4425)
- * with the hollow ring a skip sends - spliced into `FRAME_FORM_SCRIPT`
+ * with the hollow ring a skip sends, and what advice on the card picked - spliced into `FRAME_FORM_SCRIPT`
  * (./frameFormScript.ts) where it reads the form's own helpers.
  */
 export const FRAME_TAG_SCRIPT = `  // A question the captain may skip (INF-4425): not required, with an option
@@ -40,13 +40,15 @@ export const FRAME_TAG_SCRIPT = `  // A question the captain may skip (INF-4425)
       if (kindOf(control) === "checkbox" && control.hasAttribute("data-inf-recommended")) control.checked = true;
     });
   }
-  // The app's own lines under a select, As built first, then Recommended, then the advocate's.
-  var SELECT_TAGS = ["data-inf-as-built", "data-inf-recommendation", "data-inf-advocate-line"];
+  // The app's own lines under a select: As built, Recommended, advice's, then the advocate's.
+  var SELECT_TAGS = ["data-inf-as-built", "data-inf-recommendation", "data-inf-advice-was", "data-inf-advice-pick", "data-inf-advocate-line"];
   function isSelectTag(element) {
     return element && SELECT_TAGS.some(function (attribute) { return element.hasAttribute(attribute); });
   }
-  function tagSelect(select, mark, attribute, word) {
-    var options = Array.from(select.options).filter(function (option) { return option.hasAttribute(mark); });
+  function marked(select, mark) {
+    return Array.from(select.options).filter(function (option) { return option.hasAttribute(mark); });
+  }
+  function tagSelect(select, options, attribute, word) {
     var tag = null;
     var end = select;
     for (var next = select.nextElementSibling; isSelectTag(next); next = next.nextElementSibling) {
@@ -88,7 +90,7 @@ export const FRAME_TAG_SCRIPT = `  // A question the captain may skip (INF-4425)
     function find(at) {
       for (var child = at.firstChild; child; child = child.nextSibling) {
         if (child.nodeType === 3 && child.data.trim()) said = true;
-        if (child.nodeType !== 1 || child === control || child.hasAttribute("data-inf-option-tags")) continue;
+        if (child.nodeType !== 1 || child === control || child.hasAttribute("data-inf-option-tags") || child.hasAttribute("data-inf-advice-tag")) continue;
         if (child.tagName === "BR") return { at: at, before: child };
         // The control floats, which makes it a block; anything out of the flow
         // is no line of the label's.
@@ -116,7 +118,9 @@ export const FRAME_TAG_SCRIPT = `  // A question the captain may skip (INF-4425)
       tags.setAttribute("data-inf-option-tags", "");
     }
     var end = titleEnd(owner, control);
-    if (tags.parentNode === end.at && tags.nextSibling === end.before) return;
+    var next = tags.nextSibling;
+    while (next && next.nodeType === 1 && next.hasAttribute("data-inf-advice-tag")) next = next.nextSibling;
+    if (tags.parentNode === end.at && next === end.before) return;
     end.at.insertBefore(tags, end.before);
     rename(control);
   }
@@ -154,11 +158,70 @@ export const FRAME_TAG_SCRIPT = `  // A question the captain may skip (INF-4425)
     });
     document.querySelectorAll("select").forEach(function (select) {
       var group = groups[select.name];
-      tagSelect(select, "data-inf-current", "data-inf-as-built", ${JSON.stringify(AS_BUILT_WORDS)});
-      tagSelect(select, "data-inf-recommended", "data-inf-recommendation", group && skippable(group) ? ${JSON.stringify(DEFAULT_WORDS)} : "Recommended");
+      tagSelect(select, marked(select, "data-inf-current"), "data-inf-as-built", ${JSON.stringify(AS_BUILT_WORDS)});
+      tagSelect(select, marked(select, "data-inf-recommended"), "data-inf-recommendation", group && skippable(group) ? ${JSON.stringify(DEFAULT_WORDS)} : "Recommended");
     });
     tagTradeoffs();
+    tagAdvice();
     drawAdvocate();
+  }
+  // What advice on the card picked, and what the card recommended before that
+  // moved, from the facts its Advice block carries (reviewAdviceDraw.ts). A
+  // tag is an empty element whose words the stylesheet draws from its
+  // attribute, so an option's own words, which the answer records, stay its
+  // author's. They follow the option's own tags at the end of its title, where
+  // the app's Recommended is drawn beside them the same way, to lead them.
+  function adviceTags() {
+    var facts = document.querySelector("[data-inf-review-advice-block] template[data-inf-advice-tags]");
+    return facts ? Array.from(facts.content.querySelectorAll("[data-inf-advice-tag]")).map(function (fact) {
+      return { kind: fact.getAttribute("data-inf-advice-tag"), name: fact.getAttribute("data-question"), value: fact.getAttribute("data-value"), words: words(fact) };
+    }) : [];
+  }
+  function placeAdvice(owner, control, tags) {
+    var drawn = Array.from(owner.querySelectorAll("[data-inf-advice-tag]"));
+    if (!drawn.length && !tags.length) return false;
+    var own = owner.querySelector("[data-inf-option-tags], [data-inf-tradeoff-tags]");
+    var end = own ? { at: own.parentNode, before: null } : titleEnd(owner, control);
+    var wanted = tags.length ? [{ kind: "recommended", words: "" }].concat(tags) : [];
+    var same = drawn.length === wanted.length && wanted.every(function (tag, i) {
+      return drawn[i].getAttribute("data-inf-advice-tag") === tag.kind && drawn[i].getAttribute("data-inf-words") === tag.words;
+    });
+    var last = drawn[drawn.length - 1];
+    if (same && (own ? drawn[0].previousSibling === own : last.parentNode === end.at && last.nextSibling === end.before)) return false;
+    drawn.forEach(function (tag) { tag.remove(); });
+    if (own) end.before = own.nextSibling;
+    wanted.forEach(function (tag) {
+      var element = document.createElement("span");
+      element.setAttribute("data-inf-advice-tag", tag.kind);
+      element.setAttribute("data-inf-words", tag.words);
+      end.at.insertBefore(element, end.before);
+    });
+    return true;
+  }
+  function tagAdvice() {
+    var tags = adviceTags();
+    var on = function (name, value) {
+      return tags.filter(function (tag) { return tag.name === name && tag.value === value; });
+    };
+    document.querySelectorAll("input:is([type=radio], [type=checkbox])").forEach(function (control) {
+      if (control.hasAttribute("data-inf-write-in")) return;
+      var placed = Array.from(control.labels || []).map(function (owner) { return placeAdvice(owner, control, on(control.name, control.value)); });
+      if (placed.some(Boolean)) rename(control);
+    });
+    document.querySelectorAll("[data-inf-tradeoff-pick]").forEach(function (mark) {
+      var control = tradeoffChoice(mark);
+      var owner = mark.querySelector("[data-inf-tradeoff-words]");
+      if (owner) placeAdvice(owner, control, control ? on(control.name, control.value) : []);
+    });
+    document.querySelectorAll("select").forEach(function (select) {
+      ["was", "pick"].forEach(function (kind) {
+        var named = tags.filter(function (tag) { return tag.kind === kind && tag.name === select.name; });
+        var options = Array.from(select.options).filter(function (option) {
+          return named.some(function (tag) { return tag.value === option.value; });
+        });
+        tagSelect(select, options, "data-inf-advice-" + kind, named.length ? named[0].words : "");
+      });
+    });
   }
   // The tradeoff chart (docs/card-authoring.md, "The tradeoff chart"): each
   // option's mark on it follows the option it stands for - filled while that

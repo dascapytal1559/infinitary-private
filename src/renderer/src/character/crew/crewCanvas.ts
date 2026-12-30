@@ -8,11 +8,11 @@ import { CREW_FIT } from "./sceneFrame";
 // stage's tokens give them. ./paintFrame.ts paints a frame across both.
 
 /**
- * The crew canvases' size: the window - under the rails and the input - and
- * never less than the formation's square or, with several computers, than
- * the scene itself reaches, so a wing is never clipped. One computer's crew
- * get the same room: no box holds a crewmate in, so one circling or a moon
- * past the formation's square is still drawn whole.
+ * The whole stage around the Firstmate: the window - under the rails and the
+ * input - and never less than the formation's square or, with several
+ * computers, than the scene itself reaches. A crewmate's name fits its width,
+ * and a warp, a supernova or a meteor fidget takes at least its height; the
+ * canvases themselves are as large as what they draw (./canvasFit.ts).
  */
 export function sceneBox(
   need: { halfWidth: number; halfHeight: number } | undefined,

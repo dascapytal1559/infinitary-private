@@ -1,5 +1,10 @@
-import { type Card, cardAnswerer } from "@shared/cards";
-import type { KeptCardDraft, KeptPutOff, PutOffUntil } from "@shared/putOff";
+import { type Card, type CardAnswer, cardAnswerer } from "@shared/cards";
+import {
+  type KeptCardDraft,
+  type KeptPutOff,
+  keptDraftOfAnswers,
+  type PutOffUntil,
+} from "@shared/putOff";
 import { cutText } from "@shared/textCut";
 import { appEventSource } from "../integrations/appEvents";
 import type { CardStore } from "../storage/cardStore";
@@ -51,6 +56,8 @@ export type PutOffsHost = {
   raise(card: Card, draft: KeptCardDraft | undefined): void;
   /** How a card comes back held for its author; absent, no author can be woken and every card comes back at once. */
   wakeFirst?: WakeFirst;
+  /** The task these put-offs belong to closed, so nothing brings their cards back (`putOffsEndedWith`). */
+  ended?(taskId: string, entries: readonly { card: Card; putOff: KeptPutOff }[]): void;
 };
 
 type WakeFirst = {
@@ -138,7 +145,13 @@ export class PutOffs {
    * transaction that records the choice, with the rule that brings the card
    * back and what the captain left on the card, which comes back with it.
    */
-  keep(card: Card, action: string, until: PutOffUntil, draft?: KeptCardDraft): void {
+  keep(
+    card: Card,
+    action: string,
+    until: PutOffUntil,
+    draft?: KeptCardDraft,
+    stood?: KeptPutOff["stood"],
+  ): void {
     const now = this.host.now();
     const spec = putOffRule(until, now);
     const rule = spec && this.rules ? this.rules.create(spec, ruleWords(card), card.id) : undefined;
@@ -151,7 +164,7 @@ export class PutOffs {
       at: now,
       ...(rule ? { rule: rule.id } : {}),
       ...(task ? { task } : {}),
-      ...(draft ? { draft } : {}),
+      ...(draft ? { draft, ...(stood ? { stood } : {}) } : {}),
     };
     this.host.cardStore.keepPutOff(card.id, putOff);
     // The click cannot wait for an event rule's first look, which may cross
@@ -166,6 +179,30 @@ export class PutOffs {
 
   kept(cardId: string): KeptPutOff | undefined {
     return this.host.cardStore.putOffOf(cardId);
+  }
+
+  /**
+   * A reply left the ended card of a put-off, still up: the put-off holds what
+   * was sent in place of what it held, so neither its return nor its task's
+   * close reads the older entries as unsent. `field` says the reply took the
+   * card's field whole. A question the put-off never held is not added, so
+   * what it holds stays within what a card may keep.
+   */
+  sent(cardId: string, answers: readonly CardAnswer[], field: boolean): void {
+    const putOff = this.kept(cardId);
+    if (!putOff?.draft) return;
+    const { words, notes, reviewModel, answers: held } = putOff.draft;
+    const newer = new Map(answers.map((answer) => [answer.name, answer]));
+    const left = keptDraftOfAnswers(
+      held.map((answer) => newer.get(answer.name) ?? answer),
+      reviewModel,
+    );
+    const draft: KeptCardDraft = {
+      ...(left ?? { answers: [] }),
+      ...(words && !field ? { words } : {}),
+      ...(notes && !field ? { notes } : {}),
+    };
+    this.host.cardStore.keepPutOff(cardId, { ...putOff, draft });
   }
 
   /** Every card put off now. */
@@ -391,7 +428,9 @@ export class PutOffs {
   }
 
   private letGo(taskId: string): void {
-    for (const { card, putOff } of this.forTask(taskId)) this.drop(card, putOff);
+    const entries = this.forTask(taskId);
+    for (const { card, putOff } of entries) this.drop(card, putOff);
+    if (entries.length > 0) this.host.ended?.(taskId, entries);
   }
 
   private drop(card: Card, putOff: KeptPutOff): void {

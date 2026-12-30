@@ -76,7 +76,10 @@ export function forkCardParts(
     writtenAt: (staged: Card) =>
       staged.author === "crewmate" && staged.modelId
         ? {
-            writtenAt: host.cardStore.writtenAt(staged, staged.body === cards.get(staged.id)?.body),
+            writtenAt: host.cardStore.versionWrittenAt(
+              staged,
+              staged.body === cards.get(staged.id)?.body,
+            ),
           }
         : {},
   };

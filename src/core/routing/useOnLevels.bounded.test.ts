@@ -149,7 +149,7 @@ function placing(placed: readonly number[]) {
     now: () => NOW,
   });
   const shape = { kind: "unclear", kind_source: "none" } as const;
-  const placedWork = { work: [], samples: [], charges: {} };
+  const placedWork = { work: [] };
   return {
     limit: (next: typeof useOns) => {
       useOns = next;

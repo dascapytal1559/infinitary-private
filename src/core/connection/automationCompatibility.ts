@@ -41,6 +41,13 @@ export const AUTOMATION_STARTS_TASK = contractChange("automation-starts-a-task")
  */
 export const AUTOMATION_MOST_OPEN = contractChange("automation-start-task-cap");
 
+/**
+ * An event rule's event as typed facts (`automation-event-fact.md`): an older
+ * view reads a rule strictly, so it gets the rule without `event` and shows
+ * its English `when` as before.
+ */
+export const AUTOMATION_EVENT_FACT = contractChange("automation-event-fact");
+
 /** The answers that carry rules: the list, and the one rule a save, a state change or an Apply answers. */
 const RULE_ANSWERS = new Set([
   "inf:automation:list",
@@ -53,9 +60,10 @@ type Listed = {
   rules?: readonly { id?: unknown; spec?: object; source?: unknown; startTask?: unknown }[];
 };
 
-function withoutStoppedBy(rule: unknown): unknown {
-  if (!rule || typeof rule !== "object" || !("stoppedBy" in rule)) return rule;
-  const { stoppedBy: _by, ...rest } = rule as Record<string, unknown>;
+function without(rule: unknown, fields: readonly string[]): unknown {
+  if (!rule || typeof rule !== "object" || !fields.some((field) => field in rule)) return rule;
+  const rest = { ...(rule as Record<string, unknown>) };
+  for (const field of fields) delete rest[field];
   return rest;
 }
 
@@ -97,7 +105,11 @@ export function automationFor(
   if (channel === "inf:automation:history")
     return listsChange(changes, AUTOMATION_MOST_OPEN) ? value : withoutHeldOpen(value);
   if (!RULE_ANSWERS.has(channel)) return value;
-  if (!listsChange(changes, AUTOMATION_STOPPED_BY)) value = eachRule(value, withoutStoppedBy);
+  const unread = [
+    ...(listsChange(changes, AUTOMATION_STOPPED_BY) ? [] : ["stoppedBy"]),
+    ...(listsChange(changes, AUTOMATION_EVENT_FACT) ? [] : ["event"]),
+  ];
+  if (unread.length > 0) value = eachRule(value, (rule) => without(rule, unread));
   if (!listsChange(changes, AUTOMATION_MOST_OPEN)) value = eachRule(value, withoutMaxOpen);
   if (channel !== "inf:automation:list") return value;
   const times = listsChange(changes, AUTOMATION_SEVERAL_TIMES);

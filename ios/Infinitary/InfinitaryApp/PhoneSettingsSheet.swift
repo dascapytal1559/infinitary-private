@@ -134,7 +134,7 @@ struct PhoneSettingsSheet: View {
         .task(id: shown) { if shown { await session.follow { await google?.refresh() } } }
         .task(id: shown ? watch : nil) { if shown { await follow() } }
         // Community draws with no answer, so it is drawn again on what this phone knows of the computer.
-        .onChange(of: settings.map { settings in PhoneCommunity.Side.allCases.map(settings.community.reach) }, initial: true) { settings?.community.build() }
+        .onChange(of: settings.map { settings in PhoneCommunity.Side.allCases.map(settings.community.reach) + [settings.community.itemsReach] }, initial: true) { settings?.community.build() }
         // A page the computer stopped answering leaves the list.
         .onChange(of: shown ? listed : nil) { _, listed in
             if let listed, let section, !listed.contains(section), !waiting(section) {
@@ -357,13 +357,20 @@ struct PhoneSettingsSheet: View {
     /// long one wraps.
     private var title: String {
         guard let section else { return PhoneMessages.phoneCommonSettings() }
-        return detail == nil ? section.title : ""
+        return detail == nil && sharedParent == nil ? section.title : ""
+    }
+
+    /// Where Back goes from a shared item's page or a file of it: the side it was opened from, or the item.
+    private var sharedParent: String? {
+        guard section == .community, let community = settings?.community, let item = community.page?.item else { return nil }
+        return community.file == nil ? item.back : item.name
     }
 
     /// Where Back goes, as the title row names it: Settings or the section. From a page under a page it names
     /// nothing, and the row reads plain Back.
     private var parent: String? {
         guard let section else { return PhoneMessages.phoneCommonSettings() }
+        if let sharedParent { return sharedParent }
         guard let detail, let index = path.lastIndex(of: detail) else {
             return PhoneMessages.phoneCommonSettings()
         }
@@ -372,12 +379,16 @@ struct PhoneSettingsSheet: View {
 
     /// Back's spoken name: where it goes, or plain Back from a page under a page.
     private var backLabel: String {
-        guard detail != nil else { return PhoneMessages.phoneSettingsBack() }
+        guard detail != nil || sharedParent != nil else { return PhoneMessages.phoneSettingsBack() }
         return parent.map { PhoneMessages.phoneSettingsBackTo(place: $0) } ?? PhoneMessages.shellTopBarBack()
     }
 
     private func back() {
         settings?.problem = nil
+        if sharedParent != nil {
+            settings?.community.back()
+            return
+        }
         if let detail, let index = path.lastIndex(of: detail) {
             path.removeSubrange(index...)
         } else if !path.isEmpty {

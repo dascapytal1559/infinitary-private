@@ -1315,7 +1315,7 @@ describe("Router - reviewer placement (R9, delivery rigor phase 3)", () => {
       ],
       contained: (taskId) => taskId === "t-contained",
     });
-    const placed = { work: [], samples: [], charges: {} };
+    const placed = { work: [] };
     const chosen = (taskId: string, shape: WorkShape) =>
       router.decide(taskId, "summarize the notes", shape, { placed })?.choice?.id;
     expect(chosen("t-contained", UNCLEAR)).toBe("gpt-5.5");

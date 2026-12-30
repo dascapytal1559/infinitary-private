@@ -26,6 +26,7 @@ import { placeTurns, type TurnPart, turnKey, turnLine, turnWords } from "../call
 import { useCardFind } from "../cards/cardFind";
 import { useCardReadingPlace } from "../cards/cardReadingPlace";
 import { SentRows } from "../cards/SentRows";
+import { KeyedText } from "../cards/TaskKey";
 import { cardKindChip, ResponseCard } from "../design/cards/ResponseCard";
 import { Badge } from "../design/core/Badge";
 import { GroupedPills } from "../design/core/GroupedPills";
@@ -153,13 +154,14 @@ function fallbackRounds(turn: LastTurn | null): ConversationRound[] {
   if (!turn) return [];
   const round = (
     id: string,
-    r: Pick<LastTurn, "you" | "reply" | "through" | "spoken" | "files" | "words">,
+    r: Pick<LastTurn, "askId" | "you" | "reply" | "through" | "spoken" | "files" | "words">,
   ) => ({
     id,
     at: 0,
     kind: "message" as const,
     you: r.you,
     reply: r.reply ?? null,
+    ...(r.askId ? { askId: r.askId } : {}),
     ...(r.through ? { through: r.through } : {}),
     ...(r.spoken ? { spoken: true as const } : {}),
     ...(r.files && r.words !== undefined ? { files: r.files, words: r.words } : {}),
@@ -302,14 +304,19 @@ function You({
           data-taken-back={takenBack ? "" : undefined}
         >
           {spoken && <SpokenMark hearing={hearing} />}
-          {parts
-            ? parts.map((part, index) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: a run is only its place in the words
-                <span key={index} data-dim={part.dim ? "" : undefined}>
-                  {part.text}
-                </span>
-              ))
-            : words.trim() || (rows ? null : m.shellLastTurnPictureOnly())}
+          {parts ? (
+            parts.map((part, index) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: a run is only its place in the words
+              <span key={index} data-dim={part.dim ? "" : undefined}>
+                {/* A dim run may still change, so its keys stay text until it settles. */}
+                {part.dim ? part.text : <KeyedText text={part.text} />}
+              </span>
+            ))
+          ) : words.trim() ? (
+            <KeyedText text={words.trim()} />
+          ) : rows ? null : (
+            m.shellLastTurnPictureOnly()
+          )}
           <SentRows sent={sent} files={files} />
         </div>
       </div>
@@ -317,7 +324,7 @@ function You({
         <details className="conversation-edited" data-conversation-edited="">
           <summary>{m.shellConversationEdited()}</summary>
           <div className="conversation-bubble" data-conversation-replaced="">
-            {replaces.trim() || m.shellLastTurnPictureOnly()}
+            {replaces.trim() ? <KeyedText text={replaces.trim()} /> : m.shellLastTurnPictureOnly()}
           </div>
         </details>
       )}
@@ -357,7 +364,15 @@ function Mate({
           data-conversation-words=""
           data-state={words === null ? "working" : problem ? "problem" : "reply"}
         >
-          {words ?? (stopping ? m.shellInterrupting() : m.shellLastTurnWorking())}
+          {words === null ? (
+            stopping ? (
+              m.shellInterrupting()
+            ) : (
+              m.shellLastTurnWorking()
+            )
+          ) : (
+            <KeyedText text={words} />
+          )}
         </div>
         {tryAgain && <TryAgain askId={tryAgain} />}
         {interrupts && offered && <InterruptControl />}
@@ -389,7 +404,9 @@ function TurnView({
   const line = live ? turnLine(live) : null;
   // A request the captain took back says nothing beside one that stands.
   const said = takenBack ? parts : standing;
-  const replies = said.flatMap((part) => (part.reply ? [{ id: part.id, reply: part.reply }] : []));
+  const replies = said.flatMap((part) =>
+    part.reply ? [{ id: part.id, askId: part.askId, reply: part.reply }] : [],
+  );
   const busy = live ? live.turn.working : working;
   return (
     <>
@@ -404,12 +421,12 @@ function TurnView({
           files={parts.findLast((part) => part.files)?.files}
         />
       )}
-      {replies.map(({ id, reply }, index) => (
+      {replies.map(({ id, askId, reply }, index) => (
         <Mate
           key={id}
           words={replyText(reply, reply.words ?? reply.text)}
           problem={reply.problem === true}
-          tryAgain={reply.interrupted && !takenBack ? id : undefined}
+          tryAgain={reply.interrupted && !takenBack ? askId : undefined}
           working={(busy || working) && index === replies.length - 1}
           interrupts={interrupts && index === replies.length - 1}
         />
@@ -454,7 +471,7 @@ function RoundView({
           <Mate
             words={replyText(reply, reply.words ?? reply.text)}
             problem={reply.problem === true}
-            tryAgain={reply.interrupted && !round.takenBack ? round.id : undefined}
+            tryAgain={reply.interrupted && !round.takenBack ? round.askId : undefined}
             working={working}
             interrupts={interrupts}
           />
@@ -496,7 +513,7 @@ function RoundView({
         <Mate
           words={replyText(reply, reply.words ?? reply.text)}
           problem={reply.problem === true}
-          tryAgain={reply.interrupted ? round.id : undefined}
+          tryAgain={reply.interrupted ? round.askId : undefined}
           working={working}
           interrupts={interrupts}
         />
@@ -674,7 +691,7 @@ function Cards({
               <li key={card.id} className="conversation-card-row">
                 <CardTile card={card} onOpen={onOpen} />
                 <span className="conversation-card-fact">
-                  {words} · {when(at)}
+                  <KeyedText text={words} look="quiet" /> · {when(at)}
                 </span>
               </li>
             ))}

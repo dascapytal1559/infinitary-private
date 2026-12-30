@@ -30,9 +30,9 @@ import type { ChargeFact } from "./placedWork";
  *   one whose Use on leaves out the work's project.
  *   `connected: undefined` (not yet checked) keeps the account eligible.
  * - The pinned account wins while it is healthy, except that a crew pick
- *   passes over one in the near-floor band for another crew account with
- *   more (`healthierThanPin`), so the provider is not ranked, and left, on
- *   its emptiest account.
+ *   passes over one in the near-floor band for another account with more
+ *   (`healthierThanPin`), so the provider is not ranked, and left, on its
+ *   emptiest account.
  * - `protect` implements the one-pool asymmetric rule: the Firstmate
  *   flagship account at or below its floor, or unread, is chosen only when it
  *   is the only candidate left - and the reasons say so. Above the floor it

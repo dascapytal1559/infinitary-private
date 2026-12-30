@@ -17,6 +17,7 @@ import {
   RowMenu,
   StatusDot,
   type StatusDotTone,
+  WorkingMark,
 } from "../design";
 import { forgeRowView } from "./ForgeSection";
 import { type GoogleClientState, googleNextWords } from "./GoogleClientSetup";
@@ -149,6 +150,7 @@ export function IntegrationRow({
   way,
   open,
   busy,
+  working = false,
   onToggle,
   onSignIn,
   onCheck,
@@ -170,6 +172,8 @@ export function IntegrationRow({
   way?: "cli" | undefined;
   open: boolean;
   busy: boolean;
+  /** A press from its menu is with the first mate's computer, which alone can answer it. */
+  working?: boolean;
   onToggle: () => void;
   onSignIn: () => void;
   onCheck: () => void;
@@ -190,6 +194,8 @@ export function IntegrationRow({
     ? m.settingsIntegrationsSignIn()
     : m.settingsIntegrationsSignInAgain();
   const menu = useRef<HTMLSpanElement>(null);
+  // A button in the row already says it is working.
+  const onButton = client ? busy || clientChecking : row.reauth && (way === "cli" || busy);
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: the pointer's way to open the row; the arrow at its end is the keyboard's.
     <div
@@ -271,7 +277,7 @@ export function IntegrationRow({
           </Button>
         )}
         {!client && row.reauth && way === "cli" && (
-          <Button variant="primary" size="sm" onClick={onCheck}>
+          <Button variant="primary" size="sm" pending={working} onClick={onCheck}>
             {m.settingsIntegrationsCheckNow()}
           </Button>
         )}
@@ -286,6 +292,7 @@ export function IntegrationRow({
             {signInWords}
           </Button>
         )}
+        {working && !onButton && <WorkingMark />}
       </span>
       <span className="fm-forges-menu" ref={menu}>
         <RowMenu

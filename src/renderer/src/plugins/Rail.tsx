@@ -549,6 +549,7 @@ function TemplatePanelBody({
       layout={panel.size === "fill" ? "fill" : "auto"}
       minAutoHeight={0}
       maxAutoHeight={FRAME_PANEL_MAX_AUTO_HEIGHT}
+      keepsPage={panel.id}
     />
   );
 }

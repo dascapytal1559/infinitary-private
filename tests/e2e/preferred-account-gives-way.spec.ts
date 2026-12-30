@@ -23,6 +23,9 @@ import { claudeStarter } from "./starters";
  * full, and Activity says nothing of passing it over. Upstream's rule for a
  * nearly spent preferred account (#921) applies here only to a spending
  * budget (docs/quota.md, "Which account serves").
+ *
+ * The same with the first mate on the fuller account, on both sides of its 15%
+ * reserve, where upstream shares it above 15% and leaves Claude at 15%.
  */
 
 const FULLER: OtherClaude = { id: "acct_claude_second", label: "Personal B", percentRemaining: 94 };
@@ -50,7 +53,9 @@ const CATALOG: CatalogModelView[] = [
     id: FIRSTMATE_MODEL_KEY.slice(MOCK_KEY_PROVIDER_ID.length + 1),
     label: "OpenAI: GPT Luna Latest",
     effectivePercentRemaining: 50,
-    spendPriority: -0.3,
+    // Below any score the Claude readings here give, so only a Claude account
+    // with 10% or less loses the work to it.
+    spendPriority: -2,
     lastsThroughReset: false,
   },
 ];
@@ -87,6 +92,21 @@ async function startTask(app: LaunchedApp, title: string) {
   return chosen();
 }
 
+/** The reasons every account decision saved. */
+const accountReasons = (userDataDir: string) =>
+  readSavedData(userDataDir, (db) =>
+    (
+      db.prepare("SELECT reasons_json FROM decisions WHERE kind = 'account'").all() as {
+        reasons_json: string;
+      }[]
+    ).flatMap((row) => JSON.parse(row.reasons_json) as string[]),
+  );
+
+const onPreferred = {
+  accountId: CLAUDE_CREW_ACCOUNT,
+  model: expect.stringMatching(/^anthropic-claude\//),
+};
+
 /**
  * Activity is opened and drawn before the line is counted. `feedLine` alone opens a collapsed Activity in the
  * background, and a count of none passes at once, so that press could land between the next message's words and
@@ -111,11 +131,6 @@ test("crew work stays on a nearly spent preferred Claude account while it has an
       otherClaude: FULLER,
       catalog: CATALOG,
     });
-  const onPreferred = {
-    accountId: CLAUDE_CREW_ACCOUNT,
-    model: expect.stringMatching(/^anthropic-claude\//),
-  };
-
   launched = await launch();
   const { userDataDir } = launched;
   // OpenRouter's model serves hard tasks too, so Claude has another provider to lose the work to.
@@ -125,14 +140,7 @@ test("crew work stays on a nearly spent preferred Claude account while it has an
   );
   expect(await startTask(launched, "Oil the capstan")).toEqual(onPreferred);
   // No account decision passes the preferred account over.
-  const reasons = readSavedData(userDataDir, (db) =>
-    (
-      db.prepare("SELECT reasons_json FROM decisions WHERE kind = 'account'").all() as {
-        reasons_json: string;
-      }[]
-    ).flatMap((row) => JSON.parse(row.reasons_json) as string[]),
-  );
-  expect(reasons.filter((reason) => reason.includes("giving way"))).toEqual([]);
+  expect(accountReasons(userDataDir).filter((reason) => reason.includes("giving way"))).toEqual([]);
   await expectNoPassedOverLine(launched.page);
   expect(await startTask(launched, "Coil the mooring lines")).toEqual(onPreferred);
   await expectNoPassedOverLine(launched.page);
@@ -144,3 +152,27 @@ test("crew work stays on a nearly spent preferred Claude account while it has an
   const accounts = await launched.page.evaluate(() => window.infinitary.accounts.list());
   expect(accounts.find((account) => account.id === CLAUDE_CREW_ACCOUNT)?.pinned).toBe(true);
 });
+
+for (const left of [94, 15])
+  test(`crew work stays on the nearly spent preferred Claude account with the first mate on the other at ${left}%`, async () => {
+    test.setTimeout(2 * 60_000);
+    mockProvider = await startMockProvider();
+    launched = await launchClaudeCrew({
+      reuseMockProvider: mockProvider,
+      allowance: { percentRemaining: 5 },
+      otherClaude: { ...FULLER, percentRemaining: left },
+      firstmateOnOther: true,
+      catalog: CATALOG,
+    });
+    await launched.page.evaluate(
+      (key) => window.infinitary.models.setSlotMembership(key, "high", true),
+      FIRSTMATE_MODEL_KEY,
+    );
+    expect(
+      await launched.page.evaluate(() => window.infinitary.settings.getFirstmateAccount()),
+    ).toBe(FULLER.id);
+    expect(await startTask(launched, "Oil the capstan")).toEqual(onPreferred);
+    expect(
+      accountReasons(launched.userDataDir).filter((reason) => reason.includes("giving way")),
+    ).toEqual([]);
+  });

@@ -36,7 +36,7 @@ The dictation key records into the reply while it has focus, the only key that p
 
 **The first sent message opens the thread beside the card**, and the field moves to the thread's foot, the clip and Send still inside it and nothing else on its row.
 The card's choices move with it, under the field at the thread's foot, in the same order, so a click on one plainly carries the field's words (the captain: "move that action buttons to the safe place below the reply input box so it's clear that the reply text will be taken by any of the action buttons").
-The column is narrower than the card, so there the buttons wrap as one row rather than squeezing their labels: the default and the choice before it never part, sharing the last line at the trailing edge, and a label never breaks inside a word.
+The column is narrower than the card, so there the buttons wrap as one row rather than squeezing their labels: the default and the choice before it never part, sharing the last line at the trailing edge, except below a default with a menu too wide to leave Chat room (`ResponseCard.prompt.md`), and a label never breaks inside a word.
 Where no choices come under the field - a card with a secret's masked fields, or a request docked beside a task's browser page - nothing comes under it.
 A card with no plain field on its face, such as one with a secret's masked fields, ends its choices with a ghost **Chat** button with a speech bubble, which opens the thread with the caret in its field.
 A settle card's fact strip stays at the card's foot, where its row was, and its line on what the merge does to the task moves with the choices it describes.
@@ -166,7 +166,7 @@ No incoming revision scrolls the card automatically; a collapsed thread keeps it
 ## An ended card's line
 
 When its author ends a card the user has seen, the thread opens beside it with one app line, in the app's quiet row: who ended it (`Its crewmate` or `Your first mate`), the reason it gave, and "Nothing on it waits on you.", with its time.
-When its task's close took the card down before the user answered, the line instead names the task, how it ended and that nothing on the card was done.
+When its task's close took the card down before the user answered, the line instead names the task, how it ended and that nothing on the card was done; on a card that asked nothing, kept for what the user has not sent, it says only that the card ended when the task closed.
 Under it sits a small secondary `Close card` button, a Tab stop, which closes the card as the footer's Close does.
 No waiting line follows it, and the line is never saved on the thread: the card's past view reads "Withdrawn by its author", or "Taken down when the task ended".
 The line sits among the messages by when the card ended, so a line written after it, such as the one below naming the work the reply started, reads under it.

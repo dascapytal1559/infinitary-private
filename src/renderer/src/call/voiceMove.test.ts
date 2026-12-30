@@ -243,7 +243,7 @@ describe("moves the window's own keys run", () => {
     vi.stubGlobal("document", {
       documentElement: {
         hasAttribute: () => false,
-        getAttribute: () => null,
+        getAttribute: () => "opaque",
         // A saved look at the default panel spacing clears its property; a throw here stops every later save.
         style: { setProperty: vi.fn(), removeProperty: vi.fn() },
       },

@@ -13,6 +13,8 @@
   "uiCallMute": "Ztlumit",
   "uiCallMuted": "Ztlumeno",
   "uiCallMutedKey": "Ztlumeno · pravá klávesa {key} zapne mikrofon",
+  "uiCallOtherDevice": "Na zařízení {device} probíhá hovor",
+  "uiCallOtherDeviceUnnamed": "Na jiném zařízení probíhá hovor",
   "uiCallRelease": "Uvolnit moji zprávu",
   "uiCallSpoken": "Řečeno během hovoru",
   "uiCallStart": "Zavolat prvnímu důstojníkovi",
@@ -142,6 +144,20 @@
   "uiLogReaderUnreachable": "Tento log se nepodařilo přečíst. Zkuste to znovu, až bude váš počítač v dosahu.",
   "uiLogReaderUnreadable": "Tento log se nepodařilo přečíst. Váš počítač ho už možná neuchovává.",
   "uiLogReaderUntitled": "Log karty",
+  "uiNamesMore": {
+    "plural": "count",
+    "one": "ještě {count}",
+    "few": "ještě {count}",
+    "many": "ještě {count}",
+    "other": "ještě {count}"
+  },
+  "uiNamesShowAll": {
+    "plural": "count",
+    "one": "Zobrazit {count}",
+    "few": "Zobrazit všechny {count}",
+    "many": "Zobrazit všech {count}",
+    "other": "Zobrazit všech {count}"
+  },
   "uiPercentLeft": "zbývá {percent} %",
   "uiPictureViewerActualSize": "Skutečná velikost",
   "uiPictureViewerClose": "Zavřít prohlížeč obrázků",

@@ -606,8 +606,8 @@ export function automationStoppedWhen(rule: Pick<AutomationRule, "stoppedBy">): 
 
 /** Its schedule, alone: a stopped rule says what it waits for instead. */
 export const automationScheduleWords = (
-  rule: Pick<AutomationRule, "stopped" | "stoppedBy" | "spec" | "when">,
-) => (rule.stopped ? automationStoppedWhen(rule) : automationWhenWords(rule.spec, rule.when));
+  rule: Pick<AutomationRule, "stopped" | "stoppedBy" | "spec" | "when" | "event">,
+) => (rule.stopped ? automationStoppedWhen(rule) : automationWhenWords(rule.spec, rule));
 
 /**
  * A rule's second line in a list, in wordings from the longest, for a row that
@@ -617,7 +617,10 @@ export const automationScheduleWords = (
  * phone's both read it.
  */
 export function automationRuleLine(
-  rule: Pick<AutomationRule, "state" | "failing" | "stopped" | "stoppedBy" | "spec" | "when">,
+  rule: Pick<
+    AutomationRule,
+    "state" | "failing" | "stopped" | "stoppedBy" | "spec" | "when" | "event"
+  >,
 ): { wordings: string[]; look?: true } {
   if (rule.failing) {
     const reason = capitalized(rule.failing.reason.trim());
@@ -635,7 +638,7 @@ export function automationRuleLine(
 
 /** What an event rule listens for, as its integration declares it: its words, cadence and filters. */
 export type ListenedEvent = {
-  /** "When an item arrives in Stand-in". */
+  /** "When an item arrives in Stand-in", in the app's language. */
   when: string;
   /** How often, in minutes, the app looks for it. */
   every: number;
@@ -770,7 +773,10 @@ export function reviewFacts(
     };
   };
   return [
-    { term: m.settingsAutomationWhen(), value: automationWhenWords(spec, listened?.when) },
+    {
+      term: m.settingsAutomationWhen(),
+      value: automationWhenWords(spec, listened && { when: listened.when }),
+    },
     ...(spec.kind === "daily" || spec.kind === "weekly" ? [zoneFact()] : []),
     ...(spec.kind === "event"
       ? (listened?.filters ?? []).map((field) => {

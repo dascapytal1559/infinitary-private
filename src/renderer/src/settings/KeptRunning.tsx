@@ -8,6 +8,8 @@ import { focusWithRing } from "../design/focus";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { AskAboutThis, EntryHead, type ListEntry, type ListMark, Mark } from "./ListPage";
 import { SettingError } from "./settingRows";
+import { allSaid } from "./settingSave";
+import { useSettingSave } from "./useSettingSave";
 
 /**
  * Kept running, the last group on Settings → Automation's list
@@ -82,13 +84,21 @@ export function keptRemoveWords(job: KeptJobView): string | null {
     : m.settingsAutomationKeptRemoveUnfinished({ time });
 }
 
+const without = (id: string) => (view: KeptJobsView) => ({
+  ...view,
+  jobs: view.jobs.filter((job) => job.id !== id),
+});
+
 /** The kept jobs as last read, and what the open entry does to them. */
 export function useKeptJobs() {
-  const [jobs, setJobs] = useState<KeptJobView[] | null>(null);
+  const saved = useSettingSave<KeptJobsView>(() => window.infinitary.automation.kept());
+  const { apply, refresh } = saved;
+  // An answered check or remove carries its one job, which goes into the list as the home last said it:
+  // the next queued one is sent before React draws the answer to this one.
+  const home = useRef<KeptJobsView>({ jobs: [] });
+  home.current = saved.saved ?? { jobs: [] };
   const [unreadable, setUnreadable] = useState(false);
-  const [busy, setBusy] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(
     () =>
@@ -98,49 +108,48 @@ export function useKeptJobs() {
         {
           onValue: (value) => {
             setUnreadable(false);
-            setJobs((value as KeptJobsView).jobs);
+            apply(value as KeptJobsView);
           },
           // Unreadable is not empty: the jobs as last read stay.
           onError: () => setUnreadable(true),
         },
       ),
-    [],
+    [apply],
   );
 
-  const replace = (job: KeptJobView) =>
-    setJobs((list) => (list ?? []).map((entry) => (entry.id === job.id ? job : entry)));
-  const run = async (id: string, work: () => Promise<void>) => {
-    setBusy(id);
-    setError(null);
-    try {
-      await work();
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : String(caught));
-    } finally {
-      setBusy(null);
-    }
+  /** What only the job's own computer can say: the buttons it was asked with wait, and no other job's. */
+  const ask = async (at: string, write: () => Promise<KeptJobsView>) => {
+    const answered = async () => {
+      home.current = await write();
+      return home.current;
+    };
+    if (await saved.save(answered, undefined, at)) void refresh();
   };
+  const withJob = (job: KeptJobView): KeptJobsView => ({
+    ...home.current,
+    jobs: home.current.jobs.map((entry) => (entry.id === job.id ? job : entry)),
+  });
   return {
-    jobs,
+    jobs: saved.value?.jobs ?? null,
     unreadable,
-    busy,
     confirming,
     setConfirming,
-    error,
-    check: (job: KeptJobView) =>
-      run(job.id, async () => replace(await window.infinitary.automation.checkKept(job.id))),
-    remove: (job: KeptJobView) =>
-      run(job.id, async () => {
-        setConfirming(null);
-        const result = await window.infinitary.automation.removeKept(job.id);
-        if (result.removed) setJobs((list) => (list ?? []).filter((entry) => entry.id !== job.id));
-        else if (result.job) replace(result.job);
-      }),
-    forget: (job: KeptJobView) =>
-      run(job.id, async () => {
-        await window.infinitary.automation.forgetKept(job.id);
-        setJobs((list) => (list ?? []).filter((entry) => entry.id !== job.id));
-      }),
+    checking: ({ id }: KeptJobView) => saved.working?.includes(`check:${id}`) === true,
+    removing: ({ id }: KeptJobView) => saved.working?.includes(`remove:${id}`) === true,
+    refused: ({ id }: KeptJobView) =>
+      allSaid(...["check", "remove", "forget"].map((press) => saved.errors?.[`${press}:${id}`])),
+    check: ({ id }: KeptJobView) =>
+      ask(`check:${id}`, async () => withJob(await window.infinitary.automation.checkKept(id))),
+    remove: ({ id }: KeptJobView) => {
+      setConfirming(null);
+      return ask(`remove:${id}`, async () => {
+        const { removed, job } = await window.infinitary.automation.removeKept(id);
+        if (removed) return without(id)(home.current);
+        return job ? withJob(job) : home.current;
+      });
+    },
+    forget: ({ id }: KeptJobView) =>
+      saved.send(() => window.infinitary.automation.forgetKept(id), without(id), `forget:${id}`),
   };
 }
 
@@ -152,7 +161,7 @@ export function KeptJobEntry({ job, kept }: { job: KeptJobView; kept: KeptJobs }
   const checked = keptCheckWords(job);
   const removeFailed = keptRemoveWords(job);
   const asking = kept.confirming === job.id;
-  const busy = kept.busy !== null;
+  const removing = kept.removing(job);
 
   // Remove asks once: Remove for good takes the keyboard.
   useEffect(() => {
@@ -181,7 +190,8 @@ export function KeptJobEntry({ job, kept }: { job: KeptJobView; kept: KeptJobs }
             <Button
               type="button"
               variant="secondary"
-              disabled={busy}
+              disabled={removing}
+              pending={kept.checking(job)}
               onClick={() => void kept.check(job)}
               data-kept-check=""
             >
@@ -191,7 +201,6 @@ export function KeptJobEntry({ job, kept }: { job: KeptJobView; kept: KeptJobs }
               <Button
                 type="button"
                 variant="danger"
-                disabled={busy}
                 onClick={() => void kept.remove(job)}
                 onKeyDown={(event) => {
                   if (event.key === "Escape") {
@@ -209,7 +218,7 @@ export function KeptJobEntry({ job, kept }: { job: KeptJobView; kept: KeptJobs }
               <Button
                 type="button"
                 variant="ghost"
-                disabled={busy}
+                pending={removing}
                 onClick={() => kept.setConfirming(job.id)}
                 data-kept-remove=""
               >
@@ -219,7 +228,7 @@ export function KeptJobEntry({ job, kept }: { job: KeptJobView; kept: KeptJobs }
           </>
         }
       />
-      <SettingError error={kept.error} />
+      <SettingError error={kept.refused(job)} />
       {asking && (
         <p data-entry-words="">
           {m.settingsAutomationKeptRemoveAsk({ computer: job.computerName })}
@@ -234,7 +243,7 @@ export function KeptJobEntry({ job, kept }: { job: KeptJobView; kept: KeptJobs }
                 type="button"
                 variant="ghost"
                 size="sm"
-                disabled={busy}
+                disabled={removing}
                 onClick={() => void kept.forget(job)}
                 data-kept-forget=""
               >

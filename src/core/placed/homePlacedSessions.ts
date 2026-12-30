@@ -55,7 +55,7 @@ export function startHomePlacedSessions({
   homeDevices: PlacementDevices;
   sessionFactories: SessionFactories;
   repos: Pick<RepoRegistry, "get" | "list">;
-  workspace: Pick<WorkspaceService, "ensureDefaultRepo" | "dispatchBase" | "reviewBases">;
+  workspace: Pick<WorkspaceService, "ensureDefaultRepo" | "dispatchBase" | "localReviewBases">;
   folderMissing: NonNullable<PlacedSessionsOptions["folderMissing"]>;
   quotaCatalogModels: NonNullable<PlacedSessionsOptions["catalogModels"]>;
   scheduleWorkPresentation: () => void;
@@ -104,7 +104,8 @@ export function startHomePlacedSessions({
     homeRepo: async (repoId) =>
       repoId ? repos.get(repoId)?.path : await workspace.ensureDefaultRepo(),
     refreshDefaultBranch: (repoDir) => workspace.dispatchBase(repoDir),
-    localReviewBase: (repoDir, taskId, head) => workspace.reviewBases.local(repoDir, taskId, head),
+    localReviewBase: (repoDir, taskId, head) =>
+      workspace.localReviewBases.local(repoDir, taskId, head),
     folderMissing,
     projectOrigin: (repoId) => repos.get(repoId)?.origin,
     projectAccount: (repoId) => repos.get(repoId)?.forgeAccount,

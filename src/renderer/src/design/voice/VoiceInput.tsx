@@ -41,7 +41,14 @@ import { IconButton } from "../core/IconButton";
 import { KeyCap } from "../core/KeyCap";
 import { TypingMark } from "../core/TypingMark";
 import { focusWithRing } from "../focus";
-import { CallButton, type CallFace, CallRow, type ControlKeys } from "./CallControls";
+import {
+  CallButton,
+  type CallFace,
+  CallRow,
+  type ControlKeys,
+  type OtherCallFace,
+  OtherCallRow,
+} from "./CallControls";
 
 const vicoS = {
   fill: "none",
@@ -244,14 +251,16 @@ export type VoiceInputProps = {
   files?: FileIntake;
   /**
    * Calls with the first mate (docs/live-voice.md): the Call button at the
-   * end of the empty box and, while `face` is on, the row the box grows by.
-   * Absent, the input offers no call.
+   * end of the empty box and, while `face` or `other` is on, the row the box
+   * grows by in the button's place. Absent, the input offers no call.
    */
   call?: {
     /** Null while no call may start, as during any field's recording: the button is not drawn. */
     onCall: (() => void) | null;
     keys?: ControlKeys;
     face: CallFace | null;
+    /** A call on another device, null while none is or `face` is on. */
+    other: OtherCallFace | null;
     /** What the row says while muted: how the captain opens the microphone again. */
     mutedWords: string;
   };
@@ -635,8 +644,9 @@ export function VoiceInput({
   const slash = typingSlashCommand(text);
   const foot = multiLine || recording || slash || replacing;
   const onCall = call?.face != null;
+  const callAnywhere = onCall || call?.other != null;
   // The Call button stands where Submit does, while there is nothing to send.
-  const startCall = !onCall && !foot && !disabled && !sendable ? call?.onCall : null;
+  const startCall = !callAnywhere && !foot && !disabled && !sendable ? call?.onCall : null;
   const rightToLeft = currentDirection() === "rtl";
   // The text keeps the send control's column clear at every height, so no
   // line re-wraps when the control moves down to the foot row. Empty beside
@@ -914,6 +924,8 @@ export function VoiceInput({
           mutedWords={call.mutedWords}
           leavesFocusTo={() => fieldRef.current}
         />
+      ) : call?.other ? (
+        <OtherCallRow call={call.other} leavesFocusTo={() => fieldRef.current} />
       ) : null}
       <ComposerCountAnnouncer length={length} max={CONVERSE_TEXT_MAX_CHARS} />
       <FilesStatus intake={files} />

@@ -37,7 +37,12 @@ export function startHomeQuestions({
   auth: Pick<PiAuthService, "modelRuntime">;
   routing: Pick<
     HomeRouting,
-    "decisionServedModels" | "capabilityFor" | "decisionNamedModels" | "accounts"
+    | "decisionServedModels"
+    | "capabilityFor"
+    | "decisionNamedModels"
+    | "accounts"
+    | "availableModels"
+    | "slots"
   >;
   quota: Pick<QuotaService, "latestModels">;
   sessionFactories: SessionFactories;
@@ -46,7 +51,7 @@ export function startHomeQuestions({
   recordUsage: DecisionOptions["recordUsage"] & ProgramOptions["recordUsage"];
   broadcastEvent: (event: FmEvent) => void;
 }) {
-  const { decisionServedModels, capabilityFor, decisionNamedModels, accounts } = routing;
+  const { decisionServedModels, capabilityFor, decisionNamedModels, accounts, slots } = routing;
   // The decision models (decisions/homeDecisions.ts): typed, bounded questions for any module.
   const questionModels = {
     availableModels: () => decisionServedModels(),
@@ -64,6 +69,7 @@ export function startHomeQuestions({
       ? { accountId: pick.accountId, ...(pick.reserved ? { reserved: true as const } : {}) }
       : undefined;
   };
+  const levelsWait = () => slots.routable(routing.availableModels()).rung === "waiting";
   const { decisions, moveKeys: moveDecisionKeys } = startHomeDecisions({
     paths,
     standIns,
@@ -71,7 +77,11 @@ export function startHomeQuestions({
     secrets,
     vault,
     baseRuntime: auth.modelRuntime,
-    adapted: { ...questionModels, namedModels: () => decisionNamedModels() },
+    adapted: {
+      ...questionModels,
+      namedModels: () => decisionNamedModels(),
+      levelsWait,
+    },
     selectAccount: selectQuestionAccount,
     mergeUseOff,
     recordUsage,
@@ -85,6 +95,7 @@ export function startHomeQuestions({
     vault,
     baseRuntime: auth.modelRuntime,
     models: questionModels,
+    levelsWait,
     selectAccount: selectQuestionAccount,
     recordUsage,
   });

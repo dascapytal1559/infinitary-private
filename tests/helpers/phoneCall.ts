@@ -18,7 +18,7 @@ import { MARKER_ROWS, PLAN_CARD } from "./planCard";
 export const callAsks = ({ call }: { call?: boolean }) => (call ? [callFinished, callNamed] : []);
 
 /** The changes a computer from before calls leaves out of its welcome, with the choice attachments that came before them. */
-const BEFORE_CALLS = [
+export const BEFORE_CALLS = [
   contractChange(CHOICE_ATTACHMENTS),
   LIVE_VOICE_CALLS,
   contractChange("calls-offered"),
@@ -26,9 +26,7 @@ const BEFORE_CALLS = [
 ];
 
 /** Only the welcome differs, so a capable voice cannot mask a missing channel. */
-export function olderCallHome(command: string | undefined) {
-  return command === "call-before-hold" ? [contractChange("fork-call-hold")] : BEFORE_CALLS;
-}
+export const BEFORE_CALL_HOLD = [contractChange("fork-call-hold")];
 
 /**
  * The computer's side of the call part (scripts/phone-test-plan.ts; docs/live-voice.md, "From a phone"): the voice a

@@ -610,6 +610,11 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "window",
     "This computer's window saying it is open beside a first mate a command started; nothing is set",
   ],
+  "inf:own-window:unsent-words": [
+    "window",
+    // i18n-exempt: a channel's coverage reason, read by the coverage check, never shown
+    "This computer's window saying whether it holds words not yet sent, which holds an update of the first mate's program; nothing is set",
+  ],
   "inf:own-window:answer": [
     "window",
     "This computer's window answering what its first mate asked of it; nothing is set",
@@ -749,6 +754,11 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "credential",
     "Forgets the Apple push key kept for direct phone pushes",
   ],
+  "inf:live-voice:openai-key:set": [
+    "credential",
+    "Keeps the OpenAI key the person typed in Secrets for calls; the first mate hands over a kept one by its reference with give_secret",
+  ],
+  "inf:live-voice:openai-key:remove": ["credential", "Forgets the OpenAI key kept for calls"],
 };
 
 /** Field exceptions name state inside a claimed request that no action changes, with their ground. */
@@ -1098,6 +1108,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   "inf:keyboard:letter-ran": ["window", "The window confirms it ran a single-letter shortcut"],
   "inf:keyboard:record": ["window", "Keyboard settings recording the person's own presses"],
   "inf:window:control": ["window", "The window's own minimize, maximize and close buttons"],
+  "inf:window:solid": [
+    "window",
+    "The window drops its see-through material under a page that covers it; Window wash is the setting behind it",
+  ],
   "inf:window:browser-menu": [
     "window",
     "The window's own Copy, Paste and Select all for a right click on a task's page; only the person's pick acts",

@@ -107,7 +107,9 @@ Releases are **properly signed and notarized**, never ad-hoc signed (captain-dir
   Gemini Live at `generativelanguage.googleapis.com`,
   whose live model list and one-session tokens are asked with the person's Gemini key applied inside Secrets,
   and whose session opens with that token alone;
-  GPT-Live and GPT-Realtime at `api.openai.com/v1` with the key of a custom API saved for that address;
+  GPT-Live and GPT-Realtime at `api.openai.com/v1`,
+  opened inside Secrets with the person's OpenAI key kept for Live voice,
+  or with the key of a custom API saved for that address;
   Nova Sonic at the Amazon Bedrock account's own `bedrock-runtime` address,
   signed with its AWS profile;
   or Grok Voice at `openrouter.ai/api/alpha/realtime` with the OpenRouter account's key,
@@ -422,7 +424,17 @@ Non-negotiable baseline (enforced by a startup assertion in dev builds):
   A crewmate's card may carry a door to that view, which the host draws as chrome outside the card's sandboxed body: it only opens the view, never answers the card, and no body script can see or press it.
   The captain takes control of the page from the view and hands it back there; while the captain holds it, the captain's pointer and keys reach the page through the core, which records none of them, and the crewmate's commands refuse and hear nothing of the page.
   A crewmate asks the captain to take over only on a card whose open-browser action is chrome no body script can press; returning wakes the crewmate once through its durable lane.
-  A website's sign-in the captain makes on a crewmate's sign-in request stays in that computer's own kept browser profile, never a personal browser profile, with the cookie encryption fuse on, and `userData/web-sign-ins/` (`WebSignIns`) lists only the site and the captain's rule for it; a browser starts signed out in an empty context of its own and opens a site in the kept profile only after the captain's click on its own task's request card, which the host adds and no body script can press, or by the site's rule; an entry is the registrable site the sign-in's cookies cover, what a task was allowed stays with the task until the captain's Stop browser or the task's close, and nothing copies a sign-in anywhere.
+  A website's sign-in the captain makes on a crewmate's sign-in request stays in that computer's own kept browser profile,
+  never a personal browser profile,
+  with the cookie encryption fuse on,
+  and `userData/web-sign-ins/` (`WebSignIns`) lists only the site and the captain's rule for it,
+  beside the names of the sites that profile showed;
+  a browser starts signed out in an empty context of its own and opens a site in the kept profile only after the captain's click on its own task's request card,
+  which the host adds and no body script can press,
+  or by the site's rule;
+  an entry is the registrable site the sign-in's cookies cover,
+  what a task was allowed stays with the task until the captain's Stop browser or the task's close,
+  and nothing copies a sign-in anywhere.
   The captain makes every final submission personally, on the page under the captain's control, after a crewmate's review card; the host never reloads a page that answers a form that was sent, so the browser never sends a form twice, and no redelivered wake or restart replays a browser command or reopens a page.
 - **IPC discipline**: `senderFrame` validation, zod payloads, capability-shaped methods, one frozen `window.infinitary` API.
   Pi's raw events never cross IPC - main normalizes to our own event union first (defensive `unknown` in, narrow out).
@@ -652,6 +664,19 @@ at any depth,
 leads outside it (`linkOutOf` in `src/core/workspace/linkOut.ts`);
 anything else is retired,
 never reused.
+That is asked of a returned tree once it is reset,
+and of a slot twice more at a start,
+before its move and again at the task's path,
+since the move can wait minutes for the repository's git while a program the last task left running still writes to the tree.
+Each repository has a line of its own for the moves in and out of its slots,
+and these checks,
+which read the whole tree,
+run outside it,
+so nothing one project does holds another's starts or closes.
+The limit on idle slots counts every repository's,
+so one project's return can retire another's slot:
+a slot has one step at work on it at a time (`alone` in `src/core/workspace/worktreePool.ts`),
+and the limit passes over a slot a start is taking (`src/core/workspace/worktreePool.bounded.test.ts`).
 The app's own dependency install asks the same and runs nothing through such a link, so neither changes a folder outside the task's copy; links that stay inside, as pnpm and workspaces make, are kept.
 **One restart rule:** a start interrupted before any working-copy write must be safe to run again: take only the task's own branch or a recoverable detached tree, finish its switch and ownership mark, and leave every other copy untouched.
 A detached tree at the task's path must belong to the project,
@@ -662,6 +687,13 @@ as a quit between a clone and its index leaves it,
 is read against its commit through a scratch index,
 may lack files the clone had not reached,
 and gets its index and those files before its switch (`finishIndex`);
+so does a copy already on the task's branch with no index,
+as a quit inside `git worktree add -b` leaves it,
+since git points HEAD at the new branch before its checkout writes the files and index,
+when its commit is held by a ref besides that branch;
+`finishIndex` first clears that checkout's `index.lock` and its `locked` mark,
+which would keep `git worktree prune` from forgetting a copy discarded after a failed finish,
+and any other such copy is refused as having edits;
 the pool pins that commit on `refs/worktree/infinitary/handed-over` before moving the tree and a start drops the pin once on the task branch,
 even on reuse.
 `tests/helpers/stopPoints.ts` enumerates each operation's restart boundaries, including the hand-over journal's writes, the files in a reply or steer and the purge's session boundaries; `gitStops.ts` pauses a start or clone before a Git write without unwinding into error cleanup.
@@ -677,7 +709,9 @@ A task with no written name starts with `inf/` and a slug of its title: Latin le
 Only for an unnamed task the app adds a hyphen and a code from the task's id, its first four characters, and one more for as long as that name is taken: by a branch or a remote-tracking branch of the repository, or as the saved branch of another task of the same project, closed ones included.
 A branch the repository already marks as the task's, left by a start that did not finish or whose answer was lost, is the name chosen then, whatever name a later attempt sends.
 Under the restart rule, a start marks a branch Git made but the previous start did not mark only when it is checked out in the task's own working copy of the same project, no other task's mark or saved name claims it, and it is the name that start would choose; any other branch is left as it was (`branchForWorktree`).
-The filing tool refuses invalid Git names and the names reserved for batches (`infinitary-batch` and `infinitary-batch/…`) or legacy tasks (`fm/task-…`).
+The filing tool refuses invalid Git names and the names reserved for batches (`infinitary-batch`,
+`infinitary-batch/…` and the same for the project's own batch branch name,
+`docs/forge.md`) or legacy tasks (`fm/task-…`).
 At start, the allocator refuses a written name that is already taken, conflicts with an existing ref, or names the branch work goes into.
 It explains the refusal instead of rewriting the name.
 A computer that runs work makes the branch the home names, or answers the copy it already made on the branch it marks as the task's, and one from before names were sent makes `fm/task-<id>`; the home saves the branch the computer answers as the task's branch (`docs/helper.md`, "Its working copies").
@@ -742,14 +776,34 @@ Persistence:
   A Pi record reopens with an answer for a tool call the process ended in the middle of (a quit, restart or crash before the tool returned): the answer says its outcome is unknown, so the model checks before repeating it, and turns a provider refused since are written again after it (`src/core/pi/unansweredCalls.ts`, INF-3089).
   A retired `supervision/sessions/` directory stays readable until the Settings purge removes it with those.
   `task_execution.session_file` is the backend's resume token, not always a path (`src/core/observe/transcriptSource.ts`).
-- `userData/settings.json` (a file the person writes and the app only reads, for the first mate's effort; `docs/orchestrator-contract.md`) · `userData/auth/` (0600) · `userData/accounts/` (one 0700 store per account) · `userData/models/` (voice model manifest) · `userData/web-sign-ins/` (the sites signed in to in task browsers' kept profile and the rule for each, 0700 with one 0600 file per site; `docs/task-browser.md`, "Signed-in sites").
+- `userData/settings.json` (a file the person writes and the app only reads,
+  for the first mate's effort;
+  `docs/orchestrator-contract.md`) · `userData/auth/` (0600) · `userData/accounts/` (one 0700 store per account) · `userData/models/` (voice model manifest) · `userData/web-sign-ins/` (the sites signed in to in task browsers' kept profile and the rule for each,
+  with the names of the sites it showed,
+  0700 with one 0600 file per site and one for those names;
+  `docs/task-browser.md`,
+  "Signed-in sites").
 - **Retention (decision D-13,
   amended by D2 on 2026-09-08)**:
   a person's voice audio,
   and a call's,
   is never persisted (transcribe-and-discard);
   the one sound kept is a live voice model reading the app's own line (`docs/saved-data/voice-samples.md`).
-  A task is a record, not a handle: settling (land, merge, discard) removes the worktree and branch only, and so does every other close - always, with whatever never landed saved first as one commit on the hidden ref `refs/infinitary/kept/<task-id>` (a failed save is the one case a tree stays, said in the feed; boot sweeps closed rows' trees and record-less directories under `userData/worktrees` the same way; a saved tree is reset clean into the warm worktree pool rather than deleted, see D-8); the row, its timeline and its session JSONL stay, and Observe can open a closed task's kept session.
+  A task is a record,
+  not a handle:
+  settling (land,
+  merge,
+  discard) removes the worktree and branch only,
+  and so does every other close - always,
+  with whatever never landed saved first as one commit on the hidden ref `refs/infinitary/kept/<task-id>` (a tree stays,
+  said in the feed,
+  only when that save fails or a disk or folder is mounted in it;
+  boot sweeps closed rows' trees and record-less directories under `userData/worktrees` the same way;
+  a saved tree is reset clean into the warm worktree pool rather than deleted,
+  see D-8);
+  the row,
+  its timeline and its session JSONL stay,
+  and Observe can open a closed task's kept session.
   Ordinary timeline history is compacted past a 500-event target into one `compacted` event (counts, never content); prospective-provenance events remain verbatim, so evidence-heavy timelines may exceed the target.
   The board push is the live set, as deltas after the first push at any size.
   A closed task's leftover files - its evidence folder and whatever else its crewmate left in `crewmates/<taskId>/` beside the app's own parts - go a week after the close, unless live work builds on it, was filed from it or waits on it (FI3-1199, `docs/task-retention.md`).
@@ -988,7 +1042,7 @@ The app's own release workflows and Homebrew cask distribution carry the release
   It escapes once the bundle is complete, after Vite's own last pass, which prints every chunk again in UTF-8 for any target but `esnext`, as every Electron target is, and it escapes the worker scripts and the scripts imported by `?url` that the bundle holds as files.
   The build then reads every script in its folder and fails, naming each file and letter, when one still holds a letter past ASCII, such as a file copied as it is from a public folder (`tests/ascii-source.test.ts`).
   The escape reaches only what the build writes, so a package it leaves outside keeps its letters.
-  The panel frame library under `out/frame-lib/` escapes and refuses the same way, its word catalog's chunk aside (`docs/ui-plugins.md`, "The frame realm").
+  The panel frame library under `out/frame-lib/` escapes and refuses the same way (`docs/ui-plugins.md`, "The frame realm").
   The Claude agent SDK, one file already, is bundled for this alone: its `sdk.mjs` holds letters past ASCII.
   The main build minifies each chunk once the bundle is complete, keeping function and class names (`scripts/minify-main.ts`): every process that loads the main code holds its whole source, so a smaller source is less memory in each, while stack traces and the freeze watchdog's call paths still name functions as the source does.
   Code another thread or window runs is written as string text, which minifying leaves as written; a function's own source taken with `toString()` would carry a call to the name-keeping helper without the helper, so the main code sends none.
@@ -996,6 +1050,10 @@ The app's own release workflows and Homebrew cask distribution carry the release
   Each process loads only the message catalog's language it speaks (`docs/i18n.md`, "One language loaded at a time").
   The window's page holds no copy of the message contract (`src/shared/ipc.ts` and `src/shared/channels/`): only the preload checks answers and pushes against it, so the page reads the contract's version numbers from `src/shared/protocolVersion.ts` and a panel's setting places from the table in `src/shared/panelChangePlace.ts`.
   The page build fails, naming the imports that brought it in, when a page module imports the contract again; a type-only import passes (`scripts/page-bundle-fence.ts`, `tests/page-bundle-fence.test.ts`).
+  The preload and the panel library hold only the messages they call,
+  and either build fails,
+  naming what brought it in,
+  when its bundle keeps the catalog's table of every message (`docs/i18n/bundles-without-the-table.md`).
 - **Signing (decision from review pass 2)**:
   Developer ID Application identity of the team `packaging/release-identity.json` names (**Infinitary Labs,
   Inc.,
@@ -1157,7 +1215,8 @@ Phases 0-8 were implemented: Pi, then Claude Max, then Cursor; Cursor was remove
   uncertainty stays eligible (LRU rotation),
   pins win while healthy except that a nearly spent one gives way for crew work (`docs/quota.md`,
   "Which account serves"),
-  the flagship goes last;
+  the flagship goes last unless it has more than 15% left while every other account is nearly spent (crew work only,
+  the same section);
   every decision lands in `account_decisions` with reasons.
   A `burnGapMultiple` tiebreak seam waits for the sensor to expose it.
 - **Injection**: the crewmate's account; the supervisor's `bind` (a `SessionBinder`, `src/core/session/binding.ts`) resolves it to the account's `ModelRuntime` on Pi, or the account itself on Claude.
@@ -1548,6 +1607,16 @@ ask for their password or end processes by name (`docs/agents-reach.md`,
 "Mac commands a crewmate's shell refuses").
 `taskpolicy` (`utilityQos.ts`) passes the environment through unchanged.
 
+**The descriptors every child holds** are the ones its start names: its standard streams and any it is given.
+A Mac and Windows see to that by themselves; on Linux Node closes only what it opened itself, and Chromium opens files, sockets and pipes in the same process.
+So on Linux the main entry has every start of a program mark the process's descriptors above 2 to close as the program takes over (`giveProgramsOnlyTheirDescriptors`,
+`src/core/programDescriptors.ts`),
+in one `close_range` call,
+or one by one on a system older than that call.
+It stands in Node's own start, so a library's starts are covered too, and a thread that starts programs takes the rule for itself, as the programs' thread does (`descriptorsForThread`).
+A descriptor another thread opens between the mark and the start can still pass.
+A program left running holds none of an AppImage's mount, so its files go as the app quits; the keeper holds its own in memory for that (`docs/helper/leftover-parent.md`).
+
 **One clock** (the primitives review's P5): the orchestrator runs on one `Ticker` (`src/core/orchestrator/ticker.ts`) - one interval and one injectable `now` that `createServices` also hands to the task record, the inbox store (its grace, backoff and dedupe arithmetic), the supervisor with its idle ladder, the job manager (the `startedAt` the job bound reads), the first mate's drains, the CI service and the scheduler.
 Each pass registers by name and cadence (`register(name, cadence, fn)`) and runs in registration order on one reading of the clock: the quiet-turn watchdog, the ladder's reconcile with the job bound, the first mate's quiet check, the gate sweep, the inbox sweep, the first mate's drain poke, the sign-in health riders, then the schedules.
 The sessions add two more while they live:
@@ -1766,7 +1835,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   so the app's own fetches of one repository (that dispatch's,
   and the managed checkout's refresh after a merge,
   which follows the same branch) run one at a time,
-  and one overtaken by a crewmate's own `git fetch` runs again (`WorkspaceService.fetchDefaultBranch`).
+  and one overtaken by a crewmate's own `git fetch` runs again (`StartBases.fetchDefaultBranch`).
   A JavaScript listener for SIGTRAP turns Electron's fatal checks,
   which stop on a trap instruction,
   into a freeze at full processor use,

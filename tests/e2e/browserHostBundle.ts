@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { importMetaOf } from "../helpers/cjsBundle";
 import { scratchDir } from "../helpers/scratchDirs";
 
 const require = createRequire(import.meta.url);
@@ -31,8 +32,8 @@ type Bundler = {
  * `exports` adds, or `entry` alone. Gives the file's path.
  *
  * koffi and the Claude SDK find their own files through `import.meta.url`,
- * which a CommonJS bundle leaves empty: inlined, koffi throws as the bundle
- * loads and the SDK's settings resolver throws when it is called. Each stays
+ * which here names the bundle: inlined, koffi throws as the bundle loads and
+ * the SDK's settings resolver throws when it is called. Each stays
  * its own module, named by its full path because the bundle sits outside the
  * repository; `import()` takes that path only as a URL on Windows, and
  * `require` takes no URL.
@@ -101,10 +102,10 @@ export async function bundleBrowserHost({
     bundle: true,
     platform: "node",
     format: "cjs",
+    define: importMetaOf(outfile),
     external: ["electron"],
     tsconfig: "tsconfig.node.json",
     outfile,
-    // esbuild warns of the one `import.meta` left, in the Windows path helper, which no journey calls.
     logLevel: "error",
     plugins: [
       {

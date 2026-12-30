@@ -5,6 +5,7 @@ import type { ReadGrant } from "@shared/plugins/frameReads";
 import { type ReadEntry, type ReadName, readCatalog } from "@shared/reads";
 import type { z } from "zod";
 import type { ReadRound } from "./oneTime";
+import { renewWhileSeen, type Seen } from "./renewWhileSeen";
 
 /**
  * Executes read-catalog subscriptions for the plugin host (docs/ui-plugins.md,
@@ -54,6 +55,8 @@ export type ReadApi = {
   isSeen?: () => boolean;
   /** Hears each change of `isSeen`; omitted when reads never pause for visibility. */
   onSeenChange?: (listener: () => void) => () => void;
+  /** Whether this window can be seen, for a poll that rests while it cannot (`pollWhileSeen`); without it such a poll never rests. */
+  seen?: Seen;
 };
 
 export type ReadListener = {
@@ -318,8 +321,11 @@ export class ReadExecutor {
         pollInterval = undefined;
       }
     };
+    // Where the whole executor pauses unseen (`isSeen`), that covers every poll.
+    const rests =
+      entry.invalidate.pollWhileSeen && this.api.isSeen === undefined ? this.api.seen : undefined;
     const startPoll = () => {
-      if (!entry.invalidate.pollMs || disposed || paused) return;
+      if (!entry.invalidate.pollMs || disposed || paused || rests) return;
       stopPoll();
       const elapsed = Date.now() - lastPollAt;
       const delay = Math.max(0, entry.invalidate.pollMs - elapsed);
@@ -430,7 +436,7 @@ export class ReadExecutor {
       );
     }
     if (invalidate.pollMs) {
-      detach.push(stopPoll);
+      detach.push(rests ? renewWhileSeen(rests, refresh, invalidate.pollMs) : stopPoll);
     }
     detach.push(
       this.watchSeen(() => {

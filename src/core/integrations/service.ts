@@ -59,9 +59,9 @@ import {
   type IntegrationKeyGiven,
   type IntegrationLook,
   IntegrationOutcomeUnknown,
+  listedAction,
   type PanelCaller,
   PlaceError,
-  requiredInputs,
 } from "./binding";
 import { BrowserSignInWait } from "./browserSignInWait";
 import {
@@ -80,6 +80,8 @@ import {
   commandRevision,
   reconcileRows,
   replaceCommand,
+  replacedWhy,
+  StandingRefs,
   sameAction,
   sendingRef,
 } from "./connectionRows";
@@ -87,6 +89,7 @@ import { answerWithMedia, saveDeliveredFile } from "./deliveredFile";
 import { eventShown, eventView } from "./eventViews";
 import { DENIED_TOOL_WORDS, heldFacts } from "./heldWords";
 import { type AskedCall, confirmAgain, keepAsk, keepConfirm, withRan } from "./keptAsks";
+import { KeptPlaceNames } from "./keptPlaceNames";
 import { KeyHandOver } from "./keyHandOver";
 import { KEYS_NOT_READY_WORDS } from "./keysReady";
 import { mcpRefusal, mcpToolDenied } from "./mcpLimits";
@@ -150,12 +153,6 @@ type Placed = PlacedCall & { row: Row; view: IntegrationView; spec: IntegrationA
 // i18n-exempt: words served to the crew, which stay English
 export const NOT_NOW_WHY = "The captain chose Not now. Nothing ran.";
 
-/** One action as a list names it: its rule, and the inputs it requires when it has any. */
-function listedAction(spec: IntegrationActionSpec, rule: string): Record<string, unknown> {
-  const required = requiredInputs(spec);
-  return { name: spec.name, rule, ...(required.length > 0 ? { required } : {}) };
-}
-
 export class IntegrationsService {
   private readonly browserSignIn = new BrowserSignInWait(() => this.changed());
   private readonly yeses: IntegrationYeses;
@@ -163,15 +160,20 @@ export class IntegrationsService {
   /** Use on (docs/integrations.md, "Use on"), read before any rule or yes. */
   private readonly useOn: ConnectionUseOnGate;
   private readonly keeps: IntegrationPlaceKeeps;
+  private readonly placeNames: KeptPlaceNames;
   private readonly grants: PanelGrants;
   private readonly consent: CallConsent;
   /** The names calls reached a removed row by, which its binding no longer says while its words are deleted. */
   private readonly removedCalls: LegacyCalls[] = [];
   readonly keyHandOver: KeyHandOver;
+  /** The connection references kept (`StandingRefs`): the crew withdraws an ask kept for any other. */
+  readonly standing: StandingRefs;
 
   constructor(private readonly options: IntegrationsServiceOptions) {
+    this.standing = new StandingRefs(options.store);
     this.yeses = new IntegrationYeses(options.store, options.asks, options.now ?? Date.now);
     this.keeps = new IntegrationPlaceKeeps(options.store, options.now ?? Date.now);
+    this.placeNames = new KeptPlaceNames(this.yeses, () => this.changed());
     this.consent = new CallConsent(this.yeses, options);
     this.names = new IntegrationConnectionNames(options.bindings, options.store, () => this.rows());
     this.useOn = new ConnectionUseOnGate({
@@ -397,6 +399,7 @@ export class IntegrationsService {
       name: this.names.rowName(row),
       event: spec.name,
       label: spec.label,
+      kind: row.binding.kind,
       every: spec.every,
       ...(spec.shared ? { shared: true } : {}),
       ...(spec.filters ? { filters: [...spec.filters] } : {}),
@@ -479,7 +482,7 @@ export class IntegrationsService {
     const asks = (words?: string) =>
       keepAsk(
         {
-          ...this.asked(caller, row, view.name, spec, parsed, words),
+          ...this.consent.withWhy(this.asked(caller, row, view.name, spec, parsed, words), mode),
           reason:
             caller.kind === "panel"
               ? this.grants.entryOf(caller.panel, row, this.rowsForPanels())?.why
@@ -734,7 +737,8 @@ export class IntegrationsService {
           return { refused: { text: AHEAD_WORDS.askFirst, refused: "refused" } };
         const named = await this.consent.scopeWords(caller, row, spec, parsed);
         if ("refused" in named) return { refused: this.redacted(named.refused) };
-        return { call: this.asked(caller, row, view.name, spec, parsed, named.words) };
+        const asked = this.asked(caller, row, view.name, spec, parsed, named.words);
+        return { call: this.consent.withWhy(asked) };
       },
     });
   }
@@ -785,7 +789,7 @@ export class IntegrationsService {
     const ask = taken.ask;
     const done = (outcome: WriteAskOutcome, answer?: string, told = false): IntegrationAskSent => {
       if (!told) outcome = withRan(ask, outcome);
-      asks?.record(taskId, ask.id, outcome);
+      asks?.record(taskId, ask.id, outcome, ...(choice === "once" ? (["once"] as const) : []));
       return {
         ok: outcome.kind === "ran" || outcome.kind === "allowed",
         ask,
@@ -848,11 +852,7 @@ export class IntegrationsService {
         kind: "refused",
         why: `it was kept before the app could tell one ${ask.place} connection from another; ask again`,
       });
-    if (ask.connection !== row.ref)
-      return done({
-        kind: "refused",
-        why: `${ask.place} was removed or replaced since it was asked; ask again`,
-      });
+    if (ask.connection !== row.ref) return done({ kind: "refused", why: replacedWhy(ask.place) });
     const view = this.viewOf(row);
     const spec = row.connection.actions.find((entry) => entry.name === ask.action);
     if (view.paused) return done({ kind: "refused", why: `${view.name} is paused` });
@@ -1202,8 +1202,12 @@ Do not repeat this call; read ${name} to check what happened first.`
     return view;
   }
 
-  /** Settings' list of saved places and open tasks' yeses (INF-7339 piece 2). */
+  /**
+   * Settings' list of saved places and open tasks' yeses (INF-7339 piece 2).
+   * It answers at once; a place whose name is read meanwhile tells Settings to list again.
+   */
   places(): IntegrationPlacesView {
+    this.placeNames.look(this.rows());
     const directions = this.options.directionYeses?.() ?? [];
     const view = this.yeses.view(this.rows().map(yesRow), this.options.openAllowances?.() ?? []);
     return directions.length ? { ...view, directions } : view;
@@ -1677,6 +1681,7 @@ Do not repeat this call; read ${name} to check what happened first.`
   changed(): IntegrationsView {
     const view = this.view();
     this.options.push?.(view);
+    if (this.standing.moved()) this.options.connectionsChanged?.();
     return view;
   }
 

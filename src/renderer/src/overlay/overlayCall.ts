@@ -9,6 +9,7 @@ import {
   startCall,
   useSharedCall,
 } from "../call/callController";
+import { followCallNow } from "../call/callElsewhere";
 import { CallKey } from "../call/callKey";
 import { thisDesktop } from "../design/core/desktop";
 import { readMicAccess } from "../voice/micAccess";
@@ -56,11 +57,13 @@ export function startOverlayCall(): () => void {
     .then(get().applyDictation)
     .catch(() => {});
   const stopShared = followSharedCall();
+  const stopNow = followCallNow();
   const stopNaming = nameCardToHolder();
   const stopKey = followCallKey();
   return () => {
     stopDictation();
     stopShared();
+    stopNow();
     stopNaming();
     stopKey();
   };

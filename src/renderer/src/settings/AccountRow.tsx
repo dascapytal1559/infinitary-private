@@ -13,7 +13,7 @@ import { rowSaysMonth } from "../accounts/accountSpendWords";
 import { menuItemForUseOn, type UseOnOffer, UseOnPanel, UseOnTag } from "../accounts/UseOnPanel";
 import { PrivateText } from "../app/PrivateText";
 import type { RowMenuItem } from "../design";
-import { Button, Input, QuotaMicroMeter, RowMenu, StatusDot } from "../design";
+import { Button, Input, NamesFold, QuotaMicroMeter, RowMenu, StatusDot } from "../design";
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { useRestLabel } from "../design/core/restLabel";
 import { useHereAs } from "../devices/useFirstMatePlace";
@@ -714,6 +714,9 @@ export function AccountRow({
                 <div key={detail} className="fm-subs-model-check-detail">
                   {detail}
                 </div>
+              ))}
+              {modelCheck.lists?.map(({ label, names }) => (
+                <NamesFold key={label} label={label} names={names} />
               ))}
             </>
           )}

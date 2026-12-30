@@ -17,6 +17,7 @@ import { buildCallTraces, pruneCallTraces } from "./callTrace";
 import { CallWords } from "./callWords";
 import { GEMINI_API_URL, liveVoiceKeys } from "./liveVoiceKeys";
 import { LiveVoiceModels, type LiveVoiceModelsOptions } from "./liveVoiceModels";
+import { openAiVoiceKey } from "./openAiVoiceKey";
 import { MOVE_BY_MS, MOVE_LOOK_MS } from "./quietSession";
 import { loadSpeechModel, type SpeechModel, speechModelPath } from "./speechDetector";
 import type { VoiceCardHost } from "./voiceCardActs";
@@ -24,8 +25,8 @@ import { VoiceSamples } from "./voiceSamples";
 
 /**
  * The live voice models list and calls, built at the home (docs/live-voice.md).
- * The Gemini key is a Secrets entry of its own; a Grok call uses the Grok
- * subscription sign-in's own runtime, as Grok pictures do; an OpenAI
+ * The Gemini and OpenAI keys are Secrets entries of their own; a Grok call uses
+ * the Grok subscription sign-in's own runtime, as Grok pictures do; an OpenAI
  * connection opens its own voices, so its key stays with its owner.
  */
 export function openHomeCalls(input: {
@@ -54,19 +55,32 @@ export function openHomeCalls(input: {
   cardActs?: VoiceCardHost;
   onEvent(listener: (event: FmEvent) => void): () => void;
   recordUsage: LiveVoiceModelsOptions["recordUsage"] & CallsOptions["recordUsage"];
+  deviceName: NonNullable<CallsOptions["deviceName"]>;
+  tellViews: NonNullable<CallsOptions["tellViews"]>;
   /** Stand-in addresses and times, honored only in development and journeys (`standIns.ts`). */
   standIns: Pick<
     StandIns,
-    "liveVoiceGrokUrl" | "liveVoiceGeminiUrl" | "bedrockUrl" | "liveVoiceQuietMs"
+    | "liveVoiceGrokUrl"
+    | "liveVoiceGeminiUrl"
+    | "liveVoiceOpenAiUrl"
+    | "bedrockUrl"
+    | "liveVoiceQuietMs"
   >;
 }): { liveVoice: LiveVoiceModels; voiceSamples: VoiceSamples; calls: Calls; callWords: CallWords } {
   const stand = input.standIns;
   const geminiUrl = stand.liveVoiceGeminiUrl ?? GEMINI_API_URL;
+  const openAiKey = openAiVoiceKey({
+    secrets: input.keys,
+    settings: input.settings,
+    standIn: stand.liveVoiceOpenAiUrl,
+    given: () => void liveVoice.openAiKeyGiven().catch(() => undefined),
+  });
   const keys = liveVoiceKeys({
     secrets: input.keys,
     settings: input.settings,
     url: geminiUrl,
     given: () => void liveVoice.keyGiven().catch(() => undefined),
+    beside: [openAiKey.slot],
   });
   const accounts = (providerId: string) =>
     input.vault.list(providerId).map((account) => ({
@@ -99,6 +113,7 @@ export function openHomeCalls(input: {
       connect: (place, model) => connectNova(place, model, stand.bedrockUrl),
     },
     openAi: {
+      key: openAiKey,
       accounts: () => input.vault.openAiVoiceAccounts(),
       socket: (accountId, voice) => input.vault.openAiVoiceSocket(accountId, voice),
       miss: () => input.vault.openAiVoiceMiss(),
@@ -148,6 +163,8 @@ export function openHomeCalls(input: {
     recordUsage: input.recordUsage,
     traces: buildCallTraces(tracesDir, input.build.version),
     words: callWords,
+    deviceName: input.deviceName,
+    tellViews: input.tellViews,
   });
   return { liveVoice, voiceSamples, calls, callWords };
 }

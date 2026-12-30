@@ -106,6 +106,8 @@ export function closeCardToolDescription(): string {
     `Withdraw a card of YOUR OWN that is no longer valid or necessary, by the id ${appTool("emit_card")} returned.`,
     "Never withdraw a note emitted as this turn's answer.",
     "Close a decision only when the choice no longer applies, as obsolete, never to answer for the captain.",
+    // i18n-exempt: served only to a model, never shown
+    "To ask again, revise it under its id: only a revision keeps what was entered.",
     // i18n-exempt: tool text served only to a model
     `When the captain explicitly asks to remove a card, close it even if ended, naming their reply with answers_message or their message with ask_id (${CREWMATE_TAB_VIA} for your Crewmate tab); if the reply also settles it, settle first.`,
     // i18n-exempt: tool text served only to a model

@@ -6,6 +6,7 @@ import { TICK_PERIOD_MS, Ticker } from "../../src/core/orchestrator/ticker";
 import { OwnWindow } from "../../src/core/ownWindow";
 import { startHomeUpdateChecker } from "../../src/core/update/homeUpdateChecker";
 import { dispatcherHomeUpdates } from "../../src/core/update/homeUpdateWiring";
+import { UnsentWords } from "../../src/core/update/unsentWords";
 import type { UpdateChecker } from "../../src/core/update/updateChecker";
 import { scratchDir } from "./scratchDirs";
 
@@ -71,6 +72,7 @@ export function wiredHomeUpdates(
       current: (): ManagedPolicy => UNMANAGED,
       subscribe: () => () => {},
     } as unknown as Parameters<typeof startHomeUpdateChecker>[0]["policy"],
+    words: new UnsentWords(),
   });
   const handlers = dispatcherHomeUpdates({
     services: {

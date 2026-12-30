@@ -78,6 +78,7 @@ function lookSaves() {
     documentElement: {
       style: { setProperty: vi.fn(), removeProperty: vi.fn() },
       hasAttribute: () => false,
+      getAttribute: () => "opaque",
     },
   });
   vi.stubGlobal("window", { infinitary: { settings: { setAppearance: write } } });

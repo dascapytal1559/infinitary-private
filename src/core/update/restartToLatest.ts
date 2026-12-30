@@ -336,8 +336,8 @@ export function createRestartToLatest(options: RestartToLatestOptions): RestartT
       while (now() - began < limits.hold) {
         if (unconfirmed(one).length === 0) {
           if (!(await stands(one, true))) return true;
-          // Asked again with nothing awaited after it, so no work starts between.
-          if (unconfirmed(one).length === 0) {
+          // Asked again with nothing awaited after it, so no work or words start between.
+          if (unconfirmed(one).length === 0 && !saving.wordsLeft()) {
             handOver(one);
             return true;
           }

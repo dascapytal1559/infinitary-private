@@ -806,6 +806,11 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       saving.release();
       return { ok: false, problem: m.updateForkNotInstalled({ commit: short(ready) }) };
     }
+    // Words begun since the save would be lost when the build is handed over.
+    if (!(await saving.stillSaved())) {
+      installing = false;
+      return { ok: false, later: true, problem: UPDATE_LATER };
+    }
     stopBuild();
     try {
       void handOverAfresh(ready);
@@ -897,7 +902,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     if (wanted?.version !== version) return { ok: false, problem: m.updateNotFollowed() };
     if (installing || installRunning()) return { ok: false, problem: m.updateAlreadyInstalling() };
     installing = true;
-    const saved = await saving.save();
+    const saved = await saving.save({ followed: true });
     if (!saved || !stillWanted()) {
       installing = false;
       if (saved) saving.release();

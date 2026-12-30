@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
-import { mateBubble, yourBubble } from "./lastTurn";
+import { conversation, mateBubble, yourBubble } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
 import { promptInput } from "./prompt";
 import {
@@ -9,6 +9,7 @@ import {
   HUNG_TASK_TITLE,
   hangsOnce,
 } from "./scenarios/interruptFirstmate";
+import { stageAtRest } from "./stack";
 
 /**
  * Interrupting a stuck first mate from the window (docs/composer.md,
@@ -53,7 +54,18 @@ test("a turn that hangs is ended from the first mate's line, and Try again has t
   // What the hung turn answers now does nothing.
   mockProvider?.releaseThreadAnswer();
 
-  await page.getByRole("button", { name: m.shellTryAgain(), exact: true }).click();
+  // The conversation's Try again names the same message.
+  const tryAgain = page.getByRole("button", { name: m.shellTryAgain(), exact: true });
+  const asked = (await tryAgain.getAttribute("data-try-again")) ?? "";
+  await mateBubble(page).click();
+  await expect(conversation(page).locator("[data-try-again]")).toHaveAttribute(
+    "data-try-again",
+    asked,
+  );
+  await stageAtRest(page);
+  await page.keyboard.press("Escape");
+
+  await tryAgain.click();
   await expect(mateBubble(page)).toHaveText(AFTER_HANG_LINE, { timeout: 30_000 });
   await expect(interrupt).toHaveCount(0);
   const { tasks } = await page.evaluate(() => window.infinitary.tasks.board());

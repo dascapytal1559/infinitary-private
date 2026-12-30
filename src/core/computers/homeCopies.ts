@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { mountRefusal } from "../folderMounts";
 import type { TaskRecord } from "../storage/taskRecords";
 import { changeFileStats } from "../workspace/changeFileStats";
 import { git, gitFailure } from "../workspace/git";
@@ -36,7 +37,7 @@ export type HomeCopiesWorkspace = Pick<
   | "taskWorkStatus"
   | "keepUnlandedWork"
   | "removeTaskWorktree"
-  | "reviewBases"
+  | "localReviewBases"
   | "routedReviewBase"
   | "workingReviewBase"
 >;
@@ -79,7 +80,9 @@ export function homeCopies(
     async fileStats(taskId, head, branch, batchBases, ownChange) {
       const found = await copy(taskId);
       const base =
-        (ownChange ? await workspace.reviewBases.local(found.repoDir, taskId, head) : undefined) ??
+        (ownChange
+          ? await workspace.localReviewBases.local(found.repoDir, taskId, head)
+          : undefined) ??
         (await workspace.routedReviewBase(found.repoDir, found.branch, branch)) ??
         (branch ? await workspace.workingReviewBase(found.repoDir, branch, false) : undefined);
       return changeFileStats(found.repoDir, base, head, batchBases);
@@ -92,7 +95,8 @@ export function homeCopies(
       try {
         return await workspace.keepUnlandedWork(found, options);
       } catch (caught) {
-        throw new Error(gitFailure(caught));
+        // A disk mounted on the copy itself hides the checkout the save reads.
+        throw (await mountRefusal(found.cwd)) ?? new Error(gitFailure(caught));
       }
     },
     take: async () => {},

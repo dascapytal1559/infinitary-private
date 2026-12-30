@@ -24,6 +24,7 @@ describe("appearance saves", () => {
           removeProperty: () => "",
         },
         hasAttribute: () => false,
+        getAttribute: () => "opaque",
       },
     });
     vi.stubGlobal("window", {

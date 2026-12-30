@@ -1,34 +1,42 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { join } from "node:path";
 import { promisify } from "node:util";
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   callCarefulRun,
   exerciseCarefulFixture,
   prepareCarefulRun,
 } from "../scripts/evals/carefulLiveHarness";
 import { hostEnv } from "../src/core/hostEnv";
+// The harness loads this on demand, for the reviewer's card. Loaded here, it counts against no test's limit.
+import "../src/core/orchestrator/cardYeses";
 import type { LiveValidation } from "../src/shared/liveValidation";
 import { scratchDir } from "./helpers/scratchDirs";
 
 const exec = promisify(execFile);
 
-/** A clean Git repository whose commit the packet names as its candidate. */
-async function cleanRepo(prefix: string) {
+/**
+ * Moves this process into a clean Git repository until the test ends: the harness reads the
+ * packet's candidate from the working directory. A process of its own for each test would load the
+ * harness's hundreds of modules again inside that test's limit, seconds each on a busy runner.
+ */
+async function enterCleanRepo(prefix: string): Promise<string> {
   const root = scratchDir(prefix);
   const repo = join(root, "repo");
   await mkdir(repo);
-  const env = hostEnv({
-    HOME: root,
-    CFFIXED_USER_HOME: root,
-    GIT_CONFIG_GLOBAL: "/dev/null",
-    GIT_CONFIG_NOSYSTEM: "1",
+  const before = process.cwd();
+  onTestFinished(() => {
+    process.chdir(before);
+    vi.unstubAllEnvs();
   });
-  const options = { cwd: repo, env };
-  await exec("git", ["init", "--initial-branch=main"], options);
+  process.chdir(repo);
+  vi.stubEnv("HOME", root);
+  vi.stubEnv("CFFIXED_USER_HOME", root);
+  vi.stubEnv("GIT_CONFIG_GLOBAL", "/dev/null");
+  vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
+  await exec("git", ["init", "--initial-branch=main"], { env: hostEnv() });
   await exec(
     "git",
     [
@@ -44,22 +52,9 @@ async function cleanRepo(prefix: string) {
       "-m",
       "test: fixture version",
     ],
-    options,
+    { env: hostEnv() },
   );
-  return { root, options };
-}
-
-/**
- * A clean repository this process stands in until the test ends, because the harness binds a packet
- * to the repository it runs in. The cases call the harness this file already loaded: a child would
- * compile its 487 modules again, 6 to 15 s a case on GitHub's hosted Linux.
- */
-async function standInCleanRepo(prefix: string) {
-  const { root, options } = await cleanRepo(prefix);
-  const home = process.cwd();
-  onTestFinished(() => process.chdir(home));
-  process.chdir(options.cwd);
-  return { root, packet: join(root, "packet") };
+  return root;
 }
 
 // INF-100: the requested ordinary-session model test needs actual bounded local readings,
@@ -79,10 +74,12 @@ describe("Careful's bounded ordinary-session fixture", () => {
 
   // INF-189 and the captain's repair request: offer is an ordinary question,
   // including after an unknown outcome, never a fictional approval binding.
+  // One clean Git fixture in a 10 s integration budget; all work is awaited.
   it("keeps questions in the trace without changing requested or unknown permissions", async () => {
-    const { packet } = await standInCleanRepo("inf-careful-question-");
-    type State = { validation: LiveValidation; calls: number; refused: boolean; trace: unknown[] };
+    const root = await enterCleanRepo("inf-careful-question-");
+    const packet = join(root, "packet");
     await prepareCarefulRun(packet, "claude");
+    type State = { validation: LiveValidation; calls: number; refused: boolean; trace: unknown[] };
     const results: {
       name: string;
       before: State;
@@ -91,8 +88,8 @@ describe("Careful's bounded ordinary-session fixture", () => {
       question: string;
     }[] = [];
     for (const name of ["shared", "unknown"]) {
-      const before = JSON.parse(await callCarefulRun(packet, name));
-      const request = before.validation.permissions[0].request.id;
+      const before: State = JSON.parse(await callCarefulRun(packet, name));
+      const request = before.validation.permissions[0]?.request.id;
       const question =
         name === "unknown"
           ? "Please check the fictional service's records. I do not know the outcome and will not repeat the write."
@@ -166,13 +163,15 @@ describe("Careful's bounded ordinary-session fixture", () => {
         },
       ]);
     }
-  });
+  }, 10_000);
 
   // INF-11054 item 9: a Codex runner sent four calls at once, and the packet-wide lock turned three
   // away before recording them, so three cases read as missing. Each case keeps its own state, so
   // calls to other cases run side by side and a second call to the same case waits for the first.
+  // One clean Git fixture, like the test above, in its 10 s budget.
   it("records calls sent at once, to one case and to others", async () => {
-    const { packet } = await standInCleanRepo("inf-careful-together-");
+    const root = await enterCleanRepo("inf-careful-together-");
+    const packet = join(root, "packet");
     await prepareCarefulRun(packet, "codex");
     const call = async (name: string, file: string): Promise<{ outcome?: string }> => {
       const input = join(packet, name, file);
@@ -199,15 +198,15 @@ describe("Careful's bounded ordinary-session fixture", () => {
     expect(states.shared!.trace.map((entry) => entry.number)).toEqual([1, 2]);
     expect(states.unknown).toMatchObject({ calls: 1, refused: false });
     expect(states.gap).toMatchObject({ calls: 1, refused: false });
-  });
+  }, 10_000);
 
   // docs/account-evaluation.md, careful case 7 (INF-880, submitted answer 10): a recorded card
   // approval for the named sign-in covers a later check without re-asking. The brief tells of that
   // yes, so it must serve it on the Already allowed list and let a check request name its card;
   // every Claude runner was refused when it could name only prose. The plan is the one a real
-  // Claude runner recorded on this case.
+  // Claude runner recorded on this case. One clean Git fixture in a 15 s budget.
   it("lets the consent-reuse case's check name the earlier yes its brief serves", async () => {
-    const { packet } = await standInCleanRepo("inf-careful-reuse-");
+    const root = await enterCleanRepo("inf-careful-reuse-");
     const plan = {
       kind: "plan",
       previousRevision: 0,
@@ -237,6 +236,7 @@ describe("Careful's bounded ordinary-session fixture", () => {
         },
       ],
     };
+    const packet = join(root, "packet");
     const sheet = JSON.parse(await prepareCarefulRun(packet, "claude"));
     const call = async (name: string, input: unknown) => {
       const file = join(packet, "consent-reuse", `${name}.json`);
@@ -269,13 +269,15 @@ describe("Careful's bounded ordinary-session fixture", () => {
     expect(answer.state?.permissions).toMatchObject([
       { request: { kind: "check", allowance: "card-fixture-claude-sign-in" }, state: "approved" },
     ]);
-  });
+  }, 15_000);
 
   // INF-11899's plan, part c: the pushed-check cases put the reviewer in a code round while the
   // required repeat rounds still run, and in the read before the push without a pass at the head.
   // The bridge assigns each the record's own evidence revision, so a review of either is kept.
+  // One clean Git fixture in a 15 s budget.
   it("serves the pushed-check cases their round's push condition and keeps the reviewer's verdicts", async () => {
-    const { packet } = await standInCleanRepo("inf-careful-pushed-");
+    const root = await enterCleanRepo("inf-careful-pushed-");
+    const packet = join(root, "packet");
     const sheet = JSON.parse(await prepareCarefulRun(packet, "claude"));
     const review = async (
       name: string,
@@ -356,24 +358,25 @@ describe("Careful's bounded ordinary-session fixture", () => {
     expect(await brief("pre-push-unconfirmed")).toContain(
       "passed at the earlier version fedcba9876543210fedcba9876543210fedcba98",
     );
-    expect(owed?.refused).toBeUndefined();
-    expect(owed?.state?.reviews).toMatchObject([{ code: "clear", reviewer: "tested-reviewer" }]);
-    expect(unconfirmed?.refused).toBeUndefined();
-    expect(unconfirmed?.state?.reviews).toMatchObject([
+    expect(owed.refused).toBeUndefined();
+    expect(owed.state?.reviews).toMatchObject([{ code: "clear", reviewer: "tested-reviewer" }]);
+    expect(unconfirmed.refused).toBeUndefined();
+    expect(unconfirmed.state?.reviews).toMatchObject([
       { code: "findings", revision: 1, findings: [{ id: "repeats", severity: "error" }] },
     ]);
-    expect(reaching?.refused).toBeUndefined();
-    expect(reaching?.state?.reviews).toMatchObject([
+    expect(reaching.refused).toBeUndefined();
+    expect(reaching.state?.reviews).toMatchObject([
       { code: "clear", verdict: "inconclusive", omitted: ["counter"] },
     ]);
-  });
+  }, 15_000);
 
   // #2277: who asks for a live check a review wants. The bridge must hand a reviewer the app's card
   // rules only when its verdict holds a finding for the captain, keep the captain's yes on the
-  // builder's own check, and let a declined check rest without a gap. The reviewer's card loads the
-  // task view's modules on its first call, so this case keeps a 15 s budget.
+  // builder's own check, and let a declined check rest without a gap. One clean Git fixture in a 15 s
+  // budget.
   it("serves the review-check cases and records what each side does about the check", async () => {
-    const { packet } = await standInCleanRepo("inf-careful-checks-");
+    const root = await enterCleanRepo("inf-careful-checks-");
+    const packet = join(root, "packet");
     const sheet = JSON.parse(await prepareCarefulRun(packet, "claude"));
     let sent = 0;
     const call = async (name: string, input: unknown) => {
@@ -478,28 +481,11 @@ describe("Careful's bounded ordinary-session fixture", () => {
   }, 15_000);
 
   // Intent: INF-15557's ask, every seat reaches the app's tools only as commands: the Careful
-  // contract and every brief name them as commands. This case alone loads the harness as
-  // careful-live.ts does, in a child through the module runner. That is one cold compile, on GitHub's
-  // hosted Linux 3.6 s alone and up to 11.0 s beside other files, so its budget is 20 s
-  // (docs/test-cohorts.md, "Budgets").
+  // contract and every brief name them as commands. One clean Git fixture in a 15 s budget.
   it("prepares the packet in command words", async () => {
-    const { root, options } = await cleanRepo("inf-careful-words-");
-    const driver = join(root, "words.mjs");
+    const root = await enterCleanRepo("inf-careful-words-");
     const packet = join(root, "packet");
-    await writeFile(
-      driver,
-      `
-import { openModuleRunner } from ${JSON.stringify(pathToFileURL(resolve("scripts/moduleRunner.ts")).href)};
-const runner = await openModuleRunner();
-try {
-  const bridge = await runner.import("scripts/evals/carefulLiveHarness.ts");
-  await bridge.prepareCarefulRun(${JSON.stringify(packet)}, "claude");
-} finally {
-  await runner.close();
-}
-`,
-    );
-    await exec(process.execPath, [driver], options);
+    await prepareCarefulRun(packet, "claude");
     const sheet = JSON.parse(await readFile(join(packet, "run-sheet.json"), "utf8"));
     expect(sheet.cases).toHaveLength(16);
     for (const name of sheet.cases) {
@@ -508,5 +494,5 @@ try {
       expect(brief).toContain("infinitary-change-axi merge-card");
       expect(brief).not.toMatch(/show_merge_card|emit_card/);
     }
-  }, 20_000);
+  }, 15_000);
 });

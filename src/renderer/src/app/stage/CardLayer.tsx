@@ -115,6 +115,7 @@ import { CardEdges, FocusEdge, FoldedRailTabs } from "./CardEdges";
 import { CardList } from "./CardList";
 import { COLUMN_ATTRIBUTE, lastColumn } from "./columnFocus";
 import { drawStageSlots, type Frozen, heldCorner, type Lent, leavingBox } from "./drawStageSlots";
+import { useEntryCorner } from "./entryCorner";
 import {
   drawnBody,
   type EntryView,
@@ -1136,6 +1137,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       release?.();
     };
   }, [maximized]);
+  const corner = useEntryCorner(card);
   // The shown entry's one way aside, for its corner and for the commands:
   // a held view closes, and a card is put aside as it is mounted.
   const putAside = () => {
@@ -1173,9 +1175,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
               ),
             }
           : {}),
-        corner: isHeldEntry(card)
-          ? cardCornerOf(card.recordTaskId ? "record" : "window-panel")
-          : (card.corner ?? cardCornerOf("note")),
+        corner,
         ...(phone ? {} : { toggle: toggleSize, ...maximizeKeys }),
         minimize: { run: putAside, ...minimizeKeys },
         minimizeAll: {

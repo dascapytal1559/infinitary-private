@@ -33,6 +33,7 @@ export {
   type ListTask,
   listEdges,
 } from "@shared/dependencyVisual";
+export { fewNames, type NamedLine, namedLine, namedLinesText } from "@shared/namedList";
 export {
   countsAsWorking,
   NOW_GROUP_LABELS,
@@ -58,6 +59,7 @@ export {
   dropConfirmLead,
   dropOpenCardsLine,
   dropPartsLine,
+  dropQuestionOf,
   dropReviewKeys,
   dropUnderwayLine,
   dropWaitingLine,
@@ -128,6 +130,7 @@ export { TaskStatusMark } from "./core/TaskStatusMark";
 // The many-line field a panel sends from with ⌘Enter, Input's sibling (#429).
 export { TextArea, type TextAreaProps } from "./core/TextArea";
 export { useMinute } from "./core/useMinute";
+export { WorkingMark } from "./core/WorkingMark";
 export { focusWithRing } from "./focus";
 export { usePopoverPresence } from "./motion";
 export {
@@ -142,6 +145,14 @@ export { Empty, type EmptyProps } from "./panel/Empty";
 export { FeedLine, type FeedLineProps, type FeedLineTone } from "./panel/FeedLine";
 export { Fold, type FoldProps } from "./panel/Fold";
 export { MicroLabel, type MicroLabelProps } from "./panel/MicroLabel";
+export {
+  NamedLines,
+  type NamedLinesProps,
+  NameRows,
+  type NameRowsProps,
+  NamesFold,
+  type NamesFoldProps,
+} from "./panel/NamedLines";
 export { PanelExpandChevron } from "./panel/PanelExpandChevron";
 export { Row, type RowProps } from "./panel/Row";
 export { ShowMore, type ShowMoreProps } from "./panel/ShowMore";

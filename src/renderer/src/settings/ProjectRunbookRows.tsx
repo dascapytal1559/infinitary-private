@@ -9,12 +9,23 @@ import { Switch } from "../design/core/Switch";
 import { shortCommit } from "./AutomationFileRule";
 import { PolicyLockedLine, PolicyLockedValue, useManagedPolicy } from "./policyLock";
 import { ROW_GAP, SETTINGS_QUIET_TEXT } from "./settingRows";
+import { rowAt } from "./settingSave";
+import type { useSettingSave } from "./useSettingSave";
 
 type ProjectBook = RunbookView & { project: ProjectRunbookView };
 
-function bringAddCardForward(id: string): void {
-  useShellStore.getState().setView("home");
-  void openCardJustRaised(useShellStore.getState, projectRunbookCardId(id)).catch(() => {});
+export type SavedBooks = Pick<
+  ReturnType<typeof useSettingSave<RunbookView[]>>,
+  "save" | "send" | "errors" | "working"
+>;
+
+/** Settings covers the stage, so the add card a press put up comes forward. */
+function bringForward(books: RunbookView[], id: string): RunbookView[] {
+  if (books.find((book) => book.id === id)?.project?.asking) {
+    useShellStore.getState().setView("home");
+    void openCardJustRaised(useShellStore.getState, projectRunbookCardId(id)).catch(() => {});
+  }
+  return books;
 }
 
 /**
@@ -23,15 +34,7 @@ function bringAddCardForward(id: string): void {
  * captain, and a change the captain did not merge, each changed file Before
  * and After with Apply, which takes the commit shown.
  */
-export function ProjectRunbookLines({
-  book,
-  saving,
-  save,
-}: {
-  book: RunbookView;
-  saving: boolean;
-  save: (run: () => Promise<RunbookView[]>) => Promise<unknown>;
-}) {
+export function ProjectRunbookLines({ book, saved }: { book: RunbookView; saved: SavedBooks }) {
   const policy = useManagedPolicy();
   if (!book.project) return null;
   const own = book as ProjectBook;
@@ -60,52 +63,37 @@ export function ProjectRunbookLines({
           <PolicyLockedLine policy={policy} policyKey="disableRepositorySkills" />
         </div>
       ) : null}
-      {own.project.waiting ? <Waiting book={own} saving={saving} save={save} /> : null}
+      {own.project.waiting ? <Waiting book={own} saved={saved} /> : null}
     </div>
   );
 }
 
 /** Its switch puts up the add card the first time; the policy that turns projects' runbooks off holds it. */
-export function ProjectRunbookSwitch({
-  book,
-  saving,
-  save,
-}: {
-  book: RunbookView;
-  saving: boolean;
-  save: (run: () => Promise<RunbookView[]>) => Promise<unknown>;
-}) {
+export function ProjectRunbookSwitch({ book, saved }: { book: RunbookView; saved: SavedBooks }) {
   if (book.project?.policyOff)
     return <PolicyLockedValue>{m.settingsPolicyOff()}</PolicyLockedValue>;
   return (
     <Switch
       aria-label={book.name}
       checked={book.enabled}
-      disabled={saving}
+      pending={saved.working?.includes(book.id) === true}
       onChange={(enabled) =>
-        void save(async () => {
-          const next = await window.infinitary.settings.setRunbook(book.id, enabled);
-          // Settings covers the stage, so the add card this press put up comes forward.
-          if (next.find((each) => each.id === book.id)?.project?.asking) {
-            bringAddCardForward(book.id);
-          }
-          return next;
-        })
+        void saved.save(
+          async () =>
+            bringForward(await window.infinitary.settings.setRunbook(book.id, enabled), book.id),
+          // On may put up its add card first, which only the home can say.
+          enabled
+            ? undefined
+            : (now) => now.map((one) => (one.id === book.id ? { ...one, enabled } : one)),
+          rowAt(book.id, "on"),
+        )
       }
     />
   );
 }
 
 /** A change to an added runbook's folder the captain did not merge, with Apply at its commit. */
-function Waiting({
-  book,
-  saving,
-  save,
-}: {
-  book: ProjectBook;
-  saving: boolean;
-  save: (run: () => Promise<RunbookView[]>) => Promise<unknown>;
-}) {
+function Waiting({ book, saved }: { book: ProjectBook; saved: SavedBooks }) {
   const waiting = book.project.waiting;
   if (!waiting) return null;
   const commit = shortCommit(waiting.commit);
@@ -149,16 +137,17 @@ function Waiting({
         <Button
           type="button"
           variant="primary"
-          disabled={saving}
+          pending={saved.working?.includes(book.id) === true}
           onClick={() =>
-            void save(async () => {
-              const next = await window.infinitary.settings.applyRunbook(book.id, waiting.commit);
-              // Applying a change whose panels ask for more puts the add card up; Settings covers the stage.
-              if (next.find((each) => each.id === book.id)?.project?.asking) {
-                bringAddCardForward(book.id);
-              }
-              return next;
-            })
+            void saved.save(
+              async () =>
+                bringForward(
+                  await window.infinitary.settings.applyRunbook(book.id, waiting.commit),
+                  book.id,
+                ),
+              undefined,
+              rowAt(book.id, "file"),
+            )
           }
         >
           {waiting.more ? m.panelAllow() : m.projectFilesApply()}

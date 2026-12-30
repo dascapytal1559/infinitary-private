@@ -14,7 +14,14 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     A 401 - and only a 401, never a 403, which is also how a WAF refuses - makes `fetchOneAccount` (`src/core/quota/fetchQuota.ts`) ask `AccountBackend.renew` (`vendor_rejected`), then retry once after an observed credential change.
     A Claude rejection the renewal did not fix is then held until a release fact ("A rejected sign-in is held" below).
     Claude sessions renew their own sign-in; health reads the modification-date-cached store without a client status poll or an advance renewal.
-    Only after a rejection, with no live session and the store slot free, `ClaudeAuthBackend.renew` starts the installed client idle in the account's folder, asks its own usage read once (the client refreshes its saved sign-in before sending it; no model turn), closes it and rereads the store; only a changed saved sign-in counts as renewal (`docs/claude-renew-probe.md`).
+    Only after a rejection,
+    with no live session and the store slot free,
+    `ClaudeAuthBackend.renew` starts the installed client idle in the account's folder,
+    asks its own usage read once (the client refreshes its saved sign-in with it,
+    except one refused before its expiry where the person turned off nonessential traffic;
+    no model turn),
+    closes it and rereads the store;
+    only a changed saved sign-in counts as renewal (`docs/claude-renew-probe.md`).
     While the rejection is held, that renewal runs again on the hold's timer ("A rejected sign-in is held" below).
     It runs no fallback command and never speaks Anthropic OAuth.
     Pi accounts keep their existing proactive health policy and resolve-is-renewal: `getAuth` already refreshed.
@@ -75,6 +82,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   This runs no model turn and needs the same exclusive store lease as renewal.
   Both routes keep the sensor’s normal schedule and explicit refresh.
   If only the client can read and it is busy, missing or gives no usable answer, there is no fresh reading and no fallback to a permission dialog.
+  A person who turned off the client's nonessential traffic gets no usable answer from it (`docs/claude-client.md`, "What a person turned off").
   On an attended Mac’s own request and on other systems,
   `src/core/claude/claudeQuota.ts` reads each account's own login live (`.credentials.json` in the account's Claude Code folder,
   else that folder's Keychain item by its exact name - presence-probe first):
@@ -450,7 +458,7 @@ Only the home picks, on this Mac and for every computer, so a computer that runs
   A pin in the near-floor band gives way to the provider's other crew accounts while one of them is in the room or conserve band,
   so the provider is ranked on that account and keeps the work.
   A spending budget with 10% or less left is in that band; an allowance with anything left is not ("Spend priority").
-  It never gives way to the first mate's account, an account whose allowance is unknown or one on credits; with no such account it wins as before.
+  It never gives way to the first mate's account while that is kept from crew work (below), an account whose allowance is unknown or one on credits; with no account to give way to, it wins.
   Decision-model picks and providers with one active account keep the pin.
   Activity says the switch once as it starts,
   naming both accounts and,
