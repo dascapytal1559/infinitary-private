@@ -775,7 +775,7 @@ The cut-off contract on crew lanes (W1 S8; `docs/quota.md`, "Typed cut-offs"): a
   on its whole account or on its one model there,
   held for another reason too or not (`CrewRenewals.unstickMove`,
   the one rule the answer and every wake read).
-  The spent allowance is read first, since a move off the provider keeps no level; a lane held for any other reason, with no spent allowance on it, moves off its provider.
+  The spent allowance is read first, since a move off the provider keeps no level.
   A started task nothing holds is refused in words that name what passes, and `unstick restart` on a spent allowance is refused naming the move, since a new conversation would meet the same allowance.
   The one move the host makes by itself keeps the model: a task on a spent Claude account moves to another Claude account whose Use on allows its project (`ClaudeRunoutMoves`).
 
