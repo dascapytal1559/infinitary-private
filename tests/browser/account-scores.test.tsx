@@ -74,6 +74,47 @@ const heads = () =>
     head.checkVisibility(),
   );
 
+/**
+ * How many pixels of line the header's picture holds at its foot, in its first column, midway from
+ * the tabs to the score's head, under that head and in its last column, and the foot of the chosen tab.
+ */
+async function headerLine() {
+  const line = document.querySelector<HTMLElement>(".fm-computer-tabs-line");
+  const head = heads()[0];
+  const tabs = [...(line?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])];
+  const chosen = tabs.find((tab) => tab.ariaSelected === "true");
+  const last = tabs.at(-1);
+  if (!line || !head || !chosen || !last) throw new Error("no header with tabs and a score");
+  const image = new Image();
+  image.src = `data:image/png;base64,${await page.screenshot({ element: line, save: false })}`;
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("no drawing surface");
+  context.drawImage(image, 0, 0);
+  const box = line.getBoundingClientRect();
+  const foot = (x: number) => {
+    const column = Math.min(canvas.width - 1, Math.floor(x - box.left));
+    const rows = context.getImageData(column, canvas.height - 6, 1, 6).data;
+    const colors = [0, 1, 2, 3, 4, 5].map((row) => rows.slice(row * 4, row * 4 + 3).join());
+    const drawn = colors.filter((color) => color !== colors[0]);
+    return { thick: drawn.length, colors: new Set(drawn).size };
+  };
+  const middle = (element: Element) => {
+    const { left, right } = element.getBoundingClientRect();
+    return (left + right) / 2;
+  };
+  return {
+    start: foot(box.left),
+    beforeScore: foot((last.getBoundingClientRect().right + head.getBoundingClientRect().left) / 2),
+    underScore: foot(middle(head)),
+    end: foot(box.right - 1),
+    chosen: foot(middle(chosen)),
+  };
+}
+
 test("each computer's rows end with the home's scores under one head, next on one, and say what they mean by keyboard", async () => {
   await page.viewport(APP_WINDOW.width, APP_WINDOW.height);
   const bridge = fakeBridge(freshHome());
@@ -112,6 +153,17 @@ test("each computer's rows end with the home's scores under one head, next on on
   const right = (element: Element | null | undefined) => element?.getBoundingClientRect().right;
   expect(right(digits("acct_later"))).toBeCloseTo(right(digits("acct_soon")) ?? 0, 0);
   expect(right(heads()[0])).toBeCloseTo(right(digits("acct_soon")) ?? 0, 0);
+
+  // The ask: "There seems to be a double line situation just before it hits score." One hairline runs
+  // the header's whole width, and the chosen tab's 2px underline covers it, so no gray shows below.
+  const hairline = { thick: 1, colors: 1 };
+  expect(await headerLine()).toEqual({
+    start: hairline,
+    beforeScore: hairline,
+    underScore: hairline,
+    end: hairline,
+    chosen: { thick: 2, colors: 1 },
+  });
 
   // The ask: "standardize the font size of the next row and put the next label ... above the number".
   const size = (id: string) => getComputedStyle(digits(id) as Element).fontSize;
