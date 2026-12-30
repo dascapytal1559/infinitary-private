@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-one-color-for-each-state-in-a-task-record",
+      "kind": "fix",
+      "title": "One color for each state in a task record",
+      "body": "In a task's record, Working and Waiting on you now each keep one color in the pill at the top, on the Crewmate tab and in the Timeline.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

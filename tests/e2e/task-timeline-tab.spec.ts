@@ -228,6 +228,24 @@ test("a task's Timeline tab, next to Info, draws where its time went in every la
       await expect(lane(page, "nothing-recorded").locator("[data-bar]")).toHaveCount(1);
     });
 
+    // INF-1395's approved plan, part record-one-color: a checks or review wait is
+    // Working to the reader, so its lane is Working's color, hatched.
+    await test.step("Checks and Review are hatched in Working's color", async () => {
+      const working = await lane(page, "working")
+        .locator("[data-bar]")
+        .evaluate((bar) => getComputedStyle(bar).backgroundColor);
+      for (const name of ["checks", "review"]) {
+        const drawn = await lane(page, name)
+          .locator("[data-bar]")
+          .evaluate((bar) => {
+            const { backgroundImage, backgroundColor } = getComputedStyle(bar);
+            return { backgroundImage, backgroundColor };
+          });
+        expect(drawn.backgroundImage).toContain(`${working} 0px`);
+        expect(drawn.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+      }
+    });
+
     await test.step("the lanes are one Tab stop the arrows walk, each reading its name and total", async () => {
       const working = lane(page, "working");
       await focusOn(working);

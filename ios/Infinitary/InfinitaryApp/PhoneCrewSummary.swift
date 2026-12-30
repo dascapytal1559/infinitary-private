@@ -435,9 +435,11 @@ private struct PhoneFactColumns: Layout {
     }
 }
 
-/// TaskStatusMark: the task's state as a 12-point mark in the desktop's 16-unit box; shape carries it as well as color.
+/// TaskStatusMark: the task's state as a mark in the desktop's 16-unit box, 12 points unless its line asks for another
+/// size; shape carries it as well as color.
 struct PhoneTaskMark: View {
     let status: PhoneTaskFacts.Status
+    var size: CGFloat = 12
 
     var body: some View {
         let wait = status.outOfReach ? nil : status.wait
@@ -451,7 +453,7 @@ struct PhoneTaskMark: View {
             : mark == "waiting" ? PhoneTheme.accent
             : mark == "dropped" ? PhoneTheme.muted : PhoneTheme.secondary
         Canvas { context, _ in
-            context.scaleBy(x: 0.75, y: 0.75)
+            context.scaleBy(x: size / 16, y: size / 16)
             func circle(_ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: 8 - r, y: 8 - r, width: 2 * r, height: 2 * r)) }
             let round = StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
             switch mark {
@@ -488,7 +490,7 @@ struct PhoneTaskMark: View {
                 if mark == "queued" || mark == "waiting" { context.fill(circle(mark == "waiting" ? 3 : 2), with: .color(color)) }
             }
         }
-        .frame(width: 12, height: 12).accessibilityHidden(true)
+        .frame(width: size, height: size).accessibilityHidden(true)
     }
 }
 

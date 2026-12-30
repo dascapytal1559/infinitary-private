@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { renderWake, replyWordsSpan, type TypedWake } from "../../src/core/orchestrator/wakes";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
@@ -34,7 +34,15 @@ import { launchApp } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { encodePng } from "./pictureFixtures";
 import { heroShot, regionShot } from "./pictures";
-import { expandDock, openGroup, pressRow, recordCard, recordFrame, taskKey } from "./rails";
+import {
+  expandDock,
+  openGroup,
+  pressRow,
+  recordCard,
+  recordFrame,
+  taskKey,
+  taskKeyLinks,
+} from "./rails";
 import { shownCard, stageAtRest } from "./stack";
 import { showTabByKeys, taskTabs } from "./taskBrowser";
 import { setThemeViaSettings } from "./theme";
@@ -387,6 +395,74 @@ test("a closed task's Crewmate tab replays its crewmate's session: calls, folds,
   }
 });
 
+/**
+ * INF-1395's approved plan, part record-one-color: a state has one color in
+ * the record's pill, on the Crewmate tab's line and on its Timeline lane.
+ * Ends with the Crewmate tab shown again.
+ */
+async function oneColor(page: Page, view: Locator, mark: string, lane: string): Promise<void> {
+  const colorOf = (part: Locator) => part.evaluate((node) => getComputedStyle(node).color);
+  const line = view.locator(`[data-crew-status] [data-task-mark="${mark}"]`);
+  await expect(line).toBeVisible();
+  const pill = await colorOf(view.locator(`[data-record-status] [data-task-mark="${mark}"]`));
+  expect(await colorOf(line)).toBe(pill);
+  await showTabByKeys(page, "timeline");
+  await expect(recordCard(page).locator(`[data-time-lane="${lane}"] [data-bar]`).last()).toHaveCSS(
+    "background-color",
+    pill,
+  );
+  await showTabByKeys(page, "crewmate");
+  await expect(view).toBeVisible();
+}
+
+test("a task waiting on you is one color in its pill, on the Crewmate tab's line and on its Timeline", async () => {
+  const userDataDir = scratchDir("infinitary-crewmate-waiting-");
+  const db = openDatabase(userDataDir);
+  const asked = Date.now() - 20 * 60_000;
+  const tasks = new TaskService({ db, strict: true, now: () => asked });
+  const task = seedTask(tasks, {
+    id: "crewmate-waiting",
+    title: "Chart the harbour",
+    intent: { goal: "Chart the harbour's soundings.", userWords: "Chart the harbour for me." },
+    status: "idle",
+    worktreeDir: "/work/harbour",
+  });
+  const card = "Which datum should the chart use?";
+  new CardStore(db).upsert({
+    id: `card-${task.id}-which-datum`,
+    taskId: task.id,
+    title: card,
+    author: "crewmate",
+    priority: 50,
+    meta: "Chart the harbour",
+    body: "<p>Two datums fit the soundings.</p>",
+    status: "ready",
+    createdAt: asked,
+    actions: [
+      { id: "lowest", label: "Lowest astronomical tide", default: true },
+      { id: "mean", label: "Mean lower low water" },
+    ],
+  });
+  db.close();
+  const launched = await launchApp({ userDataDir });
+  try {
+    const { page } = launched;
+    await expandDock(page, "now");
+    // A waiting task's row shows its card, whose key opens the record.
+    await pressRow(page, task.key);
+    await taskKeyLinks(shownCard(page, card).locator("[data-card-head] [data-card-key]"))
+      .first()
+      .click();
+    await expect(recordCard(page)).toHaveAttribute("data-task-record", task.id);
+    await crewmateByKeys(page);
+    const view = crewmateView(page, task.id);
+    await expect(view).toHaveAttribute("data-crew-state", "waiting");
+    await oneColor(page, view, "waiting", "waiting-on-you");
+  } finally {
+    await launched.close();
+  }
+});
+
 const TYPING_TITLE = `count the rivets in the Crewmate tab ${CLAUDE_CREW_PROMPT_MARKER}`;
 
 test("a line typed in the Crewmate tab steers a Claude crewmate mid-turn, queued until its session takes it", async () => {
@@ -425,6 +501,10 @@ test("a line typed in the Crewmate tab steers a Claude crewmate mid-turn, queued
       await expect(view.locator("[data-crew-stop]")).toBeVisible();
       await expect(view.locator("[data-crew-elapsed]")).toBeVisible();
       await shoot(view, "crewmate-working-dark.png");
+    });
+
+    await test.step("Working is one color in the pill, on this line and on the Timeline", async () => {
+      await oneColor(page, view, "working", "working");
     });
 
     await test.step("Enter sends the line as the captain's steer, recorded with its origin, and it reads queued", async () => {

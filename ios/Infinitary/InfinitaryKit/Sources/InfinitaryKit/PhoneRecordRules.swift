@@ -766,6 +766,15 @@ public enum PhoneRecord {
         }
     }
 
+    /// The status line's task mark and words, the Mac's `crewMarkOf`: read from the crewmate's state, never from the
+    /// pill's, so the mark says what the words beside it say. The task mark has no shape for a pause, which shows Idle's.
+    public static func crewMark(_ state: CrewState) -> PhoneTaskFacts.Status? {
+        crewWords(state).map { words in
+            PhoneTaskFacts.Status(mark: state == .working ? "working" : state == .waiting ? "waiting" : "idle", word: words, reason: "",
+                                  outOfReach: false, wait: nil, since: nil, waitsOn: nil)
+        }
+    }
+
     /// How long the turn has run: `42s`, `3m 05s`, `1h 07m`.
     public static func elapsed(_ ms: Double, locale: Locale = PhoneFormats.locale) -> String {
         let seconds = max(0, Int((ms / 1000).rounded(.down)))

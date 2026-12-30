@@ -1,5 +1,11 @@
-import type { CrewLine, CrewLive, CrewTranscript } from "@shared/crewTranscript";
+import {
+  type CrewLine,
+  type CrewLive,
+  type CrewTranscript,
+  CREWMATE_WORDS as WORDS,
+} from "@shared/crewTranscript";
 import { browserDriverOf } from "@shared/taskBrowser";
+import type { TaskStatusReading } from "@shared/taskPresentation";
 import type { TaskDetail } from "@shared/tasks";
 
 /**
@@ -18,6 +24,27 @@ export function crewStateOf(detail: TaskDetail, live: CrewLive | null): CrewStat
   }
   if (detail.waitingCardId || detail.flags.needsYou || detail.captainWait) return "waiting";
   return "idle";
+}
+
+/**
+ * The status line's task mark and words; none on a closed task. Read from the
+ * crewmate's state, never from the pill's reading: a card can be up while the
+ * turn still runs, and the mark must say what the words beside it say. The
+ * task mark has no shape for a pause, so a paused crewmate shows Idle's.
+ */
+export function crewMarkOf(state: CrewState): TaskStatusReading | null {
+  switch (state) {
+    case "working":
+      return { mark: "working", word: WORDS.working, reason: "" };
+    case "waiting":
+      return { mark: "waiting", word: WORDS.waiting, reason: "" };
+    case "paused":
+      return { mark: "idle", word: WORDS.paused, reason: "" };
+    case "idle":
+      return { mark: "idle", word: WORDS.idle, reason: "" };
+    case "closed":
+      return null;
+  }
 }
 
 /**
