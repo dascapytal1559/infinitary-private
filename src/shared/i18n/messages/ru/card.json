@@ -880,6 +880,7 @@
   "cardRevisionLineCard": "карточка",
   "cardRevisionLineChanged": "Изменено: {parts}",
   "cardRevisionLineChoices": "варианты ответа",
+  "cardRevisionLineMore": "ещё {count}",
   "cardRevisionLineMoreSections": {
     "plural": "count",
     "one": "ещё {count} раздел",
@@ -900,6 +901,7 @@
   "cardRevisionLineQuiet": "Изменено: {parts}; вопрос и варианты ответа не изменились",
   "cardRevisionLineSaved": "изменено: {title}",
   "cardRevisionLineText": "текст",
+  "cardRevisionLineTextNumbered": "текст {number}",
   "cardRevisionLineTitle": "заголовок",
   "cardRevisionLinkBlankHeading": "Изменение",
   "cardRevisionLinkButtons": "Кнопки",
@@ -921,7 +923,6 @@
   "cardRevisionLinkTitle": "Заголовок",
   "cardRevisionLinkWhole": "Вся карточка",
   "cardRevisionLinksUnavailable": "Ссылки на изменения недоступны",
-  "cardRevisionMore": "ещё {count}",
   "cardRevisionShowFewer": "Показать меньше",
   "cardRevisionWaits": "Новая версия появится, когда член экипажа закончит.",
   "cardRunDecline": "Не сейчас",

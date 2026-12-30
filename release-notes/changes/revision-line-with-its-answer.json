@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-revision-line-with-its-answer",
+      "kind": "improvement",
+      "title": "A revision's line on one message with its answer",
+      "body": "When a card changes, its thread says so on one line that opens to name each changed part once, and shows it under the answer that came with it. On a computer each name is a link to that part.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

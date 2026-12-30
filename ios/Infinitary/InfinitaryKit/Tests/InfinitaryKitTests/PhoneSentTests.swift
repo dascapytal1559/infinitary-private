@@ -23,6 +23,21 @@ struct PhoneSentTests {
 
     private var sent: Sent { Self.sent }
 
+    /// The captain, on a card thread's revision line and the answer that came with it: "when combined with a worker
+    /// response, group the two".
+    @Test func anAnswerAndTheRevisionWrittenWithItAreOneMessage() throws {
+        let thread = try JSONDecoder().decode([PhoneJSON].self, from: Data("""
+        [{"id": 1, "who": "captain", "text": "Which seal fits?"},
+         {"id": 2, "who": "host", "text": "Changed the title and “Cost”", "revision": {"withReply": true}},
+         {"id": 3, "who": "crewmate", "text": "The 25 mm one fits."},
+         {"id": 4, "who": "host", "text": "Changed “Cost”", "revision": {}},
+         {"id": 5, "who": "crewmate", "text": "The shop confirmed it."}]
+        """.utf8))
+        let entries = PhoneThreadEntries.list(thread)
+        #expect(entries.map { $0["id"].numeric } == [1, 3, 4, 5])
+        #expect(entries.map { $0[PhoneThreadEntries.change]["text"].text } == [nil, "Changed the title and “Cost”", nil, nil])
+    }
+
     @Test func aMessageWithAPasteShowsItsWordsAndItsFiles() throws {
         let round = try #require(sent.strip.rounds.first)
         #expect(round.shown == "why is the build slow?")

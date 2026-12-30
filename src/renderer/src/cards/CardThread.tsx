@@ -19,7 +19,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { wordedLine } from "@shared/i18n/said";
 import { hasNotTypingKeys } from "@shared/keyboard";
 import { questionSendKeyLabel } from "@shared/questionSend";
-import { hostLineShown } from "@shared/threadLines";
+import { hostLineWords, isRevisedLine, threadEntries } from "@shared/threadLines";
 import { CAPTAIN_COMMAND, THROUGH_THE_VOICE } from "@shared/through";
 import {
   type CSSProperties,
@@ -64,10 +64,11 @@ import { isCardOverlayPage } from "../overlay/overlayPage";
 import { AnnotationPopovers, NO_NOTES, NoteAnchor, QueuedNotes } from "./AnnotationControls";
 import { FOLLOW_SLACK_PX } from "./CrewmateView";
 import { LinkedText } from "./LinkedText";
+import { ThreadMeasure, useOpenedInView } from "./openedInView";
 import type { CollectAnswers } from "./PrototypeBody";
 import { useAsking } from "./questionSend";
 import { ReplyPictureChips } from "./ReplyPictureChips";
-import { RevisionLinks, WaitingAuthor } from "./RevisionNavigation";
+import { RevisionLine, WaitingAuthor } from "./RevisionNavigation";
 import { useMessageEntrance, useWorkingEntrance } from "./SurfaceReveal";
 import {
   contributorWords,
@@ -834,7 +835,7 @@ export function LatestLine({
   if (!last) return null;
   const waitingText = working ? doing : waiting?.text;
   const who = WHO[last.who];
-  const count = messageCountWords(total ?? messages.length);
+  const count = messageCountWords(total ?? threadEntries(messages).length);
   return (
     <button
       type="button"
@@ -955,9 +956,6 @@ const LIST_PAD_TOP = 4;
 /** How close to its top, in px, the list asks for older messages, ahead of the reader reaching it. */
 const TOP_SLACK_PX = 160;
 
-/** The messages that came while the reader read above: the first one's id, and how many. */
-type Unread = { from: number; count: number };
-
 /**
  * The messages, oldest at the top (docs/card-threads.md, "Keeping your
  * place"). The list follows the thread only while the reader is at its
@@ -968,7 +966,7 @@ type Unread = { from: number; count: number };
  * The captain's own reply always takes the list to its foot.
  */
 export function MessageList({
-  messages,
+  messages: lines,
   pending,
   pendingCount = 0,
   working = false,
@@ -1007,7 +1005,13 @@ export function MessageList({
   status?: string | undefined;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
+  const entries = useMemo(() => threadEntries(lines), [lines]);
+  const messages = useMemo(() => entries.map((entry) => entry.message), [entries]);
   const count = messages.length;
+  // A reply on its way is drawn last under an id below zero (`drawnThread`), so it has no
+  // place among the ids the first mate's computer gave.
+  const newest = messages.findLast((message) => !message.sending)?.id ?? 0;
+  const sending = messages.filter((message) => message.sending).map((message) => message.id);
   const workingEntrance = useWorkingEntrance();
   const tailRow = working ? (
     <WorkingRow entrance={workingEntrance} doing={doing} />
@@ -1019,8 +1023,8 @@ export function MessageList({
   const tail = working ? `working ${doing ?? ""}` : ended ? "ended" : waitingText; // i18n-exempt: not shown (a scroll trigger key)
   const split =
     ended && endedAt !== undefined ? messages.findIndex((message) => message.at > endedAt) : -1;
-  const earlier = split < 0 ? messages : messages.slice(0, split);
-  const later = split < 0 ? [] : messages.slice(split);
+  const earlier = split < 0 ? entries : entries.slice(0, split);
+  const later = split < 0 ? [] : entries.slice(split);
   // Whether the reader is at the foot, as the list last measured it: a
   // message or a tail that grows the list leaves it true until the list
   // follows, so only the reader's own scroll ends following.
@@ -1031,10 +1035,17 @@ export function MessageList({
   const measuredTop = useRef(0);
   const measuredRoom = useRef(0);
   const [above, setAbove] = useState(false);
-  const [unread, setUnread] = useState<Unread | null>(null);
-  // The newest message the list has placed; it opens at its foot. Older
-  // messages read above it are no arrival.
-  const placed = useRef(messages.at(-1)?.id);
+  // The last message the list had when the first came below a reader above its foot. A
+  // revision's line is one message with the answer that lands on it a push later, so what
+  // came since is read off the list, never added up.
+  const [readTo, setReadTo] = useState<number | null>(null);
+  const unread =
+    readTo === null
+      ? []
+      : messages.filter((message) => message.id > readTo && message.who !== "captain");
+  // The newest message the list has placed, and the replies on their way; it
+  // opens at its foot. Older messages read above it are no arrival.
+  const placed = useRef({ newest, sending });
   const nearTop = useRef(onNearTop);
   nearTop.current = onNearTop;
   const measure = useCallback(() => {
@@ -1045,7 +1056,7 @@ export function MessageList({
     measuredTop.current = node.scrollTop;
     measuredRoom.current = node.scrollHeight - node.clientHeight;
     setAbove(!foot);
-    if (foot) setUnread(null);
+    if (foot) setReadTo(null);
     if (node.scrollTop < TOP_SLACK_PX) nearTop.current?.();
   }, []);
   // A scroll that did not move the list up never ends following. The list's
@@ -1072,22 +1083,21 @@ export function MessageList({
   useLayoutEffect(() => {
     const node = listRef.current;
     const last = placed.current;
-    placed.current = messages.at(-1)?.id;
+    placed.current = { newest, sending };
     if (!node || (count === 0 && tail === undefined && pendingCount === 0)) return;
-    const at = messages.findLastIndex((message) => message.id === last);
-    const arrived = last === undefined ? messages : messages.slice(at < 0 ? count : at + 1);
+    // A reply the list took to its foot as it left is no arrival once the thread holds it.
+    const landed = last.sending.some((id) => !sending.includes(id));
+    const arrived = messages.filter((message) =>
+      message.sending
+        ? !last.sending.includes(message.id)
+        : message.id > last.newest && !(landed && message.who === "captain"),
+    );
     if (arrived.some((message) => message.who === "captain")) {
       // The captain's own reply: the foot, to watch the author take it up.
       toFoot(node);
     } else if (!atFoot.current) {
       // Reading above: the list stays, and the jump down counts the arrivals.
-      const [first] = arrived;
-      if (first) {
-        setUnread((was) => ({
-          from: was?.from ?? first.id,
-          count: (was?.count ?? 0) + arrived.length,
-        }));
-      }
+      if (arrived.length > 0) setReadTo((was) => was ?? last.newest);
       return;
     } else {
       // At the foot it follows, but new messages taller than the list open
@@ -1098,7 +1108,7 @@ export function MessageList({
       else toFoot(node);
     }
     measure();
-  }, [count, tail, pendingCount, measure]);
+  }, [count, newest, sending.length, tail, pendingCount, measure]);
   // The list changing size, as the card or the reply field grows, keeps a
   // following foot in view and measures again, so a jump down leaves once
   // the whole thread fits.
@@ -1117,8 +1127,8 @@ export function MessageList({
   const jump = (event: MouseEvent<HTMLButtonElement>) => {
     const node = listRef.current;
     if (!node) return;
-    const top = (unread && topOf(node, unread.from)) ?? node.scrollHeight;
-    setUnread(null);
+    const top = (unread[0] && topOf(node, unread[0].id)) ?? node.scrollHeight;
+    setReadTo(null);
     node.scrollTo({ top, behavior: prefersReducedMotion() ? "auto" : "smooth" });
     // A key that pressed it leaves the keyboard in the list it moved, where
     // the reading keys scroll on, never on a control about to leave; a
@@ -1161,32 +1171,34 @@ export function MessageList({
           outline: "none",
         }}
       >
-        {earlier.map((message, index) => (
-          <Fragment key={message.id}>
-            {separator?.(message, messages[index - 1])}
-            <Message message={message} />
-          </Fragment>
-        ))}
-        {ended}
-        {later.map((message, index) => (
-          <Fragment key={message.id}>
-            {separator?.(message, messages[earlier.length + index - 1])}
-            <Message message={message} />
-          </Fragment>
-        ))}
+        <ThreadMeasure.Provider value={measure}>
+          {earlier.map(({ message, change }, index) => (
+            <Fragment key={message.id}>
+              {separator?.(message, messages[index - 1])}
+              <Message message={message} change={change} />
+            </Fragment>
+          ))}
+          {ended}
+          {later.map(({ message, change }, index) => (
+            <Fragment key={message.id}>
+              {separator?.(message, messages[earlier.length + index - 1])}
+              <Message message={message} change={change} />
+            </Fragment>
+          ))}
+        </ThreadMeasure.Provider>
         {pending}
         {status !== undefined ? <StatusLine version={status}>{tailRow}</StatusLine> : tailRow}
       </div>
       {above && (
         <button
           type="button"
-          data-thread-jump={unread ? "unread" : "foot"}
-          aria-label={threadJumpLabel(unread?.count ?? 0)}
+          data-thread-jump={unread.length > 0 ? "unread" : "foot"}
+          aria-label={threadJumpLabel(unread.length)}
           aria-keyshortcuts={jumpKeys["aria-keyshortcuts"]}
           data-key-command={jumpKeys["data-key-command"]}
           onClick={jump}
         >
-          {threadJumpWords(unread?.count ?? 0)}
+          {threadJumpWords(unread.length)}
           {jumpKeys.keys && <span data-thread-jump-key="">{jumpKeys.keys}</span>}
         </button>
       )}
@@ -1339,14 +1351,12 @@ function WorkingRow({ entrance, doing }: { entrance: boolean; doing?: string | u
 /**
  * A line's words as the thread shows them: a captain's line that sent
  * pictures or files shows their own words, its pictures and files drawn
- * apart, never the line naming them or a file's preview; a line saved
- * beside its fact reads in the window's language, and so does a revision's
- * line saved before lines kept one (`hostLineShown`).
+ * apart, never the line naming them or a file's preview; the app's own line
+ * reads in the window's language (`hostLineWords`).
  */
 function shownText(message: CardMessage): string {
   if (message.who === "captain" && message.words !== undefined) return message.words;
-  if (message.who === "host" && !message.said) return hostLineShown(message.text);
-  return wordedLine(message);
+  return message.who === "host" ? hostLineWords(message) : wordedLine(message);
 }
 
 /** A collapsed thread's cue for a line that sent no words: the first of what it carried. */
@@ -1363,11 +1373,21 @@ function carriedOnly(message: ThreadLine): string {
  * One line of the thread, from any author: its words, with every recorded
  * task's key in them a link to that task, the card's own task's included
  * (FI3-1271), and every address the opener takes a link to that address.
+ * `change` is the revision written with this answer, in the app's own quiet
+ * line under it (`threadEntries`).
  */
-function Message({ message }: { message: ThreadLine }) {
+function Message({ message, change }: { message: ThreadLine; change?: ThreadLine | undefined }) {
   const reveal = useMessageEntrance(message.id, message.at);
   const who = WHO[message.who];
   const host = message.who === "host";
+  const time = (
+    <span
+      data-thread-sending={message.sending ? "" : undefined}
+      style={{ ...TIME_STYLE, color: "var(--fg-3)" }}
+    >
+      {message.sending ? m.phoneCommonSendingEllipsis() : timeOf(message.at)}
+    </span>
+  );
   return (
     <div
       data-thread-message={message.who}
@@ -1392,31 +1412,19 @@ function Message({ message }: { message: ThreadLine }) {
           gap: 3,
         }}
       >
-        {/* Line breaks kept: a multi-line reply reads the way it was typed. */}
-        <span style={{ alignSelf: "stretch", overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>
-          {/* Its pictures are drawn once the first mate's computer has them. */}
-          <LinkedText
-            text={shownText(message) || (message.pictures ? m.shellLastTurnPictureOnly() : "")}
-          />
-          <span
-            data-thread-sending={message.sending ? "" : undefined}
-            style={{ ...TIME_STYLE, color: "var(--fg-3)" }}
-          >
-            {message.sending ? m.phoneCommonSendingEllipsis() : timeOf(message.at)}
+        {host && message.revision ? (
+          <RevisionLine message={message} after={time} />
+        ) : (
+          // Line breaks kept: a multi-line reply reads the way it was typed.
+          <span style={{ alignSelf: "stretch", overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>
+            {/* Its pictures are drawn once the first mate's computer has them. */}
+            <LinkedText
+              text={shownText(message) || (message.pictures ? m.shellLastTurnPictureOnly() : "")}
+            />
+            {time}
           </span>
-        </span>
-        {message.contributor || message.clarification ? (
-          <span
-            data-thread-contributor=""
-            style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}
-          >
-            {contributorWords({
-              host,
-              ...(message.contributor ? { label: message.contributor.label } : {}),
-              ...(message.clarification ? { clarification: true } : {}),
-            })}
-          </span>
-        ) : null}
+        )}
+        <Contributor message={message} />
         {message.who === "captain" && message.through ? (
           <span data-thread-through="" style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
             {message.through === THROUGH_THE_VOICE
@@ -1438,12 +1446,32 @@ function Message({ message }: { message: ThreadLine }) {
           </div>
         ))}
         {message.who === "captain" && <SentRows sent={message.sent} files={message.files} />}
-        {message.who === "host" && <RevisionLinks message={message} />}
+        {host && !message.revision && isRevisedLine(message.text) && (
+          <span data-revision-unavailable="">{m.cardRevisionLinksUnavailable()}</span>
+        )}
+        {change && <RevisionLine message={change} />}
+        {change && change.contributor?.label !== message.contributor?.label && (
+          <Contributor message={change} />
+        )}
         {message.who === "captain" && message.answers?.length ? (
           <ReplySettings answers={message.answers} at={message.at} />
         ) : null}
       </div>
     </div>
+  );
+}
+
+/** Who wrote a line that is not the card's own author's, and whether it came after the card closed. */
+function Contributor({ message }: { message: CardMessage }) {
+  if (!message.contributor && !message.clarification) return null;
+  return (
+    <span data-thread-contributor="" style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
+      {contributorWords({
+        host: message.who === "host",
+        ...(message.contributor ? { label: message.contributor.label } : {}),
+        ...(message.clarification ? { clarification: true } : {}),
+      })}
+    </span>
   );
 }
 
@@ -1509,18 +1537,7 @@ function ReplySettings({ answers, at }: { answers: readonly CardAnswer[]; at: nu
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const rows = useMemo(() => settingsRows(answers), [answers]);
-  useEffect(() => {
-    // Opened at the foot of the list, the panel scrolls into view as far as
-    // it can without scrolling its own line away.
-    const toggle = toggleRef.current;
-    const panel = panelRef.current;
-    const list = toggle?.closest("[data-thread-messages]");
-    if (!open || !toggle || !panel || !list) return;
-    const box = list.getBoundingClientRect();
-    const over = panel.getBoundingClientRect().bottom - box.bottom;
-    const room = toggle.getBoundingClientRect().top - box.top - 8;
-    if (over > 0) list.scrollTop += Math.min(over, Math.max(0, room));
-  }, [open]);
+  useOpenedInView(open, toggleRef, panelRef);
   return (
     <>
       <button

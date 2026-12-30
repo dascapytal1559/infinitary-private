@@ -880,6 +880,7 @@
   "cardRevisionLineCard": "karta",
   "cardRevisionLineChanged": "Zmieniono: {parts}",
   "cardRevisionLineChoices": "opcje",
+  "cardRevisionLineMore": "jeszcze {count}",
   "cardRevisionLineMoreSections": {
     "plural": "count",
     "one": "jeszcze {count} sekcja",
@@ -900,6 +901,7 @@
   "cardRevisionLineQuiet": "Zmieniono: {parts}; pytanie i jego opcje pozostały bez zmian",
   "cardRevisionLineSaved": "zmieniono: {title}",
   "cardRevisionLineText": "tekst",
+  "cardRevisionLineTextNumbered": "tekst {number}",
   "cardRevisionLineTitle": "tytuł",
   "cardRevisionLinkBlankHeading": "Zmiana",
   "cardRevisionLinkButtons": "Przyciski",
@@ -921,7 +923,6 @@
   "cardRevisionLinkTitle": "Tytuł",
   "cardRevisionLinkWhole": "Cała karta",
   "cardRevisionLinksUnavailable": "Linki do zmian niedostępne",
-  "cardRevisionMore": "Jeszcze {count}",
   "cardRevisionShowFewer": "Pokaż mniej",
   "cardRevisionWaits": "Nowa wersja pojawi się, gdy członek załogi skończy.",
   "cardRunDecline": "Nie teraz",

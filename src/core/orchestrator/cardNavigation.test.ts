@@ -1,11 +1,11 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { cardPictureUrl } from "@shared/cardPictures";
-import type { Card } from "@shared/cards";
+import type { Card, RevisionTarget } from "@shared/cards";
 import type { ChangePresentation } from "@shared/changePresentation";
 import { inLanguage } from "@shared/i18n/current";
 import { RISK_DIMENSIONS, type RiskDeclaration } from "@shared/risk";
-import { revisionTargetWords } from "@shared/threadLines";
+import { revisionLineParts } from "@shared/threadLines";
 import { describe, expect, it } from "vitest";
 import story from "../../../tests/fixtures/card-revisions/inf-1595-story.json";
 import { projectFontBytes } from "../../../tests/helpers/fontFixture";
@@ -193,8 +193,23 @@ describe("revision destinations", () => {
 // drawn as they were, so a reader in another language read "Change 1",
 // "Title" and "Buttons" in English; a heading's words stay as written.
 describe("a revision's links in the reader's language", () => {
-  const german = (targets: Parameters<typeof revisionTargetWords>[0][]) =>
-    inLanguage("de", () => targets.map(revisionTargetWords));
+  const german = (targets: RevisionTarget[]) =>
+    inLanguage("de", () =>
+      revisionLineParts(
+        {
+          text: "",
+          revision: {
+            lifecycleId: "life",
+            offerId: "b",
+            previousOfferId: "a",
+            released: true,
+            targets,
+            removed: 0,
+          },
+        },
+        true,
+      )?.flatMap((part) => (part.kind === "place" ? [part.text] : [])),
+    );
 
   it("words each link the app named, and leaves a heading's words as their author wrote them", () => {
     const a = card(`<p>Keep</p><p>Old</p>${steady}<h2>Checks</h2><p>A</p><h2>Checks</h2><p>B</p>`);
@@ -213,15 +228,15 @@ describe("a revision's links in the reader's language", () => {
     ]);
     expect(german(targets)).toEqual([
       "Titel",
-      "Änderung 1",
-      "Änderung 2",
-      "Context",
-      "Checks 2",
-      "Schaltflächen",
+      "Auswahl",
+      "Text",
+      "„Context“",
+      "„Checks 2“",
+      "Text 2",
     ]);
-    expect(german(links("<p>A</p>", "<p>B</p><p>C</p><p>D</p>").targets)).toEqual(["Ganze Karte"]);
+    expect(german(links("<p>A</p>", "<p>B</p><p>C</p><p>D</p>").targets)).toEqual(["Karte"]);
     expect(german(links(steady, `${steady}<canvas width="40"></canvas>`).targets)).toEqual([
-      "Vorschau aktualisiert",
+      "Vorschau",
     ]);
   });
 
@@ -232,7 +247,7 @@ describe("a revision's links in the reader's language", () => {
       { id: 1, label: "Whole card", region: "whole" as const },
       { id: 2, label: "Buttons", region: "buttons" as const },
     ];
-    expect(german(saved)).toEqual(["Titel", "Ganze Karte", "Schaltflächen"]);
+    expect(german(saved)).toEqual(["Titel", "Karte", "Auswahl"]);
   });
 });
 

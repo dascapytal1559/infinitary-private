@@ -2,7 +2,10 @@
 
 Every card is the head of a thread between the captain and the card's AUTHOR.
 What the captain types under a card goes to that author, and the author always answers with one short message in the thread, whether or not the card changes.
-When the card should change too, the author revises it and passes the answer as `emit_card`'s `reply`: the head re-renders and the thread shows the host's revision line, saying what changed ("A revision's line"), then the author's answer.
+When the card should change too,
+the author revises it and passes the answer as `emit_card`'s `reply`:
+the head re-renders and the thread shows the author's answer,
+with one quiet line under it saying what changed ("A revision's line").
 
 Captain-approved on the Lavish board on 2026-09-20 ("cards-as-threads over a decision model - ship it"); the decided design is section R4 of `fm3000-card-close-decision-model-s1/report.md`, R1-R3 carry the review rounds in the captain's own words, and `board/thread-prototype.html` is the shell prototype the captain reviewed.
 This file is the one home for the feature as built (phase 1 and phase 2).
@@ -539,12 +542,25 @@ On a decision whose revision asks what the version before asked (`asksTheSame`, 
 The line is saved in English beside the fact it was worded from (`said` on the line,
 docs/i18n.md,
 "Saved facts"),
-so the thread,
-its collapsed cue and the task's Activity word it in the window's language when they show it,
-and a thread written before a language change follows it;
-the change links under it name the same places,
-worded where they are drawn ("Links on a revision").
-A desktop or phone that does not list `thread-line-said` gets the line worded in the home's language.
+so the task's Activity words it in the window's language when it shows it,
+and a thread written before a language change follows it.
+The thread and its collapsed cue draw that fact shorter, each changed place named once (`revisionLineParts` in `src/shared/threadLines.ts`):
+the title, the card, the preview, the question, the choices, the text and then the sections, three before "N more",
+then how many parts were removed, such as "Changed the title, the question, the text and 4 more · 5 parts removed".
+The thread keeps it to one line, cut at the row's width, until the captain opens it; then it says every place in full, and in the window each is the link to it ("Links on a revision").
+An iPhone or iPad,
+which links no changed place,
+gets the line with every place named as words in the home's language (`threadLinesFor`) and folds it itself (`PhoneRevisionLine`),
+its whole words selectable,
+their web addresses links,
+and its caret alone closing it;
+a desktop that does not list `thread-line-said`, and Android, get the saved line worded there.
+
+A revision written with an answer (`emit_card`'s `reply`) and that answer are one message:
+the answer first, the revision's line under it, one time, and one in every count the window makes of its messages (`threadEntries`; `PhoneThreadEntries` on iPhone and iPad).
+The revision's line says so itself (`withReply` on its `revision`, `src/shared/contract-changes/revision-with-reply.md`), set when the card is written; nothing pairs lines by their times.
+A revision without an answer keeps its own row, and lines saved before the mark stay apart.
+The two stay two rows of `card_messages`.
 A line saved before the fact reads as saved, except one that reads "revised:" and the card's title, which the window words in its own language with the title as written (`hostLineShown`).
 A line saved before revisions kept their links says its links are unavailable (`isRevisedLine`).
 
@@ -887,6 +903,7 @@ the newest line of its thread the captain has read on any device (`cards.thread_
 `docs/saved-data/card-thread-read.md`),
 and every answer and push of a thread carries it as `readThrough`.
 A line is new when it comes after that mark and the captain did not write it; the app's own lines count too.
+A revision and the answer written with it are one message, so they count once.
 The phone draws a dot on the card's thread icon from it (`docs/ios.md`, "The stage"); the desktop app draws none.
 
 A device that shows a thread sends the newest line it showed as `inf:cards:thread-read`.
@@ -915,6 +932,15 @@ A move up while the list's scroll room stays the same is always the captain's, h
 Once they scroll up, nothing but their own scroll moves it: no message, turn start or end, crewmate command or waiting line.
 At the foot, new messages taller than the list open at their first line instead, so a long answer reads down from its start; the list then holds there.
 The captain's own reply always takes the list to its foot, so they see the author take it up.
+A fold the captain opens in a message,
+a revision's line or its settings,
+is not an arrival:
+the list never scrolls its first line away to follow the rest,
+brings into view as much of the rest as fits,
+and follows again only if that leaves it at the foot (`useOpenedInView` in `src/renderer/src/cards/openedInView.ts`;
+`PhoneThreadFold` on the iPhone and iPad).
+In a phone's browser, where the thread stands under the card's words and the card scrolls in the list's place,
+the same rule scrolls the card.
 A thread opens at its foot, and where the captain is in a thread belongs to that window and is never saved.
 
 While the captain is above the foot, a small jump down floats over the foot of the messages: a plain `↓` until messages arrive below, then `↓ 1 new`, `↓ 2 new` (`threadJumpWords`), counting the author's, the first mate's and the app's lines, never the captain's own; a status change alone counts nothing.
@@ -1025,20 +1051,21 @@ a repeated heading's number,
 a heading with no words - keeps the fact the label was worded from beside it (`said`,
 docs/i18n.md,
 "Saved facts").
-The window words each link in its own language (`revisionTargetWords` in `src/shared/threadLines.ts`):
+The window words each link in its own language, as a place in the revision's line (`revisionLineParts` in `src/shared/threadLines.ts`):
 a link to the title,
 the preview,
 the whole card or the buttons from its region,
 which every saved link carries,
-and a body link from its fact;
-a heading's words read as their author wrote them,
+and a body link from its fact, an unheaded change as the text, then text 2;
+a heading's words read in quotes as their author wrote them,
 and a body link saved before links kept their facts reads its English.
+That the question changed has no destination of its own, so the line says it as plain words.
 Removed parts are counted without targets; a rewrite or a body beyond the 512-part bound gets Whole card, and an interactive preview gets Preview updated.
 A reworded line counts as edited, not new (INF-1623, direction C): a part gone and a part new under the same heading path pair one for one, so they name their section, never count toward Whole card, and are not counted as removed.
 The pairing reads only where each part sits, never its words.
 Title, heading-only and button changes target those regions.
 
-Every row shows three links, then N more and Show fewer, without a comparison caption.
+The links are inside the folded line: opening it shows them all, without a comparison caption, and Go to the next revised area opens it by itself.
 An older link goes into the current card: the core carries its unique stable area id or unambiguous unchanged heading path through the intervening saved offers.
 It prefers the original changed part if it survives, otherwise the area's heading.
 A missing or ambiguous area stops that identity; a renamed heading needs its unique stable id to keep it.

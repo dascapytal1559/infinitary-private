@@ -360,7 +360,7 @@ test("the thread collapses into its card and opens again, by keys, its controls 
   await expect(cue).toBeFocused();
 
   mockProvider?.releaseThreadAnswer();
-  await expect(thread.getByText("Changed the title and the text")).toBeVisible({
+  await expect(thread.getByText("Changed the title, the text and text 2")).toBeVisible({
     timeout: 30_000,
   });
   await expect(shownCard(page, THREAD_ACK_REVISED_TITLE)).toBeVisible();
@@ -466,7 +466,7 @@ test("a captain reply on a Firstmate card revises it or lands as prose in the th
     "data-frame-drawn",
     "",
   );
-  await expect(thread.getByText("Changed the title, the text and the choices")).toBeVisible();
+  await expect(thread.getByText("Changed the title, the choices and the text")).toBeVisible();
   await expect(thread.getByText(FM_THREAD_REVISE_ANSWER)).toBeVisible({ timeout: 30_000 });
   expect(
     (await page.evaluate((id) => window.infinitary.cards.thread(id), cardId)).messages
@@ -694,7 +694,7 @@ test("a reply keeps the card shown with its thread while another card waits; an 
   await expect(shownCard(page, THREAD_CARD_TITLE)).toHaveCount(0);
   await expect(pager(page, 2)).toBeVisible();
   await expect(thread.getByText(THREAD_ACK_TEXT)).toBeVisible();
-  await expect(thread.getByText("Changed the title and the text")).toBeVisible();
+  await expect(thread.getByText("Changed the title, the text and text 2")).toBeVisible();
   // INF-1623: the revision's own answer lands after its revised line; it
   // names the reply, which the acknowledgement left waiting.
   await expect(thread.getByText(THREAD_ACK_ANSWER)).toBeVisible();
@@ -1022,6 +1022,14 @@ test("command search follows the chosen revision list and a row expands its own 
     await expect(more).toBeVisible();
     await focusOn(more);
     await more.press("Enter");
+    await expect(more).toHaveAttribute("aria-expanded", "true");
+    // The fold keeps the keyboard as it opens and closes (AGENTS.md, "Every feature works from
+    // the keyboard").
+    await expect(more).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await expect(more).toBeFocused();
+    await page.keyboard.press("Enter");
     await expect(more).toHaveAttribute("aria-expanded", "true");
     const links = row.locator("[data-revision-link]");
     await focusOn(links.first());

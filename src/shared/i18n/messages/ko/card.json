@@ -772,6 +772,7 @@
   "cardRevisionLineCard": "카드",
   "cardRevisionLineChanged": "변경: {parts}",
   "cardRevisionLineChoices": "선택지",
+  "cardRevisionLineMore": "{count}개 더",
   "cardRevisionLineMoreSections": {
     "plural": "count",
     "other": "그 밖의 섹션 {count}개"
@@ -786,6 +787,7 @@
   "cardRevisionLineQuiet": "변경: {parts}; 질문과 선택지는 그대로임",
   "cardRevisionLineSaved": "수정함: {title}",
   "cardRevisionLineText": "본문",
+  "cardRevisionLineTextNumbered": "본문 {number}",
   "cardRevisionLineTitle": "제목",
   "cardRevisionLinkBlankHeading": "변경",
   "cardRevisionLinkButtons": "버튼",
@@ -801,7 +803,6 @@
   "cardRevisionLinkTitle": "제목",
   "cardRevisionLinkWhole": "카드 전체",
   "cardRevisionLinksUnavailable": "변경 링크를 쓸 수 없음",
-  "cardRevisionMore": "{count}개 더",
   "cardRevisionShowFewer": "적게 보기",
   "cardRevisionWaits": "선원이 작업을 마치면 새 버전이 표시됩니다.",
   "cardRunDecline": "나중에",

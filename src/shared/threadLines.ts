@@ -3,7 +3,8 @@
  * messages so every view draws the same words.
  */
 
-import type { RevisionTarget } from "./cards.ts";
+import type { CardMessage, RevisionTarget } from "./cards.ts";
+import { formatNumber, listSeparators } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { type Said, said, wordedLine } from "./i18n/said.ts";
 
@@ -47,18 +48,134 @@ export function regionLinkSaid(region: NamedRegion): Said {
   return said("cardRevisionLinkButtons");
 }
 
+/** How many places a revision's line names before it counts the rest. */
+export const REVISION_LINE_NAMED = 3;
+
 /**
- * A change link's words in the reader's language. Every saved link carries
- * its region, so a link to the title, the preview, the whole card or the
- * buttons is worded from it, however old the link. A body link the app named
- * by itself is worded from its saved fact; one saved before links kept that
- * fact reads its English. A heading's words read as their author wrote them.
+ * One run of a revision's line: the app's words, or the name of a place it
+ * changed, which a view that draws links makes one.
  */
-export function revisionTargetWords(
-  target: Pick<RevisionTarget, "label" | "region" | "said">,
-): string {
-  const fact = target.region === "body" ? target.said : regionLinkSaid(target.region);
-  return fact ? wordedLine({ text: target.label, said: fact }) : target.label;
+export type RevisionLinePart =
+  | { kind: "words"; text: string }
+  | { kind: "place"; text: string; target: RevisionTarget | undefined };
+
+type RevisionLine = Pick<CardMessage, "text" | "said" | "revision">;
+
+/**
+ * A revision's line, each place it changed named once: what a decision asks
+ * first (the title, the question, the choices), then the text and the
+ * sections, three before a count of the rest unless `all`, then how many
+ * parts went. Undefined for a line saved with no change links.
+ *
+ * The places come from the links; that the question changed, or that it and
+ * its choices did not, is only in the line's fact, so a line saved before
+ * lines kept one says neither.
+ */
+export function revisionLineParts(line: RevisionLine, all = false): RevisionLinePart[] | undefined {
+  const { revision, said: fact } = line;
+  if (!revision) return undefined;
+  const named: RevisionLinePart[] = [];
+  const place = (text: string, target?: RevisionTarget) => ({
+    kind: "place" as const,
+    text,
+    target,
+  });
+  const region = (which: RevisionTarget["region"], text: string) => {
+    const target = revision.targets.find((entry) => entry.region === which);
+    if (target) named.push(place(text, target));
+  };
+  region("title", m.cardRevisionLineTitle());
+  region("whole", m.cardRevisionLineCard());
+  region("preview", m.cardRevisionLinePreview());
+  if (asksNewQuestion(fact)) named.push(place(m.cardRevisionLineQuestion()));
+  region("buttons", m.cardRevisionLineChoices());
+  const body = revision.targets.filter((target) => target.region === "body");
+  const [text, ...texts] = body.filter(isUnnamed);
+  if (text) named.push(place(m.cardRevisionLineText(), text));
+  for (const target of body) if (!isUnnamed(target)) named.push(place(sectionName(target), target));
+  for (const [at, target] of texts.entries())
+    named.push(place(m.cardRevisionLineTextNumbered({ number: formatNumber(at + 2) }), target));
+  if (named.length === 0) named.push(place(m.cardRevisionLineCard()));
+
+  const left = all ? 0 : Math.max(0, named.length - REVISION_LINE_NAMED);
+  const items = left > 0 ? named.slice(0, REVISION_LINE_NAMED) : named;
+  if (left > 0)
+    items.push({ kind: "words", text: m.cardRevisionLineMore({ count: formatNumber(left) }) });
+
+  const hole = "\uFFFC";
+  const sentence =
+    fact?.m === "cardRevisionLineQuiet"
+      ? m.cardRevisionLineQuiet({ parts: hole })
+      : m.cardRevisionLineChanged({ parts: hole });
+  const [before = "", after = ""] = sentence.split(hole);
+  const between = listSeparators(items.length);
+  const gone =
+    revision.removed > 0 ? ` · ${m.cardRevisedPartsRemoved({ count: revision.removed })}` : "";
+  const words = (text: string): RevisionLinePart[] => (text ? [{ kind: "words", text }] : []);
+  return [
+    ...words(before + (between[0] ?? "")),
+    ...items.flatMap((item, at) => [
+      item,
+      ...words((between[at + 1] ?? "") + (at === items.length - 1 ? after + gone : "")),
+    ]),
+  ];
+}
+
+/** A change the app named by its place, under no heading or one with no words. */
+function isUnnamed(target: RevisionTarget): boolean {
+  return (
+    target.said?.m === "cardRevisionLinkChange" || target.said?.m === "cardRevisionLinkBlankHeading"
+  );
+}
+
+/** A heading in quotes as its author wrote it, numbered when it repeats. */
+function sectionName(target: RevisionTarget): string {
+  const { name, number } = target.said?.a ?? {};
+  return typeof name === "string" && typeof number === "number"
+    ? m.cardRevisionLineNamedNumbered({ name, number })
+    : m.cardRevisionLineNamed({ name: target.label });
+}
+
+/** Whether a revision's fact lists the question (`saidList` keeps each listed name under its place). */
+function asksNewQuestion(fact: Said | undefined): boolean {
+  const parts = fact?.a?.parts;
+  if (typeof parts !== "object" || !("m" in parts)) return false;
+  return Object.entries(parts.a ?? {}).some(
+    ([place, name]) => !place.includes(".") && name === "cardRevisionLineQuestion",
+  );
+}
+
+/** A host line's words in the reader's language: a revision's as `revisionLineParts` words it, `all` or three. */
+export function hostLineWords(line: RevisionLine, all = false): string {
+  return (
+    revisionLineParts(line, all)
+      ?.map((part) => part.text)
+      .join("") ?? (line.said ? wordedLine(line) : hostLineShown(line.text))
+  );
+}
+
+/** One message of a thread as it is drawn, with the revision its writer made with it. */
+export type ThreadEntry<Line> = { message: Line; change?: Line };
+
+/**
+ * A thread's lines as its messages: an answer and the revision it was
+ * written with are one, the answer's own (`CardRevisionLinks.withReply`).
+ */
+export function threadEntries<Line extends Pick<CardMessage, "who" | "revision">>(
+  lines: readonly Line[],
+): ThreadEntry<Line>[] {
+  const entries: ThreadEntry<Line>[] = [];
+  let change: Line | undefined;
+  for (const [at, message] of lines.entries()) {
+    const next = lines[at + 1];
+    if (message.revision?.withReply && (next?.who === "crewmate" || next?.who === "firstmate")) {
+      change = message;
+      continue;
+    }
+    entries.push(change ? { message, change } : { message });
+    change = undefined;
+  }
+  return entries;
 }
 
 /**

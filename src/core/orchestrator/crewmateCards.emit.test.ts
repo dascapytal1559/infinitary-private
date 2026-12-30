@@ -1131,6 +1131,8 @@ describe("CrewSupervisor: a card reaches the stage at its author's close-out", (
       ["host", "Changed “What changed” and “Checked”"],
       ["crewmate", answer],
     ]);
+    // The captain, on a revision's line and the answer that came with it: "group the two".
+    expect(harness.supervisor.cards.thread(cardId).messages[2]?.revision?.withReply).toBe(true);
     expect(awaiting()).toBe("close-out");
   });
 

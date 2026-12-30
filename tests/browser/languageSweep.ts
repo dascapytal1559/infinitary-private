@@ -71,7 +71,12 @@ export function inspectScreen(root: Element, authored: ReadonlySet<string> = new
     const wholeOnRest =
       el.matches("[data-list-name]") &&
       el.closest("[title]")?.getAttribute("title") === el.textContent;
-    if (el.clientWidth && el.scrollWidth > el.clientWidth && !wholeOnRest)
+    // A revision's closed line is cut at its row's width by design, and a press shows it whole
+    // (CardThread.prompt.md, "Revision links"). Opened, or in a row that overflows, it is a finding.
+    const wholeOnceOpened = el.matches(
+      "[data-revision-more][aria-expanded=false] > [data-revision-line]",
+    );
+    if (el.clientWidth && el.scrollWidth > el.clientWidth && !wholeOnRest && !wholeOnceOpened)
       failures.push(`${key} horizontal overflow`);
     if (
       el.clientHeight &&
@@ -110,8 +115,9 @@ export function inspectScreen(root: Element, authored: ReadonlySet<string> = new
               );
       failures.push(`${key} ${kind}: ${valueKey}`);
     };
-    // One translated sentence around an element of its own: a duration's span, an offered version's link.
-    if (el.matches("[data-time-whole], [data-update-line]")) {
+    // One translated sentence around an element of its own: a duration's span, an offered version's link,
+    // the places a card's revision changed.
+    if (el.matches("[data-time-whole], [data-update-line], [data-revision-line]")) {
       inspect(el.textContent ?? "", "text");
       continue;
     }
