@@ -39,8 +39,9 @@ function removeAll(dirs: Set<string>): void {
   for (const dir of dirs) {
     try {
       removeFolder(dir);
-    } catch {
-      // Left for the run's leak report to name.
+    } catch (error) {
+      // The run's leak report names the folder; only this process knows why it stayed.
+      console.warn(`Could not remove ${dir}: ${String(error)}`);
     }
     dirs.delete(dir);
   }

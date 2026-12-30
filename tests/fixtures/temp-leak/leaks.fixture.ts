@@ -1,4 +1,4 @@
-import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { expect, it } from "vitest";
@@ -19,6 +19,14 @@ it("makes scratch state and intentionally leaves a program only when asked by th
     if (process.env.INFINITARY_FIXTURE_SHUT) {
       writeFileSync(join(stray, "output.txt"), "");
       chmodSync(stray, 0o500);
+    }
+    const outside = process.env.INFINITARY_FIXTURE_LINK;
+    if (outside) {
+      mkdirSync(join(stray, "worktrees", "t-late"), { recursive: true });
+      writeFileSync(join(stray, "worktrees", "t-late", ".git"), "");
+      // A junction is the folder link Windows lets any account make.
+      symlinkSync(outside, join(stray, "link"), "junction");
+      for (let n = 0; n < 30; n++) writeFileSync(join(stray, `z${String(n).padStart(2, "0")}`), "");
     }
   }
 

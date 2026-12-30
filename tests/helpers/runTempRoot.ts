@@ -61,6 +61,8 @@ export type RunTempRoot = {
 
 export type RunLeaks = {
   entries: string[];
+  /** The first paths inside each leftover entry. */
+  inside?: Record<string, string[]>;
   programs: ProgramOutcome[];
   /** Each root whose holders could not be read, and which reading failed and why. */
   unreadable: { root: string; why: string }[];
@@ -237,6 +239,25 @@ export async function openRunTempRoot(kind: string): Promise<RunTempRoot> {
   return { root, previousTmpdir, previousRunRoot, abandoned };
 }
 
+/** The first paths inside a leftover folder, which can point to what wrote it. */
+function contents(folder: string): string[] {
+  const paths: string[] = [];
+  // Not readdirSync's `recursive`: it follows links, out of the folder and into what they name.
+  const read = (under: string): void => {
+    for (const entry of readdirSync(join(folder, under), { withFileTypes: true })) {
+      const path = join(under, entry.name);
+      paths.push(path);
+      if (entry.isDirectory()) read(path);
+    }
+  };
+  try {
+    read("");
+  } catch {
+    // A file, or a folder that changed or shut mid-read: what was read still counts.
+  }
+  return paths.sort().slice(0, 20);
+}
+
 function remaining(root: string): string[] {
   try {
     return readdirSync(root)
@@ -280,6 +301,7 @@ export async function closeRunTempRoot(
       root,
       ignored.map((name) => join(root, name)),
     );
+    const inside = Object.fromEntries(leaked.map((name) => [name, contents(join(root, name))]));
     const failed = canRemove(found) ? removeRoot(root) : undefined;
     if (failed) warnKept(root, failed);
     const unreadable = [...abandoned.unreadable, ...found.unreadable];
@@ -287,6 +309,7 @@ export async function closeRunTempRoot(
       console.warn(`Could not check programs holding ${kept} (${why}); kept it for the next run.`);
     return {
       entries: leaked.filter((name) => !ignored.includes(name)),
+      inside,
       programs: [...abandoned.programs, ...found.programs],
       unreadable,
     };
@@ -327,6 +350,9 @@ export function leakReport(kind: string, leaks: RunLeaks): string {
           `The ${kind} run left ${leaked.length} temp ${leaked.length === 1 ? "entry" : "entries"} behind.`,
           "Whatever creates these must remove them (afterEach/afterAll, or tests/helpers/scratchDirs.ts):",
           ...lines,
+          ...leaked.flatMap((name) =>
+            (leaks.inside?.[name] ?? []).map((path) => `    ${name}/${path}`),
+          ),
         ]
       : []),
     ...(programs.length
