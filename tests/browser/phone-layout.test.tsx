@@ -105,7 +105,9 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
 
   // Section: the count beside the pager tells the new card from the updated one, each mark with its number
   // (the captain, on INF-1395's plan: "new as a full circle still, and update it as a half circle").
-  await expect.element(button("1 new, 1 updated")).toBeVisible();
+  await expect
+    .poll(() => document.querySelector("[data-phone-new]")?.getAttribute("aria-label"))
+    .toBe("1 new, 1 updated");
   const chip = one("[data-phone-new]");
   expect(chip.textContent).toBe("11");
   expect(
