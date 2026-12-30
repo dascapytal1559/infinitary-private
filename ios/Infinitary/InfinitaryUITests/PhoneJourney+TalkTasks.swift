@@ -9,9 +9,9 @@ extension PhoneJourney {
         try await tasksAndSteer(fixture)
     }
 
-    /// INF-2935: the record's status pill, which reads the Mac's word for the task after its stage's name.
-    private func recordReads(_ word: String) -> XCUIElement {
-        app.staticTexts.matching(NSPredicate(format: "identifier == %@ AND label ENDSWITH %@", "task-record-status", word)).firstMatch
+    /// INF-2935 and INF-1395's approved plan: the record's status pill, whole, as the Mac's: the stage, then the word.
+    private func recordReads(_ words: String) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "identifier == %@ AND label == %@", "task-record-status", words)).firstMatch
     }
 
     /// One entry of a row's long press menu, by the name it starts with; its line under the name, what it does or why it
@@ -374,7 +374,7 @@ extension PhoneJourney {
         _ = try await home("hold-card-action", body: #"{"channel":"inf:task:run"}"#)
         tapOnPhone(app.buttons["start-task"])
         _ = try await home("card-action-held")
-        XCTAssertTrue(recordReads("Starting").waitForPresence(timeout: 10), "A start shows at the tap, before the computer answers")
+        XCTAssertTrue(recordReads("Waiting to start · Starting").waitForPresence(timeout: 10), "A start shows at the tap, before the computer answers")
         picture("task-start-at-tap")
         _ = try await home("release-card-action")
         let started = try await home("talk-started")
@@ -406,7 +406,7 @@ extension PhoneJourney {
         _ = try await home("talk-resumable")
         // The record bar, with Continue, ends Info; the Crewmate tab ends with its status line and the message box.
         tapOnPhone(app.buttons["record-tab-info"])
-        XCTAssertTrue(recordReads("Interrupted").waitForPresence(timeout: 10))
+        XCTAssertTrue(recordReads("Build · Interrupted").waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertTrue(app.buttons["continue-task"].waitForPresence(timeout: 10))
         picture("task-interrupted")
         tapOnPhone(app.buttons["continue-task"])

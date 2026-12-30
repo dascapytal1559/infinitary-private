@@ -766,8 +766,8 @@ const taskViewShape = {
    * Where the task's own work stands while it is open: `plan` for a task
    * whose deliverable is an answer, `start` before work begins, `build` while
    * a change is made, and `check` once the change is under review, on a merge
-   * card, in a batch or offered to merge, or its checks or a review ever ran,
-   * which it never leaves by a new version alone. The mark of every surface
+   * card, in a batch or offered to merge, or its checks, a workflow run it watched
+   * or a review ever ran, which it never leaves by a new version alone. The mark of every surface
    * draws it (`taskStageOf`, src/shared/taskStage.ts), which adds the backlog
    * and the closed stages from the row's other fields. Absent on closed
    * tasks and on an older home.

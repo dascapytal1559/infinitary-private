@@ -11,9 +11,10 @@ import { CrewOrbit } from "./orbit";
 //    waiting on you, working now and idle, and the three numbers add up to
 //    every task Waiting on you lists plus every task that counts as working.
 // 2. Among the crew Working counts, a crewmate counts as working now exactly
-//    when the stage paints it ember. INF-1395's approved plan narrows it: work
-//    held for guidance or a settlement counts idle, as its grey mark does,
-//    while the stage still paints it ember.
+//    when the stage paints it ember, except one: INF-1395's approved plan
+//    gives work held for guidance or a settlement a grey mark, so it counts
+//    idle, and the stage, which that plan leaves as it is, still paints it
+//    ember.
 
 /** A small seeded generator (mulberry32), so every run tries the same cases. */
 function seededRandom(seed: number): () => number {
@@ -142,32 +143,36 @@ describe("the counts split by each row's mark (INF-9261)", () => {
     }
   });
 
-  it("counts a crewmate as working now exactly when the stage paints it ember", () => {
+  it("counts a crewmate as working now exactly when the stage paints it ember, but for work held for guidance or a settlement", () => {
     let ember = 0;
     let banked = 0;
+    let held = 0;
     for (const board of boards()) {
       const model = new CrewOrbit(0);
       seedCrew(model, board, 0);
       const frame = model.update(0, true);
       for (const task of board) {
         if (task.kind !== "work" || task.status !== "active" || !countsAsWorking(task)) continue;
-        const reason = task.workPosture?.reason;
-        if (reason === "guidance" || reason === "settlement") {
-          expect(countedAs(task), JSON.stringify(task)).toBe("idle");
-          continue;
-        }
         const crewmate = frame.crew.find((c) => c.id === task.id);
         expect(crewmate, task.id).toBeDefined();
         if (!crewmate) continue;
         // crewmateLight's heat: the working blend, or a wait's share of local work.
         const heat = Math.max(crewmate.work, (crewmate.wait ?? 0) * (crewmate.job ?? 0));
         const paintedEmber = heat > 0.99;
+        const reason = task.workPosture?.reason;
+        if (reason === "guidance" || reason === "settlement") {
+          held += 1;
+          expect(paintedEmber, JSON.stringify(task)).toBe(true);
+          expect(countedAs(task), JSON.stringify(task)).toBe("idle");
+          continue;
+        }
         if (paintedEmber) ember += 1;
         else banked += 1;
         expect(countedAs(task) === "working", JSON.stringify(task)).toBe(paintedEmber);
       }
     }
-    // Both sides of the rule were tried.
+    // Both sides of the rule and its exception were tried.
+    expect(held).toBeGreaterThan(50);
     expect(ember).toBeGreaterThan(50);
     expect(banked).toBeGreaterThan(50);
   });

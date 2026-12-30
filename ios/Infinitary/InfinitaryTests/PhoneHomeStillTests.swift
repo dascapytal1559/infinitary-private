@@ -506,7 +506,7 @@ import XCTest
         XCTAssertFalse(changed.seen, "A board update Home does not show changed one of Home's readings")
         XCTAssertFalse(widget.seen, "A board update the widget does not show changed what the widget's watch reads")
         // What Home kept is still what the newest board says.
-        let board = try XCTUnwrap(session.board)
+        let board = try XCTUnwrap(session.board).presenting(session.cards)
         XCTAssertEqual(session.cardTask(task), board.tasks.first { $0.id == task }.map(PhoneCardTask.init))
         XCTAssertEqual(session.projectPills, PhoneProjectFocus.pills(board))
         XCTAssertEqual(session.projectFocus, PhoneProjectFocus.held(session.savedProjectFocus, board: board))

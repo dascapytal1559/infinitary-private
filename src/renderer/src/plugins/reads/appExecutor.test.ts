@@ -229,6 +229,52 @@ describe("the task record's Cards row", () => {
   });
 });
 
+// INF-1395's approved plan: "Putting its card aside keeps the blue without the ring." The record lists its parts with
+// the Tasks rows' own mark, so each is read with the cards this window holds.
+describe("the task record's parts", () => {
+  it("reads a part whose card is put aside as its Tasks row does, and as before once the card is back", async () => {
+    fakeWindow();
+    const { taskStatusOf } = await import("@shared/taskPresentation");
+    const { useShellStore } = await import("../../app/store");
+    const { firstmateReadApi } = await import("./appExecutor");
+    const api = firstmateReadApi();
+    const part = (id: string) => ({
+      id,
+      status: "active",
+      activity: "idle",
+      flags: { blocked: false, held: false, needsYou: false, ready: false },
+      children: { total: 0, closed: 0 },
+      waitingCardId: `card-${id}`,
+    });
+    const raw = {
+      ...part("harbour"),
+      waitingCardId: null,
+      activityLog: [],
+      cards: [],
+      parts: [part("chart"), part("buoys")],
+      partsUnderFinished: [part("tides")],
+    } as unknown as TaskDetail;
+    const card = (task: string, minimized: boolean) =>
+      ({
+        id: `card-${task}`,
+        taskId: task,
+        body: "<p>Two would do.</p>",
+        actions: [{ id: "first", label: "The first" }],
+        minimized,
+      }) as unknown as Card;
+    const who = (minimized: boolean) => {
+      useShellStore.setState({
+        cards: [card("chart", minimized), card("buoys", false), card("tides", minimized)],
+      });
+      const shown = api.present?.("tasks.detail", raw) as TaskDetail | undefined;
+      const listed = [...(shown?.parts ?? []), ...(shown?.partsUnderFinished ?? [])];
+      return listed.map((row) => taskStatusOf(row).who);
+    };
+    expect(who(true)).toEqual(["aside", "you", "aside"]);
+    expect(who(false)).toEqual(["you", "you", "you"]);
+  });
+});
+
 // Intent: INF-17558 - "The task record's Runs on row also says 'This computer' in English in its
 // label." A window that controls the first mate reads that computer's name there instead.
 describe("the task record's Runs on row", () => {

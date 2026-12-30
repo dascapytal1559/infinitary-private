@@ -1,4 +1,5 @@
 import SwiftUI
+import Vision
 import XCTest
 @testable import Infinitary
 @testable import InfinitaryKit
@@ -44,45 +45,190 @@ import XCTest
         }
     }
 
+    /// The plan: "the same in PhoneTaskMark", on every screen that lists the task, from one computer's rows, and the
+    /// record's pill names the stage before the status word. The record and the summary read the task again once they
+    /// open, and that read carries no card put aside.
+    func testTheTasksRowTheSummaryAndTheRecordDrawOneMark() async throws {
+        let computer = Rows()
+        let session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: String(repeating: "a", count: 43), deviceID: "phone-1", name: "Studio"),
+                                      phone: nil, sampleHome: nil, dialer: { computer })
+        session.start()
+        defer { session.stop() }
+        try await until("the board and its cards") { session.contact == "in-reach" && session.board?.tasks.count == Rows.looks.count && session.cards.count == 2 }
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        func drawn(_ view: some View, until ready: () -> Bool) async throws -> (marks: [String], words: String) {
+            let window = UIWindow(windowScene: scene)
+            window.overrideUserInterfaceStyle = .dark
+            window.rootViewController = UIHostingController(rootView: view.font(PhoneFont.body).environment(PhoneMessageContext()))
+            window.makeKeyAndVisible()
+            defer { window.isHidden = true; window.rootViewController = nil }
+            try await until("the screen's read", ready)
+            // Two frames after the read, so what it changed is drawn.
+            let frames = await DisplaySample(ticks: 2).complete(within: 20)
+            XCTAssertEqual(frames, .completed)
+            window.layoutIfNeeded()
+            let image = try XCTUnwrap(window.picture().image.cgImage)
+            return (try Picture(image, unit: 12 / 16 * window.screen.scale).marks(within: 160 * window.screen.scale), try words(in: image))
+        }
+        let list = try await drawn(NavigationStack { PhoneTasks(session: session) }) { true }
+        XCTAssertEqual(list.marks.sorted(), Rows.looks.map(\.look).sorted(), "The Tasks list")
+        for (id, look, pill, _) in Rows.looks {
+            let task = try XCTUnwrap(session.board?.tasks.first { $0.id == id })
+            for (screen, view, named) in [
+                ("summary", AnyView(PhoneCrewSummary(session: session, task: task, tasks: session.board?.tasks ?? [])), nil),
+                ("record", AnyView(PhoneTaskRecord(session: session, initial: task, leave: {})), pill),
+            ] {
+                let before = computer.reads(of: id)
+                let seen = try await drawn(view) { computer.reads(of: id) > before }
+                XCTAssertEqual(seen.marks, [look], "\(id)'s \(screen)")
+                if let named { XCTAssertTrue(seen.words.contains(named), "\(id)'s \(screen) says \(seen.words)") }
+            }
+        }
+    }
+
+    /// The words a picture shows, line after line and without their marks: a test's own process builds no VoiceOver tree.
+    /// The dot between a pill's words is PhoneTaskFactsTests' to prove.
+    private func words(in image: CGImage) throws -> String {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLanguages = ["en-US"]
+        request.usesLanguageCorrection = false
+        try VNImageRequestHandler(cgImage: image).perform([request])
+        return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
+            .split { !$0.isLetter }.joined(separator: " ")
+    }
+
+    private func until(_ what: String, _ holds: () -> Bool) async throws {
+        var deadline = PhoneWaitDeadline(20)
+        while !holds() {
+            if deadline.expired() { throw PhoneError.refused("Never saw: \(what)") }
+            try await Task.sleep(for: .seconds(PhoneWaitDeadline.tick))
+        }
+    }
+
     private func status(_ stage: String, _ who: String) -> PhoneTaskFacts.Status {
         .init(mark: "idle", word: "Idle", reason: "", stage: stage, who: who, outOfReach: false, wait: nil, since: nil, waitsOn: nil)
     }
 
-    /// A drawn mark, read in its 16-unit box from the center.
+    /// A drawing with a mark in it, read in the mark's own 16-unit box around a point, which is its middle until `marks`
+    /// looks for more.
     private struct Picture {
-        let bytes: [UInt8], side: Int
+        private let bytes: [UInt8], width: Int, height: Int, unit: Double
 
         @MainActor init(_ mark: some View) throws {
             let renderer = ImageRenderer(content: mark.padding(margin).background(Color(PhonePalette.dark.background)).environment(\.colorScheme, .dark))
             renderer.scale = scale
-            let image = try XCTUnwrap(renderer.cgImage)
-            let side = image.width
-            var drawn = [UInt8](repeating: 0, count: side * side * 4)
-            let context = try XCTUnwrap(CGContext(data: &drawn, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+            try self.init(XCTUnwrap(renderer.cgImage), unit: size * scale / 16)
+        }
+
+        init(_ image: CGImage, unit: CGFloat) throws {
+            let (width, height) = (image.width, image.height)
+            var drawn = [UInt8](repeating: 0, count: width * height * 4)
+            let context = try XCTUnwrap(CGContext(data: &drawn, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
                                                   space: try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB)),
                                                   bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
-            context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
-            (bytes, self.side) = (drawn, side)
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            (bytes, self.width, self.height, self.unit) = (drawn, width, height, Double(unit))
         }
 
         func inked(x: Double, y: Double) -> Bool { !near(x, y, PhonePalette.dark.background, within: 40) }
 
         /// The share of the circle of radius `r` that is drawn, in `ink` where one is named.
-        func ring(_ r: Double, in ink: UIColor? = nil) -> Double {
-            let turns = stride(from: 0.0, to: 360, by: 2)
+        func ring(_ r: Double, in ink: UIColor? = nil, around center: (x: Int, y: Int)? = nil, step: Double = 2) -> Double {
+            let turns = stride(from: 0.0, to: 360, by: step)
             let drawn = turns.filter { turn in
                 let (x, y) = (r * cos(turn * .pi / 180), r * sin(turn * .pi / 180))
-                return ink.map { near(x, y, $0, within: 24) } ?? inked(x: x, y: y)
+                return ink.map { near(x, y, $0, within: 24, around: center) } ?? inked(x: x, y: y)
             }
-            return Double(drawn.count) / 180
+            return Double(drawn.count) * step / 360
         }
 
-        private func near(_ x: Double, _ y: Double, _ ink: UIColor, within: Int) -> Bool {
-            let unit = Double(size * scale) / 16
-            let at = (Int(Double(side) / 2 + y * unit) * side + Int(Double(side) / 2 + x * unit)) * 4
+        /// Every mark drawn at 12 points in the picture's first `columns`, from the top down, as its stage and who it is
+        /// with. The backlog's dashed ring is not looked for.
+        func marks(within columns: CGFloat) -> [String] {
+            let palette = PhonePalette.dark
+            let inks = [("accent", palette.accent), ("warning", palette.warning), ("secondary", palette.secondary)]
+            let stages = ["plan", "start", "build", "check", "shipped"]
+            let edge = Int(10 * unit)
+            var found: [(x: Int, y: Int, look: String)] = []
+            for y in edge..<height - edge {
+                for x in edge..<min(Int(columns), width - edge) {
+                    guard let (name, ink) = inks.first(where: { near(0, -6.25, $0.1, within: 24, around: (x, y)) }),
+                          !found.contains(where: { abs($0.x - x) < edge && abs($0.y - y) < edge }),
+                          ring(6.25, in: ink, around: (x, y), step: 45) == 1, ring(6.25, in: ink, around: (x, y), step: 10) > 0.95 else { continue }
+                    let filled = [(3.0, -3.0), (3, 3), (-3, 3), (-3, -3)].map { near($0.0, $0.1, ink, within: 24, around: (x, y)) }
+                    let count = filled.prefix { $0 }.count
+                    guard count == filled.filter({ $0 }).count else { continue }
+                    let ringed = ring(7 + 1.625 / 0.75, in: ink, around: (x, y), step: 10) > 0.9
+                    let who = switch name { case "accent": ringed ? "you" : "aside"; case "warning": "crew"; default: "rest" }
+                    found.append((x, y, "\(stages[count]) \(who)"))
+                }
+            }
+            return found.map(\.look)
+        }
+
+        private func near(_ x: Double, _ y: Double, _ ink: UIColor, within: Int, around center: (x: Int, y: Int)? = nil) -> Bool {
+            let (middle, line) = center ?? (width / 2, height / 2)
+            let at = ((line + Int((y * unit).rounded())) * width + middle + Int((x * unit).rounded())) * 4
             var red = CGFloat(0), green = red, blue = red
             ink.getRed(&red, green: &green, blue: &blue, alpha: nil)
             return zip(bytes[at..<at + 3], [red, green, blue]).allSatisfy { abs(Int($0) - Int(($1 * 255).rounded())) <= within }
         }
+    }
+
+    /// A first mate's computer with one task of each look; the sample home answers every read this names no answer for.
+    private final class Rows: PhoneSocket, @unchecked Sendable {
+        nonisolated(unsafe) static let looks: [(id: String, look: String, pill: String, row: [String: Any])] = [
+            ("asks", "plan you", "Plan Waiting on you", ["status": "open", "startedAt": NSNull(), "startPolicy": "on-request", "workStage": "plan", "waitingCardId": "card-asks"]),
+            ("aside", "build aside", "Build Waiting on you", ["workStage": "build", "waitingCardId": "card-aside"]),
+            ("runs", "check crew", "Check Working", ["workStage": "check", "activity": "running", "workPosture": ["state": "active", "reason": "turn"]]),
+            // A computer from before the stage says only that the work began.
+            ("older", "build rest", "Build Idle", [:]),
+        ]
+        private let home = PhoneSampleHome(), socket: PhoneSampleSocket
+        private let lock = NSLock()
+        private var asked: [String: Int] = [:]
+        init() { socket = home.connect() }
+
+        func reads(of task: String) -> Int { lock.withLock { asked[task] ?? 0 } }
+
+        private static func row(_ id: String) -> [String: Any]? {
+            guard let row = looks.first(where: { $0.id == id })?.row else { return nil }
+            let number = looks.firstIndex { $0.id == id } ?? 0
+            let base: [String: Any] = [
+                "id": id, "key": "HAR-\(number + 1)", "projectId": "p-sample", "parentId": NSNull(), "kind": "work", "title": "Chart the harbour",
+                "status": "active", "activity": "idle", "startPolicy": "when-ready", "blockedBy": [String](), "waitingCardId": NSNull(),
+                "createdAt": 1_793_000_000_000 + number, "startedAt": 1_793_000_100_000,
+            ]
+            return base.merging(row) { $1 }
+        }
+
+        private static func card(_ task: String, minimized: Bool) -> [String: Any] {
+            ["id": "card-\(task)", "author": "crewmate", "taskId": task, "createdAt": 1_793_000_200_000, "title": "Which harbour comes first?",
+             "body": "<p>Two would do.</p>", "minimized": minimized,
+             "actions": [["id": "a", "label": "The first", "default": true], ["id": "b", "label": "The second"]]]
+        }
+
+        func send(_ message: URLSessionWebSocketTask.Message) async throws {
+            guard case .string(let text) = message,
+                  let frame = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] else { return }
+            let value: Any
+            switch frame["channel"] as? String {
+            case PhoneContract.cards: value = [Self.card("asks", minimized: false), Self.card("aside", minimized: true)]
+            case PhoneRequest.board.rawValue:
+                value = ["seq": 1, "tasks": Self.looks.compactMap { Self.row($0.id) }, "links": [Any](),
+                         "projects": [["id": "p-sample", "key": "HAR", "name": "Harbour", "archived": false]]] as [String: Any]
+            case PhoneRequest.detail.rawValue:
+                guard let id = (frame["args"] as? [Any])?.first as? String, let row = Self.row(id) else { return try await socket.send(message) }
+                lock.withLock { asked[id, default: 0] += 1 }
+                value = row
+            default: return try await socket.send(message)
+            }
+            let answer: [String: Any] = ["t": "result", "id": frame["id"] ?? 0, "ok": true, "value": value]
+            socket.deliver(String(decoding: try JSONSerialization.data(withJSONObject: answer), as: UTF8.self))
+        }
+        func receive() async throws -> URLSessionWebSocketTask.Message { try await socket.receive() }
+        func sendPing(pongReceiveHandler: @escaping @Sendable (Error?) -> Void) { socket.sendPing(pongReceiveHandler: pongReceiveHandler) }
+        func cancel(with closeCode: URLSessionWebSocketTask.CloseCode, reason: Data?) { socket.cancel(with: closeCode, reason: reason) }
+        var closeCode: URLSessionWebSocketTask.CloseCode { .invalid }
     }
 }

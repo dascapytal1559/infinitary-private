@@ -45,7 +45,7 @@ struct PhoneCrewSummary: View {
 
     private var summary: some View {
         let answered = read?.id == task.id ? read : nil
-        let shown = answered?.detail ?? task
+        let shown = session.shown(answered?.detail ?? task)
         let facts = PhoneTaskFacts(shown, modelName: { model in shown.modelLabel ?? Self.modelTail(model) },
                                    unreadable: answered != nil && answered?.detail == nil)
         return TimelineView(.periodic(from: .now, by: 60)) { timeline in

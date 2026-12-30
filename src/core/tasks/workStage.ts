@@ -5,8 +5,10 @@ import type { TaskRecord } from "../storage/taskRecordTypes";
 
 /**
  * Where an open task's own work stands (`TaskView.workStage`), first match.
- * Every fact is typed: a note's words never move a stage. `checkedOnce` is
- * asked last, since it alone reads the timeline.
+ * Every fact is typed: a note's words never move a stage. A workflow run the
+ * task watches is a check too, and its watch leaves no `ci` event, so the runs
+ * it keeps say it (`ownRuns` outlives each watch, `runChecks` was kept before
+ * that list). `checkedOnce` is asked last, since it alone reads the timeline.
  */
 export function workStageOf(
   record: Pick<TaskRecord, "status" | "shape" | "delivery">,
@@ -19,7 +21,8 @@ export function workStageOf(
   const answers = record.shape?.deliverable === "answer";
   if (record.status === "open" && handedStatus(row) !== "working")
     return answers ? "plan" : "start";
-  const { completionOffers, mergeAuthorization } = record.delivery ?? {};
+  const { completionOffers, mergeAuthorization, runWatches, ownRuns, runChecks } =
+    record.delivery ?? {};
   if (
     row.reviewOf ||
     row.waitingCardMerges ||
@@ -29,5 +32,6 @@ export function workStageOf(
   )
     return "check";
   if (answers) return "plan";
-  return row.workPosture?.reason === "checks" || checkedOnce() ? "check" : "build";
+  const ranWorkflow = runWatches?.length || ownRuns?.length || runChecks;
+  return row.workPosture?.reason === "checks" || ranWorkflow || checkedOnce() ? "check" : "build";
 }

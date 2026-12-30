@@ -45,6 +45,62 @@ struct PhoneBoardTests {
         #expect(PhoneBoard.minimized(of: try #require(shown.tasks.first), in: cards).map(\.id) == ["c-chart"])
     }
 
+    /// INF-1395's approved plan: "Putting its card aside keeps the blue without the ring." A record's read carries no card
+    /// put aside, so each read is drawn with the cards the phone holds, whichever of its ways the card then goes.
+    @MainActor @Test func aCardPutAsideKeepsItsTaskBlueWithoutTheRingAtEachReadOfItsRecord() async throws {
+        let session = ReadOnlySession.sample()
+        session.start()
+        defer { session.stop() }
+        func until(_ what: String, _ holds: () -> Bool) async throws {
+            let deadline = ContinuousClock.now + .seconds(20)
+            while !holds() {
+                try #require(ContinuousClock.now < deadline, "Never: \(what)")
+                try await Task.sleep(for: .milliseconds(1))
+            }
+        }
+        func who() async throws -> String {
+            let read: PhoneTask = try await session.request(.detail, args: ["sample-1"])
+            return PhoneTaskFacts.status(session.shown(read)).who
+        }
+        try await until("the sample's card") { session.contact == "in-reach" && session.cards.contains { $0.id == "sample-photo" } }
+        #expect(try await who() == "you")
+        let card = try #require(session.cards.first { $0.id == "sample-photo" })
+        _ = try await session.change(.putAside(card: card.id, lifecycle: card.lifecycleID, offer: card.offerID), .minimize,
+                                     [.string(card.id), .bool(true)])
+        try await until("the card put aside") { session.cards.contains { $0.id == card.id && $0.minimized } }
+        #expect(try await who() == "aside")
+        _ = try await session.change(.bringBack(card: card.id), .minimize, [.string(card.id), .bool(false)])
+        try await until("the card back") { session.cards.contains { $0.id == card.id && !$0.minimized } }
+        #expect(try await who() == "you")
+    }
+
+    @Test func aRecordsPartsAreReadWithTheirOwnCardsPutAside() throws {
+        var parent = task("t-harbour", key: "INF-20", title: "Chart the harbour", status: "open")
+        parent["parts"] = [task("t-chart", key: "INF-21", title: "Chart the entrance", status: "active", activity: "idle")]
+        parent["partsUnderFinished"] = [task("t-tides", key: "INF-22", title: "Read the tides", status: "active", activity: "idle")]
+        let raw = try JSONDecoder().decode(PhoneTask.self, from: JSONSerialization.data(withJSONObject: parent))
+        let cards = [try card("c-chart", title: "The chart is ready", task: "t-chart", minimized: true),
+                     try card("c-tides", title: "The tides are read", task: "t-tides", minimized: true)]
+        func who(_ task: PhoneTask) -> [String] {
+            ((task.parts ?? []) + (task.partsUnderFinished ?? [])).map { PhoneTaskFacts.status($0).who }
+        }
+        #expect(who(raw.presenting(cards)) == ["aside", "aside"])
+        #expect(who(raw.presenting(cards).presenting([])) == ["rest", "rest"], "A card brought back leaves no blue behind")
+    }
+
+    /// The top bar's counts and the widget's read the board as Tasks lists it, a card put aside included.
+    @MainActor @Test func aCardPutAsideCountsItsTaskAsWaitingOnYouAndNotIdle() throws {
+        let raw = try board([task("t-chart", key: "INF-12", title: "Chart the northern entrance", status: "active", activity: "idle")])
+        let home = PhoneHomeReadings()
+        func counts(minimized: Bool) throws -> [Int?] {
+            let note = try card("c-chart", title: "The chart is ready", task: "t-chart", minimized: minimized)
+            home.settle(board: raw, open: minimized ? [] : [note], cards: [note], saved: nil, letThrough: PhoneProjectFocus.LetThrough())
+            return [home.projectPills.waiting, home.projectPills.idle, home.glance?.waiting]
+        }
+        #expect(try counts(minimized: true) == [1, 0, 1])
+        #expect(try counts(minimized: false) == [0, 1, 0])
+    }
+
     /// INF-17075: a step whose card waits on other work or a tag, and a merge card whose Merge waits on its crewmate's
     /// newer card, ask the captain nothing yet, so neither lists under Waiting on you.
     @Test func aStepHeldOnOtherWorkListsUnderQueuedAndOneThatAsksUnderWaitingOnYou() throws {

@@ -1,4 +1,4 @@
-/** The approved batch gate, shared by the stage, row mark and native scene export. */
+/** The approved batch gate the crew animation draws, shared by the stage and the native scene export. */
 export const BATCH_GATE = {
   ring: 0.8,
   arcDeg: 110,

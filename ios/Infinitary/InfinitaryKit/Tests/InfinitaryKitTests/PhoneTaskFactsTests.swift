@@ -32,10 +32,12 @@ struct PhoneTaskFactsTests {
         /// INF-2528, the captain's direction B: the summary's footer says the checks as one state with its time.
         let checksStateWords: String?
         let planWords: PlanWords?; let planDots: [PlanDot]?
+        /// INF-1395's approved plan: the record's pill, the stage's name before the status word.
+        let pillWords: String
 
         enum CodingKeys: String, CodingKey {
             case key, title, label, status, now, plan, model, tier, reasoningWords, reason, delivery, priority, nowAge, planAge,
-                 checksWords, checksAgo, checksStateWords, planWords, planDots
+                 checksWords, checksAgo, checksStateWords, planWords, planDots, pillWords
         }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -59,6 +61,7 @@ struct PhoneTaskFactsTests {
             checksStateWords = try c.decodeIfPresent(String.self, forKey: .checksStateWords)
             planWords = try c.decodeIfPresent(PlanWords.self, forKey: .planWords)
             planDots = try c.decodeIfPresent([PlanDot].self, forKey: .planDots)
+            pillWords = try c.decode(String.self, forKey: .pillWords)
         }
     }
 
@@ -110,6 +113,7 @@ struct PhoneTaskFactsTests {
             #expect(facts.status.word == want.status.word, named)
             #expect(facts.status.reason == want.status.reason, named)
             #expect(facts.status.label == want.label, named)
+            #expect(facts.status.pillWords == want.pillWords, named)
             #expect(facts.status.stage == want.status.stage, named)
             #expect(facts.status.who == want.status.who, named)
             #expect(facts.status.outOfReach == (want.status.outOfReach ?? false), named)

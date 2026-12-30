@@ -275,7 +275,7 @@ A task's status mark is its stage as a shape, and who it is with as a color (`Ta
 | `plan`, `start` | it is not started: a plan when it delivers an answer, else waiting to start | a ring, a quarter |
 | `check` | it is a review, its merge card is up, it is in a batch, or its version was offered or approved to merge | three quarters |
 | `plan` | it delivers an answer | a ring |
-| `check` | its checks are running, or it ever had a check reading or a review | three quarters |
+| `check` | its checks are running, or it ever had a check reading, a watched workflow run or a review | three quarters |
 | `build` | any other started work | a half |
 
 Check sticks: work that goes back to build after its first checks stays there.

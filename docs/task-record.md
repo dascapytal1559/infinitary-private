@@ -1179,7 +1179,14 @@ The task's direction comes first ("A task's direction"), under only the attentio
    a blocked parent keeps In backlog,
    and its bar stays its own,
    so it never offers a part's Show the card or Continue.
-   A plan closed as answered with its parts filed under it reads them the same way while any is open, its reason still Answered, so its mark in Tasks and its pill show the work left rather than a tick (INF-13436's rule for a finished plan inside a parent); its own record keeps its run facts and closed line.
+   A plan closed as answered with its parts filed under it reads them the same way while any is open,
+   its reason still Answered,
+   so the word and the color in Tasks and in its pill say how the work left stands,
+   while the mark's shape stays its own,
+   the full disc of finished work (INF-13436's rule for a finished plan inside a parent;
+   `docs/task-board.md`,
+   "A task's stage");
+   its own record keeps its run facts and closed line.
    A queued parent, which starts by itself when nothing holds it, and a program say their queue line, `Waiting for its parts · since <date>` (`queueWaitOf`, `src/core/tasks/queueWait.ts`).
 2. On a task closed as done, the Delivered row: each delivery fact the close read, with how it is known (`RecordDelivered`).
 3. The task's place among other tasks as rows of keys:
@@ -1903,6 +1910,11 @@ The snapshot is never reused as fresh scheduling evidence.
 
 A minimized message remains open, with its task and operational ready-decision association unchanged.
 The desktop’s `presentTask` overlays the optional `minimizedCardId` for presentation only, never a gate or a task move.
+The record’s own read is overlaid the same way,
+its parts and the open work under them included (`presentDetail`;
+`PhoneTask.presenting` on the iPhone and iPad),
+and so are the counts each push gives the phone’s widget (`withPutAsideCard`),
+so a card put aside keeps its task blue without the ring wherever it is read.
 `nowGroupOf` puts that task’s own row under waiting on you without an added word, even for a note on a finished task.
 On active tasks, `presentTask` masks that shortcut while work continues or an associated card’s typed `answer` hold says its author owes a reply.
 A ready decision, or a required captain action whose card is up, still puts the row under waiting on you; a paused author keeps its honest status mark.

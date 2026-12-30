@@ -72,6 +72,73 @@ describe("the shared task mark", () => {
       }
     },
   );
+  // INF-1395's approved plan: "no dashed wait rings; waits draw grey". The wait keeps its name for a reader and for
+  // whatever finds the mark by it, and a turn has none to keep.
+  it("draws a background wait as its stage in one plain ring, and names it as a turn has no need to", () => {
+    const mark = (reason: "checks" | "job" | "turn", activity: "idle" | "running" = "idle") =>
+      renderToStaticMarkup(
+        <TaskStatusMark
+          reading={taskStatusOf({
+            ...base,
+            status: "active",
+            activity,
+            workPosture: { state: "active", reason },
+          })}
+        />,
+      );
+    const checks = mark("checks");
+    const job = mark("job");
+    const turn = mark("turn", "running");
+    expect(checks).toContain('data-task-mark="working"');
+    expect(checks).toContain('data-task-wait="checks"');
+    expect(checks).toContain('aria-label="Working · Waiting for checks"');
+    expect(job).toContain('data-task-mark="working"');
+    expect(job).toContain('data-task-wait="job"');
+    expect(job).toContain('aria-label="Working · Background work continues"');
+    expect(turn).toContain('data-task-mark="working"');
+    expect(turn).toContain('aria-label="Working"');
+    expect(turn).not.toContain("data-task-wait");
+    for (const each of [checks, job, turn]) expect(each).not.toContain("stroke-dasharray");
+  });
+  it("makes closed lifecycle visibly different from the backlog, even without color", () => {
+    const backlog = renderToStaticMarkup(<TaskStatusMark reading={taskStatusOf(base)} />);
+    const done = renderToStaticMarkup(
+      <TaskStatusMark reading={taskStatusOf({ ...base, status: "done" })} />,
+    );
+    const dropped = renderToStaticMarkup(
+      <TaskStatusMark reading={taskStatusOf({ ...base, status: "dropped" })} />,
+    );
+    expect(backlog).toContain("stroke-dasharray");
+    expect(done).toContain('r="7" fill="currentColor"');
+    expect(done).not.toContain("<path");
+    expect(dropped).toContain('d="M3 3 13 13 M13 3 3 13"');
+    expect(dropped).not.toContain("<circle");
+  });
+});
+
+// Approved batch gate: row, summary and record keep Working and name the batch. INF-1395's approved plan draws it at
+// Check, as every other check is, instead of in paired arcs.
+it("shows a pending batch at its stage and names it instead of the checks", () => {
+  const reading = taskStatusOf({
+    ...base,
+    status: "active",
+    activity: "idle",
+    workStage: "check",
+    workPosture: { state: "active", reason: "checks", batch: "in-batch" },
+  });
+  expect(reading).toEqual({
+    mark: "working",
+    word: "Working",
+    reason: "Waiting for the batch check",
+    wait: "batch",
+    stage: "check",
+    who: "rest",
+  });
+  const rendered = renderToStaticMarkup(<TaskStatusMark reading={reading} />);
+  expect(rendered).toContain('data-task-wait="batch"');
+  expect(rendered).toContain('aria-label="Working · Waiting for the batch check"');
+  expect(rendered).toContain("color:var(--fg-2)");
+  expect(rendered).not.toContain("stroke-dasharray");
 });
 
 // INF-1395's approved plan, part stage-marks-app: the shape is the task's stage, in a 16-unit box,
@@ -137,23 +204,28 @@ describe("the mark drawn as the task's stage", () => {
       "var(--fg-2)",
       "Working · Waiting for the batch check",
     ],
-    ["an interrupted turn in grey", { activity: "interrupted" }, "var(--fg-2)", "Interrupted"],
+    [
+      "an interrupted turn in grey",
+      { activity: "interrupted" },
+      "var(--fg-2)",
+      "Interrupted · Work was interrupted",
+    ],
     [
       "a card put aside in the accent",
       { waitingCardId: "c", minimizedCardId: "c" },
       "var(--accent)",
-      "Waiting on you",
+      "Waiting on you · A decision card is ready",
     ],
     [
       "the backlog in the quiet grey",
       { status: "open", activity: null },
       "var(--fg-3)",
-      "In backlog",
+      "In backlog · Starts when you press Start",
     ],
   ])("draws %s, with no ring outside", (_, row, color, name) => {
     const mark = draw(row);
     expect(mark).toContain(`color:${color}`);
-    expect(mark).toContain(`aria-label="${name}`);
+    expect(mark).toContain(`aria-label="${name}"`);
     expect(mark).not.toContain("data-task-ring");
   });
 

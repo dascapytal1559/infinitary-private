@@ -214,7 +214,7 @@ describe("one task status", () => {
   });
   // INF-676 (captain's direction A) and INF-1777 (the captain's approved
   // plan): the checks watch and local background work keep Working and their
-  // reasons, and only they carry the wait the shared mark draws.
+  // reasons, and only they carry the wait the shared mark names.
   it("marks only the checks watch and background work as a wait inside Working", () => {
     const checks = read({ status: "active", workPosture: { state: "active", reason: "checks" } });
     expect(checks).toMatchObject({ mark: "working", word: "Working", wait: "checks" });

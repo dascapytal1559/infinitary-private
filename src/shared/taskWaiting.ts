@@ -4,7 +4,7 @@ import { currentLanguage } from "./i18n/current";
 import { wordSaid } from "./i18n/said";
 import { waitsOnCaptain } from "./stepWaits";
 import { cardMerges, taskMovesOf } from "./taskMoves";
-import type { ProjectView, TaskBoard, TaskView } from "./tasks";
+import type { ProjectView, TaskBoard, TaskDetail, TaskView } from "./tasks";
 
 // Frame transfers recognize unchanged rows by identity. Keep only the translation,
 // not the card-dependent projection, for the lifetime of its immutable source row.
@@ -32,15 +32,17 @@ export function wordedTaskPlace<T extends TaskView>(task: T): T {
   return row;
 }
 
-/** Reconcile a wire waiting shortcut with the stack the shell can focus now.
- * Direct siblings use stage order; a gate-backed association uses the wire id.
- * The core admits the association first; locally only mask it or choose an
- * eligible sibling. Never invent waiting ahead of the board, or change holds.
- * Its place is worded first (`wordedTaskPlace`).
+/**
+ * The task with the card of it the captain put aside, or without one:
+ * `minimizedCardId` is worked out from the cards wherever a task is shown or
+ * counted, and is never sent or saved.
  */
-export function presentTask<T extends TaskView>(task: T, cards: readonly Card[]): T {
-  task = wordedTaskPlace(task);
-  const associated = (card: Card) => card.taskId === task.id || card.id === task.waitingCardId;
+export function withPutAsideCard<T extends TaskView>(
+  task: T,
+  cards: readonly Pick<Card, "id" | "taskId" | "body" | "awaiting" | "minimized">[],
+): T {
+  const associated = (card: Pick<Card, "id" | "taskId">) =>
+    card.taskId === task.id || card.id === task.waitingCardId;
   // INF-1293: putting a card aside does not give the captain the turn while
   // its author works or owes a reply. This masks only the placement shortcut:
   // openTask still restores the actual minimized cards, and ready decisions
@@ -54,10 +56,19 @@ export function presentTask<T extends TaskView>(task: T, cards: readonly Card[])
   const minimized = authorWorking
     ? undefined
     : cards.find((card) => card.minimized && associated(card) && !mergeHeldOn(card));
-  if (task.minimizedCardId !== minimized?.id) {
-    const { minimizedCardId: _old, ...raw } = task;
-    task = { ...raw, ...(minimized ? { minimizedCardId: minimized.id } : {}) } as T;
-  }
+  if (task.minimizedCardId === minimized?.id) return task;
+  const { minimizedCardId: _old, ...raw } = task;
+  return { ...raw, ...(minimized ? { minimizedCardId: minimized.id } : {}) } as T;
+}
+
+/** Reconcile a wire waiting shortcut with the stack the shell can focus now.
+ * Direct siblings use stage order; a gate-backed association uses the wire id.
+ * The core admits the association first; locally only mask it or choose an
+ * eligible sibling. Never invent waiting ahead of the board, or change holds.
+ * Its place is worded first (`wordedTaskPlace`).
+ */
+export function presentTask<T extends TaskView>(task: T, cards: readonly Card[]): T {
+  task = withPutAsideCard(wordedTaskPlace(task), cards);
   const waitingCard =
     task.waitingCardId && (task.status === "open" || task.status === "active")
       ? cards.find(
@@ -76,6 +87,17 @@ export function presentTask<T extends TaskView>(task: T, cards: readonly Card[])
     ...presented,
     ...(cardMerges(waitingCard) ? { waitingCardMerges: true as const } : {}),
     ...(moves ? { moves } : {}),
+  };
+}
+
+/** A task record with the tasks it lists, its parts and the open work under them, presented as their own rows are. */
+export function presentDetail(detail: TaskDetail, cards: readonly Card[]): TaskDetail {
+  const rows = (tasks: TaskView[]) => tasks.map((task) => presentTask(task, cards));
+  const { parts, partsUnderFinished } = detail;
+  return {
+    ...presentTask(detail, cards),
+    ...(parts ? { parts: rows(parts) } : {}),
+    ...(partsUnderFinished ? { partsUnderFinished: rows(partsUnderFinished) } : {}),
   };
 }
 

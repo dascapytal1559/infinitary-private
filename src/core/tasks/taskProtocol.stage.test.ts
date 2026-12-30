@@ -72,6 +72,30 @@ it("stays at check from the first check or review on, through a new version and 
   expect(stage("checked")).toBe("check");
 });
 
+it("stays at check once a workflow it watches has run, whatever its crewmate does next", () => {
+  const { tasks, postures, seed, stage } = board();
+  const watch = {
+    runId: 42,
+    attempt: 1,
+    name: "Website checks",
+    since: 950_000,
+    nextAt: 1_120_000,
+  };
+  for (const id of ["watched", "older"]) seed(id);
+  expect(stage("watched")).toBe("build");
+  // A watch writes no line of its own, so the runs the record keeps are all that say one ran.
+  seedDelivery(tasks, "watched", { runWatches: [watch], ownRuns: [watch.runId] });
+  postures.set("watched", { state: "active", reason: "turn" });
+  expect(stage("watched")).toBe("check");
+  seedDelivery(tasks, "watched", { runWatches: [] });
+  expect(stage("watched")).toBe("check");
+  // A record from before the kept runs has only its last reading.
+  seedDelivery(tasks, "older", {
+    runChecks: { runId: 9, name: "linux-checks", state: "passed", at: 5 },
+  });
+  expect(stage("older")).toBe("check");
+});
+
 it("stands at check while its checks or batch run, under review, on a merge card and once offered", () => {
   const { tasks, cards, postures, seed, stage } = board();
   for (const id of ["checks", "batch", "merge", "offered", "built"]) seed(id);

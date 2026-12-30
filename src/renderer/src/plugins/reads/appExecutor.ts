@@ -11,7 +11,7 @@ import type { PanelFeedLine } from "@shared/personal/contracts";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { ComputerResourcesView } from "@shared/resources";
 import type { ProjectView, TaskBoard, TaskBoardDelta, TaskDetail, TaskView } from "@shared/tasks";
-import { presentBoard, presentProjects, presentTask } from "@shared/taskWaiting";
+import { presentBoard, presentDetail, presentProjects } from "@shared/taskWaiting";
 import { useShellStore } from "../../app/store";
 import { figuresSeen, onFiguresSeenChange } from "../../character/motion";
 import { type ReadApi, ReadExecutor } from "./executor";
@@ -298,7 +298,7 @@ export function firstmateReadApi(): ReadApi {
         return lines;
       }
       if (name === "tasks.detail")
-        return presentTask(
+        return presentDetail(
           wordedRunsOn(wordedCardEndings(wordedActivity(value as TaskDetail))),
           cards,
         );
