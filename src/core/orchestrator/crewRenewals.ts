@@ -21,7 +21,7 @@ export { CONTEXT_CONTINUE_TEXT };
  */
 function unstickElse(): string {
   // i18n-exempt: a tool answer served to the agent, not shown to a person
-  return `unstick restart takes only a task stuck at its provider or whose conversation is full; ${seatTool("steer_crewmate")} reaches this one, and starts its next turn if it is stopped; on the captain's words, override_model_id moves it to the model they name.`;
+  return `unstick restart takes a task whose wake offers it; ${seatTool("steer_crewmate")} reaches this one, and starts its next turn if it is stopped; on the captain's words, override_model_id moves it to the model they name.`;
 }
 
 /** The task's timeline line when a new conversation replaces one over the model's context limit. */
@@ -225,7 +225,7 @@ export class CrewRenewals {
   }
 
   /**
-   * The first mate's answer to a task stuck at its provider (update_task
+   * The first mate's answer to a task the host stopped retrying (update_task
    * unstick): `restart` lets the conversation go and opens a fresh one told
    * why, which serves its brief and the kept guidance; `move` moves it to
    * the app's pick off the provider that refused it, or with no other to
@@ -260,7 +260,7 @@ export class CrewRenewals {
         return {
           ok: false,
           // i18n-exempt: a tool answer served to the agent, not shown to a person
-          text: `${handle} is not stuck at its provider, so nothing changed. unstick move also takes a started task that is crash-held or held by a spent allowance, which this one is not, and any started task with refusal, its provider's words refusing the account; on the captain's words, override_model_id moves it to the model they name.`,
+          text: `${handle} is not stuck at its provider, so nothing changed. unstick move takes a task whose wake offers it, and any started task with refusal, its provider's words refusing the account; on the captain's words, override_model_id moves it to the model they name.`,
         };
       return this.core.moves.requestMove(taskId, {
         by: "firstmate",

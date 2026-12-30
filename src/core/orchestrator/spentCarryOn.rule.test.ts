@@ -157,7 +157,7 @@ describe("unstick move and a spent allowance's wake, over every mix of holds and
       if (!spent) {
         expect(answer.ok).toBe(mix.lane !== "free");
         if (mix.lane !== "free") return;
-        expect(answer.text).toContain("held by a spent allowance, which this one is not");
+        expect(answer.text).toContain("unstick move takes a task whose wake offers it");
         expect(placeOf(h)).toEqual(before);
         return;
       }

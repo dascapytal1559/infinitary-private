@@ -163,6 +163,20 @@ describe("a crewmate's turn an app error ends", () => {
     expect(opening).not.toContain("the provider refused");
   });
 
+  // The approved plan's step 4, as its review read it: an answer the third
+  // error's wake offers is never described as for provider failures alone.
+  it.each(["restart", "move"] as const)(
+    "refuses unstick %s before the retry stops by pointing at the wake that offers it",
+    async (how) => {
+      const harness = await stopped();
+      const { supervisor, taskId } = harness;
+      await failWith(harness, [CLIENT_STOPPED]);
+      const answer = await supervisor.turns.unstick(taskId, how);
+      expect(answer.ok).toBe(false);
+      expect(answer.text).toContain(`unstick ${how} takes a task whose wake offers it`);
+    },
+  );
+
   it("counts a client that stopped under its turn and said so as an event, as a thrown error is counted", async () => {
     const harness = await stopped();
     const { supervisor, crewmate, taskId, inbox } = harness;

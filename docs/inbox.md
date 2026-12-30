@@ -291,6 +291,7 @@ a close would run the task's registered stops and remove its temporary folder an
 - **Three in a row stop the retry.**
   The same error is counted as a repeated refusal is, compared without its numbers, since a client's last words can carry a time and a process number (`appErrorWords`).
   At `STUCK_REFUSAL_LIMIT` the lane is held and the first mate is told once (`provider-stuck`), in the same words about where the error was, with the same ways to answer.
+  A refused `unstick` sends the first mate back to the wake for which tasks it takes, so its words hold for this one too.
   Its feed line opens "Problem:" and says the app stopped retrying, never that the task is stuck at its provider.
   A restart tells the crewmate that its turns ended on that error (`CrewmateRestart` `errored`),
   and a move is offered to another provider only,

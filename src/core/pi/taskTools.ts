@@ -175,7 +175,7 @@ export type TaskToolsDelegate = NamedWords & {
     programBound?: number;
     /** The model the user named (override_model_id); empty clears it. */
     model?: string;
-    /** The answer to a task stuck at its provider: a fresh conversation, or the app's pick of another model. */
+    /** The answer to a task whose wake offers it: a fresh conversation, or the app's pick of another model. */
     unstick?: "restart" | "move";
     /** With `unstick` move: the provider's words refusing the account, quoted from the crewmate's report. */
     refusal?: string;
@@ -636,8 +636,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       ),
       unstick: Type.Optional(
         stringEnum(["restart", "move"], {
-          description:
-            "For a provider-stuck, crash-held, spent-allowance or full-conversation task: the way its wake names.",
+          description: "For a task whose wake offers it: the way that wake names.",
         }),
       ),
       refusal: Type.Optional(

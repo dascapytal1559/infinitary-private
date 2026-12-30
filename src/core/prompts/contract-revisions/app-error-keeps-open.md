@@ -10,3 +10,11 @@ The third goes out at the same error three times in a row, with the answers a re
 `task-failed` goes out only for a task whose change has merged, or whose record another close already ended.
 A crewmate's retry line and its carry-on notice no longer say its provider failed the earlier turn, since either side may have; a conversation restarted after repeated app errors says so.
 The wakes are the rule's one home, so the first mate's fixed context does not grow.
+Which tasks `unstick` takes is said by the wake that offers it alone: the tool's description and the two refusals listed the kinds and left an app error out.
+
+Sentences altered in the fixed context (`node scripts/served-sentences.ts`):
+
+1. tool update_task · unstick
+   - Before: For a provider-stuck, crash-held, spent-allowance or full-conversation task: the way its wake names.
+   - After: For a task whose wake offers it: the way that wake names.
+   - Mark: moved; the `provider-stuck`, `crash-held`, `provider-cut-off` and `turn-failed` wakes each name the task and its `unstick` way.
