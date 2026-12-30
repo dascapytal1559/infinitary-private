@@ -18,7 +18,15 @@ import {
   TRIPS_ANSWER,
   TRIPS_ASK,
 } from "./scenarios/doNotDisturb";
-import { cardScroller, clickInBody, pagerAt, showCard, shownCard, shownEntry, stageAtRest } from "./stack";
+import {
+  cardScroller,
+  clickInBody,
+  pagerAt,
+  showCard,
+  shownCard,
+  shownEntry,
+  stageAtRest,
+} from "./stack";
 import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
 // The captain's ask (INF-1341): "when you're looking at a card really
