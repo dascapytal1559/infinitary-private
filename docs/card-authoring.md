@@ -1204,7 +1204,17 @@ The design skill states the whole rule (`.claude/skills/infinitary-design/compon
   Everything else uses `--fg-1..3` and `--line-1..2` for text, marks, rules, and borders; `--bg-0..3` for fills behind the drawing; and `--ok`, `--warn`, `--danger`, or `--idle` for real state.
   A literal color is fine where no token would say more.
 - **State.**
-  `--ok`, `--warn`, `--danger`, and `--idle` carry real state, never decoration, in `StatusDot`'s language: `ok` filled `--ok`, `running` an `--accent` ring, `warn` filled `--warn`, `failed` filled `--danger`, `idle` a `--idle` ring.
+  `--ok`,
+  `--warn`,
+  `--danger`,
+  and `--idle` carry real state,
+  never decoration,
+  in the app's status colors:
+  `ok` filled `--ok`,
+  `running` an `--accent` ring,
+  `warn` filled `--warn`,
+  `failed` filled `--danger`,
+  `idle` a `--idle` ring.
   Let shape carry the state too - a tick in the passing dot, a cross in the failing one.
 - **Type.**
   Labels use the app's own sizes, never larger than body text unless the number is a deliberate display: unsized labels at 12.5px, 14px for the one that matters, 11px mono for micro labels.

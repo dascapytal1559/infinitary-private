@@ -479,6 +479,11 @@ export type PanelAutomationRule = {
   captainRequested: boolean;
   /** What an event rule listens for, in plain words ("When an item arrives in Stand-in"). */
   when?: string;
+  /**
+   * Set while every look of an event rule has failed for an hour: since when, and the newest
+   * answer. The rule stays `enabled` and keeps looking; this goes once a look answers.
+   */
+  failing?: { since: number; reason: string };
 };
 
 /**

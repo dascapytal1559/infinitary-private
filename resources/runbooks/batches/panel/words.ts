@@ -168,13 +168,17 @@ export function namesRepair(state: HoldState): boolean {
     : state === "approve" || state === "card" || state === "stalled";
 }
 
-/** The dot's tone for a state, and for a hold who has it. */
-export function toneOf(open: Open, hold: HoldState | null = null): "busy" | "danger" | "warn" | "ok" | "idle" {
+/** The dot's tone for a state, and for a hold who has it: the captain's own tone while their step is what it waits for. */
+export function toneOf(
+  open: Open,
+  hold: HoldState | null = null,
+): "busy" | "captain" | "danger" | "warn" | "ok" | "idle" {
   const state = stateOf(open);
   if (state === "held") {
     const held = hold ?? (open.hold?.reason === "checks" ? "none" : "rule");
     if (crewHolds(held)) return "busy";
-    return noOneMoves(held) ? "danger" : "warn";
+    if (noOneMoves(held)) return "danger";
+    return held === "approve" || held === "card" || held === "setting" ? "captain" : "warn";
   }
   if (state === "combining" || state === "opening") return "idle";
   // A merge the host keeps failing asks for attention, though the app keeps trying.
@@ -738,9 +742,9 @@ export function nextLit(next: LeftOutNext): boolean {
   return next === "merge" || next === "answer" || next === "none";
 }
 
-/** A left-out row's dot, by the held batch's rule: warm for you and the crew, a ring for nothing needed, red for no one. */
-export function nextTone(next: LeftOutNext): "busy" | "warn" | "danger" | "ring" {
-  if (next === "merge" || next === "answer") return "warn";
+/** A left-out row's dot, by the held batch's rule: the captain's tone for you, warm for the crew, a ring for nothing needed, red for no one. */
+export function nextTone(next: LeftOutNext): "busy" | "captain" | "danger" | "ring" {
+  if (next === "merge" || next === "answer") return "captain";
   if (next === "rebuilding" || next === "review" || next === "checks" || next === "idle")
     return "busy";
   if (next === "none") return "danger";

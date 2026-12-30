@@ -4,6 +4,7 @@ import {
   holdFactsOf,
   holdSentence,
   holdState,
+  nextTone,
   leftOutNext as panelLeftOutNext,
   practiceSummary,
   stateFull,
@@ -678,6 +679,29 @@ describe("the controls the Batches panel offers", () => {
     expect(stateShort(open({ merging: merging(4), waits }), now)).toBe("waits for INF-12 5m");
     // Stop stays a way out of a merge that keeps failing.
     expect(controlsOf(repo({ open: open({ merging: merging(4) }) }))).toEqual(["stop"]);
+  });
+
+  // Intent: the approved plan for one set of status marks: a batch held for the captain takes the
+  // captain's own tone, keyed to who has the hold, so it no longer reads as the crew's work.
+  it("gives a batch that waits for the captain their tone, and every other hold its own", () => {
+    const held = open({
+      hold: { reason: "checks", at: 2_000, checks: ["Integration tests"], detail: null },
+    });
+    expect((["approve", "card", "setting"] as const).map((hold) => toneOf(held, hold))).toEqual([
+      "captain",
+      "captain",
+      "captain",
+    ]);
+    expect(toneOf(held, "repairing")).toBe("busy");
+    expect(toneOf(held, "rule")).toBe("warn");
+    expect(toneOf(held, "none")).toBe("danger");
+    // A left-out change's dot follows the same rule.
+    expect((["merge", "answer", "rebuilding", "none"] as const).map(nextTone)).toEqual([
+      "captain",
+      "captain",
+      "busy",
+      "danger",
+    ]);
   });
 
   // Intent: a defect found while fixing #1941: a batch held because the host never confirmed

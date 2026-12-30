@@ -16,6 +16,8 @@ export {
   automationNextShort,
   automationNextWords,
   automationRuleTitle,
+  automationStateTone,
+  automationStateWords,
   automationWhenWords,
 } from "@shared/automationWords";
 // What a panel that draws tasks draws them with (FI3-1014 piece 6), so its

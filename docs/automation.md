@@ -501,7 +501,12 @@ The host makes the read on its tick, never in a model turn, and wakes the first 
 A look that fails, because the integration answered with an error, changes nothing on its own: the rule keeps its place and looks again at its cadence.
 The Scheduler counts each turned-on rule's failed looks in a row, and the first look that answers clears them (`lookFailed` and `lookingFails` on the Scheduler).
 Once a rule's row spans an hour of ticks (`LOOKS_FAILING_TICKS`, counted in ticks as the cadence is) and holds at least two failed looks, the rule shows as failing: `automation.list` carries `failing` on it, with when the first failed look was and what the newest one answered, cut short.
-Settings → Automation and the phone's Settings read it as Failing, with a red dot and a red note under the rule's header saying since when nothing new has reached the first mate, the newest answer, and that it runs again by itself once a look works.
+Settings → Automation,
+the Automation panel and the phone's Settings read it as Failing,
+with the danger dot,
+and Settings adds a red note under the rule's header saying since when nothing new has reached the first mate,
+the newest answer,
+and that it runs again by itself once a look works.
 The rule's saved state stays `enabled` and it keeps looking, so a source that answers again needs nothing from the person.
 The first mate hears of it once, in an `automation-looks-failing` wake naming the rule, the integration and event, since when, how many looks failed and the newest answer as words from outside; it tells the captain on a note, or offers a fix it can make itself.
 The wake's `once` names the rule's revision and place, so a restart, which starts the count again, tells nothing new about a rule that has neither changed nor moved.
@@ -681,7 +686,11 @@ An unreadable answer leaves it as it was.
 It starts collapsed; the rail keeps the collapse choice by the panel's id, so it holds when the panel goes and comes back.
 Collapsed, its header counts the running rules as active and, when there are any, the paused ones: "1 active · 2 paused", or "1 active"; a draft or a finished rule is in neither count.
 It adds the jobs kept running when there are any, "1 active · 2 kept", and with no rule saved counts only them: "2 kept".
-Each row shows a rule's state, name and next run; a draft reads Draft where a running rule shows its next run.
+Each row shows a rule's state,
+name and next run;
+a draft reads Draft where a running rule shows its next run,
+and a failing rule reads Failing there,
+its dot in the danger tone ("When every look fails").
 While the rules cannot be read, a line above the rules last read says so in the frame's language, from the panel's own message (`automationPanelUnreadable`), never the core's English reason.
 A click or Enter opens that rule's page in Settings → Automation through `point.openSettings("automation", id)`, with the keyboard in its Setup; nothing runs, pauses or changes.
 Under Kept running, a row per kept job shows its last check, label and computer; a click or Enter opens Settings → Automation at that job with the keyboard on its Check, through `point.openSettings("automation", "kept:<id>")`.

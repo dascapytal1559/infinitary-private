@@ -325,17 +325,18 @@ struct PhoneBrowserDriverMark: View {
         default: .clear
         }
     }
-    private var dot: Color {
+    /// The computer's own tones for who drives (`DOT_TONE`, src/renderer/src/cards/TaskBrowserView.tsx).
+    private var tone: PhoneDotTone {
         switch driver {
-        case "crewmate", "taking": PhoneTheme.accent
-        case "waiting": PhoneTheme.warning
-        case "captain": PhoneTheme.captain
-        default: PhoneTheme.idle
+        case "crewmate", "taking": .busy
+        case "waiting": .warn
+        case "captain": .captain
+        default: .idle
         }
     }
     var body: some View {
         HStack(spacing: PhoneTheme.space2) {
-            Circle().fill(dot).frame(width: 8, height: 8).accessibilityHidden(true)
+            PhoneDot(tone: tone)
             Text(PhoneBrowserWords.driver(driver)).font(PhoneFont.summary).foregroundStyle(PhoneTheme.text)
                 .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("browser-driver")
         }

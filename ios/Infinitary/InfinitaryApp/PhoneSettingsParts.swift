@@ -85,24 +85,48 @@ extension View {
     }
 }
 
-/// The computer's status dot (the design skill's StatusDot): one small dot a row, a hollow ring for nothing read yet.
+/// The computer's status dot (the design skill's StatusDot), in its shapes on its 16-unit box, so no dot rests on its
+/// color alone: a disc for ok, busy and the captain's, a ring for idle and nothing read yet, a hollow diamond for one
+/// to look at and a filled one for a failure, whose points pass the box's edge as the computer's do.
 struct PhoneDot: View {
     let tone: PhoneDotTone
+    var size: CGFloat = 8
 
     var body: some View {
-        Circle().fill(tone == .ring ? Color.clear : Self.color(tone))
-            .overlay { if tone == .ring { Circle().strokeBorder(PhoneTheme.secondary, lineWidth: 1) } }
-            .frame(width: 8, height: 8).accessibilityHidden(true)
+        mark.frame(width: size, height: size).accessibilityHidden(true)
     }
 
-    static func color(_ tone: PhoneDotTone) -> Color {
+    @ViewBuilder private var mark: some View {
         switch tone {
-        case .ok: PhoneTheme.ok
-        case .warn: PhoneTheme.warning
-        case .danger: PhoneTheme.danger
-        case .idle, .ring: PhoneTheme.idle
-        case .busy: PhoneTheme.hot
-        case .captain: PhoneTheme.captain
+        case .ok: disc.fill(PhoneTheme.ok)
+        case .captain: disc.fill(PhoneTheme.captain)
+        case .busy: disc.fill(PhoneTheme.hot)
+        case .idle, .ring: PhoneDotShape(diamond: false, reach: 5.3).stroke(PhoneTheme.muted, lineWidth: line)
+        case .warn: PhoneDotShape(diamond: true, reach: 6.1).stroke(PhoneTheme.warning, lineWidth: line)
+        case .danger: PhoneDotShape(diamond: true, reach: 8.8).fill(PhoneTheme.danger)
+        }
+    }
+
+    private var disc: PhoneDotShape { PhoneDotShape(diamond: false, reach: 6.6) }
+    private var line: CGFloat { 2.6 * size / 16 }
+}
+
+/// A circle or a diamond around the middle of a 16-unit box, `reach` units from its middle to its edge or point.
+private struct PhoneDotShape: Shape {
+    let diamond: Bool
+    let reach: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let r = reach * rect.width / 16
+        guard diamond else {
+            return Path(ellipseIn: CGRect(x: rect.midX - r, y: rect.midY - r, width: 2 * r, height: 2 * r))
+        }
+        return Path { path in
+            path.move(to: CGPoint(x: rect.midX, y: rect.midY - r))
+            path.addLine(to: CGPoint(x: rect.midX + r, y: rect.midY))
+            path.addLine(to: CGPoint(x: rect.midX, y: rect.midY + r))
+            path.addLine(to: CGPoint(x: rect.midX - r, y: rect.midY))
+            path.closeSubpath()
         }
     }
 }

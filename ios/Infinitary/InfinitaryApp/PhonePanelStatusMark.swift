@@ -33,7 +33,7 @@ struct PhonePanelStatusMark: View {
         let sections = panel.statusSections
         if let first = sections.first {
             Button { open = true } label: {
-                Circle().fill(Self.color(first.tone)).frame(width: 6, height: 6)
+                PhoneDot(tone: PhoneDotTone(rawValue: first.tone) ?? .idle, size: 6)
                     // The tap area is wider than the dot; the title's own gap sits between the name and the dot.
                     .frame(width: 28, height: 44).contentShape(Rectangle())
             }
@@ -45,14 +45,6 @@ struct PhonePanelStatusMark: View {
                 PhonePanelStatusDetails(panel: panel, sections: sections, pressing: pressing, press: press)
                     .presentationCompactAdaptation(.popover)
             }
-        }
-    }
-
-    static func color(_ tone: String) -> Color {
-        switch tone {
-        case "warn": PhoneTheme.warning
-        case "captain": PhoneTheme.captain
-        default: PhoneTheme.idle
         }
     }
 
