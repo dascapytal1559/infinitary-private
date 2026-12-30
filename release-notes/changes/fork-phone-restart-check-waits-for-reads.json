@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "fork-phone-restart-check-waits-for-reads",
-      "reason": "The iPhone check of Restart to latest waits for the phone's own reads instead of pressing a button one of those reads can take away first; only the test changes, so nothing a person sees changes."
+      "reason": "The iPhone check of Restart to latest waits for the phone's own reads instead of pressing a button one of those reads can take away first, and brings the restarted test computer back as the same older one; only the test changes, so nothing a person sees changes."
     }
   ]
 }

@@ -151,10 +151,12 @@ extension PhoneJourney {
         _ = try await home("home-update", body: restartFixture(run: ["state": "restarting"]))
         XCTAssertTrue(cancel.waitForAbsence(timeout: 20), "Nothing is cancelled once the installer has the build")
         // The computer goes away for its restart and comes back on the confirmed commit: the phone says so with no press.
+        // It comes back as the older home, since `online` connects one this phone reads and changes in full: the phone
+        // would then stop its own reads, and the steps after this one would wait on an answer it never asks for.
         _ = try await home("offline")
         outOfReach("the test home restarts")
         _ = try await home("home-update", body: restartFixture(run: ["state": "done"]))
-        _ = try await home("online")
+        _ = try await home("older-home")
         reads("Test Mac mini restarted to 8e7c3ae.", on: ended)
         XCTAssertTrue(restart.waitForAbsence(timeout: 10), "On main there is nothing to restart to")
         picture("home-restart-done")
