@@ -123,15 +123,9 @@ struct PhoneView: View {
                             .keyboardShortcut("k", modifiers: [.command, .shift])
                             .accessibilityIdentifier("dismiss-phone-keyboard")
                     }
-                } else if model.shown != nil, !model.removed {
+                } else if let session = model.shown, !model.removed {
                     ToolbarItem(placement: .topBarLeading) {
-                        // INF-2820 piece 2: with the computer button gone, Settings' value gives the computer shown and
-                        // the reach line's words, which keep the time it went out of reach that the button gave VoiceOver.
-                        Button { openSettings(.settings) } label: { PhoneSymbol.settings.image }
-                            .accessibilityLabel(PhoneMessages.phoneCommonSettings())
-                            .accessibilityValue(model.shown.map { PhoneMessages.phoneSettingsComputerSummary(computer: $0.mac.name, reach: $0.reachLine) } ?? "")
-                            .accessibilityIdentifier("phone-settings")
-                            .keyboardShortcut(",", modifiers: .command)
+                        PhoneSettingsButton(session: session) { openSettings(.settings) }
                     }
                 }
                 if model.shown == nil || model.removed {

@@ -735,7 +735,12 @@ While the computer saves work, the line counts the running tasks it waits for, a
 
 #### Updating the programs the crew runs
 
-The line under the message box and the computer's page in Settings show the programs the crew runs and their updates, and Update opens "Update N computers?" in a dialog, as on the iPhone (`docs/ios.md`, "Updating the programs the crew runs"; `PhoneProgramUpdates`, `ProgramUpdateControls.kt`).
+The line under the message box and the computer's page in Settings show the programs the crew runs and their updates,
+and Update opens "Update N computers?" in a dialog,
+with the iPhone's own list and steps (`docs/ios.md`,
+"Updating the programs the crew runs";
+`PhoneProgramUpdates`,
+`ProgramUpdateControls.kt`).
 
 ### Card alerts
 

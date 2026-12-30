@@ -400,6 +400,10 @@ struct PhoneRow: View {
     var chevron = false
     /// A short word after the name, such as Fork on a section only this fork has, as the Mac's badge marks it.
     var mark: String?
+    /// The line tells of something to act on, such as program updates: it takes the accent, after a dot.
+    var notice = false
+    /// Half a caption capital's height, in points at the default type size.
+    @ScaledMetric(relativeTo: .caption) private var halfCapital = 4.5
 
     var body: some View {
         HStack(spacing: PhoneTheme.space3) {
@@ -409,13 +413,25 @@ struct PhoneRow: View {
                     Text(title).font(PhoneFont.body).foregroundStyle(PhoneTheme.text)
                     if let mark { PhoneMark(words: mark) }
                 }
-                Text(line).font(lineFont).foregroundStyle(PhoneTheme.secondary)
+                HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space2) {
+                    // Centered on the first line's capitals at every type size, however many lines the words take.
+                    if notice { PhoneNoticeDot().alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + halfCapital } }
+                    Text(line).font(lineFont).foregroundStyle(notice ? PhoneTheme.accent : PhoneTheme.secondary)
+                }
             }.multilineTextAlignment(.leading)
             Spacer(minLength: 0)
             if chevron { PhoneSymbol.rowChevron.foregroundStyle(PhoneTheme.muted).accessibilityHidden(true) }
         }
         .padding(.horizontal, PhoneTheme.space4).padding(.vertical, PhoneTheme.space3)
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+    }
+}
+
+/// The accent dot that says something new waits behind a button or a row; words beside it, or its button's
+/// accessibility value, say what.
+struct PhoneNoticeDot: View {
+    var body: some View {
+        Circle().fill(PhoneTheme.accent).frame(width: 8, height: 8).accessibilityHidden(true)
     }
 }
 

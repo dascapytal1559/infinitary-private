@@ -1,42 +1,44 @@
 import InfinitaryKit
 import SwiftUI
 
+/// The top bar's gear, which opens Settings. INF-1516, the captain's pick: while a program the crew runs has an update
+/// offered or running, a dot stands at its upper right edge and nothing stands under the message box. It is a view of its
+/// own so the reading that repeats every second while an update runs redraws the gear alone, not the whole app.
+struct PhoneSettingsButton: View {
+    let session: ReadOnlySession
+    let open: () -> Void
+
+    var body: some View {
+        let notice = session.programUpdates?.notice
+        Button(action: open) {
+            PhoneSymbol.settings.image
+                .overlay(alignment: .topTrailing) { if notice != nil { PhoneNoticeDot().offset(x: 5, y: -4) } }
+        }
+        .accessibilityLabel(PhoneMessages.phoneCommonSettings())
+        // INF-2820 piece 2: with the computer button gone, Settings' value gives the computer shown and the reach line's
+        // words, which keep the time it went out of reach that the button gave VoiceOver.
+        .accessibilityValue([PhoneMessages.phoneSettingsComputerSummary(computer: session.mac.name, reach: session.reachLine), notice]
+            .compactMap(\.self).joined(separator: ", "))
+        .accessibilityIdentifier("phone-settings")
+        .keyboardShortcut(",", modifiers: .command)
+    }
+}
+
 /// INF-623: the programs the crew runs, updated from the phone as from the desktop's notice (docs/ios.md, "Updating the
-/// programs the crew runs"). Under the message box a line counts the updates while any is offered or runs, and the
-/// computer's page in Settings always shows the row; Update on either opens "Update N computers?" with the computers and
-/// their programs, whose own Update runs each program's updater on its computer and shows each step as it moves.
+/// programs the crew runs"). The computer's page in Settings always shows this row; Update opens "Update N computers?"
+/// with the computers and their programs, whose own Update runs each program's updater on its computer and shows each
+/// step as it moves.
 struct PhoneProgramUpdatesControls: View {
     let session: ReadOnlySession
-    /// The row on the computer's page in Settings, or the line under the message box.
-    var row = false
     @State private var open = false
 
     private var updates: PhoneProgramUpdates? { session.programUpdates }
-    private var shownUnderBox: Bool { updates.map { $0.offeredPrograms > 0 || $0.running } ?? false }
 
     var body: some View {
-        Group {
-            if row { rowView.readingProgramUpdates(session) } else if shownUnderBox { lineView }
-        }
-        .sheet(isPresented: $open) {
-            PhoneProgramUpdatesSheet(session: session) { open = false }
-        }
-    }
-
-    private var lineView: some View {
-        VStack(spacing: PhoneTheme.space2) {
-            if let updates {
-                Text(updates.offeredPrograms > 0
-                     ? PhoneMessages.updateProgramsAvailable(count: updates.offeredPrograms) : updates.subline)
-                    .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
-                    .frame(maxWidth: .infinity).multilineTextAlignment(.center)
-                    .accessibilityIdentifier("program-updates-line")
+        rowView.readingProgramUpdates(session)
+            .sheet(isPresented: $open) {
+                PhoneProgramUpdatesSheet(session: session) { open = false }
             }
-            PhoneChoiceRow {
-                Button(PhoneMessages.updateProgramsUpdate()) { open = true }
-                    .buttonStyle(PhoneChoiceStyle(.secondary)).accessibilityIdentifier("program-updates-open")
-            }
-        }
     }
 
     private var rowView: some View {
@@ -63,8 +65,7 @@ struct PhoneProgramUpdatesControls: View {
 
 extension View {
     /// INF-623: reads the programs the crew runs on reaching the computer, then every second while an update runs and
-    /// every minute otherwise. The message box carries it, since the line under it is drawn only once a reading offers an
-    /// update: a modifier on an empty Group reaches no view, so a reading there would never run.
+    /// every minute otherwise. The message box carries it, so the gear's dot shows with no visit to Settings.
     func readingProgramUpdates(_ session: ReadOnlySession) -> some View {
         modifier(PhoneProgramUpdatesReading(session: session))
     }

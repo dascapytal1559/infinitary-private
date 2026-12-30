@@ -969,7 +969,11 @@ It reads each installed program's newest release at most every 4 hours, keeping 
 The first mate's computer answers its own; a computer that lists `program-updates` answers the home's `inf:program-update:facts` and `inf:program-update:run` (`src/shared/contract-changes/program-updates.md`), and one that does not is listed with "Update Infinitary there first".
 
 A program has an update while its version is older than its newest release or than the oldest Infinitary drives (`offers`, `src/core/programUpdates/programUpdates.ts`).
-While any computer has one, a notice beside the update indicator in the top bar, the Programs the crew runs row in Settings -> General and the phones' home update view show "Update N computers?" with a Computer and Programs table, and Update asks for every offered program on every computer (`inf:program-updates:status`, `inf:program-updates:update`).
+While any computer has one,
+a notice beside the update indicator in the top bar,
+the Programs the crew runs row in Settings -> General and the computer's page in the phones' Settings show "Update N computers?" with a Computer and Programs table,
+and Update asks for every offered program on every computer (`inf:program-updates:status`,
+`inf:program-updates:update`).
 The command `updates.programs` opens the notice from the keyboard.
 A Claude account row that says its Claude Code is too old offers Update for the first mate's computer's copy in the same place.
 

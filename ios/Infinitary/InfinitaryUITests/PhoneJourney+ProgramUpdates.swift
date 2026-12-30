@@ -6,18 +6,20 @@ extension PhoneJourney {
     /// models or harnesses updated ... we get an update notice and we can click update directly". The test home offers
     /// Claude Code and Antigravity CLI one release behind on its own computer and on Build Mac, whose agy updater fails,
     /// and Old Mac runs an Infinitary too old to be asked (tests/helpers/phoneProgramUpdates.ts). A phone opening on
-    /// that home counts the updates under the message box with no visit to Settings, the computer's row reads the list
-    /// when it opens, its Update opens "Update 2 computers?", whose Update asks both computers, shows the programs
-    /// updating and then each result, and the line under the message box counts what is left.
+    /// that home counts the updates on the Settings button with no visit to Settings, and on the computer's row there; the
+    /// computer's page reads the list when it opens, its Update opens "Update 2 computers?", whose Update asks both
+    /// computers, shows the programs updating and then each result, and the button and the row count what is left.
+    /// INF-1516: "The placement of this update button is awful", so with four updates offered nothing opens them from
+    /// under the message box.
     func programUpdatesChecks() async throws {
         app.terminate()
         _ = try await home("program-updates", body: "offered")
         try await launchPhoneApp(app)
         reach("Live")
-        let line = app.staticTexts["program-updates-line"]
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", "4 program updates available"), object: line, timeout: 20),
-                       .completed, app.debugDescription)
-        picture("program-updates-line-offered")
+        programUpdatesNoticed("4 program updates available")
+        XCTAssertFalse(app.buttons["program-updates-open"].exists, app.debugDescription)
+        verifyPhoneComposerBounds(app: app)
+        picture("program-updates-dot-offered")
         computerDetails(repeatDiscarded: false)
         let status = app.staticTexts["program-updates-status"]
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", "4 program updates"), object: status, timeout: 20),
@@ -63,17 +65,30 @@ extension PhoneJourney {
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", "1 program update"), object: status, timeout: 20),
                        .completed, app.debugDescription)
         closeComputerDetails(repeatDiscarded: false)
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", "1 program update available"), object: line, timeout: 20),
-                       .completed, app.debugDescription)
+        programUpdatesNoticed("1 program update available")
         verifyPhoneComposerBounds(app: app)
-        picture("program-updates-line")
-        // Back to a computer with no program installed: the row says so, and the line under the message box leaves.
+        picture("program-updates-dot")
+        // Back to a computer with no program installed: its page says so, and the button and the row stop counting.
         _ = try await home("program-updates", body: "")
         computerDetails(repeatDiscarded: false)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@",
                                                          "No computer has Claude Code, Antigravity CLI or Codex CLI installed."),
                                              object: status, timeout: 20), .completed, app.debugDescription)
         closeComputerDetails(repeatDiscarded: false)
-        XCTAssertTrue(line.waitForAbsence(timeout: 20), app.debugDescription)
+        programUpdatesNoticed(nil)
+    }
+
+    /// The Settings button's value and the computer's row in Settings both say `words`, or neither counts an update.
+    private func programUpdatesNoticed(_ words: String?) {
+        let said = words.map { NSPredicate(format: "value ENDSWITH %@", " · Live, " + $0) } ?? NSPredicate(format: "value ENDSWITH %@", " · Live")
+        XCTAssertEqual(waitForPhonePredicate(said, object: settingsButton, timeout: 20), .completed, app.debugDescription)
+        openSettingsList()
+        showFirstMateSide()
+        let row = app.buttons["phone-settings-computer"]
+        XCTAssertTrue(row.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(row.label.contains(words ?? "Live"), row.label)
+        if words == nil { XCTAssertFalse(row.label.contains("program update"), row.label) }
+        tapOnPhone(app.buttons["close-phone-settings"], repeatDiscarded: false)
+        XCTAssertTrue(row.waitForAbsence(timeout: 10), app.debugDescription)
     }
 }

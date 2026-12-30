@@ -25,6 +25,20 @@ struct PhoneProgramUpdatesTests {
             == #"{"computers":[{"deviceId":null},{"deviceId":"3c30dea7-ae53-4787-978c-b0941411adfe"}]}"#)
     }
 
+    /// INF-1516, the captain's pick for where the phone says so: "A dot on the gear", with the count in words on the
+    /// computer's row in Settings, while an update is offered or runs and at no other time.
+    @Test func theGearAndTheComputersRowSayWhatIsOfferedOrRunningAndOtherwiseNothing() throws {
+        var updates = try JSONDecoder().decode(PhoneProgramUpdates.self, from: Data(answered.utf8))
+        #expect(updates.notice == "3 program updates available")
+        for computer in updates.computers.indices {
+            for program in updates.computers[computer].programs.indices { updates.computers[computer].programs[program].offered = false }
+        }
+        updates.computers[0].programs[0].step = "updating"
+        #expect(updates.notice == "Updating…")
+        updates.computers[0].programs[0].step = "updated"
+        #expect(updates.notice == nil)
+    }
+
     /// An updater that finished and left the version where it was says so, never "Updated to".
     @Test func anUpdaterThatChangedNothingSaysSo() {
         let row = PhoneProgramUpdates.Program(program: "codex-cli", name: "Codex CLI", version: "0.178.0", newest: "0.179.0",

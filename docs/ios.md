@@ -2188,11 +2188,29 @@ on a computer the phone test home stands in for (`tests/helpers/phoneHomeUpdate.
 ### Updating the programs the crew runs
 
 The phone reads and updates the programs the crew runs on every computer through the same requests as the desktop's notice (`docs/devices.md`, "Updating the programs the crew runs"), where the computer's welcome lists `program-updates` (`homeProgramUpdates`).
-The line under the message box counts the program updates while any is offered or one runs, with Update; the computer's page in Settings always shows the Programs the crew runs row, with Update while any computer lists a program (`PhoneProgramUpdatesControls`, `PhoneProgramUpdatesViews.swift`).
+While any update is offered or one runs,
+a small accent dot stands at the Settings button's upper right edge on every screen that shows it,
+and the button's accessibility value adds the count after the computer and its reach (`PhoneSettingsButton`,
+`PhoneProgramUpdatesViews.swift`).
+The computer's row in Settings then counts them in the accent after a dot,
+such as "4 program updates available",
+in place of the reach words,
+which stay on the line under the bar and on the computer's page;
+while the last updates run it says Updating….
+Both read the one rule in `PhoneProgramUpdates.notice`.
+Nothing about these updates stands under the message box: that place is the update of Infinitary on the computer ("Updating the computer").
+The computer's page always shows the Programs the crew runs row, with Update while any computer lists a program (`PhoneProgramUpdatesControls`).
 Update opens "Update 2 computers?" in a sheet as tall as its content: a row per computer with each listed program's versions and where its update stands, a computer too old to say which it runs asking for Infinitary there first, then Not now and Update, which are Escape and Return from a keyboard (`PhoneProgramUpdates`, `PhoneProgramUpdates.swift`).
-The message box holds that reading, so the line appears without a visit to Settings: the phone reads the list as it reaches the computer, then once a minute, and every second while an update runs (`readingProgramUpdates`).
+The message box holds that reading,
+so the dot appears without a visit to Settings:
+the phone reads the list as it reaches the computer,
+then once a minute,
+and every second while an update runs (`readingProgramUpdates`).
 The phone test home answers every `inf:program-updates:*` request itself (`tests/helpers/phoneProgramUpdates.ts`), so a phone check never reads the release sites or runs the updaters of the programs its Mac has installed; it answers a computer with no program installed until a part asks for its list of offered updates.
-The `talk-drafts` part opens the phone on that list and reads the line under the message box, opens the list from the computer's row, updates both computers with one failing, and reads the line again after (`PhoneJourney+ProgramUpdates.swift`).
+The `talk-drafts` part opens the phone on that list and reads the count on the Settings button and the computer's row,
+opens the list from the computer's page,
+updates both computers with one failing,
+and reads the count again after (`PhoneJourney+ProgramUpdates.swift`).
 
 ### Changes show at the tap
 
