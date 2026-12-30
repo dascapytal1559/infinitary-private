@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-status-dot-shapes",
+      "kind": "improvement",
+      "title": "Shapes on the small status dot",
+      "body": "The small dots beside rows now differ by shape as well as color on the desktop and the iPhone, a batch waiting for you shows your violet, and a failing automation or two first mates answering as one no longer look fine.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -85,6 +85,8 @@ export const HELPER_EXPORTS: readonly string[] = [
   "automationNextShort",
   "automationNextWords",
   "automationRuleTitle",
+  "automationStateTone",
+  "automationStateWords",
   "automationWhenWords",
   "checksCount",
   "checksCountList",

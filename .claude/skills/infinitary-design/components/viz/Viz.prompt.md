@@ -41,7 +41,8 @@ A literal color is fine where no token would say more - a photograph's palette, 
 
 ## State colors
 
-Where a mark carries status, it speaks `StatusDot`'s language, so a figure and the app's chrome say the same thing the same way:
+Where a mark carries status, it takes the app's status colors, so a figure and the app's chrome say the same thing in one color.
+A figure's mark has room for its own shape and a tick or cross in it, so it stays round where the 6px `StatusDot` draws a diamond:
 
 - `ok` - filled `--ok`
 - `running` - an `--accent` ring, unfilled

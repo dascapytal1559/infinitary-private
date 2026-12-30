@@ -105,7 +105,7 @@ Each value left out keeps what the app draws without it, so a theme of colors al
   A look that sets lines or lowers the glow takes away what shows a field, so field outlines and the focus ring are then drawn in the text color, faded no further than 3:1.
   Quiet text and the bar are moved in lightness only, and every move is named in `moved`, which the first mate passes on.
 - **What it never moves.**
-  Status dots, radio buttons and switch thumbs stay round.
+  Status dots keep their shapes, and radio buttons and switch thumbs stay round.
   Spacing, the lines between panels, background pictures and style sheets are not part of a theme.
 - **How it draws.**
   Each value is a custom property of its own (`LOOK_INPUTS`), which the token sheets read with today's value as the fallback, such as `calc(16px * var(--corners, 1))`.

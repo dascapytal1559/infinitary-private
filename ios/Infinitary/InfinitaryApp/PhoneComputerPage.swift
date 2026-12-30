@@ -8,8 +8,7 @@ struct PhoneReach: View {
     var body: some View {
         (oneLine ? AnyLayout(HStackLayout(spacing: PhoneTheme.space2)) : AnyLayout(VStackLayout(spacing: 2))) {
             HStack(spacing: PhoneTheme.space2) {
-                Circle().fill(session.reach == "in-reach" ? PhoneTheme.accent : PhoneTheme.warning)
-                    .frame(width: 6, height: 6).accessibilityHidden(true)
+                PhoneDot(tone: session.reach == "in-reach" ? .ok : .warn, size: 6)
                 Text(session.reachWords).accessibilityIdentifier("contact")
             }
             if let time = session.reachTime { Text(PhoneMessages.phoneReachSince(time: time)) }

@@ -71,6 +71,10 @@
   background: var(--warn);
 }
 
+.fm-devices-dot[data-tone="danger"] {
+  background: var(--danger);
+}
+
 .fm-devices-tailscale-actions {
   display: flex;
   flex-wrap: wrap;

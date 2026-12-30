@@ -26,13 +26,25 @@ export type StatusDotProps = {
   style?: React.CSSProperties;
 };
 
-const fills: Record<Exclude<StatusDotTone, "ring">, string> = {
-  ok: "var(--ok)",
-  warn: "var(--warn)",
-  danger: "var(--danger)",
-  idle: "var(--idle)",
-  busy: "var(--hot)",
-  captain: "var(--captain)",
+const disc = (color: string) => <circle cx="8" cy="8" r="6.6" fill={color} />;
+
+const hollow = <circle cx="8" cy="8" r="5.3" fill="none" stroke="var(--fg-3)" strokeWidth="2.6" />;
+
+/**
+ * Each tone's shape in a 16-unit box, so no dot rests on its color alone:
+ * --warn and --hot are one ember, and only the shape tells them apart. Under
+ * 10px a ring, a disc and a diamond are the only shapes that stay distinct;
+ * a finer mark blurs. The danger diamond's points pass the box's edge, so it
+ * reads as large as the disc.
+ */
+const shapes: Record<StatusDotTone, React.ReactNode> = {
+  ok: disc("var(--ok)"),
+  captain: disc("var(--captain)"),
+  busy: disc("var(--hot)"),
+  idle: hollow,
+  ring: hollow,
+  warn: <path d="M8 1.9 14.1 8 8 14.1 1.9 8z" fill="none" stroke="var(--warn)" strokeWidth="2.6" />,
+  danger: <path d="M8 -.8 16.8 8 8 16.8-.8 8z" fill="var(--danger)" />,
 };
 
 /**
@@ -46,7 +58,6 @@ export function StatusDot({
   focusable = false,
   style,
 }: StatusDotProps) {
-  const ring = tone === "ring";
   const rest = useRestLabel(focusable && nativeTitle ? label : undefined, { fact: true });
   return (
     <span
@@ -60,13 +71,19 @@ export function StatusDot({
         display: "inline-block",
         width: 6,
         height: 6,
-        borderRadius: "50%",
         flexShrink: 0,
-        boxSizing: "border-box",
-        background: ring ? "transparent" : fills[tone],
-        border: ring ? "1px solid var(--fg-2)" : "none",
         ...style,
       }}
-    />
+    >
+      <svg
+        viewBox="0 0 16 16"
+        width={6}
+        height={6}
+        aria-hidden="true"
+        style={{ display: "block", overflow: "visible" }}
+      >
+        {shapes[tone]}
+      </svg>
+    </span>
   );
 }

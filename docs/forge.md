@@ -3885,7 +3885,18 @@ and each answer reads every project (`src/core/batches/viewMoves.bounded.test.ts
 
 Collapsed, the panel's header says the open batch's state and how long it has held it ("checking 49m"; "merging 35m" once its checks passed with nothing holding it, counted from then ("A batch whose checks passed"); "waits for" and a task's key while it is ready to merge and that task's crewmate owes an answer to the captain's newer words, "Words to a change's crewmate"; for a hold, who has it: "repairing 5m", "rerun passed", "needs you 5m" or "held 5m", and "checking fix 12m" from the run's push while the crew has it and the early run with its fix still has checks running) and how many changes wait and are left out.
 Its first words are bright unless the crew has the hold, and its left-out count is bright while a left-out change needs the captain or no one, as every panel marks what needs the captain.
-A merging batch whose host failed a merge takes the warn color on its dot, and its details card says "Checks passed; merging since" a time, how many merges failed and the host's words for the last, though the app keeps trying (`stateFull`, `toneOf` in the panel's `words.ts`).
+A held batch's dot follows who has the hold:
+the captain's color while it waits for their approval,
+their answer on a card or a setting,
+busy while the crew has it,
+danger with no one on it,
+and warn for a rule where the project lives.
+A merging batch whose host failed a merge takes the warn tone on its dot,
+and its details card says "Checks passed;
+merging since" a time,
+how many merges failed and the host's words for the last,
+though the app keeps trying (`stateFull`,
+`toneOf` in the panel's `words.ts`).
 Open, it shows:
 
 - the open batch:
