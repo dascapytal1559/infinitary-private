@@ -220,10 +220,10 @@ describe("the command catalog", () => {
       "cards.minimize",
       "cards.minimize-all",
       "cards.show-all",
+      "cards.do-not-disturb",
       "cards.done",
       "cards.decline",
       "cards.maximize",
-      "cards.do-not-disturb",
       // INF-14427's plan: the shell opens the shown card's Share panel.
       "cards.share",
       // INF-14427's plan: the shell opens the shown card's From the link view.

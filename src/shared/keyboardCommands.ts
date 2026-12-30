@@ -13,11 +13,10 @@ import {
   type WindowCommandRunner,
 } from "./keyboardCommandShape.ts";
 import {
-  DO_NOT_DISTURB_COMMAND,
+  CARD_COMMANDS,
   KNOWLEDGE_SETTINGS_COMMAND,
   PROGRAM_NOTICE_COMMAND,
   PROJECT_GROUPING_COMMAND,
-  SHOW_ALL_COMMAND,
 } from "./keyboardForkCommands.ts";
 import { MESSAGE_FIELD_COMMANDS } from "./keyboardMessageCommands.ts";
 
@@ -581,7 +580,7 @@ export const KEYBOARD_COMMANDS = {
     risk: "view",
     keys: [{ key: "m", meta: true, alt: true, shift: true }],
   },
-  ...SHOW_ALL_COMMAND,
+  ...CARD_COMMANDS,
   "cards.done": {
     get label() {
       return m.commandCardsDone();
@@ -623,7 +622,6 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCardsMaximizeWords());
     },
   },
-  ...DO_NOT_DISTURB_COMMAND,
   // Share in the card's menu (docs/card-links.md, "The Share panel"): opens the shown card's Share panel. INF-15064
   // gives it ⇧⌘S once Share moved into the ⋯ menu, a key no other command, preset or system key holds.
   "cards.share": {

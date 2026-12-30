@@ -19,7 +19,7 @@ function chosenByName(label: () => string, words: () => string, risk: CommandRis
   } as const satisfies KeyboardCommand;
 }
 
-export const SHOW_ALL_COMMAND = {
+export const CARD_COMMANDS = {
   // Every card put aside comes back that the project focus lets through, and
   // the card view stays as set.
   "cards.show-all": {
@@ -35,9 +35,6 @@ export const SHOW_ALL_COMMAND = {
     risk: "view",
     keys: [],
   },
-} as const satisfies Record<string, KeyboardCommand>;
-
-export const DO_NOT_DISTURB_COMMAND = {
   // The moon in the card's head (docs/renderer.md, "Do not disturb"): turns it on and off.
   "cards.do-not-disturb": {
     get label() {
