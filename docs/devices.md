@@ -1864,7 +1864,7 @@ so each file's size and SHA-256 are those of the bytes that crossed,
 which the full copy then names;
 a file gone since it was listed crosses empty,
 and the stream's next change of it says it went.
-A file that stands but cannot be read, or copied because the home's disk is full, fails the full copy or the change instead (`readStanding`, `src/core/storage/packedSessions.ts`):
+A file other than a database that stands but cannot be read, or copied because the home's disk is full, fails the full copy or the change instead (`readStanding`, `src/core/storage/packedSessions.ts`):
 the copy keeps what it has, the home logs why, and the order is asked again as any that fails.
 A closed task's conversation that was compressed or written back since it was listed crosses in the form it has now (`followForm`, `docs/task-retention.md`, "Closed conversations, compressed").
 A copy keeps the form that went until it has answered for the one that came, so a takeover at any moment opens the conversation, and a part file never crosses.
