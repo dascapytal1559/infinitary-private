@@ -2,9 +2,10 @@
  * The level of each card the app itself writes when it has a button
  * (`cardLevelOf` in cardLevel.ts; docs/card-authoring.md, "An app card's
  * level"). "high": work is stopped until the person acts. "normal": the app
- * asks for something while work goes on, so only its task's own rank makes it
- * High. No row is urgent: the app never wakes anyone. One without a button is
- * a note and needs no row, whatever its id.
+ * asks for something while work goes on, so only its task's own rank, or for a
+ * run card a more pressing card it lists (stackRanks.ts), makes it High. No row
+ * is urgent: the app never wakes anyone. One without a button is a note and
+ * needs no row, whatever its id.
  *
  * Keys are the start of a card's id, and the longest that fits wins, so a
  * kind with ids of its own under another's (`card-auth-account-`) needs a row

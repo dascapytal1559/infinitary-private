@@ -256,7 +256,7 @@ export function withHostAnswerer(card: Card): Card {
 
 /**
  * An app card as `CardService.put` takes it. A test refuses here a kind with
- * a button that has not chosen its label (`checkAppCard`). A saved card comes
+ * a button and no High or Normal row (`checkAppCard`). A saved card comes
  * back through `withHostAnswerer` alone, so an older one is never refused.
  */
 export function hostCardGoingUp(card: Card): Card {

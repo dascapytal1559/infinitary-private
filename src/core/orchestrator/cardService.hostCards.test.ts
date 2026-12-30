@@ -517,9 +517,9 @@ describe("host cards", () => {
     cards.dispose();
   });
 
-  // Same ask: a new kind of app card chooses Attention or Decision on purpose,
-  // so one that has not is refused as a test raises it (`hostCardGoingUp`).
-  it("refuses an app card with a button whose kind chose no label", () => {
+  // Same ask: a new kind of app card is given High or Normal on purpose,
+  // so one with no row is refused as a test raises it (`hostCardGoingUp`).
+  it("refuses an app card with a button whose kind has no level", () => {
     const { make } = setup();
     const cards = make();
     const moon = {

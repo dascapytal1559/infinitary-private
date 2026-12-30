@@ -72,13 +72,14 @@ two for Urgent, one for High, none for Normal (FORK.md, "One level on every card
 | level | which cards | what a computer posts |
 |---|---|---|
 | **Urgent** | its author marked it (`Card.priorityCard`), which only the first mate may | a notification with sound |
-| **High** | its author marked it (`Card.highCard`, any author's `high: true`); or it has a button and its task ranks High or Urgent; or it is an app card with a button whose row says High | a notification without sound |
+| **High** | its author marked it (`Card.highCard`, any author's `high: true`); or it has a button and its task ranks High or Urgent; or it is an app card with a button whose row says High; or it is a run card listing a card that is High or Urgent | a notification without sound |
 | **Normal** | every other card, and every ended one | nothing, unless the person chose Every card |
 
 The computer sends the level above Normal on the card (`Card.level`),
 and every view reads it through `cardLevel`.
 A card's task is the one its place in the stack already ranks by (`StackOrder`),
-so a task's new priority changes its waiting cards' level at once.
+so a task's new priority changes the level of its cards with a button at once.
+A card with no button takes nothing from its task.
 The words that tell an author when to mark a card are `CARD_PARAMS.priority` and `CARD_PARAMS.high` (`src/core/prompts/cardContract.ts`).
 
 Inside one kind of card, High comes before Normal; an Urgent card comes before every other (`compareStack`, `src/shared/cards.ts`).
@@ -90,7 +91,9 @@ Inside one kind of card, High comes before Normal; an Urgent card comes before e
 - **High:** a sign-in, no allowance left, a stuck, failed or refused task, a paused or failed first mate, a message that got no answer, and a secret or an integration's action a task waits on.
 - **Normal:** a change the first mate proposes in Settings, a project, a computer, a plugin or a runbook, an app update, and any other offer.
 
-None is Urgent, and an app card about a High or Urgent task is High whatever its row says.
+None is Urgent.
+An app card with a button about a High or Urgent task is High whatever its row says.
+A run card is High when a card it lists is High or Urgent, since that card is off the stack (`stackRanks`).
 A new kind of app card chooses its level on purpose: every test refuses one with a button and no row (`checkAppCard`, `tests/helpers/appCardsChoose.ts`), and in the running app it is Normal.
 What the app does with its own cards and the words agents read still go by who wrote the card (`cardPresentation`).
 A phone built before levels reads an app card with a button and no `Card.workGoesOn` as Attention,

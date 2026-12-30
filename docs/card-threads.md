@@ -192,7 +192,7 @@ Inside a band, High cards come before Normal ones, then cards about more urgent 
 So an app's Normal decision stays ahead of a crewmate's High one.
 The urgency is the task rank of the work a card asks about (`stackRanks`, `src/core/orchestrator/stackRanks.ts`), 0 urgent to 3 low: a reviewer's finding card ranks by its builder (`reviewedTaskOf`), a first mate decision with no task by the most urgent task its newest emit named in `related` (`cardRelated`), a run card by its most urgent row's task, a host card several tasks share, such as a Secrets use card, by the most urgent task it lists (`TaskService.listedTasks`), and any other card by its own task; no task, or a task the record does not know, ranks normal (2), as the heavy-run line does.
 The core reads each rank from the task's row without composing its record (`rankRow`), so `compareStack` stays a pure function of what it is given, and no card carries its rank: the window, the list view, the overlay, the iPhone, the iPad and the phone widget keep the order the core sends.
-A run card is High when a row it lists is, since that row's own card is off the stack (`stackRanks`).
+A run card is High when a row it lists is High or Urgent, since that row's own card is off the stack (`stackRanks`).
 A task change that moves the order or a card's level, such as a priority change, pushes the stack again, and one that leaves both pushes nothing.
 That is checked once after the current turn's changes are in (`StackOrder`; task writes are frequent, INF-6958).
 The shown card stays shown at its new place, since `reconcileStack` keeps it by id; a Not until return and the first-launch note take a card priority above every band (`topPriority`), so they stay on top whatever the ranks.

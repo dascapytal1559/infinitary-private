@@ -32,9 +32,9 @@ const MADE_UP = [
 // refused.
 const MADE_UP_NUMBERED = /^(?:card-)?t\d/;
 
-// Every app card a test raises with a button must have chosen Attention or
-// Decision (src/shared/appCards.ts): a new kind, or one an upstream sync
-// brings, fails the tests that raise it until someone decides.
+// Every app card a test raises with a button needs a High or Normal row in
+// `APP_CARD_LEVELS` (src/shared/appCards.ts): a new kind, or one an upstream
+// sync brings, fails the tests that raise it until someone adds one.
 refuseUnlevelledAppCards(
   (id) => !MADE_UP.some((start) => id.startsWith(start)) && !MADE_UP_NUMBERED.test(id),
 );
