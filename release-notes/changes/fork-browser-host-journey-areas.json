@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-browser-host-journey-areas",
+      "reason": "Internal: a change to the browser host now asks for the test journeys that load it on its own, which no change to it did before. Nothing in the app changes."
+    }
+  ]
+}

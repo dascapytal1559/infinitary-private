@@ -1099,6 +1099,7 @@
         "!tests/release-workflows-public-admission.test.ts",
         "!tests/job-order-status.test.ts",
         "!tests/journey-status-git.test.ts",
+        "!tests/browser-host-bundle.test.ts",
         "!tests/linux-package-status.test.ts",
         "!tests/affected-journeys-git.test.ts",
         "!tests/chooser-base.test.ts",
