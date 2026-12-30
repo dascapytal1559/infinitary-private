@@ -64,6 +64,7 @@ Find subsystem owners in `docs/README.md` and reusable contracts in `primitives/
 | Topic | Read first |
 | --- | --- |
 | Tests, CI, what a branch requests | `docs/testing.md`, `docs/test-cohorts.md` |
+| Looking at a card body before showing it | `node fork/card-preview.mjs <body.html>`, no Vitest |
 | A journey or its stand-ins | `docs/e2e-contracts.md`; `docs/testing.md`, "A journey's own scenarios" |
 | Delivery, rigor, holds, named limits | `docs/delivery-rigor.md`, `docs/agents-reach.md` |
 | Layout, fences, sharp edges already paid for | `docs/architecture.md` |
