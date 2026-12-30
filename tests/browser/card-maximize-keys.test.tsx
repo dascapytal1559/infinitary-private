@@ -5,6 +5,7 @@ import { EDGE_KEY_STEP } from "../../src/renderer/src/app/stage/CardEdges";
 import { CARD_DRAG_MIN } from "../../src/renderer/src/cards/cardGeometry";
 import {
   CARD_MENU_LABEL,
+  DO_NOT_DISTURB_LABEL,
   MAXIMIZE_LABEL,
   PUT_ASIDE_LABEL,
   RESTORE_LABEL,
@@ -60,6 +61,9 @@ test("a card maximizes from the keyboard, keeps Tab round it and its pager, and 
   // Section: Tab and Shift+Tab go round the card and its pager.
   (control(PUT_ASIDE_LABEL) as HTMLElement).focus();
   await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  // The fork's moon stands between the size control and the minus (the captain's pick on INF-1341).
+  await expect.poll(() => focused() === control(DO_NOT_DISTURB_LABEL)).toBe(true);
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
   await expect.poll(() => focused() === control(RESTORE_LABEL)).toBe(true);
   // The card's ⋯ menu, holding Find in this card and Share, stands just before Maximize (INF-15064).
   await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
@@ -75,6 +79,8 @@ test("a card maximizes from the keyboard, keeps Tab round it and its pager, and 
   await expect.poll(() => focused() === control(CARD_MENU_LABEL)).toBe(true);
   await userEvent.keyboard("{Tab}");
   await expect.poll(() => focused() === control(RESTORE_LABEL)).toBe(true);
+  await userEvent.keyboard("{Tab}");
+  await expect.poll(() => focused() === control(DO_NOT_DISTURB_LABEL)).toBe(true);
   await userEvent.keyboard("{Tab}");
   await expect.poll(() => focused() === control(PUT_ASIDE_LABEL)).toBe(true);
 

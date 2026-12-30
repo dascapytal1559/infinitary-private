@@ -8,6 +8,9 @@ import * as m from "@shared/i18n/messages.generated";
 export const MAXIMIZE_LABEL = m.uiCardMaximize();
 export const RESTORE_LABEL = m.uiCardRestore();
 
+/** The moon after the size control, while it is off (`CardSize.tsx`). */
+export const DO_NOT_DISTURB_LABEL = m.uiCardDoNotDisturb();
+
 /** The card's ⋯ menu before the size control (`CardMenu.tsx`). */
 export const CARD_MENU_LABEL = m.cardShareMenu();
 

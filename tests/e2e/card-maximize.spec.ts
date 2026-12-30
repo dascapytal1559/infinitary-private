@@ -5,6 +5,7 @@ import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import {
   CARD_MENU_LABEL,
+  DO_NOT_DISTURB_LABEL,
   MAXIMIZE_LABEL,
   PUT_ASIDE_LABEL,
   RESTORE_LABEL,
@@ -200,8 +201,11 @@ test("a card maximizes into the window and comes back with its page, answers, re
     });
 
     await test.step("Tab and Shift+Tab go round the card and its pager", async () => {
-      // INF-1879 places the one minus after Maximize, retaining the whole focus round.
+      // INF-1879 places the one minus after Maximize, retaining the whole focus round. The fork's moon stands between
+      // them (the captain's pick on INF-1341: "at the top of the card, beside Maximize").
       await pressKey(sizeControl(page, PUT_ASIDE_LABEL), "Shift+Tab");
+      await expect(sizeControl(page, DO_NOT_DISTURB_LABEL)).toBeFocused();
+      await page.keyboard.press("Shift+Tab");
       await expect(sizeControl(page, RESTORE_LABEL)).toBeFocused();
       // The card's ⋯ menu, holding Find in this card and Share, stands just before Maximize (INF-15064).
       await page.keyboard.press("Shift+Tab");
@@ -221,6 +225,8 @@ test("a card maximizes into the window and comes back with its page, answers, re
       await expect(sizeControl(page, CARD_MENU_LABEL)).toBeFocused();
       await page.keyboard.press("Tab");
       await expect(sizeControl(page, RESTORE_LABEL)).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(sizeControl(page, DO_NOT_DISTURB_LABEL)).toBeFocused();
       await page.keyboard.press("Tab");
       await expect(sizeControl(page, PUT_ASIDE_LABEL)).toBeFocused();
     });
