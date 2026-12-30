@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-linux-removal-told-as-it-goes",
+      "kind": "fix",
+      "title": "A large folder's removal is told as it goes on Linux",
+      "body": "When Infinitary runs on Linux, it hears of a large folder being removed while the removal goes on, instead of hearing of no change until all of it has been read.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

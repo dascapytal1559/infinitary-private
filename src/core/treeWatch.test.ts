@@ -18,15 +18,15 @@ afterEach(() => {
   for (const watcher of open.splice(0)) watcher.close();
 });
 
-type Heard = { names: Set<string>; anything: number; errors: string[] };
+/** `names` holds when each path was first named, in milliseconds of `performance.now()`. */
+type Heard = { names: Map<string, number>; errors: string[] };
 
 function watched(dir: string, apart?: boolean): Heard {
-  const heard: Heard = { names: new Set(), anything: 0, errors: [] };
+  const heard: Heard = { names: new Map(), errors: [] };
   const watcher = watchTree(
     dir,
     (abs) => {
-      heard.anything += 1;
-      if (abs !== null) heard.names.add(abs);
+      if (abs !== null && !heard.names.has(abs)) heard.names.set(abs, performance.now());
     },
     apart === undefined ? {} : { apart },
   );
@@ -70,7 +70,7 @@ describe.each([
     // Written after the rest, so the watch named whatever it would of them first.
     await heardWrite(heard, join(dir, "panel", "src", "panel.tsx"));
 
-    const inSkipped = [...heard.names]
+    const inSkipped = [...heard.names.keys()]
       .map((abs) => relative(dir, abs).split(sep))
       .filter((parts) => parts.includes("node_modules") || parts.includes(".git"));
     expect(inSkipped).toEqual([]);
@@ -89,7 +89,7 @@ describe.each([
 });
 
 describe.runIf(process.platform === "linux")("a tree watch on Linux", () => {
-  it("keeps the main thread's turns while a folder of 20,000 entries is removed", async () => {
+  it("names a folder of 20,000 entries while it is removed, and keeps the main thread's turns", async () => {
     const dir = scratchDir("infinitary-tree-watch-");
     const big = join(dir, "big");
     for (let folder = 0; folder < 200; folder++) {
@@ -108,16 +108,21 @@ describe.runIf(process.platform === "linux")("a tree watch on Linux", () => {
       longest = Math.max(longest, now - last);
       last = now;
     }, 10);
+    const removed = () => [...heard.names].filter(([abs]) => abs.startsWith(big));
+    const from = performance.now();
     try {
-      const before = heard.anything;
       await rm(big, { recursive: true });
-      await vi.waitFor(() => expect(heard.anything).toBeGreaterThan(before), { timeout: 10_000 });
+      await vi.waitFor(() => expect(removed()).not.toEqual([]), { timeout: 10_000 });
       // Node's watch goes over its list for seconds after the removal is first named.
       await new Promise((resolve) => setTimeout(resolve, 2_000));
     } finally {
       clearInterval(tick);
     }
     expect(longest).toBeLessThan(1_000);
+    // INF-1513: Node reads the whole removal in one turn of the watch's thread, 12 s on a slow
+    // machine, and the thread told nothing until that turn ended, so every name came at its end.
+    const waits = removed().map(([, at]) => at - from);
+    expect(Math.min(...waits)).toBeLessThan(Math.max(...waits) / 2);
     expect(heard.errors).toEqual([]);
   }, 60_000);
 });
