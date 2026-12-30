@@ -27,9 +27,10 @@ struct PhoneMateMark: View {
                 if offered {
                     Button { Task { await session.interruptFirstmate() } } label: {
                         Image(systemName: "xmark").font(.system(size: 8.5, weight: .bold)).foregroundStyle(PhoneTheme.secondary)
-                            // The 44 points end where the words begin, 8 past the mark, so a tap on the words still opens
-                            // the Conversation; the cross keeps the mark's own middle, 6 points off the target's.
-                            .padding(.leading, 12).frame(width: 44, height: 44).contentShape(Rectangle())
+                            // iOS draws a half-height sheet, such as the Conversation, at about 96%, so 46 points leave the
+                            // 44 a finger needs there. They end where the words begin, 8 past the mark, so a tap on the
+                            // words still opens the Conversation; the cross keeps the mark's own middle, 7 off the target's.
+                            .padding(.leading, 14).frame(width: 46, height: 46).contentShape(Rectangle())
                     }.buttonStyle(.plain).padding(.trailing, -8)
                         .accessibilityLabel(PhoneMessages.commandFirstmateInterrupt()).accessibilityIdentifier(identifier)
                 }

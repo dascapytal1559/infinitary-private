@@ -1960,7 +1960,8 @@ on a card round and in the Conversation:
 while the computer offers it,
 the mark grows from 16 to 20 points and holds a still cross inside its turning hexagon.
 It always shows then, since a finger cannot rest on a line, and VoiceOver reads it as Interrupt your first mate.
-Its 44-point target ends where the line's words begin, so a tap on the words still opens the Conversation and a tap on the mark never does.
+Its target is 46 points, which leaves 44 in a half-height sheet, since iOS draws one at about 96%.
+It ends where the line's words begin, so a tap on the words still opens the Conversation and a tap on the mark never does.
 When two lines work, as in a call, only the newest carries it.
 Upright the message box holds no such button,
 since one there reads as a stop for the captain's own microphone,

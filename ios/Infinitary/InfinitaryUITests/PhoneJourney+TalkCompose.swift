@@ -457,7 +457,7 @@ extension PhoneJourney {
     }
 
     /// The captain's approved plan to put Stop on the first mate's own line: while a turn hangs the mark beside its words
-    /// is the button, 44 points that end where the words begin, with none in the box upright; on an iPhone's side, where
+    /// is the button, 44 points or more that end where the words begin, with none in the box upright; on an iPhone's side, where
     /// no line is drawn, the box holds it before Send; the Conversation's line has it too. A press keeps the draft and
     /// opens nothing, and the message waits marked Interrupted until Try again brings its answer.
     /// Data: the test home's mock first mate, which never answers these words the first time.
@@ -492,6 +492,7 @@ extension PhoneJourney {
         XCTAssertTrue(inConversation.waitForPresence(timeout: 15), "The Conversation's working line offers it too: \(app.debugDescription)")
         verifyInterruptTarget(inConversation, before: app.staticTexts.matching(identifier: "conversation-words")
             .matching(NSPredicate(format: "label BEGINSWITH 'Working'")).firstMatch)
+        waitForSteadyTarget(close)
         picture("interrupt-conversation")
         tapOnPhone(close)
         XCTAssertTrue(close.waitForAbsence(timeout: 10), app.debugDescription)
@@ -515,7 +516,7 @@ extension PhoneJourney {
 
     private func verifyInterruptTarget(_ button: XCUIElement, before words: XCUIElement) {
         XCTAssertEqual(button.label, "Interrupt your first mate")
-        XCTAssertEqual(button.frame.width, 44, accuracy: 0.5); XCTAssertEqual(button.frame.height, 44, accuracy: 0.5)
+        XCTAssertGreaterThanOrEqual(button.frame.width, 44); XCTAssertGreaterThanOrEqual(button.frame.height, 44)
         XCTAssertLessThanOrEqual(button.frame.maxX, words.frame.minX + 0.5, "A tap on the words never lands on it: \(button.frame), \(words.frame)")
         XCTAssertEqual(button.frame.midY, words.frame.midY, accuracy: 6, "It stands on the line's own row")
     }
