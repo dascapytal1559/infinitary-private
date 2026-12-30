@@ -1,7 +1,8 @@
 import * as m from "@shared/i18n/messages.generated";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Switch } from "../design";
 import { ROW_GAP, SettingRow } from "./settingRows";
+import { useSettingSave } from "./useSettingSave";
 
 /**
  * Settings → Intelligence → Live voice → Keep the sound of calls
@@ -9,32 +10,20 @@ import { ROW_GAP, SettingRow } from "./settingRows";
  * setting keeps no sound and answers no read, so no row shows for it.
  */
 export function CallSoundRow() {
-  const [on, setOn] = useState<boolean | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    let live = true;
-    window.infinitary.models.liveVoiceSound().then(
-      (kept) => live && setOn(kept.on),
-      () => {},
-    );
-    return () => {
-      live = false;
-    };
-  }, []);
-  if (on === null) return null;
+  const { value, error, refresh, save } = useSettingSave(() =>
+    window.infinitary.models.liveVoiceSound(),
+  );
+  useEffect(() => void refresh(), [refresh]);
+  if (value === null) return null;
 
-  const turn = (next: boolean) => {
-    setSaving(true);
-    setError(null);
-    window.infinitary.models
-      .setLiveVoiceSound(next)
-      .then(
-        (kept) => setOn(kept.on),
-        () => setError(m.settingsSaveFailed()),
-      )
-      .finally(() => setSaving(false));
-  };
+  const turn = (on: boolean) =>
+    void save(
+      () =>
+        window.infinitary.models.setLiveVoiceSound(on).catch(() => {
+          throw new Error(m.settingsSaveFailed());
+        }),
+      () => ({ on }),
+    );
   return (
     <div style={{ marginTop: ROW_GAP }}>
       <SettingRow
@@ -43,13 +32,7 @@ export function CallSoundRow() {
         description={m.settingsLiveVoiceSoundNote()}
         error={error}
         control={
-          <Switch
-            checked={on}
-            aria-label={m.settingsLiveVoiceSound()}
-            // Not disabled while the home answers: a disabled button drops the keyboard's focus.
-            off={saving}
-            onChange={turn}
-          />
+          <Switch checked={value.on} aria-label={m.settingsLiveVoiceSound()} onChange={turn} />
         }
       />
     </div>

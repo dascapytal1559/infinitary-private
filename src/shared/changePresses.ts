@@ -130,6 +130,7 @@ export const CHANGE_PRESSES: { [C in ViewInvokeChannel]?: PressClass<C> } = {
     shows: "working",
     why: "The guesses it shows or takes away are only on the first mate's computer",
   },
+  "inf:settings:live-voice:sound:set": { shows: "at-press", over: "saved view" },
   ...SETTINGS_CHANGE_PRESSES,
 };
 

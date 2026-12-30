@@ -177,11 +177,9 @@ test("keeps no sound on a new home, and turns on and off from Live voice", async
 
   keepSound()?.click();
   await expect.poll(() => keepSound()?.getAttribute("aria-checked")).toBe("true");
-  await expect.poll(() => keepSound()?.getAttribute("aria-disabled")).toBeNull();
   keepSound()?.click();
   await expect.poll(() => keepSound()?.getAttribute("aria-checked")).toBe("false");
-  expect(bridge.requests("inf:settings:live-voice:sound:set")).toEqual([
-    [{ on: true }],
-    [{ on: false }],
-  ]);
+  await expect
+    .poll(() => bridge.requests("inf:settings:live-voice:sound:set"))
+    .toEqual([[{ on: true }], [{ on: false }]]);
 });
