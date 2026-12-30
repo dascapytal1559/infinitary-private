@@ -60,10 +60,11 @@ describe("the record a move carries", () => {
 
 /**
  * INF-1126's approved plan: a call's sound stays on the first mate's own
- * computer, beside its words, which cross in the record's database.
+ * computer, beside its words, which cross in the record's database. What a
+ * copy holds is `keptJobsCopy.test.ts`'s.
  */
 describe("the sound of the person's calls in the record", () => {
-  it("crosses in a move, and is in no copy another computer keeps", () => {
+  it("crosses in a move", () => {
     const userData = scratchDir("infinitary-record-calls-");
     const sound = "calls/0b7e6a52-3c1d-4f7e-9a80-5d2f1c9e4b36.wav";
     mkdirSync(join(userData, "calls"));
@@ -71,7 +72,6 @@ describe("the sound of the person's calls in the record", () => {
     writeFileSync(join(userData, "private-sites.json"), "[]");
     const moved = listRecord(userData, null, { kinds: false }).map(({ path }) => path);
     expect(moved.filter(crossesInMove).sort()).toEqual([sound, "private-sites.json"]);
-    expect(recordLooksHere(recordPlaces(userData, null)).look([])).toEqual(["private-sites.json"]);
   });
 });
 
