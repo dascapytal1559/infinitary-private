@@ -196,7 +196,7 @@ struct MessageComposer: View {
                         // INF-3106 direction B: the keyboard-down circle before send, matching its 32 points.
                         .hidesKeyboardBefore(focused && messageContext.keyboardUp, diameter: 32, height: 48)
                     }
-                }
+                }.eraseToAnyView()
                     if session.call.on { PhoneCallRow(call: session.call).frame(maxWidth: compact ? 260 : .infinity) }
                     else if let other = session.call.elsewhere {
                         PhoneOtherCallRow(other: other, session: session).frame(maxWidth: compact ? 260 : .infinity)
