@@ -489,8 +489,8 @@
   },
   "call": {
     "iphone": {
-      "reads": 659,
-      "launches": 4
+      "reads": 1526,
+      "launches": 6
     },
     "ipad": {
       "reads": 573,
