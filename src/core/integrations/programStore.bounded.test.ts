@@ -48,7 +48,7 @@ const START = Date.UTC(2026, 10, 1, 12, 20);
 
 const hourEnd = (at: number) => (Math.floor(at / HOUR) + 1) * HOUR;
 
-it(`keeps no due word in a store, and no store lost without one, over every order of up to ${BOUND} steps`, async () => {
+const everyOrderFrom = async (first: Step) => {
   const root = scratchDir("infinitary-program-store-orders-");
   const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true });
   seedTask(tasks, { id: TASK, title: "Answer Lena", status: "idle" });
@@ -151,10 +151,16 @@ it(`keeps no due word in a store, and no store lost without one, over every orde
   };
 
   const extend = async (steps: readonly Step[]): Promise<void> => {
-    if (steps.length > 0) await run(steps);
+    await run(steps);
     if (steps.length < BOUND) for (const step of STEPS) await extend([...steps, step]);
   };
-  await extend([]);
-  // 8 + 64 + 512 orders.
-  expect(cases).toBe(584);
-});
+  await extend([first]);
+  // 1 + 8 + 64 orders, for each of the 8 first steps.
+  expect(cases).toBe(73);
+};
+
+// One test per first step: all 584 orders in one test ran past its 5 s limit on a loaded computer.
+it.each(STEPS)(
+  `keeps no due word in a store, and no store lost without one, over every order of up to ${BOUND} steps from %s`,
+  everyOrderFrom,
+);
