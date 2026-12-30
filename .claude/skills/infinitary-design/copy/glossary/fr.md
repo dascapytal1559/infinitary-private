@@ -50,6 +50,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | branch | branche | |
 | bring up to date | mettre à jour | "l’aura mise à jour"; never "rebaser" and never "conflit". |
 | browser (a web browser paired with the first mate) | navigateur | The button that pairs one is « Contrôler depuis un navigateur web », the feature's one name. |
+| Build (a task's stage) | Réalisation | The work itself, as a noun; a review of it or its checks is Check. |
 | builder (the crewmate whose change a review reads) | constructeur | The crewmate whose change a review reads; "le fournisseur du constructeur". |
 | built in place | construit sur place | |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | repère de cache | |
@@ -64,6 +65,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | certificate (the HTTPS certificate Tailscale gives a computer's name) | certificat | "certificat HTTPS", as the Tailscale rows already say. |
 | certificate log (public, where certificates are recorded) | journal de certificats | "journaux publics de certificats". |
 | Chat (card button) | Discuter | A verb, as buttons are; pages name it as the button shows. |
+| Check (a task's stage) | Vérification | Its checks or a review began. |
 | CI's queue (where a check run waits) | file de sa CI | As the app says it: « en attente dans la file de sa CI »; CI is feminine. |
 | claim (a recorded relationship) | affirmation | "Affirmation enregistrée". |
 | clipboard | presse-papiers | Where Copy value puts a secret's value. |
@@ -209,6 +211,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
 | phone | téléphone | |
 | plan | forfait | The word on a French bill. |
+| Plan (a task's stage) | Plan | Work that delivers an answer. |
 | planner / executor (the two models an Antigravity Orchestrator model pairs) | planificateur / exécutant | Masculine. |
 | plugin, extension (never said) | panneau | |
 | Point at | Désigner | The button; "désignez-la" in a sentence. |
@@ -275,6 +278,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | session, transcript (never said) | conversation | |
 | Set by your organization | Défini par votre organisation | Settings → General's heading on a managed computer. |
 | Settings | Réglages | As macOS French says it; macOS's own "System Settings" is "Réglages Système". |
+| Shipped (a task's stage) | Livrée | A finished task's stage; its status word stays Done. |
 | sign (a commit), signing key | signer, clé de signature | "commits signés". |
 | sign in / sign in again | se connecter / se reconnecter | |
 | sign-in | connexion | "votre connexion GitHub", "la connexion {place} de l’app". |

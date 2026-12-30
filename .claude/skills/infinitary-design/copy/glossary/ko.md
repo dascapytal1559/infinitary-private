@@ -47,6 +47,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | bring up to date | 최신 상태로 맞추다 | Replaces rebase and conflict; "conflicts with newer work" is 더 새로운 작업과 겹쳐요 |
 | browser (a web browser paired with the first mate) | 브라우저 | The button that pairs one is '웹 브라우저에서 조작', the feature's one name. |
 | budget (an account's spending budget) | 예산, 지출 예산 | An amount in US dollars per day, week or month; the menu item and command say 지출 예산. Kept apart from 사용 한도 (a plan's allowance). |
+| Build (a task's stage) | 구현 | The work itself, as a noun; a review of it or its checks is Check. |
 | builder (the crewmate whose change a review reads) | 빌더 | The crewmate whose change a review reads; 빌더의 제공자. |
 | built in place | 그 자리에서 만듦 | |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | 캐시 표시 | |
@@ -62,6 +63,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | certificate (the HTTPS certificate Tailscale gives a computer's name) | 인증서 | "HTTPS 인증서", as the Tailscale rows already say. |
 | certificate log (public, where certificates are recorded) | 인증서 로그 | "공개 인증서 로그". |
 | Chat (card button) | 채팅 | Pages name it as the button shows. |
+| Check (a task's stage) | 검사 | Its checks or a review began. |
 | CI's queue (where a check run waits) | CI 대기열 | As the app says it: "CI 대기열에서 대기 중". |
 | claim (recorded claim) | 주장 | "Recorded claim" is 기록된 주장 |
 | clipboard | 클립보드 | Where Copy value puts a secret's value. |
@@ -206,6 +208,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
 | phone | 휴대폰 | |
 | pin / unpin (a task) | 고정 / 고정 해제 | |
+| Plan (a task's stage) | 계획 | Work that delivers an answer. |
 | plan (a task's steps) | 계획 | "Why there was no plan" is 계획이 없었던 이유 |
 | plan (billing) | 요금제 | |
 | planner / executor (the two models an Antigravity Orchestrator model pairs) | 플래너 / 실행기 | Kept apart from a task's 계획. |
@@ -277,6 +280,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | session, transcript | (not used) | 대화 instead |
 | Set by your organization | 조직에서 설정함 | Settings → General's heading on a managed computer. |
 | Settings | 설정 | |
+| Shipped (a task's stage) | 전달됨 | A finished task's stage; its status word stays Done. |
 | sign (a commit), signing key | 서명, 서명 키 | "서명된 커밋" |
 | sign-in / sign in | 로그인 / 로그인하다 | Korean software uses 로그인 for both the noun and the verb |
 | squash (the host's merge method) | 스쿼시 | GitHub's Korean docs. |

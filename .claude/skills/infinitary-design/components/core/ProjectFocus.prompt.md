@@ -5,7 +5,7 @@ The bar's left group stops 12px short of the pill at rest, so its words never ru
 
 **The pill at rest.**
 A 26px pill with `--radius-pill`, a `--line-1` border and no fill; its name at `--text-sm` weight 500 in `--fg-2`, All projects or the focused project's name.
-After the name its counts in mono `--text-xs` `--fg-3`: the waiting ring in `--accent`, then the working dot in `--warn` for crew working now, then the idle dot in `--ok` for the rest of Working, each with its number, and nothing for a zero; the marks are the Tasks panel's.
+After the name its counts in mono `--text-xs` `--fg-3`: a dot inside a thin ring in `--accent` for waiting on you, then a dot in `--warn` for crew working now, then a dot in `--fg-2` for the rest of Working, each with its number, and nothing for a zero; the colors and the ring are the task mark's, and a dot stands for tasks of every stage.
 Last, a chevron pointing right in `--fg-3`, because the projects open to the right of All projects.
 Its rest label reads the name and its three counts in words, waiting on you, working and idle, with the key of Focus on a project.
 Focused on a project, the pill has an `--accent-dim` fill and an `--accent` border, the one accent in the bar, with a 22px icon button × beside it, Show all projects.

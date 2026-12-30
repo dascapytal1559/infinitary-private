@@ -1145,6 +1145,28 @@ export class TaskEventStore {
   }
 
   /**
+   * Whether the task's timeline ever held a line of one of these kinds. Compaction may have
+   * folded every one of them, and a fold counts what it took by kind (`CompactedEventData.kinds`).
+   */
+  everOfKinds(taskId: string, kinds: readonly TaskEventKind[]): boolean {
+    if (this.latestAtOfKinds(taskId, kinds).size > 0) return true;
+    // Quoted literals for the reason `latestAt` gives.
+    const folded = kinds
+      // i18n-exempt: SQL, never shown to a person
+      .map((kind) => `json_type(data_json, '$.kinds.${kind.replaceAll("'", "''")}') IS NOT NULL`)
+      .join(" OR ");
+    return (
+      prepared(
+        this.db,
+        // i18n-exempt: SQL, never shown to a person
+        `SELECT 1 FROM task_events ${indexedBy(this.db, "task_events_task_kind_at")}
+         WHERE task_id = ? AND kind = 'compacted'
+           AND CASE WHEN json_valid(data_json) THEN ${folded} END LIMIT 1`,
+      ).get(taskId) !== undefined
+    );
+  }
+
+  /**
    * The ends of the task's turns after `since`, newest first, with the one before them, which
    * says when the oldest of them could have begun: read from the kind index alone.
    */

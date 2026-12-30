@@ -763,6 +763,17 @@ const taskViewShape = {
    */
   toldToWaitSince: z.number().optional(),
   /**
+   * Where the task's own work stands while it is open: `plan` for a task
+   * whose deliverable is an answer, `start` before work begins, `build` while
+   * a change is made, and `check` once the change is under review, on a merge
+   * card, in a batch or offered to merge, or its checks or a review ever ran,
+   * which it never leaves by a new version alone. The mark of every surface
+   * draws it (`taskStageOf`, src/shared/taskStage.ts), which adds the backlog
+   * and the closed stages from the row's other fields. Absent on closed
+   * tasks and on an older home.
+   */
+  workStage: z.enum(["plan", "start", "build", "check"]).optional(),
+  /**
    * When the captain pinned it to the top of Tasks (INF-3127): it lists in
    * Pinned whatever its state. Absent while it is not pinned, and on an older home.
    */

@@ -7,7 +7,7 @@ It never takes the pointer.
 - **Head.**
   The project's name in `--fg-1` at weight 500, then its key in the summary's dim mono (`--text-xs`, `--fg-3`).
 - **Counts.**
-  The project pill's three counts with the Tasks panel's marks (`../core/ProjectFocus`): waiting on you, working and idle, each a mark then its words, `1 waiting on you`; a count of none is left out.
+  The project pill's three counts with its marks (`../core/ProjectFocus`): waiting on you, working and idle, each a mark then its words, `1 waiting on you`; a count of none is left out.
   They count as the pill counts, each task once by its own state (`projectSummaryOf`).
   With none of the three, one line says `Nothing waiting on you or working`.
 - **Repositories.**

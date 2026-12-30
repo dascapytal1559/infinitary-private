@@ -766,11 +766,12 @@ public enum PhoneRecord {
         }
     }
 
-    /// The status line's task mark and words, the Mac's `crewMarkOf`: read from the crewmate's state, never from the
-    /// pill's, so the mark says what the words beside it say. The task mark has no shape for a pause, which shows Idle's.
-    public static func crewMark(_ state: CrewState) -> PhoneTaskFacts.Status? {
+    /// The status line's task mark and words, the Mac's `crewMarkOf`: the task's stage in the color of the crewmate's
+    /// state, never of the pill's, so the mark says what the words beside it say. A paused crewmate's is Idle's grey.
+    public static func crewMark(_ state: CrewState, stage: String) -> PhoneTaskFacts.Status? {
         crewWords(state).map { words in
             PhoneTaskFacts.Status(mark: state == .working ? "working" : state == .waiting ? "waiting" : "idle", word: words, reason: "",
+                                  stage: stage, who: state == .working ? "crew" : state == .waiting ? "you" : "rest",
                                   outOfReach: false, wait: nil, since: nil, waitsOn: nil)
         }
     }
@@ -788,6 +789,6 @@ public enum PhoneRecord {
 extension PhoneTaskFacts.Status {
     func with(reason: String) -> Self {
         reason == self.reason ? self
-            : Self(mark: mark, word: word, reason: reason, outOfReach: outOfReach, wait: wait, since: since, waitsOn: waitsOn)
+            : Self(mark: mark, word: word, reason: reason, stage: stage, who: who, outOfReach: outOfReach, wait: wait, since: since, waitsOn: waitsOn)
     }
 }

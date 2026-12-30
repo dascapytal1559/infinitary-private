@@ -53,6 +53,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | branch | Branch | Masculine; "main branch" is "Hauptbranch". |
 | bring up to date | auf den neuesten Stand bringen | Replaces rebase and conflict; "kollidiert mit neuerer Arbeit" says what happened. |
 | browser (a web browser paired with the first mate) | Browser | Masculine; the button that pairs one is „Über einen Webbrowser steuern“, the feature's one name. |
+| Build (a task's stage) | Umsetzung | The work itself, as a noun; a review of it or its checks is Check. |
 | builder (the crewmate whose change a review reads) | Ersteller | The crewmate whose change a review reads; "der Anbieter des Erstellers". |
 | built in place | direkt im Ordner gebaut | Says where the work happened without "in place" jargon. |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | Cache-Markierung | |
@@ -67,6 +68,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | certificate | Zertifikat | "CA-Zertifikat" for an organization certificate. |
 | certificate log (public, where certificates are recorded) | Zertifikatsprotokoll | "öffentliche Zertifikatsprotokolle". |
 | Chat (card button) | Chat | The established German word (der Chat); pages name it as the button shows. |
+| Check (a task's stage) | Prüfung | Its checks or a review began. |
 | CI's queue (where a check run waits) | Warteschlange seiner CI | As the app says it: „wartet in der Warteschlange seiner CI“; CI is feminine. |
 | claim (recorded claim) | Aussage | "Festgehaltene Aussage" |
 | clipboard | Zwischenablage | Where Copy value puts a secret's value. |
@@ -213,6 +215,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
 | phone | Telefon | |
 | pin / unpin (a task) | anheften / nicht mehr angeheftet | |
+| Plan (a task's stage) | Plan | Work that delivers an answer. |
 | plan (a task's steps) | Plan | |
 | plan (subscription) | Tarif | Kept apart from a task's "Plan". |
 | planner / executor (the two models an Antigravity Orchestrator model pairs) | Planer / Ausführer | Masculine; kept apart from a task's "Plan". |
@@ -274,6 +277,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | server (a Discord server) | Server | Masculine, plural „Server“; Discord's own German word. |
 | Set by your organization (Settings → General) | Von deiner Organisation festgelegt |  |
 | Settings | Einstellungen | Plural, so "Die Einstellungen sind offen". |
+| Shipped (a task's stage) | Ausgeliefert | A finished task's stage; its status word stays Done. |
 | sign (a commit), signing key | signieren, Signaturschlüssel | "signierte Commits"; never "anmelden", which is signing in. |
 | sign-in / sign in | Anmeldung / anmelden | "sich erneut anmelden". |
 | skill (a runbook's, for crewmates) | Skill | Masculine, plural "Skills", as the Runbooks examples already say. |

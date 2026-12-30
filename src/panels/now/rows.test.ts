@@ -964,7 +964,8 @@ describe("what the collapsed panel says it holds", () => {
   });
 
   // INF-9261's plan, the captain's "Split by color: ember counts crew working now, cyan the rest": the rest of Working
-  // splits by each row's mark, and the idle part is said only while any task is idle.
+  // splits by each row's mark, and the idle part is said only while any task is idle. INF-1395's approved plan, part
+  // stage-marks-app: only a crewmate's turn or job colors a mark as working, so queued guidance and a settlement idle.
   it("says how many work now and how many stand idle, by each row's mark", () => {
     const posture = (id: string, workPosture: object) =>
       task({ id, activity: "idle", ...({ workPosture } as object) });
@@ -983,8 +984,8 @@ describe("what the collapsed panel says it holds", () => {
     ];
     expect(summaryOf(board({ tasks }))).toEqual([
       { text: "0 waiting" },
-      { text: "4 working" },
-      { text: "7 idle" },
+      { text: "2 working" },
+      { text: "9 idle" },
     ]);
     expect(summaryOf(board({ tasks: tasks.slice(0, 2) }))).toEqual([
       { text: "0 waiting" },

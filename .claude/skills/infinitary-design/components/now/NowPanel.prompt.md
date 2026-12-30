@@ -205,7 +205,7 @@ All task rows, crew summary heads and record pills read one lifecycle status and
 Their shared base reason remains unchanged for lists; the permitted desktop details reconcile structured waits as described below.
 A row, a board tile, the summary and the record header do not add a second tooltip for that status, because the words are already shown; a standalone mark still names itself.
 The words are In backlog, Waiting to start, Starting, Working, Idle, Interrupted, Waiting on you, Done and Dropped.
-Starting is the still open cyan ring, used only while a start is being prepared, and it is not Working.
+Starting is used only while a start is being prepared, and it is not Working.
 A confirmed start that did not begin, whether you started it or the queue did, reads In backlog · Could not start, and the Tasks row adds the dim word could not start; it lists first in Backlog, and a folded Backlog group still lists it.
 Open work reads by its start policy, as the panel groups it: In backlog waits for Start, Waiting to start starts by itself.
 The Tasks panel's group headers and the iPhone's group heads say the same two names; the task board's columns and row moves keep Queued and Backlog, and this page names the groups by those.
@@ -213,7 +213,7 @@ A blocker or a hold is the reason beside the word, never another word: `Waiting 
 A backlog parent that runs no program and nothing blocks never runs itself, so its word follows its open parts: the most pressing among them, in the order Waiting on you, Interrupted, Working, Starting, Idle, Waiting to start, In backlog, with its own reason beside it, as `Working · Waiting for its parts · since Nov 17, 4:44 PM` (INF-6805, the captain's "Working while a part works, Waiting on you while a part's card waits").
 A finished part lends it the open work under it, so a plan answered with its builds filed under it still passes their word up (INF-13436, the captain's answer "the mark reads the same work as the bar").
 Its Tasks group and its board column still follow its own state, and its record's buttons stay its own: a part's card is shown and a part continued from that part's record.
-Open, working or idle work whose computer is out of reach keeps its mark's shape in `--warn` and reads `Idle · Mac mini is out of reach`; while its connection is being made it keeps its mark as it was and reads `Idle · Mac mini is connecting`, with no warn mark; while Infinitary there is updated it keeps its mark as it was and reads `Idle · Mac mini is updating`; while it is connected and catching up it keeps its mark as it was and reads `Idle · Catching up with Mac mini since 12:57 PM`; in each case, unless a blocker, a hold or its parts give the reason (`../devices/RunsOn.prompt.md`); Interrupted, Starting and Waiting on you keep their own.
+Open, working or idle work whose computer is out of reach reads `Idle · Mac mini is out of reach`; while its connection is being made it reads `Idle · Mac mini is connecting`; while Infinitary there is updated it reads `Idle · Mac mini is updating`; while it is connected and catching up it reads `Idle · Catching up with Mac mini since 12:57 PM`; the mark stays as it was, in each case, unless a blocker, a hold or its parts give the reason (`../devices/RunsOn.prompt.md`); Interrupted, Starting and Waiting on you keep their own.
 Keep rows otherwise minimal.
 
 ### Naming a wait (INF-38)
@@ -229,13 +229,13 @@ A ready decision that settles with a merge reads `Waiting on you · Waiting for 
 Paused for access, Background work is unknown and No continuing work keep their own reasons.
 The stage beneath a crewmate shows none of these words.
 
-Marks occupy a fixed 12px square, using a 16-unit viewBox: Backlog is a hollow circle, Queued adds a central dot, Working/Idle/Interrupted are filled circles in ember/cyan/lava, Waiting on you is an accent dot inside an accent ring, Done is a neutral check, Dropped is a tertiary cross.
-Working on a background wait is a dot inside a dashed accent ring, the stage's wait ring (captain's INF-676 direction A and INF-1777 answer); the dashes keep it apart from Waiting on you's full ring.
-The dot is the accent while it waits on checks (`Working · Waiting for checks`) and ember while it waits on local work it left running (`Working · Background work continues`).
+The mark is the task's stage as a shape and who it is with as a color (INF-1395's plan, stage marks; `docs/task-board.md`, "A task's stage").
+It is a pie that fills in a fixed 12px square, drawn in a 16-unit viewBox: a dashed ring in the backlog, an open ring for a plan, a quarter while it waits to start, a half while it builds, three quarters once its checks or a review began, a full disc once shipped, and a cross once dropped.
+`--accent` inside a thin accent ring means it waits on the captain, the ring 1.25px wide and 1px outside the shape at every size; `--accent` without the ring means they put the card it asks with aside; `--warn` means its crewmate is running, a turn or a background job; `--fg-2` means anything else, and a task resting in the backlog is `--fg-3`.
+No mark is red and no wait has a mark of its own: a wait on checks, a batch or a time is grey, and its words say which.
 It stays Working in the Working group, and a checks row, which shows no reason, adds the dim word `checks`.
-Starting is a still open ring, cyan on the arc and neutral on the rest, with no spin.
-Shape carries lifecycle, not just color.
-All three surfaces use these same marks without animation.
+A parent's mark is its own stage in the color of its parts' word.
+All three surfaces use these same marks without animation, and the record's pill says the stage before the status, `Build · Working`, once where both are one word, as `In backlog`.
 Tooltips and accessible labels say the status followed by its reason.
 The summary shows the status's own short reason, the Tasks row's, and never a wait's recorded time (INF-2528), except that a lone wait names where its line stops and that task's hold, its time included (INF-5578, kept by the captain since the Tasks row shows no reason); the record shows a distinct reason beside the status, omitting a generic wait reason only when its typed source appears in its existing Checks or hold fields; posture phrases never become extra statuses.
 Closed lifecycle wins over old activity; a reachable ready decision wins over activity on live work; evidenced continuing work wins over interruption, otherwise interruption wins over idle.
@@ -367,6 +367,6 @@ The Tasks list and board list rows retain their existing status, words, density 
 
 ## Batch gate
 
-A task whose offered version has a pending batch status keeps Working, with one dim word `batch` after its title and a dot between two accent arcs in place of the checks dashes.
-Its shared status is “Working · Waiting for the batch check”; the mark stays still whether the batch waits, runs or is paused.
+A task whose offered version has a pending batch status keeps Working, with one dim word `batch` after its title.
+Its shared status is “Working · Waiting for the batch check”; its mark is three quarters in grey, still whether the batch waits, runs or is paused.
 Queued still means unstarted work that starts by itself, never a pull request in a batch.

@@ -65,6 +65,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | brief (a crewmate's) | zadání | |
 | bring up to date | aktualizovat | Replaces rebase and conflict; "koliduje s novější prací" says what happened. |
 | browser (a web browser paired with the first mate) | prohlížeč | Masculine; the button that pairs one is „Ovládat z webového prohlížeče“, the feature's one name. |
+| Build (a task's stage) | Implementace | The work itself, as a noun; a review of it or its checks is Check. |
 | build (of the app, from its code) | sestavení, sestavit | |
 | builder (the crewmate whose change a review reads) | autor změny | "poskytovatel autora změny". |
 | built in place | sestaveno přímo ve složce | Says where the work happened without "in place" jargon. |
@@ -81,6 +82,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | certificate | certifikát | "certifikát CA" for an organization certificate. |
 | certificate log (public, where certificates are recorded) | protokol certifikátů | "veřejné protokoly certifikátů". |
 | Chat (card button) | Chat | Masculine; pages name it as the button shows. |
+| Check (a task's stage) | Kontrola | Its checks or a review began. |
 | choice (on a card) | volba | "Vaše volba: {label}" keeps the person's past tense out. |
 | CI's queue (where a check run waits) | fronta svého CI | As the app says it: „čeká ve frontě svého CI“; CI stays as written. |
 | claim (recorded claim) | tvrzení | "Zaznamenané tvrzení" |
@@ -242,6 +244,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
 | phone | telefon | |
 | pin / unpin (a task) | připnout / odepnout | |
+| Plan (a task's stage) | Plán | Work that delivers an answer. |
 | plan (a task's steps) | plán | |
 | plan (subscription) | tarif | Kept apart from a task's "plán". |
 | planner / executor (the two models an Antigravity Orchestrator model pairs) | plánovač / vykonavatel | Masculine; kept apart from a task's "plán". |
@@ -313,6 +316,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | server (a Discord server) | server | Masculine, „na serveru“. |
 | Set by your organization (Settings → General) | Nastaveno vaší organizací | |
 | Settings | Nastavení | Neuter. |
+| Shipped (a task's stage) | Dodáno | A finished task's stage; its status word stays Done. |
 | sign (a commit), signing key | podepsat, podpisový klíč | "podepsané commity". |
 | sign-in / sign in | přihlášení / přihlásit se | "znovu se přihlásit". |
 | skill | dovednost | |

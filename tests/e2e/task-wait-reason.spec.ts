@@ -220,9 +220,8 @@ test("a cardless wait opens its record with the reported reason, while a real ch
     };
     // INF-676, the captain's direction A, and INF-1777, the captain's plan:
     // the crewmate waiting on its checks keeps Working and its group, banked
-    // ice cyan - never ember - inside the wait ring on the stage, an accent
-    // dot in the dashed accent ring and the dim word "checks" in its row; a
-    // decision's row keeps its own mark.
+    // ice cyan - never ember - inside the wait ring on the stage, and its row
+    // says the dim word "checks"; a decision's row keeps its own mark.
     const checksMark = nowRow(page, key("checks")).locator("[data-task-mark]");
     await expect(checksMark).toHaveAttribute("data-task-mark", "working");
     await expect(checksMark).toHaveAttribute("data-task-wait", "checks");

@@ -49,6 +49,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | bring up to date | 更新到最新 | Used instead of rebase and conflict where the app speaks. |
 | browser (a web browser paired with the first mate) | 浏览器 | Settings → Devices's Browsers section and its “从网页浏览器控制” button, the feature's one name. |
 | budget (an account's spending budget) | 预算 / 支出预算 | An amount in US dollars per day, week or month; kept apart from 额度 (a plan's allowance). |
+| Build (a task's stage) | 实现 | The work itself, as a noun; a review of it or its checks is Check. |
 | builder (the crewmate whose change a review reads) | 构建者 | The crewmate whose change a review reads; 服务商 as in 构建者的服务商. |
 | built in place | 就地构建 | |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | 缓存标记 | |
@@ -64,6 +65,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | certificate (the HTTPS certificate Tailscale gives a computer's name) | 证书 | “HTTPS 证书”, as the Tailscale rows already say. |
 | certificate log (public, where certificates are recorded) | 证书日志 | “公开的证书日志”. |
 | Chat (card button) | 聊天 | Pages name it as the button shows. |
+| Check (a task's stage) | 检查 | Its checks or a review began. |
 | check (of a finding) | 核实 | Kept apart from 检查, which is a pull request's checks. |
 | CI's queue (where a check run waits) | CI 队列 | As the app says it: “在 CI 队列中等待”. |
 | clipboard | 剪贴板 | Where Copy value puts a secret's value. |
@@ -214,6 +216,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | pin (a task) | 固定 | As for a pinned model. |
 | plan | 套餐 | A subscription plan, distinct from a task's 计划. |
 | plan (a task's list of steps) | 计划 | |
+| Plan (a task's stage) | 计划 | Work that delivers an answer. |
 | planner / executor (the two models an Antigravity Orchestrator model pairs) | 规划模型 / 执行模型 | Said as models; kept apart from a task's 计划. |
 | Point at | 指向 | The button and the verb alike. |
 | policy (an organization's, on a managed computer) | 策略 | As Settings → General's “由你的组织设置” names it. |
@@ -278,6 +281,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | server (a Discord server) | 服务器 | Discord's own word for a community, never a computer of the person's. |
 | Set by your organization (Settings → General) | 由你的组织设置 | The section a managed computer shows. |
 | Settings | 设置 | |
+| Shipped (a task's stage) | 已交付 | A finished task's stage; its status word stays Done. |
 | sign (a commit), signing key | 签名，签名密钥 | “已签名的提交”; never 登录, which is signing in. |
 | sign-in / sign in | 登录 | Used instead of token, OAuth or credential. |
 | Signed-in sites (Settings → Secrets) | 已登录的网站 | The sites the crew's browser stays signed in to. |

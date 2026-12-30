@@ -107,7 +107,7 @@ test("both visible indicators stay hot for a background job and cool when no wor
     await expandDock(page, "activity");
     await waitForFirstmateIdle(page, 5_000);
     // INF-1777, the captain's plan: "when crewmate is waiting for a background command, it
-    // should be orange" - banked ember inside the wait ring, its row an ember dot in the dashed ring.
+    // should be orange" - banked ember inside the wait ring on the stage.
     await expect.poll(async () => (await emberRing(page)).ember).toBeGreaterThan(0);
     await expect.poll(async () => (await emberRing(page)).ring).toBeGreaterThan(20);
     await page.screenshot({ path: test.info().outputPath("work-posture-active-orbit.png") });

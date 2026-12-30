@@ -190,7 +190,9 @@ export function UiKitGallery() {
         <MicroLabel count={3}>Working</MicroLabel>
       </Item>
       <Item name="TaskStatusMark">
-        <TaskStatusMark reading={{ mark: "working", word: "working", reason: "" }} />
+        <TaskStatusMark
+          reading={{ mark: "working", word: "working", reason: "", stage: "build", who: "crew" }}
+        />
       </Item>
       <Item name="TaskPriorityMark">
         <TaskPriorityMark task={{ priority: 0, status: "active" }} />

@@ -48,6 +48,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | branch | rama | GitHub's Spanish docs say "rama"; "la rama principal". |
 | bring up to date | poner al día | "lo haya puesto al día"; used where English says rebase or resolve a conflict. |
 | browser (a web browser paired with the first mate) | navegador | The button that pairs one is «Controlar desde un navegador web», the feature's one name. |
+| Build (a task's stage) | Implementación | The work itself, as a noun; a review of it or its checks is Check. |
 | builder (the crewmate whose change a review reads) | quien construyó el cambio | The crewmate whose change a review reads; "el proveedor de quien construyó el cambio". |
 | built in place, builds in place | construido en el lugar, construye en el lugar | Delivery with no working copy and no pull request. |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | marca de caché | |
@@ -62,6 +63,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | certificate (the HTTPS certificate Tailscale gives a computer's name) | certificado | "certificado HTTPS", as the Tailscale rows already say. |
 | certificate log (public, where certificates are recorded) | registro de certificados | "registros públicos de certificados". |
 | Chat (card button) | Conversar | A verb, as buttons are; pages name it as the button shows, never "Chat". |
+| Check (a task's stage) | Comprobación | Its checks or a review began. |
 | CI's queue (where a check run waits) | cola de su CI | As the app says it: «esperando en la cola de su CI». |
 | claim (a recorded relationship) | afirmación | "Afirmación registrada". |
 | clipboard | portapapeles | Where Copy value puts a secret's value. |
@@ -209,6 +211,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Persistent (OpenAI's reasoning level, after Max) | Persistent | OpenAI's own name for the level, kept in English as Ultrafast and Fast are. |
 | phone | teléfono | |
 | plan | plan | |
+| Plan (a task's stage) | Plan | Work that delivers an answer. |
 | planner / executor (the two models an Antigravity Orchestrator model pairs) | planificador / ejecutor | Masculine. |
 | plugin, extension (never said) | panel | |
 | Point at | Señalar | The button; in a sentence "señálala". |
@@ -273,6 +276,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | session, transcript (never said) | conversación, notas | |
 | Set by your organization (Settings → General) | Establecido por tu organización |  |
 | Settings | Configuración | The app's settings window and menu item; a project's own settings are "los ajustes de este proyecto". |
+| Shipped (a task's stage) | Entregada | A finished task's stage; its status word stays Done. |
 | sign (a commit), signing key | firmar, clave de firma | "confirmaciones firmadas". |
 | sign-in / sign in | inicio de sesión / iniciar sesión | "tu inicio de sesión", "vuelve a iniciar sesión". |
 | skill (a runbook's, for crewmates) | habilidad | Feminine, as the Runbooks examples already say. |

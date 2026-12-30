@@ -4,6 +4,7 @@ import { formatDate, formatTime } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import type { RequiredActionStatus } from "./requiredActions.ts";
 import { stepWayBackWords } from "./stepWaits.ts";
+import { crewRunning, type TaskStage, type TaskWho, taskStageOf } from "./taskStage.ts";
 import type { TaskView } from "./tasks";
 import { workPostureLabel } from "./workPostureWords";
 
@@ -21,19 +22,16 @@ export type TaskStatusReading = {
   mark: TaskStatus;
   word: string;
   reason: string;
+  /** How far the task has come, which the mark draws as its shape. */
+  stage: TaskStage;
+  /** Who it is with, which the mark draws as its color. */
+  who: TaskWho;
   /**
-   * Its computer is out of reach: the mark keeps its shape in `--warn`
-   * (docs/helper.md, "Runs on"). A computer connecting, or connected and
-   * catching up, leaves the mark as it was.
+   * Its computer is out of reach (docs/helper.md, "Runs on"): the reason says
+   * so. A computer connecting, or connected and catching up, is not.
    */
   outOfReach?: true;
-  /**
-   * Working that is a background wait (posture active, reason checks or
-   * job): the same word and reason, drawn as the stage draws it (INF-676,
-   * INF-1777) - a dot in a dashed accent ring, never Waiting on you's full
-   * one; the dot is the accent for checks and ember for local work.
-   * A pending batch replaces the dashes with two still accent arcs.
-   */
+  /** Working that is a background wait (posture active, reason checks or job), or a pending batch. */
   wait?: "checks" | "job" | "batch";
   /**
    * When the one wait it stands idle on was recorded (INF-38), when known:
@@ -82,6 +80,7 @@ export type TaskStatusInput = Pick<
       | "partsStatus"
       | "firstmate"
       | "modelSwitch"
+      | "workStage"
     >
   > & {
     closedReason: string | null;
@@ -141,17 +140,46 @@ export function handedStatus(
  * piece 2), with its own reason beside it, and so does a plan answered with
  * parts still open, its reason Answered; the Tasks groups and the
  * board's columns still place it by its own state (`nowGroupOf`). Open,
- * working or idle work whose computer is out of reach says so: its mark in
- * `--warn`, and its reason ("Mac mini is out of reach", or "Mac mini takes no new work" while it
- * is connected on an older Firstmate; "Mac mini is updating", with the mark as it was, while the
- * home follows its update; "Mac mini is connecting", with the mark as it was, while its
- * connection is being made; "Catching up with Mac mini since 12:57 PM", with the mark as it was,
+ * working or idle work whose computer is out of reach says so in its reason ("Mac mini is out of
+ * reach", or "Mac mini takes no new work" while it
+ * is connected on an older Firstmate; "Mac mini is updating" while the
+ * home follows its update; "Mac mini is connecting" while its
+ * connection is being made; "Catching up with Mac mini since 12:57 PM"
  * while it is connected and this Mac has not yet caught up with the task) unless a blocker, a
  * hold or its parts already give one. An interruption, a start and a ready
  * decision keep their own reading.
+ *
+ * Every reading carries the task's stage and who the task is with, so whatever
+ * draws the mark from it draws both. A parent reading its parts' word stands at
+ * its own stage, in the color of that word.
  */
 export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatusReading {
-  const reading = (mark: TaskStatus, reason: string): TaskStatusReading => {
+  const said = statusSaidOf(task, now);
+  const own = task.partsStatus
+    ? statusSaidOf({ ...task, partsStatus: undefined }, now).mark
+    : said.mark;
+  return { ...said, stage: taskStageOf(task, own), who: taskWhoOf(task, said.mark) };
+}
+
+/**
+ * Waiting on the captain, then a running crewmate, then a card they put aside. A put-aside card
+ * that still asks reads Waiting on you, but its answer is saved for later, so it draws no ring.
+ */
+function taskWhoOf(task: TaskStatusInput, mark: TaskStatus): TaskWho {
+  if (mark === "waiting") {
+    const asking = task.requiredAction?.cardId ?? task.answerNoteId ?? task.waitingCardId;
+    return task.minimizedCardId && task.minimizedCardId === asking ? "aside" : "you";
+  }
+  const partRunning = mark === "working" && task.partsStatus === "working";
+  if (partRunning || handedStatus(task) === "working" || crewRunning(task)) return "crew";
+  return task.minimizedCardId ? "aside" : "rest";
+}
+
+/** A status before its stage and who the task is with. */
+type StatusSaid = Omit<TaskStatusReading, "stage" | "who">;
+
+function statusSaidOf(task: TaskStatusInput, now: number): StatusSaid {
+  const reading = (mark: TaskStatus, reason: string): StatusSaid => {
     const word = words[mark]();
     return { mark, word, reason: reason === word ? "" : reason };
   };
@@ -180,8 +208,8 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
         : task.place?.noNewWork
           ? m.taskStatusComputerNoNewWork({ computer: away ?? "" })
           : m.taskStatusComputerOutOfReach({ computer: away ?? "" });
-  // Updating, connecting and catching up keep the mark as it was: only out of reach draws it in warn.
-  const awayReading = (mark: TaskStatus, reason: string | null): TaskStatusReading => ({
+  // A computer updating, connecting or catching up is not out of reach.
+  const awayReading = (mark: TaskStatus, reason: string | null): StatusSaid => ({
     ...reading(mark, reason ?? awayWords),
     ...(updating || connecting || catchingUpSince !== undefined
       ? {}

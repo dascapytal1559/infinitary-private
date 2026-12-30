@@ -32,7 +32,17 @@ The board's project view says which repository is the workspace (`repo.kind` is 
 An archived project gets none.
 The pill shows only while there are two projects or more; with one there is nothing to choose.
 A pill counts its project's tasks that wait on the captain, that work now and that sit idle under Working, each task once by its own state (`workingCountsOf`), so a pill and the Tasks panel's collapsed summary narrowed to its project always agree.
-Working splits by each row's own mark (INF-9261, the captain's "Split by color: ember counts crew working now, cyan the rest"): a task counts as working while its mark is the ember working mark - a turn, a background job, queued guidance or a settlement - and idle otherwise, a checks or batch wait included (`workingLightOf`).
+Working splits by each row's own mark (INF-9261,
+the captain's "Split by color:
+ember counts crew working now,
+cyan the rest"):
+a task counts as working while its mark is ember - a turn,
+a background job,
+or work the first mate does itself - and idle otherwise,
+a wait on checks,
+a batch,
+a time,
+guidance or a settlement included (`workingLightOf`).
 The stage's spoken count still counts a checks wait as working (INF-676); only the counts drawn beside the marks split this way.
 A task resting at Working's end, waiting on others or put off by the captain, counts in neither (`countsAsWorking`), on the phone too.
 A project with nothing waiting, nothing working and nothing idle reads dimmer.

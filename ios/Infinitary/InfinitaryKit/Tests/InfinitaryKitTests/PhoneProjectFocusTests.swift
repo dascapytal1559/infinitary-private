@@ -12,6 +12,7 @@ struct PhoneProjectFocusTests {
         let lines: [Line]
         let pills: Pills
         let lights: [Lit]
+        let forkLights: [ForkLit]
         let shown: Bool
         let oneShown: Bool
         let held: [Held]
@@ -24,6 +25,7 @@ struct PhoneProjectFocusTests {
     private struct Pills: Decodable { let projects: [Pill]; let waiting: Int; let working: Int; let idle: Int }
     private struct Pill: Decodable { let id: String; let key: String; let name: String; let waiting: Int; let working: Int; let idle: Int }
     private struct Lit: Decodable { let id: String; let light: String? }
+    private struct ForkLit: Decodable { let task: PhoneTask; let light: String? }
     private struct Held: Decodable { let saved: String?; let held: String?; let oneHeld: String? }
     private struct Elsewhere: Decodable { let focus: String?; let waiting: Int }
     private struct Kept: Decodable { let focus: String?; let lines: [String] }
@@ -56,6 +58,9 @@ struct PhoneProjectFocusTests {
             let task = try #require(tasks[reading.id])
             let light = PhoneProjectFocus.light(task).map { $0 == .now ? "now" : "idle" }
             #expect(light == reading.light, "\(reading.id)")
+        }
+        for reading in mac.forkLights {
+            #expect(PhoneProjectFocus.light(reading.task) == .idle && reading.light == "idle", "\(reading.task.title)")
         }
     }
 

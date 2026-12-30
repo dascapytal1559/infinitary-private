@@ -9,9 +9,9 @@ extension PhoneJourney {
         try await tasksAndSteer(fixture)
     }
 
-    /// INF-2935: the record's status pill, which reads the Mac's word for the task.
+    /// INF-2935: the record's status pill, which reads the Mac's word for the task after its stage's name.
     private func recordReads(_ word: String) -> XCUIElement {
-        app.staticTexts.matching(NSPredicate(format: "identifier == %@ AND label == %@", "task-record-status", word)).firstMatch
+        app.staticTexts.matching(NSPredicate(format: "identifier == %@ AND label ENDSWITH %@", "task-record-status", word)).firstMatch
     }
 
     /// One entry of a row's long press menu, by the name it starts with; its line under the name, what it does or why it

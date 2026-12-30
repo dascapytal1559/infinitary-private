@@ -38,6 +38,7 @@ import type { TaskProtocolOptions } from "./taskProtocolOptions";
 import { TaskService } from "./taskService";
 import { type TaskWaitFacts, taskWaitsOf } from "./taskWaits";
 import { waitChainOf } from "./waitChain";
+import { workStageOf } from "./workStage";
 
 /**
  * One row's view as the task protocol reads it (`TaskProtocol`,
@@ -361,6 +362,23 @@ export function viewOf(
     crewFilingOrigin(record, graph),
     () => toldToWaitSince !== undefined,
   );
+  const flags = {
+    blocked,
+    held,
+    needsYou,
+    ready: open && record.kind === "work" && !blocked && !held && !awaitsGo,
+  };
+  const firstmate = !assignedToFirstmate(record)
+    ? undefined
+    : options.tasks.starts.handedToFirstmate(record.id)
+      ? ("handed" as const)
+      : ("assigned" as const);
+  const waitingCardMerges = cardMerges(waitingCard) ? (true as const) : undefined;
+  const workStage = workStageOf(
+    record,
+    { status: record.status, firstmate, flags, reviewOf, waitingCardMerges, workPosture: posture },
+    () => options.tasks.turns.checkedOnce(record.id),
+  );
   const view = withMoves({
     id: record.id,
     key: record.key,
@@ -368,13 +386,7 @@ export function viewOf(
     parentId: record.parentId,
     ...(record.kind === "work" ? { reviewOf, executionDeviceId: record.deviceId } : {}),
     ...(record.shape?.program ? { program: true as const } : {}),
-    ...(assignedToFirstmate(record)
-      ? {
-          firstmate: options.tasks.starts.handedToFirstmate(record.id)
-            ? ("handed" as const)
-            : ("assigned" as const),
-        }
-      : {}),
+    ...(firstmate ? { firstmate } : {}),
     ...(place ? { place } : {}),
     ...computerMove,
     kind: record.kind,
@@ -395,7 +407,7 @@ export function viewOf(
         waitingCardId !== null || gateCard !== null || graph.durableDecisions.has(record.id),
       stepHeld,
       parts: (graph.children.get(record.id)?.total ?? 0) > 0,
-      handed: assignedToFirstmate(record) && options.tasks.starts.handedToFirstmate(record.id),
+      handed: firstmate === "handed",
       ...(filing ? { filing } : {}),
       ...(crewStop ? { stop: crewStop } : {}),
     }),
@@ -413,12 +425,7 @@ export function viewOf(
           untagged,
           filing,
         ),
-    flags: {
-      blocked,
-      held,
-      needsYou,
-      ready: open && record.kind === "work" && !blocked && !held && !awaitsGo,
-    },
+    flags,
     blockedBy: holding.map((blocker) => blocker.key || blocker.id),
     ...(Object.keys(blockedSince).length > 0 ? { blockedSince } : {}),
     ...(waitChain ? { waitChain } : {}),
@@ -461,7 +468,8 @@ export function viewOf(
           },
         }
       : {}),
-    ...(cardMerges(waitingCard) ? { waitingCardMerges: true as const } : {}),
+    ...(waitingCardMerges ? { waitingCardMerges } : {}),
+    ...(workStage ? { workStage } : {}),
     ...(captainWait ? { captainWait } : {}),
     ...startMarksOf(record, startAttempt),
     ...(record.status === "active" && record.backlogSince != null

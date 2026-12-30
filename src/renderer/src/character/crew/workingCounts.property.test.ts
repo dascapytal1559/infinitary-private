@@ -11,7 +11,9 @@ import { CrewOrbit } from "./orbit";
 //    waiting on you, working now and idle, and the three numbers add up to
 //    every task Waiting on you lists plus every task that counts as working.
 // 2. Among the crew Working counts, a crewmate counts as working now exactly
-//    when the stage paints it ember.
+//    when the stage paints it ember. INF-1395's approved plan narrows it: work
+//    held for guidance or a settlement counts idle, as its grey mark does,
+//    while the stage still paints it ember.
 
 /** A small seeded generator (mulberry32), so every run tries the same cases. */
 function seededRandom(seed: number): () => number {
@@ -149,6 +151,11 @@ describe("the counts split by each row's mark (INF-9261)", () => {
       const frame = model.update(0, true);
       for (const task of board) {
         if (task.kind !== "work" || task.status !== "active" || !countsAsWorking(task)) continue;
+        const reason = task.workPosture?.reason;
+        if (reason === "guidance" || reason === "settlement") {
+          expect(countedAs(task), JSON.stringify(task)).toBe("idle");
+          continue;
+        }
         const crewmate = frame.crew.find((c) => c.id === task.id);
         expect(crewmate, task.id).toBeDefined();
         if (!crewmate) continue;

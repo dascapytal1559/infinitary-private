@@ -72,77 +72,100 @@ describe("the shared task mark", () => {
       }
     },
   );
-  // INF-676, the captain's direction A, and INF-1777, the captain's answer:
-  // "make the symbol look similar to the animation ... perhaps it's the
-  // 'ring' that needs to look different from a full ring". A background wait
-  // is Working drawn as a dot in a dashed accent ring - the accent for checks,
-  // ember for local work - never Waiting on you's full ring.
-  it("draws a background wait as a dot in a dashed accent ring, and a turn as the filled dot", () => {
-    const mark = (reason: "checks" | "job" | "turn", activity: "idle" | "running" = "idle") =>
-      renderToStaticMarkup(
-        <TaskStatusMark
-          reading={taskStatusOf({
-            ...base,
-            status: "active",
-            activity,
-            workPosture: { state: "active", reason },
-          })}
-        />,
-      );
-    const checks = mark("checks");
-    const job = mark("job");
-    const turn = mark("turn", "running");
-    const waiting = renderToStaticMarkup(
-      <TaskStatusMark reading={{ mark: "waiting", word: "Waiting on you", reason: "" }} />,
-    );
-    expect(checks).toContain('data-task-mark="working"');
-    expect(checks).toContain('data-task-wait="checks"');
-    expect(checks).toContain('aria-label="Working · Waiting for checks"');
-    expect(checks).toContain("color:var(--accent)");
-    expect(job).toContain('data-task-mark="working"');
-    expect(job).toContain('data-task-wait="job"');
-    expect(job).toContain("color:var(--warn)");
-    for (const wait of [checks, job]) {
-      expect(wait).toContain('r="6" fill="none" stroke="var(--accent)"');
-      expect(wait).toContain("stroke-dasharray");
-      expect(wait).toContain('r="3" fill="currentColor"');
-    }
-    expect(waiting).not.toContain("stroke-dasharray");
-    expect(turn).not.toContain("data-task-wait");
-    expect(turn).toContain('r="6" fill="currentColor"');
-  });
-  it("makes closed lifecycle visibly different from the backlog, even without color", () => {
-    const backlog = renderToStaticMarkup(<TaskStatusMark reading={taskStatusOf(base)} />);
-    const done = renderToStaticMarkup(
-      <TaskStatusMark reading={taskStatusOf({ ...base, status: "done" })} />,
-    );
-    const dropped = renderToStaticMarkup(
-      <TaskStatusMark reading={taskStatusOf({ ...base, status: "dropped" })} />,
-    );
-    expect(backlog).toContain("<circle");
-    expect(done).toContain('d="M2 8 6 12 14 3"');
-    expect(dropped).toContain('d="M3 3 13 13 M13 3 3 13"');
-  });
 });
 
-// Approved batch gate: row, summary and record keep Working, name the batch and use paired arcs.
-it("shows a pending batch as accent paired arcs instead of checks dashes", () => {
-  const reading = taskStatusOf({
-    ...base,
-    status: "active",
-    activity: "idle",
-    workPosture: { state: "active", reason: "checks", batch: "in-batch" },
+// INF-1395's approved plan, part stage-marks-app: the shape is the task's stage, in a 16-unit box,
+// and the color is who it is with. It replaces INF-676's dashed wait rings and INF-9276's batch
+// arcs; the accessible name still says which wait it is.
+describe("the mark drawn as the task's stage", () => {
+  const draw = (row: Partial<TaskStatusInput>, size?: number) => {
+    const reading = taskStatusOf({ ...base, status: "active", activity: "idle", ...row });
+    return renderToStaticMarkup(<TaskStatusMark reading={reading} {...(size ? { size } : {})} />);
+  };
+  const RING = 'r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"';
+  const DASHED = `${RING} stroke-dasharray="2.6 2.31"`;
+  const unstarted = { status: "open", startPolicy: "when-ready" } as const;
+
+  it.each<[string, Partial<TaskStatusInput>, string[]]>([
+    ["a dashed ring in the backlog", { status: "open" }, [DASHED]],
+    ["a ring for a plan", { workStage: "plan" }, [`${RING}>`]],
+    [
+      "a quarter while it waits to start",
+      { ...unstarted, workStage: "start" },
+      [`${RING}>`, 'd="M8 8V1.75A6.25 6.25 0 0 1 14.25 8z" fill="currentColor"'],
+    ],
+    [
+      "a half while it builds",
+      { workStage: "build" },
+      [`${RING}>`, 'd="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"'],
+    ],
+    [
+      "three quarters at its checks",
+      { workStage: "check" },
+      [`${RING}>`, 'd="M8 8V1.75A6.25 6.25 0 1 1 1.75 8z" fill="currentColor"'],
+    ],
+    ["a full disc once shipped", { status: "done" }, ['r="7" fill="currentColor"']],
+    ["a cross once dropped", { status: "dropped" }, ['d="M3 3 13 13 M13 3 3 13" fill="none"']],
+  ])("draws %s", (_, row, parts) => {
+    const mark = draw(row);
+    for (const part of parts) expect(mark).toContain(part);
+    expect(mark.match(/<(?:circle|path) /g)).toHaveLength(parts.length);
   });
-  expect(reading).toEqual({
-    mark: "working",
-    word: "Working",
-    reason: "Waiting for the batch check",
-    wait: "batch",
+
+  it.each<[string, Partial<TaskStatusInput>, string, string]>([
+    [
+      "a running crewmate in the working color",
+      { activity: "running", workPosture: { state: "active", reason: "turn" } },
+      "var(--warn)",
+      "Working",
+    ],
+    [
+      "a background job in the working color",
+      { workPosture: { state: "active", reason: "job" } },
+      "var(--warn)",
+      "Working · Background work continues",
+    ],
+    [
+      "a wait on checks in grey",
+      { workPosture: { state: "active", reason: "checks" } },
+      "var(--fg-2)",
+      "Working · Waiting for checks",
+    ],
+    [
+      "a wait on a batch in grey",
+      { workPosture: { state: "active", reason: "checks", batch: "in-batch" } },
+      "var(--fg-2)",
+      "Working · Waiting for the batch check",
+    ],
+    ["an interrupted turn in grey", { activity: "interrupted" }, "var(--fg-2)", "Interrupted"],
+    [
+      "a card put aside in the accent",
+      { waitingCardId: "c", minimizedCardId: "c" },
+      "var(--accent)",
+      "Waiting on you",
+    ],
+    [
+      "the backlog in the quiet grey",
+      { status: "open", activity: null },
+      "var(--fg-3)",
+      "In backlog",
+    ],
+  ])("draws %s, with no ring outside", (_, row, color, name) => {
+    const mark = draw(row);
+    expect(mark).toContain(`color:${color}`);
+    expect(mark).toContain(`aria-label="${name}`);
+    expect(mark).not.toContain("data-task-ring");
   });
-  const rendered = renderToStaticMarkup(<TaskStatusMark reading={reading} />);
-  expect(rendered).toContain('data-task-wait="batch"');
-  expect(rendered).toContain('aria-label="Working · Waiting for the batch check"');
-  expect(rendered).toContain("color:var(--accent)");
-  expect(rendered.match(/<path/g)).toHaveLength(2);
-  expect(rendered).not.toContain("stroke-dasharray");
+
+  // 1.25 px wide and 1 px outside the 7-unit shape, at 16 px and at the default 12.
+  it.each([
+    [16, 8.625, 1.25],
+    [12, 9.1667, 1.6667],
+  ])("puts a thin accent ring outside what waits on you, at %i px", (size, radius, width) => {
+    const mark = draw({ waitingCardId: "c" }, size);
+    const ring = /data-task-ring=""[^>]* r="([\d.]+)"[^>]* stroke-width="([\d.]+)"/.exec(mark);
+    expect(mark).toContain("color:var(--accent)");
+    expect(Number(ring?.[1])).toBeCloseTo(radius, 3);
+    expect(Number(ring?.[2])).toBeCloseTo(width, 3);
+  });
 });

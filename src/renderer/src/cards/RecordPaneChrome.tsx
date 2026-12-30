@@ -14,6 +14,7 @@ import { closeDoneConfirm, closeDoneLabel } from "@shared/recordCloseDone";
 import { dropQuestionOf, dropRefusalOf } from "@shared/recordDrop";
 import type { DropTaskReview, TaskLifecycleOp } from "@shared/taskLifecycleOps";
 import type { TaskStatusReading } from "@shared/taskPresentation";
+import { taskPillWords } from "@shared/taskStage";
 import type {
   ComputerMoveView,
   DropEffects,
@@ -166,7 +167,11 @@ export function RecordPaneChrome({
         >
           <Badge tone={pillTone} dot={false}>
             {reading && <TaskStatusMark reading={reading} nativeTitle={false} />}
-            {reading?.word ?? (unread ? m.cardRecordNotLoaded() : m.cardRecordLoading())}
+            {reading
+              ? taskPillWords(reading)
+              : unread
+                ? m.cardRecordNotLoaded()
+                : m.cardRecordLoading()}
           </Badge>
         </span>
         {findField}

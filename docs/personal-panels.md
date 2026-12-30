@@ -30,7 +30,7 @@ FI3-1014 piece 6 added what a panel that draws tasks draws them with, so its row
 
 | Export | What it is |
 |---|---|
-| `TaskStatusMark` | The task's status mark, one shape at every size, from a reading |
+| `TaskStatusMark` | The task's status mark, its stage as a shape and who it is with as a color, one shape at every size, from a reading |
 | `taskStatusOf`, `taskStatusLabel` | A task's reading (`mark`, `word`, `reason`) and its words, from the task's fields |
 | `waitRecordedTime` | When a started task's wait was recorded, in the person's local time |
 | `NOW_GROUPS`, `NOW_GROUP_LABELS`, `nowGroupOf`, `nowGroupsOf` | The shared grouping the Tasks panel and the board name their lanes by: a task's own group, or the panel's, which keeps a working parent's live tree together |

@@ -603,6 +603,16 @@ try {
       // INF-8452: a task handed to the first mate reads Working with its words; one only assigned waits for Start.
       ["handed to the first mate", { status: "open", activity: null, workPosture: undefined, startPolicy: "on-request", assignee: "firstmate", firstmate: "handed" }],
       ["assigned to the first mate", { status: "open", activity: null, workPosture: undefined, startPolicy: "on-request", assignee: "firstmate", firstmate: "assigned" }],
+      // INF-1395: a task's stage and who it is with, from the row's own fields, for the iPhone's mark.
+      ["waiting to start, its card up", { status: "open", activity: null, workPosture: undefined, startPolicy: "on-request", workStage: "start", waitingCardId: "card-7" }],
+      ["a plan being written", { workStage: "plan" }],
+      ["a plan in the backlog, its card put aside", { status: "open", activity: null, workPosture: undefined, startPolicy: "on-request", workStage: "plan", waitingCardId: "card-7", minimizedCardId: "card-7" }],
+      ["building", { workStage: "build" }],
+      ["building again after its checks ran", { workStage: "check" }],
+      ["checked, its merge card put aside", { activity: "idle", workPosture: { state: "idle", reason: "captain" }, workStage: "check", waitingCardId: "card-7", waitingCardMerges: true, minimizedCardId: "card-7" }],
+      ["taking guidance", { activity: "idle", workPosture: { state: "active", reason: "guidance" }, workStage: "build" }],
+      ["resting until a time", { activity: "idle", workPosture: { state: "active", reason: "timed-wait" }, workStage: "build" }],
+      ["working before its posture is read", { activity: "running", workPosture: undefined, workStage: "build" }],
       ["waiting for a batch", { ...read, workPosture: { state: "active", reason: "checks", batch: "waiting" } }],
       ["running in a batch", { ...read, workPosture: { state: "active", reason: "checks", batch: "in-batch" } }],
       ["paused in a batch", { ...read, workPosture: { state: "active", reason: "checks", batch: "paused" } }],
@@ -726,7 +736,7 @@ try {
    * (`heldFocus`), the tail (`waitingElsewhere`) and the Activity lines a focus keeps (`linesInFocus`). Scratch and the
    * app's own workspace get a pill only while each lists a task, an archived project none.
    * INF-2820 piece 3: which cards each focus holds off Home (`holdsBack`), the board read and before it is.
-   * INF-9261: how each task that counts as working reads, working now or idle by its row's mark (`workingLightOf`).
+   * INF-9261: how each task that counts as working reads, working now or idle, by the rule that colors its row's mark (`workingLightOf`).
    */
   function projectFocusReadings() {
     const { now, min, project, row, started, idle, running, done } = boardRows();
@@ -764,10 +774,14 @@ try {
         workPosture: { state: "idle", reason: "dependency" } }),
       keyed(17, "INF", "p-inf", "Retry the tide table", { ...started(7), activity: "idle",
         workPosture: { state: "idle", reason: "timed-wait" } }),
-      keyed(18, "HAR", "p-har", "Answer the guidance", { ...started(6), activity: "idle",
-        workPosture: { state: "active", reason: "guidance" } }),
+      keyed(18, "HAR", "p-har", "Print the harbour chart", { ...started(6), activity: "idle",
+        workPosture: { state: "active", reason: "job" } }),
       keyed(19, "INF", "p-inf", "Plan the next pier", { status: "open", firstmate: "handed" }),
     ];
+    // Where the fork counts a wait idle that upstream counts working (FORK.md, "Task marks as stages"), a reading goes
+    // in `forkLights`: the Android tests replay `lights` with upstream's rule, and only the iPhone's replay both.
+    const forkWaits = [["guidance", 20], ["settlement", 21], ["timed-wait", 22]].map(([reason, n]) =>
+      keyed(n as number, "HAR", "p-har", `Wait on ${reason}`, { ...started(6), activity: "idle", workPosture: { state: "active", reason } }));
     const board = { seq: 1, tasks, projects, closedLeftOut: { done: { "p-scr": ["t-99"] } } };
     const pills = projectPillsOf(board);
     const taskProjects = new Map(board.tasks.map((task) => [task.id, task.projectId]));
@@ -789,7 +803,8 @@ try {
     return {
       board, one, lines,
       pills, shown: pillShown(pills),
-      lights: tasks.map((task) => ({ id: task.id, light: workingLightOf(task) })), oneShown: pillShown(projectPillsOf(one)),
+      lights: tasks.map((task) => ({ id: task.id, light: workingLightOf(task) })),
+      forkLights: forkWaits.map((task) => ({ task, light: workingLightOf(task) })), oneShown: pillShown(projectPillsOf(one)),
       held: ["p-inf", "p-old", "p-gone", null].map((saved) => ({ saved, held: heldFocus(saved, pills),
         oneHeld: heldFocus(saved, projectPillsOf(one)) })),
       elsewhere: [null, "p-inf", "p-har", "p-web"].map((focus) => ({ focus, waiting: waitingElsewhere(pills, focus) })),

@@ -174,6 +174,9 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     /// or on a plan answered with parts still open (`taskViewSchema.partsStatus`): its status word follows them.
     /// Absent on every other task and from an older Mac.
     public let partsStatus: String?
+    /// Where its own work stands while it is open (`taskViewSchema.workStage`): plan, start, build or check. Absent once
+    /// it closed and from an older Mac.
+    public let workStage: String?
     public let startNotice: StartNotice?
     public struct StartNotice: Decodable, Sendable { public let reason: String; public let retries: Bool? }
     public let waitingCardMerges: Bool?
@@ -356,7 +359,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public struct WayBack: Decodable, Sendable { public let kind: String; public let event: String?; public let work: [String]?; public let tag: String? }
     /// A run from the step's card still out (`requiredActionStatusSchema.opened`); absent from an older home.
     public struct Opened: Decodable, Sendable { public let password: Bool? }
-    public struct RequiredAction: Decodable, Sendable { public let state: String?; public let result: String?; public let wayBack: WayBack?; public let opened: Opened? }
+    public struct RequiredAction: Decodable, Sendable { public let cardId: String?; public let state: String?; public let result: String?; public let wayBack: WayBack?; public let opened: Opened? }
     public var state: String {
         if status == "done" { return PhoneMessages.phoneWorkStateDone() }
         if status == "dropped" { return PhoneMessages.phoneWorkStateDropped() }

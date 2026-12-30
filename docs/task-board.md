@@ -263,6 +263,45 @@ A start the first mate asked for - a spawn, a review or its `start_now` - keeps 
 A start a spent allowance stopped is the exception: its group's one `spent-start` wake tells the first mate instead, or nothing once that wake went, and after the captain chose Wait each later one is told on its own with `spent-start` and `left` (docs/routing.md, "A start a spent allowance stops").
 A start behind the first mate's answer queues a backlog task while it starts (`TaskStarts.queueForStart`), so a quit that stops it tells nobody it failed and the next launch's ready sweep starts it, and a wait it ends in starts it when that wait ends; a failure puts it back in Backlog, and once it starts it is back on request (`TaskStarts.keepOnRequest`), as a started backlog task always was.
 
+## A task's stage
+
+A task's status mark is its stage as a shape, and who it is with as a color (`TaskStatusMark`; `PhoneTaskMark` on the iPhone and iPad).
+`taskStatusOf` (`src/shared/taskPresentation.ts`) gives both beside the status, as `stage` and `who`, by the rules in `src/shared/taskStage.ts`, first match in each.
+
+| Stage | When | Mark |
+| --- | --- | --- |
+| `backlog` | its own status is In backlog | a dashed ring |
+| `shipped`, `dropped` | it is done, or dropped | a full disc, a cross |
+| `plan`, `start` | it is not started: a plan when it delivers an answer, else waiting to start | a ring, a quarter |
+| `check` | it is a review, its merge card is up, it is in a batch, or its version was offered or approved to merge | three quarters |
+| `plan` | it delivers an answer | a ring |
+| `check` | its checks are running, or it ever had a check reading or a review | three quarters |
+| `build` | any other started work | a half |
+
+Check sticks: work that goes back to build after its first checks stays there.
+
+| Who | When | Color |
+| --- | --- | --- |
+| `you` | its status is Waiting on you, unless the card it asks with is put aside | `--accent`, inside a thin ring |
+| `crew` | its crewmate runs a turn or a job, the first mate works on it with its own tools, or it reads its working part's word | `--warn` |
+| `aside` | a card of it is put aside | `--accent` |
+| `rest` | anything else, a wait on checks, a batch or a time included | `--fg-2`, or `--fg-3` in the backlog |
+
+A task in the backlog whose card asks reads Waiting on you, so its mark is the stage its work reached.
+A parent keeps its own stage and takes the color of the word its parts lend it.
+
+The home works out where open work stands from the record's typed facts,
+never from what a note says (`workStageOf`,
+`src/core/tasks/workStage.ts`),
+and sends it as `TaskView.workStage`;
+whether a task ever had a check reading outlives its timeline's folding,
+since a fold counts what it took by kind.
+A window, a phone or a panel reads the stage from `taskStatusOf(task).stage`; a home from before `workStage` leaves it `start` or `build` by whether the work began.
+`taskStage.test.ts`,
+`taskProtocol.stage.test.ts` and `TaskStatusMark.test.tsx` own the rules and the shapes,
+and `tests/e2e/task-stage-marks.spec.ts` reads them off the Tasks list,
+the record's pill and the top bar's counts.
+
 ## A tile is a pointing gesture
 
 A click or Enter opens the tile's or row's task exactly as a Tasks row does (`point.openTask`): its put-aside cards return first, then its waiting decision, deferred required action or newest showable card comes forward, with its record as the fallback.
