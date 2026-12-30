@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-a-question-alone-leaves-a-crewmates-card",
+      "kind": "fix",
+      "title": "A question alone leaves a crewmate's card as it is",
+      "body": "When you ask a question under a crewmate's card, the answer comes in the thread, and the card changes only when you ask for a change or show that something on it is wrong.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

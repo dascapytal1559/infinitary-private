@@ -202,6 +202,10 @@ The task timeline records each crewmate card's stage moment as its `card_raised`
 A return is never written at `report`.
 
 **The contract** (v4.14): the crewmate's thread steer preamble and `CARD_REPLY` say to do the work the captain's words need first, answer once - revise the card, or reply when nothing on it changes - then report, because the card comes back when you are done; never acknowledge or announce.
+To a crewmate,
+the steer preamble adds when a reply changes the card:
+a question alone is answered in the thread and leaves the card as it is,
+and the card is revised only when the captain's words ask for a change to it or show that something on it is wrong.
 A thread line shows as soon as it is sent, so `CARD_REPLY` and the steer preamble say to answer once the research the question needs is done, before unrelated work (INF-1273); only a card body or revision waits for the author's close-out (INF-926).
 
 **An interim line** (INF-990 friction 3: replies asking for code changes went 26 and 41 minutes with no sign of work): when the work will take more than a few minutes, the crewmate's steer preamble tells it to post one line first with `reply` and `interim` true, saying what it is doing.
