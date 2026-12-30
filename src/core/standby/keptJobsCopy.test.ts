@@ -122,9 +122,11 @@ function homeWithCopy(speaksKeptJobs: () => boolean) {
     hellos: () => hellos,
     /** The computer takes each order from now on, and its answers wait until the returned release. */
     holdAnswers: () => {
-      const held = Promise.withResolvers<void>();
-      answersHeld = held.promise;
-      return held.resolve;
+      let release = () => {};
+      answersHeld = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      return release;
     },
   };
 }
