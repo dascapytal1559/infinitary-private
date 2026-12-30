@@ -22,8 +22,9 @@ import {
 import { diskPaths } from "./diskWatch";
 
 // The reader takes its deadlines from node:timers, which Vitest's fake clock does not reach.
-// Forwarding them to the global timers changes nothing while those run on real time, and lets a
-// case that fakes setTimeout hold a round's deadline.
+// Forwarding them to the global timers lets a case that fakes setTimeout hold a deadline. This
+// file runs in a worker of its own (vitest.config.ts): in a shared one, a diskVolumes.ts another
+// file loaded first keeps the real timers.
 vi.mock("node:timers", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:timers")>()),
   setTimeout: (...args: Parameters<typeof setTimeout>) => globalThis.setTimeout(...args),
@@ -42,10 +43,9 @@ vi.mock("node:timers", async (importOriginal) => ({
 function countedDiscovery() {
   const batches: string[][] = [];
   const control: { blockAt?: string } = {};
-  let pending: Promise<unknown> = Promise.resolve();
   const discover = (paths: readonly string[]) => {
     batches.push([...paths]);
-    const answered = new Promise<ReadonlyMap<string, PathReading>>((resolve) => {
+    return new Promise<ReadonlyMap<string, PathReading>>((resolve) => {
       const answers = new Map<string, PathReading>();
       const worker = new Worker(READ_VOLUME, { eval: true, workerData: paths, env: hostEnv() });
       worker.on("message", (message: unknown) => {
@@ -59,10 +59,8 @@ function countedDiscovery() {
         );
       });
     });
-    pending = answered;
-    return answered;
   };
-  return { discover, batches, control, settled: () => pending };
+  return { discover, batches, control };
 }
 
 /** A discovery that rechecks with another, as the app's process discovery rechecks on a thread. */
@@ -114,32 +112,18 @@ function taskTree(
 }
 
 describe("reading free space once per volume", () => {
-  // Answers stay collectable for the round budget by performance.now. Holding that clock, and
-  // only that clock, keeps a busy runner's pause from ageing an answer out, and lets a case move
-  // past the recheck interval, while each round's own deadline still runs on real time.
+  // Both of a round's clocks are held, so a round ends when its own reads do. On real time a busy
+  // runner's round ends at its deadline first: a discovery still running then keeps the next
+  // round from starting its recheck, and a late answer serves a later round or ages out.
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["performance"] });
+    vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
   });
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  /** Reads until a round is complete, as the sampler does every two seconds. */
-  async function settledRound(reader: DiskVolumeReader, paths: readonly DiskPath[]) {
-    for (let round = 0; round < 20; round++) {
-      const reading = await reader.read(paths);
-      if (!reading.incomplete) return reading;
-    }
-    throw new Error("The reader never completed a round");
-  }
-
   // INF-10094: a known volume is read again on one kept thread, so a round at rest starts none.
   it("40 open tasks on one volume start no discovery after the first round and one read a round", async () => {
-    // Each round's deadline is held too, so every round waits for its own reads. On real time a busy
-    // runner's late answers cross rounds: a discovery answering past the first round's deadline
-    // serves the next round, which then reads nothing itself, and a late read leaves its round
-    // incomplete.
-    vi.useFakeTimers({ toFake: ["performance", "setTimeout", "clearTimeout"] });
     const home = scratchDir("infinitary-disk-once-");
     const roots: DiskPath[] = [{ path: home, location: { kind: "app-data" } }];
     const paths = diskPaths(roots, taskTree(home, 40, ["root", "temp", "evidence", "work"]));
@@ -148,10 +132,6 @@ describe("reading free space once per volume", () => {
     const reader = new DiskVolumeReader(discovery.discover);
     await reader.read(paths);
     expect(discovery.batches).toEqual([paths.map(({ path }) => path)]);
-    // A discovery slower than its round's budget, as on a busy runner, answers after that round
-    // returned, and the next round takes its fresh answers in place of a read of its own. That
-    // round runs here, before reads are counted.
-    await settledRound(reader, paths);
     const threads = threadCounter();
     const sent = vi.spyOn(Worker.prototype, "postMessage");
     try {
@@ -194,10 +174,9 @@ describe("reading free space once per volume", () => {
     const recheck = countedDiscovery();
     const reader = new DiskVolumeReader(withRecheck(discovery, recheck));
     await reader.read(paths);
-    await discovery.settled();
     for (let round = 0; round < 5; round++) {
       vi.advanceTimersByTime(2_000);
-      const reading = await settledRound(reader, paths);
+      const reading = await reader.read(paths);
       // The first listed folder is missing, so the volume carries the next one's location.
       expect(reading.volumes).toEqual([
         expect.objectContaining({
@@ -210,11 +189,10 @@ describe("reading free space once per volume", () => {
     mkdirSync(created.path);
     vi.advanceTimersByTime(DISK_RECHECK_MS);
     await reader.read(paths);
-    await recheck.settled();
     expect(recheck.batches).toHaveLength(1);
     expect(recheck.batches[0]).toContain(created.path);
     vi.advanceTimersByTime(2_000);
-    const reading = await settledRound(reader, paths);
+    const reading = await reader.read(paths);
     expect(reading.volumes).toEqual([expect.objectContaining({ location: created.location })]);
     expect(discovery.batches).toHaveLength(1);
     expect(recheck.batches).toHaveLength(1);
@@ -232,12 +210,9 @@ describe("reading free space once per volume", () => {
     const recheck = countedDiscovery();
     const reader = new DiskVolumeReader(withRecheck(discovery, recheck));
     await reader.read(paths);
-    await discovery.settled();
-    await settledRound(reader, paths);
     for (let check = 0; check < 3; check++) {
       vi.advanceTimersByTime(DISK_RECHECK_MS);
       await reader.read(paths);
-      await recheck.settled();
     }
     expect(discovery.batches).toHaveLength(1);
     expect(recheck.batches).toHaveLength(3);
@@ -247,7 +222,6 @@ describe("reading free space once per volume", () => {
     mkdirSync(fresh.path);
     vi.advanceTimersByTime(DISK_RECHECK_MS);
     await reader.read([...paths, fresh]);
-    await discovery.settled();
     expect(discovery.batches).toHaveLength(2);
     expect(discovery.batches[1]).toContain(fresh.path);
   });
@@ -280,16 +254,13 @@ describe("reading free space once per volume", () => {
       const discovery = countedDiscovery();
       const reader = new DiskVolumeReader(discovery.discover);
       await reader.read(paths);
-      await discovery.settled();
-      await settledRound(reader, paths);
       // The device file system is another real mount on a Mac and on Linux.
       const other: DiskPath = { path: "/dev", location: { kind: "work-area" } };
       vi.advanceTimersByTime(2_000);
       await reader.read([...paths, other]);
-      await discovery.settled();
       expect(discovery.batches.slice(1)).toEqual([["/dev"]]);
       vi.advanceTimersByTime(2_000);
-      const reading = await settledRound(reader, [...paths, other]);
+      const reading = await reader.read([...paths, other]);
       expect(reading.volumes.map(({ location }) => location)).toEqual([
         paths[0]?.location,
         other.location,
@@ -313,15 +284,11 @@ describe("reading free space once per volume", () => {
       discovery.control.blockAt = stuck.path;
       const reader = new DiskVolumeReader(discovery.discover);
       await reader.read(paths);
-      await discovery.settled();
       vi.advanceTimersByTime(2_000);
       await reader.read(paths);
-      await discovery.settled();
       expect(discovery.batches[1]).toEqual([...later, other].map(({ path }) => path));
       vi.advanceTimersByTime(2_000);
-      let reading = await reader.read(paths);
-      for (let round = 0; round < 20 && reading.volumes.length < 2; round++)
-        reading = await reader.read(paths);
+      const reading = await reader.read(paths);
       // The volume reached only through a folder listed after the blocked one is watched.
       expect(reading.volumes.map(({ location }) => location)).toEqual([
         later[0]?.location,
@@ -332,7 +299,6 @@ describe("reading free space once per volume", () => {
       expect(discovery.batches).toHaveLength(2);
       vi.advanceTimersByTime(DISK_RECHECK_MS);
       await reader.read(paths);
-      await discovery.settled();
       expect(discovery.batches[2]?.at(-1)).toBe(stuck.path);
     },
   );
@@ -349,6 +315,14 @@ describe("reading free space once per volume", () => {
 });
 
 describe("discovery probes stuck in a read", () => {
+  // Held, so only the stuck probe reaches its time limit, never one a busy runner starts late.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   // A folder whose read never returns keeps its probe alive past the kill; sending it again would
   // strand one more probe at every recheck until no discovery could start.
   it("send a stuck folder to no new probe while the one stuck on it lives", async () => {
@@ -366,7 +340,9 @@ describe("discovery probes stuck in a read", () => {
       if (stop < 0) worker.once("exit", exited);
       return () => {};
     });
-    expect(await probes.discover([stuck])).toEqual(new Map());
+    const first = probes.discover([stuck]);
+    vi.advanceTimersByTime(DISCOVERY_TIME_LIMIT_MS);
+    expect(await first).toEqual(new Map());
     for (let recheck = 0; recheck <= DISCOVERY_STRANDED_LIMIT; recheck++) {
       const folder = join(home, `task-${recheck}`);
       mkdirSync(folder);

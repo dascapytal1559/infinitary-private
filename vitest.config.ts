@@ -135,6 +135,9 @@ const isolatedUnit = [
   "src/core/placed/loadJournal.bounded.test.ts",
   // Holds and refuses the heavy-run line's saves the same way.
   "src/core/placed/loadSaves.bounded.test.ts",
+  // Holds the disk reader's deadlines by mocking node:timers, which a shared worker may
+  // already hold through diskVolumes.ts's other importers.
+  "src/core/placed/diskVolumes.test.ts",
   // Holds each kept answer's sync to disk by mocking node:fs/promises, which a shared
   // worker may already hold through appendLog.ts's other importers.
   "src/core/placed/placedLedger.test.ts",
