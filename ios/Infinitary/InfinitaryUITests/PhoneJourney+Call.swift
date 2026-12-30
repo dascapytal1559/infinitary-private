@@ -1,3 +1,4 @@
+import notify
 import XCTest
 
 /// The call part (scripts/phone-test-plan.ts): its test and the steps only it takes.
@@ -389,7 +390,17 @@ extension PhoneJourney {
 
     /// Locks the simulator and wakes its Lock Screen. XCTest offers a phone's lock button by no name of its own.
     private func lockThePhone() {
+        // iOS drops a Home press that comes while the screen still goes dark, and the phone then stays asleep. It says the
+        // screen is dark, 1, in the state of this notification.
+        var token: Int32 = 0
+        XCTAssertEqual(notify_register_check("com.apple.springboard.hasBlankedScreen", &token), UInt32(NOTIFY_STATUS_OK))
+        defer { notify_cancel(token) }
         XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
+        let dark = NSPredicate { _, _ in
+            var state: UInt64 = 0
+            return notify_get_state(token, &state) == NOTIFY_STATUS_OK && state == 1
+        }
+        XCTAssertEqual(waitForPhonePredicate(dark, object: nil, timeout: 10), .completed, "The screen never went dark")
         XCUIDevice.shared.press(.home)
     }
 
