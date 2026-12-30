@@ -9,7 +9,6 @@ struct PhoneIntelligenceView: View {
     let page: PhoneIntelligencePage
     let settings: PhoneSettings
     @State private var expanded: String?
-    @State private var results: [String: PhoneIntelligencePage.StateLine] = [:]
     let back: () -> Void
     /// The computer whose accounts show while the page offers a pick: the first mate's computer until one is chosen.
     @State private var chosen: String?
@@ -39,14 +38,13 @@ struct PhoneIntelligenceView: View {
         return ResetPanel(id: id, account: row.id, resets: resets, open: expanded == id,
                           pending: settings.changing.contains(id), toggle: {
             guard !settings.changing.contains(id) else { return }
-            results[id] = nil
+            if expanded != id { settings.clearResetAnswer(id) }
             expanded = expanded == id ? nil : id
         }, use: {
             guard expanded == id, !settings.changing.contains(id) else { return }
             Task {
-                guard let answer = await settings.useSavedReset(row, in: group) else { return }
-                results[id] = answer
-                if expanded == id { expanded = nil }
+                await settings.useSavedReset(row, in: group)
+                if expanded == id, settings.resetAnswers[id] != nil { expanded = nil }
             }
         })
     }
@@ -105,7 +103,7 @@ struct PhoneIntelligenceView: View {
                         PhoneList {
                             ForEach(group.rows) { row in
                                 let id = row.resetKey(in: group.id)
-                                PhoneAccountRow(row: row, id: id, ring: ring, panel: panel(row, group.id), result: results[id])
+                                PhoneAccountRow(row: row, id: id, ring: ring, panel: panel(row, group.id), result: settings.resetAnswers[id])
                                     .accessibilityElement(children: .contain)
                                     .accessibilityIdentifier("intelligence-account-\(row.id)")
                             }
@@ -292,7 +290,8 @@ private struct PhoneAccountRow: View {
             HStack(spacing: PhoneTheme.space2) {
                 Text(resets.line).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                PhoneFoldMark(open: open).font(PhoneFont.caption).accessibilityHidden(true)
+                if slow && !open { PhoneTurningRing() }
+                else { PhoneFoldMark(open: open).font(PhoneFont.caption).accessibilityHidden(true) }
             }
             .font(PhoneFont.callout).foregroundStyle(PhoneTheme.accent)
             .frame(minHeight: 44).contentShape(Rectangle())

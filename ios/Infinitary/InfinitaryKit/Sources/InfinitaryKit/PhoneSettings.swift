@@ -126,6 +126,10 @@ import Observation
         ], keeping: intelligence)
     }
 
+    /// A reply can arrive while another Settings page or Home card is in front.
+    public private(set) var resetAnswers: [String: PhoneIntelligencePage.StateLine] = [:]
+    public func clearResetAnswer(_ key: String) { resetAnswers[key] = nil }
+
     public var canUseSavedReset: Bool { canChange && session.homeUsesSavedReset }
 
     private struct ResetAnswer: Decodable, Sendable {
@@ -147,26 +151,25 @@ import Observation
     }
 
     /// A phone never starts Codex's sign-in. A stale button must not spend a reset after the reading or access changed.
-    public func useSavedReset(_ row: PhoneIntelligencePage.Row, in group: String) async -> PhoneIntelligencePage.StateLine? {
+    public func useSavedReset(_ row: PhoneIntelligencePage.Row, in group: String) async {
         guard canUseSavedReset, let resets = row.resets,
               let current = intelligence?.groups.first(where: { $0.id == group })?.rows.first(where: { $0.id == row.id }),
-              current.resets == resets else { return nil }
-        var answer: PhoneIntelligencePage.StateLine?
-        await change(row.resetKey(in: group)) {
+              current.resets == resets else { return }
+        let key = row.resetKey(in: group)
+        await change(key) {
             var args: [Any] = [row.id]
             if let device = resets.deviceId { args.append(["deviceId": device]) }
             do {
                 let result = try await self.session.request(.useSavedReset, args: args, as: ResetAnswer.self)
-                answer = .init(text: result.line(row.name), danger: false)
+                self.resetAnswers[key] = .init(text: result.line(row.name), danger: false)
                 await self.readIntelligence()
             } catch PhoneError.refused(let reason) {
                 // The home sends a refusal as words, not a sign-in code. Don't infer its cause from translated text.
-                answer = .init(text: reason + " " + PhoneMessages.settingsPhoneResetSignIn(computer: resets.computer), danger: true)
+                self.resetAnswers[key] = .init(text: reason + " " + PhoneMessages.settingsPhoneResetSignIn(computer: resets.computer), danger: true)
             } catch {
-                answer = .init(text: error.localizedDescription, danger: true)
+                self.resetAnswers[key] = .init(text: error.localizedDescription, danger: true)
             }
         }
-        return answer
     }
 
     /// The other computers that run work and their sign-ins, or null where the computer offers no Devices.
