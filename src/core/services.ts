@@ -1679,10 +1679,9 @@ async function buildServices(
       // The daily read of each phone's box of letters (docs/phone-push.md, "Letters"), and every card notice
       // still held or due a later try, which would read the record this quit closes.
       notifier.stop();
-      fork.stop(updateChecker);
+      fork.stop(updateChecker, homeCalls.callSounds);
       // Each shared card's owner connection to the share service.
       cardLinkInput.stop();
-      homeCalls.callSounds.stop();
       const usageStopped = usageRoutes.stop(() =>
         usage.usageReporter.stop().then(() => org.telemetry.stop()),
       );
