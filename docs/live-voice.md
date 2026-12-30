@@ -748,7 +748,8 @@ and answers on `inf:call:moved`,
 unless the call ended meanwhile;
 with no `mover`,
 which Home gives on iOS once it first draws and the workspace gives on Android,
-it answers that no card is in front.
+it answers that no card is in front,
+and so does an iPhone or iPad that is locked or shows another app (`docs/live-voice/while-locked.md`).
 Each app runs a move as the person's own chevron,
 New,
 minus,

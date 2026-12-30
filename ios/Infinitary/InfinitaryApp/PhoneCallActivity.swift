@@ -22,9 +22,10 @@ import InfinitaryKit
 
     /// The call changed, or the app came to the front: `inFront` says whether iOS lets the app start one now.
     func follow(_ call: PhoneCall, colors: PhoneGlance.Colors?, inFront: Bool) {
-        guard call.stage == .live, let liveAt = call.liveAt else { end(); return }
+        guard call.stage == .live, let liveAt = call.liveAt, let callID = call.id else { end(); return }
         state = CallActivity.ContentState(muted: call.muted, holding: call.holding)
-        if since == liveAt, id != nil { update() } else if inFront { start(liveAt, colors: colors) }
+        if since == liveAt, id != nil { update() }
+        else if inFront { start(CallActivity(call: callID, since: liveAt, colors: colors)) }
     }
 
     /// Whether everything asked of iOS so far has been done.
@@ -39,6 +40,13 @@ import InfinitaryKit
         send { await Self.end(gone) }
     }
 
+    /// Takes away the Live Activity drawn for a call that is over, and no other call's.
+    func end(_ call: String) {
+        let gone = Activity<CallActivity>.activities.filter { $0.attributes.call == call }.map(\.id)
+        guard !gone.isEmpty else { return }
+        send { await Self.end(gone) }
+    }
+
     /// The app is about to go, which leaves no turn of the main actor for `end`'s own line.
     func endNow() {
         let gone = Activity<CallActivity>.activities.map(\.id)
@@ -48,11 +56,11 @@ import InfinitaryKit
         _ = done.wait(timeout: .now() + 1)
     }
 
-    private func start(_ liveAt: Date, colors: PhoneGlance.Colors?) {
+    private func start(_ drawn: CallActivity) {
         end()
         guard ActivityAuthorizationInfo().areActivitiesEnabled,
-              let started = try? Activity.request(attributes: CallActivity(since: liveAt, colors: colors), content: content) else { return }
-        since = liveAt; id = started.id; startedAt = Date()
+              let started = try? Activity.request(attributes: drawn, content: content) else { return }
+        since = drawn.since; id = started.id; startedAt = Date()
         beating = Task { [weak self] in
             while true {
                 try? await Task.sleep(for: Self.beat)
@@ -87,20 +95,21 @@ import InfinitaryKit
 }
 
 extension PhoneModel {
-    /// What Mute and End on the Live Activity do. iOS may start the app for a press, when no call is on: the press then
-    /// only takes away what an ended run of the app left. Each waits for the drawing, since iOS may suspend the app as
-    /// soon as the press returns.
+    /// What Mute and End on the Live Activity do. A press acts only on the call it was drawn for: a late one can come once
+    /// that call is over and another is on, and iOS may start the app for one, when no call is. It then only takes away
+    /// what is still drawn of its own call. Each waits for the drawing, since iOS may suspend the app as soon as the press
+    /// returns.
     func takeCallPresses() {
-        CallActivityPresses.end = { [weak self] in
-            guard let self else { return }
-            connection?.call.hangUp()
-            callActivity.end()
-            await callActivity.settled()
+        CallActivityPresses.end = { [weak self] id in
+            await self?.pressed(id) { $0.hangUp(only: id) }
         }
-        CallActivityPresses.mute = { [weak self] muted in
-            guard let self else { return }
-            if let call = connection?.call, call.on { if call.muted != muted { call.toggleMute() } } else { callActivity.end() }
-            await callActivity.settled()
+        CallActivityPresses.mute = { [weak self] id, muted in
+            await self?.pressed(id) { $0.set(muted: muted, only: id) }
         }
+    }
+
+    private func pressed(_ id: String, _ act: (PhoneCall) -> Bool) async {
+        if connection.map({ act($0.call) }) != true { callActivity.end(id) }
+        await callActivity.settled()
     }
 }

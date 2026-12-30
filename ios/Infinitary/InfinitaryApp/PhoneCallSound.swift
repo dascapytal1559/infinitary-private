@@ -84,8 +84,6 @@ private final class CallEngine: PhoneCallSoundEngine {
         do {
             try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker, .allowBluetoothHFP])
             try session.setActive(true)
-            // Where iOS shows incoming calls as a banner, one that only rings then interrupts nothing.
-            try? session.setPrefersNoInterruptionsFromSystemAlerts(true)
             // Both ends of the engine share the phone's echo canceller. Without it the call would hear itself, so a phone
             // that refuses it opens no call.
             try engine.inputNode.setVoiceProcessingEnabled(true)
@@ -93,6 +91,9 @@ private final class CallEngine: PhoneCallSoundEngine {
             try? session.setActive(false, options: .notifyOthersOnDeactivation)
             throw error
         }
+        // Where iOS shows incoming calls as a banner, one that only rings then interrupts nothing. The app's other sound
+        // shares the session, so it is asked only once nothing before `halt`, which takes it back, can fail.
+        try? session.setPrefersNoInterruptionsFromSystemAlerts(true)
         voice = PhoneCallVoice(on: engine, format: Self.speech, later: later)
         voice.player.installTap(onBus: 0, bufferSize: 1024, format: Self.speech) { buffer, _ in
             guard let samples = buffer.floatChannelData?[0] else { return }

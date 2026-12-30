@@ -596,14 +596,15 @@ struct AddressJoin: Equatable {
     }
 
     /// INF-1528: a short trip away keeps the connection, so the app comes back in reach. It stays open for the
-    /// background time iOS gives the app and closes when iOS ends that time, before the app is suspended.
+    /// background time iOS gives the app and closes when iOS ends that time, before the app is suspended, unless a call is
+    /// on, which keeps both the app running and the connection open.
     private func keepThroughBackgroundTime() {
         guard connection != nil, backgroundTime == .invalid else { return }
         // i18n-exempt: a background task's name for the system, not shown
         backgroundTime = UIApplication.shared.beginBackgroundTask(withName: "Stay in reach") { [weak self] in
             MainActor.assumeIsolated { self?.backgroundTimeEnded() }
         }
-        if backgroundTime == .invalid { connection?.stop(); tailscale.deactivateForBackground(); return }
+        if backgroundTime == .invalid { backgroundTimeEnded(); return }
         // The simulator never ends a background task, so the journey stands in for iOS with its own end.
         if let seconds = ProcessInfo.processInfo.environment["INFINITARY_TEST_BACKGROUND_TIME"].flatMap(Double.init) {
             let task = backgroundTime

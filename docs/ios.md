@@ -1832,7 +1832,7 @@ When the box is empty and the home offers calls, Call (`call-start`, ⌥⌘C) re
 The window's root view controller offers nonrepeating UIKit commands (`PhoneCallKeys`), since SwiftUI button shortcuts work only while the box has focus.
 The keys stay registered throughout the workspace and ignore unavailable actions because the keyboard can miss a chord added after the app publishes its commands.
 A call goes on while the phone is locked or another app is in front (`docs/live-voice/while-locked.md`).
-During a call the voice moves through Home's cards and opens a card's record tabs as the person's own chevrons,
+During a call, while the app is in front, the voice moves through Home's cards and opens a card's record tabs as the person's own chevrons,
 minus,
 card turn and tabs do,
 brings a section of the card in front to its top (`docs/live-voice/sections.md`,
@@ -2285,7 +2285,7 @@ The notice is a pill at the top of every tab, interactive glass on iOS 26, a New
 It sits under the top bar, over the stage beside the landscape sidebar, and waits while an iPhone is on its side.
 A reply notice leaves after five seconds unless VoiceOver is running; a new-card notice stays until its card is read or the pill is swiped, and no pill points at the card already on the stage.
 The first snapshot and a reload seed the notice history without announcing old cards; a body-only revision is not new news.
-The end of the app's background time stops the connection and clears the notice.
+The end of the app's background time stops the connection and clears the notice, unless a call is on: then both wait until the call ends.
 While Infinitary is closed, the same moments reach the phone as notifications, below.
 
 ## Card pushes
@@ -2380,8 +2380,8 @@ A simulator refuses a background push, so the stand-in relay answers the phone's
 
 Infinitary's Home Screen widget shows, at a glance, what Home shows: how many tasks wait on the captain and the newest of their cards, and how many crew work now and which (INF-7404's approved plan, piece 1; INF-7417; INF-9261 counts only crew working now).
 It comes in the small, medium and large sizes on iPhone and iPad, and draws in the phone's own Theme; under System Light/Dark it keeps each mode's palette from that mode's pick.
-The widget part (`InfinitaryWidget`, `com.getinfinitary.app.widget`) draws a record the app writes; it holds no connection and changes nothing, so every tap opens the app.
-The part also draws a call's Live Activity, whose Mute and End iOS runs in the app ("A call on the Lock Screen").
+The widget (`GlanceWidget`) draws a record the app writes; it holds no connection and changes nothing, so every tap on it opens the app.
+Its widget part (`InfinitaryWidget`, `com.getinfinitary.app.widget`) also draws a call's Live Activity, whose Mute and End iOS runs in the app ("A call on the Lock Screen").
 
 The record (`PhoneGlance`, in the small `InfinitaryGlance` library, which `InfinitaryKit` carries; the widget part links `InfinitaryKit` for the phone's words) holds only what Home already shows: the computer shown, by pin and name; when its facts were true; the waiting and working totals of `PhoneProjectFocus.pills`, every project on that computer whatever the phone's project focus, so they match the Filter's All projects; how many cards of the open stack still wait, minimized ones left out and so are answered cards and cards their author ended, which Home keeps until they are put aside, from which the widget counts "+N more" beyond the cards it draws, since a task can wait with more than one card and the first mate's notes wait with no task; up to four of those cards in Home's order, each with its id, task, key, title, what it asks and its project; up to three tasks of crew working now, the ones the working total counts (`PhoneProjectFocus.light`, the Mac's `workingLightOf`), so none idle under Working or resting at its end, the most recently written first; and the app's colors in each base.
 It stays in a glance keychain group the app shares with the widget part and the notification part alone (`PhoneGlanceStore`), apart from the app's own and the push group, on this device only, never synchronized, and readable after the first unlock.
@@ -3718,7 +3718,10 @@ Saved addresses are always dialed directly first; when Tailscale in this app is 
 When a join by link fails before any route answers preflight and the link carries a Tailscale address while Tailscale in this app is not running, the error banner offers **Turn on Tailscale in this app** (reachable from the keyboard on both the first screen and a joined computer's screen) with the same in-app sign-in sheet and retries the unspent link once signed in; dismissing the sign-in sheet without signing in while no computer is joined turns Tailscale back off and forgets the link.
 The next reconnect always tries direct saved addresses first again.
 Joining by link, several kept computers (`Stay on my choice`), and Shortcuts all use this fallback; **Take over** stays direct and never routes through Tailscale.
-The embedded Tailscale device runs while Infinitary is in front, a call is on or a Shortcut runs, and stops with the connection when background time ends.
+The embedded Tailscale device runs while Infinitary is in front,
+a call is on or a Shortcut runs,
+and stops with the connection when background time ends,
+or when a call that went on past it has ended.
 When connected through the embedded Tailscale device, the reach line reads **Live over Tailscale** (`phoneReachLiveTailscale`).
 An expired key prompts **Sign in again** in the in-app sheet, and a person without an account sees that a free Tailscale account is needed with a link to `https://login.tailscale.com/start`.
 The phone tells the computer it shows whether it is on Tailscale, so that computer's Settings → Devices can mark it (`PhoneTailscaleReporter`; docs/devices.md, "Who is on Tailscale"): whether Tailscale in this app runs, and whether the phone holds an address in `100.64.0.0/10` on a VPN tunnel interface (`utun*`), which only the Tailscale app gives it, since Tailscale in this app runs in user space and adds none.

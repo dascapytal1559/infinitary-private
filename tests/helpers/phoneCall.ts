@@ -1,3 +1,5 @@
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { VoiceStandIn } from "@core/call/voiceStandIn";
 import { contractChange } from "@core/connection/contractChanges";
 import { LIVE_VOICE_SOURCES_CHANGE } from "@core/connection/liveVoiceSourcesCompatibility";
@@ -42,7 +44,7 @@ export async function startPhoneCall(userData: string, firstMate: MockProviderSe
   let controls: ReturnType<typeof phoneCallControls> | undefined;
   return {
     command: (core: Core, command: string, body: () => Promise<string>) => {
-      controls ??= phoneCallControls(core, voice, firstMate);
+      controls ??= phoneCallControls(core, voice, firstMate, join(userData, "call-speech"));
       return controls(command, body);
     },
     stop: () => {
@@ -59,11 +61,58 @@ const loud = (pcm: Buffer) => {
   return false;
 };
 
-/** The version the voice was last told for the card in front, as it names it back. */
+/** The version the voice was last told for a card in front, as it names it back; it keeps it once none is. */
 const versionTold = (voice: VoiceStandIn) =>
-  /Version: (\S+)\. /.exec(voice.instructions() ?? "")?.[1] ?? "";
+  voice.received
+    .map((sent) => /Version: (\S+)\. /.exec(String((sent.session as Said)?.instructions))?.[1])
+    .findLast(Boolean) ?? "";
+type Said =
+  | { instructions?: string; turn_detection?: { silence_duration_ms?: number } }
+  | undefined;
 
-function phoneCallControls(core: Core, voice: VoiceStandIn, firstMate: MockProviderServer) {
+/**
+ * What the newest session holds of the person's turn, in ms: how much of it is speech, the longest quiet after the first
+ * of it, and the quiet at which xAI takes the turn, 500 unless the session asked for another (docs/live-voice/hold-a-message.md).
+ */
+function turnAt(voice: VoiceStandIn) {
+  const setup = voice.setups.at(-1);
+  const heard = Buffer.concat(
+    voice.received
+      .slice(voice.received.findLastIndex((sent) => sent.session === setup) + 1)
+      .filter((sent) => sent.type === "input_audio_buffer.append")
+      .map((sent) => Buffer.from(String(sent.audio), "base64")),
+  );
+  const [step, bytes] = [20, 640];
+  let [spoken, quiet, run] = [0, 0, 0];
+  for (let at = 0; at + bytes <= heard.length; at += bytes)
+    if (loud(heard.subarray(at, at + bytes))) {
+      spoken += step;
+      run = 0;
+    } else if (spoken > 0) {
+      run += step;
+      quiet = Math.max(quiet, run);
+    }
+  return { spoken, quiet, wait: (setup as Said)?.turn_detection?.silence_duration_ms ?? 500 };
+}
+
+/** Two stretches of a person reading, 0.6 s and 0.9 s (tests/fixtures/sound/README.md), as heldTurn.test.ts cuts them. */
+const STRETCHES = [
+  [0, 0.6],
+  [2, 2.9],
+] as const;
+function stretch(said: number) {
+  const [from, to] = STRETCHES[said - 1] ?? [0, 0];
+  const wav = readFileSync(join(__dirname, "../fixtures/sound/speech-16k.wav"));
+  const pcm = wav.indexOf("data", 12, "latin1") + 8;
+  return wav.subarray(pcm + from * 32_000, pcm + to * 32_000);
+}
+
+function phoneCallControls(
+  core: Core,
+  voice: VoiceStandIn,
+  firstMate: MockProviderServer,
+  speech: string,
+) {
   // A first mate's computer from before turns sends a call's words alone, whatever the phone lists.
   const { calls } = core.services;
   const start = calls.start.bind(calls);
@@ -84,6 +133,16 @@ function phoneCallControls(core: Core, voice: VoiceStandIn, firstMate: MockProvi
     });
   // The voice's newest move, so a later request can read its result.
   let newest = "";
+  let said = 0;
+  const addCard = (id: string, title: string, body: string) => {
+    core.services.supervisor.addFirstmateCard({
+      id,
+      title,
+      body,
+      actions: [{ id: "ok", label: "Use it", default: true }],
+    });
+    return { title };
+  };
   const pick = (picked: boolean) => {
     core.services.settings.setLiveVoice({
       ...DEFAULT_LIVE_VOICE,
@@ -93,15 +152,16 @@ function phoneCallControls(core: Core, voice: VoiceStandIn, firstMate: MockProvi
     return { picked };
   };
   const state = () => {
-    const speech = voice.received
+    const pieces = voice.received
       .filter((sent) => sent.type === "input_audio_buffer.append")
       .map((sent) => Buffer.from(String(sent.audio), "base64"));
     return {
       opened: voice.urls.length,
       closed: voice.closes,
       instructions: voice.instructions() ?? "",
-      pieces: speech.length,
-      loud: speech.filter(loud).length,
+      pieces: pieces.length,
+      loud: pieces.filter(loud).length,
+      turn: turnAt(voice),
       pressed: resultOf(voice, newest) ?? "",
       turnOpen: open.size > 0,
     };
@@ -182,7 +242,7 @@ function phoneCallControls(core: Core, voice: VoiceStandIn, firstMate: MockProvi
         voice.askForWork(await body(), true);
         return state();
       case "POST call-press":
-        voice.press("card.press", undefined, {
+        newest = voice.press("card.press", undefined, {
           button: await body(),
           version: versionTold(voice),
         });
@@ -203,13 +263,22 @@ function phoneCallControls(core: Core, voice: VoiceStandIn, firstMate: MockProvi
         return state();
       // A second card beside the join's own, so the captain can look at another one during a call.
       case "POST call-card":
-        core.services.supervisor.addFirstmateCard({
-          id: "phone-call-card",
-          title: "Name the harbour",
-          body: "<p>Two names fit the new harbour.</p>",
-          actions: [{ id: "ok", label: "Use it", default: true }],
-        });
-        return { title: "Name the harbour" };
+        return addCard(
+          "phone-call-card",
+          "Name the harbour",
+          "<p>Two names fit the new harbour.</p>",
+        );
+      // One more, whose button nobody has pressed yet.
+      case "POST call-berth-card":
+        return addCard("phone-call-berth", "Name the berth", "<p>One name fits the new berth.</p>");
+      // Where the phone's stand-in microphone finds what the person says (PhoneCallSound.swift): nothing, until they speak.
+      case "POST call-speech":
+        mkdirSync(speech, { recursive: true });
+        return { folder: speech };
+      case "POST call-speaks":
+        said += 1;
+        writeFileSync(join(speech, `say-${said}.pcm`), stretch(said));
+        return state();
     }
   };
 }

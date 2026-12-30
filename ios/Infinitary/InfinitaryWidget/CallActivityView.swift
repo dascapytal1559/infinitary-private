@@ -14,13 +14,13 @@ struct CallActivityWidget: Widget {
                 // One region holds the whole row: iOS sets the middle one lower than those beside it.
                 DynamicIslandExpandedRegion(.bottom) { CallRow(context: context) }
             } compactLeading: {
-                CallMark(muted: context.state.muted)
+                CallMark(context: context)
             } compactTrailing: {
                 if !context.isStale {
                     CallTime(since: context.attributes.since).font(CallFont.caption).multilineTextAlignment(.trailing).frame(width: 52)
                 }
             } minimal: {
-                CallMark(muted: context.state.muted)
+                CallMark(context: context)
             }
         }
     }
@@ -67,7 +67,7 @@ private struct CallRow: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if !context.isStale { CallPresses(muted: context.state.muted) }
+            if !context.isStale { CallPresses(call: context.attributes.call, muted: context.state.muted) }
         }
     }
 
@@ -78,13 +78,17 @@ private struct CallRow: View {
     }
 }
 
-/// A drawing the app has not refreshed for some minutes belongs to an app that was ended, so it says the call may be over
-/// rather than counting on.
+extension ActivityViewContext<CallActivity> {
+    /// A drawing the app has not refreshed for some minutes belongs to an app that was ended, so it says the call may be
+    /// over rather than counting on.
+    fileprivate var callTitle: String { isStale ? PhoneMessages.phoneCallMayBeOver() : PhoneMessages.phoneCallControls() }
+}
+
 private struct CallTitle: View {
     let context: ActivityViewContext<CallActivity>
 
     var body: some View {
-        Text(context.isStale ? PhoneMessages.phoneCallMayBeOver() : PhoneMessages.phoneCallControls())
+        Text(context.callTitle)
             .font(CallFont.title).lineLimit(2).minimumScaleFactor(0.8)
     }
 }
@@ -119,24 +123,25 @@ private struct CallTime: View {
 }
 
 private struct CallMark: View {
-    let muted: Bool
+    let context: ActivityViewContext<CallActivity>
     @Environment(\.glanceColors) private var colors
     var body: some View {
-        Image(systemName: muted ? "mic.slash" : "phone").foregroundStyle(colors.accent)
-            .accessibilityLabel(muted ? PhoneMessages.phoneCallMuted() : PhoneMessages.phoneCallControls())
+        let muted = context.state.muted && !context.isStale
+        Image(systemName: context.isStale ? "questionmark.circle" : muted ? "mic.slash" : "phone").foregroundStyle(colors.accent)
+            .accessibilityLabel(muted ? PhoneMessages.phoneCallMuted() : context.callTitle)
     }
 }
 
 /// Mute and End as the app draws them, each in a circle a thumb can hit.
 private struct CallPresses: View {
-    let muted: Bool
+    let call: String, muted: Bool
     @Environment(\.glanceColors) private var colors
 
     var body: some View {
         HStack(spacing: 8) {
-            Toggle(isOn: muted, intent: MuteCallIntent(muted: !muted)) { Text(PhoneMessages.phoneCallMute()) }
+            Toggle(isOn: muted, intent: MuteCallIntent(call: call, muted: !muted)) { Text(PhoneMessages.phoneCallMute()) }
                 .toggleStyle(CallMuteStyle()).accessibilityIdentifier("call-activity-mute")
-            Button(intent: EndCallIntent()) {
+            Button(intent: EndCallIntent(call: call)) {
                 Image(systemName: "phone.down.fill").modifier(CallCircle(fill: .red, mark: .white))
             }
             .buttonStyle(.plain)

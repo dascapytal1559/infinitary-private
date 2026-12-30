@@ -6,8 +6,11 @@ import SwiftUI
 /// card in front once the move landed. A move this phone has no view for is refused in English words the voice hears.
 extension PhoneCards {
     /// The card in front, by the id the computer knows; a panel's own card and Settings are this phone's alone. With another tab
-    /// open none is, as the phone tells the computer (`PhoneMessageContext.cardInFront`), so no move acts on a card out of sight.
-    var voiceFront: String? { messageContext.cardsVisible ? card.flatMap { $0.isPhoneOwn ? nil : $0.id } : nil }
+    /// open none is, as the phone tells the computer (`PhoneMessageContext.cardInFront`), nor while the phone is locked or
+    /// another app is in front, so no move acts on a card out of sight, one that waited for its card meanwhile included.
+    var voiceFront: String? {
+        messageContext.cardsVisible && !session.call.outOfSight ? card.flatMap { $0.isPhoneOwn ? nil : $0.id } : nil
+    }
 
     func voiceMove(_ move: PhoneVoiceMove) async -> PhoneVoiceMoved {
         typealias No = PhoneVoiceMoveRefusal
