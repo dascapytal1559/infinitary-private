@@ -462,7 +462,9 @@ describe("the record's attention sentence", () => {
     blockedBy.forEach((key, at) => {
       expect(said?.rows?.[at]).toMatch(new RegExp(`^${key} · wait recorded `));
     });
-    expect(say(task({ ...unstarted, blockedBy: blockedBy.slice(0, 3) }))).not.toHaveProperty("rows");
+    expect(say(task({ ...unstarted, blockedBy: blockedBy.slice(0, 3) }))).not.toHaveProperty(
+      "rows",
+    );
   });
 
   // INF-13309's finding 3: the bar's Could not start notice says a failed start's reason, and that it

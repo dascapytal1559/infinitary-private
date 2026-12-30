@@ -1055,8 +1055,8 @@ export class Reviews {
       reviewedAt: at,
     };
     if (verdict === "findings") this.takeBackRead(review, builder);
-    // An ask beside a pass is a wake of its own and holds nothing: the first
-    // mate cannot tell from it that a pass waits, so a held one left its builder idle.
+    // An ask beside a pass is a wake of its own and holds nothing: a held pass
+    // leaves its builder idle until the first mate has answered the ask.
     if (verdict === "pass") {
       if (needsFirstmate) wakeOnAsk(needsFirstmate);
       // INF-2672: whether the builder's live proof is accepted here decides
