@@ -470,14 +470,19 @@ export class SavedOutsideData {
         reader,
         files.filter((file) => !stays.includes(file)),
       );
-    if (!record.deviceId) {
-      const stays = await removeSavedFiles(this.handedOverTo(record.id), files);
-      for (const { error } of stays)
+    // Wherever the task runs: a move leaves the folder here until its removal
+    // finishes, which a computer out of reach can hold up past a file's days.
+    const staysHere = (await removeSavedFiles(this.handedOverTo(record.id), files)).map(
+      ({ file, error }) => {
         this.options.log(
           `[outside-data] ${reader}'s saved file stays: ${error instanceof Error ? error.message : String(error)}`,
         );
-      removedBut(stays.map(({ file }) => file));
-      return { filesStay: stays.length > 0 };
+        return file;
+      },
+    );
+    if (!record.deviceId) {
+      removedBut(staysHere);
+      return { filesStay: staysHere.length > 0 };
     }
     // Its conversation is on the computer that runs it: that computer replaces it there.
     const store = wordsDue && this.options.reads.mayBeInStore(reader, due.kinds);
@@ -488,9 +493,9 @@ export class SavedOutsideData {
       typeof answer === "object" ? answer : { visit: answer, stays: [], storeWent: false };
     // With that computer no longer on the list (`gone`), nothing can reach a file saved there, so
     // it leaves the ledger as a removed one does.
-    removedBut(stays);
+    removedBut([...stays, ...staysHere]);
     if (storeWent) this.options.reads.storeWent(reader);
-    return { there: visit, filesStay: stays.length > 0 };
+    return { there: visit, filesStay: stays.length > 0 || staysHere.length > 0 };
   }
 
   /** A task's hand-over folder on this computer. */
