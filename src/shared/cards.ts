@@ -998,7 +998,7 @@ export const revisionTargetSchema = z.strictObject({
    * The fact a body link's English was worded from when the app named the
    * place itself - an unheaded change's number, a repeated heading's number,
    * a heading with no words - so the window words it in its own language
-   * (`revisionTargetWords`, `revision-link-said.md`). A heading's own words
+   * (`revisionLineParts`, `revision-link-said.md`). A heading's own words
    * carry none: they stay as their author wrote them.
    */
   said: saidSchema.optional(),
@@ -1011,6 +1011,11 @@ export const cardRevisionSchema = z.strictObject({
   released: z.boolean(),
   targets: z.array(revisionTargetSchema).max(REVISION_TARGETS_MAX + 2),
   removed: z.number().int().nonnegative(),
+  /**
+   * The thread's next line is the answer written with this revision, so a view
+   * draws the two as one message (`threadEntries`, `revision-with-reply.md`).
+   */
+  withReply: z.literal(true).optional(),
 });
 export type CardRevisionLinks = z.infer<typeof cardRevisionSchema>;
 /** Projection into the offer actually displayed; absent targets remain unavailable links. */

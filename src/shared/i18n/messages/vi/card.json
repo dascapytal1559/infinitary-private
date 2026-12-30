@@ -863,6 +863,7 @@
   "cardRevisionLineCard": "thẻ",
   "cardRevisionLineChanged": "Đã sửa {parts}",
   "cardRevisionLineChoices": "các lựa chọn",
+  "cardRevisionLineMore": "{count} phần khác",
   "cardRevisionLineMoreSections": {
     "plural": "count",
     "other": "{count} mục khác"
@@ -877,6 +878,7 @@
   "cardRevisionLineQuiet": "Đã sửa {parts}; câu hỏi và các lựa chọn không đổi",
   "cardRevisionLineSaved": "đã sửa lại: {title}",
   "cardRevisionLineText": "văn bản",
+  "cardRevisionLineTextNumbered": "văn bản {number}",
   "cardRevisionLineTitle": "tiêu đề",
   "cardRevisionLinkBlankHeading": "Thay đổi",
   "cardRevisionLinkButtons": "Các nút",
@@ -892,7 +894,6 @@
   "cardRevisionLinkTitle": "Tiêu đề",
   "cardRevisionLinkWhole": "Toàn bộ thẻ",
   "cardRevisionLinksUnavailable": "Không có liên kết thay đổi",
-  "cardRevisionMore": "Thêm {count}",
   "cardRevisionShowFewer": "Thu gọn",
   "cardRevisionWaits": "Phiên bản mới sẽ hiện khi thủy thủ làm xong.",
   "cardRunDecline": "Để sau",

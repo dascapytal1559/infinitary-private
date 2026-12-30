@@ -342,7 +342,7 @@ struct PhoneCardThread: View {
                 VStack(alignment: .leading, spacing: PhoneTheme.space3) {
                     if let above { above(row.place - base) }
                     PhoneThreadMessage(message: row.message,
-                                       waits: card?.waitsForCrewmate(row.message) ?? false, onNote: onNote)
+                                       waits: { card?.waitsForCrewmate($0) ?? false }, onNote: onNote)
                 }.id(row.place)
             }
             if working {
@@ -389,6 +389,9 @@ struct PhoneThreadScroller: View {
     /// The first of the new messages being brought to the top, by its place in the thread, so the next move of the
     /// thread away from its foot is that, not the captain's own.
     @State private var opening: Int?
+    /// The fold a tap is opening, until it has grown: a reading at the foot before then must not start following again,
+    /// which would send its first line over the top.
+    @State private var opened: Namespace.ID?
     /// No scroll is under way: no finger, fling or animated move.
     @State private var resting = true
     /// The first message that came while the captain read above, by its place in the thread, and how many came.
@@ -413,6 +416,7 @@ struct PhoneThreadScroller: View {
         ScrollViewReader { scroller in
             ScrollView {
                 PhoneCardThread(card: card, messages: messages, working: working, onNote: onNote, base: base, above: above)
+                    .environment(\.phoneThreadOpens) { opens($0, at: $1, scroller) }
                     .padding(.horizontal, PhoneTheme.space4).padding(.vertical, PhoneTheme.space3)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .id(Self.content)
@@ -430,7 +434,7 @@ struct PhoneThreadScroller: View {
             // line without its end showing first; an opening that ended at the foot, as a short answer's can with no
             // move, holds the foot like any other.
             .defaultScrollAnchor(
-                end == taken && (base < takenBase || follows && (opening == nil || atFoot)) ? .bottom : nil,
+                end == taken && opened == nil && (base < takenBase || follows && (opening == nil || atFoot)) ? .bottom : nil,
                 for: .sizeChanges)
             .scrollBounceBehavior(bounce)
             .scrollDismissesKeyboard(.interactively)
@@ -449,6 +453,7 @@ struct PhoneThreadScroller: View {
                     height: geometry.contentSize.height, top: geometry.visibleRect.minY)
             } action: { last, foot in
                 atFoot = foot.below <= PhoneTheme.space5
+                guard opened == nil else { return }
                 if atFoot {
                     follows = true; opening = nil; unreadFrom = nil; unreadCount = 0
                 } else if opening != nil && foot.moved(from: last) {
@@ -519,6 +524,21 @@ struct PhoneThreadScroller: View {
         }
     }
 
+    /// A fold the captain opens is no arrival (docs/card-threads.md, "Keeping your place"): it scrolls only as far as
+    /// `PhoneFoldPlace.anchor` says, and the thread follows again only where that leaves it at its foot.
+    private func opens(_ fold: Namespace.ID, at place: PhoneFoldPlace?, _ scroller: ScrollViewProxy) {
+        guard let place else {
+            opened = fold; follows = false; opening = nil
+            return
+        }
+        guard opened == fold else { return }
+        opened = nil
+        // Asked after the update that grew it, like `keepFoot`.
+        DispatchQueue.main.async {
+            if let anchor = place.anchor { scroller.scrollTo(fold, anchor: anchor) } else if atFoot { follows = true }
+        }
+    }
+
     private func jump(_ scroller: ScrollViewProxy) -> some View {
         let unread = unreadCount > 0
         return Button {
@@ -545,6 +565,41 @@ struct PhoneThreadScroller: View {
     }
 }
 
+/// Where a fold in a thread stands in it, and how tall the thread's view is.
+private struct PhoneFoldPlace: Equatable {
+    let open: Bool
+    let top, height, room: CGFloat
+
+    /// What shows as much of the fold as fits with its first line still in view, as on the Mac: its foot at the
+    /// thread's, or its top where it is the taller or stands above the view, as it does when SwiftUI held the thread's
+    /// foot in the layout that grew it. Nothing where all of it already shows.
+    var anchor: UnitPoint? {
+        if height > room || top < 0 { return .top }
+        return top + height > room ? .bottom : nil
+    }
+}
+
+extension EnvironmentValues {
+    /// A fold in a thread tells the thread (`PhoneThreadScroller`) that a tap opens it, with no place, and then where it
+    /// stands once it has grown.
+    @Entry fileprivate var phoneThreadOpens: @MainActor (Namespace.ID, PhoneFoldPlace?) -> Void = { _, _ in }
+}
+
+private struct PhoneThreadFold: ViewModifier {
+    let id: Namespace.ID
+    let open: Bool
+    @Environment(\.phoneThreadOpens) private var opens
+
+    func body(content: Content) -> some View {
+        content.id(id).onGeometryChange(for: PhoneFoldPlace.self) {
+            PhoneFoldPlace(open: open, top: $0.frame(in: .scrollView).minY, height: $0.size.height,
+                           room: $0.bounds(of: .scrollView)?.height ?? .infinity)
+        } action: { last, now in
+            if now.open, now.height > last.height { opens(id, now) }
+        }
+    }
+}
+
 /// How far the thread's foot is below the view, how tall its content is, and where the view's top stands in it.
 private struct ThreadFoot: Equatable {
     let below: CGFloat
@@ -557,9 +612,12 @@ private struct ThreadFoot: Equatable {
 
 private struct PhoneThreadMessage: View {
     let message: PhoneJSON
-    let waits: Bool
+    /// Whether a revision's line still waits for its crewmate's turn to end.
+    let waits: (PhoneJSON) -> Bool
     let onNote: ((PhoneJSON) async -> CardWebHost.NoteReveal)?
     @Environment(\.phoneSentSession) private var session
+    @Environment(\.phoneThreadOpens) private var opens
+    @Namespace private var settings
     @State private var settingsOpen = false
 
     private var who: String { message["who"].text ?? "host" }
@@ -584,27 +642,32 @@ private struct PhoneThreadMessage: View {
             let files = who == "captain" ? PhoneSentFile.list(message["files"]) : []
             let words = PhoneSentLine.words(message)
             if !words.isEmpty || (message["notes"].list.isEmpty && sent == nil && files.isEmpty) {
-                Text(Self.linkedWords(words, sites: session?.privateSites ?? [])).textSelection(.enabled)
-                    .foregroundStyle(who == "host" ? PhoneTheme.secondary : PhoneTheme.text)
+                if who == "host", message["revision"] != .null {
+                    PhoneRevisionLine(words: words, sites: session?.privateSites ?? [])
+                } else {
+                    Text(Self.linkedWords(words, sites: session?.privateSites ?? [])).textSelection(.enabled)
+                        .foregroundStyle(who == "host" ? PhoneTheme.secondary : PhoneTheme.text)
+                }
             }
-            if waits {
-                Text(PhoneMessages.cardRevisionWaits()).foregroundStyle(PhoneTheme.secondary)
-                    .accessibilityIdentifier("thread-revision-waits")
-            }
+            if waits(message) { waitsLine }
             if !message["notes"].list.isEmpty { PhoneThreadNotes(notes: message["notes"].list, onReveal: onNote) }
             PhoneSentRows(sent: sent, files: files)
-            let contributor = PhoneCardWords.contributor(
-                host: who == "host",
-                label: message["contributor"]["label"].text,
-                clarification: message["clarification"].flag
-            )
-            if !contributor.isEmpty {
-                Text(contributor).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
-                    .accessibilityIdentifier("thread-contributor")
+            contributorLine(message)
+            // The revision written with this answer, in the app's own quiet line under it, as on the Mac.
+            let change = message[PhoneThreadEntries.change]
+            if change != .null {
+                VStack(alignment: .leading, spacing: 2) {
+                    PhoneRevisionLine(words: PhoneSentLine.words(change), sites: session?.privateSites ?? [])
+                    if waits(change) { waitsLine }
+                    if change["contributor"]["label"] != message["contributor"]["label"] { contributorLine(change) }
+                }.font(PhoneFont.caption)
             }
             let rows = Self.settingsRows(message["answers"].list)
             if who == "captain", !rows.isEmpty {
-                DisclosureGroup(PhoneCardWords.settingsCount(rows.count), isExpanded: $settingsOpen) {
+                DisclosureGroup(PhoneCardWords.settingsCount(rows.count), isExpanded: Binding(get: { settingsOpen }, set: { open in
+                    if open { opens(settings, nil) }
+                    settingsOpen = open
+                })) {
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                             let said = PhoneWords.row([row.key, row.value], between: "  ")
@@ -612,10 +675,28 @@ private struct PhoneThreadMessage: View {
                         }
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }.font(PhoneFont.mono).tint(PhoneTheme.secondary).accessibilityIdentifier("thread-settings")
+                    .modifier(PhoneThreadFold(id: settings, open: settingsOpen))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
+    }
+
+    private var waitsLine: some View {
+        Text(PhoneMessages.cardRevisionWaits()).foregroundStyle(PhoneTheme.secondary)
+            .accessibilityIdentifier("thread-revision-waits")
+    }
+
+    @ViewBuilder private func contributorLine(_ line: PhoneJSON) -> some View {
+        let words = PhoneCardWords.contributor(
+            host: line["who"].text == "host",
+            label: line["contributor"]["label"].text,
+            clarification: line["clarification"].flag
+        )
+        if !words.isEmpty {
+            Text(words).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
+                .accessibilityIdentifier("thread-contributor")
+        }
     }
 
     /// INF-7045's plan, part 2: the reply's words with each address the safe opener takes a link, split where the Mac
@@ -677,6 +758,52 @@ private struct PhoneThreadMessage: View {
             let text = (try? JSONEncoder().encode(value)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
             rows.append((path, text))
         }
+    }
+}
+
+/// A revision's line, kept to one line as on the Mac: cut at the thread's width, a tap says all of it, and another on
+/// its caret folds it again. The phone draws no change links, so a line that fits whole has nothing more to show and no
+/// fold. Words shown whole can be selected and open their addresses, so no button covers them.
+struct PhoneRevisionLine: View {
+    let words: String
+    let sites: [String]
+    @Environment(\.phoneThreadOpens) private var opens
+    @Namespace private var fold
+    @State private var open = false
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            whole.lineLimit(1)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                PhoneFoldMark(open: open).font(PhoneFont.micro).frame(width: 12, alignment: .leading)
+                    .accessibilityHidden(true)
+                Group {
+                    if open { whole } else { Text(words).lineLimit(1).accessibilityHidden(true) }
+                }.frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .overlay(alignment: .leading) { press.frame(maxWidth: open ? 18 : .infinity) }
+            .modifier(PhoneThreadFold(id: fold, open: open))
+        }
+        .foregroundStyle(PhoneTheme.secondary)
+    }
+
+    private var whole: some View {
+        Text(PhoneThreadMessage.linkedWords(words, sites: sites)).textSelection(.enabled)
+            .multilineTextAlignment(.leading).accessibilityIdentifier("thread-change")
+    }
+
+    /// The closed line's whole row, or the caret's column beside the opened words, reaching into the space around it.
+    private var press: some View {
+        Button {
+            if !open { opens(fold, nil) }
+            open.toggle()
+        } label: {
+            Color.clear.contentShape(Rectangle()).padding(.vertical, -8).padding(.leading, -PhoneTheme.space4)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(open ? PhoneMessages.cardRevisionShowFewer() : words)
+        .accessibilityValue(open ? PhoneMessages.phoneTasksGroupExpanded() : PhoneMessages.phoneTasksGroupCollapsed())
+        .accessibilityIdentifier("thread-change-fold")
     }
 }
 

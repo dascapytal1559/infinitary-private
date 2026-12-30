@@ -80,6 +80,7 @@ import {
   PROJECT_LABELS,
   REMOTE_ALLOW_LIST,
   REVISION_LINK_SAID,
+  REVISION_WITH_REPLY,
   SENT_FILES,
   SENT_PICTURES,
   SETTINGS_CURRENT,
@@ -188,6 +189,9 @@ export function cardReadsFor(hello: ViewHello): CardReads {
     revisionSaid: listsChange(hello.changes, REVISION_LINK_SAID),
     // An older desktop reads a thread strictly; a phone ignores the field.
     threadRead: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_THREAD_READ),
+    // An older desktop reads a revision's line strictly; an iPhone from before it ignores the
+    // mark. Android draws neither the join nor the fold, so its line stays as it was saved.
+    withReply: hello.system === "ios" || listsChange(hello.changes, REVISION_WITH_REPLY),
     planSteps: listsChange(hello.changes, PLAN_STEPS_IN_BODY),
     fseventsd: listsChange(hello.changes, FSEVENTSD_RESOURCE_READING),
     fseventsdAutomatic: listsChange(hello.changes, FSEVENTSD_AUTO_RESTART),

@@ -195,6 +195,7 @@ test("each revision keeps its own links and reveals folded current content witho
   const {
     seedRevisionCard,
     revisionRows,
+    openRevisionRows,
     revisionLinks,
     revisionFrame,
     cardScroller,
@@ -214,6 +215,7 @@ test("each revision keeps its own links and reveals folded current content witho
     const links = revisionLinks(page),
       frame = revisionFrame(page);
     await expect(revisionRows(page)).toHaveCount(2);
+    await openRevisionRows(page);
     await expect(links).toHaveCount(2);
     const draft = frame.getByRole("textbox", { name: REVISION_NOTE_LABEL });
     await draft.fill(unsent);
@@ -240,6 +242,7 @@ test("each revision keeps its own links and reveals folded current content witho
     await (await import("./windowKeys")).untilWindowCommands(page);
     await expect(cardBodyElement(page, REVISION_TITLE)).toHaveAttribute("data-frame-drawn", "");
     await expect(revisionRows(page)).toHaveCount(2);
+    await openRevisionRows(page);
     await links.last().click();
     await expect(frame.locator("[data-check-result]")).toBeInViewport();
     // A newer navigation supersedes the earlier one, not its area's availability.
@@ -270,9 +273,8 @@ test("each revision keeps its own links and reveals folded current content witho
 });
 
 test("a preview revision returns to its current beginning without running a choice", async () => {
-  const { seedRevisionCard, revisionRows, cardScroller, revisionFrame } = await import(
-    "./revisions"
-  );
+  const { seedRevisionCard, revisionRows, openRevisionRows, cardScroller, revisionFrame } =
+    await import("./revisions");
   const { untilWindowCommands } = await import("./windowKeys");
   const fixture = seedRevisionCard({ preview: true, simple: true });
   const { app, page } = await launchApp({ userDataDir: fixture.userDataDir });
@@ -282,6 +284,7 @@ test("a preview revision returns to its current beginning without running a choi
     await cardScroller(page).evaluate((el) => {
       el.scrollTop = el.scrollHeight;
     });
+    await openRevisionRows(page);
     const link = revisionRows(page).last().locator("[data-revision-link]");
     await focusOn(link);
     await link.press("Enter");

@@ -93,6 +93,11 @@ export function seedRevisionCard(
 export const revisionRows = (page: Page) =>
   page.locator("[data-stage-entry='shown'] [data-revision-links]");
 export const revisionLinks = (page: Page) => revisionRows(page).locator("[data-revision-link]");
+/** A revision's line is folded to one line until it is opened; its links are inside. */
+export const openRevisionRows = async (page: Page) => {
+  for (const fold of await revisionRows(page).locator("[data-revision-more]").all())
+    await fold.click();
+};
 export const revisionFrame = (page: Page) => cardBody(page, REVISION_TITLE);
 export const cardScroller = (page: Page) =>
   page.locator("[data-stage-entry='shown'] [data-card-body]");

@@ -227,8 +227,8 @@ struct PhoneCardPane: View {
         !messages.isEmpty || (card.takesReplies && !card.isPast)
     }
     static func messages(_ card: PhoneCard, _ session: ReadOnlySession) -> [PhoneJSON] {
-        if card.isPast { return card.value["messages"].list }
-        let thread = session.thread(card.id)?["messages"].list ?? []
+        if card.isPast { return PhoneThreadEntries.list(card.value["messages"].list) }
+        let thread = PhoneThreadEntries.list(session.thread(card.id)?["messages"].list ?? [])
         // A card its author or its task's close ended carries the computer's app line, as on the Mac, among the
         // messages by when it ended, so a line written after it, naming the work a reply started, reads under it.
         guard let line = card.endedLine else { return thread }
@@ -307,8 +307,8 @@ struct PhoneCardPane: View {
     var mayBringBack: Bool { session.canChange && card.value["bringBack"].flag }
     var hasBack: Bool { Self.hasBack(card, messages) }
     var showsBack: Bool { turned && hasBack }
-    /// The thread's lines the captain neither wrote nor read, on this or any device, which the bar's dot and the latest
-    /// line both show. An older computer keeps no read mark, so there the count is of lines since the back last showed.
+    /// The thread's messages the captain neither wrote nor read, on this or any device, which the bar's dot and the latest
+    /// line both show. An older computer keeps no read mark, so there the count is of those since the back last showed.
     var unread: Int {
         guard !showsBack else { return 0 }
         let others = { (line: PhoneJSON) in line["who"].text != "captain" }
@@ -979,7 +979,7 @@ struct PhoneCardPane: View {
     }
 
     /// INF-1919, the Mac's collapsed-thread row at the face's foot: who wrote last in their color and the newest words
-    /// on one line, then working while the author is at work, how many lines are new (`unread`), with a dot on the
+    /// on one line, then working while the author is at work, how many messages are new (`unread`), with a dot on the
     /// chevron, or how many messages there are. A tap turns the card over, as the bar's thread button does.
     var latestLine: some View {
         let last = messages.last

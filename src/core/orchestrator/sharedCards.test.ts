@@ -156,6 +156,27 @@ describe("shared cards", () => {
     expect(f.cards.shown(id)?.body).toBe(after.body);
   });
 
+  // The captain, on a revision's line and the answer that came with it: "group the two".
+  it("marks a revision that came with an answer, and only that one", () => {
+    const f = setup();
+    const id = noteOnT1(f.cards);
+    const revise = (body: string, reply?: string) =>
+      f.cards.contribute(
+        t2,
+        { id, title: "Run the remover", body, actions: [], ...(reply ? { reply } : {}) },
+        { expectedRevision: f.cards.cardRead(id)?.revision },
+      );
+    revise("<p>First fix.</p>");
+    revise("<p>Second fix.</p>", "The path was missing.");
+    expect(f.cards.thread(id).messages.map((line) => [line.who, line.revision?.withReply])).toEqual(
+      [
+        ["host", undefined],
+        ["host", true],
+        ["crewmate", undefined],
+      ],
+    );
+  });
+
   it("refuses a stale revision with the current one, and writes nothing", () => {
     const f = setup();
     const id = noteOnT1(f.cards);

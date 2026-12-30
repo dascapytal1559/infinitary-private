@@ -986,6 +986,7 @@
   "cardRevisionLineCard": "karta",
   "cardRevisionLineChanged": "Změněno: {parts}",
   "cardRevisionLineChoices": "volby",
+  "cardRevisionLineMore": "další {count}",
   "cardRevisionLineMoreSections": {
     "plural": "count",
     "one": "{count} další oddíl",
@@ -1006,6 +1007,7 @@
   "cardRevisionLineQuiet": "Změněno: {parts}; otázka a její volby zůstaly beze změny",
   "cardRevisionLineSaved": "upraveno: {title}",
   "cardRevisionLineText": "text",
+  "cardRevisionLineTextNumbered": "text {number}",
   "cardRevisionLineTitle": "název",
   "cardRevisionLinkBlankHeading": "Změna",
   "cardRevisionLinkButtons": "Tlačítka",
@@ -1027,7 +1029,6 @@
   "cardRevisionLinkTitle": "Název",
   "cardRevisionLinkWhole": "Celá karta",
   "cardRevisionLinksUnavailable": "Odkazy na změny nejsou k dispozici",
-  "cardRevisionMore": "Další: {count}",
   "cardRevisionShowFewer": "Zobrazit méně",
   "cardRevisionWaits": "Nová verze se zobrazí, až člen posádky skončí.",
   "cardRunDecline": "Teď ne",

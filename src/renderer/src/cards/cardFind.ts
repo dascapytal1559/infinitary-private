@@ -244,7 +244,8 @@ function clearFrames(keep: Set<HTMLIFrameElement> = new Set()): void {
   marked = new Set([...marked].filter((frame) => keep.has(frame)));
 }
 
-function scrollerOf(element: Element): HTMLElement | null {
+/** The nearest box holding `element` that scrolls down and has somewhere to scroll. */
+export function scrollerOf(element: Element): HTMLElement | null {
   for (let at = element.parentElement; at && at !== document.body; at = at.parentElement) {
     const overflow = getComputedStyle(at).overflowY;
     if ((overflow === "auto" || overflow === "scroll") && at.scrollHeight > at.clientHeight)

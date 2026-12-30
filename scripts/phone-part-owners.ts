@@ -282,6 +282,9 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["cards-stack", "cards-new"], files: ["tests/helpers/phoneNewCards.ts"] },
   // The typeface the test home holds to keep a body undrawn, in the swipe part's late cards and the new cards walk.
   { parts: ["cards-swipe", "cards-new"], files: ["tests/helpers/phoneLateFontCards.ts"] },
+  // INF-2565 and INF-3106: the card with a two-message thread on the test home, revised while its thread shows, whose
+  // reply box the ways out of the keyboard use.
+  { parts: ["cards-revise", "keyboard-ways-out"], files: ["tests/helpers/phoneFlipCard.ts"] },
   // INF-6865 and INF-18817: the cards-revised-scroll part's long card and approval card on the test home.
   {
     parts: ["cards-revised-scroll"],

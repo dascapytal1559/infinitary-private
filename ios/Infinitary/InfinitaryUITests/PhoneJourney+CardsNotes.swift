@@ -147,14 +147,16 @@ extension PhoneJourney {
         // INF-6042: the first long press in a card body sets up UIKit's keyboard tracking and opens its keyboard
         // connection, once per launch, on the main thread; a tap does neither. On a busy runner that setup held the main
         // thread 0.57 s, against 0.02 s on a quiet one, so the notes card's selection began after its 1.2 s hold had
-        // ended and no menu came. A long press on the shown card's words pays it here, and a tap beside its selection
-        // clears it. XCTest waits for the main thread to idle before each action, so the notes card's press starts
-        // with that setup done, and nothing on the notes card is touched before it.
+        // ended and no menu came. A long press on the shown card's words pays it here. XCTest waits for the main thread to
+        // idle before each action, so the notes card's press starts with that setup done, and nothing on the notes card
+        // is touched before it.
         let shownLine = app.webViews.staticTexts[line].firstMatch
         XCTAssertTrue(shownLine.waitForPresence(timeout: 20), app.debugDescription)
         reveal(shownLine)
         shownLine.press(forDuration: 1.2)
-        tapOnPhone(shownLine.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5)), steady: shownLine)
+        // Closed from the empty stage below the card, not by a tap beside the words: a busy app reads a tap's lift late,
+        // and WebKit then takes the tap for a held press, which leaves the menu up. The word stays selected on this card.
+        dragOutsidePopoverOnPhone(app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.7)))
         let menuItem = app.menuItems.firstMatch, annotate = app.buttons["Annotate"]
         let menuGone = NSPredicate { _, _ in !menuItem.exists && !annotate.exists }
         XCTAssertEqual(waitForPhonePredicate(menuGone, object: nil, timeout: 10), .completed,

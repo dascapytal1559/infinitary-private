@@ -863,6 +863,7 @@
   "cardRevisionLineCard": "卡片",
   "cardRevisionLineChanged": "修改了{parts}",
   "cardRevisionLineChoices": "选项",
+  "cardRevisionLineMore": "另外 {count} 处",
   "cardRevisionLineMoreSections": {
     "plural": "count",
     "other": "另外 {count} 个小节"
@@ -877,6 +878,7 @@
   "cardRevisionLineQuiet": "修改了{parts}；问题和选项没有变化",
   "cardRevisionLineSaved": "已修改：{title}",
   "cardRevisionLineText": "正文",
+  "cardRevisionLineTextNumbered": "正文 {number}",
   "cardRevisionLineTitle": "标题",
   "cardRevisionLinkBlankHeading": "改动",
   "cardRevisionLinkButtons": "按钮",
@@ -892,7 +894,6 @@
   "cardRevisionLinkTitle": "标题",
   "cardRevisionLinkWhole": "整张卡片",
   "cardRevisionLinksUnavailable": "改动链接不可用",
-  "cardRevisionMore": "还有 {count} 个",
   "cardRevisionShowFewer": "收起",
   "cardRevisionWaits": "船员完成后显示新版本。",
   "cardRunDecline": "暂不",

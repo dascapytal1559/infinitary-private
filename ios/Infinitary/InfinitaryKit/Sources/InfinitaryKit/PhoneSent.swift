@@ -69,6 +69,32 @@ extension ReadOnlySession {
     }
 }
 
+/// A thread's lines as its messages, as the Mac's `threadEntries`: an answer and the revision written with it
+/// (`withReply` on the revision's line) are one, the answer's own, with the revision's line kept on it as `change`.
+public enum PhoneThreadEntries {
+    public static let change = "change"
+
+    public static func list(_ lines: [PhoneJSON]) -> [PhoneJSON] {
+        var entries: [PhoneJSON] = []
+        var change: PhoneJSON?
+        for (at, line) in lines.enumerated() {
+            let next = at + 1 < lines.count ? lines[at + 1]["who"].text : nil
+            if line["revision"]["withReply"].flag, next == "crewmate" || next == "firstmate" {
+                change = line
+                continue
+            }
+            if let made = change, case .object(var fields) = line {
+                fields[Self.change] = made
+                entries.append(.object(fields))
+            } else {
+                entries.append(line)
+            }
+            change = nil
+        }
+        return entries
+    }
+}
+
 /// A card line's words as the thread shows them: a captain's line that sent pictures or files shows their own words,
 /// its pictures and files drawn apart, never the line naming them or a file's preview the first mate read.
 public enum PhoneSentLine {

@@ -29,6 +29,7 @@ import { hasModelMenu } from "@shared/reviewModels";
 import { secretBringRows } from "@shared/secretBring";
 import { secretKeepFields } from "@shared/secrets";
 import { stepPasswordPress } from "@shared/terminalStep";
+import { threadEntries } from "@shared/threadLines";
 import { welcomeStarter, wordedTitle } from "@shared/welcome";
 import {
   type CSSProperties,
@@ -1087,7 +1088,11 @@ export function StackedCard({
         minHeight={0}
         headExtra={
           inPlaceThread ? (
-            <ThreadSegments showing={showing} count={messages.length} onShow={setShowing} />
+            <ThreadSegments
+              showing={showing}
+              count={threadEntries(messages).length}
+              onShow={setShowing}
+            />
           ) : phone && risk && !bare ? (
             <PhoneRisk risk={risk} />
           ) : undefined

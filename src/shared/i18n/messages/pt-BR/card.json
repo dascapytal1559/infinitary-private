@@ -945,6 +945,7 @@
   "cardRevisionLineCard": "o cartão",
   "cardRevisionLineChanged": "Alterações: {parts}",
   "cardRevisionLineChoices": "as opções",
+  "cardRevisionLineMore": "mais {count}",
   "cardRevisionLineMoreSections": {
     "plural": "count",
     "one": "mais {count} seção",
@@ -963,6 +964,7 @@
   "cardRevisionLineQuiet": "Alterações: {parts}; a pergunta e as opções não mudaram",
   "cardRevisionLineSaved": "revisado: {title}",
   "cardRevisionLineText": "o texto",
+  "cardRevisionLineTextNumbered": "texto {number}",
   "cardRevisionLineTitle": "o título",
   "cardRevisionLinkBlankHeading": "Alteração",
   "cardRevisionLinkButtons": "Botões",
@@ -982,7 +984,6 @@
   "cardRevisionLinkTitle": "Título",
   "cardRevisionLinkWhole": "Cartão inteiro",
   "cardRevisionLinksUnavailable": "Links de alteração indisponíveis",
-  "cardRevisionMore": "mais {count}",
   "cardRevisionShowFewer": "Mostrar menos",
   "cardRevisionWaits": "A nova versão aparece quando o tripulante terminar.",
   "cardRunDecline": "Agora não",

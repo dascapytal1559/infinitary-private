@@ -1,9 +1,9 @@
 import type { Card, CardMessage, RevisionTarget } from "@shared/cards";
-import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { isRevisedLine, revisionTargetWords } from "@shared/threadLines";
+import { revisionLineParts } from "@shared/threadLines";
 import {
   createContext,
+  Fragment,
   type ReactNode,
   useContext,
   useEffect,
@@ -13,6 +13,7 @@ import {
 } from "react";
 import { useShellStore } from "../app/store";
 import { focusWithRing } from "../design/focus";
+import { useOpenedInView } from "./openedInView";
 
 export type RevealBody = (offer: string, start: number, keyboard: boolean) => Promise<boolean>;
 type Navigation = {
@@ -256,61 +257,84 @@ export function RevisionNavigation({
   );
 }
 
-export function RevisionLinks({ message }: { message: CardMessage }) {
+/**
+ * A revision's line (docs/card-threads.md, "Links on a revision"), then
+ * `after`, such as the line's time. Closed it is one line, cut at the row's
+ * width; opened it says every place it changed, each pressed to go there.
+ * Held back with its version, it links nowhere yet.
+ */
+export function RevisionLine({ message, after }: { message: CardMessage; after?: ReactNode }) {
   const navigation = useRevisionNavigation();
-  const [expanded, setExpanded] = useState(false);
+  const [open, setOpen] = useState(false);
   const [missing, setMissing] = useState(false);
+  const fold = useRef<HTMLButtonElement>(null);
+  const whole = useRef<HTMLSpanElement>(null);
+  useOpenedInView(open, fold, whole);
   const author = useContext(WaitingAuthor);
   const revision = message.revision;
-  if (!revision)
-    return message.who === "host" && isRevisedLine(message.text) ? (
-      <span data-revision-unavailable="">{m.cardRevisionLinksUnavailable()}</span>
-    ) : null;
-  if (!revision.released) {
-    // An unreleased version of a crewmate's writing is the one the stage holds back until its
-    // turn ends (`CardRelease`). The first mate's own can show at once, so it says nothing.
-    const writer = message.contributor?.actor ?? author;
-    return writer === "crewmate" ? (
-      <span data-revision-waits="">{m.cardRevisionWaits()}</span>
-    ) : null;
-  }
+  const released = revision?.released === true;
+  const parts = revisionLineParts(message, open);
+  if (!parts) return null;
+  const go = async (target: RevisionTarget, opener: HTMLElement, keyboard: boolean) => {
+    const shown = await navigation?.go(message, target, opener, keyboard);
+    if (shown !== undefined) setMissing(!shown);
+  };
+  // An unreleased version of a crewmate's writing is the one the stage holds back until its
+  // turn ends (`CardRelease`). The first mate's own can show at once, so it says nothing.
+  const waits = !released && (message.contributor?.actor ?? author) === "crewmate";
   return (
-    <div data-revision-links={message.id}>
-      <div className="revision-links">
-        {(expanded ? revision.targets : revision.targets.slice(0, 3)).map((target) => (
-          <button
-            type="button"
-            key={target.id}
-            data-revision-link={`${message.id}:${target.id}`}
-            className="revision-link"
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={async (e) => {
-              e.preventDefault();
-              const shown = await navigation?.go(message, target, e.currentTarget, e.detail === 0);
-              if (shown !== undefined) setMissing(!shown);
-            }}
-          >
-            {revisionTargetWords(target)}
-          </button>
-        ))}
-        {revision.targets.length > 3 && (
-          <button
-            type="button"
-            className="revision-link"
-            data-revision-more={message.id}
-            aria-expanded={expanded}
-            onClick={() => setExpanded(!expanded)}
-          >
-            {expanded
-              ? m.cardRevisionShowFewer()
-              : m.cardRevisionMore({ count: formatNumber(revision.targets.length - 3) })}
-          </button>
+    <div className="revision-line" {...(released ? { "data-revision-links": message.id } : {})}>
+      <div className="revision-row">
+        {/* One button in both states, so the keyboard stays on it as it opens and closes. */}
+        <button
+          ref={fold}
+          type="button"
+          className="revision-fold"
+          data-revision-more={message.id}
+          aria-expanded={open}
+          aria-label={open ? m.cardRevisionShowFewer() : undefined}
+          onClick={() => setOpen(!open)}
+        >
+          <span data-thread-settings-caret="" aria-hidden="true" />
+          {!open && <span data-revision-line="">{parts.map((part) => part.text).join("")}</span>}
+        </button>
+        {open ? (
+          <span ref={whole}>
+            <span data-revision-line="">
+              {parts.map((part, at) => {
+                const target = part.kind === "place" ? part.target : undefined;
+                // biome-ignore lint/suspicious/noArrayIndexKey: a line's runs keep their order.
+                if (!released || !target) return <Fragment key={at}>{part.text}</Fragment>;
+                return (
+                  // An anchor, not a button: a long heading wraps within the sentence.
+                  <a
+                    // biome-ignore lint/suspicious/noArrayIndexKey: as above.
+                    key={at}
+                    href={`#change-${target.id}`}
+                    draggable={false}
+                    data-revision-link={`${message.id}:${target.id}`}
+                    className="revision-link"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      void go(target, e.currentTarget, e.detail === 0);
+                    }}
+                    // A middle press fires auxclick; left to the browser it would open a window.
+                    onAuxClick={(e) => e.preventDefault()}
+                  >
+                    {part.text}
+                  </a>
+                );
+              })}
+            </span>
+            {after}
+          </span>
+        ) : (
+          after
         )}
       </div>
-      {revision.removed > 0 && (
-        <span>{m.cardRevisedPartsRemoved({ count: revision.removed })}</span>
-      )}
-      {missing && <div role="status">{m.cardRevisionAreaGone()}</div>}
+      {waits && <span data-revision-waits="">{m.cardRevisionWaits()}</span>}
+      {missing && <span role="status">{m.cardRevisionAreaGone()}</span>}
     </div>
   );
 }

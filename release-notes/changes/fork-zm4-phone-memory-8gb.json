@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-zm4-phone-memory-8gb",
+      "reason": "Checks and tooling of this fork: sets ZM4's phone-check virtual Mac memory from 10240 MiB to 8192 MiB, with no change to the app."
+    }
+  ]
+}

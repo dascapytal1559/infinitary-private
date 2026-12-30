@@ -80,6 +80,7 @@ import {
   withdrawDraftCard,
 } from "./phoneDraftCard";
 import { raiseEndedCard, raiseTaskEndedCard } from "./phoneEndedCards";
+import { phoneFlipCard } from "./phoneFlipCard";
 import { phoneGoogleControls, startPhoneGoogle } from "./phoneGoogle";
 import { phoneHeavyCards } from "./phoneHeavyCards";
 import { type PhoneHomeControls, phoneFaceCommand, phoneHomeKeys } from "./phoneHomeControls";
@@ -295,6 +296,7 @@ export async function startPhoneHome(
   const cardRequests: { channel: string; args: unknown }[] = [];
   const newCards = phoneNewCards(core);
   const capture = phoneCapture(core, cardRequests);
+  const flipCard = phoneFlipCard(core);
   /** INF-5445 piece 2: each change the phone sent to a card's draft, as it arrived. */
   const draftChanges: unknown[] = [];
   let draftCardId = "";
@@ -315,8 +317,6 @@ export async function startPhoneHome(
     field: "",
     carried: "",
   };
-  // The captain's question on the flip card, which the first mate's revision answers by its id.
-  let flipQuestion: number | undefined;
   const cardBarrier = () => {
     let resolve!: () => void;
     const promise = new Promise<void>((done) => {
@@ -1550,76 +1550,15 @@ export async function startPhoneHome(
           };
           break;
         }
-        // INF-2565: a first mate card whose thread the captain is reading when the card is revised.
         case "POST flip-card": {
-          // A note leaves through its own Got it; the corner only puts a card aside (INF-2794).
-          for (const card of await core.dispatch("inf:cards:list", []))
-            await core.dispatch(
-              card.noteDone && !card.noteDone.closesTask
-                ? "inf:cards:note-done"
-                : "inf:cards:close",
-              [card.id],
-            );
-          cardIDs.flip = core.services.supervisor.addFirstmateCard({
-            id: "phone-flip",
-            title: "Yes, crewmates on the Mac mini are waiting in its test line",
-            body: "<p>Four builds wait in the Mac mini's test line behind one long check.</p>",
-            actions: [
-              { id: "backlog", label: "Move the four newest builds to the backlog" },
-              { id: "drain", label: "Let it drain", default: true },
-            ],
-          });
-          flipQuestion = core.services.supervisor.cards.addMessage(
-            cardIDs.flip,
-            "captain",
-            "but is the mini indeed running out of ram?",
-          ).id;
-          // INF-2225 (the captain: "Only a line that says it answers it; a handoff stays open"): this line hands
-          // off, so the captain's question still waits on the first mate's revision.
-          core.services.supervisor.cards.addMessage(
-            cardIDs.flip,
-            "firstmate",
-            "I can't see the mini's live memory from here, so I don't know yet. I'll update this card with the answer.",
-          );
-          core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
-          core.services.supervisor.cards.flushBroadcast();
-          result = {
-            offerId:
-              core.services.supervisor.cards.snapshot().find((card) => card.id === cardIDs.flip)
-                ?.offerId ?? null,
-            title: "Yes, crewmates on the Mac mini are waiting in its test line",
-            mate: "I can't see the mini's live memory from here, so I don't know yet. I'll update this card with the answer.",
-          };
+          const raised = await flipCard.raise(await controlBody(request));
+          cardIDs.flip = raised.id;
+          result = raised.shown;
           break;
         }
-        // The first mate revises that card with the answer: same id, new body, so a new offer. The question
-        // still waits, so the revision carries its answer naming it, which the thread shows after the revised line.
-        case "POST flip-card-revise": {
-          const title = "Yes, crewmates on the Mac mini are waiting in its test line";
-          const added = "The Mac mini has memory to spare: it is not running out.";
-          core.services.supervisor.addFirstmateCard({
-            id: cardIDs.flip,
-            title,
-            body: `<p>Four builds wait in the Mac mini's test line behind one long check.</p><p>${added}</p>`,
-            actions: [
-              { id: "backlog", label: "Move the four newest builds to the backlog" },
-              { id: "drain", label: "Let it drain", default: true },
-            ],
-            reply: "No: it has memory to spare. I added that to the card.",
-            answersMessage: flipQuestion,
-          });
-          core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
-          core.services.supervisor.cards.flushBroadcast();
-          const shown = core.services.supervisor.cards
-            .snapshot()
-            .find((card) => card.id === cardIDs.flip);
-          result = {
-            added,
-            offerId: shown?.offerId ?? null,
-            messages: core.services.supervisor.cards.thread(cardIDs.flip),
-          };
+        case "POST flip-card-revise":
+          result = flipCard.revise();
           break;
-        }
         // INF-7472: the next of the scene-drift part's cards, over twenty-four crewmates on this computer.
         case "POST scene-drift-card":
           result = await driftCard();

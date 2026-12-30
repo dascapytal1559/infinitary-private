@@ -863,6 +863,7 @@
   "cardRevisionLineCard": "カード",
   "cardRevisionLineChanged": "{parts}を変更",
   "cardRevisionLineChoices": "選択肢",
+  "cardRevisionLineMore": "ほか{count}件",
   "cardRevisionLineMoreSections": {
     "plural": "count",
     "other": "ほか{count}セクション"
@@ -877,6 +878,7 @@
   "cardRevisionLineQuiet": "{parts}を変更。質問と選択肢は変わっていません",
   "cardRevisionLineSaved": "改訂：{title}",
   "cardRevisionLineText": "本文",
+  "cardRevisionLineTextNumbered": "本文{number}",
   "cardRevisionLineTitle": "タイトル",
   "cardRevisionLinkBlankHeading": "変更",
   "cardRevisionLinkButtons": "ボタン",
@@ -892,7 +894,6 @@
   "cardRevisionLinkTitle": "タイトル",
   "cardRevisionLinkWhole": "カード全体",
   "cardRevisionLinksUnavailable": "変更箇所へのリンクは利用できません",
-  "cardRevisionMore": "ほか{count}件",
   "cardRevisionShowFewer": "表示を減らす",
   "cardRevisionWaits": "新しいバージョンは、乗組員の作業が終わると表示されます。",
   "cardRunDecline": "今はしない",

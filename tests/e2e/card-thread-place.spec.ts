@@ -77,10 +77,14 @@ test("a thread read above keeps its place as the answer lands, and its jump down
     .toBe(0);
   await expect(jump).toHaveText(threadJumpWords(0));
 
-  // The crewmate's revision line and answer land below; the list stays at the start.
+  // The crewmate's answer lands below with the revision it wrote, one message; the list stays
+  // at the start.
   mockProvider?.releaseThreadAnswer();
-  await expect(jump).toHaveText(threadJumpWords(2), { timeout: 30_000 });
-  await expect(thread.locator('[data-thread-message="host"]')).toHaveCount(1);
+  const answer = thread
+    .locator('[data-thread-message="crewmate"]')
+    .filter({ hasText: "Changed the title, the text and text 2" });
+  await expect(answer).toHaveCount(1, { timeout: 30_000 });
+  await expect(jump).toHaveText(threadJumpWords(1));
   expect(await list.evaluate((node) => node.scrollTop)).toBe(0);
 
   // Add files, inside the field at its left end, is the stop before it, and the jump
@@ -91,7 +95,7 @@ test("a thread read above keeps its place as the answer lands, and its jump down
   await pressKey(addFiles, "Shift+Tab");
   await expect(jump).toBeFocused();
   await pressKey(jump, "Enter");
-  await expect(thread.locator('[data-thread-message="host"]')).toBeInViewport();
+  await expect(answer).toBeInViewport();
   await expect(list).toBeFocused();
 
   // Read above again, command search's "Go to the thread's new messages" goes to the foot.

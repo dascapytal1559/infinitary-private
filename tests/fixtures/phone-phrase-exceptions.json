@@ -195,6 +195,10 @@
       "phrases": ["cardRevisionWaits"]
     },
     {
+      "reason": "The fork's fold on a revision's line is built for the iPhone and iPad only (FORK.md, A revision's line on one message with its answer); the fork leaves upstream's Android app as upstream has it.",
+      "phrases": ["cardRevisionShowFewer"]
+    },
+    {
       "reason": "The fork's Hold button on a call is built for the iPhone and iPad only (FORK.md, Hold my message); the fork leaves upstream's Android app as upstream has it.",
       "phrases": ["phoneCallHeldMuted", "phoneCallHold", "phoneCallHolding", "phoneCallRelease"]
     },

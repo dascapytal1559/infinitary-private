@@ -1142,7 +1142,7 @@ export class CardThreads {
         line.text,
         undefined,
         undefined,
-        revisionLinks(card, updated),
+        revisionLinks(card, updated, Boolean(answer && answerFacts)),
         false,
         { contributor, said: line.said },
       );

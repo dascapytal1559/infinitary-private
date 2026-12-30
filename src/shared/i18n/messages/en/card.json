@@ -904,6 +904,7 @@
   "cardRevisionLineCard": "the card",
   "cardRevisionLineChanged": "Changed {parts}",
   "cardRevisionLineChoices": "the choices",
+  "cardRevisionLineMore": "{count} more",
   "cardRevisionLineMoreSections": {
     "plural": "count",
     "one": "{count} more section",
@@ -920,6 +921,7 @@
   "cardRevisionLineQuiet": "Changed {parts}; the question and its choices are unchanged",
   "cardRevisionLineSaved": "revised: {title}",
   "cardRevisionLineText": "the text",
+  "cardRevisionLineTextNumbered": "text {number}",
   "cardRevisionLineTitle": "the title",
   "cardRevisionLinkBlankHeading": "Change",
   "cardRevisionLinkButtons": "Buttons",
@@ -937,7 +939,6 @@
   "cardRevisionLinkTitle": "Title",
   "cardRevisionLinkWhole": "Whole card",
   "cardRevisionLinksUnavailable": "Change links unavailable",
-  "cardRevisionMore": "{count} more",
   "cardRevisionShowFewer": "Show fewer",
   "cardRevisionWaits": "The new version shows when the crewmate finishes.",
   "cardRunDecline": "Not now",

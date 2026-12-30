@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-card-notes-menu-close",
+      "reason": "Test code only: the iPhone's card notes journey closes the menu over a card's selected words with a short drag below the card, which a slow moment on the simulator no longer turns into a held press. Nothing in the app changes."
+    }
+  ]
+}
