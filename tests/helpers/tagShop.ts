@@ -4,7 +4,7 @@
  * never fetches main, so the app's own tag fetch is what brings each merge in.
  */
 import { execFileSync } from "node:child_process";
-import { type Mock, vi } from "vitest";
+import { type Mock, onTestFinished, vi } from "vitest";
 import { Scheduler } from "../../src/core/orchestrator/scheduler";
 import {
   TASK_EVENTS_ID,
@@ -15,6 +15,7 @@ import type { TypedWake } from "../../src/core/orchestrator/wakes";
 import type { KindClassifier } from "../../src/core/routing/kindClassifier";
 import { ScheduleStore } from "../../src/core/storage/scheduleStore";
 import { seedTask } from "../../src/core/tasks/seedTask";
+import { cleanupsSettled } from "../../src/core/workspace/git";
 import { seedProject } from "../../src/core/workspace/seedProject";
 import { fakeCrewmate, setup } from "./crewHarness";
 import { freshDatabase } from "./database";
@@ -27,6 +28,8 @@ export const git = (dir: string, ...args: string[]) =>
 
 /** Project shop with its origin, an upstream clone that merges and tags, and its folder. */
 export function shop(classifier?: KindClassifier) {
+  // Here, not in an afterAll of this module: files share a worker, so its hook would run for the first alone.
+  onTestFinished(cleanupsSettled);
   const crewmate = fakeCrewmate();
   const h = setup(crewmate, { realWorkspace: true, ...(classifier ? { classifier } : {}) });
   const origin = scratchDir("infinitary-tag-origin-");

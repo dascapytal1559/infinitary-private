@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-tag-tests-wait-for-git-cleanup",
+      "reason": "The tag wait tests wait for the git cleanup the app's fetches start before their folders are removed; only test code changes."
+    }
+  ]
+}
