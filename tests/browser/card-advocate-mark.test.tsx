@@ -76,6 +76,9 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
+  // A past card or Settings that the test before opened stays in front of the live card until it is put away.
+  const { useShellStore } = await import("../../src/renderer/src/app/store");
+  useShellStore.getState().closeRecord();
   await bodyDrawn(TITLE);
   bridge.push("inf:advocate-guess", { on: true, marks: [] });
   await expect.poll(rooms).toBeGreaterThan(0);
