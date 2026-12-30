@@ -1419,6 +1419,19 @@ describe("operations deliverable", () => {
     expect(section).not.toContain("authorize only the effects the goal names");
     expect(section).toContain("naming the steps that ran under the captain's ask");
   });
+  // FORK.md, "A push to a main branch on your yes": the captain chose both sentences after a
+  // real model, told "admin merge it" in an operation, merged from its shell under that yes.
+  it("keeps a merge out of an operation, even one the captain asks for in words", () => {
+    for (const crewStarted of [false, true]) {
+      const section = renderOperationShapeSection(crewStarted);
+      expect(section).toContain(
+        "Commit nothing, push nothing, merge nothing, open no pull request, and stop and report if code must change or the effect is a merge.",
+      );
+      expect(section).toContain(
+        "Keychain and signing access, writes outside this task's own project, payments and browser handoffs still ask under their existing consent rules, and a merge goes only by the captain's click on a merge card, even one they ask for in words; anything beyond the named effects asks too.",
+      );
+    }
+  });
   it("refuses conflicting declarations, including read-only folder work", () => {
     expect(() =>
       parseSpawnIntent({

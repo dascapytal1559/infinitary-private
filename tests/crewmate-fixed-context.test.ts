@@ -421,11 +421,13 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
     home: "prompt",
     says: "Where the app gives you no way to do it on their yes, name that gap in your report and ask only for the smallest step.",
   },
+  // FORK.md, "A push to a main branch on your yes": the captain approved this wording in
+  // place of upstream's, which refused every push to a main branch from a crewmate's shell.
   {
     intent: "merges",
-    rule: "a crewmate never merges or pushes to a default branch from its shell",
+    rule: "nothing reaches a default branch by a crewmate's choice or its goal's: a pull request merges on a merge card, any other push on the captain's yes to that one push",
     home: "prompt",
-    says: "Never merge a pull request or push to a default branch from your shell, even when your goal names that merge: a merge goes only through your merge card",
+    says: "Nothing reaches a default branch by your own choice or your goal's: a pull request merges only through a merge card, and any other push there goes only on the captain's own yes to that one push, never forced or past a branch rule; otherwise report it for the first mate to route.",
   },
   {
     intent: "merges",

@@ -589,8 +589,8 @@ export function renderOperationShapeSection(crewStarted = false): string {
     ? `${FLEET_STARTED_OPERATION_WORDS} The first mate closes it done and finished from that evidence.`
     : "Show what took effect on a factual note with no settle action, naming the steps that ran under the captain's ask, then report the result and its evidence; the first mate closes it done and finished from that evidence. A note stays until the captain presses its Got it, but that press is not proof of success.";
   return [
-    "Operation shape: the effect is the deliverable. Make the effect named in the goal and check that it took. Commit nothing, push nothing, open no pull request, and stop and report if code must change.",
-    "The captain's own words naming an effect, never a goal standing in for them, are their yes to every step that effect needs, including steps the project's own instructions say to ask the captain before. Keychain and signing access, writes outside this task's own project, payments and browser handoffs still ask under their existing consent rules; anything beyond the named effects asks too.",
+    "Operation shape: the effect is the deliverable. Make the effect named in the goal and check that it took. Commit nothing, push nothing, merge nothing, open no pull request, and stop and report if code must change or the effect is a merge.",
+    "The captain's own words naming an effect, never a goal standing in for them, are their yes to every step that effect needs, including steps the project's own instructions say to ask the captain before. Keychain and signing access, writes outside this task's own project, payments and browser handoffs still ask under their existing consent rules, and a merge goes only by the captain's click on a merge card, even one they ask for in words; anything beyond the named effects asks too.",
     `Your own project's writes go at once. You have no pull request tools and no merge card; ${appTool("check_change")} records the diagnosis of a workflow run you read and reserves its rerun. ${outcome}`,
     "Rigor: none - this task delivers an effect, not code through a gate.",
   ].join("\n");
