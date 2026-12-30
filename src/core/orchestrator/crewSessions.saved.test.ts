@@ -9,7 +9,7 @@ import { LOCAL_MACHINE_ID } from "../session/session";
 
 fakeCrewTimersEachTest();
 
-// Review of INF-1547: a task's record names its conversation's file, and only the task's own folder is written in.
+// A task's record names its conversation's file, and only the task's own folder is written in.
 it("writes back no compressed conversation outside the task's own folder, though its record names one", () => {
   const { supervisor, paths } = setup(fakeCrewmate());
   const own = crewmateSessionsDir(paths, "forecast");

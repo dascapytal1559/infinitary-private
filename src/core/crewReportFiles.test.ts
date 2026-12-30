@@ -185,7 +185,7 @@ describe("the files earlier crew status readings wrote", () => {
     expect(readdirSync(paths.overflowDir)).toEqual([]);
   });
 
-  // Review of INF-1547: a small compressed file can open as more than memory holds.
+  // A small compressed file can open as more than memory holds.
   it("removes nothing while a compressed conversation opens as more than any the app compresses", async () => {
     const { name } = earlierFile(1);
     const session = join(paths.crewmatesDir, "t-footer", "sessions", "s.jsonl");

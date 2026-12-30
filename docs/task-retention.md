@@ -621,6 +621,8 @@ A part file that a crash leaves is removed an hour later, and the next pass goes
 
 **Copies and moves.**
 A standby copy and a move of the first mate's computer carry these files by name in the form they stand in, so a standby computer takes each compressed file once.
+A conversation that cannot be looked at, or whose folder cannot, fails the copy or the move rather than being left out of it.
+No reader opens the compressed form in place of a plain one it cannot look at, which can hold more.
 A task that moves to another computer takes its conversation there plain.
 A computer that only runs work keeps its own copy of a task's sessions as it is.
 

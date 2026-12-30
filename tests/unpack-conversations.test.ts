@@ -7,8 +7,8 @@ import { packSession } from "./helpers/packedSession";
 import { scratchDir } from "./helpers/scratchDirs";
 
 /**
- * Review of INF-1547: a version of the app that reads only plain conversations
- * is given every one back, by a way that is itself checked.
+ * A version of the app that reads only plain conversations is given every one
+ * back, by a way that is itself checked.
  */
 const RECORDED = fileURLToPath(new URL("./fixtures/replay/sep14/crewmates", import.meta.url));
 

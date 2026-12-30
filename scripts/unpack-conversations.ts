@@ -23,8 +23,8 @@ export function unpackConversations(userData: string): { restored: number; faile
   const done = { restored: 0, failed: [] as string[] };
   const tasks = existsSync(crewmates) ? readdirSync(crewmates) : [];
   for (const path of tasks.flatMap((task) => plainPathsIn(join(crewmates, task, "sessions")))) {
-    if (!isPacked(standingForm(path) ?? "")) continue;
     try {
+      if (!isPacked(standingForm(path) ?? "")) continue;
       if (openable(path)) done.restored += 1;
       else done.failed.push(path);
     } catch {

@@ -131,7 +131,16 @@ type ClientFileSearch = {
 
 /** A closed task's file may stand only compressed, and is read as it stands. */
 function standing(path: string | null): string | null {
-  return path && (standingForm(path) ?? path);
+  return path && (formAt(path) ?? path);
+}
+
+/** One that cannot be looked at keeps its name: the read of that file tells the failure, never a read of every task. */
+function formAt(path: string): string | null {
+  try {
+    return standingForm(path);
+  } catch {
+    return path;
+  }
 }
 
 /** This Mac's copy of a record a computer that runs work holds, once it has one. */
@@ -141,7 +150,7 @@ function placedCopyOf(dir: string, token: string | null): string | null {
   const path = token.endsWith(".jsonl")
     ? join(dir, tokenFileName(token))
     : appCopyOf(dir, recordNameOf(token));
-  return path && standingForm(path);
+  return path && formAt(path);
 }
 
 /** The app's copy of a Claude session's transcript in a record dir, once it holds one. */

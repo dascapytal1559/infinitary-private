@@ -19,7 +19,7 @@ import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { DATABASE_SIDECARS, SQLITE_HEADER } from "../files/heldTogether";
 import { TASK_SEARCH_FILE } from "../paths";
 import { removeTreeSync } from "../removeWhole";
-import { followForm, isRecordPart } from "../storage/packedSessions";
+import { followForm, isRecordPart, mayMissConversation } from "../storage/packedSessions";
 import { KEPT_INDEX_DIR, KEPT_LEFTOVERS_FILE } from "../tasks/leftBehind";
 import { STOPS_FILE_NAME } from "../tasks/taskStops";
 
@@ -314,7 +314,8 @@ function* recordEntries(
     let facts: ReturnType<typeof lstatSync>;
     try {
       facts = lstatSync(abs);
-    } catch {
+    } catch (caught) {
+      if (mayMissConversation(path, caught)) throw caught;
       // A walk in turns can find a conversation in one form and measure it once it has taken the other.
       const file = { path, abs };
       if (followForm(file)) yield* add(file.abs, file.path);
@@ -341,7 +342,8 @@ function* recordEntries(
     let entries: Dirent[];
     try {
       entries = readdirSync(dir, { withFileTypes: true });
-    } catch {
+    } catch (caught) {
+      if (mayMissConversation(path, caught)) throw caught;
       return;
     }
     for (const entry of entries) {

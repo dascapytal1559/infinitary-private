@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import {
-  existsSync,
   lstatSync,
   readdirSync,
   readFileSync,
   renameSync,
   rmSync,
   type Stats,
+  statSync,
   unlinkSync,
   utimesSync,
   writeFileSync,
@@ -41,6 +41,9 @@ const PART_NAME = /\.jsonl(?:\.zst)?\.[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12
 
 /** A file directly in a task's sessions folder, by its place in the record: only there does a conversation change form. */
 const IN_SESSIONS = /^crewmates\/[^/]+\/sessions\/[^/]+$/;
+
+/** A task's folder of conversations, what it stands in, and each file directly in it. */
+const TO_CONVERSATION = /^crewmates(?:\/[^/]+(?:\/sessions(?:\/[^/]+)?)?)?$/;
 
 /** A part file's place in the record. The same name anywhere else is some other file's, and is the record's. */
 export const PART_PLACE = new RegExp(`${IN_SESSIONS.source.slice(0, -1)}${PART_NAME.source}`);
@@ -135,7 +138,17 @@ export function followForm(file: { path: string; abs: string }): boolean {
 
 /** Whether nothing stands at `path`; what cannot be looked at throws, since it may stand. */
 export function isGone(path: string): boolean {
-  return lstatSync(path, { throwIfNoEntry: false }) === undefined;
+  return factsAt(path) === undefined;
+}
+
+/**
+ * Whether a look at `path` in the record that failed with `caught` may have
+ * missed a conversation that stands. A list of the record that left one out
+ * would take it from the copy made by that list.
+ */
+export function mayMissConversation(path: string, caught: unknown): boolean {
+  const { code } = caught as NodeJS.ErrnoException;
+  return TO_CONVERSATION.test(path) && code !== "ENOENT" && code !== "ENOTDIR";
 }
 
 /** A form changes at most once a day by itself, so a file missing this often is missing for another reason. */
@@ -225,10 +238,14 @@ export function hasPacked(dir: string): boolean {
   return plainPathsIn(dir).some((path) => isPacked(standingForm(path) ?? ""));
 }
 
-/** The path of a conversation's file that stands now: its plain form, else its packed one; null for neither. */
+/**
+ * The path of a conversation's file that stands now: its plain form, else its
+ * packed one; null for neither. A plain form that cannot be looked at throws:
+ * the packed one can be older than it.
+ */
 export function standingForm(path: string): string | null {
   const plain = plainNameOf(path);
-  if (existsSync(plain)) return plain;
+  if (statSync(plain, { throwIfNoEntry: false })) return plain;
   const packed = packedPathOf(plain);
   return isPacked(packed) && factsAt(packed)?.isFile() ? packed : null;
 }
@@ -374,7 +391,10 @@ export function isUnchanged(path: string, was: FileFacts): boolean {
   );
 }
 
-/** Gives the part file that was `written` its name, then lets the file in the other form go. */
+/**
+ * The name comes before the other form goes: a stop or a failure between the
+ * two leaves both forms whole, where the other order would leave neither.
+ */
 export function changeForm(
   part: string,
   written: FileFacts | undefined,
@@ -387,13 +407,9 @@ export function changeForm(
   unlinkSync(other);
 }
 
-/** What stands at `path`, a link as itself; undefined for nothing, or what cannot be looked at, as `existsSync` answers. */
+/** What stands at `path`, a link as itself; undefined for nothing. A look that fails any other way throws (`isGone`). */
 function factsAt(path: string): Stats | undefined {
-  try {
-    return lstatSync(path, { throwIfNoEntry: false });
-  } catch {
-    return undefined;
-  }
+  return lstatSync(path, { throwIfNoEntry: false });
 }
 
 function namesOf(dir: string): string[] {

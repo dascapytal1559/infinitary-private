@@ -18,9 +18,9 @@ import { STANDBY_COPY, STANDBY_DIR, StandbyKeeper } from "./keeper";
 import { StandbyStream } from "./stream";
 
 /**
- * Review of INF-1547: a computer that takes over at any moment opens every
- * word of a conversation, one that changed form on the home meanwhile
- * included. A real stream and a real copy, whose orders cross as JSON.
+ * A computer that takes over at any moment opens every word of a
+ * conversation, one that changed form on the home meanwhile included. A real
+ * stream and a real copy, whose orders cross as JSON.
  */
 
 /** Every watch the stream opened, told only what a test names: a real one names the two files of one change in either order, or a while apart. */
@@ -38,11 +38,31 @@ vi.mock("node:fs", async (load) => {
     watches.told.push({ dir: String(dir), heard });
     return Object.assign(new EventEmitter(), { close: () => {}, unref: () => {} });
   };
-  return { ...actual, watch };
+  const lstatSync = (...asked: Parameters<typeof actual.lstatSync>) => {
+    disk.look("lstatSync", asked[0]);
+    return actual.lstatSync(...asked);
+  };
+  const listed = actual.readdirSync as (...asked: unknown[]) => unknown;
+  const readdirSync = (...asked: unknown[]) => {
+    disk.look("readdirSync", asked[0]);
+    return listed(...asked);
+  };
+  return { ...actual, watch, lstatSync, readdirSync };
 });
 
-/** The home's disk: whether it fails every read and copy of a conversation, and which it read whole. */
-const disk = vi.hoisted(() => ({ failing: false, readWhole: [] as string[] }));
+/** The home's disk: whether it fails every read and copy of a conversation, the one look it fails, and which it read whole. */
+const disk = vi.hoisted(() => {
+  const at = {
+    failing: false,
+    unseen: null as { call: string; path: string } | null,
+    readWhole: [] as string[],
+    look(call: string, path: unknown) {
+      if (at.unseen?.call !== call || at.unseen.path !== path) return;
+      throw Object.assign(new Error(`EIO: i/o error, ${call}`), { code: "EIO" });
+    },
+  };
+  return at;
+});
 
 vi.mock("node:fs/promises", async (load) => {
   const actual = await load<typeof import("node:fs/promises")>();
@@ -83,7 +103,7 @@ const streams: StandbyStream[] = [];
 afterEach(() => {
   for (const each of streams.splice(0)) each.dispose();
   watches.told = [];
-  Object.assign(disk, { failing: false, readWhole: [] });
+  Object.assign(disk, { failing: false, unseen: null, readWhole: [] });
 });
 
 /** What a closed task's conversation changes from, and what changes it. */
@@ -149,7 +169,7 @@ function home(packedAtFirst: boolean) {
       views = next;
     },
     log: (line) => {
-      if (!line.includes("ENOSPC")) return;
+      if (!/ENOSPC|EIO/.test(line)) return;
       at.failed?.();
       // Its computer coming into reach ends the wait before the next try, which begins after this.
       setImmediate(() => reach("one"));
@@ -197,6 +217,27 @@ describe.each(Object.entries(CHANGES))("a conversation that %s", (_, { packedAtF
     await stream.settled();
 
     expect(readdirSync(copied)).toEqual([after]);
+    expect(held).not.toContain(false);
+  });
+
+  // A look that fails says nothing of the form that came, and the form that went is then the copy's only one.
+  it("stays whole on a copy while the form that came cannot be looked at", async () => {
+    const { stream, sessions, file, copied, held, at, inSync, name } = home(packedAtFirst);
+    stream.start();
+    stream.name("one", true);
+    await inSync();
+
+    change(file);
+    disk.unseen = { call: "lstatSync", path: join(sessions, after) };
+    const kept: string[][] = [];
+    at.failed = () => {
+      kept.push(readdirSync(copied));
+      disk.unseen = null;
+    };
+    name(before);
+    await vi.waitFor(() => expect(readdirSync(copied)).toEqual([after]), { interval: 5 });
+
+    expect(kept).toEqual([[before]]);
     expect(held).not.toContain(false);
   });
 
@@ -257,7 +298,7 @@ describe.each(Object.entries(CHANGES))("a conversation that %s", (_, { packedAtF
   });
 });
 
-// Review of INF-1547: a file the home cannot read now is not a file that went.
+// A file the home cannot read now is not a file that went.
 describe.each([
   ["plain", [NAME]],
   ["compressed", [`${NAME}.zst`]],
@@ -302,6 +343,33 @@ describe.each([
     expect(readdirSync(copied).sort()).toEqual(stands);
   });
 });
+
+it.each([
+  ["the plain one", "lstatSync", [NAME]],
+  ["their folder", "lstatSync", []],
+  ["what their folder lists", "readdirSync", []],
+])(
+  "a conversation in both forms reaches a first copy in both, though a look at %s fails at first",
+  async (_, call, below) => {
+    const { stream, sessions, file, copied, held, at, inSync } = home(false);
+    packSession(file);
+    // Gone on in since, so the compressed one alone would lack its last words.
+    const more = Buffer.concat([words, RECORDED]);
+    writeFileSync(file, more);
+    disk.unseen = { call, path: join(sessions, ...below) };
+    const failed = vi.fn(() => {
+      disk.unseen = null;
+    });
+    at.failed = failed;
+    stream.start();
+    stream.name("one", true);
+    await inSync();
+    expect(failed).toHaveBeenCalledOnce();
+    expect(held).toHaveLength(1);
+    expect(readdirSync(copied).sort()).toEqual([NAME, `${NAME}.zst`]);
+    expect(savedBytes(join(copied, NAME)).equals(more)).toBe(true);
+  },
+);
 
 it("a conversation's part file reaches no copy, at the first copy, once a watch names it or in a look over the record", async () => {
   const { stream, sessions, file, copied, inSync, name } = home(false);

@@ -1,11 +1,11 @@
-import { mkdirSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { packSession } from "../../../tests/helpers/packedSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { encodeClaudeProjectDir, locateClaudeTranscriptAsync } from "../claude/claudeTranscript";
 import type { TaskRecord } from "../storage/taskRecords";
-import { createCrewmateTranscriptResolver } from "./transcriptSource";
+import { createCrewmateTranscriptResolver, piOnlyTranscriptResolver } from "./transcriptSource";
 
 // The walk runs as shipped; the spy only counts its starts and hands the test
 // each one to await.
@@ -117,5 +117,19 @@ describe("a Claude crewmate's session file in its account's store", () => {
     expect(resolve(task("t-packed", session)).path).toBe(packed);
     writeFileSync(client, line.repeat(21));
     expect(resolve(task("t-packed", session)).path).toBe(client);
+  });
+
+  // INF-1547: one task's faulty file stops no read of every task.
+  it("is named as its task names it while its folder cannot be looked in", () => {
+    const { root } = claudeStore();
+    const sessions = join(root, "crewmates", "t-faulty", "sessions");
+    const session = write(sessions, "2026-11-02T17-00-00-000Z_pi");
+    const faulty = { sessionFile: session } as TaskRecord;
+    chmodSync(sessions, 0o000);
+    try {
+      expect(piOnlyTranscriptResolver(faulty).path).toBe(session);
+    } finally {
+      chmodSync(sessions, 0o700);
+    }
   });
 });

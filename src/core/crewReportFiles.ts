@@ -113,7 +113,7 @@ function crewReportPass(fs, path, zlib, Database, places, { prefix, nameLength, 
     } catch (error) {
       if (!gone(error)) throw error;
       // A conversation compressed since its folder was listed still holds its names.
-      if (file.endsWith(".jsonl") && fs.existsSync(file + packed)) readPacked(file + packed);
+      if (file.endsWith(".jsonl") && fs.statSync(file + packed, { throwIfNoEntry: false })) readPacked(file + packed);
       return;
     }
     try {

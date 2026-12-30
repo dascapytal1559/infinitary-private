@@ -1723,14 +1723,20 @@ export class TaskService {
   /**
    * Reads ahead what this open task's close will keep (`keepTimeAtClose`);
    * undefined when a close now would wait for nothing. A read ahead that
-   * fails leaves the whole read to the close, so it never rejects.
+   * fails leaves the whole read to the close, so it never throws or rejects.
    */
   readAheadOfClose(id: string): Promise<void> | undefined {
     const record = this.get(id);
     if (!record || TaskService.isClosed(record)) return undefined;
-    return this.aheadOfClose?.(record)?.catch((caught: unknown) => {
+    const failed = (caught: unknown) => {
       console.warn("[tasks] reading a closing task's sessions ahead failed:", caught);
-    });
+    };
+    try {
+      return this.aheadOfClose?.(record)?.catch(failed);
+    } catch (caught) {
+      failed(caught);
+      return undefined;
+    }
   }
 
   /** Close the record (`recordCloses.ts`). */

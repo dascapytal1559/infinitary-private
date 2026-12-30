@@ -1,6 +1,6 @@
-import { appendFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { expect, it } from "vitest";
+import { appendFileSync, chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { expect, it, vi } from "vitest";
 import { packSession } from "../../../tests/helpers/packedSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { appPathsFor, crewmateSessionsDir } from "../paths";
@@ -95,12 +95,27 @@ it("reads the time ahead of a task whose session is kept compressed", async () =
   const { tasks, session, working, stop } = home();
   packSession(session);
   const reading = tasks.readAheadOfClose("harbour");
-  // Review of INF-1547: the turn that asks decompresses nothing.
+  // The turn that asks decompresses nothing.
   expect(existsSync(session)).toBe(false);
   await reading;
   expect(existsSync(session)).toBe(true);
   expect(working()).toBe(120_000);
   stop();
+});
+
+// INF-1547: a close looks for a compressed session first, and a folder it cannot look in never keeps a task open.
+it("leaves the read to the close when the task's sessions cannot be looked at", () => {
+  const { tasks, session, stop } = home();
+  const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+  chmodSync(dirname(session), 0o000);
+  try {
+    expect(tasks.readAheadOfClose("harbour")).toBeUndefined();
+    expect(warned).toHaveBeenCalledOnce();
+  } finally {
+    chmodSync(dirname(session), 0o700);
+    warned.mockRestore();
+    stop();
+  }
 });
 
 it("has a compressed session's plain file back before the Crewmate tab's read begins", async () => {

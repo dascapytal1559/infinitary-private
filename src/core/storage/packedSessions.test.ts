@@ -25,12 +25,13 @@ import {
   PACKING,
   packedPathOf,
   plainPathsIn,
+  standingForm,
   unpackSessionsAhead,
 } from "./packedSessions";
 import { jsonlFilesIn, sessionDialectAt, sessionFilesIn, sessionLength } from "./sessionReader";
 
 /**
- * The approved part's goal (INF-1547): every word of every conversation is
+ * INF-1547: every word of every conversation is
  * kept in less of the disk, and every reader opens a file in either form.
  */
 
@@ -46,8 +47,27 @@ vi.mock("node:zlib", async (load) => {
   return { ...actual, zstdDecompressSync };
 });
 
+/** The file whose every look fails, as a disk with a fault answers. */
+const faulty = vi.hoisted(() => ({ path: "" }));
+
+vi.mock("node:fs", async (load) => {
+  const actual = await load<typeof import("node:fs")>();
+  const seen = <Asked extends unknown[], Facts>(look: (...asked: Asked) => Facts) =>
+    ((...asked: Asked) => {
+      if (faulty.path && asked[0] === faulty.path)
+        throw Object.assign(new Error("EIO: i/o error"), { code: "EIO" });
+      return look(...asked);
+    }) as typeof look;
+  return {
+    ...actual,
+    lstatSync: seen(actual.lstatSync),
+    statSync: seen(actual.statSync),
+  };
+});
+
 beforeEach(() => {
   decompressed.bytes = 0;
+  faulty.path = "";
 });
 
 const RECORDED = join(
@@ -115,6 +135,22 @@ describe("a closed task's compressed conversation", () => {
     expect(readFileSync(file, "utf8")).toBe(more);
   });
 
+  // The packed one lacks what a reopened task wrote since, so a failed look at the plain one never lets it stand in.
+  it("never stands in for a plain file that cannot be looked at", async () => {
+    const { dir, file } = closedSessions();
+    const packed = packSession(file);
+    const more = `${words.toString("utf8")}{"type":"user","message":{"role":"user","content":"One more thing."}}\n`;
+    writeFileSync(file, more);
+    faulty.path = file;
+    expect(() => openable(file)).toThrow("EIO");
+    expect(() => jsonlFilesIn(dir)).toThrow("EIO");
+    expect(() => standingForm(file)).toThrow("EIO");
+    await expect(unpackSessionsAhead(dir)).rejects.toThrow("EIO");
+    faulty.path = "";
+    expect(readFileSync(file, "utf8")).toBe(more);
+    expect(existsSync(packed)).toBe(true);
+  });
+
   it("is written back once for readers that ask at the same time, one that cannot wait among them", async () => {
     const { dir, file } = closedSessions();
     const names = readdirSync(dir).sort();
@@ -126,7 +162,7 @@ describe("a closed task's compressed conversation", () => {
     expect(readFileSync(file).equals(words)).toBe(true);
   });
 
-  // Review of INF-1547: a copy of a task's record never reads or writes through a link.
+  // A copy of a task's record never reads or writes through a link.
   it.each([
     ["listed", (dir: string) => Promise.resolve(void jsonlFilesIn(dir))],
     ["read ahead", unpackSessionsAhead],
@@ -166,7 +202,7 @@ describe("a closed task's compressed conversation", () => {
     }
   });
 
-  // Review of INF-1547: replay and Observe tell who wrote a conversation on the app's own thread.
+  // Replay and Observe tell who wrote a conversation on the app's own thread.
   it("is told by a first line of any length, its file decompressed once past its first piece", () => {
     const { file } = closedSessions();
     // A first message with a picture, whose bytes hardly compress.
@@ -197,7 +233,7 @@ describe("a closed task's compressed conversation", () => {
     expect(sessionLength(packed)).toBe(0);
   });
 
-  // Review of INF-1547: a copy of the record carries every other file under its own name.
+  // A copy of the record carries every other file under its own name.
   it("is the only file followed into another form", () => {
     const { dir, file } = closedSessions();
     const gone = { path: `crewmates/forecast/sessions/${NAME}`, abs: file };
@@ -215,7 +251,7 @@ describe("a closed task's compressed conversation", () => {
     expect(gone).toEqual({ path: `crewmates/forecast/sessions/${NAME}.zst`, abs: packed });
   });
 
-  // Review of INF-1547: a small file can open as more than memory holds.
+  // A small file can open as more than memory holds.
   it.each([
     ["opens as", (packed: string) => writeFileSync(packed, packedTooLong()), /larger than/],
     ["is itself", (packed: string) => truncateSync(packed, LONGEST_PACKED + 1), /is longer than/],

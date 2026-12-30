@@ -29,7 +29,7 @@ import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
 
 /**
- * The approved part's goal (INF-1547): a day after a task closes, its
+ * INF-1547: a day after a task closes, its
  * conversations are compressed without losing a byte; a reopened task goes on
  * as before; the work goes a little at a time and stops when the disk or
  * processors are busy. A day runs from a file's last change, which only the
@@ -234,7 +234,7 @@ describe("a closed task's conversations", () => {
     warned.mockRestore();
   });
 
-  // Review of INF-1547: only a file read back byte for byte takes the plain one's place.
+  // Only a file read back byte for byte takes the plain one's place.
   it("keep a file whose compressed form opens as other words, and go on with the next", async () => {
     const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
     // The first file is compressed whole and in order, with one letter of it another.
@@ -280,7 +280,7 @@ describe("a closed task's conversations", () => {
     warned.mockRestore();
   });
 
-  // Review of INF-1547: a task's record never reaches a file outside its own folder.
+  // A task's record never reaches a file outside its own folder.
   it("leave a linked file, a linked folder and what they lead to as they are", async () => {
     const { conversations, pass, task } = setup();
     const elsewhere = task("open", "idle");
@@ -307,7 +307,7 @@ describe("a closed task's conversations", () => {
     expect(readdirSync(elsewhere.dir)).toEqual([NAME]);
   });
 
-  // Review of INF-1547: a rest can last half an hour, and a folder may have become a link in it.
+  // A rest can last half an hour, and a folder may have become a link in it.
   it.each([
     ["sessions folder", (dir: string) => dir],
     ["task's folder", (dir: string) => dirname(dir)],
@@ -347,7 +347,7 @@ describe("a closed task's conversations", () => {
     expect(written).toBe(false);
   });
 
-  // Review of INF-1547: one pass over a long backlog lasts days.
+  // One pass over a long backlog lasts days.
   it("stay plain for a day after a task reopened during the pass closed again", async () => {
     const { conversations, tasks, pass, task } = setup({
       holdsOutsideWords: async () => {
@@ -453,7 +453,7 @@ describe("a closed task's conversations", () => {
     expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
   });
 
-  // Review of INF-1547: a thread started after the stop ended the last one would outlive it.
+  // A thread started after the stop ended the last one would outlive it.
   it("start no thread for a file whose words were being looked at when they stopped, and stop only after that look", async () => {
     let stopped: Promise<unknown> | undefined;
     const ended: string[] = [];
