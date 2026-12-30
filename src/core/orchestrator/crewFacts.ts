@@ -883,8 +883,16 @@ export class CrewFacts {
         : `review passed at ${read.slice(0, 7)} only, an earlier version than ${offered.slice(0, 7)} on offer`;
     }
     const open = this.core.openReviewOf(record.id);
-    if (open)
-      return `review open (${open.key || open.id})${sizeAt(open.delivery?.headSha, open.delivery?.reviewLines)}${this.outgrown(record.id, open.delivery?.reviewLines)}`;
+    if (open) {
+      // A review stays open past a verdict short of a pass, so its line names
+      // that verdict: without it the first mate reads a review still to come.
+      const last = this.core.reviewToReread(record);
+      // i18n-exempt: crew status served to the first mate, stays English
+      const returned = last
+        ? `; last returned ${last.verdict}${last.head ? ` at ${last.head.slice(0, 7)}` : ""}`
+        : "";
+      return `review open (${open.key || open.id})${sizeAt(open.delivery?.headSha, open.delivery?.reviewLines)}${returned}${this.outgrown(record.id, open.delivery?.reviewLines)}`;
+    }
     if (!verdict) return undefined;
     // A verdict short of a pass names the version it read too, and a newer
     // version that has none: the one its newest review was handed and ended

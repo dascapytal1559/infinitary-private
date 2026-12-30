@@ -36,14 +36,13 @@ export function threadLineData(fact: Said, to: string) {
 /**
  * A started task's model changed (`TaskPlacement.recordMove`, through each
  * of its callers, or `CrewServing.recordServedModel`): one host line in
- * the thread of each of the task's cards still on the stack whose replies
- * its crewmate answers, an ended card's included, so the captain sees
- * which model now reads what they write there. A card with no thread
- * starts one. A host line brings no card forward and sends no alert
- * (`CardService.addMessage`). A move that keeps the model, such as an
- * account switch on the same model, writes nothing. Called once the move
- * committed, never inside the write that records it, so a move that rolls
- * back leaves no line.
+ * the thread of each of the task's open cards whose replies its crewmate
+ * answers, so the captain sees which model now reads what they write there.
+ * A card with no thread starts one, and an ended card gets no line. A host
+ * line brings no card forward and sends no alert (`CardService.addMessage`).
+ * A move that keeps the model, such as an account switch on the same model,
+ * writes nothing. Called once the move committed, never inside the write that
+ * records it, so a move that rolls back leaves no line.
  */
 export function writeModelSwitchLines(
   cards: ModelSwitchThreadCards,

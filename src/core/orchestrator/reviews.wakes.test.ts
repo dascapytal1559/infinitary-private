@@ -474,8 +474,8 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
             disputedReportWakes: ops.length - beforeDispute,
           }),
         );
-        // A typed request for a decision is not swallowed by routine routing:
-        // the reviewer answers the returned dispute in the turn it started.
+        // A typed request for a decision wakes the first mate, and holds back
+        // no verdict: the pass beside it still goes to the builder (INF-273).
         expect(returns()).toHaveLength(2);
         const beforeDecision = ops.length;
         await specs[1]?.onReport?.("The review needs a decision before publishing.", undefined, {
@@ -486,8 +486,8 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
         expect(ops.slice(beforeDecision)).toEqual([
           expect.stringContaining("Choose whether the new requirement belongs in this change"),
         ]);
-        expect(tasks.get(reviewId)?.status).toBe("active");
-        expect(received(builder)).not.toContain("The review passed. Follow your brief's delivery");
+        expect(tasks.get(reviewId)?.status).toBe("done");
+        expect(received(builder)).toContain("The review passed. Follow your brief's delivery");
       } finally {
         repo.dispose();
       }

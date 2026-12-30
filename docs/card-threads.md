@@ -733,7 +733,11 @@ Observe stays in development and alpha builds only (`docs/dev-observe.md`).
 
 ## A change of model
 
-When a started task's model changes and the move commits, the app writes one host line in the thread of each of the task's cards still on the stack whose replies its crewmate answers, an ended card's included, and a card with no thread starts one (`writeModelSwitchLines`, `src/core/orchestrator/modelSwitchThreads.ts`).
+When a started task's model changes and the move commits,
+the app writes one host line in the thread of each of the task's open cards whose replies its crewmate answers,
+and a card with no thread starts one;
+an ended card gets no line (`writeModelSwitchLines`,
+`src/core/orchestrator/modelSwitchThreads.ts`).
 The line is the fact the task's Activity line saved, such as "You switched it from Claude Sonnet 5.6 to Claude Opus 5.6", then the catalog's "Replies here now go to Claude Opus 5.6" (`cardThreadModelSwitched`).
 Every writer of a model change calls it:
 a switch by the captain or the first mate and the sign-in card's Move (`TaskMoves`),

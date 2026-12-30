@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-closing-stop-ten-minutes",
+      "kind": "fix",
+      "title": "A closing task's stop has ten minutes",
+      "body": "When a task closes, a command that shuts down what it started, such as rented computers, now has ten minutes to finish instead of one.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

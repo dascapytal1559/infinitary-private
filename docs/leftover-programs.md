@@ -38,9 +38,21 @@ A stop deletes what the task created, such as a machine or a simulator it made, 
 
 Every record close goes through `TaskClosing.closeAndPurge`, which begins the sweep as the record closes, after the crewmate's session and shell commands have ended (`LeftoverPrograms`, `src/core/tasks/leftoverPrograms.ts`): a finished, discarded, cancelled or failed task, a stronger-model retry's earlier attempt, and a task dropped before it started alike.
 The working copy's retirement and the temporary folder's removal (`TaskTempFiles`) wait for the sweep, so nothing that holds a folder is moved away under it.
-Neither holds the close's answer (`docs/task-record.md`, "After the close answers").
+Neither holds the close's answer (`docs/task-record.md`,
+"After the close answers"),
+so a stop that takes minutes delays only those folders,
+a start that builds on the task's work,
+and a first mate's move asked for meanwhile;
+a reset waits at most its own minute for it (`RESET_PROGRAMS_MS`,
+`src/core/reset/prepare.ts`).
 
-1. Each registered stop runs once, newest first, in its own process group with the host's environment, for at most a minute; the file is emptied first, so a close asked again runs none, and a stop that failed or did not finish is kept (see "What a close leaves").
+1. Each registered stop runs once,
+   newest first,
+   in its own process group with the host's environment,
+   for at most ten minutes (`STOP_TIME_MS`);
+   the file is emptied first,
+   so a close asked again runs none,
+   and a stop that failed or did not finish is kept (see "What a close leaves").
    The task's own git key already opens nothing then,
    and the key every other child carries only fetches,
    so before the stops run the close marks each one with the branches the task created through the computer's git endpoint (`git`,
@@ -54,7 +66,10 @@ Neither holds the close's answer (`docs/task-record.md`, "After the close answer
    as one ending in `|| true` does.
    A stop handed on from another task keeps that task's branches.
    A task's branches stay on the computer whose endpoint they were pushed through: a stop that runs on another computer gets a key for none of them there.
-   The task's keeps follow the stops: a merged or answered close leaves each job running, and any other close runs each keep's remove once, in the job's kept folder (see "A job the captain asked to keep").
+   The task's keeps follow the stops:
+   a merged or answered close leaves each job running,
+   and any other close runs each keep's remove once,
+   in the job's kept folder and under the same limit (see "A job the captain asked to keep").
 2. The app lists the programs that hold a file open under the working copy or the temporary folder, or work in one of them: through `lsof` on a Mac, `/proc` on Linux, and on Windows each program's working folder and program file as the system lists them (`src/core/placed/folderHolders.ts`).
    Only the names under those folders, and the short names of the programs holding them and of an app one is spared for, are kept from what the system lists.
    A reading cut short at its time limit counts as unreadable, never as a list with no holders.
@@ -212,8 +227,16 @@ A job made before this shipped is not recorded.
 Settings → Automation and the Automation panel list each recorded job under Kept running, by its label, the computer it runs on, the account it runs as and the task that set it up (`KeptRunning`, `src/core/tasks/keptRunning.ts`; the read `automation.kept`).
 In Settings it is the list's last group, each row's second line saying how its last check or remove went, else where it runs, and the open job carries Check and Remove.
 A job's id is its kept folder's own name, `<task>-<id>`, and for a job on a computer that runs work `@` and that computer's id too, since a task that moved computers counts its keeps again from 1 there.
-Check runs the job's check where it runs and notes on its record whether it exited 0 (running), exited otherwise (not running), ran past the stops' minute, or could not reach that computer.
-Remove asks once, as its button turns into Remove for good, then runs the job's remove there through the catalog's `kept-job-remove`, which the first mate can also run when the captain asks.
+Check runs the job's check where it runs and notes on its record whether it exited 0 (running),
+exited otherwise (not running),
+ran past its minute (`KEPT_COMMAND_TIME_MS`),
+or could not reach that computer.
+Remove asks once,
+as its button turns into Remove for good,
+then runs the job's remove there,
+for at most the same minute,
+through the catalog's `kept-job-remove`,
+which the first mate can also run when the captain asks.
 A remove that ran cleanly takes the kept folder and drops the job from `kept/jobs.json`; one that failed, did not finish, or could not reach the computer keeps the job listed with how it went.
 Here the command runs in the kept folder,
 as a close runs the job's remove;
