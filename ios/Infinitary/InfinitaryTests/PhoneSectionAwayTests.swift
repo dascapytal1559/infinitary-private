@@ -4,10 +4,9 @@ import XCTest
 @testable import Infinitary
 @testable import InfinitaryKit
 
-/// INF-1550's approved plan: with the phone locked or another app in front no card is in front, so a call's voice "moves
-/// and presses no card" (docs/live-voice/while-locked.md, "No card in front"). A section the voice asked for in sight can
-/// still be waiting as the app leaves. The review found that a call that then ended out of sight let the wait go on and
-/// scroll the hidden card. Runs Home's own move over a drawn card, with a computer and a call that answer here.
+/// With the phone locked or another app in front a call's voice "moves and presses no card", and a move "that waits for its
+/// card as the app leaves stops there, even when the call ends meanwhile" (docs/live-voice/while-locked.md, "No card in
+/// front"). Runs Home's own move over a drawn card, with a computer and a call that answer here.
 @MainActor final class PhoneSectionAwayTests: XCTestCase {
     private enum Leaves: CaseIterable { case locks, locksAndEnds, ends, stays }
 

@@ -732,7 +732,8 @@ import Testing
         #expect(bench.home.moved["m1"] == .ran(card: nil, from: "aside"))
     }
 
-    // The approved plan: the Live Activity "ends with the call, however the call ends", so each change is told as it is made.
+    // The Live Activity "goes with the call, however the call ended" (docs/live-voice/while-locked.md), so each change is
+    // told as it is made.
     @Test func tellsTheAppAsACallComesOnIsMutedAndEnds() async {
         let ends: [(String, (Bench) -> Void)] = [
             ("End", { $0.call.hangUp() }), ("the home's end", { $0.push(.ended("provider-closed")) }),

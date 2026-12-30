@@ -1000,7 +1000,8 @@ One sound plays in the whole app (`CardSound`), so a new press replaces the one 
 The press sets the sound session for playback, so the clip plays with the silent switch on, and the session ends when the clip pauses, ends or stops.
 While a call with the first mate is on, the call holds the session as play and record with its microphone, so the clip leaves it as it is and plays through it (`CardSoundCallTests`).
 The player and the session are used only on a queue of their own, never the main thread, because starting the sound can wait on the system's sound service (a test simulator held it for minutes); the strip's button stays held until the sound is playing.
-Leaving the app pauses the clip, one still loading too, so a call that keeps the app running never plays it out of sight.
+Leaving the app pauses the clip, one still loading too, and one asked for as the app leaves waits for a press, so a call that keeps the app running never plays it out of sight.
+A clip takes the sound session only as it plays, so a paused one leaves other apps' sound alone.
 The strip goes, stopping it, when its card leaves the front: another card shows, it is answered, or it goes.
 Assets and drafts are memory-only and are cleared when their owner goes away; a draft is never written to the phone's saved connection file.
 The one exception is a card's file the captain opens, whose copy waits on disk only while its viewer shows it ("Files on a card" below).
@@ -3386,7 +3387,12 @@ The simulator never ends an app's background time, so the journey sets `INFINITA
 The simulator-only `INFINITARY_ISOLATED_PHONE_TEST` environment value disables real Bonjour browsing and the network sweep, so an offline fixture never causes attempts against a person's discovered Macs; physical discovery remains a captain check.
 Only with it on a simulator, each web view a card's picture viewer draws in names its number since launch and its page loads as its accessibility value, so the sent-rows part can tell a picture swapped or loaded again from one kept; ordinary simulator use and physical devices carry no value.
 In that mode `INFINITARY_TEST_NEARBY_SSH` (`name|host|port`) names the one stand-in computer Join by its address lists, and `INFINITARY_TEST_SWEEP` (`host:port`, comma-separated) the only addresses its sweep tries.
-`INFINITARY_TEST_SOUND_CLOCK` (`1`) keeps a played clip's time on a clock in place of the sound output, because the phone check's simulators run on machines with no sound device, where starting any sound waits minutes on the system's sound service; the clip is still fetched and read for its kind and length by the system player, which is never prepared for the output, and the cards-media part sets it.
+`INFINITARY_TEST_SOUND_CLOCK` (`1`) keeps a played clip's time on a clock in place of the sound output,
+because the phone check's simulators run on machines with no sound device,
+where starting any sound waits minutes on the system's sound service;
+the clip is still fetched and read for its kind and length by the system player,
+which never starts it,
+and the cards-media part sets it.
 `INFINITARY_TEST_RETRIED_CARD_LAG` (seconds) holds a retried card body's drawn height that long before its web view takes it, standing in for a loaded computer; every cards part sets it, so the stalled-answer check taps a body that has drawn but not yet grown.
 `INFINITARY_TEST_WORK_IN_BAR` (`1`) shows an iPhone the iPad's Tasks and Activity tabs, for the parts that check those lists; the `panels` part runs without it, on the iPhone's own bar.
 `INFINITARY_TEST_MENU_TAP_REDRAW` (`1`) has the app redraw its workspace 10 ms into each touch on a menu item, clearing a reply notice when one shows, and count each menu the card pager sets between that redraw and the pick under `menu-tap-probe`; the pick part's `testMenuPickSurvivesAWorkspaceRedraw` sets it (INF-2095, INF-4536).

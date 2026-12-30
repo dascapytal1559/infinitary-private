@@ -500,7 +500,8 @@ extension PhoneJourney {
         app.launchEnvironment["INFINITARY_TEST_CALL_SPEECH"] = "tone"
     }
 
-    /// The approved plan's Live Activity: that a call is on and for how long, with Mute and End, on the Lock Screen.
+    /// The Live Activity (docs/live-voice/while-locked.md): that a call is on and for how long, with Mute and End, on the Lock
+    /// Screen.
     private func callFromTheLockScreen() async throws {
         lockThePhone()
         XCTAssertTrue(callOnLockScreen.waitForPresence(timeout: 15), springboard.debugDescription)

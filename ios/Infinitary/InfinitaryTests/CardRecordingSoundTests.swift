@@ -79,8 +79,8 @@ import XCTest
         }
     }
 
-    /// INF-1550's approved plan: a call goes on with the phone locked, and its open sound keeps the app running there. A
-    /// recording that finished loading out of sight waits for a press, where it would have been heard over the call.
+    /// While a call is on, a recording "that finishes loading out of sight waits for a press" (docs/ios.md): the call's open
+    /// sound keeps the app running with the phone locked, where the recording would be heard over it.
     func testARecordingThatOpensOutOfSightWaitsForAPress() async throws {
         let window = try await shownWindow()
         defer { window.isHidden = true; window.rootViewController = nil; window.windowScene = nil }

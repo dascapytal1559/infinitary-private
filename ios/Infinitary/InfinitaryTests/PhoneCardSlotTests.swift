@@ -4,9 +4,8 @@ import XCTest
 @testable import Infinitary
 @testable import InfinitaryKit
 
-/// INF-3460: the card a swipe brings in arrives drawn at its own height, its one web view moving from the edge it loads
-/// behind into the card. The call journey found a card, brought up as its body loaded, that stood blank for over ten
-/// seconds: its view had passed through a slot that had no size yet.
+/// A card's one web view moves from the edge it loads behind into the card that shows it. WebKit draws a loading body that
+/// passes through a slot with no size once every ten seconds, so the view waits for a slot that has one.
 @MainActor final class PhoneCardSlotTests: XCTestCase {
     func testABodyThatMovesWhileItLoadsStillDrawsAtOnce() async throws {
         var deadline = PhoneWaitDeadline(20)

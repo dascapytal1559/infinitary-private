@@ -51,9 +51,8 @@ import XCTest
         }
     }
 
-    /// INF-1550, whose approved plan has a call go on "until End, a lost connection or an interruption" with the phone
-    /// locked: its open sound keeps the app running there, where a clip that came late would be heard. "Leaving the app
-    /// pauses the clip" (docs/ios.md, "Sound clips"), one whose bytes are still on their way too.
+    /// "Leaving the app pauses the clip, one still loading too" (docs/ios.md): a call goes on with the phone locked, and its
+    /// open sound keeps the app running there, where a clip that came late would be heard.
     func testAClipStillLoadingAsTheAppLeavesWaitsForAPress() async throws {
         let wav = Self.silence(seconds: 900)
         let sound = CardSound(session: .init(take: {}, letGo: {}), standIn: true)
@@ -65,6 +64,23 @@ import XCTest
         bytes?.resume(returning: (wav, "audio/wav"))
         try await wait("The clip never came in") { sound.state != .loading }
         XCTAssertEqual(sound.state, .paused)
+        sound.toggle()
+        try await wait("The clip never played once pressed") { sound.state == .playing }
+        sound.stop()
+    }
+
+    /// The same rule for a press the card's page delivers once the app has left, after its notice of leaving.
+    func testAClipAskedForOutOfSightWaitsForAPress() async throws {
+        let wav = Self.silence(seconds: 900), phone = Phone()
+        var away = true
+        let sound = CardSound(session: .init(take: { phone.ask("take") }, letGo: { phone.ask("let go") }), standIn: true, away: { away })
+        sound.play(card: "card-1", payload: .object(["src": .string("app-frame://media/bell.wav"), "caption": .string("Bell")]),
+                   onCall: { false }, load: { _ in (wav, "audio/wav") })
+        try await wait("The clip never came in") { sound.state != .loading }
+        XCTAssertEqual(sound.state, .paused)
+        await Self.settled()
+        XCTAssertEqual(phone.taken(), [])
+        away = false
         sound.toggle()
         try await wait("The clip never played once pressed") { sound.state == .playing }
         sound.stop()

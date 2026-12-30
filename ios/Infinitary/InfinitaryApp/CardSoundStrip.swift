@@ -54,15 +54,19 @@ import SwiftUI
     private let standIn: Bool
     /// Read at each moment the clip would touch the sound session, since a call may start or end while it plays.
     private var onCall: @MainActor () -> Bool = { false }
+    private let away: @MainActor () -> Bool
 
-    init(session: Session? = nil, standIn: Bool = Output.standIn) {
-        self.standIn = standIn
+    init(session: Session? = nil, standIn: Bool = Output.standIn, away: @escaping @MainActor () -> Bool = CardSound.outOfSight) {
+        self.standIn = standIn; self.away = away
         self.session = session ?? (standIn ? .untouched : .phone)
         super.init()
         NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.pause() }
         }
     }
+
+    /// A call keeps the app running out of sight, where a clip or a recording that starts late would be heard.
+    static let outOfSight: @MainActor () -> Bool = { UIApplication.shared.applicationState == .background }
 
     /// A press on a clip's Listen button: it replaces any sound before it and plays once its bytes are in.
     func play(card: String, payload: PhoneJSON, session: ReadOnlySession) {
@@ -141,9 +145,11 @@ import SwiftUI
     }
 
     /// Starts the sound on the player's own queue: the system's sound service can keep a start waiting, and the
-    /// screen keeps answering meanwhile, with the button held until the sound is playing.
+    /// screen keeps answering meanwhile, with the button held until the sound is playing. A press the card's page
+    /// delivers once the app has left waits, paused, since the leaving's own pause is already past.
     private func start() {
         guard let player else { return }
+        guard !away() else { state = .paused; return }
         turn += 1
         let turn = turn
         state = .loading
@@ -204,7 +210,7 @@ import SwiftUI
         private static let queue = DispatchQueue(label: "infinitary.card-sound", qos: .userInitiated)
         /// The phone check's simulators run on machines with no sound device, where starting any sound waits minutes on
         /// the system's sound service; there `INFINITARY_TEST_SOUND_CLOCK` (`1`) keeps the decoded clip's time on a clock
-        /// in place of the sound output, standing in for it, and the clip is read but never prepared for the output. A phone always plays through the sound output.
+        /// in place of the sound output, standing in for it. A phone always plays through the sound output.
         static let standIn = ProcessInfo.processInfo.environment["INFINITARY_TEST_SOUND_CLOCK"] == "1"
         let player: AVAudioPlayer
         let duration: TimeInterval
@@ -221,11 +227,9 @@ import SwiftUI
             try await withCheckedThrowingContinuation { done in
                 queue.async {
                     do {
-                        // Reading the clip checks its kind and length; preparing it already reaches for the sound
-                        // output, which the stand-in leaves alone.
-                        let player = try AVAudioPlayer(data: bytes)
-                        guard standIn || player.prepareToPlay() else { throw PhoneError.invalidReply }
-                        done.resume(returning: Output(player, standIn: standIn, session: session))
+                        // Never `prepareToPlay()` here: it activates the sound session, which a clip that then stays
+                        // paused would hold from other apps. `play()` prepares the clip itself.
+                        done.resume(returning: Output(try AVAudioPlayer(data: bytes), standIn: standIn, session: session))
                     } catch { done.resume(throwing: error) }
                 }
             }

@@ -376,10 +376,10 @@ private final class FittingWebView: WKWebView {
     init(bytes: Data, onCall: @escaping @MainActor () -> Bool,
          ready: @escaping @MainActor (_ sounding: Bool) async -> Void = CardSound.Output.ready(sounding:),
          end: @escaping @MainActor () -> Void = CardSound.Output.endSession,
-         away: @escaping @MainActor () -> Bool = { UIApplication.shared.applicationState == .background }) {
+         away: @escaping @MainActor () -> Bool = CardSound.outOfSight) {
         self.bytes = bytes; self.onCall = onCall; self.ready = ready; self.end = end; self.away = away
     }
-    /// A call keeps the app running out of sight, where a recording that finished loading would be heard.
+    /// One that finished loading out of sight waits for a press.
     func start() { if !away() { player.play() } }
     /// Runs before the player shows, so whatever starts it, its own button included, is heard from the first word with the
     /// silent switch on. The system player takes the sound as it plays; only its pause, at the end or a close too, is
