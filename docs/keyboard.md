@@ -120,6 +120,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `cards.bring-back-note`, Revert your last Got it | window, run by the shell page | none: chosen by name, or the revert icon beside the press |
 | `cards.decline`, End the card with none of its choices | window, run by the shell page | none: chosen by name (decline, no, not now, none, reject, dismiss, close, settled and no longer needed find it too) |
 | `cards.maximize`, Maximize or restore card | window, run by the shell page | none: chosen by name (full, screen, enlarge, expand and bigger find it too) |
+| `cards.do-not-disturb`, Do not disturb | window, run by the shell page | ⇧⌘D (Ctrl+Shift+D on Linux and Windows; quiet, focus, moon, hide, concentrate, full and screen find it too) |
 | `cards.share`, Share card as a link | window, run by the shell page | ⇧⌘S (Ctrl+Shift+S on Linux and Windows; link, web, publish, url and send find it too); opens the shown card's Share panel, refused on a card that offers no Share, and opening the card's menu, whose disabled row says why, when the share service takes no links or answers that the card offers no Share (`docs/card-links.md`) |
 | `cards.link-input`, Show what came in from the link | window, run by the shell page | none: chosen by name (votes, notes, link and viewers find it too); opens From the link beside the shown card, refused on a card that was never shared (`docs/card-links.md`, "What came in from the link") |
 | `cards.find`, Find in this card | window, run by the shell page | ⌘F (Ctrl+F on Linux and Windows; search, look for, words, text, match and highlight find it too); "Finding in the shown card" |
@@ -206,7 +207,35 @@ These keys are not commands and keep their own owners:
 - Tab and Shift+Tab, which move focus the platform's way;
 - the Mac's own editing keys (Cmd+C, Option+Delete, Ctrl+A, ...);
 - the dictation key, a lone right-hand modifier with its own tap-or-hold rules, which leave a shortcut held with right ⌘ or right ⌃ to that shortcut (`dictationKey.ts`; `docs/composer.md`, "Voice"; Settings → General → Dictation);
-- Escape, which closes the one topmost thing that is open (`App.tsx`; a part full screen before the card under it; the find field in the shown card's head before the card, "Finding in the shown card"; on the task board, in its own page, a move that asks before its Find's words, and its Find's words before the board; in the Tasks search, its words before the search; the top bar's open project row before anything else, wherever focus is, and inside the row its menu before the row; a maximized card restores before a record or a panel's card hides, "Cards and frames"; the conversation closes, and a card one of its tiles opened goes back to it, `docs/renderer.md`, "The center views"), and the keys a menu, the picture viewer (a demo's play control and seek slider included), the file viewer (its pages, zoom, play control and seek slider), a slider or a card's own controls use inside themselves; in a card's body, an Escape nothing there used leaves the body for its card ("Cards and frames");
+- Escape,
+  which closes the one topmost thing that is open (`App.tsx`;
+  a part full screen before the card under it;
+  the find field in the shown card's head before the card,
+  "Finding in the shown card";
+  on the task board,
+  in its own page,
+  a move that asks before its Find's words,
+  and its Find's words before the board;
+  in the Tasks search,
+  its words before the search;
+  the top bar's open project row before anything else,
+  wherever focus is,
+  and inside the row its menu before the row;
+  do not disturb ends before the card under it changes;
+  a maximized card restores before a record or a panel's card hides,
+  "Cards and frames";
+  the conversation closes,
+  and a card one of its tiles opened goes back to it,
+  `docs/renderer.md`,
+  "The center views"),
+  and the keys a menu,
+  the picture viewer (a demo's play control and seek slider included),
+  the file viewer (its pages,
+  zoom,
+  play control and seek slider),
+  a slider or a card's own controls use inside themselves;
+  in a card's body,
+  an Escape nothing there used leaves the body for its card ("Cards and frames");
 - the arrows, Home and End in a list or Settings' tabs ("Lists and Settings"), which belong to the list that has focus.
 
 ## A panel's commands
@@ -419,6 +448,7 @@ The main process's own commands, the size keys, are never refused by the page.
 - `cards.done`, Press the note's Done or Got it, presses the shown note's footer button, or the host’s Done in an answer's record, and refuses when the card has neither.
 - `cards.decline`, End the card with none of its choices, presses the shown decision's way to say no: its author's own marked choice or the app's Decline (INF-3108, `docs/card-authoring.md`); it refuses when the card has neither.
 - `cards.maximize`, Maximize or restore card, is the card's size control (the design skill's `components/cards/ResponseCard.prompt.md`, "Maximize"), with focus on that control after it.
+- `cards.do-not-disturb`, Do not disturb, is the moon beside the size control (`docs/renderer.md`, "Do not disturb"), with focus on the moon after it; it refuses where the shown entry is no open card.
 - `cards.share`, Share card as a link, is the card menu's Share…, which shows its key (`docs/card-links.md`, "The Share panel"); the panel takes focus, Tab walks its controls, Escape closes it, and its words-to-hide field hides what is typed on Return.
 - `cards.link-input`, Show what came in from the link, is the count just before a shared card's ⋯ menu (`docs/card-links.md`, "What came in from the link"); From the link takes focus, Tab walks its notes' Use in my reply and Remove, and Escape closes it and gives focus back.
   The card layer lends these to the commands (`cardStage.ts`) and says which entry it shows; a command acts only while the store still shows that entry.
@@ -814,6 +844,10 @@ The shown card is one of the window's parts, and inside it a person reads its bo
   An Escape nothing in the card used restores it (`App.tsx`): the picture viewer, command search and a card's own controls take theirs first, an Escape in its body leaves the body for the card first, and a task's record or a panel's card restores before a later Escape hides it.
   Under a preset with a not-typing binding (Vim, tmux, Emacs) that Escape instead goes to the card and stops there, from the card itself, its controls, its reply or a panel card's page alike (`escapeToMaximizedCard`), so the reading keys go on scrolling it; Maximize or restore card's key (⌃W O under Vim) or Restore gives the size back.
   Go to the main message, and anything else that asks for the main message, restores the card first, and so does going to Settings.
+- The moon, Do not disturb, sits right after the size control and takes its place while it is on; the keyboard's focus lands on the moon each time it turns on or off.
+  While it is on, Tab goes round the card and its thread, and F6 moves between the card and the message box.
+  An Escape nothing in the card or the box used ends it; under a preset with a not-typing binding the first Escape goes to the card and the next one ends it.
+  Show the previous or next card, and Show the next new card, still work and end it.
 - A merge card's risk chart puts each of its dots in the Tab order right after the card's put-away control: the keyboard's focus on one opens its note as the pointer's rest does, Esc lets the note go and nothing else, and a dot reached while the body is scrolled brings the chart back (`docs/card-authoring.md`, "The risk chart").
 
 Inside a card's body the bridge completes the keyboard (`src/shared/plugins/frameKeyboardScript.ts`, with the pictures' Tab stops and the demos' Play buttons in `framePictureScript.ts`), once the host says which of the body's keys it hears (`keys`, sent to a mount that opens pictures or hears Escape):
@@ -1272,7 +1306,43 @@ Words selected in a card also show Copy beside Annotate (`docs/card-threads.md`,
 
 A hint shows a command's first key as its system draws it (`keyHint`, `chordLabel`: `⇧⌘L`, `⌘,`, `⇧⌘[` on a Mac, `Ctrl+Shift+L`, `Ctrl+,`, `Ctrl+Shift+[` on Linux).
 Command search shows it on every row, and every control that does what a command does names that command's current key, so a person learns the key from the control.
-An icon button or a tab shows it after its words in the label the app draws on rest, and names every key in `aria-keyshortcuts` (`commandKeys`, `useCommandKeys`): the Settings gear (`settings.open`), the card pager's arrows (`cards.previous`, `cards.next`), the card corner's Maximize or Restore card (`cards.maximize`) and Put aside (`cards.minimize`, or `cards.minimize-all` while ⌥ is held), the reply row's Point at (`cards.point-at`), the thread's Collapse thread and the folded docks' Show panels (`cards.thread`; the thread's latest line names the key in `aria-keyshortcuts` alone), the revert icon beside the newest message (`message.take-back`), the project pill (`project-focus.open`) and its Show all projects (`project-focus.clear`), the top line's first mate switcher (`first-mates.open`, as its title and `aria-keyshortcuts`), the Update button (`updates.show`), the program update notice (`updates.programs`), the ambient sound button (`ambient.toggle`), a task card's tabs (`cards.show-info`, `cards.show-timeline`, `cards.show-cards`, `cards.show-files`, `cards.show-activity`, `cards.show-crewmate`, and `cards.show-browser` on the first page's tab), Settings' tabs (`settings.keyboard`, `settings.panels`, `settings.runbooks`, `settings.usage`, `settings.automation`, `settings.integrations`, which draw a label only once their command has a key), and a panel's header buttons (`panel:<panel>/<command>`), the Tasks panel's Search tasks (⇧⌘F) and Open task board (⌘B) among them, and the Automation and Knowledge panels' Open buttons (`settings.automation` and `settings.knowledge`, which those panels declare no command for).
+An icon button or a tab shows it after its words in the label the app draws on rest,
+and names every key in `aria-keyshortcuts` (`commandKeys`,
+`useCommandKeys`):
+the Settings gear (`settings.open`),
+the card pager's arrows (`cards.previous`,
+`cards.next`),
+the card corner's Maximize or Restore card (`cards.maximize`),
+its moon (`cards.do-not-disturb`) and Put aside (`cards.minimize`,
+or `cards.minimize-all` while ⌥ is held),
+the reply row's Point at (`cards.point-at`),
+the thread's Collapse thread and the folded docks' Show panels (`cards.thread`;
+the thread's latest line names the key in `aria-keyshortcuts` alone),
+the revert icon beside the newest message (`message.take-back`),
+the project pill (`project-focus.open`) and its Show all projects (`project-focus.clear`),
+the top line's first mate switcher (`first-mates.open`,
+as its title and `aria-keyshortcuts`),
+the Update button (`updates.show`),
+the program update notice (`updates.programs`),
+the ambient sound button (`ambient.toggle`),
+a task card's tabs (`cards.show-info`,
+`cards.show-timeline`,
+`cards.show-cards`,
+`cards.show-files`,
+`cards.show-activity`,
+`cards.show-crewmate`,
+and `cards.show-browser` on the first page's tab),
+Settings' tabs (`settings.keyboard`,
+`settings.panels`,
+`settings.runbooks`,
+`settings.usage`,
+`settings.automation`,
+`settings.integrations`,
+which draw a label only once their command has a key),
+and a panel's header buttons (`panel:<panel>/<command>`),
+the Tasks panel's Search tasks (⇧⌘F) and Open task board (⌘B) among them,
+and the Automation and Knowledge panels' Open buttons (`settings.automation` and `settings.knowledge`,
+which those panels declare no command for).
 The first mate's reply line above the message box, and a card round's name there, names Open the conversation's key (`firstmate.reply`) after its words when they are cut short, else after the command's own words.
 A text button shows the key inside itself after its words, the label moved left to make most of the room and the button six pixels wider (`Button`'s `keys`): a card's footer choices (`cards.choice-1` to `cards.choice-4`), an answer's Done (`cards.done`), the record's Move to a computer (`task.move-computer`) and Close as done (`task.close-done`), Take or Return control (`browser.control`), Update later and Check for updates (`updates.later`, `updates.check`), Open your runbooks folder (`runbooks.open-folder`), Settings → Projects' Migrate a kunchenguid/firstmate setup (`projects.move-from-firstmate`), Settings → Secrets' Move from another tool (`secrets.move`), Settings → Automation's Pause all (`automation.pause-all`), Subscriptions' Refresh (`allowance.recheck`) and the crew ring's Previous and Next computers (`computers.previous`, `computers.next`); Usage's Tokens and Dollars choice draws it after its pills (`usage.unit`, `GroupedPills`' `keys`).
 The empty reply field shows Go to the card's reply at its far end until it has focus or words.

@@ -369,7 +369,7 @@ A request docked beside a task's browser page draws no corner, and Point at sits
 A card with a secret's masked fields has no field under them until its thread opens, and Point at with it.
 
 **The card menu.**
-A card a person can find in or share carries a ⋯ menu after Point at and before Maximize, so the head holds four buttons at most and Point at stays in view: a 28 px `RowMenu` kebab labelled `Card menu`.
+A card a person can find in or share carries a ⋯ menu after Point at and before Maximize, so the head holds five buttons at most, the moon among them, and Point at stays in view: a 28 px `RowMenu` kebab labelled `Card menu`.
 Its rows carry their installed key hints: `Find in this card` first (default ⌘F) wherever the stage lends finding, then the card's own rows.
 A card a person could share adds them only as the menu opens: `Reading…` dim while it asks, then `Share…` (default ⇧⌘S), which opens the Share panel (`SharePanel.prompt.md`), and `Copy link` when the card has an open link.
 While the share service takes no links it holds one dim line, `Sharing links is closed for now`, in place of Share; a held view, a card the app raised and a card whose button signs in, pays, opens a secret or grants a consent hold no Share, and their menu holds Find alone (`docs/card-links.md`, "Which cards offer Share").
@@ -402,6 +402,14 @@ With Keep cards maximized off, a manual maximize or restore belongs to the shown
 Paging, closing, a withdrawal, a reply that sends the card back, another card brought forward, Settings and a restart end that override, and the next shown card follows Default card size, unless Keep cards maximized is on.
 Going to the main message restores the current card until another card comes forward.
 A change of size is a cut: no width tween, no scaled text, no blur.
+
+**Do not disturb.**
+An open card carries a moon between Maximize and the minus: an `IconButton` with the outline crescent (Lucide `moon`), labelled `Do not disturb` with its installed key hint (default ⇧⌘D).
+On, the card and the first mate's message box are all the window shows: the card from 16 px under the window's top to the box, 16 px at each side, with no top bar, window buttons, pager, view switch, panels or notices.
+The moon is then lit in `--accent` in Maximize's place, reads `Leave do not disturb`, and has the keyboard's focus.
+Nothing on screen says that a card arrived; a priority card alone comes in front, whole, with the same lit moon.
+It is a cut both ways, and the card's earlier size, the pager's dots and its counts come back in one step (`docs/renderer.md`, "Do not disturb").
+A record, a past card, a panel's card and Settings draw no moon, and iPhone and iPad draw it in the same place in the card's head.
 ```jsx
 <ResponseCard kind="decision" title="Two ways to fix the flaky test" meta="just now"
   actions={<><Button variant="secondary">Mock the clock</Button><Button>Await the queue</Button></>}>

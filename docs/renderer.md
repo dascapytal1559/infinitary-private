@@ -686,6 +686,30 @@ The iPhone and iPad app's maximized card (an iPad on its side, an open Duo) send
 `tests/browser/card-maximize-wide.test.tsx` checks the layout at an ultrawide window.
 The keyboard side is `docs/keyboard.md` ("Cards and frames").
 
+## Do not disturb
+
+The moon beside the shown card's size control, and ⇧⌘D (`cards.do-not-disturb`), leave the card and the first mate's message box alone in the window.
+The card takes the window less a 16px margin and the message box stands under it, as it does under Settings, with the first mate's answer above the box.
+The top bar, the pager and its lane, the side panels, the view switch and the notices go.
+So do the Mac's window buttons (`hide-buttons` and `show-buttons`, `src/shared/channels/shell.ts`); a window that loads its page again has them back.
+An unseen strip along the top still drags the window.
+The window itself never goes full screen and draws opaque meanwhile, so nothing behind it moves in view.
+`html[data-do-not-disturb]` (`design/styles.css`) holds what hides; the card, its answers and its frame stay mounted, as in a change of size, so the reading place holds.
+
+Which card is read is `DoNotDisturb` (`app/stack.ts`), window memory beside the stack that nothing saves, so a restart shows every card.
+`reconcileStack` holds back what arrives as the project focus does (`heldBackCardIds`): no pager, count, dot or notice says a card came, and it stays new.
+Only a card marked priority (`isPriorityCard`) comes in front of the read one.
+Once it leaves, the read card is back where it was, still undisturbed.
+One that comes while a field in the card has the caret waits until that typing ends.
+A card that would take the stage by itself (`holdsPlace`), an attention card, a sign-in and a secret's approval wait like any other.
+A reply to the read card and a revision of it draw as ever, and using the message box ends nothing.
+
+It ends on the moon, its key, an Escape nothing in the card used, and Maximize or restore card.
+It also ends on anything that shows another entry or view: paging, a card finished or put aside, a panel, the conversation, Settings, or a card or record pressed in command search.
+`doNotDisturbStands` reads that from what the stage shows, so each new door ends it without a line of its own.
+The card's earlier size comes back, and every card held joins the pager, the dots and the counts in that one step.
+Only a live card offers it: a record, a past card, a panel's card, Settings and the page at phone width draw no moon.
+
 ## Settings on the stage
 
 Settings is one entry on the card stack, drawn above the main message as a card is, so the message box stays in reach while Settings is read (`settings/SettingsCard.tsx`).

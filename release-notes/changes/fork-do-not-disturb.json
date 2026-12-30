@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-do-not-disturb",
+      "kind": "feature",
+      "title": "Do not disturb",
+      "body": "A moon on an open card, or ⇧⌘D, leaves that card and your first mate's message box alone on the screen, on your Mac, iPhone and iPad; cards that arrive wait without a sign until you leave it, and only an urgent one comes forward.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
