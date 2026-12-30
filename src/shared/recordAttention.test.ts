@@ -434,7 +434,7 @@ describe("the record's attention sentence", () => {
   // (docs/named-lists.md). A start time or an allowance is never lost among the tasks.
   it("names three of a long line of tasks and counts the rest, opening only the list it cut", () => {
     const blockedBy = [41, 42, 43, 44, 45].map((at) => `WEB-${at}`);
-    expect(say(task({ blockedBy }))).toMatchObject({
+    expect(say(task({ ...unstarted, blockedBy }))).toMatchObject({
       title: "Waiting on WEB-41, WEB-42, WEB-43 and 2 more",
       rows: blockedBy,
     });
@@ -453,7 +453,7 @@ describe("the record's attention sentence", () => {
         next: { kind: "start", at: now - 30_000 },
       },
     ];
-    const said = say(task({ blockedBy, waits }));
+    const said = say(task({ ...unstarted, blockedBy, waits }));
     expect(said?.title).toMatch(
       /^Waiting on WEB-41, WEB-42, WEB-43 and 2 more; Scheduled start · start time was due /,
     );
@@ -462,7 +462,7 @@ describe("the record's attention sentence", () => {
     blockedBy.forEach((key, at) => {
       expect(said?.rows?.[at]).toMatch(new RegExp(`^${key} · wait recorded `));
     });
-    expect(say(task({ blockedBy: blockedBy.slice(0, 3) }))).not.toHaveProperty("rows");
+    expect(say(task({ ...unstarted, blockedBy: blockedBy.slice(0, 3) }))).not.toHaveProperty("rows");
   });
 
   // INF-13309's finding 3: the bar's Could not start notice says a failed start's reason, and that it

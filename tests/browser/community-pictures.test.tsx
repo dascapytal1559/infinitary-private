@@ -67,6 +67,8 @@ test("panels are a grid of their pictures for this theme, and one with none says
   useShellStore.setState({ theme: "dark" });
   await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
   await userEvent.click(page.getByRole("tab", { name: "Community", exact: true }));
+  // The fork's Settings card is shorter than a window, so the panels start under its fold.
+  (await shown('[data-shared-item="tokyo-clock"]')).scrollIntoView();
   await shown('[data-shared-item="tokyo-clock"] [data-panel-picture="drawn"]');
 
   const across = () => {

@@ -229,9 +229,17 @@ export function RecordWaits({ detail }: { detail: TaskDetail }) {
                 <KeyedText text={line.words} own={detail.id} />
               </span>
             ) : (
-              <span className="keys" data-record-fact="blocked-by">
-                <KeyedText text={line.tasks.map((task) => task.words).join(", ")} own={detail.id} />
-              </span>
+              <div className="keys" data-record-fact="blocked-by">
+                <NamedLines
+                  lines={[
+                    namedLine(
+                      line.tasks.map((task) => task.words),
+                      (few) => few,
+                    ),
+                  ]}
+                  draw={(words) => <KeyedText text={words} own={detail.id} />}
+                />
+              </div>
             )}
             {line.since !== undefined && <Age at={line.since} now={now} focusable />}
           </li>

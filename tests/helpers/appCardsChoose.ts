@@ -6,6 +6,7 @@ import { refuseUnlabelledAppCards } from "../../src/shared/appCards";
  * does raise takes a row in `APP_CARD_LABELS` instead of a line here.
  */
 const MADE_UP = [
+  "allow-",
   "auth-any",
   "auth-restore",
   "c-",

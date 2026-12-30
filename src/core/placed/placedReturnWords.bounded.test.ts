@@ -306,6 +306,14 @@ describe("a message its computer refused as the task closed", () => {
     model([{ text: "Started." }]);
     await at.start(TASK);
     await until(() => home.tasks.get(TASK)?.activity === "idle", "the first turn");
+    // In this fork a turn the app could not start closes its task only once its change merged
+    // (docs/inbox.md, "An app error").
+    home.tasks.delivery.recordChangeEvidence(TASK, {
+      prNumber: 482,
+      headSha: "9f1c2e7ab04d5e6f708192a3b4c5d6e7f8091a2b",
+      ci: "merged",
+      ciAt: Date.now(),
+    });
     at.refuseWorkOrders("Its disk is full.");
     await home.supervisor.steer.steerCrewmate(TASK, "Fix the header too.", "captain");
     await until(() => home.tasks.get(TASK)?.status !== "active", "the close");

@@ -1198,6 +1198,7 @@ describe("complete journey selection", () => {
     const bundling = [
       "tests/e2e/task-browser-actions.spec.ts",
       "tests/e2e/task-browser-audit.spec.ts",
+      "tests/e2e/task-browser-client-certificate.spec.ts",
       "tests/e2e/task-browser-diagnostics.spec.ts",
       "tests/e2e/task-browser-download.spec.ts",
       "tests/e2e/task-browser-drawn-typed.spec.ts",

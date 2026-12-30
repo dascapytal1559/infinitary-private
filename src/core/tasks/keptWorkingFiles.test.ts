@@ -749,13 +749,16 @@ describe("a closed task's working files kept longer", () => {
       },
     });
     await temps.sweep();
+    // The folder here waits for that computer's answer, which names the outside files kept on neither.
+    expect(existsSync(join(folder, TEMP_DIR_NAME))).toBe(true);
+    expect(existsSync(keptDir(paths, task.key))).toBe(false);
+
+    inReach = true;
+    await temps.sweep();
     expect(existsSync(join(folder, TEMP_DIR_NAME))).toBe(false);
     expect(
       readdirSync(join(keptDir(paths, task.key), TEMP_DIR_NAME, HANDOVER_IN_DIR_NAME)),
     ).toEqual(["mine.txt"]);
-
-    inReach = true;
-    await temps.sweep();
     expect(outside).toEqual([["sheet.csv"]]);
     expect(reads.filesOf("moved")).toEqual([]);
     expect(
@@ -763,9 +766,6 @@ describe("a closed task's working files kept longer", () => {
         .timeline("moved")
         .map((event) => event.text)
         .filter((text) => text.startsWith("temporary files kept apart")),
-    ).toEqual([
-      "temporary files kept apart until 1970-05-11, 2 KB",
-      "temporary files kept apart until 1970-05-11, 1 KB",
-    ]);
+    ).toEqual(["temporary files kept apart until 1970-05-11, 3 KB"]);
   });
 });

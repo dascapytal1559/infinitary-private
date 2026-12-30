@@ -387,7 +387,7 @@ describe("a readable rule across any order of changes", () => {
     moved.close();
 
     const once = savedTexts();
-    expect(once.versions).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(once.versions).toEqual([1, 2, 3, 4, 5, 6, 7]);
     expect(once.columns).not.toContain("title");
     expect(once.columns).not.toContain("words");
     // A second start finds nothing left to move.

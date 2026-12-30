@@ -2,10 +2,10 @@ import type { MineItem } from "@shared/listingShare";
 import type { ListedAsk, ListedLook, Listing } from "@shared/listings";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { useShellStore } from "../../src/renderer/src/app/store";
 import { fakeBridge } from "./bridge";
 import { gone, shown } from "./devicesTab";
 import { freshHome } from "./freshHome";
+import { hideSettings } from "./settingsCard";
 import { aboutIn, foundIn, type SharedList } from "./sharedList";
 import { openSize, openWindow } from "./window";
 
@@ -108,7 +108,8 @@ test("Find's Order puts the most added or the last updated first, with each item
   await openSize();
   await openWindow(bridge);
   const openCommunity = async () => {
-    useShellStore.getState().setView("home");
+    // Settings is a card on the fork's stage, so leaving it is its Hide.
+    if (document.querySelector("[data-settings-card]")) await hideSettings();
     await gone("[data-community]");
     await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
     await userEvent.click(page.getByRole("tab", { name: "Community", exact: true }));

@@ -231,7 +231,11 @@ describe("the head above the goal", () => {
       renderToStaticMarkup(
         <RecordAttention detail={task({ blockedBy, ...patch })} onOpenChange={() => {}} />,
       );
-    const title = find(draw({}), "data-record-attention-title");
+    // A started task's wait is the Waits on row's (INF-1174).
+    const title = find(
+      draw({ status: "open", activity: null, startedAt: null }),
+      "data-record-attention-title",
+    );
     expect(textOf(title)).toBe("Waiting on DEMO-31, DEMO-32, DEMO-33 and 2 moreShow all 5");
     const waits = blockedBy.map((key) => ({
       id: `dependency:${key}`,
@@ -242,11 +246,13 @@ describe("the head above the goal", () => {
     }));
     const failed = draw({ activity: "interrupted", problem: "The connection dropped.", waits });
     expect(textOf(find(failed, "data-record-attention-title"))).toBe("Work was interrupted");
-    expect(textOf(find(failed, "data-record-attention-guidance"))).toBe(
-      "The connection dropped. Waiting on DEMO-31, DEMO-32, DEMO-33 and 2 moreShow all 5",
+    expect(textOf(find(failed, "data-record-attention-guidance"))).toBe("The connection dropped.");
+    const row = renderToStaticMarkup(<RecordWaits detail={task({ blockedBy })} />);
+    expect(textOf(find(row, "data-record-fact"))).toBe(
+      "DEMO-31, DEMO-32, DEMO-33 and 2 moreShow all 5",
     );
     const facts = renderToStaticMarkup(
-      <RecordRelations detail={task({ blockedBy })} parentKey={undefined} />,
+      <RecordRelations detail={task({ blocks: blockedBy })} parentKey={undefined} />,
     );
     expect(facts).toContain("DEMO-33");
     expect(facts).not.toContain("DEMO-34");

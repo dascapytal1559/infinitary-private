@@ -2,8 +2,10 @@ import * as m from "@shared/i18n/messages.generated";
 import type { CallNow } from "@shared/liveVoice";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import type { FakeBridge } from "./bridge";
-import { find, openFollowing } from "./callTurnLine";
+import { type FakeBridge, fakeBridge } from "./bridge";
+import { find, follow } from "./callTurnLine";
+import { seededHome, subscribed } from "./freshHome";
+import { openSize } from "./window";
 
 /**
  * From the outside report that a call left on at a computer nobody was at
@@ -25,13 +27,16 @@ const endIn = (where: Element | null) =>
   where?.querySelector<HTMLElement>("[data-call-end]") as HTMLElement;
 
 /** The window over a home that takes an end and says so only when the test does. */
-const open = () =>
-  openFollowing((bridge: FakeBridge) => {
+const open = async () => {
+  await openSize();
+  return follow(fakeBridge(subscribed(await seededHome())), (bridge: FakeBridge) => {
+    bridge.answer("inf:cards:seen-update", { ok: true });
     bridge.answer("inf:call:end", { ok: true });
     bridge.answer("inf:call:start", { started: false, reason: "busy" });
   });
+};
 
-test("a call on another device shows with the device's name, in the message box and over Settings, and ends from either and from the call's key", async () => {
+test("a call on another device shows with the device's name, in the message box and over a maximized card, and ends from either and from the call's key", async () => {
   const bridge = await open();
 
   bridge.push("inf:call:now", STUDIO);
@@ -49,9 +54,10 @@ test("a call on another device shows with the device's name, in the message box 
   await expect.element(field()).toHaveFocus();
   expect(start()).not.toBeNull();
 
-  // Settings covers the message box, so the top bar says it.
-  await userEvent.click(page.getByRole("button", { name: m.shellTopBarSettings() }));
-  await expect.poll(() => find("[data-settings-tabs]")).not.toBeNull();
+  // A maximized card covers the message box, so the top bar says it. The fork's Settings leaves
+  // the box in sight (docs/renderer.md, "Settings on the stage"), so the call needs no second place.
+  bridge.push("inf:keyboard:command", { command: "cards.maximize" });
+  await expect.poll(() => find("[data-card-layer][data-card-maximized]")).not.toBeNull();
   bridge.push("inf:call:now", { call: { callId: "call-phone" } });
   await expect.poll(() => chip()?.textContent).toBe(m.uiCallOtherDeviceUnnamed());
   await userEvent.click(endIn(chip()));

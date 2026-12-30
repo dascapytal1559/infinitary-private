@@ -18,6 +18,8 @@ export function forkSchema7Collection(dir: string): void {
     db.exec(`DROP TABLE direction_model; DROP TABLE direction_words; DROP TABLE direction_until; DROP TABLE direction_heard;
       DROP TABLE direction_history; DROP TABLE directions;`);
     db.exec(readFileSync(DUMP, "utf8"));
+    // That build knew upstream's first six versions, and its own seventh.
+    db.exec("DELETE FROM schema_migrations WHERE version > 6");
     db.prepare("INSERT INTO schema_migrations (version) VALUES (7)").run();
   } finally {
     db.close();

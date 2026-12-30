@@ -116,7 +116,9 @@ function setup(asked: Case) {
     paths,
     tasks,
     deleteInBackground,
-    now: () => 2_000,
+    // The task closes in this run: one closed before it gets no line for a
+    // computer out of reach (docs/task-retention.md, "A task's temporary folder").
+    now: () => 1_000,
     keep,
     keepsThere: () => asked.keepsThere,
     awayCopies: () => (asked.awayCopy && blocked ? [TASK] : []),

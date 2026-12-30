@@ -584,7 +584,7 @@ describe("CardNotifier", () => {
       ]);
       const notice = noticeOf(integrationAheadCard([...f.kept.values()], TASK_OF_ASKS));
       expect(notice.body).toBe(
-        "Allow this task to use GitHub?\nRun the live merge check with two scratch projects, then delete both.",
+        "Let “File the meter…” use GitHub?\nRun the live merge check with two scratch projects, then delete both.",
       );
     });
 
@@ -602,7 +602,9 @@ describe("CardNotifier", () => {
           TASK_OF_ASKS,
         ),
       );
-      expect(notice.body).toBe("Allow this task to use GitHub?\nFile the meter notes in meterlab.");
+      expect(notice.body).toBe(
+        "Let “File the meter…” use GitHub?\nFile the meter notes in meterlab.",
+      );
     });
 
     it("a crewmate's single write says its reason, not its first row's label", async () => {
@@ -612,7 +614,7 @@ describe("CardNotifier", () => {
       if (!ask?.scope) throw new Error("The call kept no scoped ask.");
       const notice = noticeOf(integrationApprovalCard(ask, TASK_OF_ASKS));
       expect(notice.body).toBe(
-        "Allow a change on GitHub?\nRun the live merge check with two scratch projects, then delete both.",
+        "Let “File the meter…” change octo/meterlab on GitHub?\nRun the live merge check with two scratch projects, then delete both.",
       );
     });
 

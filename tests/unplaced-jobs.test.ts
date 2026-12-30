@@ -338,7 +338,7 @@ describe("a batch run's jobs GitHub never placed on a runner", () => {
     const { github, asked } = withPagedJobs(api.github, batch3569.jobs, refusedOnRerun);
     const reported = await runWorkflow(api, { run: batch3569.run, github });
     expect(reported.summary.text.join("")).toBe(
-      "Run 52654949307, attempt 2 has no job GitHub never placed, so nothing reruns; its repair reads it.\n",
+      "Run 52654949307, attempt 2 has no job GitHub never placed, so nothing reruns; the batch's repair reads it.\n",
     );
     expect(asked).toEqual([
       "/runs/52654949307/attempts/2/jobs?per_page=100",

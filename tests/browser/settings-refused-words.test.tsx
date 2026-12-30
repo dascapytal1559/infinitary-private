@@ -148,6 +148,8 @@ function drag(from: Slot, to: Slot): void {
     const box = element.getBoundingClientRect();
     return { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 };
   };
+  // The pointer lands only on a level in view, and the fork's Settings card may hold it past its fold.
+  lane(to).scrollIntoView({ block: "center" });
   const pill = lane(from).querySelector(`[data-model-row="${KEY}"] button`) as Element;
   const start = middle(pill);
   const end = middle(lane(to));
