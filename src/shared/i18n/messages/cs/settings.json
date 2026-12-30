@@ -2231,6 +2231,7 @@
     "other": "Pozastavit všech {count} běžících automatizací?"
   },
   "settingsPhoneProjectsThere": "Chcete-li přidat nebo odebrat projekt či změnit jeho složku, otevřete na počítači {home} Nastavení → Projekty.",
+  "settingsPhoneResetSignIn": "Pokud se potřebujete přihlásit do Codexu, přihlaste se na počítači {computer}.",
   "settingsPhoneRunbooksLead": "Návody, kterými se řídí váš první důstojník a posádka. Když některý vypnete, pracují bez něj.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",

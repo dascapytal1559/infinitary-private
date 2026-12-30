@@ -4,6 +4,7 @@ import Foundation
 extension ReadOnlySession {
     /// What the welcome's `changes` say the computer offers of the fork's own features.
     func takeForkChanges(_ homeChanges: [String]) {
+        homeUsesSavedReset = homeChanges.contains(PhoneContract.useSavedReset)
         homeLightsSpotlight = homeChanges.contains(PhoneContract.crewSpotlight)
         if !homeLightsSpotlight { crewSpotlight = "everyone" }
         homeProgramUpdates = homeChanges.contains(PhoneContract.programUpdates)

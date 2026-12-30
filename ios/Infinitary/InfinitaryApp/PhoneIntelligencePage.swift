@@ -4,10 +4,12 @@ import SwiftUI
 /// Settings → Intelligence on the phone: every account the computer's Intelligence lists, in its order and its words,
 /// grouped by the computer it is signed in on, each with its allowance windows and its one verdict. With more than one
 /// computer, a pick above shows one computer's accounts at a time, as the computer's tabs do, the first mate's computer
-/// first. It only shows: signing in, pausing and removing stay on the computer, and a row that waits for a sign-in
-/// says where.
+/// first. Signing in, pausing and removing stay on the computer. A saved Codex reset opens for review before use.
 struct PhoneIntelligenceView: View {
     let page: PhoneIntelligencePage
+    let settings: PhoneSettings
+    @State private var expanded: String?
+    @State private var results: [String: PhoneIntelligencePage.StateLine] = [:]
     let back: () -> Void
     /// The computer whose accounts show while the page offers a pick: the first mate's computer until one is chosen.
     @State private var chosen: String?
@@ -20,12 +22,39 @@ struct PhoneIntelligenceView: View {
     }
 
     private var stops: [PhoneStop] {
-        let pick = page.computers == nil ? [] : [PhoneStop(id: Self.pickStop, step: { step($0) })]
-        return pick + shown.flatMap { group in group.rows.map { PhoneStop(id: Self.stop(group, $0)) } }
+        var stops = page.computers == nil ? [] : [PhoneStop(id: Self.pickStop, step: { step($0) })]
+        for group in shown {
+            for row in group.rows {
+                let id = row.resetKey(in: group.id)
+                if let panel = panel(row, group.id) { stops += panel.stops }
+                else { stops.append(PhoneStop(id: id)) }
+            }
+        }
+        return stops
     }
 
-    private static func stop(_ group: PhoneIntelligencePage.Group, _ row: PhoneIntelligencePage.Row) -> String {
-        "account-\(group.id)-\(row.id)"
+    private func panel(_ row: PhoneIntelligencePage.Row, _ group: String) -> ResetPanel? {
+        guard settings.canUseSavedReset, let resets = row.resets else { return nil }
+        let id = row.resetKey(in: group)
+        return ResetPanel(id: id, account: row.id, resets: resets, open: expanded == id,
+                          pending: settings.changing.contains(id), toggle: {
+            guard !settings.changing.contains(id) else { return }
+            results[id] = nil
+            expanded = expanded == id ? nil : id
+        }, use: {
+            guard expanded == id, !settings.changing.contains(id) else { return }
+            Task {
+                guard let answer = await settings.useSavedReset(row, in: group) else { return }
+                results[id] = answer
+                if expanded == id { expanded = nil }
+            }
+        })
+    }
+
+    private func leave() {
+        if let expanded {
+            if !settings.changing.contains(expanded) { self.expanded = nil }
+        } else { back() }
     }
 
     /// The computer one step along, for the left and right arrows; the ends hold, as the pills' do.
@@ -37,7 +66,7 @@ struct PhoneIntelligenceView: View {
     }
 
     var body: some View {
-        PhoneStopsPage(stops: stops, back: back) { ring in
+        PhoneStopsPage(stops: stops, uncovered: expanded.map { "preview-\($0)" }, disclosure: expanded, back: leave) { ring in
             HStack(alignment: .firstTextBaseline) {
                 Text(page.summary).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
                     .accessibilityIdentifier("intelligence-summary")
@@ -75,7 +104,8 @@ struct PhoneIntelligenceView: View {
                     } else {
                         PhoneList {
                             ForEach(group.rows) { row in
-                                PhoneAccountRow(row: row).phoneStop(Self.stop(group, row), ring)
+                                let id = row.resetKey(in: group.id)
+                                PhoneAccountRow(row: row, id: id, ring: ring, panel: panel(row, group.id), result: results[id])
                                     .accessibilityElement(children: .contain)
                                     .accessibilityIdentifier("intelligence-account-\(row.id)")
                             }
@@ -94,6 +124,16 @@ struct PhoneIntelligenceView: View {
                 if let scores = page.scores { PhoneNoteLine(scores).accessibilityIdentifier("intelligence-scores") }
                 PhoneNoteLine(page.foot).accessibilityIdentifier("intelligence-foot")
             }
+        }
+        .onChange(of: showsExpandedRow) { _, visible in
+            if !visible { expanded = nil }
+        }
+    }
+
+    private var showsExpandedRow: Bool {
+        guard settings.canUseSavedReset, let expanded else { return false }
+        return shown.contains { group in
+            group.rows.contains { $0.resets != nil && $0.resetKey(in: group.id) == expanded }
         }
     }
 }
@@ -147,8 +187,18 @@ private struct PhoneAccountMark: View {
 
 private struct PhoneAccountRow: View {
     let row: PhoneIntelligencePage.Row
+    let id: String
+    let ring: PhoneStopRing
+    let panel: ResetPanel?
+    let result: PhoneIntelligencePage.StateLine?
+    @State private var slow = false
 
     var body: some View {
+        if panel == nil { account.phoneStop(id, ring) }
+        else { account.modifier(PhoneSlowly(waiting: panel?.pending == true, slow: $slow)) }
+    }
+
+    private var account: some View {
         HStack(alignment: .top, spacing: PhoneTheme.space3) {
             if let seat = row.group { PhoneOneActiveRail(seat: seat).accessibilityIdentifier("intelligence-stop-\(row.id)") }
             facts
@@ -185,6 +235,14 @@ private struct PhoneAccountRow: View {
                 Text(state.text).font(PhoneFont.callout).foregroundStyle(state.danger ? PhoneTheme.danger : PhoneTheme.secondary)
                     .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("intelligence-state-\(row.id)")
             }
+            if let panel { panel.body(ring, slow: slow) }
+            else if let resets = row.resets {
+                Text(resets.line).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
+            }
+            if let result {
+                Text(result.text).font(PhoneFont.callout).foregroundStyle(result.danger ? PhoneTheme.danger : PhoneTheme.secondary)
+                    .accessibilityIdentifier("intelligence-reset-result")
+            }
             if let signIn = row.signIn {
                 Text(signIn).font(PhoneFont.callout).foregroundStyle(PhoneTheme.text)
                     .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("intelligence-sign-in-\(row.id)")
@@ -207,6 +265,74 @@ private struct PhoneAccountRow: View {
         case "warn": PhoneTheme.warning
         case "danger": PhoneTheme.danger
         default: PhoneTheme.secondary
+        }
+    }
+}
+
+@MainActor private struct ResetPanel {
+    let id: String
+    let account: String
+    let resets: PhoneIntelligencePage.Resets
+    let open: Bool
+    let pending: Bool
+    let toggle: () -> Void
+    let use: () -> Void
+
+    var stops: [PhoneStop] {
+        var stops = [PhoneStop(id: id, press: toggle)]
+        if open {
+            stops.append(PhoneStop(id: "use-\(id)", press: use))
+            stops.append(PhoneStop(id: "cancel-\(id)", press: toggle))
+        }
+        return stops
+    }
+
+    @ViewBuilder func body(_ ring: PhoneStopRing, slow: Bool) -> some View {
+        Button(action: toggle) {
+            HStack(spacing: PhoneTheme.space2) {
+                Text(resets.line).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                PhoneFoldMark(open: open).font(PhoneFont.caption).accessibilityHidden(true)
+            }
+            .font(PhoneFont.callout).foregroundStyle(PhoneTheme.accent)
+            .frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).disabled(pending).phoneStop(id, ring, outset: PhoneTheme.space2 / 2)
+        .accessibilityIdentifier("intelligence-resets-\(account)")
+        if open {
+            VStack(alignment: .leading, spacing: PhoneTheme.space3) {
+                ForEach(resets.items.indices, id: \.self) { index in
+                    let item = resets.items[index]
+                    HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space2) {
+                        Text(item.name)
+                        Spacer(minLength: 0)
+                        if let expiry = item.expiry {
+                            Text(expiry).foregroundStyle(PhoneTheme.secondary).multilineTextAlignment(.trailing)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                Text(resets.warning)
+                if let note = resets.note { Text(note).foregroundStyle(PhoneTheme.secondary) }
+                PhoneChoiceRow {
+                    Button(action: use) {
+                        Text(PhoneMessages.settingsSubscriptionsMenuUseReset())
+                            .opacity(slow ? 0 : 1).overlay { if slow { PhoneTurningRing() } }
+                    }
+                    .buttonStyle(PhoneChoiceStyle(.secondary)).phoneStop("use-\(id)", ring)
+                    .accessibilityIdentifier("intelligence-reset-use")
+                    Button(action: toggle) {
+                        Text(PhoneMessages.settingsSubscriptionsResetSlotsCancel())
+                            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain).foregroundStyle(PhoneTheme.secondary)
+                    .phoneStop("cancel-\(id)", ring)
+                    .accessibilityIdentifier("intelligence-reset-cancel")
+                }
+                .disabled(pending)
+            }
+            .opacity(slow ? 0.55 : 1)
+            .font(PhoneFont.callout).foregroundStyle(PhoneTheme.text).id("preview-\(id)")
         }
     }
 }

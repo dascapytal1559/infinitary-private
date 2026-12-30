@@ -2133,6 +2133,7 @@
     "other": "Pause all {count} automations that run?"
   },
   "settingsPhoneProjectsThere": "To add or remove a project, or change its folder, open Settings → Projects on {home}.",
+  "settingsPhoneResetSignIn": "If you need to sign in to Codex, do that on {computer}.",
   "settingsPhoneRunbooksLead": "Guidance your first mate and crew follow. Turn one off to work without it.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",

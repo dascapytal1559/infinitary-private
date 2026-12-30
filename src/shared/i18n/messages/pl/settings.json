@@ -2231,6 +2231,7 @@
     "other": "Zapauzować wszystkie {count} działającej automatyzacji?"
   },
   "settingsPhoneProjectsThere": "Aby dodać lub usunąć projekt albo zmienić jego folder, otwórz Ustawienia → Projekty na komputerze {home}.",
+  "settingsPhoneResetSignIn": "Jeśli musisz się zalogować do Codex, zrób to na komputerze {computer}.",
   "settingsPhoneRunbooksLead": "Wskazówki, którymi kierują się twój pierwszy oficer i załoga. Wyłącz procedurę, aby pracować bez niej.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",

@@ -298,6 +298,7 @@ import Observation
     /// The computer answers Restart to latest (`home-restart-to-latest`); `homeUpdate.restart` says whether it has one.
     public private(set) var homeRestarts = false
     public internal(set) var homeProgramUpdates = false
+    var homeUsesSavedReset = false
     public internal(set) var programUpdates: PhoneProgramUpdates?
     /// INF-6888's part 3: the person's own color themes as the computer last worked them out, read from a computer whose
     /// welcome lists `own-themes-worked` and again whenever its look changes; a computer without it leaves the list

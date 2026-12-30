@@ -24,6 +24,8 @@ struct PhoneStopsPage<Content: View>: View {
     let stops: [PhoneStop]
     var active = true
     var uncovered: String?
+    /// Keep the ring on a disclosure when it opens, and return it there when its actions disappear.
+    var disclosure: String?
     /// The page's margin at its sides, and the gap between its parts.
     var inset = PhoneTheme.space5
     var spacing = PhoneTheme.space5
@@ -51,6 +53,10 @@ struct PhoneStopsPage<Content: View>: View {
                 case .stop: back()
                 }
             })
+            .onChange(of: disclosure) { old, new in
+                guard browsing, let target = new ?? old, stops.contains(where: { $0.id == target }) else { return }
+                if new != nil || current == nil { at = target }
+            }
             .onChange(of: uncovered) { _, stop in if let stop { show(stop, proxy) } }
         }
     }

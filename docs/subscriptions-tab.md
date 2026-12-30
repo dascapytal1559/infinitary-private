@@ -131,7 +131,8 @@ and after a refusal what OpenCode said and where to change it,
 then to press Refresh while the switch is on, since only that press tries the account again.
 Its switch shows whether it is on, and while it is on the credits line ends "keeps going on credits" in place of where to change it, so the line stays one line.
 The item is reached like every menu item, by Tab to the row's menu and the arrows inside it; it is a setting chosen now and then, so it adds no command.
-The fold and the Codex row menu's Use a saved reset open the same review under the account.
+On iPhone and iPad the count opens the same review on a writable connection (`savedResetPreview`, `docs/ios.md`); Android keeps the count as text.
+On the desktop the fold and the Codex row menu's Use a saved reset open the same review under the account.
 The menu item is absent for an unknown count and dim with "None held now" at zero.
 The review lists the resets when available, says what refills and that use cannot be undone, and warns when ChatGPT says none would take effect yet.
 Tab reaches the fold, Enter or Space opens it with focus on Cancel, and Shift+Tab reaches Use a saved reset.

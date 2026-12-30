@@ -119,10 +119,54 @@ import Observation
     private func buildIntelligence() {
         guard let accounts = answers[.accounts], let quota = answers[.quota], let providers = answers[.providers] else { return }
         intelligence = page("intelligence", [
+            "resetPanels": .bool(true),
             "accounts": accounts, "snapshot": quota, "providers": providers,
             "devices": .array(answers[.devices]?.list ?? []), "firstmateAccount": answers[.flagship] ?? .null,
             "home": .string(session.mac.name), "now": .number(Date().timeIntervalSince1970 * 1000),
         ], keeping: intelligence)
+    }
+
+    public var canUseSavedReset: Bool { canChange && session.homeUsesSavedReset }
+
+    private struct ResetAnswer: Decodable, Sendable {
+        enum Outcome: String, Decodable, Sendable {
+            case used, nothing = "nothing-to-reset", none = "none-left"
+        }
+        let outcome: Outcome
+        let left: Int?
+
+        func line(_ account: String) -> String {
+            switch outcome {
+            case .used:
+                if let left { return PhoneMessages.accountsSavedResetUsed(account: account, count: left) }
+                return PhoneMessages.accountsSavedResetUsedChecking(account: account)
+            case .nothing: return PhoneMessages.accountsSavedResetNothing(account: account)
+            case .none: return PhoneMessages.accountsSavedResetNoneLeft(account: account)
+            }
+        }
+    }
+
+    /// A phone never starts Codex's sign-in. A stale button must not spend a reset after the reading or access changed.
+    public func useSavedReset(_ row: PhoneIntelligencePage.Row, in group: String) async -> PhoneIntelligencePage.StateLine? {
+        guard canUseSavedReset, let resets = row.resets,
+              let current = intelligence?.groups.first(where: { $0.id == group })?.rows.first(where: { $0.id == row.id }),
+              current.resets == resets else { return nil }
+        var answer: PhoneIntelligencePage.StateLine?
+        await change(row.resetKey(in: group)) {
+            var args: [Any] = [row.id]
+            if let device = resets.deviceId { args.append(["deviceId": device]) }
+            do {
+                let result = try await self.session.request(.useSavedReset, args: args, as: ResetAnswer.self)
+                answer = .init(text: result.line(row.name), danger: false)
+                await self.readIntelligence()
+            } catch PhoneError.refused(let reason) {
+                // The home sends a refusal as words, not a sign-in code. Don't infer its cause from translated text.
+                answer = .init(text: reason + " " + PhoneMessages.settingsPhoneResetSignIn(computer: resets.computer), danger: true)
+            } catch {
+                answer = .init(text: error.localizedDescription, danger: true)
+            }
+        }
+        return answer
     }
 
     /// The other computers that run work and their sign-ins, or null where the computer offers no Devices.

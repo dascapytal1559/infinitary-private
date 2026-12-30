@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-phone-saved-resets",
+      "kind": "improvement",
+      "title": "Saved Codex resets on iPhone and iPad",
+      "body": "In Settings → Intelligence on iPhone and iPad, tap a Codex account’s saved resets to review what one refills and use it if you’re already signed in to Codex on that computer.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

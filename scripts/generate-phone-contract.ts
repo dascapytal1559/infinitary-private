@@ -44,6 +44,7 @@ const requests = {
   otherAccount: "inf:integrations:other-account",
   // INF-3563: the phone's Settings pages read what the computer's Settings reads and change it through the
   // computer's own actions (docs/ios.md, "Settings pages in the computer's words").
+  useSavedReset: "inf:accounts:use-saved-reset",
   accounts: "inf:accounts:list", quota: "inf:quota:snapshot", providers: "inf:auth:providers",
   devicesShown: "inf:devices:shown", deviceSignIns: "inf:devices:sign-ins", firstmateAccount: "inf:settings:firstmate-account:get",
   automations: "inf:automation:list", automationHistory: "inf:automation:history", automationPreview: "inf:automation:preview",
@@ -320,6 +321,8 @@ try {
   // The phone lists it, so its home sends no grouping as none for the phone's one first choice.
   const crewGroupingNoneChange = "crew-grouping-none";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${crewGroupingNoneChange}.md`))) throw new Error(`No contract change ${crewGroupingNoneChange}`);
+  const useSavedResetChange = "use-saved-reset";
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${useSavedResetChange}.md`))) throw new Error(`No contract change ${useSavedResetChange}`);
   // The phone lists it, so its home sends the look's crew spotlight, and reads it once its home lists it too.
   const crewSpotlightChange = "crew-spotlight";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${crewSpotlightChange}.md`))) throw new Error(`No contract change ${crewSpotlightChange}`);
@@ -556,6 +559,7 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     public static let themeLooks = ${JSON.stringify(themeLooksChange)}
     public static let crewGrouping = ${JSON.stringify(crewGroupingChange)}
     public static let crewGroupingNone = ${JSON.stringify(crewGroupingNoneChange)}
+    public static let useSavedReset = ${JSON.stringify(useSavedResetChange)}
     public static let crewSpotlight = ${JSON.stringify(crewSpotlightChange)}
     public static let advocateGuess = ${JSON.stringify(ADVOCATE_GUESS_CHANGE)}
     public static let advocateGuessPush = ${JSON.stringify(advocateGuessPush)}

@@ -75,6 +75,18 @@ public struct PhoneIntelligencePage: Decodable, Sendable, Equatable {
         /// What the figure means, which VoiceOver reads in its place.
         public let label: String
     }
+    public struct Resets: Decodable, Sendable, Equatable {
+        public struct Item: Decodable, Sendable, Equatable {
+            public let name: String
+            public let expiry: String?
+        }
+        public let computer: String
+        public let deviceId: String?
+        public let line: String
+        public let items: [Item]
+        public let warning: String
+        public let note: String?
+    }
     public struct StateLine: Decodable, Sendable, Equatable {
         public let text: String
         public let danger: Bool
@@ -92,6 +104,8 @@ public struct PhoneIntelligencePage: Decodable, Sendable, Equatable {
         public let meters: [Meter]
         public let verdict: Verdict?
         public let state: StateLine?
+        public let resets: Resets?
+        public func resetKey(in group: String) -> String { "account-\(group)-\(id)" }
         /// Where to sign in, on a row that waits for one.
         public let signIn: String?
         /// Its seat in its provider's one-at-a-time group, absent outside one.

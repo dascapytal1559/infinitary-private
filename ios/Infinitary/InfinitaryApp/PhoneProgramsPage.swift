@@ -68,7 +68,7 @@ struct PhoneProgramsRefresh: View {
 }
 
 /// A ring that turns while something is on its way, and breathes instead under reduced motion.
-private struct PhoneTurningRing: View {
+struct PhoneTurningRing: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
