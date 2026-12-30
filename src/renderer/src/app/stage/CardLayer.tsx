@@ -20,6 +20,7 @@ import { coverCapture } from "../../capture/windowCapture";
 import type { PictureMark } from "../../cards/annotationBridge";
 import { CardFindField } from "../../cards/CardFindField";
 import { CardPictureViewer } from "../../cards/CardPictureViewer";
+import { focusReplyField } from "../../cards/CardThread";
 import { closeCardFind, openCardFind, useCardFind, useCardFindStage } from "../../cards/cardFind";
 import { CARD_DRAG_MIN, CARD_SIZES, cardPlacement, shownCardSize } from "../../cards/cardGeometry";
 import {
@@ -118,6 +119,7 @@ import {
   drawnBody,
   type EntryView,
   entryView,
+  foldsThread,
   panelsBack,
   STAGE_LIFT_EASE,
   STAGE_TOP,
@@ -1067,7 +1069,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     threadFocus.current = null;
     const control = shellRef.current?.querySelector<HTMLElement>(
       `:scope > [data-stage-entry="shown"][data-stage-entry-id="${CSS.escape(pending.cardId)}"] ${
-        pending.to === "cue" ? "[data-thread-cue]" : "[data-thread-collapse]"
+        pending.to === "cue"
+          ? ":is([data-thread-cue],[data-thread-open])"
+          : "[data-thread-collapse]"
       }`,
     );
     if (!control) return;
@@ -1320,6 +1324,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       useShellStore.getState().openCrewmateView(card.browserTaskId);
       return;
     }
+    // An empty thread opens to be written in: the field takes the caret here
+    // and carries it into the column (`ReplyRow`).
+    if (open && view?.emptyThread) focusReplyField(shellRef.current, cardId);
     const focused = document.activeElement;
     const browserColumn = request || view?.crewColumn;
     const typing = browserColumn
@@ -1336,13 +1343,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     else if (open) openThread(cardId);
     else closeThread(cardId);
   };
-  // A Chat-first card's thread opens by the same key before any message.
-  const foldsThread =
-    view?.recordThread === true ||
-    view?.request !== undefined ||
-    view?.crewColumn === true ||
-    (view?.replyable === true &&
-      (view.collapsed || view.home === "beside" || view.chatFirst === true));
   const scrollBody = (id: string, dir: 1 | -1) => {
     const entry = shellRef.current?.querySelector<HTMLElement>(
       `:scope > [data-stage-entry="shown"][data-stage-entry-id="${CSS.escape(id)}"]`,
@@ -1372,11 +1372,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           },
           minimize: putAside,
           // On a phone only a thread a masked card still holds shut opens.
-          ...(foldsThread && !listing && (!phone || view.chatFirst)
-            ? {
-                thread: () =>
-                  showThread(view.collapsed || (view.chatFirst === true && !view.threadOpen), true),
-              }
+          ...(view && foldsThread(view) && !listing && (!phone || view.chatFirst)
+            ? { thread: () => showThread(!view.threadOpen, true) }
             : {}),
         }
       : null;

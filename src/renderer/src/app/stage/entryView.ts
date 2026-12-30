@@ -49,6 +49,12 @@ export type EntryView = {
    * opens the thread").
    */
   chatFirst?: true;
+  /**
+   * A card with its own reply field and nothing in its thread yet: a toggle
+   * at the field's end opens the empty thread beside it, whether or not its
+   * crewmate works. Never in the phone layout, whose thread takes no column.
+   */
+  emptyThread?: true;
   /** The thread's home while it is open; `none` with no thread. `below` is the phone layout's, after the body. */
   home: "beside" | "in-place" | "below" | "none";
   folded: boolean;
@@ -81,7 +87,7 @@ export type ViewFacts = {
   threads: Record<string, CardMessage[]>;
   replyNotes?: Record<string, CardNote[]>;
   closedThreadIds: string[];
-  /** Cards whose thread the captain opened, which a Chat-first card opens before any message. */
+  /** Cards whose thread the captain opened, which opens one before any message. */
   openedThreadIds?: string[];
   cardDrags: Record<string, number>;
   defaultCardSize: DefaultCardSize;
@@ -123,9 +129,12 @@ export function entryView(
     !pastCard &&
     (secretKeepFields(entry) !== undefined ||
       (!isHeldEntry(entry) && stepPasswordPress(entry) !== undefined));
-  // A thread is there once it has a message, or on a Chat-first card once
-  // the captain opened it.
-  const there = count > 0 || (chatFirst && (facts.openedThreadIds?.includes(entry.id) ?? false));
+  const emptyThread =
+    replyable && !pastCard && !chatFirst && !facts.phone && count === 0
+      ? { emptyThread: true as const }
+      : {};
+  // A thread is there once it has a message or the captain opened it.
+  const there = count > 0 || (facts.openedThreadIds?.includes(entry.id) ?? false);
   // A record's thread opens beside it, empty or not, until folded.
   const record =
     entry.recordTaskId !== undefined && facts.threadTasks?.has(entry.recordTaskId)
@@ -195,6 +204,7 @@ export function entryView(
       threadOpen,
       collapsed,
       ...(chatFirst ? { chatFirst } : {}),
+      ...emptyThread,
       home: at.home,
       folded: at.folded,
       card: at.card,
@@ -219,6 +229,7 @@ export function entryView(
     threadOpen,
     collapsed,
     ...(chatFirst ? { chatFirst } : {}),
+    ...emptyThread,
     home: placement?.home ?? "none",
     folded,
     card,
@@ -227,6 +238,20 @@ export function entryView(
     ...(past !== undefined ? { past } : {}),
     ...(record ? { recordThread: true } : {}),
   };
+}
+
+/** Whether an entry has a thread to open or fold (`cards.thread`), one with no message yet included. */
+export function foldsThread(view: EntryView): boolean {
+  return (
+    view.recordThread === true ||
+    view.request !== undefined ||
+    view.crewColumn === true ||
+    (view.replyable &&
+      (view.collapsed ||
+        view.home === "beside" ||
+        view.chatFirst === true ||
+        view.emptyThread === true))
+  );
 }
 
 /** What an entry gives up so the docked panels come back: its thread, its width, or both. */

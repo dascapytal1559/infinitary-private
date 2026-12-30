@@ -332,6 +332,13 @@ export function StackedCard({
     readCount.current = messages.length;
     if (inPlaceThread && before !== null && messages.length > before) setShowing("thread");
   }, [threadLoaded, messages.length, inPlaceThread]);
+  // An empty thread is in place only because the captain just opened it. A
+  // card with masked fields keeps its body: it has no field to write from.
+  const openedEmpty =
+    inPlaceThread && chatOpens === undefined && threadLoaded && messages.length === 0;
+  useEffect(() => {
+    if (openedEmpty) setShowing("thread");
+  }, [openedEmpty]);
   // Under the body the arriving line comes into view in the card's own scroll.
   const belowRef = useRef<HTMLDivElement>(null);
   const belowCount = useRef<number | null>(null);

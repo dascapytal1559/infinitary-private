@@ -4,7 +4,7 @@ import { SMALLEST_WINDOW } from "@shared/smallestWindow";
 import { describe, expect, it } from "vitest";
 import { centeredRailsWidth } from "../../cards/cardGeometry";
 import type { ShellLayout } from "../shellLayout";
-import { entryView, type PanelsBack, panelsBack, type ViewFacts } from "./entryView";
+import { entryView, foldsThread, type PanelsBack, panelsBack, type ViewFacts } from "./entryView";
 
 /**
  * What the shown entry gives up when a panel is asked into sight over it
@@ -161,5 +161,51 @@ describe("a task record's thread", () => {
     expect(
       panelsBack(record, undefined, facts, entryView(record, undefined, facts, false))?.thread,
     ).toBe(true);
+  });
+});
+
+/**
+ * The captain: "let's just make it so that this thread toggle button is always
+ * available even if the crew is working." The field's toggle opens a thread
+ * nobody wrote in; a card whose toggle is elsewhere, or that has no room
+ * beside it, draws none (docs/card-threads.md, "An empty thread").
+ */
+describe("a card's empty thread", () => {
+  const wide = { windowWidth: 1728, left: 0, right: 0, railsWidth: 0, panelsWidth: 0 };
+  const facts: ViewFacts = {
+    layout: wide,
+    threads: {},
+    closedThreadIds: [],
+    cardDrags: {},
+    defaultCardSize: "usual",
+  };
+  const card = crewCard(undefined);
+  const drawn = (over: Partial<ViewFacts> = {}, entry = card) => {
+    const view = entryView(entry, null, { ...facts, ...over });
+    return {
+      emptyThread: view.emptyThread === true,
+      home: view.home,
+      byKey: foldsThread(view),
+    };
+  };
+
+  it("opens beside the card from its field, and closes again", () => {
+    expect(drawn()).toEqual({ emptyThread: true, home: "none", byKey: true });
+    expect(drawn({ openedThreadIds: [card.id] })).toEqual({
+      emptyThread: true,
+      home: "beside",
+      byKey: true,
+    });
+    expect(drawn({ openedThreadIds: [card.id], closedThreadIds: [card.id] })).toEqual({
+      emptyThread: true,
+      home: "none",
+      byKey: true,
+    });
+  });
+
+  it("has no toggle on a card that has a message, takes no reply or fills a phone", () => {
+    expect(drawn({ threads: { [card.id]: [REPLY] } }).emptyThread).toBe(false);
+    expect(drawn({}, crewCard(undefined, { replies: false })).emptyThread).toBe(false);
+    expect(drawn({ phone: true }).emptyThread).toBe(false);
   });
 });
