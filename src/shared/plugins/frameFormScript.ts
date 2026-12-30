@@ -741,7 +741,10 @@ ${FRAME_TAG_SCRIPT}
   // A radio reads checked during its click whether or not the click picked
   // it, so a pointer's own press is read when it goes down (\`armed\`), and
   // a press the bridge makes for a key or a mark names its option
-  // (\`again\`). A body script's own click() is neither and never clears.
+  // (\`again\`). The click the bridge sends for a finger's held press
+  // (\`press.clicking\`) is the pointer's own, though its label hands the
+  // option an untrusted one. A body script's own click() is neither and never
+  // clears.
   var armed = null;
   var again = null;
   function armSecondPress(event) {
@@ -764,7 +767,7 @@ ${FRAME_TAG_SCRIPT}
   function clearOnSecondPress(event) {
     var control = event.target;
     if (!control || control.tagName !== "INPUT" || kindOf(control) !== "radio") return;
-    var pressed = control === again || (event.isTrusted && control === armed);
+    var pressed = control === again || ((event.isTrusted || press.clicking) && control === armed);
     armed = null;
     if (!pressed || event.defaultPrevented || form.locked || control.disabled || !control.checked) return;
     var group = questions().find(function (group) { return group.name === control.name; });

@@ -73,8 +73,9 @@ export const WEBKIT_HIGHLIGHT_DELAY_MS = 120;
  *
  * `press.clicking` is the click this script is sending for a person's held
  * press, while it is sent: the one untrusted click the bridge's own Copy
- * (./frameCopyScript.ts) takes as a person's, which a body's script cannot
- * name.
+ * (./frameCopyScript.ts) and its clearing of a picked option
+ * (`clearOnSecondPress` in ./frameFormScript.ts) take as a person's, which a
+ * body's script cannot name.
  */
 export const FRAME_PRESS_SCRIPT = `  var press = { held: null, released: null, acted: false, clicking: null };
   var PRESS_OWN = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]), textarea, select, option, [contenteditable]:not([contenteditable=false]), video, audio, canvas, [draggable=true]";

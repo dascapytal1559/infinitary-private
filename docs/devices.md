@@ -1809,10 +1809,11 @@ through the watch's own `ignore`,
 so Node's watch never enters them (`openWatches`,
 `src/core/standby/watchThread.ts`).
 On Linux the record's recursive watches run on a thread of their own (`WatchThread`),
-which sends the paths they name to the main thread once per turn,
+which sends the paths they name to the main thread once per turn of its own,
+or every 100 ms of a longer turn (`TOLD_WITHIN_MS`),
 at most `CHANGED_PER_MESSAGE` in a message:
 Node watches a folder recursively there with its own code,
-which goes over every entry it tracks for each entry removed,
+which goes over every entry it tracks for each entry removed and reads all the system has queued in one turn,
 so a large removal on the main thread held it for minutes and every device's link dropped (#1697).
 A watch thread that fails or ends is opened again at the next look, which finds what it missed; so does a look after a change the system's watch queue dropped, since Node reports no such loss.
 A full copy's list of files walks the record in turns on the main thread, giving the rest of the home its turn after every 8 ms of work (`WALK_SLICE_MS`), so a computer that runs work never misses the home's answer to its ping while a large record is listed.

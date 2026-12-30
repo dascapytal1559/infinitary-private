@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-slow-tap-clears-pick",
+      "kind": "fix",
+      "title": "A second press clears a picked answer",
+      "body": "A second tap on a card question's picked option now clears it even when your finger rests on it for a moment; before, only a quick tap did.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

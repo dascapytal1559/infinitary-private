@@ -1409,7 +1409,11 @@ The form carries the two closed facts the host needs, and the bridge reads them 
   An author leaves a question optional only when it would act on the marked option without asking; a skippable radio or select question that marks none is refused.
   A checkbox question the captain emptied by hand is changed and sends none.
 - **A second press on a picked radio option clears it** (INF-597, the captain's "give me a way to deselect my response", so they can pick as they go, one click each).
-  A click or tap on the picked option or its label, a press on its tradeoff mark, Space on it or its own number key clears the question; Enter keeps it ("Moving between a card's questions" in `docs/keyboard.md`).
+  A click,
+  a tap or a finger's held press on the picked option or its label,
+  a press on its tradeoff mark,
+  Space on it or its own number key clears the question;
+  Enter keeps it ("Moving between a card's questions" in `docs/keyboard.md`).
   The bridge does it (`clearOnSecondPress` in `src/shared/plugins/frameFormScript.ts`), so it works the same in every window and on the phones, and a body script's own `click()` never clears.
   The cleared question reads as no pick: a required one is unanswered again, and one the captain may skip shows its Default ring and sends its Default.
   The draft keeps the cleared answer, so every other window and phone clears the pick too ("Unsent picks follow you").

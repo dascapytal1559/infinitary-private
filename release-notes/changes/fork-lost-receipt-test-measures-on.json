@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-lost-receipt-test-measures-on",
+      "reason": "The test of a heavy run whose first receipt was lost gives the line readings until the later run starts, instead of one that could come too early on a slow machine; only the test changes, so nothing a person sees changes."
+    }
+  ]
+}

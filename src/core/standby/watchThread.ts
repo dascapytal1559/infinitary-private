@@ -72,7 +72,15 @@ function openWatches(fs, path, places, skipped, persistent, heard) {
 `;
 
 /**
- * Names each touched path once per turn of the thread's loop, in messages
+ * How long, in milliseconds, a turn of the thread's loop may go on before the
+ * paths it named so far are sent: Node reads every change the system has
+ * queued in one turn, which lasts seconds while a large folder is removed.
+ */
+const TOLD_WITHIN_MS = 100;
+
+/**
+ * Names each touched path once per turn of the thread's loop, or once per
+ * \`TOLD_WITHIN_MS\` of a longer turn, in messages
  * of at most \`CHANGED_PER_MESSAGE\` paths: a removal of a large folder names
  * every entry in it, and one message per entry, or one with all of them,
  * would hold the main thread to read it.
@@ -80,9 +88,8 @@ function openWatches(fs, path, places, skipped, persistent, heard) {
 const THREAD = `
 const { parentPort, workerData } = require("node:worker_threads");
 let batch = new Set();
-let sending = false;
+let since = 0;
 function send() {
-  sending = false;
   const paths = [...batch];
   batch = new Set();
   for (let at = 0; at < paths.length; at += ${CHANGED_PER_MESSAGE})
@@ -91,10 +98,12 @@ function send() {
 // Persistent: the thread's own loop lives only as long as its watches keep it, and the main thread unrefs the thread.
 openWatches(require("node:fs"), require("node:path"), workerData.places, workerData.skipped, true, {
   touched(abs) {
+    if (batch.size === 0) {
+      since = performance.now();
+      setImmediate(send);
+    }
     batch.add(abs);
-    if (sending) return;
-    sending = true;
-    setImmediate(send);
+    if (performance.now() - since >= ${TOLD_WITHIN_MS}) send();
   },
   lost() {
     parentPort.postMessage({ kind: "lost" });

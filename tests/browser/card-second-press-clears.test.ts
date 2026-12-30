@@ -96,6 +96,13 @@ test("a click or a tap on a picked option clears it, and the reading the draft k
   await readsValues(heard, "panel_spacing", []);
   expect(await picked("panel_spacing")).toEqual([]);
 
+  // INF-1513: a finger held 0.12 s or longer, as a slow tap is, whose click the bridge sends itself.
+  await commands.holdTouchInFrame(FRAME, row("panel_spacing", "drop"), 200);
+  await readsValues(heard, "panel_spacing", ["drop"]);
+  await commands.holdTouchInFrame(FRAME, row("panel_spacing", "drop"), 200);
+  await readsValues(heard, "panel_spacing", []);
+  expect(await picked("panel_spacing")).toEqual([]);
+
   // A press on another option still moves the pick, never clearing it.
   await click(row("panel_spacing", "keep"));
   await click(row("panel_spacing", "drop"));

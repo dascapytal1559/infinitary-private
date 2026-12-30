@@ -209,8 +209,17 @@ it("ends a started run's processor charge although its first receipt was lost", 
   expect(receipts.kept?.[1]).toEqual(receipts.kept?.[0]);
   const saved = () => JSON.parse(readFileSync(join(dir, "load.json"), "utf8"))[0]?.launch;
   await expect.poll(saved).toBeTruthy();
-  measure();
-  await expect.poll(later.output, { timeout: 10_000 }).toBe("later ran\n");
+  // The line counts the receipt only once its save lands, after the file shows it: a reading
+  // taken between the two ends no charge, and the next one does, as the app's own readings go on.
+  await expect
+    .poll(
+      () => {
+        measure();
+        return later.output();
+      },
+      { timeout: 10_000 },
+    )
+    .toBe("later ran\n");
   expect(kept.output()).toBe("kept ran\n");
   console.info("Lost receipt proof", JSON.stringify({ receipts, line: line.snapshot() }));
   end("kept");
