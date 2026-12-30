@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-batches-details-test-waits-for-its-row",
+      "reason": "The browser test that opens the batches details card on an older batch now looks for that batch's row while it waits for focus instead of once before; it changes only a test, so nothing a person sees changes."
+    }
+  ]
+}
