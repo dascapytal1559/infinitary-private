@@ -29,8 +29,8 @@ struct PhoneTasks: View {
     @State private var earlier: [PhoneTask] = []
     @State private var problem: String?
     @State private var selected: PhoneTask?
-    /// The folding groups that are open. Working and Queued start open, Backlog and Done folded, as on the Mac (`NO_PLACE`).
-    @State private var expanded: Set<PhoneTaskList.Section> = [.group(.working), .group(.queued)]
+    /// The folding groups, Backlog and Done, the captain opened; the Mac's other groups always show their rows.
+    @State private var expanded: Set<PhoneTaskList.Section> = []
     /// Your asks: whether the switch is on it, and the asks whose done work is open.
     @State private var asksPicked = false
     @State private var asksOpen: Set<String> = []
@@ -359,7 +359,7 @@ struct PhoneTasks: View {
     }
 
     // The Mac's micro label: uppercase, tracked, tertiary. Only a folding group is a button, and only it shows its count,
-    // with its new filings and failed starts after it (the Mac's `Group`).
+    // with Backlog's new filings and failed starts after it (the Mac's `Group`).
     @ViewBuilder private func groupHeader(_ part: PhoneTaskList.Part, open: Bool) -> some View {
         let title = Text(part.section.title).font(Self.label).textCase(.uppercase).tracking(PhoneFont.labelTracking)
         if part.section.folds {
@@ -368,7 +368,7 @@ struct PhoneTasks: View {
             } label: {
                 HStack(spacing: PhoneTheme.space2) {
                     title
-                    Text("\(part.count)\(part.failed > 0 ? PhoneTaskRowWords.failedCount(part.failed) : "")\(part.new > 0 ? PhoneTaskRowWords.newCount(part.new) : "")")
+                    Text("\(part.count)\(part.section == .group(.backlog) && part.failed > 0 ? PhoneTaskRowWords.failedCount(part.failed) : "")\(part.new > 0 ? PhoneTaskRowWords.newCount(part.new) : "")")
                         .font(PhoneFont.micro).lineLimit(1)
                     Spacer()
                     PhoneFoldMark(open: open)

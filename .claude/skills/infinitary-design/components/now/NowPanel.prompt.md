@@ -1,11 +1,8 @@
 The now panel: what IS, as the `Now` panel of the right side rail (the activity feed on the left says what happened).
 When expanded, it has no waiting/working counts line: the host title row carries the panel's three header buttons, a dim search icon, the Group tasks list icon and the Open task board icon, beside the title and collapse button (`components/panel/Panel.prompt.md`, "Header buttons").
 Their accessible names and tooltips are "Search tasks", "Group tasks" and "Open task board".
-The list starts below that row with rows for "waiting on you", which never folds, then four groups that fold to their count: "working" and "queued" start open, "backlog" and "done · 7d" start folded.
-Which groups are open is kept while the window is, so a restart starts them that way again.
+The list starts below that row with rows for "waiting on you", "working" and "queued", and two collapsed groups that show only their count until clicked: "backlog", "done · 7d".
 The order is nearest to happening first: waiting on you, working, queued, backlog, done · 7d.
-Inside a group, rows go by priority; within a priority, waiting on you, working, queued and backlog list the newest filed first, or the oldest first under Group tasks' Oldest first (INF-839, the captain's pick "An Order choice in the Group tasks menu: one choice for every list").
-They read filing time, not last activity, so rows hold still while the crew works; parts under a parent stay oldest first.
 Queued is open work that starts by itself when nothing holds it (start policy when ready), a task that is starting until its crewmate begins, and a step only the captain can do whose card is still held on its waits, since that card comes up by itself once they clear; backlog is open work that waits for the captain's word (start policy on request).
 A blocker or a hold never moves a row between them: it is the row's one dim word and its status reason.
 The task board opened from the panel (`TaskBoard.prompt.md`) names its row and columns with the same five words.
@@ -31,9 +28,7 @@ The key's prefix says the project, and the row's summary names both.
 Only while the task's computer cannot take work does the row end with why, in dim mono: `out of reach` or `takes no new work` in `--warn`, `connecting` in `--fg-3` with no warn mark while its connection is being made, `updating` in `--fg-3` with no warn mark while Infinitary there is updated, and `catching up` in `--fg-3` with no warn mark while it is connected and the app is still catching up with the task, its time left to the status reason the row's summary shows (`../devices/RunsOn.prompt.md`).
 Those words name no computer; their track is `auto`, as wide as they are, so a long title gives way and never cuts them, at every panel width.
 Count from the full board, not the visible-task filter.
-Queued rows take one line, as every row does, unless Group tasks' "Show wait reasons" is on.
-Then only an unstarted row in the Queued section adds one quiet mono line below its title: what it waits for and since when, or, for a set start time, only when it starts ("Starts Dec 29, 5:00 PM"), supplied by the home and shared with the first mate.
-On one line the summary on rest still names the blockers, and the row's accessible label keeps "Blocked by" and their keys.
+Only an unstarted row in the Queued section adds one quiet mono line below its title: what it waits for and since when, or, for a set start time, only when it starts ("Starts Dec 29, 5:00 PM"), supplied by the home and shared with the first mate.
 Backlog keeps its compact row without that extra line, since it normally waits for an explicit go; the task's record and first-mate reads retain the wait fact.
 The Queued line wraps without ellipsis, and carries no control or new status.
 The row keeps the full project name and where it runs in its accessible label; the preview shows them, and the row has no hover title.
@@ -69,8 +64,7 @@ The field draws no clearing cross of its own: Esc and Close search do that job.
 The filter keeps the reach of the focus ring's glow (18px) clear on every side, because the panel's frame cuts whatever is drawn past its edge.
 The search ignores case and reads a curly apostrophe or quote in a title as the plain one a keyboard types, so `what's new` finds `What’s new in …`.
 Chips keep the project key as the filter handle; row chrome uses the display name.
-Group headers are the design system's micro labels; a group that folds carries its mono count, open or folded, and one that never folds (Pinned, waiting on you, earlier matches) shows its label alone.
-Waiting on you's header ends with Show all at the row's right end (INF-556's plan): a quiet 24px `IconButton` wearing Lucide's `layers` at 14px (INF-665, the captain's pick over expand arrows, which Open task board's `maximize-2` above resembles), named Show all, its own Tab stop with the focus ring, and on rest it says it brings back every card put aside, in every project, and opens the list (`CardStack.prompt.md`, "Cards put aside").
+Group headers are the design system's micro labels; a collapsed group's header carries its mono count (the two open groups are already counted on the header line).
 Queued and backlog also count crew-filed rows the captain has not opened, as ` · N new` beside the count, and such a row's one dim word is `found on <key>` unless it is blocked or held.
 A collapsible header ends with the host panel expand chevron: the same 14px stroke the rail uses to collapse a panel, in `--fg-2`, pointing the way a line reads while the group is collapsed and down while it is open.
 In the app this is a Tier-2 frame template (`src/renderer/src/plugins/builtin/now/`), not this JSX; the look is the same, and with nothing to show there is no panel and no rail.
@@ -123,17 +117,15 @@ Its accessible name is "Tags", and each chip is a toggle reporting pressed.
 
 **Group tasks.**
 Group tasks, the header's list icon between Search tasks and Open task board, opens a row menu (`../core/RowMenu.prompt.md`) under the header at the panel's right end, drawn over the list, with three one-of choices: By status, first and the default, By tag, and By priority; a check marks the current one.
-After a separator come the order, two one-of choices: Newest first, the default, and Oldest first.
-After another come where the blocked-by arrows go ("Blocked by" below), three one-of choices: Arrows on the right, the default, Arrows on the left and No arrows; after a third, one on/off setting, Show wait reasons, off by default.
-Its accessible name is "Group tasks", and pressing the button again, Esc or a press outside closes it; ↑ and ↓ move, Enter picks, and a pick of a choice closes it, while the setting flips with the menu left open.
+Its accessible name is "Group tasks", and pressing the button again, Esc or a press outside closes it; ↑ and ↓ move, Enter picks, and a pick closes it.
 It opens with focus on the current choice and gives focus back to the list's stop on Esc or a pick from the keyboard.
 While it shows, the list keeps room under it, so a short Tasks never cuts it; the panel's frame never clips it.
-Each choice is kept across restarts in the panel's own store.
+The choice is kept across restarts in the panel's own store.
 Where no tags apply (the tag row would not show), By tag stays listed, dim, with a line saying why, such as `SCR has no tags yet`, and Tasks lists by status; the choice stays as picked and comes back when tags apply.
 
 **By tag.**
 With By tag picked, the order is Pinned, one group per tag alphabetically, No tag, then Done · 7d; a tag no listed task carries has no group, and there is no Waiting on you group.
-A tag group lists the tasks waiting on you, working, queued and in the backlog carrying it, by priority first, then in that order, each in its own group's order (INF-11097's plan, the captain's words: "even in other grouping, we should use priority to rank within each group"), each as a flat row reading exactly as in its own group (no indentation, no parts count button), a waiting row's title in `--fg-1` as in Waiting on you; a task with two tags lists under both.
+A tag group lists the tasks waiting on you, working, queued and in the backlog carrying it, by priority first, then in that order, oldest first (INF-11097's plan, the captain's words: "even in other grouping, we should use priority to rank within each group"), each as a flat row reading exactly as in its own group (no indentation, no parts count button), a waiting row's title in `--fg-1` as in Waiting on you; a task with two tags lists under both.
 An untagged task waiting on you, or a put-away card with no task, lists under No tag, and a pinned task stays in Pinned.
 The captain's words: "fold "waiting on you" into the tag groups as well. color of the segments in the preview line can already differentiate them".
 A tag group's header names its tag in the chip's mono type, `--fg-2`, never uppercase; No tag is a tag group's header too.
@@ -147,7 +139,7 @@ While a tag is pressed, grouping by tag shows only that tag's group, open.
 **By priority.**
 INF-11097's plan, the captain's ask: "support grouping by priority", with answer B, every unfinished task, urgent and high open.
 With By priority picked, the order is Pinned, urgent, high, normal, low, then Done · 7d; a level no listed task holds has no group, and there is no Waiting on you, Working, Queued or Backlog group.
-Each level lists every task waiting on you, working, queued or in the backlog at that priority, in that order, each in its own group's order, each as a flat row reading exactly as in its own group, its priority mark included; a part lists in its own level, apart from its parent.
+Each level lists every task waiting on you, working, queued or in the backlog at that priority, in that order, oldest first, each as a flat row reading exactly as in its own group, its priority mark included; a part lists in its own level, apart from its parent.
 A put-away card with no task lists under normal, as its number reads no level, and a pinned task stays in Pinned.
 A level's header is the panel's micro uppercase label after the level's priority mark (`TaskPriorityGlyph`, hidden from assistive technology, since the word names it); normal has no mark, as a normal row has none.
 Urgent and high start open, normal and low folded; each press of a header folds or opens it, and the open levels are kept in the panel's store.
@@ -214,7 +206,7 @@ Their shared base reason remains unchanged for lists; the permitted desktop deta
 A row, a board tile, the summary and the record header do not add a second tooltip for that status, because the words are already shown; a standalone mark still names itself.
 The words are In backlog, Waiting to start, Starting, Working, Idle, Interrupted, Waiting on you, Done and Dropped.
 Starting is the still open cyan ring, used only while a start is being prepared, and it is not Working.
-A confirmed start that did not begin, whether you started it or the queue did, reads In backlog · Could not start, and the Tasks row adds the dim word could not start; it lists first in Backlog, or in Working beside the working task it is part of, and either group still lists it while folded, with "· N could not start" after the count.
+A confirmed start that did not begin, whether you started it or the queue did, reads In backlog · Could not start, and the Tasks row adds the dim word could not start; it lists first in Backlog, and a folded Backlog group still lists it.
 Open work reads by its start policy, as the panel groups it: In backlog waits for Start, Waiting to start starts by itself.
 The Tasks panel's group headers and the iPhone's group heads say the same two names; the task board's columns and row moves keep Queued and Backlog, and this page names the groups by those.
 A blocker or a hold is the reason beside the word, never another word: `Waiting to start · Blocked by another task`, `Waiting to start · Held`; so are a queued parent's or a program's parts, `Waiting to start · Its 2 parts do the work`.
@@ -309,11 +301,8 @@ One task is lit at a time, the last rest winning.
 
 ## Blocked by (FI3-1680)
 
-Recorded blockers also draw as quiet lines in a 36px gutter after the rows, in addition to the rows' own padding.
-Group tasks puts the arrows on the right (the default), on the left or nowhere.
-Left puts the gutter before the rows with the paths mirrored, and Off draws no line and keeps no gutter.
-Right and Left are the sides in a left-to-right language; a right-to-left one mirrors both, so its menu words name the rows' end and start.
-The gutter sits inside the panel's own inset and appears only while a line is drawn.
+Recorded blockers also draw as quiet lines in a 36px gutter to the left of the rows, in addition to the rows' own padding.
+The gutter appears only while a line is drawn.
 Each line runs from the waiting row to its blocker, and the arrowhead sits at the blocker: that task finishes first.
 Lines use `--fg-3` at low opacity.
 The row the pointer or the keyboard rests on lights its lines in `--accent`.

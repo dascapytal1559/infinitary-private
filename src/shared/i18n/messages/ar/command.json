@@ -249,7 +249,7 @@
   "commandPanelNowExpandPartsWords": "فتح, مهام فرعية, إظهار",
   "commandPanelNowFind": "البحث عن مهمة",
   "commandPanelNowGroup": "تجميع المهام",
-  "commandPanelNowGroupWords": "ترتيب, وسوم, تصنيف, أسهم, في الانتظار",
+  "commandPanelNowGroupWords": "ترتيب, وسوم, تصنيف",
   "commandPanelNowTagFilter": "تصفية المهام حسب الوسم",
   "commandPanelNowTagFilterWords": "وسوم, وسم, تصنيف",
   "commandPrivateToggle": "إظهار البيانات الشخصية أو إخفاؤها",

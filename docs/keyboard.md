@@ -400,8 +400,14 @@ The main process's own commands, the size keys, are never refused by the page.
   It refuses in a view with changes off, and when no card is shown or put aside.
   When the only cards put aside are ones the project focus holds back, its words say how many are put aside in other projects (#1690).
   A ⌥-click on a card's minus or a click on the resting list title bar's minus puts every card aside too, and the minus's label says so.
-- `cards.show-all`, Show every card (no default key), does what the Tasks panel's Show all on Waiting on you does: every card put aside that the project focus lets through comes back, as ⌥⇧⌘M brings them, and the Stack or List choice stays as set (`docs/renderer.md`, "The list view").
-  It refuses only in a view with changes off; Show all itself is its own Tab stop at the end of the heading, drawing the focus ring, and Enter or Space presses it.
+- `cards.show-all`,
+  Show every card (no default key),
+  brings cards back:
+  every card put aside that the project focus lets through comes back,
+  as ⌥⇧⌘M brings them,
+  and the Stack or List choice stays as set (`docs/renderer.md`,
+  "The list view").
+  It refuses only in a view with changes off.
 - `cards.bring-back-note`, Revert your last Got it, returns the note of the newest Got it pressed in the last minute, as the revert icon beside it does (`docs/composer.md`).
   It refuses past that minute or on a view of another Mac whose changes are off.
 - `cards.done`, Press the note's Done or Got it, presses the shown note's footer button, or the host’s Done in an answer's record, and refuses when the card has neither.

@@ -1,8 +1,5 @@
 {
   "nowPanelAllTags": "Todas as etiquetas",
-  "nowPanelArrowsLeft": "Setas à esquerda",
-  "nowPanelArrowsOff": "Sem setas",
-  "nowPanelArrowsRight": "Setas à direita",
   "nowPanelBoardAllProjects": "Todos os projetos",
   "nowPanelBoardAnotherTask": "outra tarefa",
   "nowPanelBoardAskDone": "{done} de {total} concluídas",
@@ -165,8 +162,6 @@
   "nowPanelGroupTasks": "Agrupar tarefas",
   "nowPanelNoTag": "Sem etiqueta",
   "nowPanelNoTasks": "Ainda não há tarefas",
-  "nowPanelOrderNewest": "Mais recentes primeiro",
-  "nowPanelOrderOldest": "Mais antigas primeiro",
   "nowPanelRowAway": "fora de alcance",
   "nowPanelRowBatch": "lote",
   "nowPanelRowBlocked": "bloqueada",
@@ -198,8 +193,6 @@
   "nowPanelRowTryAgain": "Tentar de novo",
   "nowPanelRowUpdating": "atualizando",
   "nowPanelRowWaiting": "aguardando",
-  "nowPanelShowAll": "Mostrar tudo",
-  "nowPanelShowAllRest": "Trazer de volta todos os cartões deixados de lado, em todos os projetos, e abrir a lista",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "one": "{count} início falhou",
@@ -227,6 +220,5 @@
   "nowPanelTags": "Etiquetas",
   "nowPanelTagsChooseProject": "Escolha um projeto para ver as etiquetas dele",
   "nowPanelTagsNoProject": "Nenhum projeto tem etiquetas ainda",
-  "nowPanelTagsNoneYet": "{project} ainda não tem etiquetas",
-  "nowPanelWaitReasons": "Mostrar motivos da espera"
+  "nowPanelTagsNoneYet": "{project} ainda não tem etiquetas"
 }

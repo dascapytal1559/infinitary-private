@@ -1,12 +1,6 @@
 import type { PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
-import {
-  IconButton,
-  PanelExpandChevron,
-  TaskPriorityGlyph,
-  useInPlaceReveal,
-} from "@infinitary/ui";
+import { PanelExpandChevron, TaskPriorityGlyph, useInPlaceReveal } from "@infinitary/ui";
 import { useMemo } from "react";
-import * as m from "./messages.generated";
 import { groupNavKey, rowNavKey } from "./nav";
 import { barSegments, barWords, PartsBar, useBarRest } from "./partsBar";
 import { RestSubline, restStartsOf } from "./restSubline";
@@ -64,8 +58,6 @@ export function Group({
   onStart,
   onFocusStart,
   onPin,
-  oneLine = false,
-  onShowAll,
 }: {
   group: ListGroup;
   /** A gathered group's name: its tag's or No tag, or its priority's word. */
@@ -116,10 +108,6 @@ export function Group({
   onFocusStart?: (start: HTMLElement, row: HTMLElement, task: PanelTaskRow) => void;
   /** Set where the panel pins tasks: every row offers its pin, and a press pins or unpins it. */
   onPin?: ((task: PanelTaskRow) => void) | undefined;
-  /** Queued rows leave out what they wait for. */
-  oneLine?: boolean;
-  /** Set on Waiting on you: its heading ends with Show all, which calls this. */
-  onShowAll?: (() => void) | undefined;
 }) {
   const tagGroup = isTagGroup(group) ? group : undefined;
   const gathered = isGatheredGroup(group);
@@ -176,7 +164,6 @@ export function Group({
           shut={shut}
           bar={shut ? barWords(partsBarOf(board, task)) : undefined}
           onFold={onFold}
-          oneLine={oneLine}
         />
       );
       return rest ? [<RestSubline key={`rest:${rest}`} rest={rest} />, row] : [row];
@@ -203,7 +190,6 @@ export function Group({
     onStart,
     onFocusStart,
     onPin,
-    oneLine,
     tagGroup,
     gathered,
     group,
@@ -220,73 +206,62 @@ export function Group({
     onLeave: (header) => onLeave?.(header),
     onPress: () => onPeek?.(null),
   });
-  const header = (
-    <button
-      type="button"
-      data-now-group-header={group}
-      data-now-barred={bar ? "" : undefined}
-      // A group that is always open has a label, not a stop.
-      data-now-nav={collapsible ? groupNavKey(group) : undefined}
-      tabIndex={collapsible && stop === groupNavKey(group) ? 0 : -1}
-      aria-expanded={collapsible ? (open ? "true" : "false") : undefined}
-      onClick={
-        collapsible
-          ? (event) => {
-              const part = bar ? barRest.partAt(event.target) : null;
-              if (part) onOpen(part.id);
-              else onToggle();
-            }
-          : undefined
-      }
-      onFocus={collapsible ? () => onStop?.(groupNavKey(group)) : undefined}
-      {...(bar ? barRest.handlers : {})}
-    >
-      {/* Normal has no mark, as a normal row has none; the word names each level. */}
-      {level !== null && level !== "normal" && <TaskPriorityGlyph level={level} />}
-      <span
-        className={tagGroup ? "label tag" : "label"}
-        data-now-group-label=""
-        data-now-tag-group={tagGroup ? "" : undefined}
-        data-now-priority-group={level ?? undefined}
-      >
-        {gathered ? label : PANEL_GROUP_LABELS[group as PanelGroup]}
-      </span>
-      {collapsible && (
-        // A collapsed group is its count; one that never folds shows its
-        // label without one.
-        <>
-          <span className="n" data-now-count={group}>
-            {rows.length + leftOut}
-          </span>
-          {!gathered && failedStartCount(rows.map((row) => row.task)) > 0 && (
-            <span className="n" data-now-failed={group}>
-              {failedCountWords(failedStartCount(rows.map((row) => row.task)))}
-            </span>
-          )}
-          {newCount > 0 && (
-            <span className="n" data-now-new={group}>
-              {newCountWords(newCount)}
-            </span>
-          )}
-          <span className="caret" data-now-caret="" aria-hidden="true">
-            <PanelExpandChevron collapsed={!open} />
-          </span>
-        </>
-      )}
-      {bar && <PartsBar segments={segments} restedPart={barRest.restedPart} />}
-    </button>
-  );
   return (
     <div data-now-group={group}>
-      {onShowAll ? (
-        // A button cannot sit inside the heading's own button, so the two share a row.
-        <div data-now-group-head="">
-          {header}
-          <ShowAll onShowAll={onShowAll} />
-        </div>
-      ) : (
-        header
-      )}
+      <button
+        type="button"
+        data-now-group-header={group}
+        data-now-barred={bar ? "" : undefined}
+        // A group that is always open has a label, not a stop.
+        data-now-nav={collapsible ? groupNavKey(group) : undefined}
+        tabIndex={collapsible && stop === groupNavKey(group) ? 0 : -1}
+        aria-expanded={collapsible ? (open ? "true" : "false") : undefined}
+        onClick={
+          collapsible
+            ? (event) => {
+                const part = bar ? barRest.partAt(event.target) : null;
+                if (part) onOpen(part.id);
+                else onToggle();
+              }
+            : undefined
+        }
+        onFocus={collapsible ? () => onStop?.(groupNavKey(group)) : undefined}
+        {...(bar ? barRest.handlers : {})}
+      >
+        {/* Normal has no mark, as a normal row has none; the word names each level. */}
+        {level !== null && level !== "normal" && <TaskPriorityGlyph level={level} />}
+        <span
+          className={tagGroup ? "label tag" : "label"}
+          data-now-group-label=""
+          data-now-tag-group={tagGroup ? "" : undefined}
+          data-now-priority-group={level ?? undefined}
+        >
+          {gathered ? label : PANEL_GROUP_LABELS[group as PanelGroup]}
+        </span>
+        {collapsible && (
+          // A collapsed group is its count; the two open groups show their
+          // label without one.
+          <>
+            <span className="n" data-now-count={group}>
+              {rows.length + leftOut}
+            </span>
+            {group === "backlog" && failedStartCount(rows.map((row) => row.task)) > 0 && (
+              <span className="n" data-now-failed={group}>
+                {failedCountWords(failedStartCount(rows.map((row) => row.task)))}
+              </span>
+            )}
+            {newCount > 0 && (
+              <span className="n" data-now-new={group}>
+                {newCountWords(newCount)}
+              </span>
+            )}
+            <span className="caret" data-now-caret="" aria-hidden="true">
+              <PanelExpandChevron collapsed={!open} />
+            </span>
+          </>
+        )}
+        {bar && <PartsBar segments={segments} restedPart={barRest.restedPart} />}
+      </button>
       {body && (
         <div
           data-in-place-reveal={open && reveal ? "drift" : undefined}
@@ -296,41 +271,5 @@ export function Group({
         </div>
       )}
     </div>
-  );
-}
-
-/**
- * Show all at the end of Waiting on you's heading (INF-556's plan): every card
- * put aside that the project focus lets through comes back; the Stack or List choice stays. Its own Tab
- * stop, outside the list's arrows, as the heading it sits on is no stop. It wears Lucide's layers, for
- * the cards coming back (INF-665, the captain's pick over expand arrows, which Open task board's
- * maximize glyph one line above already resembles).
- */
-function ShowAll({ onShowAll }: { onShowAll: () => void }) {
-  return (
-    <IconButton
-      label={m.nowPanelShowAll()}
-      restWords={m.nowPanelShowAllRest()}
-      size={24}
-      tone="quiet"
-      data-now-show-all=""
-      onClick={() => onShowAll()}
-    >
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={1.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
-        <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
-        <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
-      </svg>
-    </IconButton>
   );
 }

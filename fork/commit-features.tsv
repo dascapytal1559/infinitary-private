@@ -14,8 +14,8 @@ cfb68cf16f	checks-by-day,go-live-build,the-forks-own-updater	feat(fork): let a f
 b46660009c	crew-work-titles	test(settings): turn crew work titles on and off through the first mate's action
 304ab3a7aa	readable-standing-directions	feat(knowledge): give each standing direction a title, a readable body and your words
 914c19b42f	readable-standing-directions	docs(fork): list readable rules as a departure
-3eab7758fb	tasks-arrows-and-queued-rows	feat(tasks): choose where the dependency arrows go and keep queued rows on one line
-38a1a049c2	tasks-arrows-and-queued-rows	test(tasks): show the compact backlog check against two-line queued rows
+3eab7758fb	withdrawn	feat(tasks): choose where the dependency arrows go and keep queued rows on one line
+38a1a049c2	withdrawn	test(tasks): show the compact backlog check against two-line queued rows
 119dc24c33	project-suns	feat(crew): put each project at the center of its group
 07dcd68349	crew-work-titles	feat(settings): combine the crew label switches into one tick box row
 27f2cae43d	a-theme-that-follows-the-computer	feat(appearance): follow the computer's light or dark mode
@@ -505,3 +505,19 @@ d5b08f3ad3	phone-lines-on-the-mac-mini-and-zm4	chore(phone): rest the laptop's p
 5d62075f98	upstream	test: give a scripted crewmate's card its own wait
 e017db35e9	a-card-read-as-its-page-closes-is-not-pushed	test(push): give the home notifier test the settle step it now takes
 81fb5fc749	choices-wait-for-the-checks-on-the-phone	docs(ios): break the frame-drawn sentence by its clauses
+5bcad45d1b	switches-for-the-two-sides-of-the-window	feat(settings): put the side switches and Tasks arrows in their Panels rows
+26c32c11f4	withdrawn	feat(tasks): list Waiting on you, Working and Backlog newest filed first
+a8201b9cab	withdrawn	test(phone): seed the task-list parts' rows in the order each part places them
+8f99fd3af8	withdrawn	test(phone): scroll Tasks to each task row an Android screen test presses
+379e1aecaf	withdrawn	feat(tasks): choose arrows and wait reasons in the Group tasks menu
+363a738835	withdrawn	chore(tasks): regenerate the phone hosts and type the Tasks rows helper
+7d5bb69eea	withdrawn	test(tasks): walk the Tasks list's keyboard journey in newest-first order
+46d74df5e5	withdrawn	test(e2e): file the Tasks keyboard journeys' rows for newest-first Backlog
+52fb8f5730	withdrawn	test(tasks): expect the Tasks search's working tasks newest filed first
+d1adcabc17	switches-for-the-two-sides-of-the-window,touch-id-only-on-a-mac-without-a-sensor	test(actions): ground the look fields older fork views send and the never-password switch
+66a0e55f4b	withdrawn	fix(tasks): find Group tasks by arrows and queued in every language
+5d167c1fe3	withdrawn	chore(phone): carry the Group tasks search words in the card bundles
+6e0d6d6b4d	withdrawn	feat(tasks): choose newest or oldest first in the Tasks panel's Group tasks
+31690f2038	withdrawn	feat(tasks): fold Working and Queued to a count, as Backlog folds
+9067842ac4	the-changed-files-check-and-the-test-choosers-measured-from-the-local-main,a-rule-that-starts-a-task-by-itself,a-replied-cards-old-wait-for-work-kept-unread,merged-changes-on-one-card	test: fit four checks the upstream sync broke to this fork
+1f4382ce02	merged-changes-on-one-card,a-thread-beside-each-tasks-record,a-rule-that-starts-a-task-by-itself,a-week-of-each-computers-readings,programs-in-settings,fork-features-in-the-phones-settings	refactor(fork): move fork code out of files past the size warning line

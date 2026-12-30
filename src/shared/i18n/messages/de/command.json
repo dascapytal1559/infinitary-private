@@ -249,7 +249,7 @@
   "commandPanelNowExpandPartsWords": "aufklappen, Unteraufgaben, untergeordnet, einblenden",
   "commandPanelNowFind": "Aufgabe suchen",
   "commandPanelNowGroup": "Aufgaben gruppieren",
-  "commandPanelNowGroupWords": "sortieren, Tags, Reihenfolge, Pfeile, eingereiht",
+  "commandPanelNowGroupWords": "sortieren, Tags, Reihenfolge",
   "commandPanelNowTagFilter": "Aufgaben nach Tag filtern",
   "commandPanelNowTagFilterWords": "Tags, Label",
   "commandPrivateToggle": "Persönliche Angaben zeigen oder verbergen",

@@ -1,8 +1,5 @@
 {
   "nowPanelAllTags": "Wszystkie etykiety",
-  "nowPanelArrowsLeft": "Strzałki po lewej",
-  "nowPanelArrowsOff": "Bez strzałek",
-  "nowPanelArrowsRight": "Strzałki po prawej",
   "nowPanelBoardAllProjects": "Wszystkie projekty",
   "nowPanelBoardAnotherTask": "inne zadanie",
   "nowPanelBoardAskDone": "Gotowe {done} z {total}",
@@ -171,8 +168,6 @@
   "nowPanelGroupTasks": "Grupuj zadania",
   "nowPanelNoTag": "Bez etykiety",
   "nowPanelNoTasks": "Nie ma jeszcze żadnych zadań",
-  "nowPanelOrderNewest": "Najnowsze najpierw",
-  "nowPanelOrderOldest": "Najstarsze najpierw",
   "nowPanelRowAway": "poza zasięgiem",
   "nowPanelRowBatch": "pakiet",
   "nowPanelRowBlocked": "zablokowane",
@@ -206,8 +201,6 @@
   "nowPanelRowTryAgain": "Spróbuj ponownie",
   "nowPanelRowUpdating": "aktualizowanie",
   "nowPanelRowWaiting": "czeka",
-  "nowPanelShowAll": "Pokaż wszystko",
-  "nowPanelShowAllRest": "Przywróć wszystkie odłożone karty ze wszystkich projektów i otwórz listę",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "one": "{count} błąd uruchomienia",
@@ -239,6 +232,5 @@
   "nowPanelTags": "Etykiety",
   "nowPanelTagsChooseProject": "Wybierz projekt, aby zobaczyć jego etykiety",
   "nowPanelTagsNoProject": "Żaden projekt nie ma jeszcze etykiet",
-  "nowPanelTagsNoneYet": "Projekt {project} nie ma jeszcze etykiet",
-  "nowPanelWaitReasons": "Pokaż powody czekania"
+  "nowPanelTagsNoneYet": "Projekt {project} nie ma jeszcze etykiet"
 }

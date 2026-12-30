@@ -140,10 +140,7 @@ describe("the Tasks panel's rows", () => {
     ]);
   });
 
-  // INF-665, the captain's ask "ordering these sections ... as most recent
-  // first", and their answer "Working, Waiting on you and Backlog; Queued
-  // keeps the start order".
-  it("sorts by priority then newest filed first, and lists done work newest first", () => {
+  it("sorts by priority then age, and lists done work newest first", () => {
     const rows = rowsOf(
       board({
         tasks: [
@@ -158,7 +155,7 @@ describe("the Tasks panel's rows", () => {
       }),
       noFilter,
     );
-    expect(rows.get("working")?.map((row) => row.task.key)).toEqual(["FI3-2", "FI3-1", "FI3-3"]);
+    expect(rows.get("working")?.map((row) => row.task.key)).toEqual(["FI3-2", "FI3-3", "FI3-1"]);
     expect(rows.get("landed")?.map((row) => row.task.key)).toEqual(["FI3-5", "FI3-4"]);
     expect([...rows.keys()].sort()).toEqual(["landed", "working"]);
   });
@@ -678,13 +675,13 @@ describe("a pinned task's parts in Pinned (INF-3512)", () => {
     const rows = rowsOf(board({ tasks: unpinned }), noFilter);
     expect(rows.has("pinned")).toBe(false);
     expect(listed(rows, "working")).toEqual([
-      ["FI3-1400", 0],
       ["FI3-1354", 0],
       ["FI3-1360", 1],
       ["FI3-1357", 1],
       ["FI3-1359", 1],
       ["FI3-1362", 2],
       ["FI3-1361", 1],
+      ["FI3-1400", 0],
     ]);
     expect(listed(rows, "landed")).toEqual([["FI3-1363", 0]]);
   });
@@ -706,8 +703,8 @@ describe("a pinned task's parts in Pinned (INF-3512)", () => {
       ["FI3-1362", 1],
     ]);
     expect(listed(partAlone, "working")).toEqual([
-      ["FI3-1400", 0],
       ["FI3-1354", 0],
+      ["FI3-1400", 0],
     ]);
   });
 
@@ -815,8 +812,8 @@ describe("a pinned task's parts in Pinned (INF-3512)", () => {
     const rows = rowsOf({ ...board({ tasks: [plan, building, other] }), at }, noFilter);
     expect(rows.has("landed")).toBe(false);
     expect(listed(rows, "working")).toEqual([
-      ["FI3-1400", 0],
       ["FI3-1371", 0],
+      ["FI3-1400", 0],
     ]);
     const pinned = rowsOf(
       { ...board({ tasks: [{ ...plan, pinnedAt: at - 1 }, building, other] }), at },
@@ -1271,11 +1268,11 @@ describe("a task with parts (INF-3823)", () => {
   it("lists everything while nothing is collapsed, offering the control on each row with rows under it", () => {
     const folded = workingFolded();
     expect(folded.shown.map((row) => row.task.id)).toEqual([
-      "solo",
       "plan",
       "ship",
       "iphone",
       "review",
+      "solo",
     ]);
     expect([...folded.parents].sort()).toEqual(["iphone", "plan"]);
     expect(folded.hiddenUnder.size).toBe(0);
@@ -1284,17 +1281,17 @@ describe("a task with parts (INF-3823)", () => {
 
   it("leaves out every row under a collapsed task, at any depth, each under the drawn task", () => {
     const folded = workingFolded(["plan"]);
-    expect(folded.shown.map((row) => row.task.id)).toEqual(["solo", "plan"]);
+    expect(folded.shown.map((row) => row.task.id)).toEqual(["plan", "solo"]);
     expect(folded.hiddenUnder.get("ship")).toBe("plan");
     expect(folded.hiddenUnder.get("review")).toBe("plan");
     // It still offers the control, so it can be expanded again.
     expect(folded.parents.has("plan")).toBe(true);
     // A collapse under a collapsed task keeps its own state, and hides only its own rows once expanded.
     expect(workingFolded(["iphone"]).shown.map((row) => row.task.id)).toEqual([
-      "solo",
       "plan",
       "ship",
       "iphone",
+      "solo",
     ]);
   });
 
@@ -1713,10 +1710,10 @@ describe("tasks resting at the end of Working (INF-7344)", () => {
   it("lists moving work first, then waiting on others, then put off by you, each with who holds it", () => {
     const rows = rowsOf(board({ tasks }), noFilter).get("working") ?? [];
     expect(rows.map((row) => [row.task.key, row.rest ?? null, wordOf(row.task)])).toEqual([
-      ["FI3-35", null, "checks"],
       ["FI3-34", null, ""],
-      ["FI3-33", "others", "the caterer"],
+      ["FI3-35", null, "checks"],
       ["FI3-31", "others", "maintainers"],
+      ["FI3-33", "others", "the caterer"],
       ["FI3-32", "you", "put off"],
     ]);
   });

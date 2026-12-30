@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-tasks-panel-changes-removed",
+      "kind": "removal",
+      "title": "This fork's changes to the Tasks panel are gone",
+      "body": "The arrow, wait reason and order choices, folding Working and Waiting to start, and the Show all button are gone, and the iPhone and iPad Tasks lists order and fold as upstream's do. Show every card is still a command.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

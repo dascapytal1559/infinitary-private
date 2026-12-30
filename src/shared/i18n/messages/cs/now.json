@@ -1,8 +1,5 @@
 {
   "nowPanelAllTags": "Všechny štítky",
-  "nowPanelArrowsLeft": "Šipky vlevo",
-  "nowPanelArrowsOff": "Bez šipek",
-  "nowPanelArrowsRight": "Šipky vpravo",
   "nowPanelBoardAllProjects": "Všechny projekty",
   "nowPanelBoardAnotherTask": "jiný úkol",
   "nowPanelBoardAskDone": "Hotovo {done} z {total}",
@@ -171,8 +168,6 @@
   "nowPanelGroupTasks": "Seskupit úkoly",
   "nowPanelNoTag": "Bez štítku",
   "nowPanelNoTasks": "Zatím tu nejsou žádné úkoly",
-  "nowPanelOrderNewest": "Nejnovější nahoře",
-  "nowPanelOrderOldest": "Nejstarší nahoře",
   "nowPanelRowAway": "mimo dosah",
   "nowPanelRowBatch": "dávka",
   "nowPanelRowBlocked": "blokováno",
@@ -206,8 +201,6 @@
   "nowPanelRowTryAgain": "Zkusit znovu",
   "nowPanelRowUpdating": "aktualizuje se",
   "nowPanelRowWaiting": "čeká",
-  "nowPanelShowAll": "Zobrazit vše",
-  "nowPanelShowAllRest": "Vrátit všechny karty dané stranou, ve všech projektech, a otevřít seznam",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "one": "nespuštěno: {count}",
@@ -239,6 +232,5 @@
   "nowPanelTags": "Štítky",
   "nowPanelTagsChooseProject": "Vyberte projekt a uvidíte jeho štítky",
   "nowPanelTagsNoProject": "Žádný projekt zatím nemá štítky",
-  "nowPanelTagsNoneYet": "Projekt {project} zatím nemá štítky",
-  "nowPanelWaitReasons": "Zobrazit důvody čekání"
+  "nowPanelTagsNoneYet": "Projekt {project} zatím nemá štítky"
 }

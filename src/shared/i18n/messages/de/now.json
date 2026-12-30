@@ -1,8 +1,5 @@
 {
   "nowPanelAllTags": "Alle Tags",
-  "nowPanelArrowsLeft": "Pfeile links",
-  "nowPanelArrowsOff": "Keine Pfeile",
-  "nowPanelArrowsRight": "Pfeile rechts",
   "nowPanelBoardAllProjects": "Alle Projekte",
   "nowPanelBoardAnotherTask": "eine andere Aufgabe",
   "nowPanelBoardAskDone": "{done} von {total} fertig",
@@ -159,8 +156,6 @@
   "nowPanelGroupTasks": "Aufgaben gruppieren",
   "nowPanelNoTag": "Ohne Tag",
   "nowPanelNoTasks": "Es gibt noch keine Aufgaben",
-  "nowPanelOrderNewest": "Neueste zuerst",
-  "nowPanelOrderOldest": "Älteste zuerst",
   "nowPanelRowAway": "außer Reichweite",
   "nowPanelRowBatch": "Sammelprüfung",
   "nowPanelRowBlocked": "blockiert",
@@ -190,8 +185,6 @@
   "nowPanelRowTryAgain": "Erneut versuchen",
   "nowPanelRowUpdating": "wird aktualisiert",
   "nowPanelRowWaiting": "wartet",
-  "nowPanelShowAll": "Alle zeigen",
-  "nowPanelShowAllRest": "Alle beiseitegelegten Karten aus allen Projekten zurückholen und die Liste öffnen",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "one": "{count} Start gescheitert",
@@ -215,6 +208,5 @@
   "nowPanelTags": "Tags",
   "nowPanelTagsChooseProject": "Wähl ein Projekt, um seine Tags zu sehen",
   "nowPanelTagsNoProject": "Noch kein Projekt hat Tags",
-  "nowPanelTagsNoneYet": "{project} hat noch keine Tags",
-  "nowPanelWaitReasons": "Wartegründe zeigen"
+  "nowPanelTagsNoneYet": "{project} hat noch keine Tags"
 }

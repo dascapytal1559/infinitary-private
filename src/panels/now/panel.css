@@ -147,20 +147,6 @@
 [data-now-group-header][aria-expanded] {
   cursor: pointer;
 }
-/* Waiting on you's heading and its Show all share one row. */
-[data-now-group-head] {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-[data-now-group-head] > [data-now-group-header] {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-[data-now-show-all] {
-  flex: 0 0 auto;
-  padding: 0;
-}
 [data-now-group-header][aria-expanded]:hover {
   background: var(--bg-2);
 }

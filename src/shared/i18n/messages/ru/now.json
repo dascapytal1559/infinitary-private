@@ -1,8 +1,5 @@
 {
   "nowPanelAllTags": "Все метки",
-  "nowPanelArrowsLeft": "Стрелки слева",
-  "nowPanelArrowsOff": "Без стрелок",
-  "nowPanelArrowsRight": "Стрелки справа",
   "nowPanelBoardAllProjects": "Все проекты",
   "nowPanelBoardAnotherTask": "другой задачи",
   "nowPanelBoardAskDone": "Готово {done} из {total}",
@@ -171,8 +168,6 @@
   "nowPanelGroupTasks": "Группировать задачи",
   "nowPanelNoTag": "Без метки",
   "nowPanelNoTasks": "Задач пока нет",
-  "nowPanelOrderNewest": "Сначала новые",
-  "nowPanelOrderOldest": "Сначала старые",
   "nowPanelRowAway": "вне досягаемости",
   "nowPanelRowBatch": "пакет",
   "nowPanelRowBlocked": "заблокирована",
@@ -206,8 +201,6 @@
   "nowPanelRowTryAgain": "Повторить",
   "nowPanelRowUpdating": "обновляется",
   "nowPanelRowWaiting": "ждёт",
-  "nowPanelShowAll": "Показать все",
-  "nowPanelShowAllRest": "Вернуть все свёрнутые карточки во всех проектах и открыть список",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "one": "{count} сбой запуска",
@@ -239,6 +232,5 @@
   "nowPanelTags": "Метки",
   "nowPanelTagsChooseProject": "Выберите проект, чтобы увидеть его метки",
   "nowPanelTagsNoProject": "Ни в одном проекте пока нет меток",
-  "nowPanelTagsNoneYet": "В проекте {project} пока нет меток",
-  "nowPanelWaitReasons": "Показывать причины ожидания"
+  "nowPanelTagsNoneYet": "В проекте {project} пока нет меток"
 }
