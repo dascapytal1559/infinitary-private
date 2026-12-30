@@ -40,6 +40,7 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import { builtinOfferRow } from "../../../tests/helpers/readerOffers";
 import type { IntegrationAskTaken } from "../integrations";
+import { CardNotifier } from "../notifications";
 import type { TaskRecord } from "../storage/taskRecordTypes";
 import { seedTask } from "../tasks/seedTask";
 import type { AutomationOrigin, SavedOrigin } from "../tasks/taskOrigin";
@@ -303,6 +304,43 @@ describe("a run's card", () => {
       ),
     ).toThrow();
     expect(h.supervisor.cards.get(one.cardId)).toBeDefined();
+  });
+});
+
+// The captain's plan for one level on every card: the card blocking other work, and the app's
+// approval, are High and notify them. A run card stands in for the rows it takes off the stack.
+describe("a run's card and the level of the rows it stands in for", () => {
+  /** The run card's level now, and which of its arrivals or changes alerted as High. */
+  function watched(h: Harness) {
+    const alerts: string[] = [];
+    const notifier = new CardNotifier({
+      enabled: () => true,
+      focused: () => false,
+      show: (notice) => void (notice.high && alerts.push(notice.cardId ?? "")),
+    });
+    notifier.observe([]);
+    return () => {
+      const cards = h.cards();
+      notifier.observe(cards);
+      return { level: runCardOf(cards)?.level, alerts };
+    };
+  }
+
+  it("turns High, and notifies once, when a High question joins its Normal ones", async () => {
+    const h = await crew(3);
+    const look = watched(h);
+    await h.ask(0, RUN);
+    expect(look()).toEqual({ level: undefined, alerts: [] });
+    await h.ask(1, RUN, { ...question(1), high: true });
+    expect(look()).toEqual({ level: "high", alerts: [RUN_CARD] });
+    await h.ask(2, RUN);
+    expect(look()).toEqual({ level: "high", alerts: [RUN_CARD] });
+  });
+
+  it("is High for an approval the app asks for on a Normal task", async () => {
+    const { h } = await readerRound();
+    expect(drawnOf(h, "write-ask-comment")).toBeDefined();
+    expect(watched(h)()).toEqual({ level: "high", alerts: [RUN_CARD] });
   });
 });
 

@@ -157,6 +157,38 @@ describe("cardLabel", () => {
       expect([author, cardLabel({ ...own, actions: [] })]).toEqual([author, "note"]);
     }
   });
+
+  const app = { ...card, author: "host" as const };
+
+  it("reads Decision on the app's cards that stop work, which read Attention before", () => {
+    for (const id of [
+      "card-auth-account-acct_cl1",
+      "card-fm-no-headroom",
+      "card-stall-t1",
+      "card-secrets-use-t1-0",
+    ]) {
+      expect([id, cardLabel({ ...app, id })]).toEqual([id, "decision"]);
+    }
+  });
+
+  it("reads Decision on the app's other asks, and Note where nothing is asked", () => {
+    for (const id of [
+      "card-project-change-t1",
+      "card-project-setup-website",
+      "card-device-update-mini",
+      "card-app-update-0.8.21",
+    ]) {
+      expect([id, cardLabel({ ...app, id })]).toEqual([id, "decision"]);
+      expect([id, cardLabel({ ...app, id, actions: [] })]).toEqual([id, "note"]);
+    }
+    expect(cardLabel({ ...app, id: "card-fm-refused", actions: [] })).toBe("note");
+  });
+
+  it("reads an agent's own card the same way when its id looks like the app's", () => {
+    const id = "card-secrets-use-t1-0";
+    expect(cardLabel({ ...card, id })).toBe("decision");
+    expect(cardLabel({ ...card, id, author: "firstmate", actions: [] })).toBe("note");
+  });
 });
 
 // The captain's ask (INF-1051), kept by the same plan: a new kind of app card
@@ -549,6 +581,24 @@ describe("stack order", () => {
         .sort((a, b) => compareStack(a, b, rank, (c) => highs.includes(c.id)))
         .map((c) => c.id),
     ).toEqual(["urgent-note", "high-ask", "ask", "high-note", "note"]);
+  });
+
+  // A kind is a band, its author included: the app's decisions (40) and notes (25) come before an agent's (30, 15).
+  it("keeps the app's Normal card ahead of an agent's High one of the same kind", () => {
+    const at = (id: string, priority: number) => ({ ...card, id, priority, createdAt: 1 });
+    const cards = [at("high-note", 15), at("app-note", 25), at("high-ask", 30), at("app-ask", 40)];
+    expect(
+      cards
+        .sort((a, b) =>
+          compareStack(
+            a,
+            b,
+            () => 2,
+            (c) => c.id.startsWith("high"),
+          ),
+        )
+        .map((c) => c.id),
+    ).toEqual(["app-ask", "high-ask", "app-note", "high-note"]);
   });
 });
 

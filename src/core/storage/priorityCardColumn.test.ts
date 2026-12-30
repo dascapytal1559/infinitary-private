@@ -31,6 +31,13 @@ describe("a card's mark", () => {
     saved.upsert({ ...plain, id: "card-high", highCard: true });
     saved.upsert({ ...plain, id: "card-urgent", priorityCard: true });
     saved.upsert({ ...plain, id: "card-plain" });
+    // A build from before the High mark reads the column's 1 alone as Urgent and any other number as
+    // no mark (docs/saved-data/high-card.md), so a High card must never be saved as 1.
+    expect(db.prepare("SELECT id, priority_card AS mark FROM cards ORDER BY id").all()).toEqual([
+      { id: "card-high", mark: 2 },
+      { id: "card-plain", mark: null },
+      { id: "card-urgent", mark: 1 },
+    ]);
     db.close();
     const reopened = openDatabase(dir);
     try {

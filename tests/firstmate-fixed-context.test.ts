@@ -156,7 +156,7 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
     intent: "what reaches the captain",
     rule: "a High card notifies the captain, so only blocking work or news they asked for is marked",
     home: { tool: "emit_card", parameter: "high" },
-    says: "Marks the card High, which notifies the captain and never wakes them: it blocks other work, or it is news they asked to hear.",
+    says: "Marks the card High, which notifies the captain and never wakes them: it waits on them and blocks other work, or it is news they asked to hear.",
   },
   // INF-14952 part C: a move stays out of the captain's view, so no card offers one for work
   // its crewmate said needs the computer it is on.

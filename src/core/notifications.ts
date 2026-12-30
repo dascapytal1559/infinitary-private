@@ -8,14 +8,7 @@ import {
   textOf,
 } from "@shared/cardHeadings";
 import { CARD_LEVELS, type CardLevel, cardLevel } from "@shared/cardLevel";
-import {
-  type Card,
-  type CardMessage,
-  cardLabel,
-  isPriorityCard,
-  isStoryNote,
-  onStage,
-} from "@shared/cards";
+import { type Card, type CardMessage, cardLabel, isStoryNote, onStage } from "@shared/cards";
 import { endedLineWords } from "@shared/endedCard";
 import * as m from "@shared/i18n/messages.generated";
 import { SECRET_USE_CARD } from "@shared/secrets";
@@ -211,18 +204,27 @@ export class CardNotifier {
   }
 }
 
+/**
+ * The level a moment alerts at. A reply carries none, and a card that ended
+ * keeps its urgent mark for its place in the stack alone (`cardLevel`).
+ */
+function alertLevel(card: Card, kind: CardNotice["kind"]): CardLevel {
+  return kind === "card" ? cardLevel(card) : "normal";
+}
+
 /** One card-worthy moment of `card` in its words now. */
 export function noticeFor(
   card: Card,
   kind: CardNotice["kind"],
   facts: CardNotifierOptions["facts"],
 ): CardNotice {
+  const level = alertLevel(card, kind);
   return {
     kind,
     cardId: card.id,
     ...noticeWords(card, kind, facts),
-    ...(kind === "card" && isPriorityCard(card) ? { priority: true as const } : {}),
-    ...(kind === "card" && cardLevel(card) === "high" ? { high: true as const } : {}),
+    ...(level === "urgent" ? { priority: true as const } : {}),
+    ...(level === "high" ? { high: true as const } : {}),
     ...(kind === "card" && asksForSecretUse(card) ? { approval: true as const } : {}),
   };
 }
@@ -256,7 +258,7 @@ function noticeWords(
  * card's kind chip.
  */
 function askWord(card: Card, kind: CardNotice["kind"]): string {
-  if (kind === "card" && isPriorityCard(card)) return m.noticePriority();
+  if (alertLevel(card, kind) === "urgent") return m.noticePriority();
   if (card.ended) return m.uiCardKindEnded();
   if (card.actions.some((action) => mergeEffectOf(action))) return m.noticeReadyToMerge();
   if (isStoryNote(card)) return m.mergesOnItsOwn();

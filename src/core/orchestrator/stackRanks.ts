@@ -17,14 +17,15 @@ type StackRankReader = {
   tasks: Pick<TaskService, "rankRow" | "readProjection" | "capture" | "listedTasks">;
   /** The open cards a run card lists in its place (`RunCards.listedIn`). */
   listedIn(runCardId: string): readonly string[];
-  /** An open card by id, for a run card's rows. */
-  card(id: string): Pick<Card, "taskId"> | undefined;
+  /** An open card by id as the stage shows it, for a run card's rows. */
+  card(id: string): Card | undefined;
 };
 
 /**
- * Each card's task rank, which its level reads (`cardLevelOf`) and the stack
- * sorts by inside one card priority and level (`compareStack`): the priority of the task the card asks about, 0 urgent
- * to 3 low, read from each task's row without composing its record.
+ * Each card's task rank and level. The stack sorts by the rank inside one
+ * card priority and level (`compareStack`): the priority of the task the card
+ * asks about, 0 urgent to 3 low, read from each task's row without composing
+ * its record.
  *
  * - A reviewer's Review finding card asks about its builder (`reviewedTaskOf`).
  * - A run card asks about its most urgent row's task.
@@ -35,11 +36,15 @@ type StackRankReader = {
  * - Any other card asks about its own task.
  *
  * No task, or a task the record does not know, ranks normal.
+ *
+ * A level is the card's own (`cardLevelOf`), and a run card is High too when a
+ * row it lists is: the row's own card is off the stack, so nothing else would
+ * say so or notify the person.
  */
 function stackRanks(
   read: StackRankReader,
   cards: readonly Card[],
-): (card: Pick<Card, "id">) => number {
+): { rank: (card: Pick<Card, "id">) => number; level: (card: Pick<Card, "id">) => CardLevel } {
   // The lean row reads keep the task flags' snapshot free of composed records (INF-2186).
   const rows = { get: (id: string) => read.tasks.rankRow(id) };
   const priorityOf = (taskId: string | undefined) =>
@@ -56,8 +61,22 @@ function stackRanks(
     const listed = card.taskId ? [] : read.tasks.listedTasks.of(card.id);
     return listed.length > 0 ? mostUrgent(listed) : priorityOf(card.taskId);
   };
-  const ranks = new Map(cards.map((card) => [card.id, rankOf(card)]));
-  return (card) => ranks.get(card.id) ?? NORMAL_TASK_RANK;
+  const levelOf = (card: Card, rank: number): CardLevel => {
+    const own = cardLevelOf(card, rank);
+    if (own !== "normal" || !isRunCard(card.id)) return own;
+    const listed = read.listedIn(card.id).map(read.card);
+    return listed.some((row) => row && cardLevelOf(row, rankOf(row)) !== "normal") ? "high" : own;
+  };
+  const known = new Map(
+    cards.map((card) => {
+      const rank = rankOf(card);
+      return [card.id, { rank, level: levelOf(card, rank) }] as const;
+    }),
+  );
+  return {
+    rank: (card) => known.get(card.id)?.rank ?? NORMAL_TASK_RANK,
+    level: (card) => known.get(card.id)?.level ?? "normal",
+  };
 }
 
 /**
@@ -95,7 +114,10 @@ export class StackOrder {
     this.read = {
       tasks: host.tasks,
       listedIn: (id) => service.runs.listedIn(id),
-      card: (id) => cards.get(id),
+      card: (id) => {
+        const card = cards.get(id);
+        return card && stack.staged(card);
+      },
     };
     this.step = host.step ?? unstepped;
     this.unsubscribe = host.tasks.onChange(() => this.taskChanged());
@@ -108,9 +130,7 @@ export class StackOrder {
 
   /** These cards in stack order, each with its level. */
   levelled<C extends Card>(cards: readonly C[]): { card: C; level: CardLevel }[] {
-    const rank = this.read.tasks.readProjection(() => stackRanks(this.read, cards));
-    const levels = new Map(cards.map((card) => [card.id, cardLevelOf(card, rank(card))]));
-    const level = (card: C) => levels.get(card.id) ?? "normal";
+    const { rank, level } = this.read.tasks.readProjection(() => stackRanks(this.read, cards));
     return [...cards]
       .sort((a, b) => compareStack(a, b, rank, (card) => level(card) === "high"))
       .map((card) => ({ card, level: level(card) }));

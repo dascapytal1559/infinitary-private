@@ -1,6 +1,8 @@
 import { type Card, compareStack, isPriorityCard } from "@shared/cards";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setup } from "../../../tests/helpers/cardServiceHarness";
+import { createEmitCardTool } from "../pi/cardTool";
+import { piToolOf } from "../pi/toolSpec";
 import { seedTask } from "../tasks/seedTask";
 
 // The captain's ask (the priority-card plan): a first-mate card marked
@@ -145,6 +147,30 @@ describe("a priority card", () => {
     cards.addFirstmateCard({ ...note, id: "export" });
     expect(cards.get(own)?.highCard).toBeUndefined();
     expect(levels().get(own)).toBeUndefined();
+  });
+
+  // The same plan, through the tool a crewmate calls and over a restart.
+  it("keeps a crewmate's High card through a restart, and drops the mark on its own revision without it", async () => {
+    const { tasks, make } = setup();
+    seedTask(tasks, { id: "t1", title: "Build it", status: "idle" });
+    let cards = make();
+    const tool = piToolOf(
+      createEmitCardTool((card) => cards.emitCrewmateCard("t1", card, "m")),
+    ) as unknown as { execute(id: string, params: object): Promise<unknown> };
+    const note = { id: "export", title: "The export is ready", body: "<p>It took 4 minutes.</p>" };
+    await tool.execute("shown", { ...note, high: true });
+    cards.closeOut({ kind: "crewmate", taskId: "t1" }, "turn-end");
+    const level = () => cards.snapshot().map((card) => [card.title, card.level]);
+    expect(level()).toEqual([[note.title, "high"]]);
+
+    cards = make();
+    expect(level()).toEqual([[note.title, "high"]]);
+
+    await tool.execute("revised", { ...note, body: "<p>It took 5 minutes.</p>" });
+    cards.closeOut({ kind: "crewmate", taskId: "t1" }, "turn-end");
+    expect(level()).toEqual([[note.title, undefined]]);
+    cards = make();
+    expect(level()).toEqual([[note.title, undefined]]);
   });
 
   it("orders ahead by compareStack alone, so every surface that sorts by it shows it first", () => {

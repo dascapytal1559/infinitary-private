@@ -8,8 +8,9 @@ import { openInMemoryDatabase } from "./storage/db";
 import { SettingsStore } from "./storage/settingsStore";
 
 /**
- * The captain's ask: "show only the priority cards with sound", with a choice
- * in Settings between those, every card and off.
+ * The captain's ask, with their later plan for one level on every card: a
+ * computer notifies for Urgent and High cards, for every card or for none, as
+ * Settings chooses, and only an Urgent one plays a sound.
  */
 describe("which cards this computer notifies for", () => {
   const decision: Card = {
@@ -81,11 +82,11 @@ describe("which cards this computer notifies for", () => {
     };
   }
 
-  it("posts priority cards alone, with sound, until the person chooses", () => {
+  it("posts an Urgent card with sound and no Normal one until the person chooses", () => {
     expect(computer().day()).toEqual([["incident", true]]);
   });
 
-  it("posts every card and answered reply for Every card, with sound for the priority card alone", () => {
+  it("posts every card and answered reply for Every card, with sound for the Urgent card alone", () => {
     const { settings, day } = computer();
     settings.setNotifications(true, "every");
     expect(day()).toEqual([
@@ -119,6 +120,24 @@ describe("which cards this computer notifies for", () => {
     expect(arrive()).toEqual([]);
   });
 
+  // The same plan: a card that ended is Normal, whatever mark its author had put on it.
+  it("posts an ended card that was Urgent under Every card alone, without sound", () => {
+    const { settings, notifier, posted } = computer();
+    const ended: Card = {
+      ...incident,
+      ended: { by: "host", at: 2, line: "The engine is back, so nothing was done.", note: true },
+    };
+    const arrive = () => {
+      posted.length = 0;
+      notifier.observe([]);
+      notifier.observe([ended]);
+      return [...posted];
+    };
+    expect(arrive()).toEqual([]);
+    settings.setNotifications(true, "every");
+    expect(arrive()).toEqual([["incident", false]]);
+  });
+
   /** A real secret use's approval card, as the app raises it while a crewmate waits on it. */
   async function approvalCard(): Promise<Card> {
     const secrets = fixture();
@@ -131,8 +150,8 @@ describe("which cards this computer notifies for", () => {
   }
 
   // A review after a sync found the computer quiet for a secret approval under
-  // Priority cards only, while the phone is pushed one at once (docs/phone-push.md).
-  it("posts a secret approval without sound under Priority cards only and Every card, and nothing when off", async () => {
+  // its narrower choice, while the phone is pushed one at once (docs/phone-push.md).
+  it("posts a secret approval without sound under Urgent and High cards and under Every card, and nothing when off", async () => {
     const approval = await approvalCard();
     const { settings, notifier, posted } = computer();
     const arrives = () => {

@@ -13,8 +13,19 @@ import { LABEL_GAP, ROW_GAP } from "../../settings/settingRows";
 import { useShellStore } from "../store";
 import "../../settings/secrets.css";
 
-function TpmStep({ id, computer, user }: Pick<RestartLock, "id" | "computer"> & { user: string }) {
-  const [result, setResult] = useState<"manual" | "granted" | null>(null);
+type TpmResult = "manual" | "granted";
+
+function TpmStep({
+  id,
+  computer,
+  user,
+  result,
+  setResult,
+}: Pick<RestartLock, "id" | "computer"> & {
+  user: string;
+  result: TpmResult | undefined;
+  setResult: (result: TpmResult) => void;
+}) {
   if (result === "granted") return <div role="status">{m.secretsSealGranted({ computer })}</div>;
   return (
     <>
@@ -48,11 +59,20 @@ export function RestartLockCard({ lock, onDrawn }: { lock: RestartLock; onDrawn:
   const mac = useShellStore((s) => s.thisMac);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const user = lock.setup?.kind === "tss" ? lock.setup.user : undefined;
+  const [tpm, setTpm] = useState<{ step: string; result: TpmResult } | null>(null);
+  const tpmStep = `${lock.id}:${user}`;
+  const tpmResult = tpm?.step === tpmStep ? tpm.result : undefined;
+  const drawsTpm = user !== undefined && !changesOff(mac) && !(isView(mac) && mac.controlOff);
+  const opens = lock.seal !== "no-copy" && lock.seal !== "unavailable";
+  const takesPassword = opens && lock.takesPassword && !(isView(mac) && changesOff(mac));
+  // Like any card, it is a decision only while something on it can be pressed.
+  const asks = takesPassword || (drawsTpm && !tpmResult);
   useEffect(onDrawn, [onDrawn]);
   return (
     <ResponseCard
-      kind="decision"
-      level="high"
+      kind={asks ? "decision" : "note"}
+      level={asks ? "high" : "normal"}
       title={m.secretsRestartTitle({ computer })}
       width="100%"
       minHeight={0}
@@ -77,17 +97,19 @@ export function RestartLockCard({ lock, onDrawn }: { lock: RestartLock; onDrawn:
         {lock.setup?.kind === "restart" && (
           <div role="status">{m.secretsSealGranted({ computer })}</div>
         )}
-        {lock.setup?.kind === "tss" && !changesOff(mac) && !(isView(mac) && mac.controlOff) && (
+        {drawsTpm && (
           <TpmStep
-            key={`${lock.id}:${lock.setup.user}`}
+            key={tpmStep}
             id={lock.id}
             computer={computer}
-            user={lock.setup.user}
+            user={user}
+            result={tpmResult}
+            setResult={(result) => setTpm({ step: tpmStep, result })}
           />
         )}
-        {lock.seal === "no-copy" || lock.seal === "unavailable" ? null : !lock.takesPassword ? (
+        {!opens ? null : !lock.takesPassword ? (
           <div>{m.secretsRestartThere({ computer })}</div>
-        ) : isView(mac) && changesOff(mac) ? (
+        ) : !takesPassword && isView(mac) ? (
           <div role="status">{changesOffWords(mac)}</div>
         ) : (
           <>

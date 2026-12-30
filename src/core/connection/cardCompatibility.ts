@@ -1002,6 +1002,19 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
   );
 }
 
+/** An answer to a request with each open card in it as this view reads one, as a push sends it. */
+export function cardAnswerFor(channel: string, value: unknown, reads: CardReads): unknown {
+  if (channel === "inf:cards:list") return legacyCardSnapshot(value, reads);
+  if (channel === "inf:cards:places") {
+    const placed = value as { rows: unknown };
+    return { ...placed, rows: legacyCardSnapshot(placed.rows, reads) };
+  }
+  // A card that left the stack answers with how it ended, in a past card's own shape.
+  if (channel === "inf:cards:show" && !(value as { ending?: unknown }).ending)
+    return (legacyCardSnapshot([value], reads) as unknown[])[0];
+  return value;
+}
+
 function readsEveryCardField(reads: CardReads): boolean {
   return (
     reads.updates &&

@@ -918,6 +918,23 @@ describe("CardNotifier and an ended card", () => {
     ]);
   });
 
+  // The captain's plan for one level on every card: a card that ended asks nothing of them, so it
+  // is Normal, though it keeps its author's urgent mark for its place in the stack.
+  it("says Ended and alerts as Normal for one its author had marked Urgent", () => {
+    const { instance, show } = notifier();
+    instance.observe([{ ...card({ id: "charts" }), priorityCard: true, level: "urgent" }]);
+    show.mockClear();
+    instance.observe([{ ...ended("charts", { note: true }), priorityCard: true }]);
+    expect(show.mock.calls.map(([notice]) => notice)).toEqual([
+      {
+        kind: "card",
+        cardId: "charts",
+        title: "Ended",
+        body: "A note\nINF-12 was dropped before you answered, so nothing here was done.",
+      },
+    ]);
+  });
+
   it("stays quiet for one found at start, and for one that ended in front of them", () => {
     const found = notifier();
     found.instance.observe([ended("charts", { note: true })]);

@@ -69,6 +69,22 @@ test("a Mac that refuses notifications is named beside the choice, which leads t
       await expect(refused).toBeVisible();
     });
 
+    // The captain's plan for one level on every card keeps two choices beside
+    // Off, and every feature works from the keyboard (docs/keyboard.md).
+    await test.step("an arrow key changes which cards notify, and the change is saved", async () => {
+      const saved = () => page.evaluate(() => window.infinitary.settings.getNotificationCards());
+      await focusOn(choice(m.settingsGeneralNotifyEvery()));
+      await page.keyboard.press("ArrowLeft");
+      await expect(choice(m.settingsGeneralNotifyUrgentHigh())).toBeChecked();
+      await expect.poll(saved).toEqual({ enabled: true, cards: "priority" });
+      // The choice is disabled while it saves, which drops its focus.
+      await expect(choice(m.settingsGeneralNotifyUrgentHigh())).toBeEnabled();
+      await focusOn(choice(m.settingsGeneralNotifyUrgentHigh()));
+      await page.keyboard.press("ArrowRight");
+      await expect(choice(m.settingsGeneralNotifyEvery())).toBeChecked();
+      await expect.poll(saved).toEqual({ enabled: true, cards: "every" });
+    });
+
     await test.step("turned on in System Settings, the line goes as the window comes back", async () => {
       await setMacAnswer(launched, "0");
       await returnToWindow(page);

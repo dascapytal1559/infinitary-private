@@ -22,7 +22,9 @@ import { showCard, shownCard, stageAtRest } from "./stack";
 // The captain's approved plan for one level on every card: a card reads
 // Decision or Note, the chevrons beside it say Urgent or High, "Urgent first;
 // High ahead of Normal inside its kind", and Attention and the Urgent chip
-// stop being labels.
+// stop being labels. A kind is one of the stack's bands (`cardPriority`): the
+// app's decisions, an agent's, the app's notes, an agent's. So the app's Normal
+// card stays ahead of an agent's High one of the same label.
 
 type Seed = {
   readonly id: string;
@@ -41,7 +43,9 @@ const SIGN_IN = "Sign in to the website host again";
 const SEARCH = "Approve the search plan";
 const THEME = "Which docs theme should ship?";
 const PROJECT = "Set up the harbour project?";
-const EXPORT = "The export you asked to hear about is ready";
+const MERGED = "The harbour page is merged";
+const EXPORT =
+  "The export you asked to hear about is ready, with every recording from the harbour cameras since the spring";
 const INDEX = "The search index is built";
 
 const seeds: readonly Seed[] = [
@@ -50,6 +54,7 @@ const seeds: readonly Seed[] = [
   { id: "card-project-setup-harbour", title: PROJECT, author: "host", asks: true, ago: 40 },
   { id: "card-auth-website", title: SIGN_IN, author: "host", asks: true, ago: 30 },
   { id: "card-search", title: SEARCH, task: ["Plan the search page", 1], asks: true, ago: 20 },
+  { id: "card-landed-harbour", title: MERGED, author: "host", ago: 15 },
   {
     id: "card-export",
     title: EXPORT,
@@ -88,8 +93,8 @@ function seed(userDataDir: string): void {
       meta: author,
       ...(taskId ? { taskId } : {}),
       ...row.mark,
-      // As the host raises them (`cardPriority`): an app card 40, a decision 30, a note 15.
-      priority: author === "host" ? 40 : row.asks ? 30 : 15,
+      // As the host raises them (`cardPriority`): the app's decision 40 and note 25, an agent's 30 and 15.
+      priority: author === "host" ? (row.asks ? 40 : 25) : row.asks ? 30 : 15,
       status: "ready",
       actions: row.asks
         ? [
@@ -142,6 +147,7 @@ const DRAWN: readonly (readonly [title: string, reads: string])[] = [
   [PROJECT, "Decision"],
   [SEARCH, "Decision High 1"],
   [THEME, "Decision"],
+  [MERGED, "Note"],
   [EXPORT, "Note High 1"],
   // A note about a high task asks nothing, so it takes no level from it.
   [INDEX, "Note"],
@@ -217,17 +223,26 @@ test("every card reads Decision or Note with its level in chevrons, Urgent first
     });
 
     // Last, since pairing opens Settings, which takes a row in the list.
-    await test.step("the phone layout's card head draws the same", async () => {
+    await test.step("the phone layout's card head draws the same, and the narrowest phone keeps both marks whole over a long title", async () => {
       const tab = await browser.newPage({
         viewport: { width: 375, height: 812 },
         hasTouch: true,
         isMobile: true,
       });
       await pairTab(page, tab);
-      for (const [title, reads] of [DRAWN[0], DRAWN[5]] as typeof DRAWN) {
+      for (const title of [PRICE, EXPORT]) {
         await showCard(tab, title);
         await stageAtRest(tab);
-        expect(await drawn(shownCard(tab, title)), title).toBe(reads);
+        expect(await drawn(shownCard(tab, title)), title).toBe(
+          new Map(DRAWN.map(([name, reads]) => [name, reads])).get(title),
+        );
+      }
+      await tab.setViewportSize({ width: 320, height: 568 });
+      await stageAtRest(tab);
+      const head = shownCard(tab, EXPORT);
+      for (const part of [head.getByText(/^Note$/i).first(), head.locator("[data-card-level]")]) {
+        await expect(part).toBeInViewport({ ratio: 1 });
+        expect(await part.evaluate((it) => it.scrollWidth <= it.clientWidth + 1)).toBe(true);
       }
       await tab.close();
     });

@@ -62,7 +62,7 @@ export abstract class ForkSettingsRows {
   }
 
   /**
-   * On or off, and which cards notify while on: priority cards alone unless
+   * On or off, and which cards notify while on: Urgent and High cards unless
    * the person chose every card. Two keys, so a switch turned off before the
    * choice existed stays off.
    */
