@@ -1,6 +1,6 @@
 The body of a task's record card.
 Its top row is the status pill, the reason beside it, and the task key, then the shared minimize minus; the title sits alone beneath at `--text-lg`, the decision card's title size.
-The pill uses the shared eight-state task mark and word (`components/now/NowPanel`, Shared task status).
+The pill uses the shared task mark, then the stage and the status word, `Check · Waiting on you` (`components/now/NowPanel`, Shared task status).
 The whole pill tints for Waiting on you (`accent`) or Interrupted/failed Dropped (`danger`); its mark never changes because of tint.
 The key gives way (ellipsis).
 While the record is first read the pill reads Loading alone.
@@ -191,7 +191,7 @@ Its label is `Timeline`, with no count, and it sits between Info and Cards; it s
 It opens on one line: the whole in mono `--fg-1` and words in `--text-sm` `--fg-3` (`3h 12m from created to closed`, or `from created to now, still open`), with the start and end times in mono `--fg-3` `--text-xs` at the clock's two ends, above the tracks (`9:05 AM`, with the date too when the whole passes a day).
 Then one row per lane in this fixed order: Working, Checks, Review, Waiting on you, Waiting on other work, Waiting for Start, Waiting in line, Merging, Nothing recorded.
 A row is a 148px label in `--text-sm` `--fg-2` that wraps rather than cuts short, a 10px track on `--bg-1`, sunk into the card's `--bg-2`, with `--radius-s` spanning the clock, and the lane's total in mono `--fg-2`, right-aligned in 72px.
-Each stretch is a bar on the track at its place on the clock, at least 2px wide, in the color the task mark gives that state: solid `--warn` for Working, `--warn` hatched for Checks and Review, whose word is Working too, and solid `--accent` for Waiting on you.
+Each stretch is a bar on the track at its place on the clock, at least 2px wide, Working and Waiting on you in the color the task mark gives them: solid `--warn` for Working, `--warn` hatched for Checks and Review, whose word is Working too, and solid `--accent` for Waiting on you.
 `--fg-3` marks the three waits before a start (Waiting on other work, Waiting for Start and Waiting in line), `--accent-dim` outlined 1px inside in `--accent` marks Merging and a dashed `--line-2` outline marks Nothing recorded; lanes may overlap, so bars in two rows can share a moment.
 An empty lane keeps its row, its track bare and its total `0m`.
 The rows are one list and one Tab stop: ↑ and ↓ move between lanes, Home and End to the ends, a hovered lane's row lifts to `--bg-3`, and the focused or hovered lane lists its stretches under the clock in `--text-xs` mono `--fg-3` (`9:05 AM to 9:40 AM, 35m`).

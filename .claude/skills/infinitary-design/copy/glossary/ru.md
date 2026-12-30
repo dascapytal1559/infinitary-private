@@ -61,6 +61,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | brief (a crewmate's) | постановка задачи | Kept apart from "задание", a job. |
 | bring up to date | обновить, привести в актуальное состояние | Replaces rebase and conflict; "расходится с более новой работой" says what happened. |
 | browser (a web browser paired with the first mate) | браузер | The button that pairs one is «Управлять из веб-браузера», the feature's one name. |
+| Build (a task's stage) | Реализация | The work itself, as a noun; a review of it or its checks is Check. |
 | built in place | собрано прямо в папке | Says where the work happened without "in place" jargon. |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | отметка кеша | |
 | Calendar, Drive, Docs, Sheets (Google's products) | Календарь, Диск, Документы, Таблицы | Google's own Russian names; Gmail stays Gmail. |
@@ -76,6 +77,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | certificate | сертификат | "Сертификат ЦС" for an organization certificate. |
 | certificate log (public, where certificates are recorded) | журнал сертификатов | "публичные журналы сертификатов". |
 | Chat (card button) | Чат | Pages name it as the button shows. |
+| Check (a task's stage) | Проверка | Its checks or a review began. |
 | CI's queue (where a check run waits) | очередь своей CI | As the app says it: «ждёт в очереди своей CI»; CI is feminine. |
 | claim (recorded claim) | утверждение | "Записанное утверждение" |
 | clipboard | буфер обмена | Where Copy value puts a secret's value. |
@@ -239,6 +241,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | phone | телефон | |
 | picture | изображение | |
 | pin / unpin (a task) | закрепить / открепить | |
+| Plan (a task's stage) | План | Work that delivers an answer. |
 | plan (a task's steps) | план | |
 | plan (subscription) | тариф | Kept apart from a task's "план". |
 | planner / executor (the two models an Antigravity Orchestrator model pairs) | планировщик / исполнитель | Masculine. |
@@ -308,6 +311,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | session (a provider's allowance window, such as Claude's five hours) | сеанс | "лимит на сеанс"; never сессия, and never for a conversation. |
 | Settings | Настройки | Plural, so "Настройки открыты". |
 | Sharing (Settings section) | Общий доступ | As macOS Russian names Sharing. |
+| Shipped (a task's stage) | Сдана | A finished task's stage; its status word stays Done. |
 | sign (a commit), signing key | подписать, ключ для подписи | "подписанные коммиты". |
 | sign-in / sign in | вход / войти | "войти снова". |
 | skills (an agent's) | навыки | |

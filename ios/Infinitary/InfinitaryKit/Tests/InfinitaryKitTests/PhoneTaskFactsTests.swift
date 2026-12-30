@@ -8,7 +8,7 @@ struct PhoneTaskFactsTests {
     private struct Fixture: Decodable { let now: Double; let modelNames: [String: String]; let cases: [Case] }
     private struct Case: Decodable { let name: String; let row: PhoneTask; let facts: Facts }
     private struct Status: Decodable {
-        let mark: String; let word: String; let reason: String
+        let mark: String; let word: String; let reason: String; let stage: String; let who: String
         let outOfReach: Bool?; let wait: String?; let since: Double?; let waitsOn: [String]?
     }
     private struct Now: Decodable { let text: String; let at: Double }
@@ -32,10 +32,12 @@ struct PhoneTaskFactsTests {
         /// INF-2528, the captain's direction B: the summary's footer says the checks as one state with its time.
         let checksStateWords: String?
         let planWords: PlanWords?; let planDots: [PlanDot]?
+        /// INF-1395's approved plan: the record's pill, the stage's name before the status word.
+        let pillWords: String
 
         enum CodingKeys: String, CodingKey {
             case key, title, label, status, now, plan, model, tier, reasoningWords, reason, delivery, priority, nowAge, planAge,
-                 checksWords, checksAgo, checksStateWords, planWords, planDots
+                 checksWords, checksAgo, checksStateWords, planWords, planDots, pillWords
         }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -59,6 +61,7 @@ struct PhoneTaskFactsTests {
             checksStateWords = try c.decodeIfPresent(String.self, forKey: .checksStateWords)
             planWords = try c.decodeIfPresent(PlanWords.self, forKey: .planWords)
             planDots = try c.decodeIfPresent([PlanDot].self, forKey: .planDots)
+            pillWords = try c.decode(String.self, forKey: .pillWords)
         }
     }
 
@@ -110,6 +113,9 @@ struct PhoneTaskFactsTests {
             #expect(facts.status.word == want.status.word, named)
             #expect(facts.status.reason == want.status.reason, named)
             #expect(facts.status.label == want.label, named)
+            #expect(facts.status.pillWords == want.pillWords, named)
+            #expect(facts.status.stage == want.status.stage, named)
+            #expect(facts.status.who == want.status.who, named)
             #expect(facts.status.outOfReach == (want.status.outOfReach ?? false), named)
             #expect(facts.status.wait == want.status.wait, named)
             #expect(facts.status.since == want.status.since, named)

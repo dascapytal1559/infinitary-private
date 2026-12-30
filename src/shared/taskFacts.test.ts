@@ -186,7 +186,13 @@ describe("the shared task facts", () => {
     );
     expect(facts).toEqual({
       key: "SCR-3",
-      status: { mark: "idle", word: "Idle", reason: "Waiting for checks" },
+      status: {
+        mark: "idle",
+        word: "Idle",
+        reason: "Waiting for checks",
+        stage: "build",
+        who: "rest",
+      },
       title: "Speed up the first paint",
       // Not the crewmate's own newest words: the opened pull request is newer.
       now: { text: "Opened pull request #612.", at: now - 120_000 },

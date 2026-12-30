@@ -52,6 +52,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | bring up to date | cập nhật | Replaces rebase and conflict; "không thể cập nhật". |
 | browser | trình duyệt | |
 | budget (an account's spending budget) | ngân sách, ngân sách chi tiêu | An amount in US dollars per day, week or month; kept apart from "hạn mức" (a plan's allowance) and "giới hạn chi phí". |
+| Build (a task's stage) | Triển khai | The work itself, as a noun; a review of it or its checks is Check. |
 | builder (the crewmate whose change a review reads) | người xây dựng | The crewmate whose change a review reads; "nhà cung cấp của người xây dựng". |
 | built in place | xây dựng tại chỗ | |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | dấu bộ nhớ đệm | |
@@ -66,6 +67,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | certificate (the HTTPS certificate Tailscale gives a computer's name) | chứng chỉ | "chứng chỉ HTTPS", as the Tailscale rows already say. |
 | certificate log (public, where certificates are recorded) | nhật ký chứng chỉ | "nhật ký chứng chỉ công khai". |
 | Chat (card button) | Trò chuyện | A verb, as buttons are ("nhấn **Trò chuyện**"); pages name it as the button shows. |
+| Check (a task's stage) | Kiểm tra | Its checks or a review began. |
 | checksum | mã kiểm tra | "mã kiểm tra SHA-256". |
 | CI's queue (where a check run waits) | hàng đợi CI | As the app says it: “đang chờ trong hàng đợi CI”. |
 | claim (a recorded relationship) | nhận định | "Đã ghi nhận nhận định". |
@@ -223,6 +225,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | phone | điện thoại | |
 | picture | ảnh | |
 | plan | gói | The word on a subscription bill. |
+| Plan (a task's stage) | Kế hoạch | Work that delivers an answer. |
 | planner / executor (the two models an Antigravity Orchestrator model pairs) | mô hình lập kế hoạch / mô hình thực thi | Said as models, since both are models. |
 | plugin, extension (never said) | bảng | |
 | Point at | Chỉ vào | The button; "chỉ vào đó" in a sentence. |
@@ -295,6 +298,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | server, address (a custom API's) | máy chủ, địa chỉ | Said only where English names the person's own server and its address. |
 | session, transcript (never said) | cuộc trò chuyện | |
 | Settings | Cài đặt | Follows Apple's Vietnamese; macOS's own is "Cài đặt hệ thống". |
+| Shipped (a task's stage) | Đã bàn giao | A finished task's stage; its status word stays Done. |
 | sign (a commit), signing key | ký, khóa ký | "commit đã ký". |
 | sign in / sign in again | đăng nhập / đăng nhập lại | |
 | sign-in | đăng nhập | "tài khoản đăng nhập GitHub của bạn", "đăng nhập {place} của ứng dụng". |

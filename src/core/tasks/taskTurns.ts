@@ -253,6 +253,11 @@ export class TaskTurns {
     return this.writer.events.latestAtOfKinds(id, STEP_KINDS);
   }
 
+  /** Whether its checks were ever read or a review of it ever recorded: both stay said by a later version. */
+  checkedOnce(id: string): boolean {
+    return this.writer.events.everOfKinds(id, ["ci", "review"]);
+  }
+
   /** The ends of its turns after a moment, newest first, and the one before them. */
   turnEndsSince(id: string, since: number): TurnEnd[] {
     return this.writer.events.turnEndsSince(id, since);

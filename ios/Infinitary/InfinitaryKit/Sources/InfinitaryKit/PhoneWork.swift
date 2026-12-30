@@ -182,6 +182,9 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     /// or on a plan answered with parts still open (`taskViewSchema.partsStatus`): its status word follows them.
     /// Absent on every other task and from an older Mac.
     public let partsStatus: String?
+    /// Where its own work stands while it is open (`taskViewSchema.workStage`): plan, start, build or check. Absent once
+    /// it closed and from an older Mac.
+    public let workStage: String?
     public let startNotice: StartNotice?
     public struct StartNotice: Decodable, Sendable { public let reason: String; public let retries: Bool? }
     public let waitingCardMerges: Bool?
@@ -200,7 +203,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public let activityLog: [ActivityRow]?
     public let said: ActionLine?
     public let reasoning: Reasoning?
-    /// INF-1517: a card of this task put aside on the Mac, set only by `PhoneBoard.presenting`, as the Mac's own
+    /// INF-1517: a card of this task put aside on the Mac, set only by `presenting`, as the Mac's own
     /// `presentTask` (src/shared/taskWaiting.ts) sets it for presentation alone.
     public internal(set) var minimizedCardId: String?
     /// INF-2928 piece 1: what the Mac's Tasks rows read beyond the facts above (src/panels/now/rows.ts), each optional so
@@ -258,10 +261,10 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public let deliverable: String?
     /// Its parts, each as its Tasks row reads it, in the order they were filed (`taskDetailSchema.parts`); absent on a
     /// task with none, and from an older Mac. The record's attention sentence reads what its open parts are doing.
-    public let parts: [PhoneTask]?
+    public internal(set) var parts: [PhoneTask]?
     /// The open work under its finished parts, each as its Tasks row reads it (`taskDetailSchema.partsUnderFinished`);
     /// absent when there is none, and from an older Mac. The attention sentence counts it beside the open parts.
-    public let partsUnderFinished: [PhoneTask]?
+    public internal(set) var partsUnderFinished: [PhoneTask]?
     /// Where the task's time went, worked out by the computer at this read (`taskDetailSchema.time`), kept as sent so a
     /// shape the phone cannot read leaves out only the Timeline tab; absent from a computer on an older app.
     public let time: PhoneJSON?
@@ -329,6 +332,38 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     /// The task's own browser on its Mac; the record reads only whether the captain holds it.
     public struct Browser: Decodable, Sendable { public let state: String; public let control: String? }
     public var canSteer: Bool { status == "active" && startedAt != nil }
+    /// The cards `cardPutAside` reads, picked out once for a whole board.
+    static func readsAside(_ cards: [PhoneCard]) -> [PhoneCard] {
+        cards.filter { !$0.isPast && ($0.minimized || $0.awaiting == "answer") }
+    }
+    /// The Mac's `withPutAsideCard` rule (src/shared/taskWaiting.ts, docs/task-record.md "Minimized cards in Tasks"): the
+    /// card of this task put aside, which lists it under Waiting on you, unless the task is active and its author still
+    /// works or owes the card an answer, or the card is a merge card whose Merge is held (`PhoneCard.mergeHeld`).
+    /// Presentation only; the card stays minimized until a row brings it back. Of several, the one the task asks with,
+    /// which is named while the author works too: the task waits on the captain either way, and it draws no ring.
+    func cardPutAside(_ cards: [PhoneCard]) -> String? {
+        let associated = { (card: PhoneCard) in card.taskID == id || card.id == waitingCardId }
+        guard cards.contains(where: associated) else { return nil }
+        let authorWorking = status == "active" && (workPosture?.state == "active"
+            || (workPosture == nil && activity == "running")
+            || cards.contains { associated($0) && $0.awaiting == "answer" })
+        let aside = cards.filter { $0.minimized && associated($0) && !$0.mergeHeld }
+        var asks = self
+        asks.minimizedCardId = nil
+        let asking = authorWorking && (asks.heldStep || asks.putOffStep) ? nil : askingCardId
+        return (aside.first { $0.id == asking } ?? (authorWorking ? nil : aside.first))?.id
+    }
+    /// The Mac's `askingCardOf` (src/shared/taskPresentation.ts): the card the task reads Waiting on you for.
+    var askingCardId: String? { requiredAction?.cardId ?? answerNoteId ?? waitingCardId }
+    /// The task with its card put aside, and each task its record lists with theirs (the Mac's `presentDetail`): a
+    /// record is read raw, so without this a card put aside would ask again each time the record refreshes.
+    public func presenting(_ cards: [PhoneCard]) -> PhoneTask {
+        var task = self
+        task.minimizedCardId = cardPutAside(Self.readsAside(cards))
+        task.parts = parts?.map { $0.presenting(cards) }
+        task.partsUnderFinished = partsUnderFinished?.map { $0.presenting(cards) }
+        return task
+    }
     /// The Mac's `nowGroupOf` (src/shared/nowPanel.ts) through its generated table. A note's answer, like a card put
     /// aside, lists under Waiting on you whatever the task's state, as the table's minimized input does; a step whose
     /// card is still held on its waits lists under Queued, and one put off under Backlog.
@@ -364,7 +399,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public struct WayBack: Decodable, Sendable { public let kind: String; public let event: String?; public let work: [String]?; public let tag: String? }
     /// A run from the step's card still out (`requiredActionStatusSchema.opened`); absent from an older home.
     public struct Opened: Decodable, Sendable { public let password: Bool? }
-    public struct RequiredAction: Decodable, Sendable { public let state: String?; public let result: String?; public let wayBack: WayBack?; public let opened: Opened? }
+    public struct RequiredAction: Decodable, Sendable { public let cardId: String?; public let state: String?; public let result: String?; public let wayBack: WayBack?; public let opened: Opened? }
     public var state: String {
         if status == "done" { return PhoneMessages.phoneWorkStateDone() }
         if status == "dropped" { return PhoneMessages.phoneWorkStateDropped() }
@@ -600,20 +635,14 @@ public struct PhoneBoard: Decodable, Sendable {
                           at: readAt, closedLeftOut: leaving(gone))
     }
 
-    /// INF-1517: the Mac's `presentTask` rule (src/shared/taskWaiting.ts, docs/task-record.md "Minimized cards in
-    /// Tasks") for a card put aside: its task lists under Waiting on you, unless the task is active and its author still
-    /// works or owes the card an answer, or the card is a merge card whose Merge is held (`PhoneCard.mergeHeld`).
-    /// Presentation only; the card stays minimized until a row brings it back.
+    /// INF-1517: the board with each task's card put aside (`PhoneTask.cardPutAside`), for a list or a count.
     public func presenting(_ cards: [PhoneCard]) -> PhoneBoard {
+        let read = PhoneTask.readsAside(cards)
         var board = self
-        board.tasks = tasks.map { task in
-            let associated = { (card: PhoneCard) in card.taskID == task.id || card.id == task.waitingCardId }
-            let authorWorking = task.status == "active" && (task.workPosture?.state == "active"
-                || (task.workPosture == nil && task.activity == "running")
-                || cards.contains { associated($0) && $0.awaiting == "answer" })
-            var shown = task
-            shown.minimizedCardId = authorWorking ? nil : cards.first { $0.minimized && associated($0) && !$0.mergeHeld }?.id
-            return shown
+        // Home reads this at every push, so a row whose card stands as it did is never written.
+        for (index, task) in tasks.enumerated() {
+            let aside = task.cardPutAside(read)
+            if aside != task.minimizedCardId { board.tasks[index].minimizedCardId = aside }
         }
         return board
     }

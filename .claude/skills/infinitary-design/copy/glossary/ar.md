@@ -55,6 +55,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | branch | فرع | "الفرع الرئيسي" for the main branch. |
 | bring up to date | تحديثه بآخر التغييرات | Said in place of rebase; neither rebase nor conflict is named as a term. |
 | browser (a web browser paired with the first mate) | متصفح | The button that pairs one is التحكم من متصفح ويب, the feature's one name. |
+| Build (a task's stage) | تنفيذ | The work itself, as a noun; a review of it or its checks is Check. |
 | builder (the crewmate whose change a review reads) | من بنى التغيير | The crewmate whose change a review reads; "مزوّد من بنى التغيير". |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | علامة الذاكرة المؤقتة | |
 | Calendar, Drive, Docs, Sheets (Google's products) | التقويم، Drive، المستندات، جداول البيانات | Google's own Arabic names, short in a list; Gmail stays Gmail. |
@@ -69,6 +70,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | certificate | شهادة | "شهادة CA" for an organization certificate. |
 | certificate log (public, where certificates are recorded) | سجل الشهادات | "سجلات الشهادات العامة". |
 | Chat (card button) | محادثة | The button that sends a card's field as a reply without a choice; pages name it as the button shows. |
+| Check (a task's stage) | فحص | Its checks or a review began. |
 | CI's queue (where a check run waits) | طابور CI | As the app says it: "بانتظار دوره في طابور CI"; "منذ 40 د" for how long. |
 | claim (recorded claim) | ادعاء | "ادعاء مسجّل". |
 | clipboard | الحافظة | Where Copy value puts a secret's value. |
@@ -227,6 +229,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | phone | هاتف | |
 | pin / unpin (a task) | تثبيت / إلغاء التثبيت | |
 | plan (a task's plan) | خطة | |
+| Plan (a task's stage) | خطة | Work that delivers an answer. |
 | plan (what the person subscribes to) | باقة | Kept apart from a task's "خطة" so one word never names two things. |
 | planner / executor (the two models an Antigravity Orchestrator model pairs) | مخطِّط / منفِّذ | Antigravity's own parts, never a task's "خطة". |
 | plugin, extension (never said) | لوحة | |
@@ -294,6 +297,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | session, transcript (never said) | المحادثة | |
 | Set by your organization (Settings → General) | مضبوط من مؤسستك |  |
 | Settings | الإعدادات | |
+| Shipped (a task's stage) | سُلّمت | A finished task's stage; its status word stays Done. |
 | sign (a commit), signing key | توقيع، مفتاح التوقيع | "إيداعات موقّعة"; never "تسجيل الدخول", which is signing in. |
 | sign-in / sign in | تسجيل الدخول / سجّل الدخول | The usual Arabic interface words. |
 | skill (a runbook's, for crewmates) | مهارة | Plural "المهارات", as the Runbooks examples already say. |

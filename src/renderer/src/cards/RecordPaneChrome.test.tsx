@@ -38,7 +38,13 @@ function rendered(props: {
       {...(props.startInFlight !== undefined ? { startInFlight: props.startInFlight } : {})}
       reading={
         props.reading === undefined
-          ? { mark: "idle", word: "Idle", reason: "Waiting for checks" }
+          ? {
+              mark: "idle",
+              word: "Idle",
+              reason: "Waiting for checks",
+              stage: "build",
+              who: "rest",
+            }
           : props.reading
       }
       taskKey={props.taskKey === undefined ? "FI3-84" : props.taskKey}
@@ -104,9 +110,17 @@ describe("task record chrome", () => {
     const idle = rendered({});
     expect(marked(idle, "data-task-mark")?.attribs?.["data-task-mark"]).toBe("idle");
     expect(textOf(marked(idle, "data-record-status-reason"))).toBe("Waiting for checks");
+    // INF-1395's approved plan, part stage-marks-app: the pill names the stage before the status.
+    expect(textOf(marked(idle, "data-record-status"))).toBe("Build · Idle");
     const waiting = rendered({
       pillTone: "accent",
-      reading: { mark: "waiting", word: "Waiting on you", reason: "A decision card is ready" },
+      reading: {
+        mark: "waiting",
+        word: "Waiting on you",
+        reason: "A decision card is ready",
+        stage: "plan",
+        who: "you",
+      },
     });
     expect(marked(waiting, "data-task-mark")?.attribs?.["data-task-mark"]).toBe("waiting");
   });
@@ -117,7 +131,13 @@ describe("task record chrome", () => {
     for (const language of ["en", "de", "ja"]) {
       const start = inLanguage(language, () => recordStartOf(slow, 20_000));
       const root = rendered({
-        reading: { mark: "starting", word: "Starting", reason: start.reason ?? "" },
+        reading: {
+          mark: "starting",
+          word: "Starting",
+          reason: start.reason ?? "",
+          stage: "build",
+          who: "rest",
+        },
         startInFlight: start.inFlight,
       });
       expect(textOf(marked(root, "data-record-status-reason"))).toBe(start.reason);

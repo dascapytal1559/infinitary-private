@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-task-marks-as-stages",
+      "kind": "improvement",
+      "title": "Task marks show how far a task has come",
+      "body": "A task's mark is now a pie that fills from the backlog to shipped, and its color says who has it: blue is you, orange is a crewmate at work, grey is a wait. A record names the stage before the status, on your computer, iPhone and iPad.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

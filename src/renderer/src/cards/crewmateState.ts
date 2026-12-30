@@ -27,21 +27,32 @@ export function crewStateOf(detail: TaskDetail, live: CrewLive | null): CrewStat
 }
 
 /**
- * The status line's task mark and words; none on a closed task. Read from the
+ * The status line's task mark and words; none on a closed task. The shape is
+ * the task's stage, as every mark of it draws; the color is read from the
  * crewmate's state, never from the pill's reading: a card can be up while the
- * turn still runs, and the mark must say what the words beside it say. The
- * task mark has no shape for a pause, so a paused crewmate shows Idle's.
+ * turn still runs, and the mark must say what the words beside it say. A
+ * paused crewmate's is Idle's grey. Waiting on a card the captain put aside
+ * draws no ring, as the pill's does.
  */
-export function crewMarkOf(state: CrewState): TaskStatusReading | null {
+export function crewMarkOf(
+  state: CrewState,
+  { stage, who }: Pick<TaskStatusReading, "stage" | "who">,
+): TaskStatusReading | null {
   switch (state) {
     case "working":
-      return { mark: "working", word: WORDS.working, reason: "" };
+      return { mark: "working", word: WORDS.working, reason: "", stage, who: "crew" };
     case "waiting":
-      return { mark: "waiting", word: WORDS.waiting, reason: "" };
+      return {
+        mark: "waiting",
+        word: WORDS.waiting,
+        reason: "",
+        stage,
+        who: who === "aside" ? "aside" : "you",
+      };
     case "paused":
-      return { mark: "idle", word: WORDS.paused, reason: "" };
+      return { mark: "idle", word: WORDS.paused, reason: "", stage, who: "rest" };
     case "idle":
-      return { mark: "idle", word: WORDS.idle, reason: "" };
+      return { mark: "idle", word: WORDS.idle, reason: "", stage, who: "rest" };
     case "closed":
       return null;
   }

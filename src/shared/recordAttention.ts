@@ -331,8 +331,9 @@ export function partsDoTheWork(
  * The status word a backlog parent reads from its open parts: the most
  * pressing among them (INF-6805's plan, piece 2, the captain's answer
  * status_word: parts). A plan answered with its parts filed under it reads
- * them too, rather than a tick, by INF-13436's rule that "the mark reads the
- * same work as the bar". Undefined for any other task, for a parent a
+ * them too, by INF-13436's rule that "the mark reads the same work as the
+ * bar": its word and its mark's color follow the parts, while the mark's
+ * shape stays its own stage, Shipped (`taskStageOf`). Undefined for any other task, for a parent a
  * blocker holds (its blocker leads, as in its sentence), and with no open
  * part. The host sets it as the row's `partsStatus`; each part is read as
  * its own row reads, its own `partsStatus` included, and a finished part is

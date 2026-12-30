@@ -115431,6 +115431,15 @@
                 "toldToWaitSince": {
                   "type": "number"
                 },
+                "workStage": {
+                  "type": "string",
+                  "enum": [
+                    "plan",
+                    "start",
+                    "build",
+                    "check"
+                  ]
+                },
                 "pinnedAt": {
                   "type": "number"
                 },
@@ -118277,6 +118286,15 @@
           "toldToWaitSince": {
             "type": "number"
           },
+          "workStage": {
+            "type": "string",
+            "enum": [
+              "plan",
+              "start",
+              "build",
+              "check"
+            ]
+          },
           "pinnedAt": {
             "type": "number"
           },
@@ -121030,6 +121048,15 @@
                 "toldToWaitSince": {
                   "type": "number"
                 },
+                "workStage": {
+                  "type": "string",
+                  "enum": [
+                    "plan",
+                    "start",
+                    "build",
+                    "check"
+                  ]
+                },
                 "pinnedAt": {
                   "type": "number"
                 },
@@ -123755,6 +123782,15 @@
                 },
                 "toldToWaitSince": {
                   "type": "number"
+                },
+                "workStage": {
+                  "type": "string",
+                  "enum": [
+                    "plan",
+                    "start",
+                    "build",
+                    "check"
+                  ]
                 },
                 "pinnedAt": {
                   "type": "number"
@@ -138715,6 +138751,15 @@
             "toldToWaitSince": {
               "type": "number"
             },
+            "workStage": {
+              "type": "string",
+              "enum": [
+                "plan",
+                "start",
+                "build",
+                "check"
+              ]
+            },
             "pinnedAt": {
               "type": "number"
             },
@@ -141489,6 +141534,15 @@
             },
             "toldToWaitSince": {
               "type": "number"
+            },
+            "workStage": {
+              "type": "string",
+              "enum": [
+                "plan",
+                "start",
+                "build",
+                "check"
+              ]
             },
             "pinnedAt": {
               "type": "number"
@@ -144266,6 +144320,15 @@
                 },
                 "toldToWaitSince": {
                   "type": "number"
+                },
+                "workStage": {
+                  "type": "string",
+                  "enum": [
+                    "plan",
+                    "start",
+                    "build",
+                    "check"
+                  ]
                 },
                 "pinnedAt": {
                   "type": "number"
@@ -230938,6 +231001,15 @@
                 "toldToWaitSince": {
                   "type": "number"
                 },
+                "workStage": {
+                  "type": "string",
+                  "enum": [
+                    "plan",
+                    "start",
+                    "build",
+                    "check"
+                  ]
+                },
                 "pinnedAt": {
                   "type": "number"
                 },
@@ -233734,6 +233806,15 @@
                 },
                 "toldToWaitSince": {
                   "type": "number"
+                },
+                "workStage": {
+                  "type": "string",
+                  "enum": [
+                    "plan",
+                    "start",
+                    "build",
+                    "check"
+                  ]
                 },
                 "pinnedAt": {
                   "type": "number"

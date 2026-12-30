@@ -65,7 +65,8 @@ const CARD_CODE_FILES: ReadonlySet<string> = new Set([
   "batchMoves.ts", "boardDelta.ts", "feedLine.ts", "feedRule.ts", "limitBand.ts", "recordBarRule.ts",
   // The fork's marks on a question's options, and its put-off steps, which count in no wait.
   "cardOptionMarks.ts", "heldStep.ts",
-  "stepWaits.ts", "taskEventKinds.ts", "taskMoves.ts", "taskPresentation.ts", "taskWaiting.ts", "workPostureWords.ts",
+  "stepWaits.ts", "taskEventKinds.ts", "taskMoves.ts", "taskPresentation.ts", "taskStage.ts",
+  "taskWaiting.ts", "workPostureWords.ts",
 ].map((name) => `src/shared/${name}`).concat(
   // The microphone a card's capture opens, and the level its row draws.
   "src/renderer/src/voice/microphone.ts", "src/renderer/src/voice/callLevels.ts",

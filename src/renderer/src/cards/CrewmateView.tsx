@@ -12,6 +12,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { isSafeCardHref } from "@shared/linkify";
 import { browserDriverOf } from "@shared/taskBrowser";
 import { taskFactsOf } from "@shared/taskFacts";
+import type { TaskStatusReading } from "@shared/taskPresentation";
 import type { TaskDetail } from "@shared/tasks";
 import type React from "react";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -159,17 +160,19 @@ function useElapsed(since: number | null | undefined): string | null {
 
 function StatusLine({
   state,
+  task,
   since,
   stopping,
   onStop,
 }: {
   state: CrewState;
+  task: TaskStatusReading;
   since: number | null | undefined;
   stopping: boolean;
   onStop: () => void;
 }) {
   const elapsed = useElapsed(state === "working" ? since : null);
-  const reading = crewMarkOf(state);
+  const reading = crewMarkOf(state, task);
   if (!reading) return null;
   return (
     <div className="fm-crew-status" data-crew-status={state} aria-live="polite">
@@ -608,7 +611,15 @@ export function CrewmateView({
   );
   const composer = (
     <div ref={foot} className="fm-crew-foot">
-      <StatusLine state={state} since={live?.since} stopping={stopping} onStop={interrupt} />
+      {facts && (
+        <StatusLine
+          state={state}
+          task={facts.status}
+          since={live?.since}
+          stopping={stopping}
+          onStop={interrupt}
+        />
+      )}
       {state === "closed" ? (
         <div className="fm-crew-closed" data-crew-closed="">
           {WORDS.closed}

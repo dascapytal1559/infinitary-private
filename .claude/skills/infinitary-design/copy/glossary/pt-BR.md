@@ -46,6 +46,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | bring up to date | atualizar | Replaces rebase and conflict; "não foi possível atualizá-la". |
 | browser | navegador | |
 | budget (an account's spending budget) | orçamento, orçamento de gastos | An amount in US dollars per day, week or month; kept apart from "franquia" (a plan's allowance) and "limite de custo". |
+| Build (a task's stage) | Implementação | The work itself, as a noun; a review of it or its checks is Check. |
 | builder (the crewmate whose change a review reads) | quem construiu a mudança | The crewmate whose change a review reads; "o provedor de quem construiu a mudança". |
 | built in place | feito no local | |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | marca de cache | |
@@ -60,6 +61,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | certificate (the HTTPS certificate Tailscale gives a computer's name) | certificado | "certificado HTTPS", as the Tailscale rows already say. |
 | certificate log (public, where certificates are recorded) | registro de certificados | "registros públicos de certificados". |
 | Chat (card button) | Chat | The established word in Brazilian software; pages name it as the button shows. |
+| Check (a task's stage) | Verificação | Its checks or a review began. |
 | CI's queue (where a check run waits) | fila do seu CI | As the app says it: “aguardando na fila do seu CI”; CI is masculine. |
 | claim (a recorded relationship) | afirmação | "Afirmação registrada". |
 | clipboard | área de transferência | Where Copy value puts a secret's value. |
@@ -207,6 +209,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | phone | celular | The Brazilian everyday word. |
 | picture | imagem | |
 | plan | plano | |
+| Plan (a task's stage) | Plano | Work that delivers an answer. |
 | planner / executor (the two models an Antigravity Orchestrator model pairs) | planejador / executor | Masculine. |
 | Point at | Apontar para | The button; "aponte para ela" in a sentence. |
 | policy (an organization's) | política | "a política da sua organização"; the Settings group is **Definido pela sua organização**. |
@@ -274,6 +277,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | server, address (a custom API's) | servidor, endereço | Said only where English names the person's own server and its address. |
 | session (avoided in sentences) | conversa | "sessão" survives only as the crewmate's log name and a search word. |
 | Settings | Ajustes | Follows Apple's Brazilian Portuguese; macOS's own is "Ajustes do Sistema". |
+| Shipped (a task's stage) | Entregue | A finished task's stage; its status word stays Done. |
 | sign (a commit), signing key | assinar, chave de assinatura | "commits assinados". |
 | sign-in / sign in | login, fazer login | "seu login do GitHub", "faça login de novo". |
 | squash (the host's merge method) | squash | Kept as GitHub's method name. |

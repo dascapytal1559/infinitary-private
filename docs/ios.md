@@ -2007,7 +2007,18 @@ a search or a task the light board lacks reads the whole board once (`ReadOnlySe
 A task change that arrives while that read is out brings no closed row, so the read still answers and the change folds onto its answer.
 Done stays open over a reconnect and asks only once, so until those rows arrive the next connection reads the whole board, whichever catch-up its welcome brings.
 Rows follow the Mac's order: priority, then oldest first, with Done newest closed first and a part indented under its parent in the same group, up to three levels.
-Each row shows the Mac's status mark (`PhoneTaskMark`), the key, the title and the Mac's one dim word: starting, could not start, checks, waiting, blocked, held, first mate or found on another task.
+Each row shows the Mac's status mark (`PhoneTaskMark`;
+`docs/task-board.md`,
+"A task's stage"),
+the key,
+the title and the Mac's one dim word:
+starting,
+could not start,
+checks,
+waiting,
+blocked,
+held,
+first mate or found on another task.
 An urgent, high or low open or active task adds the Mac's priority mark between the status mark and the key (`PhoneTaskPriorityMark`, read by `PhoneTaskList.priority` as the Mac's `taskPriorityMarkOf` reads it), and its word ends the row's spoken label.
 Working lists last the tasks resting at its end, under the Mac's "waiting on others" and "put off by you" sub-lines, each row's word naming who holds it, and the Filter's counts leave them out (`PhoneTaskList.rest`, the Mac's `workingRestOf`).
 A row shows the task's short name (`shortTitle`), or its title without one, and search finds either.
@@ -2060,7 +2071,13 @@ One press starts the task with no ask, as on the Mac, and the row shows Starting
 A tap on a row held open closes its Start instead of opening the task.
 `PhoneRowMoves` in the shared package ports these rules, their words come from their Mac owners through the generated `PhoneRowMoveWords`, and `PhoneRowMovesTests` replays the Mac board's and the Mac row's own readings, recorded by `scripts/generate-phone-scene.ts`, and fails when the Mac's row shows a kind of control the long press does not know.
 The task record follows the Mac's record card (INF-2928 piece 2, the captain's direction A) and opens as a sheet, as before, except on a foldable's pages, where it opens in the Tasks panel's place.
-Its top row is the Mac's status pill, with the Tasks list's mark and word, then the pill's reason in its tone, the priority mark of an urgent, high or low open or active task, and the key; the title sits under it.
+Its top row is the Mac's status pill,
+with the Tasks list's mark and the task's stage before its word (`PhoneTaskFacts.Status.pillWords`),
+then the pill's reason in its tone,
+the priority mark of an urgent,
+high or low open or active task,
+and the key;
+the title sits under it.
 While a start is in flight the record says Starting with no wait line under it, as the Mac's host leaves the start wait out.
 Its tabs are the Mac's: Info, Timeline, Cards and Files with their counts, Activity and Crewmate, each shown only when the Mac shows it; a task with only Info shows none.
 Info follows the Mac's order:

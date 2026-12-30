@@ -124,6 +124,31 @@ describe("glanceOf", () => {
     expect(glance.working).toBe(home.pills.working);
   });
 
+  // INF-1395's approved plan has the counts read as the marks do: a card put aside lists its task under Waiting on you
+  // (docs/task-record.md, "Minimized cards in Tasks"), unless its crewmate is at work again.
+  it("counts a task whose card is put aside as waiting on you, unless its crewmate is at work", () => {
+    const home = focus();
+    const aside = (task: string): Card[] => [
+      {
+        ...(home.cards[0] as Card),
+        id: `card-${task}`,
+        taskId: task,
+        actions: [],
+        minimized: true,
+      },
+    ];
+    const before = glanceOf(home.board, [], AT);
+    // t-3's crewmate has nothing continuing, and t-2's is running.
+    expect(glanceOf(home.board, aside("t-3"), AT)).toMatchObject({
+      waiting: before.waiting + 1,
+      working: before.working,
+    });
+    expect(glanceOf(home.board, aside("t-2"), AT)).toMatchObject({
+      waiting: before.waiting,
+      working: before.working,
+    });
+  });
+
   it("says what each card asks, and cuts a long title", () => {
     const home = focus();
     const merge = { kind: "merge" as const, after: "close" as const };

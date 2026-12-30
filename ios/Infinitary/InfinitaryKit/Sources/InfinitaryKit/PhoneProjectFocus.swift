@@ -82,9 +82,8 @@ public enum PhoneProjectFocus {
         group == .working && PhoneTaskList.rest(task) == nil
     }
 
-    /// The Mac's `workingLightOf` (INF-9261): a task that counts as working is working now while its row mark is the
-    /// ember working mark - a turn, a background job, queued guidance or a settlement, a running task whose posture is
-    /// not read yet, or work the first mate holds - and idle otherwise, a checks or batch wait included. Nil for a task
+    /// The Mac's `workingLightOf` (INF-9261): a task that counts as working is working now while a crewmate runs on it
+    /// (`PhoneTaskFacts.crewRunning`) or the first mate holds it, and idle otherwise, every wait included. Nil for a task
     /// that does not count as working. The widget's record lists its working rows by `.now`, so its rows agree with the
     /// working count.
     public static func light(_ task: PhoneTask) -> Light? { light(task, group: task.group) }
@@ -93,9 +92,7 @@ public enum PhoneProjectFocus {
     static func light(_ task: PhoneTask, group: PhoneTaskGroup?) -> Light? {
         guard countsAsWorking(task, group: group) else { return nil }
         // Open work counts as working only while the first mate holds it.
-        if task.status == "open" { return .now }
-        if let posture = task.workPosture { return posture.state == "active" && posture.reason != "checks" ? .now : .idle }
-        return task.activity == "running" || task.activity == "starting" ? .now : .idle
+        return task.status == "open" || PhoneTaskFacts.crewRunning(task) ? .now : .idle
     }
 
     /// The Mac's `heldFocus`: the saved project while it still has a pill and the pills show, otherwise All projects

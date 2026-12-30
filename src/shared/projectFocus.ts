@@ -12,8 +12,8 @@ import { closedLeftOutDone, type ProjectView, type TaskBoard, type TaskView } fr
  * panel's summary narrowed to its project always agree. A parent the Working
  * group lists only beside a working part counts as itself (FI3-1049), and a
  * task resting at Working's end counts in none. Working and idle split the
- * rest of Working by each row's own mark (`countedAs`, INF-9261), as
- * the stage paints its crew ember or cyan.
+ * rest of Working by each row's own mark (`countedAs`, INF-9261): one in the
+ * working color is working now.
  */
 
 export type FocusProjectInput = Pick<ProjectView, "id" | "key" | "name" | "repo" | "archived">;

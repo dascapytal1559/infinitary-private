@@ -50,6 +50,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | bring up to date | 更新到最新 | Avoids 重定基底 (rebase) and does not lean on 衝突 alone; 衝突 appears only where English says "conflicts". |
 | browser (a web browser paired with the first mate) | 瀏覽器 | Settings → Devices's Browsers section and its「從網頁瀏覽器控制」button, the feature's one name. |
 | budget (an account's spending budget) | 預算 / 支出預算 | An amount in US dollars per day, week or month; kept apart from 額度 (a plan's allowance). |
+| Build (a task's stage) | 實作 | The work itself, as a noun; a review of it or its checks is Check. |
 | builder (the crewmate whose change a review reads) | 建置者 | The crewmate whose change a review reads; 建置者的供應商. |
 | built in place | 就地建置 | Taiwan writes 建置 for build, not 構建. |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | 快取標記 | |
@@ -65,6 +66,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | certificate (the HTTPS certificate Tailscale gives a computer's name) | 憑證 | 「HTTPS 憑證」, as the Tailscale rows already say. |
 | certificate log (public, where certificates are recorded) | 憑證紀錄 | 「公開的憑證紀錄」. |
 | Chat (card button) | 聊天 | Pages name it as the button shows. |
+| Check (a task's stage) | 檢查 | Its checks or a review began. |
 | check (of a finding) | 查證 | Kept apart from 檢查, which is a pull request's checks. |
 | CI's queue (where a check run waits) | CI 佇列 | As the app says it: 「在 CI 佇列中等待」. |
 | clipboard | 剪貼簿 | Where Copy value puts a secret's value. |
@@ -218,6 +220,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | pin (a task) | 釘選 | Taiwan's word, as for a pinned model. |
 | place (a secret's, such as staging or production) | 用途場所 | Tells two secrets with the same name apart; the field is 用途場所（選填）. |
 | plan | 方案 | Taiwan's word for a subscription plan. |
+| Plan (a task's stage) | 計畫 | Work that delivers an answer. |
 | planner / executor (the two models an Antigravity Orchestrator model pairs) | 規劃模型 / 執行模型 | Said as models; kept apart from a task's 計畫. |
 | plugin, extension (never said) | 面板 | Never 外掛. |
 | Point at | 指向 | The button and the verb alike. |
@@ -290,6 +293,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | Set by your organization (Settings → General) | 由你的組織設定 | The section a managed computer shows. |
 | Settings | 設定 | Taiwan's word; 設置 is mainland. |
 | SHA, hash (never said) | 版本 | Never 雜湊. |
+| Shipped (a task's stage) | 已交付 | A finished task's stage; its status word stays Done. |
 | shortcut | 快速鍵 | Taiwan's word; 快捷鍵 is mainland. |
 | sign (a commit), signing key | 簽署，簽署金鑰 | 「已簽署的提交」; never 登入, which is signing in. |
 | sign in again | 重新登入 | Standard. |

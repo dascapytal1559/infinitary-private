@@ -72,10 +72,10 @@
   min-width: 2px;
   box-sizing: border-box;
 }
-/* The color the task mark gives each state (TaskStatusMark), so the pill, the
-   Crewmate tab's line and the lane agree. A checks or review wait is still
-   Working to the reader, so it takes Working's color and the hatch alone
-   tells it apart. */
+/* Each lane's color says what filled the time, whatever the task's mark says
+   now. A checks or review wait is still Working to the reader, so it takes
+   Working's color and the hatch alone tells it apart, though the mark draws
+   such a wait grey (TaskStatusMark). */
 .fm-task-timeline .bar[data-bar="working"] {
   background: var(--warn);
 }

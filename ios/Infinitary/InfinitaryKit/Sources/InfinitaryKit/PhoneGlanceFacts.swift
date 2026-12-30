@@ -3,12 +3,12 @@ import Foundation
 
 /// INF-7417: the widget's record made from what Home shows (docs/ios.md, "The Home Screen widget").
 extension PhoneGlance {
-    /// The record for `computer` from its board and its open stack. The counts are `PhoneProjectFocus.pills(board)`'s
-    /// totals, every project on the computer whatever the phone's project focus, so they match the Filter's All
+    /// The record for `computer` from its board, read with the cards put aside (`PhoneBoard.presenting`), and its open
+    /// stack. The counts are `PhoneProjectFocus.pills(board)`'s totals, every project on the computer whatever the phone's project focus, so they match the Filter's All
     /// projects; the cards are the open stack in Home's order, minimized ones left out as Home leaves them out, and
     /// answered or author-ended ones too: Home keeps such a card until it is put aside, but it waits on nothing of the
     /// captain's (`PhoneConversation.waiting`). The working tasks are the ones the working count counts, working now by
-    /// their row's ember mark (`PhoneProjectFocus.light`), the most recently written first: an idle one, a checks wait
+    /// their row's mark (`PhoneProjectFocus.light`), the most recently written first: an idle one, a checks wait
     /// included, and one resting at Working's end, waiting on others or put off by you, are left out of both.
     public static func of(computer: Computer, board: PhoneBoard, stack: [PhoneCard], at: Date, colors: Colors?) -> PhoneGlance {
         of(computer: computer, board: board, tally: PhoneProjectFocus.tally(board), stack: stack, at: at, colors: colors)

@@ -170,6 +170,8 @@ describe("one task status", () => {
       mark: "working",
       word: "Working",
       reason: "Background work continues",
+      stage: "build",
+      who: "crew",
       wait: "job",
     });
     expect(
@@ -187,7 +189,14 @@ describe("one task status", () => {
         captainWait: true,
         workPosture: { state: "active", reason: "checks" },
       }),
-    ).toEqual({ mark: "working", word: "Working", reason: "Waiting for checks", wait: "checks" });
+    ).toEqual({
+      mark: "working",
+      word: "Working",
+      reason: "Waiting for checks",
+      stage: "build",
+      who: "rest",
+      wait: "checks",
+    });
     expect(
       read({
         status: "active",
@@ -195,11 +204,17 @@ describe("one task status", () => {
         activity: "idle",
         workPosture: { state: "idle", reason: "captain" },
       }),
-    ).toEqual({ mark: "idle", word: "Idle", reason: "Work is paused" });
+    ).toEqual({
+      mark: "idle",
+      word: "Idle",
+      reason: "Work is paused",
+      stage: "build",
+      who: "rest",
+    });
   });
   // INF-676 (captain's direction A) and INF-1777 (the captain's approved
   // plan): the checks watch and local background work keep Working and their
-  // reasons, and only they carry the wait the shared mark draws.
+  // reasons, and only they carry the wait the shared mark names.
   it("marks only the checks watch and background work as a wait inside Working", () => {
     const checks = read({ status: "active", workPosture: { state: "active", reason: "checks" } });
     expect(checks).toMatchObject({ mark: "working", word: "Working", wait: "checks" });

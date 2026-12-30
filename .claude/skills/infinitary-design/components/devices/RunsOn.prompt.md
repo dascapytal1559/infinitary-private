@@ -67,9 +67,9 @@ Feed lines, never cards:
   After a restart: "Builder is not logged in since this computer restarted. api's next task waits for it." and "Log in as Builder once, then switch back."
   Then: "Running as Builder is back. api's next task started as Builder."
 
-While its device is out of reach a task's Tasks mark keeps its shape in `warn`, its Tasks row ends "out of reach", naming no computer, its status reason reads "Mac mini is out of reach" on its summary and its record; for a computer connected on an older Infinitary both read "takes no new work" and "Mac mini takes no new work" instead, and the first mate neither nudges it nor calls it stuck (`../now/NowPanel.prompt.md`).
+While its device is out of reach a task's mark stays as it was, its Tasks row ends "out of reach", naming no computer, its status reason reads "Mac mini is out of reach" on its summary and its record; for a computer connected on an older Infinitary both read "takes no new work" and "Mac mini takes no new work" instead, and the first mate neither nudges it nor calls it stuck (`../now/NowPanel.prompt.md`).
 A device that is connected while the app is still catching up with a task - after either side restarted - is in reach, never out of reach: the task's mark stays as it was, its Tasks row ends "catching up" in `--fg-3`, and its status reason, which the row's summary shows, reads "Catching up with Mac mini since 12:57 PM"; its crewmate stays on the orbit.
-While Infinitary there is updated, the mark keeps its color, its Tasks row ends "updating" in `--fg-3`, and its status reason reads "Mac mini is updating"; after three minutes with no word of the update it reads out of reach.
+While Infinitary there is updated, its Tasks row ends "updating" in `--fg-3`, and its status reason reads "Mac mini is updating"; after three minutes with no word of the update it reads out of reach.
 For the first minute after the app starts, a computer not yet back reads "connecting".
 Never the words away, offline, disconnected, assigned, placed, helper or runner (`copy/Vocabulary.prompt.md`).
 

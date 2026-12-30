@@ -263,6 +263,7 @@ export const APPLICATION_SUITES = [
   "task-policies.spec.ts",
   "task-record-cards.spec.ts",
   "task-record-stack.spec.ts",
+  "task-stage-marks.spec.ts",
   "task-tag-check.spec.ts",
   "task-tags.spec.ts",
   "task-wait-reason.spec.ts",

@@ -45,7 +45,7 @@ struct PhoneCrewSummary: View {
 
     private var summary: some View {
         let answered = read?.id == task.id ? read : nil
-        let shown = answered?.detail ?? task
+        let shown = session.shown(answered?.detail ?? task)
         let facts = PhoneTaskFacts(shown, modelName: { model in shown.modelLabel ?? Self.modelTail(model) },
                                    unreadable: answered != nil && answered?.detail == nil)
         return TimelineView(.periodic(from: .now, by: 60)) { timeline in
@@ -558,62 +558,50 @@ private struct PhoneFactColumns: Layout {
     }
 }
 
-/// TaskStatusMark: the task's state as a mark in the desktop's 16-unit box, 12 points unless its line asks for another
-/// size; shape carries it as well as color.
+/// TaskStatusMark: how far the task has come as a shape and who it is with as a color, in the desktop's 16-unit box, 12
+/// points unless its line asks for another size.
 struct PhoneTaskMark: View {
     let status: PhoneTaskFacts.Status
     var size: CGFloat = 12
 
     var body: some View {
-        let wait = status.outOfReach ? nil : status.wait
-        let mark = status.mark
-        let color: Color = status.outOfReach ? PhoneTheme.warning
-            : wait == "checks" || wait == "batch" ? PhoneTheme.accent
-            : mark == "working" ? PhoneTheme.warning
-            : mark == "starting" ? PhoneTheme.accent
-            : mark == "idle" ? PhoneTheme.ok
-            : mark == "interrupted" ? PhoneTheme.danger
-            : mark == "waiting" ? PhoneTheme.accent
-            : mark == "dropped" ? PhoneTheme.muted : PhoneTheme.secondary
+        let stage = status.stage
+        let color: Color = switch status.who {
+        case "you", "aside": PhoneTheme.accent
+        case "crew": PhoneTheme.warning
+        default: stage == "backlog" ? PhoneTheme.muted : PhoneTheme.secondary
+        }
         Canvas { context, _ in
             context.scaleBy(x: size / 16, y: size / 16)
             func circle(_ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: 8 - r, y: 8 - r, width: 2 * r, height: 2 * r)) }
-            let round = StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
-            switch mark {
-            case "done":
-                var tick = Path(); tick.addLines([CGPoint(x: 2, y: 8), CGPoint(x: 6, y: 12), CGPoint(x: 14, y: 3)])
-                context.stroke(tick, with: .color(color), style: round)
+            // The filled part of the pie, clockwise from twelve.
+            func pie(_ degrees: Double) -> Path {
+                var path = Path()
+                path.move(to: CGPoint(x: 8, y: 8))
+                path.addArc(center: CGPoint(x: 8, y: 8), radius: 6.25, startAngle: .degrees(-90), endAngle: .degrees(degrees - 90), clockwise: false)
+                path.closeSubpath()
+                return path
+            }
+            switch stage {
+            case "shipped": context.fill(circle(7), with: .color(color))
             case "dropped":
                 var cross = Path()
                 cross.move(to: CGPoint(x: 3, y: 3)); cross.addLine(to: CGPoint(x: 13, y: 13))
                 cross.move(to: CGPoint(x: 13, y: 3)); cross.addLine(to: CGPoint(x: 3, y: 13))
-                context.stroke(cross, with: .color(color), style: round)
+                context.stroke(cross, with: .color(color), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
             default:
-                if mark == "starting" {
-                    context.stroke(circle(5), with: .color(PhoneTheme.lineStrong), lineWidth: 1.5)
-                    var arc = Path()
-                    arc.addArc(center: CGPoint(x: 8, y: 8), radius: 5, startAngle: .degrees(-90), endAngle: .degrees(180), clockwise: false)
-                    context.stroke(arc, with: .color(PhoneTheme.accent), lineWidth: 1.5)
-                } else if wait == "batch" {
-                    let gate = CharacterCatalog.shared.batch, half = gate["arcDeg"]! * .pi / 360
-                    for center in [0.0, Double.pi] {
-                        var arc = Path()
-                        arc.addArc(center: CGPoint(x: 8, y: 8), radius: 6,
-                                   startAngle: .radians(center - half), endAngle: .radians(center + half), clockwise: false)
-                        context.stroke(arc, with: .color(PhoneTheme.accent), style: StrokeStyle(lineWidth: gate["line"]!, lineCap: .round))
-                    }
-                    context.fill(circle(3), with: .color(color))
-                } else if wait != nil {
-                    context.stroke(circle(6), with: .color(PhoneTheme.accent), style: StrokeStyle(lineWidth: 1.2, dash: [2.6, 2.1]))
-                    context.fill(circle(3), with: .color(color))
-                } else {
-                    if ["working", "idle", "interrupted"].contains(mark) { context.fill(circle(6), with: .color(color)) }
-                    context.stroke(circle(6), with: .color(color), lineWidth: 1.2)
-                }
-                if mark == "queued" || mark == "waiting" { context.fill(circle(mark == "waiting" ? 3 : 2), with: .color(color)) }
+                context.stroke(circle(6.25), with: .color(color), style: StrokeStyle(lineWidth: 1.5, dash: stage == "backlog" ? [2.6, 2.31] : []))
+                if let filled = ["start": 90.0, "build": 180, "check": 270][stage] { context.fill(pie(filled), with: .color(color)) }
             }
         }
-        .frame(width: size, height: size).accessibilityHidden(true)
+        .frame(width: size, height: size)
+        // The ring stands outside the box, one point off the shape at every size, so the shape is one size whoever it is with.
+        .overlay {
+            if status.who == "you" {
+                Circle().inset(by: -(1 + 1.25 / 2 - size / 16)).stroke(color, lineWidth: 1.25)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 

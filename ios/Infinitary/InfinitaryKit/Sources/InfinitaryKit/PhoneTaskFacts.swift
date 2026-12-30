@@ -10,7 +10,11 @@ public struct PhoneTaskFacts: Sendable {
         public let mark: String
         public let word: String
         public let reason: String
-        /// Its computer is out of reach: the mark keeps its shape in warn.
+        /// How far the task has come, the mark's shape: backlog, plan, start, build, check, shipped or dropped.
+        public let stage: String
+        /// Who it is with, the mark's color: you, aside (a card of it put aside), crew or rest.
+        public let who: String
+        /// Its computer is out of reach.
         public let outOfReach: Bool
         /// Working that is a background wait: checks, job or batch.
         public let wait: String?
@@ -18,6 +22,19 @@ public struct PhoneTaskFacts: Sendable {
         public let since: Double?
         public let waitsOn: [String]?
         public var label: String { reason.isEmpty ? word : "\(word) · \(reason)" }
+        /// A record pill's words, the Mac's `taskPillWords`: the stage, then the status, said once where both are one word.
+        public var pillWords: String {
+            let named = switch stage {
+            case "backlog": PhoneMessages.phoneTaskFactsStatusBacklog()
+            case "plan": PhoneMessages.taskStagePlan()
+            case "start": PhoneMessages.phoneTaskFactsStatusQueued()
+            case "check": PhoneMessages.taskStageCheck()
+            case "shipped": PhoneMessages.taskStageShipped()
+            case "dropped": PhoneMessages.phoneTaskFactsStatusDropped()
+            default: PhoneMessages.taskStageBuild()
+            }
+            return named == word ? word : "\(named) · \(word)"
+        }
     }
     public struct Now: Equatable, Sendable { public let text: String; public let at: Double }
     public struct Change: Equatable, Sendable {
@@ -141,11 +158,44 @@ public struct PhoneTaskFacts: Sendable {
     /// draw it, and the Tasks list, the summary and the record name only the task waited on.
     public static func status(_ task: PhoneTask, now: Double = Date().timeIntervalSince1970 * 1000, followParts: Bool = true,
                               namesWaitEnd: Bool = false) -> Status {
+        let read = said(task, now: now, followParts: followParts, namesWaitEnd: namesWaitEnd)
+        let own = task.partsStatus == nil ? read.mark : said(task, now: now, followParts: false, namesWaitEnd: false).mark
+        // The Mac's `taskWhoOf`: waiting on the captain, then a running crewmate, then a card they put aside. A put-aside
+        // card that still asks reads Waiting on you, but its answer is saved for later, so it draws no ring.
+        let who = read.mark == "waiting" ? (task.minimizedCardId != nil && task.minimizedCardId == task.askingCardId ? "aside" : "you")
+            : (followParts && read.mark == "working" && task.partsStatus == "working") || task.handedStatus == "working" || crewRunning(task) ? "crew"
+            : task.minimizedCardId != nil ? "aside" : "rest"
+        return Status(mark: read.mark, word: read.word, reason: read.reason, stage: stage(task, own: own), who: who,
+                      outOfReach: read.outOfReach, wait: read.wait, since: read.since, waitsOn: read.waitsOn)
+    }
+
+    /// The Mac's `taskStageOf` (src/shared/taskStage.ts): the stage of a task whose own status reads `own`. A Mac before
+    /// `workStage` says only whether the work began.
+    static func stage(_ task: PhoneTask, own: String) -> String {
+        if own == "done" { return "shipped" }
+        if own == "dropped" { return "dropped" }
+        if own == "backlog" { return "backlog" }
+        return task.workStage ?? (task.status == "open" ? "start" : "build")
+    }
+
+    /// The Mac's `crewRunning`: a turn or a job of its own runs now. Every wait reads false.
+    static func crewRunning(_ task: PhoneTask) -> Bool {
+        guard task.status == "active" else { return false }
+        guard let posture = task.workPosture else { return task.activity == "running" }
+        return posture.state == "active" && (posture.reason == "turn" || posture.reason == "job")
+    }
+
+    /// A status before its stage and who the task is with.
+    private struct Said {
+        let mark: String, word: String, reason: String, outOfReach: Bool, wait: String?, since: Double?, waitsOn: [String]?
+    }
+
+    private static func said(_ task: PhoneTask, now: Double, followParts: Bool, namesWaitEnd: Bool) -> Said {
         func reading(_ mark: String, _ reason: String, outOfReach: Bool = false, wait: String? = nil,
-                     since: Double? = nil, waitsOn: [String]? = nil) -> Status {
+                     since: Double? = nil, waitsOn: [String]? = nil) -> Said {
             let word = statusWords[mark] ?? mark
-            return Status(mark: mark, word: word, reason: reason == word ? "" : reason, outOfReach: outOfReach,
-                          wait: wait, since: since, waitsOn: waitsOn)
+            return Said(mark: mark, word: word, reason: reason == word ? "" : reason, outOfReach: outOfReach,
+                        wait: wait, since: since, waitsOn: waitsOn)
         }
         // Its computer being updated reads updating whatever its reach, as on the Mac (`computer-updating.md`).
         let updating = task.place?.reach != nil && task.place?.updating == true
@@ -155,8 +205,8 @@ public struct PhoneTaskFacts: Sendable {
             : connecting ? PhoneMessages.phoneTaskFactsAwayConnecting(computer: away ?? "")
             : task.place?.noNewWork == true ? PhoneMessages.phoneTaskFactsAwayNoNewWork(computer: away ?? "")
             : PhoneMessages.phoneTaskFactsAwayOutOfReach(computer: away ?? "")
-        // Updating and connecting keep the mark as it was: only out of reach draws it in warn.
-        func awayReading(_ mark: String, _ reason: String?) -> Status { reading(mark, reason ?? awayWords, outOfReach: !connecting && !updating) }
+        // A computer updating or connecting is not out of reach.
+        func awayReading(_ mark: String, _ reason: String?) -> Said { reading(mark, reason ?? awayWords, outOfReach: !connecting && !updating) }
         let onRequest = task.startPolicy == "on-request"
         // A plan answered with parts still open reads their most pressing word, its reason Answered (`taskStatusOf`).
         if task.status == "done" { return reading((followParts ? task.partsStatus : nil) ?? "done", task.requiredAction?.result ?? (task.closedReason == "answered" ? PhoneMessages.phoneTaskFactsClosedAnswered() : "")) }

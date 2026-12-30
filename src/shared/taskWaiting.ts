@@ -1,10 +1,12 @@
 import { isReadyDecision, mergeHeldOn } from "./cardStanding";
 import type { Card } from "./cards";
+import { stepOffYou } from "./heldStep";
 import { currentLanguage } from "./i18n/current";
 import { wordSaid } from "./i18n/said";
 import { waitsOnCaptain } from "./stepWaits";
 import { cardMerges, taskMovesOf } from "./taskMoves";
-import type { ProjectView, TaskBoard, TaskView } from "./tasks";
+import { askingCardOf } from "./taskPresentation";
+import type { ProjectView, TaskBoard, TaskDetail, TaskView } from "./tasks";
 
 // Frame transfers recognize unchanged rows by identity. Keep only the translation,
 // not the card-dependent projection, for the lifetime of its immutable source row.
@@ -32,6 +34,40 @@ export function wordedTaskPlace<T extends TaskView>(task: T): T {
   return row;
 }
 
+/**
+ * The task with the card of it the captain put aside, or without one:
+ * `minimizedCardId` is worked out from the cards wherever a task is shown or
+ * counted, and is never sent or saved. Of several, it names the one the task
+ * asks with, so a note put aside first never hides that its decision was too.
+ */
+export function withPutAsideCard<T extends TaskView>(
+  task: T,
+  cards: readonly Pick<Card, "id" | "taskId" | "body" | "awaiting" | "minimized">[],
+  waitingCardId = task.waitingCardId,
+): T {
+  const associated = (card: Pick<Card, "id" | "taskId">) =>
+    card.taskId === task.id || card.id === task.waitingCardId;
+  // INF-1293: putting a card aside does not give the captain the turn while
+  // its author works or owes a reply. This masks only the placement shortcut:
+  // openTask still restores the actual minimized cards, and ready decisions
+  // and required captain actions keep their independent waiting associations,
+  // so the card the task asks with is named even then: it draws no ring.
+  const authorWorking =
+    task.status === "active" &&
+    (task.workPosture?.state === "active" ||
+      (!task.workPosture && task.activity === "running") ||
+      cards.some((card) => associated(card) && card.awaiting === "answer"));
+  // A merge card whose Merge is held asks nothing even put aside (`mergeHeldOn`).
+  const aside = cards.filter((card) => card.minimized && associated(card) && !mergeHeldOn(card));
+  const asks = { ...task, waitingCardId, minimizedCardId: undefined };
+  const asking = authorWorking && stepOffYou(asks) ? null : askingCardOf(asks);
+  const minimized =
+    aside.find((card) => card.id === asking) ?? (authorWorking ? undefined : aside[0]);
+  if (task.minimizedCardId === minimized?.id) return task;
+  const { minimizedCardId: _old, ...raw } = task;
+  return { ...raw, ...(minimized ? { minimizedCardId: minimized.id } : {}) } as T;
+}
+
 /** Reconcile a wire waiting shortcut with the stack the shell can focus now.
  * Direct siblings use stage order; a gate-backed association uses the wire id.
  * The core admits the association first; locally only mask it or choose an
@@ -39,25 +75,6 @@ export function wordedTaskPlace<T extends TaskView>(task: T): T {
  * Its place is worded first (`wordedTaskPlace`).
  */
 export function presentTask<T extends TaskView>(task: T, cards: readonly Card[]): T {
-  task = wordedTaskPlace(task);
-  const associated = (card: Card) => card.taskId === task.id || card.id === task.waitingCardId;
-  // INF-1293: putting a card aside does not give the captain the turn while
-  // its author works or owes a reply. This masks only the placement shortcut:
-  // openTask still restores the actual minimized cards, and ready decisions
-  // and required captain actions keep their independent waiting associations.
-  const authorWorking =
-    task.status === "active" &&
-    (task.workPosture?.state === "active" ||
-      (!task.workPosture && task.activity === "running") ||
-      cards.some((card) => associated(card) && card.awaiting === "answer"));
-  // A merge card whose Merge is held asks nothing even put aside (`mergeHeldOn`).
-  const minimized = authorWorking
-    ? undefined
-    : cards.find((card) => card.minimized && associated(card) && !mergeHeldOn(card));
-  if (task.minimizedCardId !== minimized?.id) {
-    const { minimizedCardId: _old, ...raw } = task;
-    task = { ...raw, ...(minimized ? { minimizedCardId: minimized.id } : {}) } as T;
-  }
   const waitingCard =
     task.waitingCardId && (task.status === "open" || task.status === "active")
       ? cards.find(
@@ -66,6 +83,7 @@ export function presentTask<T extends TaskView>(task: T, cards: readonly Card[])
         )
       : undefined;
   const waitingCardId = waitingCard?.id ?? null;
+  task = withPutAsideCard(wordedTaskPlace(task), cards, waitingCardId);
   if (waitingCardId === task.waitingCardId) return task;
   // The card it waits on is another one here, or none: whether it merges,
   // and the moves the record's rule reads from it, follow (src/shared/taskMoves.ts).
@@ -76,6 +94,17 @@ export function presentTask<T extends TaskView>(task: T, cards: readonly Card[])
     ...presented,
     ...(cardMerges(waitingCard) ? { waitingCardMerges: true as const } : {}),
     ...(moves ? { moves } : {}),
+  };
+}
+
+/** A task record with the tasks it lists, its parts and the open work under them, presented as their own rows are. */
+export function presentDetail(detail: TaskDetail, cards: readonly Card[]): TaskDetail {
+  const rows = (tasks: TaskView[]) => tasks.map((task) => presentTask(task, cards));
+  const { parts, partsUnderFinished } = detail;
+  return {
+    ...presentTask(detail, cards),
+    ...(parts ? { parts: rows(parts) } : {}),
+    ...(partsUnderFinished ? { partsUnderFinished: rows(partsUnderFinished) } : {}),
   };
 }
 

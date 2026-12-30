@@ -112,8 +112,8 @@ struct PhoneTaskTimelineView: View {
             .flipsForRightToLeftLayoutDirection(true)
     }
 
-    /// Each lane's mark, the Mac's colors: a state takes the color `PhoneTaskMark` gives it, and Checks and Review take
-    /// Working's, hatched. Merging is outlined in the accent, Nothing recorded dashed.
+    /// Each lane's mark, the Mac's colors: what filled the time, whatever the task's mark says now. Checks and Review take
+    /// Working's color, hatched, though `PhoneTaskMark` draws such a wait grey. Merging is outlined in the accent, Nothing recorded dashed.
     @ViewBuilder private func bar(_ lane: PhoneTaskTime.Lane) -> some View {
         switch lane {
         case .working: Rectangle().fill(PhoneTheme.warning)

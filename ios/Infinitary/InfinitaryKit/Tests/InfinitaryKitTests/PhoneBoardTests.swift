@@ -45,6 +45,102 @@ struct PhoneBoardTests {
         #expect(PhoneBoard.minimized(of: try #require(shown.tasks.first), in: cards).map(\.id) == ["c-chart"])
     }
 
+    /// INF-1395's approved plan: "Putting its card aside keeps the blue without the ring." A record's read carries no card
+    /// put aside, so each read is drawn with the cards the phone holds, whichever of its ways the card then goes.
+    @MainActor @Test func aCardPutAsideKeepsItsTaskBlueWithoutTheRingAtEachReadOfItsRecord() async throws {
+        let session = ReadOnlySession.sample()
+        session.start()
+        defer { session.stop() }
+        func until(_ what: String, _ holds: () -> Bool) async throws {
+            let deadline = ContinuousClock.now + .seconds(20)
+            while !holds() {
+                try #require(ContinuousClock.now < deadline, "Never: \(what)")
+                try await Task.sleep(for: .milliseconds(1))
+            }
+        }
+        func who() async throws -> String {
+            let read: PhoneTask = try await session.request(.detail, args: ["sample-1"])
+            return PhoneTaskFacts.status(session.shown(read)).who
+        }
+        try await until("the sample's card") { session.contact == "in-reach" && session.cards.contains { $0.id == "sample-photo" } }
+        #expect(try await who() == "you")
+        let card = try #require(session.cards.first { $0.id == "sample-photo" })
+        _ = try await session.change(.putAside(card: card.id, lifecycle: card.lifecycleID, offer: card.offerID), .minimize,
+                                     [.string(card.id), .bool(true)])
+        try await until("the card put aside") { session.cards.contains { $0.id == card.id && $0.minimized } }
+        #expect(try await who() == "aside")
+        _ = try await session.change(.bringBack(card: card.id), .minimize, [.string(card.id), .bool(false)])
+        try await until("the card back") { session.cards.contains { $0.id == card.id && !$0.minimized } }
+        #expect(try await who() == "you")
+    }
+
+    /// The captain's answer on INF-1395's approved plan, "Blue without the ring: still yours", for a task with more than
+    /// one card: the ring is the asking card's own, in whichever order they stand and whatever else goes on, on the pill
+    /// and on the Crewmate line. A name with "-" is put aside, one with "?" waits for its author's reply.
+    @Test(arguments: [
+        (["-c-note", "-c-ask"], nil, "aside"), (["-c-ask", "-c-note"], nil, "aside"),
+        (["-c-note", "c-ask"], nil, "you"), (["c-ask", "-c-note"], nil, "you"), (["c-note", "-c-ask"], nil, "aside"),
+        (["-c-note", "-c-ask"], "checks", "aside"), (["-c-note", "c-ask"], "checks", "you"),
+        (["-c-ask"], "guidance", "aside"), (["c-note?", "-c-ask"], nil, "aside"),
+    ] as [([String], String?, String)]) func aTaskIsRingedByTheCardItAsksWith(stack: [String], work: String?, who: String) throws {
+        var row = task("t-chart", key: "INF-12", title: "Chart the northern entrance", status: "active", activity: "idle")
+        row["waitingCardId"] = "c-ask"
+        row["workStage"] = "check"
+        if let work { row["workPosture"] = ["state": "active", "reason": work] }
+        let cards = try stack.map { name in
+            try card(name.trimmingCharacters(in: ["-", "?"]), title: "The chart", task: "t-chart", minimized: name.hasPrefix("-"),
+                     awaiting: name.hasSuffix("?") ? "answer" : nil)
+        }
+        let shown = try #require(try board([row]).presenting(cards).tasks.first)
+        let pill = PhoneTaskFacts.status(shown)
+        let line = try #require(PhoneRecord.crewMark(PhoneRecord.crewState(shown, live: nil), task: pill))
+        #expect([pill.word, pill.stage, pill.who] == ["Waiting on you", "check", who])
+        #expect([line.word, line.stage, line.who] == ["Waiting on you", "check", who])
+    }
+
+    /// The Crewmate line's words and color stay the crewmate's own: a card put aside changes neither while its turn runs,
+    /// and a wait it declared with no card up still rings.
+    @Test(arguments: [
+        ("running", "c-ask", false, "Working…", "crew"), ("idle", nil, true, "Waiting on you", "you"), ("idle", nil, false, "Idle", "rest"),
+    ] as [(String, String?, Bool, String, String)]) func theCrewmateLineTakesOnlyTheRingFromThePill(
+        activity: String, waiting: String?, declared: Bool, word: String, who: String
+    ) throws {
+        var row = task("t-chart", key: "INF-12", title: "Chart the northern entrance", status: "active", activity: activity)
+        if let waiting { row["waitingCardId"] = waiting }
+        row["captainWait"] = declared
+        let cards = try waiting.map { [try card($0, title: "The chart", task: "t-chart", minimized: true)] } ?? []
+        let shown = try #require(try board([row]).presenting(cards).tasks.first)
+        let line = try #require(PhoneRecord.crewMark(PhoneRecord.crewState(shown, live: nil), task: PhoneTaskFacts.status(shown)))
+        #expect([line.word, line.who] == [word, who])
+    }
+
+    @Test func aRecordsPartsAreReadWithTheirOwnCardsPutAside() throws {
+        var parent = task("t-harbour", key: "INF-20", title: "Chart the harbour", status: "open")
+        parent["parts"] = [task("t-chart", key: "INF-21", title: "Chart the entrance", status: "active", activity: "idle")]
+        parent["partsUnderFinished"] = [task("t-tides", key: "INF-22", title: "Read the tides", status: "active", activity: "idle")]
+        let raw = try JSONDecoder().decode(PhoneTask.self, from: JSONSerialization.data(withJSONObject: parent))
+        let cards = [try card("c-chart", title: "The chart is ready", task: "t-chart", minimized: true),
+                     try card("c-tides", title: "The tides are read", task: "t-tides", minimized: true)]
+        func who(_ task: PhoneTask) -> [String] {
+            ((task.parts ?? []) + (task.partsUnderFinished ?? [])).map { PhoneTaskFacts.status($0).who }
+        }
+        #expect(who(raw.presenting(cards)) == ["aside", "aside"])
+        #expect(who(raw.presenting(cards).presenting([])) == ["rest", "rest"], "A card brought back leaves no blue behind")
+    }
+
+    /// The top bar's counts and the widget's read the board as Tasks lists it, a card put aside included.
+    @MainActor @Test func aCardPutAsideCountsItsTaskAsWaitingOnYouAndNotIdle() throws {
+        let raw = try board([task("t-chart", key: "INF-12", title: "Chart the northern entrance", status: "active", activity: "idle")])
+        let home = PhoneHomeReadings()
+        func counts(minimized: Bool) throws -> [Int?] {
+            let note = try card("c-chart", title: "The chart is ready", task: "t-chart", minimized: minimized)
+            home.settle(board: raw, open: minimized ? [] : [note], cards: [note], saved: nil, letThrough: PhoneProjectFocus.LetThrough())
+            return [home.projectPills.waiting, home.projectPills.idle, home.glance?.waiting]
+        }
+        #expect(try counts(minimized: true) == [1, 0, 1])
+        #expect(try counts(minimized: false) == [0, 1, 0])
+    }
+
     /// INF-17075: a step whose card waits on other work or a tag, and a merge card whose Merge waits on its crewmate's
     /// newer card, ask the captain nothing yet, so neither lists under Waiting on you.
     @Test func aStepHeldOnOtherWorkListsUnderQueuedAndOneThatAsksUnderWaitingOnYou() throws {

@@ -47,6 +47,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | branch | ブランチ | GitHub Japanese docs. |
 | bring up to date | 最新の状態に更新 | Replaces rebase; 競合 (conflict) is avoided and the clash is said as 食い違い. |
 | browser (a web browser paired with the first mate) | ブラウザ | Without the long-vowel mark, as the card's Browser tab says; the button that pairs one is 「Webブラウザから操作」, the feature's one name. |
+| Build (a task's stage) | 実装 | The work itself, as a noun; a review of it or its checks is Check. |
 | builder (the crewmate whose change a review reads) | ビルダー | The crewmate whose change a review reads; ビルダーのプロバイダー. |
 | built in place | その場で作成 | Delivery with no branch or pull request. |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | キャッシュ用の印 | |
@@ -63,6 +64,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | certificate (the HTTPS certificate Tailscale gives a computer's name) | 証明書 | 「HTTPS 証明書」, as the Tailscale rows already say. |
 | certificate log (public, where certificates are recorded) | 証明書ログ | 「公開の証明書ログ」. |
 | Chat (card button) | チャット | Plain loanword; pages name it as the button shows. |
+| Check (a task's stage) | チェック | Its checks or a review began. |
 | check (of a finding) | 検証 | 「検証済み」「再検証が必要」; チェック stays for a pull request's checks. |
 | CI's queue (where a check run waits) | CI のキュー | As the app says it: 「CI のキューで待機中」. |
 | clipboard | クリップボード | Where Copy value puts a secret's value. |
@@ -220,6 +222,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | phone | スマートフォン | 電話 would read as a call. |
 | pin (a task) | 固定 | 「タスクの先頭に固定」, as for a pinned model. |
 | plan | プラン | Standard billing word. |
+| Plan (a task's stage) | 計画 | Work that delivers an answer. |
 | planner / executor (the two models an Antigravity Orchestrator model pairs) | プランナー / エグゼキューター | Katakana, as Antigravity's own parts; never 計画. |
 | plugin / extension (avoided) | パネル | Vocabulary rule. |
 | Point at | 指し示す | The button, in dictionary form. |
@@ -281,6 +284,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | server (a Discord server) | サーバー | Discord's own Japanese word. |
 | Set by your organization | 組織による設定 | Settings → General's heading on a managed computer. |
 | Settings | 設定 | macOS Japanese. |
+| Shipped (a task's stage) | 出荷済み | A finished task's stage; its status word stays Done. |
 | sign (a commit), signing key | 署名、署名キー | 「署名済みのコミット」; never サインイン, which is signing in. |
 | sign-in / sign in | サインイン / サインインする | Apple and GitHub Japanese use サインイン; never トークン or 認証情報. |
 | spending budget (a pay-per-use account's own amount per day, week or month) | 支出予算 | 「予算」 alone on the button, the row and the task's facts; the crew paces its work to it (作業ペースを配分). |

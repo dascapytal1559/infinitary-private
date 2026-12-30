@@ -60,6 +60,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | brief (a crewmate's) | opis zadania | What the crewmate was asked; kept apart from "plan". |
 | bring up to date | zaktualizować | Replaces rebase and conflict; "rozmija się z nowszą pracą" says what happened. |
 | browser (a web browser paired with the first mate) | przeglądarka | Feminine; the button that pairs one is „Steruj z przeglądarki”, the feature's one name. |
+| Build (a task's stage) | Budowa | The work itself, as a noun; a review of it or its checks is Check. |
 | built in place | zbudowane bezpośrednio w folderze | Says where the work happened without "in place" jargon. |
 | cache mark (what Short adds to a prompt so Claude behind a gateway caches it) | oznaczenie pamięci podręcznej | |
 | Calendar, Drive, Docs, Sheets (Google's products) | Kalendarz, Dysk, Dokumenty, Arkusze | Google's own Polish names; Gmail stays Gmail. |
@@ -75,6 +76,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | certificate | certyfikat | "Certyfikat urzędu certyfikacji" for an organization certificate. |
 | certificate log (public, where certificates are recorded) | dziennik certyfikatów | "publiczne dzienniki certyfikatów". |
 | Chat (card button) | Czat | Pages name it as the button shows. |
+| Check (a task's stage) | Kontrola | Its checks or a review began. |
 | CI's queue (where a check run waits) | kolejka swojego CI | As the app says it: „czeka w kolejce swojego CI”; CI stays as written. |
 | claim (recorded claim) | twierdzenie | "Zapisane twierdzenie" |
 | clipboard | schowek | Where Copy value puts a secret's value. |
@@ -232,6 +234,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | phone | telefon | |
 | picture | obraz | |
 | pin / unpin (a task) | przypiąć / odpiąć | |
+| Plan (a task's stage) | Plan | Work that delivers an answer. |
 | plan (a task's steps) | plan | |
 | plan (subscription) | plan subskrypcji | "Plan" alone where no task's plan is near; "pakiet" already names a batch. |
 | planner / executor (the two models an Antigravity Orchestrator model pairs) | planista / wykonawca | Masculine. |
@@ -300,6 +303,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | session (a provider's allowance window, such as Claude's five hours) | sesja | "limit sesji"; never for a conversation, which is "rozmowa". |
 | Settings | Ustawienia | Plural, so "Ustawienia są otwarte". |
 | Sharing (Settings section) | Udostępnianie | As macOS Polish names Sharing. |
+| Shipped (a task's stage) | Dostarczone | A finished task's stage; its status word stays Done. |
 | sign (a commit), signing key | podpisać, klucz do podpisywania | "podpisane commity". |
 | sign-in / sign in | logowanie / zalogować się | "zaloguj się ponownie". |
 | skills (an agent's) | umiejętności | |

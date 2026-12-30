@@ -80,8 +80,9 @@ extension ReadOnlySession {
         }
     }
 
-    /// A record's task or transcript as the screens show it, with the pending intents drawn over it.
-    public func shown(_ task: PhoneTask) -> PhoneTask { PhoneIntentFold.task(task, ledger.intents) }
+    /// A record's task or transcript as the screens show it, with the pending intents drawn over it and a task's card put
+    /// aside read from the cards here.
+    public func shown(_ task: PhoneTask) -> PhoneTask { PhoneIntentFold.task(task, ledger.intents).presenting(cards) }
     public func shown(_ crew: PhoneCrew) -> PhoneCrew { PhoneIntentFold.crew(crew, ledger.intents) }
 
     /// A message to the first mate is on its way: the last turn shows it, marked sending.
