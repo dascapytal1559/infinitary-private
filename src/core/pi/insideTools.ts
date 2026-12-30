@@ -227,7 +227,8 @@ function found(pattern: string, root: string, names: readonly string[], limit: n
 }
 
 /**
- * <path> <pattern> <glob or nothing> <context> <any case or nothing> <literal or nothing>.
+ * <path> <pattern> <glob or nothing> <context> <any case or nothing> <literal or nothing>
+ * <the pattern in POSIX's words, or nothing where they cannot say it>.
  * Ripgrep where the image has it, else git, which every image here has. Both
  * put NUL after a file's name.
  */
@@ -236,7 +237,7 @@ const GREP = `
 if [ -d "$1" ]; then cd -- "$1" && at=. || exit 1
 else cd -- "$(dirname -- "$1")" && at=./$(basename -- "$1") || exit 1
 fi
-pattern=$2 glob=$3 context=$4 any=$5 literal=$6
+pattern=$2 glob=$3 context=$4 any=$5 literal=$6 posix=$7
 if command -v rg >/dev/null 2>&1; then
   set -- --no-config --no-heading --with-filename --null --line-number --column --color=never --hidden --context "$context"
   [ -z "$any" ] || set -- "$@" --ignore-case
@@ -262,8 +263,44 @@ if [ -n "$literal" ]; then search "$@" -F; exit; fi
 search "$@" -P 2>/dev/null
 code=$?
 [ "$code" -gt 1 ] || exit "$code"
+[ -n "$posix" ] || { search "$@" -P; exit 4; }
+pattern=$posix
 search "$@" -E
 `;
+
+const SETS: Record<string, string> = { d: "0-9", w: "[:alnum:]_", s: "[:space:]", t: "\t" };
+
+/**
+ * A pattern in POSIX's extended words, or nothing where they cannot say it.
+ * A git without Perl's patterns reads an escape it does not know as the plain
+ * letter, so it would answer that nothing matches. `\b` and `\B` stay: they are
+ * no POSIX, but the C libraries of Linux, which every image runs, know them.
+ */
+function posixPattern(pattern: string): string {
+  let sayable = true;
+  const unsayable = () => {
+    sayable = false;
+    return "";
+  };
+  const words = pattern.replace(
+    /\\(.)|\[(\^?)(\]?(?:\[:\w+:\]|\\.|[^\]\\])*)\]|[*+?}][?+]|\(\?/g,
+    (whole, escaped?: string, not?: string, among?: string) => {
+      if (escaped) {
+        const set = SETS[escaped.toLowerCase()];
+        if (set && escaped !== "T") return `[${escaped in SETS ? "" : "^"}${set}]`;
+        return /[ac-zAC-Z0]/.test(escaped) ? unsayable() : whole;
+      }
+      if (among === undefined) return unsayable();
+      // A hyphen beside an escape may be a range or itself, which the two grammars tell apart differently.
+      if (/\\.-(?!$)|.-\\[dwst]/.test(among)) return unsayable();
+      const said = among.replace(/\\(.)/g, (_, one: string) =>
+        one in SETS ? (SETS[one] as string) : /[\w\]\\^[-]/.test(one) ? unsayable() : one,
+      );
+      return `[${not}${said}]`;
+    },
+  );
+  return sayable ? words : "";
+}
 
 const MATCHES = 100;
 
@@ -287,6 +324,7 @@ async function grepInside(
     String(around),
     ignoreCase ? "1" : "",
     literal ? "1" : "",
+    posixPattern(pattern),
   ]);
   child.stdin?.on("error", () => {});
   child.stdin?.end();
@@ -331,6 +369,11 @@ async function grepInside(
   if (end.failure && !over) throw new EnvironmentError(end.failure);
   // i18n-exempt: served to a crewmate's model in English
   if (end.code === 3) throw new Error(`Path not found: ${path}`);
+  if (end.code === 4)
+    throw new Error(
+      // i18n-exempt: served to a crewmate's model in English
+      `${(await said).trim()}\nThis environment has no ripgrep, and its git could not run this pattern. Write it without (?...), lazy repeats, or letter escapes such as \\p and \\x, and in brackets put ] first and - last with no backslash.`,
+    );
   if (!over && end.code !== 0 && end.code !== 1)
     // i18n-exempt: served to a crewmate's model in English
     throw new Error((await said).trim() || `The search ended with ${end.code}`);

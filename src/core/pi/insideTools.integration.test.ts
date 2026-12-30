@@ -1,5 +1,12 @@
-import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apartExec } from "../../../tests/helpers/apartExec";
@@ -25,6 +32,7 @@ const PNG = Buffer.from(
 let cwd: string;
 let skill: string;
 let given: number;
+let programs: string | undefined;
 let inside: (path: string) => string;
 let call: (tool: string, input: Record<string, unknown>) => Promise<string>;
 
@@ -50,7 +58,9 @@ beforeEach(async () => {
     writeFileSync(path, content);
   }
   const start = async (command: readonly string[]) => {
-    const child = spawn("/bin/sh", [script, "exec", "e1", "--", ...command]);
+    const child = spawn("/bin/sh", [script, "exec", "e1", "--", ...command], {
+      env: { ...process.env, ...(programs ? { PATH: programs } : {}) },
+    });
     const ended = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((done) =>
       child.once("close", (code, signal) => done({ code, signal })),
     );
@@ -58,6 +68,7 @@ beforeEach(async () => {
   };
   await (await start(["git", "init", "--quiet", cwd])).ended;
   given = 0;
+  programs = undefined;
   const give = async () => {
     given++;
   };
@@ -128,6 +139,19 @@ describe.skipIf(process.platform === "win32")("file tools inside an environment"
     await expect(call("grep", { pattern: "x", path: "gone" })).rejects.toThrow("Path not found");
   });
 
+  // The intent: no search may answer that nothing matches when something does, whichever git the image has.
+  it("search with a git built without Perl's patterns, or say it cannot", async () => {
+    programs = withoutPerlPatterns(scratchDir("inside programs-"));
+    expect(await call("grep", { pattern: "NEEDLE \\(\\w+\\)$", ignoreCase: true })).toBe(
+      "src/page.ts:5: Needle (five)",
+    );
+    expect(await call("grep", { pattern: "^\\d:\\D" })).toBe(".hidden:1: 1:needle");
+    expect(await call("grep", { pattern: "^[\\d.]+[^\\w\\s]n" })).toBe(".hidden:1: 1:needle");
+    expect(await call("grep", { pattern: "\\d\\d" })).toBe("No matches found");
+    for (const pattern of ["needle\\x20two", "needle [^\\]]", "needle (?=two)", "ne+?dle"])
+      await expect(call("grep", { pattern })).rejects.toThrow("its git could not run this pattern");
+  });
+
   it("read the skills the session was served on the computer, and no other file of it", async () => {
     expect(await call("read", { path: join(skill, "SKILL.md") })).toBe("How to press\n");
     expect(await call("ls", { path: skill })).toBe("SKILL.md");
@@ -144,3 +168,24 @@ describe.skipIf(process.platform === "win32")("file tools inside an environment"
     await expect(call("read", { path: `${skill}/../secret.txt` })).rejects.toThrow("not found");
   });
 });
+
+/** A folder of the programs a search uses, with no ripgrep and a git that refuses Perl's patterns in git's own words. */
+function withoutPerlPatterns(folder: string): string {
+  const at = (name: string) =>
+    execFileSync("/bin/sh", ["-c", `command -v ${name}`], { encoding: "utf8" }).trim();
+  for (const name of ["perl", "dirname", "basename"]) symlinkSync(at(name), join(folder, name));
+  writeFileSync(
+    join(folder, "git"),
+    `#!/bin/sh
+for word; do
+  [ "$word" != -P ] || {
+    echo "fatal: cannot use Perl-compatible regexes when not compiled with USE_LIBPCRE" >&2
+    exit 128
+  }
+done
+exec '${at("git")}' "$@"
+`,
+    { mode: 0o755 },
+  );
+  return folder;
+}
