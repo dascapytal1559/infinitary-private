@@ -414,7 +414,10 @@ extension PhoneJourney {
         let front = try XCTUnwrap(berth["title"] as? String)
         try await callReads("The cards list names the new card") { $0.instructions.contains("\"\(front)\"") }
         try await voiceGoesTo(front)
-        let shown = try await cardKept(front)
+        // The card's own body, once drawn in front, marks it seen: only then is its record at rest.
+        let atRest = { (card: NSDictionary) in card["currentUpdateSeen"] as? Bool == true }
+        let shown = try await readPhoneUntil(20, interval: 1, read: { try await cardKept(front) }, until: atRest)
+        XCTAssertTrue(atRest(shown), "The card in front was never marked seen: \(shown)")
         leaveTheApp()
         try await callReads("No card is in front out of sight") { $0.noCardInFront }
         _ = try await home("call-go-to", body: elsewhere)
