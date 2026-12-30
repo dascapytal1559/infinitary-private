@@ -1,5 +1,5 @@
+import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
 import * as m from "@shared/i18n/messages.generated";
-import { FIRSTMATE_SESSION_ID } from "@shared/observe";
 import type { JobManager } from "../jobs/jobManager";
 import type { FirstmateAgent } from "../orchestrator/firstmateAgent";
 import type { SecretsSettings } from "../secrets/settings";
