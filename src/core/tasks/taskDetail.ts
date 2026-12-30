@@ -4,7 +4,6 @@ import { decisionCardsFor, taskDecisionCards } from "@shared/decisionCards";
 import { deliveryFactsOf } from "@shared/deliveryFacts";
 import * as m from "@shared/i18n/messages.generated";
 import { englishOf, wordSaid } from "@shared/i18n/said";
-import { liveValidationSummary } from "@shared/liveValidationSummary";
 import { providerLabel, slotSchema } from "@shared/modelSlots";
 import { personalReadOf } from "@shared/personalSet";
 import { failureProblemSaid } from "@shared/plainProblem";
@@ -19,7 +18,7 @@ import type { TaskDetail, TaskEventView } from "@shared/tasks";
 import { renderSavedAppToolMentions } from "../axi/appToolWords";
 import { openQuestionsOf } from "../orchestrator/lostQuestions";
 import { withoutReaderMarksIn } from "../orchestrator/readerData";
-import { sameFilesOf } from "../orchestrator/reviewCarry";
+import { shownDeliveryOf, validationSummaryOf } from "../orchestrator/reviewCarry";
 import { withoutFirstmateHint } from "../overflow";
 import { askReceipt } from "../storage/askStore";
 import { currentChange, taskPullRequestsOf } from "../storage/changeProjection";
@@ -226,12 +225,12 @@ export function* taskDetailParts(
       },
     ];
   });
-  const proof = liveValidationSummary(
-    record.delivery?.liveValidation,
-    record.delivery?.headSha ?? record.delivery?.validationHead,
-    Boolean(record.delivery?.prUrl || record.delivery?.changeLabel),
-    sameFilesOf(record.delivery),
-  );
+  // Local-only work keeps no `headSha`, and a review alone records no
+  // `validationHead`: until its story is prepared, the version its review
+  // read is the only one the record names.
+  const head =
+    record.delivery?.headSha ?? record.delivery?.validationHead ?? record.delivery?.reviewSha;
+  const proof = validationSummaryOf(shownDeliveryOf(tasks, record, head), head);
   if (proof && options.validationEvidence) {
     for (const row of proof.rows) {
       yield;

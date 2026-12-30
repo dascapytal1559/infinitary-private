@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-details-no-awaiting-after-review",
+      "kind": "fix",
+      "title": "A passed review with no live checks holds no merge card",
+      "body": "A task's Details no longer say Awaiting live validation once its review passes, when no live validation was planned and the task is not Careful.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

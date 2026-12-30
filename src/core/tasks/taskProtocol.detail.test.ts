@@ -2,6 +2,7 @@ import { join } from "node:path";
 import type { Card } from "@shared/cards";
 import { inLanguage } from "@shared/i18n/current";
 import { said, saidLine } from "@shared/i18n/said";
+import { emptyValidation, LIVE_VALIDATION_WORDS } from "@shared/liveValidation";
 import {
   DROPPED_BEFORE_START_ACTIVITY,
   dropReviewKeys,
@@ -10,7 +11,11 @@ import {
 import { BOARD_RECENT_MS, taskBoardSchema, taskDetailSchema } from "@shared/tasks";
 import { describe, expect, it } from "vitest";
 import { EARLIER_WORD, seedEarlierWork } from "../../../tests/helpers/earlierWork";
-import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
+import {
+  codeClearedAt,
+  environmentScopeScenario,
+  noSurfaceProof,
+} from "../../../tests/helpers/liveValidation";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { taskProtocolFixture } from "../../../tests/helpers/taskProtocol";
@@ -18,6 +23,7 @@ import { initAttachmentsDir } from "../attachments";
 import { prepareComposerTurn } from "../composerTurn";
 import { readerSavedAnswer } from "../orchestrator/readerData";
 import { DecisionStore } from "../storage/decisionStore";
+import { recordValidation } from "./liveValidation";
 import { seedTask } from "./seedTask";
 import { exportTaskRecords, parseTaskExport } from "./taskExport";
 import { recentFeed, SETTLE_FOLD } from "./taskFeed";
@@ -695,6 +701,48 @@ describe("the task protocol (task-system P3)", () => {
       revision: 1,
       verdict: "no-surface",
     });
+  });
+
+  // Intent: "The Details view of a change that planned no live checks no longer says Awaiting live
+  // validation once its review has passed", by the merge card's own rule, so a Careful change and
+  // one that planned checks still say it.
+  it("drops Awaiting live validation from a reviewed change that planned none, unless it is Careful", () => {
+    const { tasks, protocol } = taskProtocolFixture();
+    const head = "a".repeat(40);
+    const planned = recordValidation(
+      undefined,
+      {
+        kind: "plan",
+        previousRevision: 0,
+        reason: "The shadow needs its environment.",
+        scenarios: [environmentScopeScenario],
+      },
+      { head, deviceId: null, at: 1 },
+    );
+    const shown = (
+      id: string,
+      rigor: "standard" | "reviewed",
+      reviewVerdict: "pass" | "findings",
+      before = emptyValidation(),
+    ) => {
+      seedTask(tasks, {
+        id,
+        title: "Fix the meter",
+        status: "idle",
+        shape: { kind: "implement", rigor_ask: rigor },
+      });
+      // Local-only work: the review's own version is the only one on the record.
+      seedDelivery(tasks, id, {
+        reviewVerdict,
+        reviewSha: head,
+        liveValidation: codeClearedAt(before, head, 2, []),
+      });
+      return protocol.detail(id).liveValidation?.label;
+    };
+    expect(shown("passed", "standard", "pass")).toBeUndefined();
+    expect(shown("findings", "standard", "findings")).toBe(LIVE_VALIDATION_WORDS.awaiting);
+    expect(shown("careful", "reviewed", "pass")).toBe(LIVE_VALIDATION_WORDS.awaiting);
+    expect(shown("planned", "standard", "pass", planned)).toBe(LIVE_VALIDATION_WORDS.awaiting);
   });
 
   // INF-15578's plan, part slim-board: on a copy of a real record goal text was 7.9 MB and

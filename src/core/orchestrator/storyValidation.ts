@@ -3,7 +3,6 @@ import { overridePasses } from "@shared/holds";
 import { runWithCarried } from "@shared/liveValidation";
 import { appTool } from "../axi/appToolWords";
 import { verifyKeptValidationRunsSync } from "../pi/validationEvidence";
-import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import {
   carefulRepairValidation,
@@ -13,6 +12,7 @@ import {
 import {
   deliveryProofOf,
   reviewCoversHead,
+  shownDeliveryOf,
   storyValidationOf,
   validationSummaryOf,
 } from "./reviewCarry";
@@ -61,21 +61,15 @@ export class StoryValidation {
     return Boolean(record && routineRepairReviewDeferred(record, head));
   }
 
-  /** The delivery whose live validation a story shows; none once a passed review is all it needed. */
-  private shownDelivery(record: TaskRecord | undefined, head: string) {
-    const proof = deliveryProofOf(this.tasks, record, head);
-    return proof.unplanned && proof.ready ? undefined : record?.delivery;
-  }
-
   validationAt(taskId: string, head: string) {
     const record = this.tasks.get(taskId);
-    const factual = validationSummaryOf(this.shownDelivery(record, head), head);
+    const factual = validationSummaryOf(shownDeliveryOf(this.tasks, record, head), head);
     return factual?.verdict ? factual : (carefulRepairValidation(record, head) ?? factual);
   }
 
   storyValidation(taskId: string, head: string, rows: ChangePresentation["validationRows"]) {
     const record = this.tasks.get(taskId);
-    const publicRows = storyValidationOf(this.shownDelivery(record, head), head, rows);
+    const publicRows = storyValidationOf(shownDeliveryOf(this.tasks, record, head), head, rows);
     if (publicRows?.verdict) return publicRows;
     const repair = carefulRepairValidation(record, head);
     if (!repair) return publicRows;

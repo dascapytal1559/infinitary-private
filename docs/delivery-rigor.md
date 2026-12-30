@@ -1986,5 +1986,7 @@ The captain need not visit the task record to understand what was and was not de
 Commands, supporting transcripts and detailed observations sit under How it was checked or equivalent disclosures.
 The existing task record retains Live validation as supporting history under Details, with scenario disclosures and kept evidence reachable by pointer or keyboard.
 Its accepted labels are Demonstrated for this version, No running surface and Proceeding without live proof.
-Awaiting live validation appears only for an approved early publication that is still waiting for proof; a story below Careful with none planned drops it once its review passes.
+Awaiting live validation appears only for an approved early publication that is still waiting for proof;
+below Careful with none planned,
+the story and the task record both drop it once the review passes (`shownDeliveryOf`).
 Selected evidence and captain answers survive restarts with the review and repair records.

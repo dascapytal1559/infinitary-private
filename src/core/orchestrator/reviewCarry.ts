@@ -150,7 +150,10 @@ export function sameFilesOf(delivery: TaskDelivery | null | undefined): SameFile
 }
 
 /** The task's live validation summary at `head`, under its same-files rule. */
-export function validationSummaryOf(delivery: TaskDelivery | null | undefined, head: string) {
+export function validationSummaryOf(
+  delivery: TaskDelivery | null | undefined,
+  head: string | undefined,
+) {
   return liveValidationSummary(delivery?.liveValidation, head, false, sameFilesOf(delivery));
 }
 
@@ -164,7 +167,10 @@ export function storyValidationOf(
 }
 
 /** Whether the task's proof is accepted at `head`, under its same-files rule. */
-export function acceptedValidationOf(delivery: TaskDelivery | null | undefined, head: string) {
+export function acceptedValidationOf(
+  delivery: TaskDelivery | null | undefined,
+  head: string | undefined,
+) {
   return acceptedValidation(delivery?.liveValidation, head, sameFilesOf(delivery));
 }
 
@@ -178,7 +184,7 @@ export function acceptedValidationOf(delivery: TaskDelivery | null | undefined, 
 export function deliveryProofOf(
   tasks: Pick<TaskService, "policiesOf">,
   record: TaskRecord | undefined,
-  head: string,
+  head: string | undefined,
 ): ReturnType<typeof acceptedValidation> & { unplanned?: true } {
   const delivery = record?.delivery;
   const validation = delivery?.liveValidation;
@@ -205,6 +211,19 @@ export function deliveryProofOf(
       "No live validation was planned, so this version waits only for its independent review to pass.",
     by: "reviewer",
   };
+}
+
+/**
+ * The delivery whose live validation a story and the task's record show at
+ * `head`; none once a passed review is all the version needed.
+ */
+export function shownDeliveryOf(
+  tasks: Pick<TaskService, "policiesOf">,
+  record: TaskRecord | undefined,
+  head: string | undefined,
+): TaskDelivery | null | undefined {
+  const proof = deliveryProofOf(tasks, record, head);
+  return proof.unplanned && proof.ready ? undefined : record?.delivery;
 }
 
 /** The task's recorded proof that waits for a reader, under its same-files rule. */
