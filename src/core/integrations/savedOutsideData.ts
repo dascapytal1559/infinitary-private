@@ -20,6 +20,7 @@ import {
   conversationFiles,
   type DueKind,
   dueAmong,
+  dueIn,
   dueInRunning,
   dueRule,
   mayHold,
@@ -333,6 +334,21 @@ export class SavedOutsideData {
         kinds: due.kinds.map((kind) => ({ ...kind, until: Number.MAX_SAFE_INTEGER })),
       }
     );
+  }
+
+  /**
+   * Whether a saved file holds words that leave once their days pass, due yet
+   * or not. One that does stays a plain file (`ClosedConversations`): a pass
+   * here reads plain files alone, and an earlier version of the app counts a
+   * conversation as cleaned though it read none of its compressed files. A
+   * version that keeps a new kind of words writes the compressed files back
+   * before it cleans words read before that kind was kept.
+   */
+  async holdsWords(file: string): Promise<boolean> {
+    const every = this.everyWord();
+    if (!every) return false;
+    const rule = { ...dueRule(every.kinds), noWriter: true };
+    return (await dueIn(file, rule, every.legacy, undefined)) !== undefined;
   }
 
   /** The copied text is cleaned before it rejoins the live record, without rewriting the old copy. */

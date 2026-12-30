@@ -1,10 +1,11 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { refusedImports } from "../scripts/node-imports.ts";
 import {
   appCommandsOfLine,
+  discoverSessionFiles,
   formatReport,
   normalizeRefusal,
   scanSessionDirectories,
@@ -276,14 +277,21 @@ describe("refusal-counts", () => {
     expect(formatted).toContain("Top 2 costliest refusals:");
     expect(formatted).toContain("[report] cost=4 refusals=2 tasks=2");
 
-    // INF-1547: a closed task's conversation is kept compressed, and counts the same.
-    packSession(join(claudeDir, "session.jsonl"));
-    expect(
+    // INF-1547: a closed task's conversation is kept compressed, and counts the same, once where
+    // both forms stand, whether its folder is found under the tasks or named itself.
+    const session = join(claudeDir, "session.jsonl");
+    const words = readFileSync(session);
+    const again = () =>
       scanSessionDirectories([join(root, "crewmates"), join(root, "work", "tasks")], {
         sinceMs: Date.parse("2026-12-01T00:00:00Z"),
         top: 10,
-      }),
-    ).toEqual(report);
+      });
+    const packed = packSession(session);
+    expect(again()).toEqual(report);
+    expect(discoverSessionFiles([claudeDir])).toEqual([packed]);
+    writeFileSync(session, words);
+    expect(again()).toEqual(report);
+    expect(discoverSessionFiles([claudeDir])).toEqual([session]);
   });
 
   it("summarizes empty event lists cleanly", () => {

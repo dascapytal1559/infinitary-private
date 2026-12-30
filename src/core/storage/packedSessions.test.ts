@@ -6,16 +6,18 @@ import {
   readdirSync,
   readFileSync,
   statSync,
+  symlinkSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
 import { basename, join } from "node:path";
-import { constants, zstdDecompressSync } from "node:zlib";
+import { promisify } from "node:util";
+import { constants, zstdCompress, zstdCompressSync, zstdDecompressSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { packSession } from "../../../tests/helpers/packedSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { plainPathsIn, unpackSessionsAhead } from "./packedSessions";
-import { jsonlFilesIn, sessionFilesIn } from "./sessionReader";
+import { PACKING, packedPathOf, plainPathsIn, unpackSessionsAhead } from "./packedSessions";
+import { jsonlFilesIn, sessionFilesIn, sessionLength } from "./sessionReader";
 
 /**
  * The approved part's goal (INF-1547): every word of every conversation is
@@ -85,6 +87,52 @@ describe("a closed task's compressed conversation", () => {
     expect(jsonlFilesIn(dir)).toContain(file);
     await unpackSessionsAhead(dir);
     expect(readFileSync(file, "utf8")).toBe(more);
+  });
+
+  it("is written back once for readers that ask at the same time, one that cannot wait among them", async () => {
+    const { dir, file } = closedSessions();
+    const names = readdirSync(dir).sort();
+    packSession(file);
+    const reading = Promise.all([unpackSessionsAhead(dir), unpackSessionsAhead(dir)]);
+    expect(jsonlFilesIn(dir)).toContain(file);
+    await reading;
+    expect(readdirSync(dir).sort()).toEqual(names);
+    expect(readFileSync(file).equals(words)).toBe(true);
+  });
+
+  // Review of INF-1547: a copy of a task's record never reads or writes through a link.
+  it.each([
+    ["listed", (dir: string) => Promise.resolve(void jsonlFilesIn(dir))],
+    ["read ahead", unpackSessionsAhead],
+  ])("reached through a link stays as it is when its folder is %s", async (_, read) => {
+    const other = closedSessions();
+    const packed = packSession(other.file);
+    const names = readdirSync(other.dir);
+    const own = closedSessions();
+    symlinkSync(packed, packedPathOf(join(own.dir, "linked.jsonl")));
+    packSession(own.file);
+    symlinkSync(join(other.dir, "missing"), own.file);
+    const linked = join(scratchDir("packed-link-"), "sessions");
+    symlinkSync(other.dir, linked);
+    const before = readdirSync(own.dir);
+
+    await read(own.dir);
+    await read(linked);
+
+    expect(readdirSync(own.dir)).toEqual(before);
+    expect(readdirSync(other.dir)).toEqual(names);
+  });
+
+  it("tells how long its plain file is, at every length a frame's header writes another way", async () => {
+    const dir = scratchDir("packed-length-");
+    const packed = packedPathOf(join(dir, NAME));
+    for (const length of [0, 200, 300, 70_000, words.length]) {
+      writeFileSync(packed, zstdCompressSync(words.subarray(0, length), PACKING));
+      expect(sessionLength(packed)).toBe(length);
+      // Without the length, as a program that compresses a stream leaves it.
+      writeFileSync(packed, await promisify(zstdCompress)(words.subarray(0, length), PACKING));
+      expect(sessionLength(packed)).toBe(length);
+    }
   });
 
   it("stays on the disk, with no plain file beside it, when it cannot be read back", () => {

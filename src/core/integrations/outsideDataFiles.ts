@@ -1,5 +1,5 @@
 import { lstatSync, renameSync, type Stats, statSync, utimesSync } from "node:fs";
-import { open, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { type FileHandle, open, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join, sep } from "node:path";
 import { HANDOVER_FILE_NAME } from "@shared/work";
 import { crewStore, standsStore } from "../antigravity/antigravityHomes";
@@ -15,13 +15,7 @@ import {
   scrubText,
   scrubValue,
 } from "../storage/outsideDataScrub";
-import {
-  isPacked,
-  packedBytes,
-  plainNameOf,
-  savedBytesAhead,
-  standingForm,
-} from "../storage/packedSessions";
+import { plainNameOf } from "../storage/packedSessions";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { placeFiles } from "./livePlaces";
 import { namesIn, textFilesUnder } from "./textFiles";
@@ -190,31 +184,6 @@ export function sessionIdsIn(dir: string): string[] {
     .filter((id) => SESSION_ID.test(id) && !id.includes("_"));
 }
 
-/** A saved file open to be read, whichever form it stands in. */
-type SavedSource = {
-  read: (
-    into: Buffer,
-    at: number,
-    length: number,
-    position: number,
-  ) => Promise<{ bytesRead: number }>;
-  readFile: () => Promise<Buffer>;
-  close: () => Promise<void>;
-};
-
-/** A compressed conversation is read from its plain bytes, held whole while it is open. */
-async function openSaved(file: string): Promise<SavedSource> {
-  if (!isPacked(file)) return open(file);
-  const bytes = await savedBytesAhead(file);
-  return {
-    read: async (into, at, length, position) => ({
-      bytesRead: bytes.copy(into, at, position, position + length),
-    }),
-    readFile: async () => bytes,
-    close: async () => {},
-  };
-}
-
 /**
  * How much of a saved file is read at a time. A first mate keeps gigabytes
  * of conversations, and what a read holds lies outside the JavaScript heap,
@@ -233,7 +202,7 @@ export const PIECE_BYTES = 1 << 20;
  * otherwise it may be a line still being written.
  */
 async function* linePieces(
-  source: SavedSource,
+  source: FileHandle,
   noWriter = false,
 ): AsyncGenerator<{ start: number; lines: Buffer }> {
   let held = Buffer.allocUnsafe(PIECE_BYTES);
@@ -256,7 +225,7 @@ async function* linePieces(
 }
 
 /** Whether a text file holds one of these marks, wherever a piece of it ends. */
-async function holdsMark(source: SavedSource, marks: readonly string[]): Promise<boolean> {
+async function holdsMark(source: FileHandle, marks: readonly string[]): Promise<boolean> {
   const overlap = Math.max(0, ...marks.map((mark) => mark.length - 1));
   const held = Buffer.allocUnsafe(overlap + PIECE_BYTES);
   let kept = 0;
@@ -273,7 +242,7 @@ async function holdsMark(source: SavedSource, marks: readonly string[]): Promise
 
 /** Whether a saved file holds one of these texts; one that cannot be read may, so it answers that it does. */
 export async function mayHold(file: string, texts: readonly string[]): Promise<boolean> {
-  const source = await openSaved(file).catch(() => undefined);
+  const source = await open(file).catch(() => undefined);
   if (!source) return true;
   try {
     return await holdsMark(source, texts);
@@ -302,12 +271,12 @@ function scrubFile(file: string, content: string, rule: ScrubRule, at: number): 
 /** What is due in an open file, in the order it stands there. */
 async function* dueEdits(
   file: string,
-  source: SavedSource,
+  source: FileHandle,
   rule: ScrubRule,
   legacy: readonly LegacyCalls[],
   at: number,
 ): AsyncGenerator<SavedEdit> {
-  if (extname(plainNameOf(file)) === ".jsonl") {
+  if (extname(file) === ".jsonl") {
     const scrub = new JsonLineScrub(rule, at, legacy);
     for await (const { start, lines } of linePieces(source, rule.noWriter))
       yield* scrub.edits(lines, start);
@@ -381,17 +350,6 @@ export async function dueIn(
   return read && read.replaced > 0 ? read : undefined;
 }
 
-/**
- * The other form a conversation gone from under `file` stands in: it was
- * compressed, or written back, since its folder was listed, and what is due
- * in it is due there.
- */
-async function movedTo(file: string): Promise<string | undefined> {
-  if (await unlessGone(stat(file))) return undefined;
-  const form = standingForm(file);
-  return form && form !== file ? form : undefined;
-}
-
 /** `dueIn` for a file whatever it holds; undefined for one last written before `since` or gone. */
 async function readFor(
   file: string,
@@ -400,21 +358,9 @@ async function readFor(
   since: number | undefined,
   kept: KeptWrites | undefined,
 ): Promise<DueFile | undefined> {
-  const read = await readForm(file, rule, legacy, since, kept);
-  const form = read ? undefined : await movedTo(file);
-  return form ? readForm(form, rule, legacy, since, kept) : read;
-}
-
-async function readForm(
-  file: string,
-  rule: ScrubRule,
-  legacy: readonly LegacyCalls[],
-  since: number | undefined,
-  kept: KeptWrites | undefined,
-): Promise<DueFile | undefined> {
   const facts = await unlessGone(stat(file));
   if (!facts || (since !== undefined && facts.mtimeMs < since)) return undefined;
-  const source = await unlessGone(openSaved(file));
+  const source = await unlessGone(open(file));
   if (!source) return undefined;
   try {
     let replaced = 0;
@@ -670,16 +616,12 @@ export async function writeDue(
       for (const { file, read } of pending) {
         const next = await stage(file, read, rule, legacy);
         if (next) staged.push(next);
-        else {
-          const form = await movedTo(file);
-          if (form) again.push(form);
-        }
       }
       // From here to the last rename nothing yields, so no turn opens these files between them.
       if (held()) return done;
       for (const next of staged) {
         const placed = place(next);
-        if (placed === undefined) again.push(standingForm(next.file) ?? next.file);
+        if (placed === undefined) again.push(next.file);
         else if (placed > 0) {
           done.replaced += placed;
           done.changed.push(next.file);
@@ -718,14 +660,11 @@ async function stage(
       ? read
       : await dueIn(file, rule, legacy, undefined, keptWhole());
   if (!found?.edits) return undefined;
-  const source = await unlessGone(openSaved(file));
+  const source = await unlessGone(open(file));
   if (!source) return undefined;
   const temp = `${file}.${process.pid}.outside`;
   try {
-    const text = withEdits(source, found.edits);
-    await writeFile(temp, isPacked(file) ? await packedBytes(await whole(text)) : text, {
-      mode: facts.mode & 0o777,
-    });
+    await writeFile(temp, withEdits(source, found.edits), { mode: facts.mode & 0o777 });
   } catch (error) {
     await rm(temp, { force: true });
     throw error;
@@ -735,20 +674,13 @@ async function stage(
   return { file, temp, replaced: found.replaced, size: found.size, mtimeMs: found.mtimeMs };
 }
 
-async function whole(pieces: AsyncIterable<Buffer | string>): Promise<Buffer> {
-  const held: Buffer[] = [];
-  // Copied: `withEdits` reads every piece into the same buffer.
-  for await (const piece of pieces) held.push(Buffer.from(piece));
-  return Buffer.concat(held);
-}
-
 /**
  * A file's bytes from its start, each edit's text in place of what it
  * replaces, a piece at a time. A file cut shorter since it was read ends
  * there: `place` leaves it as it is.
  */
 async function* withEdits(
-  source: SavedSource,
+  source: FileHandle,
   edits: readonly SavedEdit[],
 ): AsyncGenerator<Buffer | string> {
   const piece = Buffer.allocUnsafe(PIECE_BYTES);
@@ -782,7 +714,7 @@ function place(staged: Staged): number | undefined {
   try {
     facts = statSync(staged.file);
   } catch (error) {
-    return isGone(error) && !standingForm(staged.file) ? 0 : undefined;
+    return isGone(error) ? 0 : undefined;
   }
   if (facts.size !== staged.size || facts.mtimeMs !== staged.mtimeMs) return undefined;
   renameSync(staged.temp, staged.file);

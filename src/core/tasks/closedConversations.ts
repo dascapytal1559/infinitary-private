@@ -1,18 +1,23 @@
 import type { Stats } from "node:fs";
-import { readdir, rm, stat } from "node:fs/promises";
+import { lstat, rm } from "node:fs/promises";
 import { cpus } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Worker } from "node:worker_threads";
+import { entriesOf, kindAt } from "../files/noFollow";
 import { hostEnv } from "../hostEnv";
 import type { Ticker } from "../orchestrator/ticker";
 import { type AppPaths, crewmateSessionsDir } from "../paths";
 import {
+  beginUnpacking,
   changeForm,
+  endUnpacking,
+  type FileFacts,
+  isPart,
   isUnchanged,
   PACKING,
-  PART_SUFFIX,
   packedPathOf,
+  partPathOf,
   UNPACKING,
 } from "../storage/packedSessions";
 import { TaskService } from "./taskService";
@@ -29,8 +34,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Under a disk block there is nothing to save. */
 const SMALLEST_BYTES = 4096;
 
-/** One read and one write each hold a file whole, so a longer one stays as it is. */
-const LARGEST_BYTES = 1024 * 1024 * 1024;
+/**
+ * Every reader of a compressed file holds it whole, so a longer one stays as
+ * it is. The longest of 9,639 conversations on one busy record held 164 MB.
+ */
+const LARGEST_BYTES = 256 * 1024 * 1024;
 
 /** A part file this old belongs to a run that ended before it could remove it. */
 const LEFT_PART_MS = 60 * 60 * 1000;
@@ -46,8 +54,11 @@ const BUSY_IDLE_SHARE = 0.1;
 const SLOW_BYTES_PER_MS = 2_500;
 const SLOW_AFTER_MS = 1_000;
 
-/** A packed file as the thread left it beside the plain one, and that one as it was when read. */
-type Packed = Pick<Stats, "ino" | "size" | "mtimeMs" | "ctimeMs"> & { bytes: number; ms: number };
+/** The disk says how busy it is only by how long a file takes, so a slow one is tried again ever later, up to this. */
+const LONGEST_REST_MS = 32 * 60 * 1000;
+
+/** A whole part file as the thread left it. */
+type Packed = FileFacts & { part: string };
 
 export type ClosedConversationsPass = {
   files: number;
@@ -62,30 +73,36 @@ export type ClosedConversationsOptions = {
   tasks: Pick<TaskService, "get" | "listClosedRetentionFields">;
   /** A conversation is open, or its task is on its way to another computer. */
   held: (taskId: string) => boolean;
+  /** The file holds words from outside, which go once their days pass (`SavedOutsideData.holdsWords`). */
+  holdsOutsideWords: (file: string) => Promise<boolean>;
   now: () => number;
   /** Time every processor spent idle, and in all, since the computer started. */
   processors?: () => { idle: number; all: number };
-  rest?: (ms: number) => Promise<unknown>;
+  rest?: (ms: number, signal: AbortSignal) => Promise<unknown>;
+  /** The time a file's work is measured by. */
+  elapsed?: () => number;
 };
 
 /** The thread's work on one file, as plain JavaScript a worker evaluates, like the transcript copy thread's. */
+// i18n-exempt: a program, whose one sentence is an error for the app's own log
 const CORE = `
 function packFile(fs, zlib, { file, part, packing, unpacking }) {
-  const started = performance.now();
-  const { ino, size, mtimeMs, ctimeMs, atime, mtime, mode } = fs.statSync(file);
+  const { atime, mtime, mode } = fs.lstatSync(file);
   const bytes = fs.readFileSync(file);
-  const packed = zlib.zstdCompressSync(bytes, packing);
-  const out = fs.openSync(part, "w", mode & 0o777);
+  const out = fs.openSync(part, "wx", mode & 0o777);
+  let written;
   try {
-    fs.writeFileSync(out, packed);
+    fs.writeFileSync(out, zlib.zstdCompressSync(bytes, packing));
+    fs.futimesSync(out, atime, mtime);
     fs.fsyncSync(out);
+    written = fs.fstatSync(out);
   } finally {
     fs.closeSync(out);
   }
-  fs.utimesSync(part, atime, mtime);
   if (!zlib.zstdDecompressSync(fs.readFileSync(part), unpacking).equals(bytes))
     throw new Error("the compressed file does not read back as the conversation");
-  return { ino, size, mtimeMs, ctimeMs, bytes: packed.length, ms: performance.now() - started };
+  const { ino, size, mtimeMs, ctimeMs } = written;
+  return { part, ino, size, mtimeMs, ctimeMs };
 }
 `;
 
@@ -105,7 +122,11 @@ parentPort.on("message", (job) => {
 export class ClosedConversations {
   private running: Promise<ClosedConversationsPass> | undefined;
   private thread: Worker | undefined;
-  private stopped = false;
+  private readonly stopping = new AbortController();
+  /** What the last file's work earns before the next one starts. */
+  private owed = SHORTEST_REST_MS;
+  /** Slow files since the last that was not. */
+  private slow = 0;
 
   constructor(private readonly options: ClosedConversationsOptions) {}
 
@@ -119,41 +140,66 @@ export class ClosedConversations {
     return this.running;
   }
 
-  /**
-   * Ends the pass for good, settling once nothing here writes: a move of the
-   * record copies its files one last time after this. The part file it leaves
-   * goes along and is removed by a later pass.
-   */
+  /** Ends the pass for good, settling once nothing here writes or removes a file. */
   async stop(): Promise<void> {
-    this.stopped = true;
+    this.stopping.abort();
     await this.thread?.terminate();
+    await this.running?.catch(() => {});
   }
 
+  private get stopped(): boolean {
+    return this.stopping.signal.aborted;
+  }
+
+  /** One folder or file that fails is counted and left for the next pass, and the rest go on. */
   private async pass(): Promise<ClosedConversationsPass> {
     const done = { files: 0, plainBytes: 0, packedBytes: 0, failed: 0 };
     const { tasks, now, paths } = this.options;
+    const failed = (caught: unknown) => {
+      if (this.stopped) return;
+      if (done.failed === 0)
+        console.warn("[tasks] a closed task's conversation stays as it is:", caught);
+      done.failed += 1;
+    };
     for (const { id } of tasks.listClosedRetentionFields(null, now() - DAY_MS)) {
       const dir = crewmateSessionsDir(paths, id);
-      for (const name of await readdir(dir).catch(() => [])) {
-        if (this.stopped) return done;
-        const file = join(dir, name);
-        if (name.endsWith(PART_SUFFIX)) await this.removeLeft(file);
-        if (!name.endsWith(".jsonl") || !(await this.due(id, file))) continue;
-        const packed = await this.pack(file).catch((caught: unknown) => {
-          if (!this.stopped && done.failed === 0)
-            console.warn("[tasks] a closed task's conversation stays as it is:", caught);
-          done.failed += 1;
-          return undefined;
-        });
-        if (packed && this.put(id, file, packed)) {
-          done.files += 1;
-          done.plainBytes += packed.size;
-          done.packedBytes += packed.bytes;
+      try {
+        // A folder that is a link holds another record's files.
+        if ((await kindAt(dir)) !== "folder") continue;
+        for (const { name, kind } of await entriesOf(dir)) {
+          if (this.stopped) return done;
+          if (kind === "file") await this.take(id, join(dir, name), done).catch(failed);
         }
-        await this.restAfter(packed);
+      } catch (caught) {
+        failed(caught);
       }
     }
     return done;
+  }
+
+  private async take(id: string, file: string, done: ClosedConversationsPass): Promise<void> {
+    if (isPart(file)) return this.removeLeft(file);
+    if (!file.endsWith(".jsonl") || !(await this.due(id, file))) return;
+    await this.restUntilCalm();
+    // Looked at again after the rest, and before its words are, so nothing written since is let go.
+    const was = await this.due(id, file);
+    if (!was) return;
+    const { elapsed = () => performance.now() } = this.options;
+    const started = elapsed();
+    try {
+      if (await this.options.holdsOutsideWords(file)) return;
+      const packed = await this.pack(file);
+      try {
+        if (!this.put(id, file, was, packed)) return;
+      } finally {
+        await rm(packed.part, { force: true });
+      }
+      done.files += 1;
+      done.plainBytes += was.size;
+      done.packedBytes += packed.size;
+    } finally {
+      this.owe(elapsed() - started, was.size);
+    }
   }
 
   private mayPack(id: string): boolean {
@@ -166,52 +212,52 @@ export class ClosedConversations {
     );
   }
 
-  private async due(id: string, file: string): Promise<boolean> {
-    const facts = await stat(file).catch(() => undefined);
-    return (
-      facts?.isFile() === true &&
+  /** The file as it stands, when it may be compressed now. */
+  private async due(id: string, file: string): Promise<Stats | undefined> {
+    const facts = await standing(file);
+    return facts?.isFile() &&
       facts.size >= SMALLEST_BYTES &&
       facts.size <= LARGEST_BYTES &&
       // The change time, since a file written back keeps its modification time.
       this.options.now() - facts.ctimeMs >= DAY_MS &&
       this.mayPack(id)
-    );
+      ? facts
+      : undefined;
   }
 
   /**
    * Lets the plain file go for its packed one. Nothing yields from the first
    * look to the last, so no turn opens or adds to the conversation between them.
    */
-  private put(id: string, file: string, packed: Packed): boolean {
-    const part = partOf(file);
-    if (this.stopped) return false;
-    if (!this.mayPack(id) || !isUnchanged(file, packed)) {
-      void rm(part, { force: true });
-      return false;
-    }
-    changeForm(part, packedPathOf(file), file);
+  private put(id: string, file: string, was: Stats, packed: Packed): boolean {
+    if (!this.mayPack(id) || !isUnchanged(file, was)) return false;
+    changeForm(packed.part, packed, packedPathOf(file), file);
     return true;
   }
 
   private async pack(file: string): Promise<Packed> {
     const thread = this.openThread();
-    const part = partOf(file);
-    const answer = await new Promise<{ packed: Packed } | { failed: string; code?: string }>(
-      (resolve, reject) => {
-        const ended = () => reject(new Error("the compressing thread stopped"));
-        thread.once("exit", ended);
-        thread.once("message", (message) => {
-          thread.off("exit", ended);
-          resolve(message);
-        });
-        // After the listeners: adding a worker's first "message" listener refs it again in Node.
-        thread.unref();
-        thread.postMessage({ file, part, packing: PACKING, unpacking: UNPACKING });
-      },
-    );
-    if ("packed" in answer) return answer.packed;
-    await rm(part, { force: true });
-    throw Object.assign(new Error(answer.failed), { code: answer.code });
+    const part = partPathOf(file);
+    try {
+      const answer = await new Promise<{ packed: Packed } | { failed: string; code?: string }>(
+        (resolve, reject) => {
+          const ended = () => reject(new Error("the compressing thread stopped"));
+          thread.once("exit", ended);
+          thread.once("message", (message) => {
+            thread.off("exit", ended);
+            resolve(message);
+          });
+          // After the listeners: adding a worker's first "message" listener refs it again in Node.
+          thread.unref();
+          thread.postMessage({ file, part, packing: PACKING, unpacking: UNPACKING });
+        },
+      );
+      if ("packed" in answer) return answer.packed;
+      throw Object.assign(new Error(answer.failed), { code: answer.code });
+    } catch (caught) {
+      await rm(part, { force: true });
+      throw caught;
+    }
   }
 
   private openThread(): Worker {
@@ -226,35 +272,49 @@ export class ClosedConversations {
   }
 
   /**
-   * Rests at least as long as the file took, so the pass takes at most half
-   * of one processor, and goes on resting while the computer is busy.
+   * At least as long as the file took, done or failed, so the pass takes at
+   * most half of one processor, and twice as long again for each slow file
+   * after another.
    */
-  private async restAfter(packed: Packed | undefined): Promise<void> {
+  private owe(worked: number, bytes: number): void {
+    const slow = worked > SLOW_AFTER_MS && bytes / worked < SLOW_BYTES_PER_MS;
+    this.slow = slow ? this.slow + 1 : 0;
+    const backoff = slow ? Math.min(BUSY_REST_MS * 2 ** (this.slow - 1), LONGEST_REST_MS) : 0;
+    this.owed = Math.max(worked, backoff, SHORTEST_REST_MS);
+  }
+
+  /** Rests what the last file earned, and goes on resting while the computer is busy. */
+  private async restUntilCalm(): Promise<void> {
     const { rest = restFor, processors = processorTimes } = this.options;
-    const worked = packed?.ms ?? 0;
-    const slow = worked > SLOW_AFTER_MS && (packed?.size ?? 0) / worked < SLOW_BYTES_PER_MS;
-    for (let ms = slow ? BUSY_REST_MS : Math.max(worked, SHORTEST_REST_MS); ; ms = BUSY_REST_MS) {
+    for (let ms = this.owed; !this.stopped; ms = BUSY_REST_MS) {
       const before = processors();
-      await rest(ms);
+      await rest(ms, this.stopping.signal);
       const after = processors();
       const idle = (after.idle - before.idle) / Math.max(1, after.all - before.all);
-      if (this.stopped || idle >= BUSY_IDLE_SHARE) return;
+      if (idle >= BUSY_IDLE_SHARE) return;
     }
   }
 
   private async removeLeft(part: string): Promise<void> {
-    const facts = await stat(part).catch(() => undefined);
+    const facts = await standing(part);
     if (facts && this.options.now() - facts.ctimeMs >= LEFT_PART_MS)
       await rm(part, { force: true });
   }
 }
 
-function partOf(file: string): string {
-  return `${packedPathOf(file)}${PART_SUFFIX}`;
+/** What stands at `path`, a link as itself; undefined once it is gone. */
+async function standing(path: string): Promise<Stats | undefined> {
+  try {
+    return await lstat(path);
+  } catch (caught) {
+    if ((caught as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw caught;
+  }
 }
 
-function restFor(ms: number): Promise<unknown> {
-  return sleep(ms, undefined, { ref: false });
+function restFor(ms: number, signal: AbortSignal): Promise<unknown> {
+  // It fails only once the pass is to end, which the pass asks for itself.
+  return sleep(ms, undefined, { ref: false, signal }).catch(() => {});
 }
 
 function processorTimes(): { idle: number; all: number } {
@@ -266,12 +326,18 @@ function processorTimes(): { idle: number; all: number } {
   return times;
 }
 
-/** Home wiring: an hourly pass, whose first one takes every task closed before it. Answers its stop. */
+/**
+ * Home wiring: an hourly pass, whose first one takes every task closed before
+ * it. Answers its stop, after which no conversation here changes form, by the
+ * pass or by a reader.
+ */
 export function startClosedConversations(
-  options: Pick<ClosedConversationsOptions, "paths" | "tasks" | "held">,
+  options: Pick<ClosedConversationsOptions, "paths" | "tasks" | "held" | "holdsOutsideWords">,
   ticker: Pick<Ticker, "now" | "register">,
 ): () => Promise<void> {
   const conversations = new ClosedConversations({ ...options, now: ticker.now });
+  const { crewmatesDir } = options.paths;
+  beginUnpacking(crewmatesDir);
   ticker.register("closed-conversations", 60 * 60 * 1000, () => {
     void conversations.sweep().then(
       ({ files, plainBytes, packedBytes, failed }) => {
@@ -285,5 +351,7 @@ export function startClosedConversations(
         console.warn("[infinitary] closed tasks' conversations were left as they are:", error),
     );
   });
-  return () => conversations.stop();
+  return async () => {
+    await Promise.all([conversations.stop(), endUnpacking(crewmatesDir)]);
+  };
 }

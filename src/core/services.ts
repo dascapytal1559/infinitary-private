@@ -1206,7 +1206,12 @@ async function buildServices(
     awayCopies: () => tasksWithPendingAwayCopies(db),
   });
   const stopClosedConversations = startClosedConversations(
-    { paths, tasks, held: (taskId) => supervisor.sessions.conversationHeld(taskId) },
+    {
+      paths,
+      tasks,
+      held: (taskId) => supervisor.sessions.conversationHeld(taskId),
+      holdsOutsideWords: (file) => savedOutsideData.holdsWords(file),
+    },
     ticker,
   );
   let firstmateForSeat: FirstmateAgent | undefined;

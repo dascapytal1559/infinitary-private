@@ -86,6 +86,8 @@ export type TaskProtocolOptions = {
    * and the timeline's), so a long session is never read whole on one turn.
    */
   sessionsAhead?: (record: TaskRecord, turns: TurnOptions) => Promise<void>;
+  /** Writes the task's compressed sessions back off this thread, before a read that lists them would on it. */
+  openedAhead?: (taskId: string) => Promise<void>;
   /**
    * What the task's crewmate did, oldest first, read from its kept session
    * at each read (`CrewActions`; docs/task-record.md, "A crewmate's actions").

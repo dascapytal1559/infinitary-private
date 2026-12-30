@@ -660,6 +660,13 @@ export class TaskProtocol {
     );
   }
 
+  /** One of the Crewmate tab's reads, once the task's compressed sessions are plain files again. */
+  async ofConversation<T>(id: string, read: (crew: this) => T): Promise<T> {
+    // A paired window names the task: only one on record names a folder here.
+    if (this.options.tasks.get(id)) await this.options.openedAhead?.(id);
+    return read(this);
+  }
+
   /**
    * The Crewmate tab's read: the transcript, or, when the reader names the
    * revision it holds and nothing moved since, that it still stands. A

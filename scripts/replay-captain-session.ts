@@ -35,10 +35,10 @@ import {
   isDevObserveEnabled,
   OBSERVE_DISABLED_MESSAGE,
 } from "../src/core/observe/gate.ts";
-import { plainPathsIn, standingForm } from "../src/core/storage/packedSessions.ts";
+import { plainNameOf, standingForm } from "../src/core/storage/packedSessions.ts";
 import {
   sessionDialectAt,
-  sessionFilesIn,
+  standingSessionFilesIn,
   sidecarPathOf,
 } from "../src/core/storage/sessionReader.ts";
 import { detectPackaged } from "./export-corpus.ts";
@@ -137,9 +137,7 @@ export function discoverSources(input: SourceInput): ReplaySources {
   if (crewmatesDir && existsSync(crewmatesDir)) {
     for (const alias of readdirSync(crewmatesDir).sort()) {
       const dir = join(crewmatesDir, alias, "sessions");
-      // Listing writes compressed files back, so a task that wrote nothing since the window opened is passed over first.
-      if (window && !wroteSince(dir, window.from ?? 0)) continue;
-      const files = sessionFilesIn(dir);
+      const files = standingSessionFilesIn(dir);
       if (files.length === 0) continue;
       if (window && !hasMessageInWindow(files, window)) continue;
       crewmateFiles[alias] = files;
@@ -154,8 +152,8 @@ export function discoverSources(input: SourceInput): ReplaySources {
   // Both seats' sessions, each read through the one session reader; with a
   // window, only those that said something inside it, as with the crew.
   const orchestratorFiles = [
-    ...sessionFilesIn(sessionsDir),
-    ...sessionFilesIn(claudeSessionsDir),
+    ...standingSessionFilesIn(sessionsDir),
+    ...standingSessionFilesIn(claudeSessionsDir),
   ].filter((file) => !window || hasMessageInWindow([file], window));
   return {
     name: input.name,
@@ -168,10 +166,6 @@ export function discoverSources(input: SourceInput): ReplaySources {
     approvalLabels:
       input.approvalLabels === undefined ? APPROVAL_LABELS_PATH : input.approvalLabels,
   };
-}
-
-function wroteSince(dir: string, since: number): boolean {
-  return plainPathsIn(dir).some((path) => statSync(standingForm(path) ?? path).mtimeMs >= since);
 }
 
 /** Every subdirectory of a fixtures root that holds a recording is one session. */
@@ -217,18 +211,18 @@ export function exportFixture(sources: ReplaySources, outDir: string): string[] 
   // A Claude-served session keeps its own dialect and its served sidecar.
   const copySession = (file: string, target: string) => {
     copy(file, target);
-    const sidecar = sidecarPathOf(file);
-    if (sessionDialectAt(file) === "claude" && existsSync(sidecar)) {
+    const sidecar = standingForm(sidecarPathOf(plainNameOf(file)));
+    if (sessionDialectAt(file) === "claude" && sidecar) {
       copy(sidecar, sidecarPathOf(target));
     }
   };
   for (const file of sources.orchestratorFiles) {
     const dir = sessionDialectAt(file) === "claude" ? "claude" : "sessions";
-    copySession(file, join(outDir, "firstmate", dir, basename(file)));
+    copySession(file, join(outDir, "firstmate", dir, basename(plainNameOf(file))));
   }
   for (const [alias, files] of Object.entries(sources.crewmateFiles)) {
     for (const file of files) {
-      copySession(file, join(outDir, "crewmates", alias, "sessions", basename(file)));
+      copySession(file, join(outDir, "crewmates", alias, "sessions", basename(plainNameOf(file))));
     }
   }
   for (const file of sources.supervisionFiles) {

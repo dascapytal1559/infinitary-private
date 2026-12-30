@@ -1,6 +1,7 @@
 import { mkdirSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { packSession } from "../../../tests/helpers/packedSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { encodeClaudeProjectDir, locateClaudeTranscriptAsync } from "../claude/claudeTranscript";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -48,7 +49,7 @@ function claudeStore() {
     }) as TaskRecord;
   // The client names the session's folder after the worktree as the system resolves it.
   const clientFolder = join(projects, encodeClaudeProjectDir(realpathSync(linked)));
-  return { projects, resolve, task, clientFolder };
+  return { root, projects, resolve, task, clientFolder };
 }
 
 function write(folder: string, sessionId: string): string {
@@ -101,5 +102,20 @@ describe("a Claude crewmate's session file in its account's store", () => {
     expect(walks).toHaveBeenCalledTimes(2);
     expect(await walks.mock.results[1]?.value).toBe(renewed);
     expect(resolve(next).path).toBe(renewed);
+  });
+
+  // INF-1547: the copy that holds more of the session is read, though the app's is kept compressed.
+  it("is read from the app's compressed copy until the client's own file holds more", () => {
+    const { root, resolve, task, clientFolder } = claudeStore();
+    const session = "9c1c2a4e-0000-4000-8000-000000000005";
+    const line = `${JSON.stringify({ type: "user", sessionId: session, message: { role: "user", content: "Chart the harbour." } })}\n`;
+    const copy = write(join(root, "crewmates", "t-packed", "sessions"), session);
+    writeFileSync(copy, line.repeat(20));
+    const packed = packSession(copy);
+    const client = write(clientFolder, session);
+    writeFileSync(client, line.repeat(19));
+    expect(resolve(task("t-packed", session)).path).toBe(packed);
+    writeFileSync(client, line.repeat(21));
+    expect(resolve(task("t-packed", session)).path).toBe(client);
   });
 });

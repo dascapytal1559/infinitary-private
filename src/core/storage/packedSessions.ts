@@ -1,24 +1,20 @@
 import { randomUUID } from "node:crypto";
 import {
   existsSync,
+  lstatSync,
   readdirSync,
   readFileSync,
   renameSync,
+  rmSync,
   type Stats,
-  statSync,
   unlinkSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
-import { readFile, rm, stat, utimes, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { lstat, readFile, rm, utimes, writeFile } from "node:fs/promises";
+import { join, sep } from "node:path";
 import { promisify } from "node:util";
-import {
-  zstdCompress as compressed,
-  constants,
-  zstdDecompress as decompressed,
-  zstdDecompressSync,
-} from "node:zlib";
+import { constants, zstdDecompress as decompressed, zstdDecompressSync } from "node:zlib";
 
 /**
  * The compressed form of a closed task's conversation files, and the one way
@@ -40,8 +36,8 @@ export const PACKED_SUFFIX = ".zst";
 
 const SESSION_SUFFIX = ".jsonl";
 
-/** What a file is written under until it is whole; one a stop left is removed by the next pass. */
-export const PART_SUFFIX = ".part";
+/** A part file's name (`partPathOf`), and no other file's: only these are ever removed as left over. */
+const PART_NAME = /\.jsonl(?:\.zst)?\.[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.part$/;
 
 /**
  * How far back a repeat is found. A conversation carries the same text again
@@ -60,7 +56,22 @@ export const PACKING = {
   },
 };
 
+/** A Zstandard frame's magic number and the longest header after it. */
+export const LONGEST_HEADER = 18;
+
 export const UNPACKING = { params: { [constants.ZSTD_d_windowLogMax]: WINDOW_LOG } };
+
+/** What tells a file from the same one written to since, or another put in its place. */
+export type FileFacts = Pick<Stats, "ino" | "size" | "mtimeMs" | "ctimeMs">;
+
+/** What the conversation at `path` is written under until it is whole, a name no other writer has. */
+export function partPathOf(path: string): string {
+  return `${path}.${randomUUID()}.part`;
+}
+
+export function isPart(name: string): boolean {
+  return PART_NAME.test(name);
+}
 
 export function packedPathOf(path: string): string {
   return `${path}${PACKED_SUFFIX}`;
@@ -87,11 +98,25 @@ export async function savedBytesAhead(path: string): Promise<Buffer> {
   return isPacked(path) ? promisify(decompressed)(bytes, UNPACKING) : bytes;
 }
 
-export function packedBytes(plain: Buffer): Promise<Buffer> {
-  // Only the call that does not wait has to be told the size, or a short file asks its reader for the whole
-  // window. Named first, since Node's types leave the option out.
-  const options = { ...PACKING, pledgedSrcSize: plain.length };
-  return promisify(compressed)(plain, options);
+/**
+ * How many bytes a packed file holds in its plain form, which its first
+ * `LONGEST_HEADER` bytes say (RFC 8878, 3.1.1.1); null where the program that
+ * compressed it left that out.
+ */
+export function packedLength(head: Buffer): number | null {
+  const described = head.readUInt8(4);
+  const single = (described >> 5) & 1;
+  const at = 6 - single + ([0, 1, 2, 4][described & 3] ?? 0);
+  switch (described >> 6) {
+    case 3:
+      return Number(head.readBigUInt64LE(at));
+    case 2:
+      return head.readUInt32LE(at);
+    case 1:
+      return head.readUInt16LE(at) + 256;
+    default:
+      return single ? head.readUInt8(at) : null;
+  }
 }
 
 /** What a packed conversation begins with, as far as its first bytes tell. */
@@ -116,21 +141,30 @@ function plainPathsOf(dir: string, names: readonly string[]): string[] {
 /** The path of a conversation's file that stands now: its plain form, else its packed one; null for neither. */
 export function standingForm(path: string): string | null {
   const plain = plainNameOf(path);
-  return [plain, packedPathOf(plain)].find(stands) ?? null;
+  if (existsSync(plain)) return plain;
+  const packed = packedPathOf(plain);
+  return isPacked(packed) && factsAt(packed)?.isFile() ? packed : null;
 }
 
 /** Whether the conversation at `path` is on this disk, written back to `path` first when it is packed. */
 export function openable(path: string): boolean {
-  if (awaitsUnpacking(path)) unpack(path, savedBytes(packedPathOf(path)));
-  return stands(path);
+  const packed = awaitsUnpacking(path);
+  if (packed) unpack(path, packed);
+  return standingForm(path) === path;
 }
 
 /** `plainPathsIn`, each written back first where it stands only packed, so every path opens. */
 export function openedPathsIn(dir: string): string[] {
   const names = namesOf(dir);
-  for (const name of packedOnlyIn(names)) openable(join(dir, name));
+  for (const name of packedOnlyIn(dir, names)) openable(join(dir, name));
   return plainPathsOf(dir, names);
 }
+
+/** Each conversation being written back now, so readers that ask at once share one write. */
+const unpacking = new Map<string, Promise<void>>();
+
+/** The folders under which nothing is written back any more (`endUnpacking`). */
+const ended = new Set<string>();
 
 /**
  * Writes a folder's packed conversations back before they are read, with the
@@ -138,67 +172,101 @@ export function openedPathsIn(dir: string): string[] {
  * listed at once, so a start with none to write back waits on no disk.
  */
 export async function unpackSessionsAhead(dir: string): Promise<void> {
-  for (const name of packedOnlyIn(namesOf(dir))) await unpackAhead(join(dir, name));
+  for (const name of packedOnlyIn(dir, namesOf(dir))) {
+    const path = join(dir, name);
+    let writing = unpacking.get(path);
+    if (!writing) {
+      writing = unpackAhead(path).finally(() => unpacking.delete(path));
+      unpacking.set(path, writing);
+    }
+    await writing;
+  }
+}
+
+/**
+ * Refuses every later write under `root` that would bring a conversation
+ * back, and settles once those under way have ended: a move of the record
+ * copies its files one last time after this, and fails over one that goes.
+ */
+export async function endUnpacking(root: string): Promise<void> {
+  ended.add(root);
+  const under = [...unpacking].filter(([path]) => path.startsWith(root + sep));
+  await Promise.allSettled(under.map(([, writing]) => writing));
+}
+
+/** A record opened again in this process is read as before. */
+export function beginUnpacking(root: string): void {
+  ended.delete(root);
 }
 
 async function unpackAhead(path: string): Promise<void> {
   const packed = packedPathOf(path);
-  // Its own name, since two readers may write the same file back at once.
-  const part = `${path}.${randomUUID()}${PART_SUFFIX}`;
+  const part = partPathOf(path);
   try {
-    // Again when the packed file was written anew meanwhile, as when words from outside in it came due.
+    // Again when the packed file was put there anew meanwhile.
     while (awaitsUnpacking(path)) {
-      const was = await stat(packed);
-      const bytes = await savedBytesAhead(packed);
-      await writeFile(part, bytes, { mode: was.mode & 0o777, flush: true });
+      const was = await lstat(packed);
+      await writeFile(part, await savedBytesAhead(packed), partOptions(was));
       await utimes(part, was.atime, was.mtime);
-      if (awaitsUnpacking(path) && isUnchanged(packed, was)) changeForm(part, path, packed);
+      const written = await lstat(part);
+      if (awaitsUnpacking(path) && isUnchanged(packed, was))
+        changeForm(part, written, path, packed);
+      else await rm(part);
     }
   } catch (caught) {
-    // Another reader wrote it back meanwhile.
-    if ((caught as NodeJS.ErrnoException).code !== "ENOENT") throw caught;
+    // A reader that could not wait wrote it back meanwhile, and the packed file went with that.
+    if ((caught as NodeJS.ErrnoException).code !== "ENOENT" || standingForm(path) !== path)
+      throw caught;
   } finally {
     await rm(part, { force: true });
   }
 }
 
-/** The plain names of the files that stand only packed. */
-function packedOnlyIn(names: readonly string[]): string[] {
-  const held = new Set(names);
-  return names
-    .filter(isPacked)
-    .map(plainNameOf)
-    .filter((name) => !held.has(name));
+/** The plain names of the files that stand only packed in a real folder: one reached through a link is another record's. */
+function packedOnlyIn(dir: string, names: readonly string[]): string[] {
+  const packed = names.filter(isPacked);
+  if (packed.length === 0 || !factsAt(dir)?.isDirectory()) return [];
+  return packed.map(plainNameOf).filter((name) => awaitsUnpacking(join(dir, name)));
 }
 
-/** Puts a packed conversation's plain file in place and lets the packed one go. A part file a failure leaves is removed by the next pass. */
-function unpack(path: string, bytes: Buffer): void {
+/** Puts a packed conversation's plain file in place and lets the packed one go. */
+function unpack(path: string, was: Stats): void {
   const packed = packedPathOf(path);
-  const { mode, atime, mtime } = statSync(packed);
-  const part = `${path}${PART_SUFFIX}`;
-  // Flushed, since the packed file goes once this one has its name.
-  writeFileSync(part, bytes, { mode: mode & 0o777, flush: true });
-  utimesSync(part, atime, mtime);
-  changeForm(part, path, packed);
+  const part = partPathOf(path);
+  try {
+    writeFileSync(part, savedBytes(packed), partOptions(was));
+    utimesSync(part, was.atime, was.mtime);
+    if (!isUnchanged(packed, was)) throw new Error(`${packed} changed while it was read`);
+    changeForm(part, factsAt(part), path, packed);
+  } finally {
+    rmSync(part, { force: true });
+  }
+}
+
+/** New, so nothing already there is written through, and flushed, since the other form goes once this one has its name. */
+function partOptions(was: Stats) {
+  return { mode: was.mode & 0o777, flag: "wx", flush: true };
 }
 
 /**
- * Whether the conversation at `path` still stands only packed. A plain file
- * is never written over: another reader may have written it back first, and a
- * reopened task may have added to it since. Nothing may yield between this
- * look and the rename.
+ * The packed file of a conversation that still stands only packed. Whatever has
+ * the plain name, a link included, is never written over: another reader may
+ * have written it back first, and a reopened task may have added to it since.
+ * Nothing may yield between this look and the rename.
  */
-function awaitsUnpacking(path: string): boolean {
+function awaitsUnpacking(path: string): Stats | undefined {
   const packed = packedPathOf(path);
-  return isPacked(packed) && !stands(path) && stands(packed);
+  const facts = isPacked(packed) && !factsAt(path) ? factsAt(packed) : undefined;
+  if (!facts?.isFile()) return undefined;
+  for (const root of ended)
+    if (path.startsWith(root + sep))
+      throw new Error("This record is closing, so its compressed conversations stay as they are");
+  return facts;
 }
 
 /** Whether the file at `path` is the one it `was`, with nothing written to it since. */
-export function isUnchanged(
-  path: string,
-  was: Pick<Stats, "ino" | "size" | "mtimeMs" | "ctimeMs">,
-): boolean {
-  const now = statSync(path, { throwIfNoEntry: false });
+export function isUnchanged(path: string, was: FileFacts): boolean {
+  const now = factsAt(path);
   return (
     now !== undefined &&
     now.ino === was.ino &&
@@ -208,14 +276,26 @@ export function isUnchanged(
   );
 }
 
-/** Gives a whole part file its name, then lets the file in the other form go. */
-export function changeForm(part: string, name: string, other: string): void {
+/** Gives the part file that was `written` its name, then lets the file in the other form go. */
+export function changeForm(
+  part: string,
+  written: FileFacts | undefined,
+  name: string,
+  other: string,
+): void {
+  if (!written || !isUnchanged(part, written))
+    throw new Error(`${part} changed after it was written`);
   renameSync(part, name);
   unlinkSync(other);
 }
 
-function stands(path: string): boolean {
-  return existsSync(path);
+/** What stands at `path`, a link as itself; undefined for nothing, or what cannot be looked at, as `existsSync` answers. */
+function factsAt(path: string): Stats | undefined {
+  try {
+    return lstatSync(path, { throwIfNoEntry: false });
+  } catch {
+    return undefined;
+  }
 }
 
 function namesOf(dir: string): string[] {

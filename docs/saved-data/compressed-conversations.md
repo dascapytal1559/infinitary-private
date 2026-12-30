@@ -7,11 +7,15 @@ A build that reads the form writes a file back as it was whenever a closed task'
 
 An older build opens the record and loses nothing.
 It shows no conversation for a task whose files stand only compressed, leaves those files alone, and a reopened task starts a new conversation there.
-Words from outside in a compressed file wait for a build that reads it.
+It also removes words from outside on their day as before: it looks at plain files alone, and a file that holds such words is never compressed.
 So the saved-data format revision stays as it is: raising it would keep a person who went back to an earlier build out of their whole record for the sake of old conversations.
 
-To give an older build every conversation back, quit Infinitary and run this in its data folder, which needs the room the plain files take:
+To give an older build every conversation back, quit Infinitary and run this from a checkout, with room on the disk for the plain files:
 
 ```sh
-find crewmates -path '*/sessions/*.jsonl.zst' -exec zstd -d --long=27 --rm {} +
+node scripts/unpack-conversations.ts
 ```
+
+`--user-data <dir>` names another data folder.
+It writes each file back as it was and names any it could not (`tests/unpack-conversations.test.ts`).
+Without a checkout, `zstd -d --long=27 --rm <file>` does the same for one file.

@@ -34,7 +34,7 @@ import Database from "better-sqlite3";
 import { existsSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { plainPathsIn, savedBytes, standingForm } from "../src/core/storage/packedSessions.ts";
+import { packedPathOf, plainPathsIn, savedBytes, standingForm } from "../src/core/storage/packedSessions.ts";
 import { defaultUserDataDir } from "./dispatch-corpus/userData.ts";
 
 /**
@@ -228,7 +228,7 @@ export function classifyLine(line: string): ByteBreakdown {
 export type FileFootprint = {
   path: string;
   bytes: number;
-  /** What the file takes on the disk: less than `bytes` once it is compressed. */
+  /** What the conversation takes on the disk: less than `bytes` once it is compressed, and both files while both forms stand. */
   diskBytes: number;
   lines: number;
   modifiedAt: number;
@@ -238,7 +238,11 @@ export type FileFootprint = {
 export function measureFile(path: string): FileFootprint {
   const standing = standingForm(path) ?? path;
   const raw = savedBytes(standing).toString("utf8");
-  const { size, mtimeMs } = statSync(standing);
+  const { mtimeMs } = statSync(standing);
+  const diskBytes = [path, packedPathOf(path)].reduce(
+    (sum, form) => sum + (statSync(form, { throwIfNoEntry: false })?.size ?? 0),
+    0,
+  );
   const classes = emptyBreakdown();
   let lines = 0;
   for (const line of raw.split("\n")) {
@@ -248,7 +252,7 @@ export function measureFile(path: string): FileFootprint {
   }
   // Newlines are framing too.
   classes.framing += Math.max(0, bytesOf(raw) - BYTE_CLASSES.reduce((n, key) => n + classes[key], 0));
-  return { path, bytes: bytesOf(raw), diskBytes: size, lines, modifiedAt: mtimeMs, classes };
+  return { path, bytes: bytesOf(raw), diskBytes, lines, modifiedAt: mtimeMs, classes };
 }
 
 export type TaskRowLite = {

@@ -22,7 +22,7 @@
  * module (the CLI imports it before the engine's Vite runner exists).
  */
 
-import { readFileSync } from "node:fs";
+import { savedBytes } from "../../src/core/storage/packedSessions.ts";
 import { readSession, sessionDialectOf } from "../../src/core/storage/sessionReader.ts";
 import { numberColumn, type RecordedTables } from "../recorded-tables.ts";
 
@@ -90,7 +90,7 @@ export function windowJsonlText(raw: string, window: ReplayWindow | null | undef
 }
 
 export function readWindowedJsonl(file: string, window: ReplayWindow | null | undefined): string {
-  return windowJsonlText(readFileSync(file, "utf8"), window);
+  return windowJsonlText(savedBytes(file).toString("utf8"), window);
 }
 
 /**

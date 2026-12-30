@@ -14,6 +14,7 @@ import { seedTask } from "./seedTask";
 import { startHoldsOf } from "./startWaits";
 import { queryTasks, queryTasksAsync, taskResolutionBody } from "./taskQuery";
 import { TaskService } from "./taskService";
+import { TaskTimeline } from "./taskTimeline";
 import { taskTimeFrom } from "./taskTimeRead";
 
 /**
@@ -511,6 +512,44 @@ describe("the tasks query's steps", () => {
     expect(answered).toHaveLength(2);
     expect(answered[0]).toBeInstanceOf(Promise);
     expect(answered[1]).toEqual(found);
+  });
+
+  // INF-1547: the read ahead writes compressed sessions back off the main thread, which the timeline's
+  // own read of them would do on it.
+  it("reads a timeline's sessions only once its task is read ahead", async () => {
+    const tasks = new TaskService({
+      db: openInMemoryDatabase(),
+      repos: { get: () => undefined },
+      now: () => Date.parse("2026-11-02T17:00:00.000Z"),
+    });
+    seedTask(tasks, { id: "harbour", title: "Chart the harbour", status: "running" });
+    const order: string[] = [];
+    const timeline = new TaskTimeline({
+      tasks,
+      modelLabel: () => undefined,
+      cards: new CardStore(openInMemoryDatabase()),
+      actions: () => [],
+      actionsAhead: function* () {
+        order.push("sessions");
+        yield;
+      },
+    });
+    await queryTasksAsync(
+      tasks,
+      { key: "harbour", field: "timeline" },
+      undefined,
+      undefined,
+      undefined,
+      {
+        timeline,
+        ahead: async () => {
+          await Promise.resolve();
+          order.push("ahead");
+          return { turns: [] };
+        },
+      },
+    );
+    expect(order).toEqual(["ahead", "sessions"]);
   });
 
   // INF-17246: a by-key read parsed the crewmate's sessions and decoded the

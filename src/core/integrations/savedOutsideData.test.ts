@@ -29,7 +29,6 @@ import {
 } from "../../../tests/helpers/googleStandIn";
 import { allowIntegrationReads } from "../../../tests/helpers/integrationApprovals";
 import { integrationKeys } from "../../../tests/helpers/integrationKeys";
-import { packSession } from "../../../tests/helpers/packedSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { ClaudeSessionRecord } from "../claude/claudeSessionRecord";
 import { ClaudeTranscriptLookup, encodeClaudeProjectDir } from "../claude/claudeTranscript";
@@ -42,7 +41,6 @@ import { createScheduleTools } from "../pi/scheduleTools";
 import { serveAnswerFiles } from "../session/answerFiles";
 import { openInMemoryDatabase } from "../storage/db";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
-import { savedBytes } from "../storage/packedSessions";
 import { ScheduleStore } from "../storage/scheduleStore";
 import { SessionRecordStore } from "../storage/sessionRecordStore";
 import { HANDOVER_IN_DIR_NAME, handoverFileName } from "../tasks/handoverFiles";
@@ -621,26 +619,16 @@ describe("words from outside in saved conversations", () => {
     expect(w.reads.filesOf("task-3")).toEqual([]);
   });
 
-  // INF-1547: a task closed for a day keeps its conversation compressed, and its words are due all the same.
-  it("go from a conversation kept compressed, which stays compressed and keeps every other line", async () => {
+  // INF-1547: a file holding such words is not compressed, since an earlier version reads only plain ones.
+  it("are told in a conversation from the day they are read until a note stands in their place", async () => {
     const w = await world();
-    w.append(w.piFile, w.piTurn("call-1", await w.crewReads("task-1")));
-    w.clock.now += 20 * DAY;
+    w.append(w.piFile, w.piTurn("call-1", "On branch main", "git status"));
+    expect(await w.saved.holdsWords(w.piFile)).toBe(false);
     w.append(w.piFile, w.piTurn("call-2", await w.crewReads("task-1")));
-    const before = readFileSync(w.piFile, "utf8").trimEnd().split("\n");
-    const packed = packSession(w.piFile);
-    const { mtimeMs } = statSync(packed);
-    w.clock.now += 11 * DAY;
-
+    expect(await w.saved.holdsWords(w.piFile)).toBe(true);
+    w.clock.now += 31 * DAY;
     await w.saved.sweep();
-
-    expect(readdirSync(dirname(w.piFile))).toEqual([basename(packed)]);
-    expect(statSync(packed).mtimeMs).toBe(mtimeMs);
-    const after = savedBytes(packed).toString("utf8").trimEnd().split("\n");
-    expect(JSON.parse(after[1] ?? "").message.content).toEqual([
-      { type: "text", text: `exit 0\n${NOTE}` },
-    ]);
-    expect(after.toSpliced(1, 1)).toEqual(before.toSpliced(1, 1));
+    expect(await w.saved.holdsWords(w.piFile)).toBe(false);
   });
 
   it("wait for a crewmate still working, and clean its conversation once it pauses", async () => {

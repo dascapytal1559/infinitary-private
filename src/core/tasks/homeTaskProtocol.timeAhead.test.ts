@@ -74,7 +74,7 @@ function home() {
     if (!record) throw new Error("the task is gone");
     return taskReads.taskTime(record).lanes.find((lane) => lane.lane === "working")?.totalMs;
   };
-  return { tasks, ran, session, working, stop: () => taskProtocol.dispose() };
+  return { tasks, taskProtocol, ran, session, working, stop: () => taskProtocol.dispose() };
 }
 
 it("reads a close's whole time ahead on a turn of its own, again only once the session grew", async () => {
@@ -97,5 +97,14 @@ it("reads the time ahead of a task whose session is kept compressed", async () =
   await tasks.readAheadOfClose("harbour");
   expect(existsSync(session)).toBe(true);
   expect(working()).toBe(120_000);
+  stop();
+});
+
+it("has a compressed session's plain file back before the Crewmate tab's read begins", async () => {
+  const { taskProtocol, session, stop } = home();
+  packSession(session);
+  // A paired window names the task, and a folder that is no task's stays as it is.
+  expect(await taskProtocol.ofConversation("./harbour", () => existsSync(session))).toBe(false);
+  expect(await taskProtocol.ofConversation("harbour", () => existsSync(session))).toBe(true);
   stop();
 });

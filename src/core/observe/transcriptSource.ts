@@ -1,4 +1,4 @@
-import { existsSync, statSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { TranscriptDialect } from "@shared/observe";
 import type { BackendId } from "@shared/providers";
@@ -6,7 +6,7 @@ import { clientTranscriptAt, locateClaudeTranscriptAsync } from "../claude/claud
 import { recordNameOf } from "../session/session";
 import { tokenFileName } from "../session/tokenFile";
 import { standingForm } from "../storage/packedSessions";
-import { sessionDialectAt } from "../storage/sessionReader";
+import { sessionDialectAt, sessionLength } from "../storage/sessionReader";
 import { SessionRecordStore } from "../storage/sessionRecordStore";
 import type { TaskRecord } from "../storage/taskRecords";
 
@@ -75,7 +75,8 @@ export function createCrewmateTranscriptResolver(deps: {
     const client = clientFileOf(task, task.accountId, task.sessionFile);
     // The copy is the client's file up to the session's last copy, so the
     // client's holds more only while a turn's tail waits for the next one.
-    if (copy && client) return { backend, path: sizeOf(client) > sizeOf(copy) ? client : copy };
+    if (copy && client)
+      return { backend, path: sessionLength(client) > sessionLength(copy) ? client : copy };
     return { backend, path: copy ?? client };
   };
 
@@ -133,14 +134,6 @@ function standing(path: string | null): string | null {
   return path && (standingForm(path) ?? path);
 }
 
-function sizeOf(path: string): number {
-  try {
-    return statSync(path).size;
-  } catch {
-    return 0;
-  }
-}
-
 /** This Mac's copy of a record a computer that runs work holds, once it has one. */
 function placedCopyOf(dir: string, token: string | null): string | null {
   if (!token) return null;
@@ -156,7 +149,7 @@ function appCopyOf(dir: string, sessionId: string): string | null {
   const store = new SessionRecordStore(dir);
   try {
     const form = standingForm(store.transcriptPath(sessionId));
-    return form && sizeOf(form) > 0 ? form : null;
+    return form && sessionLength(form) > 0 ? form : null;
   } catch {
     // Not a session id the app would have copied under.
     return null;

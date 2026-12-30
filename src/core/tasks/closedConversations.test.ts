@@ -2,20 +2,29 @@ import {
   appendFileSync,
   chmodSync,
   copyFileSync,
+  existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
+  renameSync,
   statSync,
+  symlinkSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { packSession } from "../../../tests/helpers/packedSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { appPathsFor, crewmateSessionsDir } from "../paths";
 import { openInMemoryDatabase } from "../storage/db";
+import { beginUnpacking, unpackSessionsAhead } from "../storage/packedSessions";
 import { jsonlFilesIn } from "../storage/sessionReader";
-import { ClosedConversations, type ClosedConversationsOptions } from "./closedConversations";
+import {
+  ClosedConversations,
+  type ClosedConversationsOptions,
+  startClosedConversations,
+} from "./closedConversations";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
 
@@ -45,6 +54,12 @@ function idleAt(share: () => number) {
   };
 }
 
+/** Settles once a part file stands in the folder: a conversation is changing form. */
+async function partIn(dir: string): Promise<void> {
+  while (!readdirSync(dir).some((name) => name.endsWith(".part")))
+    await new Promise((next) => setImmediate(next));
+}
+
 function setup(options: Partial<ClosedConversationsOptions> = {}) {
   const paths = appPathsFor(scratchDir("closed-conversations-"));
   let days = 0;
@@ -55,6 +70,7 @@ function setup(options: Partial<ClosedConversationsOptions> = {}) {
     paths,
     tasks,
     held: () => false,
+    holdsOutsideWords: async () => false,
     now,
     processors: idleAt(() => 0.6),
     rest: async (ms) => {
@@ -63,6 +79,7 @@ function setup(options: Partial<ClosedConversationsOptions> = {}) {
     ...options,
   });
   return {
+    paths,
     tasks,
     rests,
     conversations,
@@ -141,14 +158,15 @@ describe("a closed task's conversations", () => {
     const { conversations, pass, task } = setup({
       held: () => {
         asks += 1;
-        if (asks === 2 && place) change(place);
+        // Asked before the rest, after it, and once the thread is done.
+        if (asks === 3 && place) change(place);
         return false;
       },
     });
     place = task("forecast");
     pass(2);
     expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
-    await vi.waitFor(() => expect(readdirSync(place?.dir ?? "")).toEqual([NAME]));
+    expect(readdirSync(place.dir)).toEqual([NAME]);
   });
 
   it("keep a file the pass cannot read, and go on with the next", async () => {
@@ -165,10 +183,65 @@ describe("a closed task's conversations", () => {
     warned.mockRestore();
   });
 
-  it("wait between two files for as long as the processors are busy", async () => {
+  it("keep a file whose compressed name is taken and a folder that cannot be listed, and go on with the next", async () => {
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { conversations, pass, task } = setup();
+    const taken = task("a-taken");
+    const unlisted = task("b-unlisted");
+    const next = task("c-next");
+    mkdirSync(join(`${taken.file}.zst`, "kept"), { recursive: true });
+    chmodSync(unlisted.dir, 0o000);
+    pass(2);
+    try {
+      expect(await conversations.sweep()).toMatchObject({ files: 1, failed: 2 });
+    } finally {
+      chmodSync(unlisted.dir, 0o700);
+    }
+    expect(readdirSync(taken.dir).sort()).toEqual([NAME, `${NAME}.zst`]);
+    expect(readFileSync(taken.file).equals(words)).toBe(true);
+    expect(readdirSync(next.dir)).toEqual([`${NAME}.zst`]);
+    warned.mockRestore();
+  });
+
+  // Review of INF-1547: a task's record never reaches a file outside its own folder.
+  it("leave a linked file, a linked folder and what they lead to as they are", async () => {
+    const { conversations, pass, task } = setup();
+    const elsewhere = task("open", "idle");
+    const linked = task("a-linked-file");
+    symlinkSync(elsewhere.file, join(linked.dir, "linked.jsonl"));
+    const folder = join(dirname(dirname(linked.dir)), "b-linked-folder", "sessions");
+    task("b-linked-folder");
+    renameSync(folder, `${folder}-own`);
+    symlinkSync(elsewhere.dir, folder);
+    pass(2);
+    expect(await conversations.sweep()).toMatchObject({ files: 1, failed: 0 });
+    expect(readdirSync(linked.dir).sort()).toEqual([`${NAME}.zst`, "linked.jsonl"]);
+    expect(readdirSync(elsewhere.dir)).toEqual([NAME]);
+  });
+
+  // An earlier version of the app counts a conversation as cleaned though it reads no compressed file.
+  it("stay plain while they hold words from outside", async () => {
+    const holding = new Set<string>();
+    const { conversations, pass, task } = setup({
+      holdsOutsideWords: async (file) => holding.has(file),
+    });
+    const { dir, file } = task("forecast");
+    holding.add(file);
+    pass(2);
+    expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
+    expect(readdirSync(dir)).toEqual([NAME]);
+    holding.clear();
+    expect(await conversations.sweep()).toMatchObject({ files: 1 });
+  });
+
+  it("wait before the first file, and between two, for as long as the processors are busy", async () => {
     const shares = [0.02, 0.05, 0.4, 0.4];
     let looks = 0;
-    const { conversations, pass, rests, task } = setup({
+    const rests: [long: boolean, firstPlain: boolean][] = [];
+    const { paths, conversations, pass, task } = setup({
+      rest: async (ms) => {
+        rests.push([ms >= 30_000, existsSync(join(crewmateSessionsDir(paths, "one"), NAME))]);
+      },
       processors: idleAt(() => {
         looks += 1;
         return shares[Math.floor((looks - 1) / 2)] ?? 0.4;
@@ -179,37 +252,109 @@ describe("a closed task's conversations", () => {
     pass(2);
     expect(await conversations.sweep()).toMatchObject({ files: 2 });
     // Busy at the first look and the second, idle at the third; then the next file's own rest.
-    expect(rests.map((ms) => ms >= 30_000)).toEqual([false, true, true, false]);
+    expect(rests).toEqual([
+      [false, true],
+      [true, true],
+      [true, true],
+      [false, false],
+    ]);
+  });
+
+  it("rest as long as a slow file took, whether or not it was compressed, and longer for each slow one after it", async () => {
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    // What each file takes: a disk under load, then one at rest.
+    const took = [90_000, 90_000, 90_000, 40];
+    let looks = 0;
+    let at = 0;
+    const { conversations, pass, rests, task } = setup({
+      elapsed: () => {
+        if (looks++ % 2 === 1) at += took.shift() ?? 0;
+        return at;
+      },
+    });
+    const places = ["a", "b", "c", "d", "e"].map((id) => task(id));
+    chmodSync(places[1]?.file ?? "", 0o000);
+    pass(2);
+    expect(await conversations.sweep()).toMatchObject({ files: 4, failed: 1 });
+    expect(rests).toEqual([250, 90_000, 90_000, 120_000, 250]);
+    warned.mockRestore();
   });
 
   // A move of the record copies its files one last time once the stop settles, and fails over one that goes.
   it("stop at once for a quit or a move of the record, a file being compressed included", async () => {
-    let stopping: Promise<void> | undefined;
-    const { conversations, pass, task } = setup({
-      held: () => {
-        // The thread has the file by then, and has yet to start.
-        setImmediate(() => {
-          stopping = conversations.stop();
-        });
-        return false;
-      },
-    });
+    const { conversations, pass, task } = setup();
     const { dir, file } = task("forecast");
+    // Long enough that the thread is still at work when its part file is seen.
+    const long = Buffer.concat(Array.from({ length: 40 }, () => words));
+    writeFileSync(file, long);
     pass(2);
-    expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 1 });
-    await stopping;
-    expect(readFileSync(file).equals(words)).toBe(true);
-    expect(readdirSync(dir)).not.toContain(`${NAME}.zst`);
+    const sweep = conversations.sweep();
+    await partIn(dir);
+    await conversations.stop();
+    expect(readdirSync(dir)).toEqual([NAME]);
+    expect(readFileSync(file).equals(long)).toBe(true);
+    expect(await sweep).toMatchObject({ files: 0, failed: 0 });
     expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
   });
 
-  it("have a part file an ended run left removed", async () => {
+  it("stop at once while they wait for a busy computer", async () => {
+    let looks = 0;
+    let stopped: Promise<void> | undefined;
+    const { conversations, pass, task } = setup({
+      rest: undefined,
+      processors: idleAt(() => {
+        looks += 1;
+        // The first rest is over by then, and the long one for a busy computer begins.
+        if (looks === 3)
+          setImmediate(() => {
+            stopped = conversations.stop();
+          });
+        return 0;
+      }),
+    });
+    const { dir } = task("forecast");
+    pass(2);
+    expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
+    await stopped;
+    expect(looks).toBe(4);
+    expect(readdirSync(dir)).toEqual([NAME]);
+  });
+
+  // A record on the move is frozen: its last copy fails over a file that comes or goes.
+  it("change form for no reader once stopped, one part way through included, until the record opens again", async () => {
+    const { paths, tasks, task } = setup();
+    const { dir, file } = task("forecast");
+    packSession(file);
+    const stop = startClosedConversations(
+      { paths, tasks, held: () => false, holdsOutsideWords: async () => false },
+      { now: Date.now, register: () => () => {} },
+    );
+    const reading = unpackSessionsAhead(dir).then(
+      () => "read",
+      () => "refused",
+    );
+    await partIn(dir);
+    await stop();
+    const frozen = readdirSync(dir);
+    expect(await reading).toBe("refused");
+    expect(frozen).toEqual([`${NAME}.zst`]);
+    await expect(unpackSessionsAhead(dir)).rejects.toThrow();
+    expect(() => jsonlFilesIn(dir)).toThrow();
+    expect(readdirSync(dir)).toEqual(frozen);
+
+    beginUnpacking(paths.crewmatesDir);
+    expect(jsonlFilesIn(dir)).toEqual([file]);
+  });
+
+  it("have a part file an ended run left removed, and no other", async () => {
     const { conversations, pass, task } = setup();
     const { dir } = task("forecast");
     // Of a conversation written back, whose file has since gone: no later part file takes its name.
-    writeFileSync(join(dir, "earlier.jsonl.part"), words.subarray(0, 900));
+    const left = "earlier.jsonl.0b2f7f0e-5c1d-4f0a-9a56-2f6f4a7f3c11.part";
+    writeFileSync(join(dir, left), words.subarray(0, 900));
+    writeFileSync(join(dir, "download.part"), "another program's");
     pass(2);
     await conversations.sweep();
-    expect(readdirSync(dir)).toEqual([`${NAME}.zst`]);
+    expect(readdirSync(dir).sort()).toEqual([`${NAME}.zst`, "download.part"]);
   });
 });

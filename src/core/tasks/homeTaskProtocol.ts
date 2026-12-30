@@ -113,6 +113,7 @@ export function startHomeTaskProtocol({
 } {
   const late: LateTaskFacts = {};
   const { timeline, crewActions, crewTranscripts } = crewRecords;
+  const openedAhead = (taskId: string) => unpackSessionsAhead(crewmateSessionsDir(paths, taskId));
   const crewTurns = new CrewTurnSpans(
     (record) => crewTranscripts.sessions(record),
     recordReader && ((path) => recordReader.sessionTurns(path)),
@@ -183,8 +184,9 @@ export function startHomeTaskProtocol({
     // Each task's own browser, on a host with one.
     browser: (taskId) => late.browser?.(taskId),
     browserDisabled: (taskId) => late.browserDisabled?.(taskId) === true,
+    openedAhead,
     sessionsAhead: async (record, turns) => {
-      await unpackSessionsAhead(crewmateSessionsDir(paths, record.id));
+      await openedAhead(record.id);
       await inTurns(crewActions.ahead(record), turns);
       // Never `ahead`, which leaves the followers unread: a live session that grew before the
       // page's `of` would then be parsed whole on one turn.
@@ -230,7 +232,7 @@ export function startHomeTaskProtocol({
     taskReads: {
       taskTime: (record, read) => timeOf(record, read?.events, undefined, read?.turns),
       taskAhead: async (record) => {
-        await unpackSessionsAhead(crewmateSessionsDir(paths, record.id));
+        await openedAhead(record.id);
         const [turns] = await Promise.all([
           crewTurns.ahead(record),
           // The row reads the same rows itself, so a failure costs only its disk waits.

@@ -438,11 +438,21 @@ describe("measure-session-footprint (task-system P5)", () => {
     expect(text).not.toContain("flaky meter");
 
     // INF-1547: a compressed conversation counts the same words in less of the disk, and stays as it is.
-    const packed = packSession(join(dir, "crewmates", "old1", "sessions", "session.jsonl"));
+    const session = join(dir, "crewmates", "old1", "sessions", "session.jsonl");
+    const words = readFileSync(session);
+    const packed = packSession(session);
     const later = measureSessionFootprint({ userDataDir: dir, olderThanDays: 30, now: NOW });
     const diskBytes = report.totals.bytes - file.bytes + statSync(packed).size;
     expect(later.totals).toEqual({ ...report.totals, diskBytes });
     expect(diskBytes).toBeLessThan(report.totals.bytes);
+
+    // Both forms stand after a stop partway: one conversation, and the disk of two files.
+    writeFileSync(session, words);
+    const both = measureSessionFootprint({ userDataDir: dir, olderThanDays: 30, now: NOW });
+    expect(both.totals).toEqual({
+      ...report.totals,
+      diskBytes: report.totals.bytes + statSync(packed).size,
+    });
   });
 
   it("runs without a database and reports statuses unknown", () => {

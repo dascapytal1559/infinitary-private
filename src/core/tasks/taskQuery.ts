@@ -756,7 +756,9 @@ async function timelineRead(
   const turns: TurnOptions = { turn: (run) => step(() => tasks.readProjection(run)) };
   const record = tasks.get(id);
   // Only the rows `reach.ahead` leaves in memory matter here: its turns are for the time, which this row leaves out.
-  await Promise.all([record && reach.ahead?.(record), inTurns(timeline.ahead(id), turns)]);
+  // First, since it writes compressed sessions back off this thread, and the timeline's reads would on it.
+  if (record) await reach.ahead?.(record);
+  await inTurns(timeline.ahead(id), turns);
   function* row() {
     const read = tasks.get(id);
     const entries = read ? yield* agentTimelineParts(tasks, read, timeline) : undefined;

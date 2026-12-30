@@ -2,9 +2,12 @@ import { closeSync, fstatSync, openSync, readSync, statSync } from "node:fs";
 import { type FileHandle, open } from "node:fs/promises";
 import {
   isPacked,
+  LONGEST_HEADER,
   openedPathsIn,
+  packedLength,
   packedStart,
   plainNameOf,
+  plainPathsIn,
   savedBytes,
   standingForm,
 } from "./packedSessions.ts";
@@ -307,10 +310,19 @@ export function sessionAssistantLines(
  * rather than a session of its own.
  */
 export function sessionFilesIn(dir: string): string[] {
-  return jsonlFilesIn(dir).filter((file) => {
-    const at = statSync(file);
-    return at.isFile() && !opensAsSidecar(file, at.ino);
-  });
+  return jsonlFilesIn(dir).filter(isSession);
+}
+
+/** `sessionFilesIn` for a reader that changes nothing: each session by the form it stands in, which `readSession` reads. */
+export function standingSessionFilesIn(dir: string): string[] {
+  return plainPathsIn(dir)
+    .flatMap((path) => standingForm(path) ?? [])
+    .filter(isSession);
+}
+
+function isSession(file: string): boolean {
+  const at = statSync(file);
+  return at.isFile() && !opensAsSidecar(file, at.ino);
 }
 
 /**
@@ -1150,6 +1162,16 @@ function fromFile<T>(path: string, unread: T, read: (fd: number) => T): T {
   } finally {
     closeSync(fd);
   }
+}
+
+/** How long a session's file is in its plain form, so either form compares with a file elsewhere; 0 when unreadable. */
+export function sessionLength(path: string): number {
+  return fromFile(path, 0, (fd) => {
+    if (!isPacked(path)) return fstatSync(fd).size;
+    const head = Buffer.alloc(LONGEST_HEADER);
+    readSync(fd, head, 0, head.length, 0);
+    return packedLength(head) ?? savedBytes(path).length;
+  });
 }
 
 /** A file's first non-blank line, read only as far as it goes; null when unreadable. */

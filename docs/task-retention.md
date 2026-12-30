@@ -578,32 +578,43 @@ Conversations repeat themselves, since each resume and fold carries earlier text
 `<name>.jsonl` becomes `<name>.jsonl.zst` in the same folder: standard Zstandard, with a 128 MB window, of the same bytes, keeping the file's modification time and rights.
 `zstd -d --long=27 <file>` reads one with no Infinitary.
 `src/core/storage/packedSessions.ts` owns the form, and nothing else is written about it: no row, mark or list says which files are compressed.
-Only `.jsonl` files directly in `sessions/` are, and none under 4 KB or over 1 GB, since a file is held in memory whole.
+Only regular `.jsonl` files directly in a real `sessions/` folder are, never one reached through a link, and none under 4 KB.
+Nor is one over 256 MB, since every reader holds a file whole; the longest of 9,639 conversations on one busy record held 164 MB.
 The first mate's own conversations stay as they are.
 
 **Reading one.**
 Listing a folder's sessions (`jsonlFilesIn` and `sessionFilesIn` in `src/core/storage/sessionReader.ts`) first writes each compressed file back as it was.
 The compressed one then goes, so the task page, its searches and its pictures read plain files.
-A task page, a reopened task, a move to another computer and a copy from one do that ahead, off the main thread (`unpackSessionsAhead`).
+A task page, its Crewmate tab, an agent's read of a task, a reopened task, a move to another computer and a copy from one do that ahead.
+`unpackSessionsAhead` does it off the main thread, and readers that ask at once share one write.
 A file written back stays plain for a day and is then compressed again.
 Where both forms stand, as after a stop partway, the plain one is the conversation.
-A pass over many tasks never lists them that way, since it would write the whole record back: it names files with `plainPathsIn` and reads them with `savedBytes`, which write nothing.
-The passes for words from outside and crew status reports, the development observer and `pnpm measure:sessions` read a compressed file as it stands.
-Words from outside are replaced inside it without writing it back.
+A pass over many tasks never lists them that way, since it would write the whole record back.
+It names files with `plainPathsIn` or `standingSessionFilesIn`, reads them with `savedBytes` or `readSession`, and writes nothing.
+The pass for crew status reports, the development observer, `pnpm measure:sessions` and `pnpm replay:captain` read a compressed file as it stands.
+
+**Words from outside.**
+A file that holds any, due yet or not, stays plain (`SavedOutsideData.holdsWords`), and is compressed once notes stand in their place.
+So the pass for those words (below) reads plain files alone, a piece at a time, and an earlier version of the app, which looks at no compressed file, misses none of them.
+On one busy record 3 of 4,264 closed conversations held a mark of such words.
+A version that begins to keep a new kind of words writes the compressed files back before it cleans words read before that.
 
 **The pass.**
 `ClosedConversations` (`src/core/tasks/closedConversations.ts`) runs once an hour on the shared ticker, and its first run takes every task closed before it.
 For each file it:
 
-1. passes it over while its task is open, has its conversation open, or its file changed within the day;
+1. passes it over while its task is open, has its conversation open, its file changed within the day, or it holds words from outside;
 2. compresses it on a thread of its own into a part file, flushes that, and reads it back from the disk;
 3. compares every byte with the conversation, and stops there when one differs;
 4. looks again that the task is still closed and the file unchanged, gives the part file its name and removes the plain one, with nothing between that look and the removal.
 
-It rests at least as long as each file took, so it uses at most half of one processor.
-It waits 30 seconds, and then again, while under a tenth of the computer's processor time is idle or after a file went ten times slower than usual, which is what a busy disk looks like.
-A file it cannot read or write stays plain and is tried again in the next hour, and the log says so once a pass.
-A quit and a move of the whole record stop it at once, a part file it leaves is removed an hour later, and the next pass goes on with what is still plain.
+Before each file, the first included, it rests at least as long as the last one took, compressed or failed, so it uses at most half of one processor.
+It starts none while under a tenth of the computer's processor time is idle, and looks again every 30 seconds.
+A file that went ten times slower than usual is what a busy disk looks like: the rest is then at least 30 seconds, and twice as long for each slow file after another, up to 32 minutes.
+A file it cannot read or write and a folder it cannot list stay as they are, are counted, and are tried again in the next hour while the rest go on; the log says so once a pass.
+A quit and a move of the whole record stop it at once and wait until it writes nothing more.
+From then on no reader writes a compressed file back either, one part way through included, so a move's last copy meets no file that comes or goes.
+A part file that a crash leaves is removed an hour later, and the next pass goes on with what is still plain.
 
 **Copies and moves.**
 A standby copy and a move of the first mate's computer carry these files by name in the form they stand in, so a standby computer takes each compressed file once.
