@@ -167,6 +167,7 @@ function stageOf(random: () => number, viewport: { width: number; height: number
         warp,
         supernova,
         meteors,
+        1,
       );
       return { ink, box };
     },
