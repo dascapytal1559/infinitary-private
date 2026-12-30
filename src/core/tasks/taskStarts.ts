@@ -606,30 +606,35 @@ export class TaskStarts {
     return this.stoppedByCaptain(record) || record.delivery?.captainAction !== undefined;
   }
 
+  /** Whether the captain stopped this task (`toldToWaitSince`). */
+  stoppedByCaptain(record: TaskRecord): boolean {
+    return this.toldToWaitSince(record) !== undefined;
+  }
+
   /**
-   * Whether the captain stopped this task (INF-3846 piece 2): it waits for a
-   * start - open on request, or started and in the backlog - and the newest
-   * line that stopped or started it is the captain's own move to the
-   * backlog, or the first mate's declaration that the captain asked for it
-   * (`declareCaptainStop`). A started task's line counts only from its
+   * When the captain stopped this task, if they did (INF-3846 piece 2): it
+   * waits for a start - open on request, or started and in the backlog - and
+   * the newest line that stopped or started it is the captain's own move to
+   * the backlog, or the first mate's declaration that the captain asked for
+   * it (`declareCaptainStop`). A started task's line counts only from its
    * current stay in the backlog.
    */
-  stoppedByCaptain(record: TaskRecord): boolean {
-    if (record.kind !== "work") return false;
+  toldToWaitSince(record: TaskRecord): number | undefined {
+    if (record.kind !== "work") return undefined;
     const open = record.status === "open" && record.startPolicy === "on-request";
     const parked = record.status === "active" && record.backlogSince != null;
-    if (!open && !parked) return false;
+    if (!open && !parked) return undefined;
     const line = this.writer.latestStopLine(record.id);
-    if (!line) return false;
-    if (parked && line.at < (record.backlogSince ?? 0)) return false;
-    if (line.data?.captainStop === true) return true;
+    if (!line) return undefined;
+    if (parked && line.at < (record.backlogSince ?? 0)) return undefined;
+    if (line.data?.captainStop === true) return line.at;
     // A later line that sets the start policy, whoever wrote it, ends an
     // earlier stop: only the captain's own move to on-request is one.
     const changes = line.data?.changes as { startPolicy?: unknown } | undefined;
     const policy = line.data?.startPolicy ?? changes?.startPolicy;
-    return (
-      line.actor === "captain" && (line.data?.backlog === "entered" || policy === "on-request")
-    );
+    return line.actor === "captain" && (line.data?.backlog === "entered" || policy === "on-request")
+      ? line.at
+      : undefined;
   }
 
   /**

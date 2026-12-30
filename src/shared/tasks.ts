@@ -755,6 +755,14 @@ const taskViewShape = {
    */
   backlogStop: crewStopViewSchema.optional(),
   /**
+   * When the captain told it to wait: they moved it to the backlog
+   * themselves, or the first mate recorded that they asked for the wait
+   * (`TaskStarts.toldToWaitSince`). On unstarted work on request and started
+   * work in the backlog; absent otherwise, once it starts, is queued or its
+   * hold behind other work ends, and on an older home.
+   */
+  toldToWaitSince: z.number().optional(),
+  /**
    * When the captain pinned it to the top of Tasks (INF-3127): it lists in
    * Pinned whatever its state. Absent while it is not pinned, and on an older home.
    */

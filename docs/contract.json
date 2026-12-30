@@ -110162,6 +110162,9 @@
                     "until"
                   ]
                 },
+                "toldToWaitSince": {
+                  "type": "number"
+                },
                 "pinnedAt": {
                   "type": "number"
                 },
@@ -113005,6 +113008,9 @@
               "until"
             ]
           },
+          "toldToWaitSince": {
+            "type": "number"
+          },
           "pinnedAt": {
             "type": "number"
           },
@@ -115755,6 +115761,9 @@
                     "until"
                   ]
                 },
+                "toldToWaitSince": {
+                  "type": "number"
+                },
                 "pinnedAt": {
                   "type": "number"
                 },
@@ -118477,6 +118486,9 @@
                     "why",
                     "until"
                   ]
+                },
+                "toldToWaitSince": {
+                  "type": "number"
                 },
                 "pinnedAt": {
                   "type": "number"
@@ -133270,6 +133282,9 @@
                 "until"
               ]
             },
+            "toldToWaitSince": {
+              "type": "number"
+            },
             "pinnedAt": {
               "type": "number"
             },
@@ -136041,6 +136056,9 @@
                 "why",
                 "until"
               ]
+            },
+            "toldToWaitSince": {
+              "type": "number"
             },
             "pinnedAt": {
               "type": "number"
@@ -138815,6 +138833,9 @@
                     "why",
                     "until"
                   ]
+                },
+                "toldToWaitSince": {
+                  "type": "number"
                 },
                 "pinnedAt": {
                   "type": "number"
@@ -223876,6 +223897,9 @@
                     "until"
                   ]
                 },
+                "toldToWaitSince": {
+                  "type": "number"
+                },
                 "pinnedAt": {
                   "type": "number"
                 },
@@ -226669,6 +226693,9 @@
                     "why",
                     "until"
                   ]
+                },
+                "toldToWaitSince": {
+                  "type": "number"
                 },
                 "pinnedAt": {
                   "type": "number"
