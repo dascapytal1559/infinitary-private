@@ -233,6 +233,10 @@
         "settingsAppearanceAdvocateGuessDescription",
         "settingsSaveFailed"
       ]
+    },
+    {
+      "reason": "The fork's stage words before a task's status are for the iPhone and iPad only (FORK.md, Task marks as stages); the fork leaves upstream's Android app as upstream has it.",
+      "phrases": ["taskStageBuild", "taskStageCheck", "taskStagePlan", "taskStageShipped"]
     }
   ],
   "android": [
