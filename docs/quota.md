@@ -655,7 +655,8 @@ Infinitary uses one only when the captain chooses Use a saved reset, or on its o
   The optional `savedResets.details` holds only each available reset's type and expiry, soonest first, undated last.
   An error, an unreadable expiry or a list that disagrees with the count leaves the usage reading intact without the list.
 - Settings → Intelligence shows the count and the first known expiry under the meters (`savedResetsLine`), on the desktop and phone, for the home's accounts and those on computers that run work.
-  A positive count offers review and use on the desktop even if none currently applies (`docs/subscriptions-tab.md`); a known zero shows only a dim menu item and an unknown count shows neither.
+  A positive count offers review and use on the desktop and a writable iPhone or iPad even if none currently applies (`docs/subscriptions-tab.md`, `docs/ios.md`).
+  A known zero shows only a dim desktop menu item and an unknown count shows neither.
   `savedResetsNow` still counts only resets known to apply now for run-out offers and automatic use.
 - When the first mate's account runs out and a saved reset applies now, the spent-allowance card (`card-fm-no-headroom`) says so in its body, naming the account as its row does, with a link to the provider's usage page beside the sentence (`savedResetsWords` in `src/core/orchestrator/hostCards.ts`, `Flagship.savedResetsNow`), and adds a Use a saved reset button after Keep going on credits (`redeemSavedResetAction`).
 - The crew's run-out card rises for an account with credits or with a saved reset that applies now (`creditsOffers`): it says the same sentence and adds the same button, first when the account has no credits to offer.

@@ -2339,6 +2339,7 @@
     "other": "هل تريد إيقاف كل عمليات الأتمتة العاملة ({count}) مؤقتًا؟"
   },
   "settingsPhoneProjectsThere": "لإضافة مشروع أو إزالته، أو تغيير مجلده، افتح الإعدادات ← المشاريع على {home}.",
+  "settingsPhoneResetSignIn": "إذا احتجت إلى تسجيل الدخول إلى Codex، فسجّل الدخول على {computer}.",
   "settingsPhoneRunbooksLead": "إرشادات يتبعها نائب القبطان والطاقم. أوقف أحدها للعمل من دونه.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",

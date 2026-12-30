@@ -1,6 +1,18 @@
 {
   "ios": [
     {
+      "reason": "The fork's saved Codex reset review, use and results are for iPhone and iPad only (FORK.md, Saved Codex resets on iPhone and iPad). Android keeps the count without a use button.",
+      "phrases": [
+        "accountsSavedResetNoneLeft",
+        "accountsSavedResetNothing",
+        "accountsSavedResetUsed",
+        "accountsSavedResetUsedChecking",
+        "settingsPhoneResetSignIn",
+        "settingsSubscriptionsMenuUseReset",
+        "settingsSubscriptionsResetSlotsCancel"
+      ]
+    },
+    {
       "reason": "The fork's Thread tab on a task's record and its thread icon in a card's top bar are for the iPhone and iPad only (FORK.md, A thread beside each task's record; Chat thread icon on phone cards); the fork leaves upstream's Android app as upstream has it.",
       "phrases": ["cardThreadLabel"]
     },

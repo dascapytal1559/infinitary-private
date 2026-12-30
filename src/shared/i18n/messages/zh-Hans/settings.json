@@ -2094,6 +2094,7 @@
     "other": "要暂停这 {count} 个会运行的自动化吗？"
   },
   "settingsPhoneProjectsThere": "要添加或移除项目，或更改它的文件夹，请在 {home} 上打开“设置” → “项目”。",
+  "settingsPhoneResetSignIn": "如需登录 Codex，请在 {computer} 上登录。",
   "settingsPhoneRunbooksLead": "你的大副和船员们遵循的指南。关闭其中一份，工作时就不再使用它。",
   "settingsPhoneRunbooksOff": {
     "plural": "count",

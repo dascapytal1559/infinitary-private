@@ -86,7 +86,10 @@ A change shows what the computer kept when it answers; one the computer refused 
 A page out of reach keeps its last reading.
 From a keyboard a 1.5 point accent ring marks the row or control the keys are on, and shows only after a key is pressed: the up and down arrows and Tab walk every row and control in order and keep the ring in view, Return or Space presses it, the left and right arrows step a choice, and Esc goes back one page.
 
-Intelligence only shows.
+Intelligence keeps sign-ins and account changes on the computer.
+On iPhone and iPad the saved Codex reset count under the meters has a fold arrow when the phone can use one, and is plain text otherwise.
+The fold opens the desktop's list and warning in place, with an outlined Use a saved reset and a quiet Cancel.
+Opening it never focuses Use.
 Its first line is the accounts' count and how many need a sign-in, with the reading's time opposite in mono.
 An account row leads with its dot and provider, then the marks for the crew's preferred account (the accent ✱) and the first mate's (a hairline capsule), with the row's one verdict opposite in mono in its tone.
 Under it sit the account's name, plan and identity in mono, then one line for each allowance window: its name at micro size, a 4 point capsule bar of what is left with the reset clock as a 1.5 point tick across it, the percent left in mono, and when it resets under the bar.

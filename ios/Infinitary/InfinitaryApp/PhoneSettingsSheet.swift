@@ -280,7 +280,7 @@ struct PhoneSettingsSheet: View {
     @ViewBuilder private func live(_ section: Section, _ settings: PhoneSettings) -> some View {
         switch section {
         case .intelligence:
-            if let page = settings.intelligence { PhoneIntelligenceView(page: page, back: back) }
+            if let page = settings.intelligence { PhoneIntelligenceView(page: page, settings: settings, back: back) }
         case .usage:
             if let page = settings.usage { PhoneUsageView(page: page, settings: settings, back: back) }
         case .runbooks:

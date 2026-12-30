@@ -99,7 +99,7 @@ import {
   projectsSummary,
   runsOnWhere,
 } from "./projectsWords";
-import { CREW_PREFERRED_MARK, SUBSCRIPTIONS_WORDS } from "./subscriptionsWords";
+import { CREW_PREFERRED_MARK, SUBSCRIPTIONS_WORDS, savedResetPreview } from "./subscriptionsWords";
 import {
   formatAmount,
   formatRecorded,
@@ -204,6 +204,11 @@ export type PhoneAccountRow = {
   meters: PhoneMeter[];
   verdict?: { text: string; tone: "ok" | "danger" | "warn" | "neutral" };
   state?: { text: string; danger: boolean };
+  resets?: ReturnType<typeof savedResetPreview> & {
+    line: string;
+    computer: string;
+    deviceId?: string;
+  };
   /** Where to sign in, on a row that waits for one: the phone starts no sign-in. */
   signIn?: string;
   /**
@@ -252,6 +257,8 @@ export type PhoneIntelligence = {
 };
 
 export type IntelligenceInput = {
+  /** A reader without a fold still gets the count in its state line. */
+  resetPanels?: boolean;
   accounts: AccountView[];
   snapshot: QuotaSnapshotView | null;
   providers: ProviderView[];
@@ -273,8 +280,10 @@ function accountRow(
   spend: readonly AccountSpend[] | undefined,
   score: AccountScore | undefined,
   seat?: OneActiveSeat,
+  resetTarget?: { computer: string; deviceId?: string },
 ): PhoneAccountRow {
-  const view = rowView(account, quotaRowOf(quota, account.id), now, score);
+  const reading = quotaRowOf(quota, account.id);
+  const view = rowView(account, reading, now, score);
   const dimmed = saysNotActive(seat, view);
   if (dimmed) view.verdict = { text: m.settingsSubscriptionsNotActive(), tone: "neutral" };
   const provider = providerName(account.providerId);
@@ -282,7 +291,13 @@ function accountRow(
     spend && rowSaysMonth(account)
       ? spendParts(spend.find((entry) => entry.accountId === account.id)).join(" · ")
       : undefined;
-  const stateText = [view.stateText, month, view.savedResets].filter(Boolean).join(" ");
+  const resets =
+    resetTarget && reading && view.savedResets
+      ? { ...resetTarget, line: view.savedResets, ...savedResetPreview(reading) }
+      : undefined;
+  const stateText = [view.stateText, month, resets ? undefined : view.savedResets]
+    .filter(Boolean)
+    .join(" ");
   const stale = view.kind === "stale";
   // The first-run sentence already says where to sign in; every other waiting row gets the line.
   const saysWhere = view.stateText === SUBSCRIPTIONS_WORDS.claudeFirstRun;
@@ -324,6 +339,7 @@ function accountRow(
       };
     }),
     ...(view.verdict ? { verdict: view.verdict } : {}),
+    ...(resets ? { resets } : {}),
     ...(stateText
       ? {
           state: {
@@ -358,7 +374,7 @@ function quotaRowOf(quota: QuotaSnapshotView | null | undefined, accountId: stri
 
 /**
  * Settings → Intelligence on the phone: every account, grouped by the
- * computer it is on, one computer at a time once there are two. Read only.
+ * computer it is on, one computer at a time once there are two.
  */
 export function intelligencePage(input: IntelligenceInput): PhoneIntelligence {
   const { accounts, snapshot, providers, devices, home, now } = input;
@@ -380,6 +396,7 @@ export function intelligencePage(input: IntelligenceInput): PhoneIntelligence {
       snapshot?.spend,
       accountScoreOf(snapshot, account.id),
       homeSeats.get(account.id),
+      input.resetPanels ? { computer: home } : undefined,
     ),
   );
   // The desktop's tab marks (`ComputerAccountGroups`), from the same rules and words.
@@ -424,6 +441,9 @@ export function intelligencePage(input: IntelligenceInput): PhoneIntelligence {
           snapshot?.spend,
           accountScoreOf(snapshot, account.id, device.deviceId),
           seats.get(account.id),
+          input.resetPanels && device.savedReset && device.flows && !note
+            ? { computer: device.onThisMac ? home : device.name, deviceId: device.deviceId }
+            : undefined,
         ),
       );
       const why = computerTabWhy(

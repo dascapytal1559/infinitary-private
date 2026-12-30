@@ -2590,11 +2590,17 @@ The open page reads again when the computer comes into reach and once the comput
 On a phone the computer lets only read, every page shows with its switches and buttons off.
 Signing in, and making, changing or deleting, stay on the computer, and each page's last line says where.
 
-Intelligence only shows.
-It lists every account in the computer's order.
+Intelligence lists every account in the computer's order.
 Each has its status dot, provider, plan and identity, then the marks for the crew's preferred account and the first mate's.
 Under them, every allowance window is the computer's micro meter: what is left, the reset clock's tick and when it resets.
-A Codex account's state below the meters includes the desktop's saved reset count and earliest known expiry while it holds any, via `phonePages.ts`, without a use button.
+Under a Codex account's meters, a positive saved reset count includes the earliest known expiry (`phonePages.ts`).
+On a writable connection to a home that lists `use-saved-reset`, the count opens the desktop's review in place, with the same list, refill, warning and no-effect note (`savedResetPreview`).
+The keyboard stays on the count when it opens; Down or Tab reaches Use a saved reset, then Cancel.
+Escape closes the review first.
+Only Use sends `inf:accounts:use-saved-reset`, once while the row waits, naming the account and, for another computer, its device id.
+A use that outlasts the page keeps its waiting ring and then its answer under that account until the next review.
+A refusal says where to sign in to Codex if needed; the phone never starts that sign-in.
+A read-only phone, an older home and a computer out of reach or without the use and sign-in flow keep the count as text.
 Its score stands at the right of its name, with "next" above the one a new task gets.
 The row's verdict, such as "empty in 1d 4h", sits under the allowances when it has one.
 The score is the home's own (`docs/quota.md`, "An account's score"), and VoiceOver reads its full label.

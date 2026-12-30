@@ -2192,6 +2192,7 @@
     "other": "¿Pausar las {count} automatizaciones que se ejecutan?"
   },
   "settingsPhoneProjectsThere": "Para agregar o quitar un proyecto, o cambiar su carpeta, abre Configuración → Proyectos en {home}.",
+  "settingsPhoneResetSignIn": "Si necesitas iniciar sesión en Codex, hazlo en {computer}.",
   "settingsPhoneRunbooksLead": "Guía que siguen tu primer oficial y tu tripulación. Desactiva un manual para trabajar sin él.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",

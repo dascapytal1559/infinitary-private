@@ -2094,6 +2094,7 @@
     "other": "Tạm dừng toàn bộ {count} tự động hóa đang chạy?"
   },
   "settingsPhoneProjectsThere": "Để thêm, gỡ dự án hoặc đổi thư mục của dự án, hãy mở Cài đặt → Dự án trên {home}.",
+  "settingsPhoneResetSignIn": "Nếu cần đăng nhập vào Codex, hãy thực hiện trên {computer}.",
   "settingsPhoneRunbooksLead": "Hướng dẫn mà thuyền phó và thủy thủ đoàn làm theo. Tắt một mục để làm việc không dùng đến nó.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",
