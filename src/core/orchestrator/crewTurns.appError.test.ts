@@ -9,13 +9,13 @@
  */
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { atProviderWords, workPostureLabel } from "@shared/workPosture";
+import { atProviderWords, workPostureLabel } from "@shared/workPostureWords";
 import { describe, expect, it } from "vitest";
 import { endTurn, fakeCrewTimersEachTest, workComputer } from "../../../tests/helpers/crewHarness";
 import { idleLadderHarness, minutes, settle } from "../../../tests/helpers/idleLadderHarness";
 import type { ModelSession } from "../session/session";
 import { ActivityStore } from "../storage/activityStore";
-import { inboxBackoffMs } from "../storage/inboxStore";
+import { inboxBackoffMs } from "../storage/laneHolds";
 import type { TaskRecord } from "../storage/taskRecords";
 import { recentFeed } from "../tasks/taskFeed";
 import { taskStopsCommand } from "../tasks/taskStops";
@@ -117,7 +117,7 @@ describe("a crewmate's turn an app error ends", () => {
     ]);
     const prompts = crewmate.promptCalls.length;
 
-    expect(inbox.stuck(taskId)).toMatchObject({ refusals: 3 });
+    expect(inbox.holds.stuck(taskId)).toMatchObject({ refusals: 3 });
     const [wake, ...more] = told(harness, "3 times in a row");
     expect(more).toEqual([]);
     expect(wake).toContain("an error of the app, its client or a tool, not of its provider");
@@ -145,7 +145,7 @@ describe("a crewmate's turn an app error ends", () => {
   it("counts only the same error in a row", async () => {
     const harness = await stopped();
     await failWith(harness, [CLIENT_STOPPED, CLIENT_STOPPED, GIT_FAILED, CLIENT_STOPPED]);
-    expect(harness.inbox.stuck(harness.taskId)).toBeUndefined();
+    expect(harness.inbox.holds.stuck(harness.taskId)).toBeUndefined();
     expect(told(harness, "times in a row since")).toEqual([]);
   });
 
@@ -176,7 +176,7 @@ describe("a crewmate's turn an app error ends", () => {
       crewmate.finishPrompt();
       await settle();
     }
-    expect(inbox.stuck(taskId)).toMatchObject({ refusals: 3 });
+    expect(inbox.holds.stuck(taskId)).toMatchObject({ refusals: 3 });
     expect(told(harness, "at the provider")).toEqual([]);
   });
 
@@ -185,7 +185,7 @@ describe("a crewmate's turn an app error ends", () => {
     const OVERLOADED = 'API Error: 529 {"type":"error","error":{"type":"overloaded_error"}}';
     await failWith(harness, [OVERLOADED, OVERLOADED, OVERLOADED, OVERLOADED]);
     expect(harness.tasks.get(harness.taskId)?.status).toBe("active");
-    expect(harness.inbox.stuck(harness.taskId)).toBeUndefined();
+    expect(harness.inbox.holds.stuck(harness.taskId)).toBeUndefined();
     expect(told(harness, "failed at the provider")).toHaveLength(1);
   });
 

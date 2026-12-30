@@ -79,7 +79,7 @@ describe("a crewmate's client the computer had no room to start", () => {
       await settle();
     }
     expect(tasks.get(taskId)?.status).toBe("active");
-    expect(inbox.stuck(taskId)).toBeUndefined();
+    expect(inbox.holds.stuck(taskId)).toBeUndefined();
     expect(inbox.allFor(taskId)).toMatchObject([{ failures: STUCK_REFUSAL_LIMIT, refusals: 0 }]);
     const failed = tasks.timeline(taskId).findLast((event) => event.kind === "failed");
     expect(failed?.data).toMatchObject({ startShortage: true });
@@ -97,7 +97,7 @@ describe("a crewmate's client the computer had no room to start", () => {
       await settle();
     }
     expect(tasks.get(taskId)?.status).toBe("active");
-    expect(inbox.stuck(taskId)).toMatchObject({ refusals: STUCK_REFUSAL_LIMIT });
+    expect(inbox.holds.stuck(taskId)).toMatchObject({ refusals: STUCK_REFUSAL_LIMIT });
     expect(
       tasks
         .timeline(taskId)
