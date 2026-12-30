@@ -12,6 +12,7 @@ import { join, resolve } from "node:path";
 import { secretsChannels } from "@shared/channels/secrets";
 import { COMMAND_PATH, LOCAL_DOOR_KEY_HEADER } from "@shared/connection";
 import { CORE_INVOKE_CHANNELS, invokeContract, PROGRAM_ONLY_CHANNELS } from "@shared/ipc";
+import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resourceReadTimeout";
 import { decode } from "@toon-format/toon";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
@@ -829,9 +830,16 @@ describe("infinitary-axi", () => {
     expect([...VIEWER_CHANNELS].filter((channel) => names.has(channel))).toEqual([]);
   });
 
+  // docs/axi-commands.md, “Never the crew's”: an unidentified caller is refused too.
   it("refuses a request whose caller it cannot read in time, sending nothing on", async () => {
     const onLoadClock = AbortSignal.timeout;
-    AbortSignal.timeout = () => AbortSignal.abort(new DOMException("timed out", "TimeoutError"));
+    AbortSignal.timeout = (ms) => {
+      if (ms !== RESOURCE_READ_TIMEOUT_MS) return onLoadClock(ms);
+      // Like a real timeout, fire after the reader subscribes. A microtask beats the worker reply.
+      const controller = new AbortController();
+      queueMicrotask(() => controller.abort(new DOMException("timed out", "TimeoutError")));
+      return controller.signal;
+    };
     sent.length = 0;
     let asked: { stdout: string; exitCode: number };
     try {

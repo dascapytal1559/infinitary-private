@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "command-caller-timeout-test",
+      "reason": "Only the test that simulates a caller lookup timeout changes. The command still refuses requests when it cannot identify the caller."
+    }
+  ]
+}
