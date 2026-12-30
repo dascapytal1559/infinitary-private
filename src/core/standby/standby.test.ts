@@ -810,17 +810,24 @@ describe("the record's watch on a thread of its own", () => {
   it("names a task's new evidence to a copy with no look over, while the main thread watches no folder recursively", async () => {
     const at = home();
     const one = computer("one");
-    const { s, state } = stream(at, [one], { watchApart: true });
+    const { s, state } = stream(at, [one], {
+      watchApart: true,
+      // Never run: a look over a minute in would bring the evidence with no watch at all.
+      step: <T>(name: string, run: () => T): T =>
+        name === "standby-rescan" ? (new Promise<void>(() => {}) as T) : run(),
+    });
     s.start();
     s.name("one", true);
     await until(() => state("one")?.state === "in-sync", "in sync");
 
-    mkdirSync(join(at.userData, "crewmates", "t1", "evidence"), { recursive: true });
-    writeFileSync(join(at.userData, "crewmates", "t1", "evidence", "run.log"), "ok\n");
-    await until(
-      () => existsSync(join(copyOf(one), "crewmates", "t1", "evidence", "run.log")),
-      "the evidence on the copy",
-    );
+    const evidence = join("crewmates", "t1", "evidence");
+    mkdirSync(join(at.userData, evidence), { recursive: true });
+    await until(() => {
+      if (existsSync(join(copyOf(one), evidence, "run.log"))) return true;
+      // The thread opens its watch at a moment nothing tells, and the watch names only what changes after it.
+      writeFileSync(join(at.userData, evidence, "run.log"), "ok\n");
+      return false;
+    }, "the evidence on the copy");
     expect(watching.recursiveHere).toEqual([]);
   });
 });
