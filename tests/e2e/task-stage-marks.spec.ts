@@ -14,12 +14,14 @@ import type { WorkShape } from "../../src/shared/routingPolicy";
 import type { TaskStage } from "../../src/shared/taskStage";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedDelivery } from "../helpers/taskDelivery";
+import { crewmateView } from "./crewmateTab";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { regionShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { dockFrameElement, expandDock, nowFrame, nowRow, openGroup, recordCard } from "./rails";
 import { minimizeForLegacyView } from "./stack";
+import { showTabByKeys } from "./taskBrowser";
 import { setThemeViaSettings } from "./theme";
 import { focusOn } from "./windowKeys";
 
@@ -482,6 +484,15 @@ test("a task's mark is its stage, its color who it is with, and its pill names b
         }
       }
     });
+    for (const look of LOOKS) {
+      if (look.id !== "aside" && look.id !== "build") continue;
+      await test.step(`${look.id}'s Crewmate line`, async () => {
+        await openTask(page, look.id);
+        await showTabByKeys(page, "crewmate");
+        const line = crewmateView(page, look.id).locator("[data-crew-status] [data-task-mark]");
+        expect(await drawn(line)).toEqual(await lookOf(page, look));
+      });
+    }
   } finally {
     await app.close();
   }

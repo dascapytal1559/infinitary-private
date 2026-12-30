@@ -47,7 +47,8 @@ import XCTest
 
     /// The plan: "the same in PhoneTaskMark", on every screen that lists the task, from one computer's rows, and the
     /// record's pill names the stage before the status word. The record and the summary read the task again once they
-    /// open, and that read carries no card put aside.
+    /// open, and that read carries no card put aside. Each task has come one stage further by then, so its new shape on
+    /// the screen says the read is drawn before its color is judged.
     func testTheTasksRowTheSummaryAndTheRecordDrawOneMark() async throws {
         let computer = Rows()
         let session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: String(repeating: "a", count: 43), deviceID: "phone-1", name: "Studio"),
@@ -56,33 +57,44 @@ import XCTest
         defer { session.stop() }
         try await until("the board and its cards") { session.contact == "in-reach" && session.board?.tasks.count == Rows.looks.count && session.cards.count == 2 }
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
-        func drawn(_ view: some View, until ready: () -> Bool) async throws -> (marks: [String], words: String) {
+        /// The marks a screen draws and its words, once a mark stands at `stage` or twenty seconds have passed.
+        func drawn(_ view: some View, at stage: String? = nil, size: CGFloat = 12,
+                   in context: PhoneMessageContext = PhoneMessageContext()) async throws -> (marks: [String], words: String) {
             let window = UIWindow(windowScene: scene)
             window.overrideUserInterfaceStyle = .dark
-            window.rootViewController = UIHostingController(rootView: view.font(PhoneFont.body).environment(PhoneMessageContext()))
+            window.rootViewController = UIHostingController(rootView: view.font(PhoneFont.body).environment(context))
             window.makeKeyAndVisible()
             defer { window.isHidden = true; window.rootViewController = nil }
-            try await until("the screen's read", ready)
-            // Two frames after the read, so what it changed is drawn.
-            let frames = await DisplaySample(ticks: 2).complete(within: 20)
-            XCTAssertEqual(frames, .completed)
-            window.layoutIfNeeded()
-            let image = try XCTUnwrap(window.picture().image.cgImage)
-            return (try Picture(image, unit: 12 / 16 * window.screen.scale).marks(within: 160 * window.screen.scale), try words(in: image))
+            var deadline = PhoneWaitDeadline(20)
+            while true {
+                let frames = await DisplaySample(ticks: 2).complete(within: 20)
+                XCTAssertEqual(frames, .completed)
+                window.layoutIfNeeded()
+                let image = try XCTUnwrap(window.picture().image.cgImage)
+                let marks = try Picture(image, unit: size / 16 * window.screen.scale).marks(within: 160 * window.screen.scale)
+                let stands = stage.map { stage in marks.contains { $0.hasPrefix("\(stage) ") } } ?? true
+                if stands || deadline.expired() { return (marks, try words(in: image)) }
+                try await Task.sleep(for: .seconds(PhoneWaitDeadline.tick))
+            }
         }
-        let list = try await drawn(NavigationStack { PhoneTasks(session: session) }) { true }
-        XCTAssertEqual(list.marks.sorted(), Rows.looks.map(\.look).sorted(), "The Tasks list")
-        for (id, look, pill, _) in Rows.looks {
+        let list = try await drawn(NavigationStack { PhoneTasks(session: session) })
+        XCTAssertEqual(list.marks.sorted(), Rows.looks.map(\.listed).sorted(), "The Tasks list")
+        for (id, _, look, pill, _, _) in Rows.looks {
             let task = try XCTUnwrap(session.board?.tasks.first { $0.id == id })
+            let stage = String(look.prefix { $0 != " " })
             for (screen, view, named) in [
                 ("summary", AnyView(PhoneCrewSummary(session: session, task: task, tasks: session.board?.tasks ?? [])), nil),
                 ("record", AnyView(PhoneTaskRecord(session: session, initial: task, leave: {})), pill),
             ] {
-                let before = computer.reads(of: id)
-                let seen = try await drawn(view) { computer.reads(of: id) > before }
+                let seen = try await drawn(view, at: stage)
                 XCTAssertEqual(seen.marks, [look], "\(id)'s \(screen)")
                 if let named { XCTAssertTrue(seen.words.contains(named), "\(id)'s \(screen) says \(seen.words)") }
             }
+            // The Crewmate line under the transcript draws the same mark, at 10 points.
+            let context = PhoneMessageContext()
+            context.voiceTab = .init(task: id, tab: "crewmate")
+            let line = try await drawn(PhoneTaskRecord(session: session, initial: task, leave: {}), at: stage, size: 10, in: context)
+            XCTAssertEqual(line.marks, [look], "\(id)'s Crewmate line")
         }
     }
 
@@ -142,7 +154,7 @@ import XCTest
             return Double(drawn.count) * step / 360
         }
 
-        /// Every mark drawn at 12 points in the picture's first `columns`, from the top down, as its stage and who it is
+        /// Every mark drawn at the size `unit` was given for in the picture's first `columns`, from the top down, as its stage and who it is
         /// with. The backlog's dashed ring is not looked for.
         func marks(within columns: CGFloat) -> [String] {
             let palette = PhonePalette.dark
@@ -175,31 +187,31 @@ import XCTest
         }
     }
 
-    /// A first mate's computer with one task of each look; the sample home answers every read this names no answer for.
+    /// A first mate's computer with one task of each look, as its board lists it and as a read of its record answers a
+    /// stage later; the sample home answers every read this names no answer for.
     private final class Rows: PhoneSocket, @unchecked Sendable {
-        nonisolated(unsafe) static let looks: [(id: String, look: String, pill: String, row: [String: Any])] = [
-            ("asks", "plan you", "Plan Waiting on you", ["status": "open", "startedAt": NSNull(), "startPolicy": "on-request", "workStage": "plan", "waitingCardId": "card-asks"]),
-            ("aside", "build aside", "Build Waiting on you", ["workStage": "build", "waitingCardId": "card-aside"]),
-            ("runs", "check crew", "Check Working", ["workStage": "check", "activity": "running", "workPosture": ["state": "active", "reason": "turn"]]),
-            // A computer from before the stage says only that the work began.
-            ("older", "build rest", "Build Idle", [:]),
+        nonisolated(unsafe) static let looks: [(id: String, listed: String, look: String, pill: String, row: [String: Any], later: [String: Any])] = [
+            ("asks", "start you", "build you", "Build Waiting on you",
+             ["status": "open", "startedAt": NSNull(), "startPolicy": "on-request", "workStage": "start", "waitingCardId": "card-asks"],
+             ["status": "active", "startedAt": 1_793_000_100_000, "workStage": "build"]),
+            ("aside", "plan aside", "check aside", "Check Waiting on you", ["workStage": "plan", "waitingCardId": "card-aside"], ["workStage": "check"]),
+            ("runs", "build crew", "check crew", "Check Working",
+             ["workStage": "build", "activity": "running", "workPosture": ["state": "active", "reason": "turn"]], ["workStage": "check"]),
+            // A computer from before the stage says only whether the work began.
+            ("older", "start rest", "build rest", "Build Idle", ["status": "open", "startedAt": NSNull()], ["status": "active", "startedAt": 1_793_000_100_000]),
         ]
         private let home = PhoneSampleHome(), socket: PhoneSampleSocket
-        private let lock = NSLock()
-        private var asked: [String: Int] = [:]
         init() { socket = home.connect() }
 
-        func reads(of task: String) -> Int { lock.withLock { asked[task] ?? 0 } }
-
-        private static func row(_ id: String) -> [String: Any]? {
-            guard let row = looks.first(where: { $0.id == id })?.row else { return nil }
+        private static func row(_ id: String, read: Bool) -> [String: Any]? {
+            guard let look = looks.first(where: { $0.id == id }) else { return nil }
             let number = looks.firstIndex { $0.id == id } ?? 0
             let base: [String: Any] = [
                 "id": id, "key": "HAR-\(number + 1)", "projectId": "p-sample", "parentId": NSNull(), "kind": "work", "title": "Chart the harbour",
                 "status": "active", "activity": "idle", "startPolicy": "when-ready", "blockedBy": [String](), "waitingCardId": NSNull(),
                 "createdAt": 1_793_000_000_000 + number, "startedAt": 1_793_000_100_000,
             ]
-            return base.merging(row) { $1 }
+            return base.merging(look.row) { $1 }.merging(read ? look.later : [:]) { $1 }
         }
 
         private static func card(_ task: String, minimized: Bool) -> [String: Any] {
@@ -215,11 +227,10 @@ import XCTest
             switch frame["channel"] as? String {
             case PhoneContract.cards: value = [Self.card("asks", minimized: false), Self.card("aside", minimized: true)]
             case PhoneRequest.board.rawValue:
-                value = ["seq": 1, "tasks": Self.looks.compactMap { Self.row($0.id) }, "links": [Any](),
+                value = ["seq": 1, "tasks": Self.looks.compactMap { Self.row($0.id, read: false) }, "links": [Any](),
                          "projects": [["id": "p-sample", "key": "HAR", "name": "Harbour", "archived": false]]] as [String: Any]
             case PhoneRequest.detail.rawValue:
-                guard let id = (frame["args"] as? [Any])?.first as? String, let row = Self.row(id) else { return try await socket.send(message) }
-                lock.withLock { asked[id, default: 0] += 1 }
+                guard let id = (frame["args"] as? [Any])?.first as? String, let row = Self.row(id, read: true) else { return try await socket.send(message) }
                 value = row
             default: return try await socket.send(message)
             }

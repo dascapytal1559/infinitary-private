@@ -216,6 +216,9 @@ the task's stage,
 in a color drawn from that state and never from the pill's reading,
 so the mark always says what the words beside it say (`crewMarkOf`,
 in the same file).
+Only the ring follows the pill:
+waiting on a card the captain put aside,
+the line's mark is blue without it.
 
 With no card docked in the Browser tab, its folded Crewmate line opens this same transcript and message box beside the page ([`docs/task-browser.md`](task-browser.md), "The crewmate beside the page").
 

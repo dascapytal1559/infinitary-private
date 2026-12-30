@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
+import type { Card } from "./cards";
 import { type TaskStatusInput, taskStatusOf } from "./taskPresentation";
 import { taskPillWords } from "./taskStage";
+import type { TaskView } from "./tasks";
+import { presentTask } from "./taskWaiting";
 
 /**
  * INF-1395's approved plan, part stage-marks-app: a task's mark is its stage
@@ -89,6 +92,32 @@ describe("who a task is with, which colors its mark", () => {
   ])("%s", (_, row, who) => {
     expect(read(row).who).toBe(who);
   });
+});
+
+// The captain's answer on the approved plan, "Blue without the ring: still yours", for a task
+// with more than one card: the ring is the asking card's own, in whichever order they stand.
+it.each<[string, string[], string]>([
+  ["its note, then its decision, both put aside", ["-note", "-decision"], "aside"],
+  ["its decision, then its note, both put aside", ["-decision", "-note"], "aside"],
+  ["its note put aside before a decision still up", ["-note", "decision"], "you"],
+  ["its note put aside after a decision still up", ["decision", "-note"], "you"],
+  ["its note up and its decision put aside", ["note", "-decision"], "aside"],
+  ["another decision than the one the board named put aside", ["-note", "-sibling"], "aside"],
+])("rings a task by the card it asks with: %s", (_, stack, who) => {
+  const cards = stack.map((name) => {
+    const id = name.replace("-", "");
+    return {
+      id,
+      taskId: "t",
+      status: "ready",
+      body: "<p>Two would do.</p>",
+      actions: id === "note" ? [] : [{ id: "first", label: "The first" }],
+      ...(name.startsWith("-") ? { minimized: true } : {}),
+    } as unknown as Card;
+  });
+  const task = { ...base, id: "t", waitingCardId: "decision" } as unknown as TaskView;
+  const shown = taskStatusOf(presentTask(task, cards));
+  expect([shown.word, shown.who]).toEqual(["Waiting on you", who]);
 });
 
 it("a record's pill names the stage before the status, and one word once", () => {

@@ -4,6 +4,7 @@ import { currentLanguage } from "./i18n/current";
 import { wordSaid } from "./i18n/said";
 import { waitsOnCaptain } from "./stepWaits";
 import { cardMerges, taskMovesOf } from "./taskMoves";
+import { askingCardOf } from "./taskPresentation";
 import type { ProjectView, TaskBoard, TaskDetail, TaskView } from "./tasks";
 
 // Frame transfers recognize unchanged rows by identity. Keep only the translation,
@@ -35,11 +36,13 @@ export function wordedTaskPlace<T extends TaskView>(task: T): T {
 /**
  * The task with the card of it the captain put aside, or without one:
  * `minimizedCardId` is worked out from the cards wherever a task is shown or
- * counted, and is never sent or saved.
+ * counted, and is never sent or saved. Of several, it names the one the task
+ * asks with, so a note put aside first never hides that its decision was too.
  */
 export function withPutAsideCard<T extends TaskView>(
   task: T,
   cards: readonly Pick<Card, "id" | "taskId" | "body" | "awaiting" | "minimized">[],
+  waitingCardId = task.waitingCardId,
 ): T {
   const associated = (card: Pick<Card, "id" | "taskId">) =>
     card.taskId === task.id || card.id === task.waitingCardId;
@@ -53,9 +56,11 @@ export function withPutAsideCard<T extends TaskView>(
       (!task.workPosture && task.activity === "running") ||
       cards.some((card) => associated(card) && card.awaiting === "answer"));
   // A merge card whose Merge is held asks nothing even put aside (`mergeHeldOn`).
-  const minimized = authorWorking
-    ? undefined
-    : cards.find((card) => card.minimized && associated(card) && !mergeHeldOn(card));
+  const aside = authorWorking
+    ? []
+    : cards.filter((card) => card.minimized && associated(card) && !mergeHeldOn(card));
+  const asking = askingCardOf({ ...task, waitingCardId });
+  const minimized = aside.find((card) => card.id === asking) ?? aside[0];
   if (task.minimizedCardId === minimized?.id) return task;
   const { minimizedCardId: _old, ...raw } = task;
   return { ...raw, ...(minimized ? { minimizedCardId: minimized.id } : {}) } as T;
@@ -68,7 +73,6 @@ export function withPutAsideCard<T extends TaskView>(
  * Its place is worded first (`wordedTaskPlace`).
  */
 export function presentTask<T extends TaskView>(task: T, cards: readonly Card[]): T {
-  task = withPutAsideCard(wordedTaskPlace(task), cards);
   const waitingCard =
     task.waitingCardId && (task.status === "open" || task.status === "active")
       ? cards.find(
@@ -77,6 +81,7 @@ export function presentTask<T extends TaskView>(task: T, cards: readonly Card[])
         )
       : undefined;
   const waitingCardId = waitingCard?.id ?? null;
+  task = withPutAsideCard(wordedTaskPlace(task), cards, waitingCardId);
   if (waitingCardId === task.waitingCardId) return task;
   // The card it waits on is another one here, or none: whether it merges,
   // and the moves the record's rule reads from it, follow (src/shared/taskMoves.ts).

@@ -74,6 +74,41 @@ struct PhoneBoardTests {
         #expect(try await who() == "you")
     }
 
+    /// The captain's answer on INF-1395's approved plan, "Blue without the ring: still yours", for a task with more than
+    /// one card: the ring is the asking card's own, in whichever order they stand, on the pill and on the Crewmate line.
+    @Test(arguments: [
+        (["-c-note", "-c-ask"], "aside"), (["-c-ask", "-c-note"], "aside"),
+        (["-c-note", "c-ask"], "you"), (["c-ask", "-c-note"], "you"), (["c-note", "-c-ask"], "aside"),
+    ]) func aTaskIsRingedByTheCardItAsksWith(stack: [String], who: String) throws {
+        var row = task("t-chart", key: "INF-12", title: "Chart the northern entrance", status: "active", activity: "idle")
+        row["waitingCardId"] = "c-ask"
+        row["workStage"] = "check"
+        let cards = try stack.map { name in
+            try card(name.replacingOccurrences(of: "-c-", with: "c-"), title: "The chart", task: "t-chart", minimized: name.hasPrefix("-"))
+        }
+        let shown = try #require(try board([row]).presenting(cards).tasks.first)
+        let pill = PhoneTaskFacts.status(shown)
+        let line = try #require(PhoneRecord.crewMark(PhoneRecord.crewState(shown, live: nil), task: pill))
+        #expect([pill.word, pill.stage, pill.who] == ["Waiting on you", "check", who])
+        #expect([line.word, line.stage, line.who] == ["Waiting on you", "check", who])
+    }
+
+    /// The Crewmate line's words and color stay the crewmate's own: a card put aside changes neither while its turn runs,
+    /// and a wait it declared with no card up still rings.
+    @Test(arguments: [
+        ("running", "c-ask", false, "Working…", "crew"), ("idle", nil, true, "Waiting on you", "you"), ("idle", nil, false, "Idle", "rest"),
+    ] as [(String, String?, Bool, String, String)]) func theCrewmateLineTakesOnlyTheRingFromThePill(
+        activity: String, waiting: String?, declared: Bool, word: String, who: String
+    ) throws {
+        var row = task("t-chart", key: "INF-12", title: "Chart the northern entrance", status: "active", activity: activity)
+        if let waiting { row["waitingCardId"] = waiting }
+        row["captainWait"] = declared
+        let cards = try waiting.map { [try card($0, title: "The chart", task: "t-chart", minimized: true)] } ?? []
+        let shown = try #require(try board([row]).presenting(cards).tasks.first)
+        let line = try #require(PhoneRecord.crewMark(PhoneRecord.crewState(shown, live: nil), task: PhoneTaskFacts.status(shown)))
+        #expect([line.word, line.who] == [word, who])
+    }
+
     @Test func aRecordsPartsAreReadWithTheirOwnCardsPutAside() throws {
         var parent = task("t-harbour", key: "INF-20", title: "Chart the harbour", status: "open")
         parent["parts"] = [task("t-chart", key: "INF-21", title: "Chart the entrance", status: "active", activity: "idle")]

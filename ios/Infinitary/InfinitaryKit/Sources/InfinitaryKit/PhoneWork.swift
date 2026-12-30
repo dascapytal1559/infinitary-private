@@ -331,15 +331,18 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     /// The Mac's `withPutAsideCard` rule (src/shared/taskWaiting.ts, docs/task-record.md "Minimized cards in Tasks"): the
     /// card of this task put aside, which lists it under Waiting on you, unless the task is active and its author still
     /// works or owes the card an answer, or the card is a merge card whose Merge is held (`PhoneCard.mergeHeld`).
-    /// Presentation only; the card stays minimized until a row brings it back.
+    /// Presentation only; the card stays minimized until a row brings it back. Of several, the one the task asks with.
     func cardPutAside(_ cards: [PhoneCard]) -> String? {
         let associated = { (card: PhoneCard) in card.taskID == id || card.id == waitingCardId }
         guard cards.contains(where: associated) else { return nil }
         let authorWorking = status == "active" && (workPosture?.state == "active"
             || (workPosture == nil && activity == "running")
             || cards.contains { associated($0) && $0.awaiting == "answer" })
-        return authorWorking ? nil : cards.first { $0.minimized && associated($0) && !$0.mergeHeld }?.id
+        let aside = authorWorking ? [] : cards.filter { $0.minimized && associated($0) && !$0.mergeHeld }
+        return (aside.first { $0.id == askingCardId } ?? aside.first)?.id
     }
+    /// The Mac's `askingCardOf` (src/shared/taskPresentation.ts): the card the task reads Waiting on you for.
+    var askingCardId: String? { requiredAction?.cardId ?? answerNoteId ?? waitingCardId }
     /// The task with its card put aside, and each task its record lists with theirs (the Mac's `presentDetail`): a
     /// record is read raw, so without this a card put aside would ask again each time the record refreshes.
     public func presenting(_ cards: [PhoneCard]) -> PhoneTask {

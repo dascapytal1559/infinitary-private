@@ -6,7 +6,6 @@ import {
 } from "@shared/crewTranscript";
 import { browserDriverOf } from "@shared/taskBrowser";
 import type { TaskStatusReading } from "@shared/taskPresentation";
-import type { TaskStage } from "@shared/taskStage";
 import type { TaskDetail } from "@shared/tasks";
 
 /**
@@ -32,14 +31,24 @@ export function crewStateOf(detail: TaskDetail, live: CrewLive | null): CrewStat
  * the task's stage, as every mark of it draws; the color is read from the
  * crewmate's state, never from the pill's reading: a card can be up while the
  * turn still runs, and the mark must say what the words beside it say. A
- * paused crewmate's is Idle's grey.
+ * paused crewmate's is Idle's grey. Waiting on a card the captain put aside
+ * draws no ring, as the pill's does.
  */
-export function crewMarkOf(state: CrewState, stage: TaskStage): TaskStatusReading | null {
+export function crewMarkOf(
+  state: CrewState,
+  { stage, who }: Pick<TaskStatusReading, "stage" | "who">,
+): TaskStatusReading | null {
   switch (state) {
     case "working":
       return { mark: "working", word: WORDS.working, reason: "", stage, who: "crew" };
     case "waiting":
-      return { mark: "waiting", word: WORDS.waiting, reason: "", stage, who: "you" };
+      return {
+        mark: "waiting",
+        word: WORDS.waiting,
+        reason: "",
+        stage,
+        who: who === "aside" ? "aside" : "you",
+      };
     case "paused":
       return { mark: "idle", word: WORDS.paused, reason: "", stage, who: "rest" };
     case "idle":

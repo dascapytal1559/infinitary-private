@@ -655,7 +655,7 @@ struct PhoneTaskRecord: View {
     /// Working with how long its turn has run and Stop, Paused, Waiting on you or Idle; nothing once the task closed.
     @ViewBuilder private var crewStatus: some View {
         let state = PhoneRecord.crewState(task, live: live)
-        if let status = PhoneRecord.crewMark(state, stage: PhoneTaskFacts.status(task).stage) {
+        if let status = PhoneRecord.crewMark(state, task: PhoneTaskFacts.status(task)) {
             HStack(spacing: PhoneTheme.space2) {
                 PhoneTaskMark(status: status, size: 10)
                 Text(status.word).accessibilityIdentifier("crew-status")

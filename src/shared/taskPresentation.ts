@@ -161,14 +161,20 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
   return { ...said, stage: taskStageOf(task, own), who: taskWhoOf(task, said.mark) };
 }
 
+/** The card a task reads Waiting on you for: its required step's, its answer's, then the decision it waits on. */
+export function askingCardOf(
+  task: Pick<TaskStatusInput, "requiredAction" | "answerNoteId" | "waitingCardId">,
+): string | null {
+  return task.requiredAction?.cardId ?? task.answerNoteId ?? task.waitingCardId;
+}
+
 /**
  * Waiting on the captain, then a running crewmate, then a card they put aside. A put-aside card
  * that still asks reads Waiting on you, but its answer is saved for later, so it draws no ring.
  */
 function taskWhoOf(task: TaskStatusInput, mark: TaskStatus): TaskWho {
   if (mark === "waiting") {
-    const asking = task.requiredAction?.cardId ?? task.answerNoteId ?? task.waitingCardId;
-    return task.minimizedCardId && task.minimizedCardId === asking ? "aside" : "you";
+    return task.minimizedCardId && task.minimizedCardId === askingCardOf(task) ? "aside" : "you";
   }
   const partRunning = mark === "working" && task.partsStatus === "working";
   if (partRunning || handedStatus(task) === "working" || crewRunning(task)) return "crew";

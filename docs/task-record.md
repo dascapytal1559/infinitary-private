@@ -1915,6 +1915,9 @@ its parts and the open work under them included (`presentDetail`;
 `PhoneTask.presenting` on the iPhone and iPad),
 and so are the counts each push gives the phone’s widget (`withPutAsideCard`),
 so a card put aside keeps its task blue without the ring wherever it is read.
+When several of a task's cards are put aside,
+`minimizedCardId` names the one the task asks with (`askingCardOf`),
+so the ring is always the asking card's own.
 `nowGroupOf` puts that task’s own row under waiting on you without an added word, even for a note on a finished task.
 On active tasks, `presentTask` masks that shortcut while work continues or an associated card’s typed `answer` hold says its author owes a reply.
 A ready decision, or a required captain action whose card is up, still puts the row under waiting on you; a paused author keeps its honest status mark.

@@ -162,8 +162,7 @@ public struct PhoneTaskFacts: Sendable {
         let own = task.partsStatus == nil ? read.mark : said(task, now: now, followParts: false, namesWaitEnd: false).mark
         // The Mac's `taskWhoOf`: waiting on the captain, then a running crewmate, then a card they put aside. A put-aside
         // card that still asks reads Waiting on you, but its answer is saved for later, so it draws no ring.
-        let asking = task.requiredAction?.cardId ?? task.answerNoteId ?? task.waitingCardId
-        let who = read.mark == "waiting" ? (task.minimizedCardId != nil && task.minimizedCardId == asking ? "aside" : "you")
+        let who = read.mark == "waiting" ? (task.minimizedCardId != nil && task.minimizedCardId == task.askingCardId ? "aside" : "you")
             : (followParts && read.mark == "working" && task.partsStatus == "working") || task.handedStatus == "working" || crewRunning(task) ? "crew"
             : task.minimizedCardId != nil ? "aside" : "rest"
         return Status(mark: read.mark, word: read.word, reason: read.reason, stage: stage(task, own: own), who: who,

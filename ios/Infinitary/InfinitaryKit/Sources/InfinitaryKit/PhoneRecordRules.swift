@@ -767,11 +767,13 @@ public enum PhoneRecord {
     }
 
     /// The status line's task mark and words, the Mac's `crewMarkOf`: the task's stage in the color of the crewmate's
-    /// state, never of the pill's, so the mark says what the words beside it say. A paused crewmate's is Idle's grey.
-    public static func crewMark(_ state: CrewState, stage: String) -> PhoneTaskFacts.Status? {
+    /// state, never of the pill's, so the mark says what the words beside it say. A paused crewmate's is Idle's grey, and
+    /// waiting on a card the captain put aside draws no ring, as the pill's does.
+    public static func crewMark(_ state: CrewState, task: PhoneTaskFacts.Status) -> PhoneTaskFacts.Status? {
         crewWords(state).map { words in
             PhoneTaskFacts.Status(mark: state == .working ? "working" : state == .waiting ? "waiting" : "idle", word: words, reason: "",
-                                  stage: stage, who: state == .working ? "crew" : state == .waiting ? "you" : "rest",
+                                  stage: task.stage,
+                                  who: state == .working ? "crew" : state == .waiting ? (task.who == "aside" ? "aside" : "you") : "rest",
                                   outOfReach: false, wait: nil, since: nil, waitsOn: nil)
         }
     }

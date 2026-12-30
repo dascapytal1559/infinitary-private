@@ -1,7 +1,7 @@
 import type { CrewLine, CrewTranscript } from "@shared/crewTranscript";
 import type { TaskDetail } from "@shared/tasks";
 import { describe, expect, it } from "vitest";
-import { cardOfBlock, crewStateOf, liveWords, runningCalls } from "./crewmateState";
+import { cardOfBlock, crewMarkOf, crewStateOf, liveWords, runningCalls } from "./crewmateState";
 
 const detail = (over: Partial<TaskDetail> = {}): TaskDetail =>
   ({
@@ -31,6 +31,22 @@ describe("the Crewmate tab's state", () => {
     expect(crewStateOf(detail(), { taskId: "t1", text: "", since: 5 })).toBe("working");
     expect(crewStateOf(detail({ waitingCardId: "card-1" }), null)).toBe("waiting");
     expect(crewStateOf(detail(), null)).toBe("idle");
+  });
+
+  // INF-1395's approved plan: the mark is the task's stage, and a card put aside keeps the blue
+  // without the ring. The line's words and color stay the crewmate's own.
+  it("draws the task's stage in the crewmate's color, unringed while its card is put aside", () => {
+    const line = (state: Parameters<typeof crewMarkOf>[0], who: "you" | "aside" | "rest") => {
+      const mark = crewMarkOf(state, { stage: "check", who });
+      return mark && [mark.word, mark.stage, mark.who];
+    };
+    expect(line("waiting", "you")).toEqual(["Waiting on you", "check", "you"]);
+    expect(line("waiting", "aside")).toEqual(["Waiting on you", "check", "aside"]);
+    // A wait its crewmate declared, with no card up for the pill to read.
+    expect(line("waiting", "rest")).toEqual(["Waiting on you", "check", "you"]);
+    expect(line("working", "aside")).toEqual(["Working…", "check", "crew"]);
+    expect(line("idle", "aside")).toEqual(["Idle", "check", "rest"]);
+    expect(line("closed", "rest")).toBeNull();
   });
 
   it("shows what the crewmate is writing only until its session holds the same words", () => {
