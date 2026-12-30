@@ -219,7 +219,7 @@ struct PhoneSettingsSheet: View {
                 Text(PhoneMessages.phoneSettingsConversationStays(computer: session.mac.name)).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
             }
             if session.homeUpdates { PhoneHomeUpdateControls(session: session, row: true) }
-            if session.homeProgramUpdates { PhoneProgramUpdatesControls(session: session, row: true) }
+            if session.homeProgramUpdates { PhoneProgramUpdatesControls(session: session) }
             if !session.isSample { PhoneTailscaleSection(tailscale: model.tailscale) }
         case .about:
             VStack(alignment: .leading, spacing: PhoneTheme.space2) {
@@ -473,7 +473,8 @@ struct PhoneSettingsSheet: View {
             ForEach(listed, id: \.self) { section in
                 Button { open(section) } label: {
                     if section == .computer {
-                        PhoneRow(symbol: .computer, title: session.mac.name, line: summary(section), chevron: true)
+                        PhoneRow(symbol: .computer, title: session.mac.name, line: summary(section), chevron: true,
+                                 notice: session.programUpdates?.notice != nil)
                     } else {
                         PhoneRow(title: section.title, line: summary(section), chevron: true,
                                  mark: section == .programs || section == .knowledge || section == .features ? PhoneMessages.settingsForkBadge() : nil)
@@ -546,9 +547,11 @@ struct PhoneSettingsSheet: View {
     private func summary(_ section: Section) -> String {
         switch section {
         case .computer:
+            // INF-1516: the count of program updates stands in place of the reach words, which the line under the bar
+            // and the computer's page still say.
             session.isSample || model.kept.others.isEmpty
-                ? session.reachWords
-                : PhoneMessages.phoneSettingsMoreComputers(count: model.kept.others.count, reach: session.reachWords)
+                ? session.programUpdates?.notice ?? session.reachWords
+                : PhoneMessages.phoneSettingsMoreComputers(count: model.kept.others.count, reach: session.programUpdates?.notice ?? session.reachWords)
         case .about: PhoneMessages.phoneSettingsVersion(version: Self.version)
         case .notifications:
             session.homeTakesPushes && pushes?.permission == .on && !(pushes?.homeTakesCards == true && pushes?.choice == .off)

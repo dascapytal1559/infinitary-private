@@ -259,7 +259,9 @@ import XCTest
             XCTAssertTrue(line.waitForAbsence(timeout: timeout), "Live, the line under the bar goes: \(app.debugDescription)")
             return
         }
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value ENDSWITH %@", " · " + words), object: button, timeout: timeout), .completed, app.debugDescription)
+        // While a program the crew runs has an update, the value counts it after the reach.
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value ENDSWITH %@ OR value CONTAINS %@", " · " + words, " · " + words + ", "),
+                                             object: button, timeout: timeout), .completed, app.debugDescription)
         if words == "Live" { XCTAssertFalse(line.exists, "Live, no line under the bar repeats it") }
     }
 

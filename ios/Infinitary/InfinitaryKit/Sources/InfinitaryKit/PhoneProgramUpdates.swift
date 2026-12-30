@@ -72,6 +72,13 @@ public struct PhoneProgramUpdates: Decodable, Equatable, Sendable {
         return running ? PhoneMessages.updateProgramsUpdating() : PhoneMessages.updateProgramsRowCurrent()
     }
 
+    /// What the Settings button and the computer's row say of the updates: how many are offered, or that the last ones
+    /// run; nil while there is nothing to say, when neither shows its dot.
+    public var notice: String? {
+        if offeredPrograms > 0 { return PhoneMessages.updateProgramsAvailable(count: offeredPrograms) }
+        return running ? PhoneMessages.updateProgramsUpdating() : nil
+    }
+
     /// The request Update sends: every computer that can take one and has an update offered; nil when none has.
     public var request: [String: Any]? {
         let asked = computers.filter { $0.needsInfinitary != true && $0.programs.contains(where: \.offered) }

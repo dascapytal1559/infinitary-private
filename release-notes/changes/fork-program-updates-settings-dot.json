@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-program-updates-settings-dot",
+      "kind": "improvement",
+      "title": "Update the programs the crew runs",
+      "body": "On the iPhone and iPad, a newer Claude Code, Antigravity CLI or Codex CLI now shows as a small dot on the Settings button, with the count on your computer's row in Settings, instead of taking two rows under the message box.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
