@@ -173,6 +173,10 @@ function phoneCallControls(core: Core, voice: VoiceStandIn, firstMate: MockProvi
       case "POST call-minimize":
         newest = voice.press("cards.minimize");
         return state();
+      // The voice turns the card in front to its thread, or hears why it cannot.
+      case "POST call-thread":
+        newest = voice.press("cards.thread");
+        return state();
       // The whole of a request whose first part went at a pause.
       case "POST call-finish":
         voice.askForWork(await body(), true);

@@ -5,9 +5,9 @@ import SwiftUI
 /// captain's own chevron, "N new", minus, card turn, scroll or record tab does here, and says what it came to, with the
 /// card in front once the move landed. A move this phone has no view for is refused in English words the voice hears.
 extension PhoneCards {
-    /// The card in front, by the id the computer knows; a panel's own card is this phone's alone. With another tab open none
-    /// is, as the phone tells the computer (`PhoneMessageContext.cardInFront`), so no move acts on a card out of sight.
-    var voiceFront: String? { messageContext.cardsVisible ? card.flatMap { $0.panelEntryID == nil ? $0.id : nil } : nil }
+    /// The card in front, by the id the computer knows; a panel's own card and Settings are this phone's alone. With another tab
+    /// open none is, as the phone tells the computer (`PhoneMessageContext.cardInFront`), so no move acts on a card out of sight.
+    var voiceFront: String? { messageContext.cardsVisible ? card.flatMap { $0.isPhoneOwn ? nil : $0.id } : nil }
 
     func voiceMove(_ move: PhoneVoiceMove) async -> PhoneVoiceMoved {
         typealias No = PhoneVoiceMoveRefusal
@@ -18,7 +18,8 @@ extension PhoneCards {
             let next = visibleStack[PhoneCardRing.index(visibleIndex + delta, count: visibleStack.count)].id
             messageContext.clearHome(forCard: true)
             if past == nil && messageContext.cardsVisible { page(delta) } else { past = nil; messageContext.showOnHome = next }
-            return await landed { voiceFront == next }
+            // Read off the row, since `voiceFront` never names a panel's card or Settings, which the row pages to as well.
+            return await landed { messageContext.cardsVisible && card?.id == next }
         case "cards.next-new":
             guard let next = unshown.first?.id else { return .refused(No.noNewCard) }
             messageContext.clearHome(forCard: true)

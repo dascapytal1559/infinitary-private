@@ -510,13 +510,21 @@ extension PhoneJourney {
         XCTAssertTrue(record.waitForAbsence(timeout: 10), "The task's record still covers the card\n\(app.debugDescription)")
         try await storageFormatComesUp(rows)
 
-        // Settings covers a card the computer still counts as in front, so the section's own move closes it.
+        // In this fork Settings is no sheet over the plan but a card of the phone's own (docs/ios.md, "Settings on Home"), so
+        // with it in front no card is: a turn is refused, and the voice goes to the plan before it shows the section.
         tapOnPhone(settingsButton)
         let settings = app.buttons["close-phone-settings"]
         XCTAssertTrue(settings.waitForPresence(timeout: 10), app.debugDescription)
+        try await callReads("The voice hears that Settings is no card in front") { !$0.instructions.contains(cardInFront(plan)) }
+        _ = try await home("call-thread")
+        try await callReads("A turn of Settings is refused") { $0.pressed.contains("No card is in front") }
+        XCTAssertTrue(settings.exists, "A refused move leaves Settings in front")
+        try await voiceGoesTo(plan)
+        XCTAssertTrue(settings.waitForAbsence(timeout: 10), "Settings is still in front of the plan\n\(app.debugDescription)")
         try await storageFormatComesUp(rows)
-        XCTAssertTrue(settings.waitForAbsence(timeout: 10), "Settings still covers the card\n\(app.debugDescription)")
-        XCTAssertTrue(app.buttons["tab-home"].isSelected, "Home is forward again")
+        // The later steps count Home's cards, so Settings leaves the row.
+        openSettingsList()
+        closeComputerDetails()
     }
 
     private func storageFormatComesUp(_ rows: XCUIElement) async throws {
