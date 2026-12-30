@@ -522,7 +522,7 @@ export function SubscriptionsTab() {
       setSignInEnded(null);
       cancelled.current = false;
       forgetSignInNotice(account.providerId);
-      void window.infinitary.accounts
+      return window.infinitary.accounts
         .redeemSavedReset(account.id, { signIn: true })
         .catch((caught) => ended(account.providerId, account.id, caught))
         .finally(() => {
@@ -581,7 +581,7 @@ export function SubscriptionsTab() {
     const account = accounts.find((row) => row.id === pendingUseSavedReset);
     if (!account) return;
     useShellStore.getState().clearPendingUseSavedReset();
-    applySavedReset(account);
+    void applySavedReset(account);
   }, [pendingUseSavedReset, accounts, applySavedReset]);
 
   // An account's reader sheet a card or the first mate named (`reader:<id>`):

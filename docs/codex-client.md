@@ -2,6 +2,8 @@
 
 How Infinitary finds the Codex CLI the person installed and asks it, through its app-server, to use one of a Codex account's saved resets.
 What a saved reset is, where it shows and who may ask for one is `docs/quota.md`, "Saved resets"; the row and its menu are `docs/subscriptions-tab.md`.
+Opening the saved resets in Settings only shows the allowance reading, including dates from ChatGPT when available; it starts neither the CLI nor a sign-in.
+The panel's Use a saved reset starts the same use as a confirmed request on the row, with Codex's own current reading and any kept attempt taking precedence over the preview.
 Infinitary's Codex crewmates and the first mate on Codex run through Pi, never through this client: the Codex CLI is used for nothing but saved resets.
 
 ## Finding the client

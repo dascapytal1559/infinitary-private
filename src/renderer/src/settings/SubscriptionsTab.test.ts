@@ -961,7 +961,7 @@ describe("Subscriptions rowView: credits past the allowance (INF-4104 piece 1)",
   });
 });
 
-// INF-5369 piece 6 (docs/quota.md, "Saved resets"): the count and where one is used.
+// Intelligence’s saved reset panel: the count stands alone when expiry is unavailable.
 describe("Subscriptions rowView: saved resets", () => {
   const now = 1_800_000_000_000;
   const codex = { ...account, providerId: "openai-codex" };
@@ -977,12 +977,12 @@ describe("Subscriptions rowView: saved resets", () => {
     ...(savedResets ? { savedResets } : {}),
   });
 
-  it("says how many the account holds and where one is used, whether or not one applies now", () => {
+  it("says only how many the account holds without dates, whether or not one applies now", () => {
     expect(rowView(codex, reading("codex", { available: 1, applicable: 0 }), now).savedResets).toBe(
-      m.settingsSubscriptionsSavedResets({ count: 1, site: "chatgpt.com" }),
+      "1 saved reset",
     );
     expect(rowView(codex, reading("codex", { available: 3 }), now).savedResets).toBe(
-      m.settingsSubscriptionsSavedResets({ count: 3, site: "chatgpt.com" }),
+      "3 saved resets",
     );
   });
 

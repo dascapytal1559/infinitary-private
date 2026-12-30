@@ -11,6 +11,7 @@ import {
 } from "../outcome";
 import {
   buildWindow,
+  parseTimestamp,
   resetsAtFromRemainingSeconds,
   SESSION_WINDOW_SECONDS,
   WEEKLY_WINDOW_SECONDS,
@@ -213,11 +214,41 @@ export async function fetchCodexQuota(
   const token = auth.apiKey;
   if (!token) return CREDENTIAL_UNAVAILABLE;
   const accountId = chatgptAccountId(token);
-  const result = await http(USAGE_URL, {
-    headers: requestHeaders(auth, {
-      ...(accountId ? { "chatgpt-account-id": accountId } : {}),
-    }),
-  });
+  const headers = requestHeaders(auth, accountId ? { "chatgpt-account-id": accountId } : {});
+  const result = await http(USAGE_URL, { headers });
   if (!succeeded(result)) return failureFromResponse(result);
-  return { status: "ok", ...parseCodexUsage(result.json, now) };
+  const reading = parseCodexUsage(result.json, now);
+  const resets = reading.savedResets;
+  if (resets && resets.available > 0) {
+    const url = new URL("rate-limit-reset-credits", USAGE_URL);
+    // The detail request must never turn a good allowance reading into a sign-in or transport failure.
+    const result = await http(url.href, { headers }).catch(() => undefined);
+    if (result && succeeded(result)) {
+      const details = resetDetails(result.json, resets.available);
+      if (details) resets.details = details;
+    }
+  }
+  return { status: "ok", ...reading };
+}
+
+function resetDetails(body: unknown, available: number): QuotaSavedResetsView["details"] {
+  const credits = asRecord(body)?.credits;
+  if (!Array.isArray(credits)) return undefined;
+  const details = [];
+  for (const entry of credits) {
+    const credit = asRecord(entry);
+    if (credit?.status !== "available") continue;
+    const type = asString(credit.reset_type);
+    const expiresAtMs = credit.expires_at === null ? null : parseTimestamp(credit.expires_at);
+    if (
+      !type ||
+      expiresAtMs === undefined ||
+      (expiresAtMs !== null && !Number.isFinite(new Date(expiresAtMs).getTime()))
+    )
+      return undefined;
+    details.push({ type, expiresAtMs });
+  }
+  // A use or grant between reads can change the bank. Never label a partial list's first expiry.
+  if (details.length !== available) return undefined;
+  return details.sort((a, b) => (a.expiresAtMs ?? Infinity) - (b.expiresAtMs ?? Infinity));
 }

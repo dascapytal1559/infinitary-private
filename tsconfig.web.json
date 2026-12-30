@@ -71,6 +71,7 @@
     "tests/browser/**/*.ts",
     "tests/browser/**/*.tsx",
     "tests/helpers/browserProvided.ts",
+    "tests/helpers/deferred.ts",
     // Browser measurements and the branch guard expand the same per-screen findings.
     "scripts/languageDebt.ts",
     "scripts/token-css.ts",

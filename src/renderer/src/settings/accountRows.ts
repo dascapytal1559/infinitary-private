@@ -128,8 +128,10 @@ export type RowView = {
   score?: ScoreView;
   /** Paying past the allowance, in one line, beside a reading's meters (`creditsLine`). */
   credits?: string;
-  /** Saved resets the account holds and where they are used, in one line (`savedResetsLine`). */
+  /** Saved resets the account holds and the first known expiry, in one line (`savedResetsLine`). */
   savedResets?: string;
+  /** Only a known zero offers the disabled menu item; a sign-in can retain an old reading. */
+  noSavedResets?: true;
   /** The one-line state for a row with no meter to show. */
   stateText?: string;
   stateTone?: "danger";
@@ -426,9 +428,19 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
     ? creditsLine(row.provider, row.credits, account.keepGoingOnCredits === true)
     : undefined;
   if (credits) view.credits = credits;
-  const savedResets = row ? savedResetsLine(row.provider, row.savedResets) : undefined;
-  if (savedResets) view.savedResets = savedResets;
-  return withHold(view, account, now);
+  const result = withHold(view, account, now);
+  if (
+    row &&
+    !result.signIn &&
+    account.connected &&
+    !account.needsReauth &&
+    row.status !== "auth_required"
+  ) {
+    const savedResets = savedResetsLine(row.provider, row.savedResets);
+    if (savedResets) result.savedResets = savedResets;
+    if (row.savedResets?.available === 0) result.noSavedResets = true;
+  }
+  return result;
 }
 
 /**
