@@ -217,7 +217,11 @@ The app keeps only its in-memory view while out of reach and shows its last-hear
 Out of reach is said once, by the reach line under the top bar with since when the computer was last heard, naming the day when that was not today (`PhoneFormats.since`); what the message capsule holds and a card's reply row dim, while the capsule's glass stays whole so it still blurs the crew scene behind it, and `changesOffLine` puts the Mac's own words (`changesOffWords`, `src/renderer/src/devices/viewWords.ts`) under the message box.
 `ReadOnlySession.returns` counts the times the computer came back in reach after the reach line said Out of reach, so the app marks a return without mistaking a redial the line never showed, or the ordinary reconnection when it opens, for one.
 A trip to the background keeps the connection for the background time iOS gives the app (INF-1528), so a short trip away comes back in reach on the same connection, with what changed meanwhile already read.
-When iOS ends that time, the app cancels the connection generation before it is suspended, and activation starts it again; an inactive scene such as Control Center does not disconnect.
+When iOS ends that time,
+the app cancels the connection generation before it is suspended,
+unless a call is on (`docs/live-voice/while-locked.md`),
+and activation starts it again;
+an inactive scene such as Control Center does not disconnect.
 A late callback from an old connection cannot clear or overwrite a newer connection.
 Nearby addresses may be tried with the original pin.
 Each reconnect gives the saved and nearby private IPv4 candidates their head start, without letting a successful local fallback permanently reverse that preference.
@@ -1827,7 +1831,7 @@ The native multiline field uses the keyboard’s own dictation; Infinitary adds 
 When the box is empty and the home offers calls, Call (`call-start`, ⌥⌘C) replaces Send; the call row has End (⌥⌘C), Mute (⌥⌘U) and, when supported, Hold (⌃⇧H) (`PhoneCallViews.swift`).
 The window's root view controller offers nonrepeating UIKit commands (`PhoneCallKeys`), since SwiftUI button shortcuts work only while the box has focus.
 The keys stay registered throughout the workspace and ignore unavailable actions because the keyboard can miss a chord added after the app publishes its commands.
-A call ends as the app leaves the screen, since Infinitary plays no sound in the background.
+A call goes on while the phone is locked or another app is in front (`docs/live-voice/while-locked.md`).
 During a call the voice moves through Home's cards and opens a card's record tabs as the person's own chevrons,
 minus,
 card turn and tabs do,
@@ -2321,7 +2325,7 @@ The record's own `key` field, which an older build reads, then holds a key no co
 The record learns the kept computers only once the phone has read them after the first unlock, and a list read as empty drops no key: only forgetting the last computer does.
 The grant and address reach a computer directly only at its own welcome; a kept computer that is not shown learns a new grant or address from the letter the phone leaves it at the relay (below), and reads it within a day, or at once when the relay refuses its old grant.
 It asks the relay's `POST /v1/register` only when it holds no unexpired grant for its current address and service, when its grant has three days left, or when its computer answers `{ "kept": false }`, and at most once an hour, since each ask costs one of Apple's few background pushes.
-The grant arrives as a background push (`UIBackgroundModes` `remote-notification`), and the phone keeps it and hands it on.
+The grant arrives as a background push (`UIBackgroundModes` `remote-notification`, beside the `audio` a call needs), and the phone keeps it and hands it on.
 Its service is read from the build's provisioning profile: a development build names `development`, and a TestFlight or App Store build, which carries none, is `production`.
 
 On each welcome, and each time Infinitary opens, the phone hands its computer `inf:devices:push`: its registration while notifications are on and it holds a grant, or null while they are off in the device's Settings or by its own pick, so its computer forgets the address and sends nothing (the captain's pick on INF-4792's review, "Phone tells its computer to stop sending when notifications are off").
@@ -2377,6 +2381,7 @@ A simulator refuses a background push, so the stand-in relay answers the phone's
 Infinitary's Home Screen widget shows, at a glance, what Home shows: how many tasks wait on the captain and the newest of their cards, and how many crew work now and which (INF-7404's approved plan, piece 1; INF-7417; INF-9261 counts only crew working now).
 It comes in the small, medium and large sizes on iPhone and iPad, and draws in the phone's own Theme; under System Light/Dark it keeps each mode's palette from that mode's pick.
 The widget part (`InfinitaryWidget`, `com.getinfinitary.app.widget`) draws a record the app writes; it holds no connection and changes nothing, so every tap opens the app.
+The part also draws a call's Live Activity, whose Mute and End iOS runs in the app ("A call on the Lock Screen").
 
 The record (`PhoneGlance`, in the small `InfinitaryGlance` library, which `InfinitaryKit` carries; the widget part links `InfinitaryKit` for the phone's words) holds only what Home already shows: the computer shown, by pin and name; when its facts were true; the waiting and working totals of `PhoneProjectFocus.pills`, every project on that computer whatever the phone's project focus, so they match the Filter's All projects; how many cards of the open stack still wait, minimized ones left out and so are answered cards and cards their author ended, which Home keeps until they are put aside, from which the widget counts "+N more" beyond the cards it draws, since a task can wait with more than one card and the first mate's notes wait with no task; up to four of those cards in Home's order, each with its id, task, key, title, what it asks and its project; up to three tasks of crew working now, the ones the working total counts (`PhoneProjectFocus.light`, the Mac's `workingLightOf`), so none idle under Working or resting at its end, the most recently written first; and the app's colors in each base.
 It stays in a glance keychain group the app shares with the widget part and the notification part alone (`PhoneGlanceStore`), apart from the app's own and the push group, on this device only, never synchronized, and readable after the first unlock.
@@ -2405,6 +2410,12 @@ With no card waiting, the widget shows the first mate in its settled pose, still
 Card and task titles show while the phone is unlocked and are marked private, so iOS hides them where it hides private facts (the captain's pick on INF-7404's plan, titles and counts, unlocked only).
 The gallery draws a sample card until the phone joins a computer.
 `PhoneGlanceTests` covers the record's shape and version, its limits, what it holds of a recorded board and in what order, which slot the widget draws, that the push slot keeps only newer facts of the computer shown, and the links; `PhonePushTests` covers the facts each push and withdrawal carries.
+
+## A call on the Lock Screen
+
+While a call with the first mate is on, a Live Activity on the Lock Screen and in the Dynamic Island says so and for how long, with Mute and End (`docs/live-voice/while-locked.md`).
+Its drawing, what it holds and its two actions are in the widget part's folder (`CallActivityView.swift`, `CallActivity.swift`), and the app keeps it beside the call (`PhoneCallActivity.swift`).
+`Info.plist` lists `audio` in `UIBackgroundModes` for the call and `NSSupportsLiveActivities` for the Live Activity.
 
 ## Shortcuts
 
@@ -3707,7 +3718,7 @@ Saved addresses are always dialed directly first; when Tailscale in this app is 
 When a join by link fails before any route answers preflight and the link carries a Tailscale address while Tailscale in this app is not running, the error banner offers **Turn on Tailscale in this app** (reachable from the keyboard on both the first screen and a joined computer's screen) with the same in-app sign-in sheet and retries the unspent link once signed in; dismissing the sign-in sheet without signing in while no computer is joined turns Tailscale back off and forgets the link.
 The next reconnect always tries direct saved addresses first again.
 Joining by link, several kept computers (`Stay on my choice`), and Shortcuts all use this fallback; **Take over** stays direct and never routes through Tailscale.
-The embedded Tailscale device runs while Infinitary is in front or a Shortcut runs, and stops with the connection when background time ends.
+The embedded Tailscale device runs while Infinitary is in front, a call is on or a Shortcut runs, and stops with the connection when background time ends.
 When connected through the embedded Tailscale device, the reach line reads **Live over Tailscale** (`phoneReachLiveTailscale`).
 An expired key prompts **Sign in again** in the in-app sheet, and a person without an account sees that a free Tailscale account is needed with a link to `https://login.tailscale.com/start`.
 The phone tells the computer it shows whether it is on Tailscale, so that computer's Settings → Devices can mark it (`PhoneTailscaleReporter`; docs/devices.md, "Who is on Tailscale"): whether Tailscale in this app runs, and whether the phone holds an address in `100.64.0.0/10` on a VPN tunnel interface (`utun*`), which only the Tailscale app gives it, since Tailscale in this app runs in user space and adds none.

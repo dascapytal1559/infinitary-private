@@ -531,7 +531,7 @@ import Testing
     // again after a hang-up while the first was still opening), every order of up to three presses, answers, refusals,
     // drops and microphone frames. Android's PhoneCallTest tries four on its own port; a fourth here takes a minute.
     @Test func theMicrophoneReachesTheHomeOnlyWhileACallIsOnAndOpen() async {
-        enum Event: CaseIterable { case press, yes, no, named, hangUp, left, drop, mute, speak }
+        enum Event: CaseIterable { case press, yes, no, named, hangUp, left, back, drop, mute, speak }
         var orders = 0
         for steps in 0...7 {
             var tails: [[Event]] = [[]]
@@ -545,7 +545,7 @@ import Testing
                 if steps == 6 { call.toggleMute(); mutePresses = 1 }
                 for event in tail {
                     let sent = bench.home.spoke.count
-                    let wasOpen = bench.sound.open
+                    let wasOpen = bench.sound.open, before = call.stage
                     switch event {
                     case .press: if !call.on { mutePresses = 0 }; await bench.press()
                     case .yes: await bench.answer()
@@ -553,6 +553,7 @@ import Testing
                     case .named: bench.push(.connecting); await bench.settle()
                     case .hangUp: call.hangUp(); await bench.settle()
                     case .left: call.left(); await bench.settle()
+                    case .back: call.back(); await bench.settle()
                     case .drop: dropped = true; call.dropped(); await bench.settle()
                     case .mute: if call.on { mutePresses += 1 }; call.toggleMute()
                     // A frame may still arrive after the sound was stopped.
@@ -564,8 +565,11 @@ import Testing
                     if said() != leaves {
                         Issue.record("speech sent \(said()) after \(tail) from step \(steps)"); return
                     }
-                    if [.hangUp, .left, .drop].contains(event), call.on {
+                    if [.hangUp, .drop].contains(event) || event == .left && before == .connecting, call.on {
                         Issue.record("still on after \(event) in \(tail) from step \(steps)"); return
+                    }
+                    if event == .left, before == .live, call.stage != .live {
+                        Issue.record("leaving ended a call that was on, in \(tail) from step \(steps)"); return
                     }
                     if !call.on, bench.sound.microphone {
                         Issue.record("the microphone is on with no call after \(event) in \(tail) from step \(steps)"); return
@@ -585,7 +589,7 @@ import Testing
                 orders += 1
             }
         }
-        #expect(orders == 8 * 9 * 9 * 9)
+        #expect(orders == 8 * 10 * 10 * 10)
     }
 
     @Test func muteSendsASecondOfSilenceAndNothingSaidBeforeOrAfterIt() async {
@@ -624,6 +628,64 @@ import Testing
         #expect(bench.home.cards == ["b", nil])
     }
 
+    // The person's ask: calls "background so that I can lock screen and I can switch apps without it dropping out". The
+    // approved plan: while out of sight the phone reports no card in front, so the voice moves and presses no card
+    // (docs/live-voice/while-locked.md).
+    @Test func outOfSightNoCardIsInFrontUntilTheAppIsBack() async {
+        let bench = Bench()
+        var ran: [String] = []
+        bench.call.mover = { ran.append($0.id); return .ran(card: "b") }
+        await bench.connect(card: "a")
+        bench.call.left()
+        await bench.settle { bench.home.cards.count == 1 }
+        #expect(bench.call.stage == .live)
+        #expect(bench.home.cards == [nil])
+        bench.call.show(card: "b")
+        bench.push(.move(PhoneVoiceMove(id: "m1", move: "cards.next")))
+        await bench.settle { bench.home.moved["m1"] != nil }
+        #expect(bench.home.moved["m1"] == .refused(PhoneVoiceMoveRefusal.noCard))
+        #expect(ran.isEmpty)
+        #expect(bench.home.cards == [nil])
+        bench.call.back()
+        await bench.settle { bench.home.cards.count == 2 }
+        #expect(bench.home.cards == [nil, "b"])
+        bench.push(.move(PhoneVoiceMove(id: "m2", move: "cards.next")))
+        await bench.settle { bench.home.moved["m2"] != nil }
+        #expect(ran == ["m2"])
+    }
+
+    // The home takes a move's answer as the card in front (`moved`, src/core/call/calls.ts).
+    @Test func aMoveThatEndsAsTheAppLeavesPutsNoCardInFront() async {
+        let bench = Bench()
+        var going: CheckedContinuation<Void, Never>?
+        bench.call.mover = { _ in await withCheckedContinuation { going = $0 }; return .ran(card: "b", from: "aside") }
+        await bench.connect(card: "a")
+        bench.push(.move(PhoneVoiceMove(id: "m1", move: "cards.next")))
+        await bench.settle { going != nil }
+        bench.call.left()
+        going?.resume()
+        await bench.settle { bench.home.moved["m1"] != nil }
+        #expect(bench.home.moved["m1"] == .ran(card: nil, from: "aside"))
+    }
+
+    // The approved plan: the Live Activity "ends with the call, however the call ends", so each change is told as it is made.
+    @Test func tellsTheAppAsACallComesOnIsMutedAndEnds() async {
+        let ends: [(String, (Bench) -> Void)] = [
+            ("End", { $0.call.hangUp() }), ("the home's end", { $0.push(.ended("provider-closed")) }),
+            ("a lost connection", { $0.call.dropped() }), ("an interruption", { $0.sound.lost?() }),
+        ]
+        for (name, end) in ends {
+            let bench = Bench()
+            var told: [String] = []
+            bench.call.changed = { [unowned call = bench.call] in told.append("\(call.stage) \(call.muted)") }
+            await bench.connect()
+            bench.call.toggleMute()
+            bench.call.left()
+            end(bench)
+            #expect(told == ["live false", "live true", "idle false"], "\(name)")
+        }
+    }
+
     @Test func aCallSaysWhyItCouldNotStartOrStopped() async {
         func problem(_ steps: (Bench) async -> Void) async -> PhoneCall.Problem? {
             let bench = Bench(); await bench.press(); await steps(bench)
@@ -640,8 +702,9 @@ import Testing
         // INF-16949: the voice model's account at its limit, before the call came on or during it.
         #expect(await problem { await $0.answer(); await $0.answer(); await $0.answer(false, reason: "limited") } == .limited)
         #expect(await problem { for _ in 0..<4 { await $0.answer() }; $0.push(.ended("limited")) } == .limited)
-        #expect(await problem { for _ in 0..<4 { await $0.answer() }; $0.call.left() } == .left)
+        #expect(await problem { for _ in 0..<3 { await $0.answer() }; $0.call.left() } == .left)
         #expect(await problem { for _ in 0..<4 { await $0.answer() }; $0.sound.lost?() } == .dropped)
+        #expect(await problem { for _ in 0..<4 { await $0.answer() }; $0.call.left(); $0.sound.lost?() } == .dropped)
         // The phone took the sound away while it opened, so the call never came on.
         #expect(await problem { for _ in 0..<3 { await $0.answer() }; $0.sound.lost?() } == .notStarted)
     }

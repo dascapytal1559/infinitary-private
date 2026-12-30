@@ -90,6 +90,7 @@
   "phoneCallLeft": "Hovor skončil po opuštění aplikace.",
   "phoneCallLevel": "Aktuální hlasitost hlasu",
   "phoneCallLimited": "Účet modelu živého hlasu narazil na svůj limit. Vyberte jiný model nebo zkontrolujte účet na počítači {computer} v Nastavení → Inteligence.",
+  "phoneCallMayBeOver": "Hovor už možná skončil. Otevřete aplikaci Infinitary a podívejte se.",
   "phoneCallMicrophoneOff": "Aplikace Infinitary nemůže používat mikrofon. V Nastavení zapněte u aplikace Infinitary volbu „Mikrofon“.",
   "phoneCallMute": "Ztlumit",
   "phoneCallMuted": "Ztlumeno",

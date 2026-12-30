@@ -717,8 +717,8 @@ While muted the phone sends one second of silence, which the home withholds duri
 Nothing said while muted leaves the phone.
 
 **What ends it.**
-End, a lost connection, another app or a phone call taking the sound, and leaving the app each end the call and close the microphone.
-Neither app holds a call in the background or behind the lock screen; while a call is on, the screen stays awake.
+End, a lost connection, and another app or a phone call taking the sound each end the call and close the microphone.
+Leaving the app or locking the phone ends it on Android, not on the iPhone and iPad (`docs/live-voice/while-locked.md`); while a call is on and in front, the screen stays awake.
 Showing another computer ends the call too.
 A call that ended without End, or could not start, leaves one line under the message box with what to do: Call again, Try again or Open Settings, and an × named Dismiss that takes the line away.
 

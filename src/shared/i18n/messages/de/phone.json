@@ -86,6 +86,7 @@
   "phoneCallLeft": "Der Anruf endete, als du die App verlassen hast.",
   "phoneCallLevel": "Aktueller Sprachpegel",
   "phoneCallLimited": "Das Konto des Live-Sprachmodells hat sein Limit erreicht. Wähl auf {computer} unter Einstellungen → Intelligenz ein anderes Modell oder prüf das Konto.",
+  "phoneCallMayBeOver": "Der Anruf ist vielleicht beendet. Öffne Infinitary, um nachzusehen.",
   "phoneCallMicrophoneOff": "Infinitary kann das Mikrofon nicht nutzen. Erlaube „Mikrofon“ für Infinitary in den Einstellungen.",
   "phoneCallMute": "Stummschalten",
   "phoneCallMuted": "Stumm",

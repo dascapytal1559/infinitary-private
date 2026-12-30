@@ -41,6 +41,8 @@ struct AddressJoin: Equatable {
     var pushes: PhonePushes? { didSet { keptPushes() } }
     /// INF-7417: the app's slot of the Home Screen widget's record.
     let glance = PhoneGlanceWriter()
+    /// The call's Live Activity (docs/live-voice/while-locked.md).
+    let callActivity = PhoneCallActivity()
     /// INF-9620 part 2: embedded Tailscale device for reaching the computer when direct saved addresses do not answer.
     let tailscale = PhoneTailscaleRuntime.makeController()
     /// INF-9678 f2: last join link with a Tailscale address that failed before preflight answered while Tailscale was off.
@@ -166,10 +168,10 @@ struct AddressJoin: Equatable {
             looking?.cancel(); looking = nil
             answering = Dictionary(uniqueKeysWithValues: kept.others.map { ($0.pin, false) })
         }
-        guard usable, foreground else { return }
+        guard usable, inUse else { return }
         networkSettling = Task { [weak self] in
             try? await Task.sleep(for: Self.networkSettle)
-            guard !Task.isCancelled, let self, self.foreground else { return }
+            guard !Task.isCancelled, let self, self.inUse else { return }
             self.networkSettling = nil
             self.connection?.start()
             self.lookAtOthers()
@@ -578,9 +580,19 @@ struct AddressJoin: Equatable {
             if !launched { launched = true; connection?.noteUsage(.launch) }
             connection?.noteUsage(.opened)
             if let pushes { Task { await pushes.opened() } }
+            if let call = connection?.call { call.back(); callActivity.follow(call, colors: glance.colors, inFront: true) }
         }
-        // Infinitary plays no sound in the background, so iOS would suspend a call with it: the call ends as the app leaves.
         else { nearby.stop(); connection?.call.left(); keepThroughBackgroundTime() }
+    }
+
+    /// The app is in front, or a call goes on out of sight.
+    private var inUse: Bool { foreground || connection?.call.on == true }
+
+    private func callChanged(_ call: PhoneCall) {
+        callActivity.follow(call, colors: glance.colors, inFront: foreground)
+        // The call kept the app running and reached. Without it iOS suspends the app, so the end still to be told to the
+        // computer and the stop of the connection get background time of their own.
+        if !call.on, !foreground { keepThroughBackgroundTime() }
     }
 
     /// INF-1528: a short trip away keeps the connection, so the app comes back in reach. It stays open for the
@@ -603,7 +615,7 @@ struct AddressJoin: Equatable {
     }
 
     private func backgroundTimeEnded() {
-        if !foreground { connection?.stop(); tailscale.deactivateForBackground() }
+        if !inUse { connection?.stop(); tailscale.deactivateForBackground() }
         endBackgroundTime()
     }
 
@@ -637,6 +649,10 @@ struct AddressJoin: Equatable {
             self?.lookAtOthers()
         }
         session.usage = Self.usage
+        session.call.changed = { [weak self, weak session] in
+            guard let self, let session else { return }
+            self.callChanged(session.call)
+        }
         session.onMacChanged = { [weak self] mac in
             guard let self, kept.shown?.pin == mac.pin else { return }
             var next = kept; next.update(mac)

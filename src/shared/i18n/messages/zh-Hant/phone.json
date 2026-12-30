@@ -84,6 +84,7 @@
   "phoneCallLeft": "你離開 App 時，通話已結束。",
   "phoneCallLevel": "即時音量",
   "phoneCallLimited": "即時語音模型的帳號已達到上限。請在 {computer} 的「設定」→「智慧等級」中選擇其他模型或檢查帳號。",
+  "phoneCallMayBeOver": "通話可能已結束。開啟 Infinitary 查看。",
   "phoneCallMicrophoneOff": "Infinitary 無法使用麥克風。請到「設定」允許 Infinitary 使用「麥克風」。",
   "phoneCallMute": "靜音",
   "phoneCallMuted": "已靜音",

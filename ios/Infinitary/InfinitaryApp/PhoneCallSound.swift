@@ -84,6 +84,8 @@ private final class CallEngine: PhoneCallSoundEngine {
         do {
             try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.defaultToSpeaker, .allowBluetoothHFP])
             try session.setActive(true)
+            // Where iOS shows incoming calls as a banner, one that only rings then interrupts nothing.
+            try? session.setPrefersNoInterruptionsFromSystemAlerts(true)
             // Both ends of the engine share the phone's echo canceller. Without it the call would hear itself, so a phone
             // that refuses it opens no call.
             try engine.inputNode.setVoiceProcessingEnabled(true)
@@ -122,6 +124,7 @@ private final class CallEngine: PhoneCallSoundEngine {
         voice.player.removeTap(onBus: 0)
         engine.stop(); voice.cut()
         meter.level = 0
+        try? AVAudioSession.sharedInstance().setPrefersNoInterruptionsFromSystemAlerts(false)
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 

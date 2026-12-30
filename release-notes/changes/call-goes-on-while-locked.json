@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "call-goes-on-while-locked",
+      "kind": "improvement",
+      "title": "Calls go on while the phone is locked",
+      "body": "On the iPhone and iPad a call with your first mate goes on while the phone is locked or another app is in front, and the Lock Screen shows how long it has run, with Mute and End.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

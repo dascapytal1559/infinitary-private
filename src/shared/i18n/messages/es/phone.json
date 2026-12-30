@@ -88,6 +88,7 @@
   "phoneCallLeft": "La llamada terminó cuando saliste de la app.",
   "phoneCallLevel": "Nivel de voz en directo",
   "phoneCallLimited": "La cuenta del modelo de voz en vivo alcanzó su límite. Elige otro modelo o revisa la cuenta en {computer}, en Configuración → Inteligencia.",
+  "phoneCallMayBeOver": "Es posible que la llamada haya terminado. Abre Infinitary para comprobarlo.",
   "phoneCallMicrophoneOff": "Infinitary no puede usar el micrófono. Permite Micrófono para Infinitary en Ajustes.",
   "phoneCallMute": "Silenciar",
   "phoneCallMuted": "Silenciado",

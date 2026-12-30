@@ -90,6 +90,7 @@
   "phoneCallLeft": "Połączenie zakończyło się, gdy aplikacja zeszła z ekranu.",
   "phoneCallLevel": "Bieżący poziom głosu",
   "phoneCallLimited": "Konto modelu głosu na żywo osiągnęło swój limit. Wybierz inny model lub sprawdź konto na komputerze {computer}: Ustawienia → Inteligencja.",
+  "phoneCallMayBeOver": "Połączenie mogło się już zakończyć. Otwórz Infinitary, aby sprawdzić.",
   "phoneCallMicrophoneOff": "Infinitary nie może używać mikrofonu. Zezwól Infinitary na dostęp do mikrofonu w Ustawieniach.",
   "phoneCallMute": "Wycisz mikrofon",
   "phoneCallMuted": "Mikrofon wyciszony",

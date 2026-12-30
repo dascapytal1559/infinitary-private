@@ -6,7 +6,10 @@ import WidgetKit
 /// widget, a still of the app's Home in the small, medium and large sizes. It reads the record the app keeps in their
 /// shared keychain group (`PhoneGlanceStore`) and changes nothing: every tap opens the app.
 @main struct InfinitaryWidgets: WidgetBundle {
-    var body: some Widget { GlanceWidget() }
+    var body: some Widget {
+        GlanceWidget()
+        CallActivityWidget()
+    }
 }
 
 struct GlanceWidget: Widget {

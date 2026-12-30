@@ -276,15 +276,19 @@ extension PhoneJourney {
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '1'"), object: mute, timeout: 10), .completed, "Mute reads as on")
         XCTAssertEqual(app.staticTexts["call-words"].label, "Muted")
         picture("call-muted")
-        // A second of silence follows the last speech, then nothing: two looks a second apart read the same count.
+        let muted = try await mutedPhoneIsStill()
+        tapOnPhone(mute)
+        try await callReads("The voice hears the phone again") { $0.loud > muted.loud }
+    }
+
+    /// A second of silence follows the last speech, then nothing: two looks a second apart read the same count.
+    private func mutedPhoneIsStill() async throws -> CallState {
         var before = -1
         try await callReads("A muted phone stops sending") { now in
             defer { before = now.pieces }
             return now.pieces == before
         }
-        let muted = try await callState()
-        tapOnPhone(mute)
-        try await callReads("The voice hears the phone again") { $0.loud > muted.loud }
+        return try await callState()
     }
 
     /// Where the message box is out of sight, the chip carries the call.
@@ -300,8 +304,8 @@ extension PhoneJourney {
         XCTAssertTrue(callRow.waitForPresence(timeout: 10), app.debugDescription)
     }
 
-    /// Each end the captain did not ask for says so, and closes the voice: the voice's own, leaving the app, and a lost
-    /// connection.
+    /// Each end the captain did not ask for says so, and closes the voice: the voice's own, with the app in front and out of
+    /// sight, and a lost connection.
     private func callEndsItself() async throws {
         _ = try await home("call-without-turns")
         tapOnPhone(callStart)
@@ -314,12 +318,23 @@ extension PhoneJourney {
 
         tapOnPhone(app.buttons["call-problem-action"])
         callIsOn()
-        XCUIDevice.shared.press(.home)
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in self.app.state != .runningForeground }, object: nil, timeout: 10), .completed, "Home leaves the app")
-        try await callReads("Leaving the app closes the voice") { $0.opened == 3 && $0.closed == 3 }
-        app.activate()
-        callProblem("The call ended when you left the app.")
+        try await callGoesOnOutOfSight()
+        try await callFromTheLockScreen()
+
+        // The voice hangs up while another app is in front: the Live Activity goes, the connection stops at the end of the
+        // background time the end brought, and the line waits for the captain.
+        tapOnPhone(callStart)
+        callIsOn()
+        leaveTheApp()
+        try await callReads("The call is on out of sight") { $0.opened == 4 && $0.closed == 3 && $0.noCardInFront }
+        _ = try await home("call-hang-up")
+        _ = try await home("disconnected", budget: 90)
+        lockThePhone()
+        XCTAssertTrue(callOnLockScreen.waitForAbsence(timeout: 10), springboard.debugDescription)
+        openTheApp()
+        callProblem("The call dropped.")
         callIsOffered()
+        try await callReads("The voice is closed") { $0.opened == 4 && $0.closed == 4 }
 
         tapOnPhone(app.buttons["call-problem-action"])
         callIsOn()
@@ -327,13 +342,77 @@ extension PhoneJourney {
         callProblem("The call dropped.")
         _ = try await home("online")
         callIsOffered()
-        try await callReads("A lost phone closes the voice") { $0.opened == 4 && $0.closed == 4 }
+        try await callReads("A lost phone closes the voice") { $0.opened == 5 && $0.closed == 5 }
 
         // The captain's ask of the dropped call's line: "this banner should have a dismiss button, right?"
         tapOnPhone(app.buttons["call-problem-dismiss"])
         XCTAssertTrue(app.staticTexts["call-problem"].waitForAbsence(timeout: 10), "Dismiss takes the line away")
         callIsOver()
-        try await callReads("Dismiss calls nobody") { $0.opened == 4 && $0.closed == 4 }
+        try await callReads("Dismiss calls nobody") { $0.opened == 5 && $0.closed == 5 }
+    }
+
+    private var springboard: XCUIApplication { XCUIApplication(bundleIdentifier: "com.apple.springboard") }
+    private var callOnLockScreen: XCUIElement { springboard.staticTexts["Call with your first mate"].firstMatch }
+
+    private func leaveTheApp() {
+        XCUIDevice.shared.press(.home)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in self.app.state != .runningForeground }, object: nil, timeout: 10), .completed, "Home leaves the app")
+    }
+
+    /// Locks the simulator and wakes its Lock Screen. XCTest offers a phone's lock button by no name of its own.
+    private func lockThePhone() {
+        XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
+        XCUIDevice.shared.press(.home)
+    }
+
+    private func openTheApp() {
+        app.activate()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20), app.debugDescription)
+    }
+
+    /// The person's ask: a call goes on in the "background so that I can lock screen and I can switch apps without it
+    /// dropping out". The approved plan: meanwhile the voice "moves and presses no card" (docs/live-voice/while-locked.md).
+    private func callGoesOnOutOfSight() async throws {
+        let front = app.staticTexts["card-title"].label
+        try await callReads("The voice knows the card in front") { $0.instructions.contains(cardInFront(front)) }
+        leaveTheApp()
+        try await callReads("No card is in front out of sight") { $0.noCardInFront }
+        let left = try await callState()
+        _ = try await home("call-go-to", body: front)
+        try await callReads("The voice hears why it moves nothing") { $0.pressed.contains("No card is in front") }
+        // Fifteen seconds of speech outlast the app's background time, which this journey ends after ten.
+        try await callReads("The voice hears the phone past the background time") { $0.loud > left.loud + 150 }
+        picture("call-out-of-sight")
+        openTheApp()
+        callIsOn()
+        XCTAssertFalse(app.staticTexts["call-problem"].exists, "The call never ended")
+        try await callReads("The card in front is told again") {
+            $0.opened == 3 && $0.closed == 2 && $0.instructions.contains(cardInFront(front))
+        }
+    }
+
+    /// The approved plan's Live Activity: that a call is on and for how long, with Mute and End, on the Lock Screen.
+    private func callFromTheLockScreen() async throws {
+        lockThePhone()
+        XCTAssertTrue(callOnLockScreen.waitForPresence(timeout: 15), springboard.debugDescription)
+        // iOS asks once whether the app may go on showing Live Activities.
+        let allow = springboard.buttons["Allow"].firstMatch
+        if allow.waitForExistence(timeout: 3) { allow.tap() }
+        let mute = springboard.descendants(matching: .any).matching(identifier: "call-activity-mute").firstMatch
+        mute.tap()
+        XCTAssertTrue(springboard.staticTexts["Muted"].waitForPresence(timeout: 10), springboard.debugDescription)
+        let muted = try await mutedPhoneIsStill()
+        picture("call-locked-muted")
+        mute.tap()
+        try await callReads("The voice hears the locked phone again") { $0.loud > muted.loud }
+        // By now iOS's own question under it has gone.
+        picture("call-locked")
+        springboard.descendants(matching: .any).matching(identifier: "call-activity-end").firstMatch.tap()
+        try await callReads("End on the Lock Screen closes the voice") { $0.opened == 3 && $0.closed == 3 }
+        XCTAssertTrue(callOnLockScreen.waitForAbsence(timeout: 10), springboard.debugDescription)
+        openTheApp()
+        callIsOffered()
+        XCTAssertFalse(app.staticTexts["call-problem"].exists, "Ending a call is no problem to report")
     }
 
     /// A keyboard's keys start, mute and end a call (docs/keyboard.md), with focus in no field, from any tab while one is on.
@@ -352,7 +431,7 @@ extension PhoneJourney {
         XCTAssertTrue(app.staticTexts["call-time"].waitForAbsence(timeout: 10), app.debugDescription)
         tab("Home")
         callIsOver()
-        try await callReads("The voice is closed") { $0.opened == 5 && $0.closed == 5 }
+        try await callReads("The voice is closed") { $0.opened == 6 && $0.closed == 6 }
     }
 
     /// With no card up the first mate is in sight, and listens for as long as the call is on, as on the desktop.
@@ -377,7 +456,7 @@ extension PhoneJourney {
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in !bubble.exists || !bubble.label.contains("Never mind") }, object: nil, timeout: 30),
                        .completed, app.debugDescription)
         reads("idle")
-        try await callReads("The voice is closed") { $0.opened == 6 && $0.closed == 6 }
+        try await callReads("The voice is closed") { $0.opened == 7 && $0.closed == 7 }
     }
 
     /// The same plan's line in a language read from the right and at iOS's Larger Text, whose body is 33 points against
@@ -398,7 +477,7 @@ extension PhoneJourney {
         callIsOver()
         callYou(long)
         callPicture("call-turn-arabic-large-settled")
-        try await callReads("The voice is closed") { $0.opened == 7 && $0.closed == 7 }
+        try await callReads("The voice is closed") { $0.opened == 8 && $0.closed == 8 }
         try await relaunch(englishPhone)
     }
 
@@ -420,7 +499,7 @@ extension PhoneJourney {
         tapOnPhone(app.buttons["call-end"])
         tab("Home")
         callIsOver()
-        try await callReads("The voice is closed") { $0.opened == 8 && $0.closed == 8 }
+        try await callReads("The voice is closed") { $0.opened == 9 && $0.closed == 9 }
     }
 
     /// A phone that keeps its microphone shut opens no call.
@@ -435,7 +514,7 @@ extension PhoneJourney {
         XCTAssertEqual(app.buttons["call-problem-action"].label, "Open Settings")
         picture("call-no-microphone")
         let state = try await callState()
-        XCTAssertEqual(state.opened, 8, "No call reached the voice")
+        XCTAssertEqual(state.opened, 9, "No call reached the voice")
     }
 
     /// Send turning on for words in the box shows the phone takes changes by now, so Call is not missing only because the
@@ -543,6 +622,8 @@ extension PhoneJourney {
     private struct CallState {
         let opened: Int, closed: Int, pieces: Int, loud: Int
         let instructions: String, pressed: String
+        /// `cardInstructions` with no card note (`src/core/prompts/liveVoiceCall.ts`).
+        var noCardInFront: Bool { instructions.contains("No card is in front of the captain right now.") }
     }
 
     private func callState() async throws -> CallState {
