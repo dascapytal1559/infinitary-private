@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-careful-harness-loaded-once",
+      "reason": "The test of the Careful evaluation's harness loads that harness once instead of once for each case, so a slow hosted machine no longer ends a case at its time limit; only the test changes, so nothing a person sees changes."
+    }
+  ]
+}
