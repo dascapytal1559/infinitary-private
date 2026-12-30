@@ -222,15 +222,27 @@ export const FLOORS = {
   text: 7,
   quietText: 4.5,
   faintText: 3,
-  /** Accent, hot, danger and captain, on the card surface. */
+  /** Accent, hot, danger, captain and idle, on the card surface. */
   state: 3,
   onAccent: 4.5,
   /** What a look may not hide: field outlines, the focus ring and the scroll bar, on every surface. */
   outline: 3,
 } as const;
 
-/** The least OKLab distance between state colors a person must tell apart. */
-export const APART = { accentHot: 0.12, accentDanger: 0.12, hotDanger: 0.06 } as const;
+/**
+ * The least OKLab distance between colors a person must tell apart.
+ * The two grey distances are the nearest any shipped look comes, Tokyo Night
+ * to quiet text and Rosé Pine Dawn to faint text, since a status mark is told
+ * by accent against grey. They hold the looks the app ships and are no fault
+ * in a person's own theme, which may take its words from its accent.
+ */
+export const APART = {
+  accentHot: 0.12,
+  accentDanger: 0.12,
+  hotDanger: 0.06,
+  accentQuietText: 0.077,
+  accentFaintText: 0.0869,
+} as const;
 
 /** The body attribute naming the color theme a window draws, which a still drawing watches beside `data-theme`. */
 export const COLOR_THEME_ATTRIBUTE = "data-color-theme";
@@ -485,7 +497,13 @@ export function workOutTheme(seed: ThemeSeed, asked?: ThemeLook): WorkedOutTheme
     luminance(onAccent) < luminance(accentStrong),
   ).color;
   const line = fromLch(dark ? { L: 0.777, C: 0.113, H: hue } : { L: 0.323, C: 0.076, H: hue });
-  const idle = fromLch({ L: dark ? 0.519 : 0.672, C: 0.04, H: hue });
+  // Not listed in `moved`, as --accent-hover is not: it is no color the person gave.
+  const idle = lift(
+    fromLch({ L: dark ? 0.519 : 0.672, C: 0.04, H: hue }),
+    bg2,
+    FLOORS.state,
+    dark,
+  ).color;
   const slotLow = fromLch({ L: dark ? 0.663 : 0.672, C: 0.034, H: hue });
   const wireDim = fromLch({ L: dark ? 0.5 : 0.744, C: a.C * (dark ? 0.8 : 0.5), H: a.H });
   // i18n-exempt: a theme author's report, never in the window

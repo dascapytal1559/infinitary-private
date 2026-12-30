@@ -42,7 +42,7 @@ export const COLOR_TOKENS: readonly ColorToken[] = [
   { name: "--danger-dim", dark: "rgba(255, 107, 82, 0.12)", light: "rgba(207, 74, 46, 0.1)" },
   { name: "--captain", dark: "#b99aff", light: "#7254c9" },
   { name: "--captain-dim", dark: "rgba(185, 154, 255, 0.14)", light: "rgba(114, 84, 201, 0.12)" },
-  { name: "--idle", dark: "#5d6884", light: "#8b96ad" },
+  { name: "--idle", dark: "#5d6884", light: "#8b95ac" },
   { name: "--slot-premium", dark: "#ff6b52", light: "#cf4a2e" },
   { name: "--slot-high", dark: "#ffa257", light: "#d97a1f" },
   { name: "--slot-medium", dark: "#7fdcff", light: "#0e8fd0" },

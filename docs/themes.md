@@ -125,11 +125,22 @@ Each value left out keeps what the app draws without it, so a theme of colors al
 - **Surfaces.**
   `--bg-1` to `--bg-3` step from the background as Dark and Light step, in the background's hue, and a near-black window still gets cards a person can tell from it.
 - **Floors.**
-  Each color is moved in lightness only, never hue, until it reaches its floor (`FLOORS`): text 7:1, quiet text 4.5:1 and faint text 3:1 on the surface they read worst on, and `--accent`, `--hot`, `--danger` and `--captain` 3:1 on a card's `--bg-2`.
-  What moved is listed in `moved`.
+  Each color is moved in lightness only,
+  never hue,
+  until it reaches its floor (`FLOORS`):
+  text 7:1,
+  quiet text 4.5:1 and faint text 3:1 on the surface they read worst on,
+  and `--accent`,
+  `--hot`,
+  `--danger`,
+  `--captain` and `--idle` 3:1 on a card's `--bg-2`.
+  What moved is listed in `moved`, except `--idle`, which is no color the person gave.
+  Dark and Light hold `--idle` to the same floor by the values they keep in `colors.css`.
 - **Distances.**
   `--accent` and `--hot`, and `--accent` and `--danger`, stay at least 0.12 apart in OKLab, and `--hot` and `--danger` at least 0.06 (`APART`), so a working crewmate never looks idle and an error never looks like a link.
   A theme that misses one lists it in `faults`, and a built-in theme has none.
+  `APART` also holds `--accent` at least 0.077 from `--fg-2` and 0.0869 from `--fg-3`, the nearest any look the app ships comes, since a status mark is told by accent against grey.
+  Only the tests read those two, over Dark, Light and the built-in themes: a person's own theme may take its words from its accent, so missing them is no fault.
 - **Words on the accent.**
   `--on-accent` is the color of words on an accent-filled control, such as a primary button or an on switch: a dark theme's own background when it reads best, else white or Dark's void, at least 4.5:1.
   `--accent-hover` is that control's fill under the pointer: `--accent-strong`, moved in lightness away from the words until they read at least 4.5:1 on it too, wherever they do on `--accent`.
@@ -137,8 +148,8 @@ Each value left out keeps what the app draws without it, so a theme of colors al
 - **The wash.**
   `--material-tint` is the theme's background, so the Mac's wash shows it at the strength the person chose.
 
-`src/shared/colorThemes.test.ts` holds each built-in theme to typed values and to every floor and distance,
-and `src/shared/colorThemes.property.test.ts` holds the hover fill's floor over seeded themes of any six colors and the look's floors over seeded looks on them.
+`src/shared/colorThemes.test.ts` holds each built-in theme to typed values and to every floor and distance, and Dark and Light to the grey's,
+and `src/shared/colorThemes.property.test.ts` holds the hover fill's and the grey's floors over seeded themes of any six colors and the look's floors over seeded looks on them.
 
 ## Where the choice lives
 

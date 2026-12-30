@@ -9,6 +9,7 @@ import {
   contrast,
   FLOORS,
   frameThemeRule,
+  shippedTokens,
   shownTheme,
   workOutTheme,
 } from "./colorThemes";
@@ -235,6 +236,29 @@ describe("the built-in themes", () => {
     });
   }
 
+  // The fork's approved status plan: the grey reaches the floor the other status colors hold, in
+  // every look, moved only as far as the floor needs; and marks told by accent against grey stay
+  // as far apart as the nearest look was then.
+  const LOOKS: [string, Record<string, string>][] = [
+    ["dark", shippedTokens("dark")],
+    ["light", shippedTokens("light")],
+    ...BUILT_IN_THEME_IDS.map((id): [string, Record<string, string>] => [
+      id,
+      builtInTheme(id).tokens,
+    ]),
+  ];
+  for (const [look, t] of LOOKS) {
+    it(`draws ${look}'s grey status color at 3:1 and its accent apart from both greys`, () => {
+      const at = (name: string) => t[name] ?? "";
+      const grey = contrast(at("--idle"), at("--bg-2"));
+      expect(grey).toBeGreaterThanOrEqual(3);
+      // Dark's own grey reached 3.3:1 before the floor was set, and keeps its value.
+      if (look !== "dark") expect(grey).toBeLessThan(3.05);
+      expect(colorDistance(at("--accent"), at("--fg-2"))).toBeGreaterThanOrEqual(0.077);
+      expect(colorDistance(at("--accent"), at("--fg-3"))).toBeGreaterThanOrEqual(0.0869);
+    });
+  }
+
   it("states the plan's floors and distances", () => {
     expect(FLOORS).toEqual({
       text: 7,
@@ -244,7 +268,13 @@ describe("the built-in themes", () => {
       onAccent: 4.5,
       outline: 3,
     });
-    expect(APART).toEqual({ accentHot: 0.12, accentDanger: 0.12, hotDanger: 0.06 });
+    expect(APART).toEqual({
+      accentHot: 0.12,
+      accentDanger: 0.12,
+      hotDanger: 0.06,
+      accentQuietText: 0.077,
+      accentFaintText: 0.0869,
+    });
   });
 });
 

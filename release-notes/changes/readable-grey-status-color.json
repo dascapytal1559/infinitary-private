@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-readable-grey-status-color",
+      "kind": "fix",
+      "title": "A readable grey status color",
+      "body": "The grey dots and bars that mark something paused, unread or out of reach now stand out from the card behind them in Light and in every color theme.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -18,12 +18,12 @@
   --accent-glow: rgba(127, 220, 255, 0.35);
   --on-accent: #05070d; /* words and marks on an accent-filled control */
   /* semantic — two chromatic families only: ice cyan (calm) and ember (hot) */
-  --ok: #7fdcff; /* calm cyan — done, pace ahead (same family as accent) */
+  --ok: #7fdcff; /* calm cyan — done, pace behind (same family as accent) */
   --ok-dim: rgba(127, 220, 255, 0.14);
   --hot: #ffa257; /* ember — the one hot color: energy, sun, fire */
   --hot-dim: rgba(255, 162, 87, 0.14);
   --hot-glow: rgba(255, 148, 66, 0.35);
-  --warn: #ffa257; /* attention, pace behind — ember */
+  --warn: #ffa257; /* attention, pace ahead — ember */
   --warn-dim: rgba(255, 162, 87, 0.14);
   --danger: #ff6b52; /* lava — errors, exhausted quota (hot family, redder) */
   --danger-dim: rgba(255, 107, 82, 0.12);
@@ -80,7 +80,7 @@
   --danger-dim: rgba(207, 74, 46, 0.1);
   --captain: #7254c9;
   --captain-dim: rgba(114, 84, 201, 0.12);
-  --idle: #8b96ad;
+  --idle: #8b95ac;
   --slot-premium: #cf4a2e;
   --slot-high: #d97a1f;
   --slot-medium: #0e8fd0;
