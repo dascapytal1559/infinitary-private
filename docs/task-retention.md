@@ -793,7 +793,10 @@ With fewer notes than calls the whole answer goes in the same pass,
 since a command can strip the marks from an answer it filters.
 `src/core/storage/outsideDataAgain.bounded.test.ts` holds that a second delete finds nothing and that the first leaves none of Google's words.
 A kept conversation is rewritten line by line, keeping every other line byte for byte, through a temporary file and one rename, and keeps its file times: the live copy of a Claude conversation left in several login folders is the one written last (`docs/claude-client.md`), so a rewrite never dates a frozen copy now.
-A pass lists each Claude login folder's `projects/` once, the first time a conversation on this computer needs it, a folder at a time with the app's other work let in between reads, and asks whether a conversation is working before it lists anything (`ClaudeFiles.list`).
+A pass lists each Claude login folder's `projects/` once,
+the first time a conversation on this computer needs it,
+a folder at a time with the app's other work let in between reads,
+and asks whether a conversation is working before it lists anything (`ClaudeFiles.list`).
 A pass reads each file of a conversation 1 MiB at a time into one buffer,
 letting the app's other work run between pieces,
 and keeps only the lines it would change (`src/core/integrations/outsideDataFiles.ts`):
