@@ -49,7 +49,6 @@ export function NotificationsRefused({ unread }: { unread: boolean }) {
         alignItems: "center",
         justifyContent: "space-between",
         gap: "var(--space-4)",
-        marginBlockStart: "var(--space-3)",
       }}
     >
       {/* The dot carries the warning color: --warn words on the light theme are under 4.5:1. */}

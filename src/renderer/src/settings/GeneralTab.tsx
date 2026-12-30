@@ -752,6 +752,7 @@ export function GeneralTab() {
           title={m.settingsGeneralNotify()}
           titleTag={<InfoMark words={m.settingsGeneralNotifyDescription()} />}
           description={null}
+          controlDrops
           control={
             <GroupedPills
               name={m.settingsGeneralNotify()}

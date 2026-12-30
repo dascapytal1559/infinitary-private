@@ -53,6 +53,9 @@ export function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Two lines of most titles, with an info mark and a badge beside them. */
+const TITLE_ROOM = "280px";
+
 export function SettingRow({
   id,
   title,
@@ -63,6 +66,7 @@ export function SettingRow({
   below,
   control,
   controlOnTitle = false,
+  controlDrops = false,
   error,
 }: {
   /** A stable hook for the row, so a control with no visible label is findable. */
@@ -83,6 +87,11 @@ export function SettingRow({
    * notes), where a control centred beside it would float mid-row (INF-2917).
    */
   controlOnTitle?: boolean;
+  /**
+   * Move the control to a line of its own once it would leave the title less than
+   * `TITLE_ROOM`: for a choice whose words run long in some languages.
+   */
+  controlDrops?: boolean;
   error?: string | null;
 }) {
   const named = onTitle ? (
@@ -118,13 +127,20 @@ export function SettingRow({
         alignItems: "center",
         justifyContent: "space-between",
         columnGap: "var(--space-4)",
-        flexWrap: below ? "wrap" : undefined,
+        rowGap: controlDrops ? "var(--space-3)" : undefined,
+        flexWrap: below || controlDrops ? "wrap" : undefined,
         padding: "14px 18px",
       }}
     >
       {/* A run with no break, such as a path or an address, wraps at the column's
           edge; otherwise it runs under the control and past the row. */}
-      <div style={{ flex: 1, minWidth: 0, overflowWrap: "break-word" }}>
+      <div
+        style={{
+          flex: controlDrops ? `1 1 ${TITLE_ROOM}` : 1,
+          minWidth: 0,
+          overflowWrap: "break-word",
+        }}
+      >
         {controlOnTitle ? (
           <div
             style={{
