@@ -4,7 +4,7 @@
       "id": "fork-answer-cards-not-revised-on-each-question",
       "kind": "fix",
       "title": "Answer cards no longer revised on each question",
-      "body": "A crewmate answering a question for you is no longer told to revise its card each time you ask something under it. A question there gets its answer in the thread, and the card stays as it is unless you ask for a change or something on it is wrong.",
+      "body": "A crewmate answering a question for you is no longer told to revise its card each time you ask something under it.",
       "area": "fork",
       "noPicture": "The build's note shows no pictures.",
       "noDocsSite": "The fork publishes no help site.",
