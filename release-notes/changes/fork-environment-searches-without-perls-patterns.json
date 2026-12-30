@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-environment-searches-without-perls-patterns",
+      "reason": "A crewmate's own search inside an environment whose image has no ripgrep and a git built without Perl's patterns; no screen, setting or word a person reads changes."
+    }
+  ]
+}
