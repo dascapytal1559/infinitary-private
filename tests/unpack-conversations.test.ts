@@ -1,4 +1,12 @@
-import { cpSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  cpSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
@@ -60,4 +68,51 @@ it("writes nothing back through a link in a task's folder or in place of one, an
     packed.map((name) => join(crewmates, folder, "sessions", name.replace(/\.zst$/, "")));
   expect(failed.sort()).toEqual([...named("own"), ...named("whole")]);
   expect(readdirSync(sessions).sort()).toEqual(packed);
+});
+
+it("names a compressed file that is itself a link, and leaves the file it leads to as it is", () => {
+  const userData = scratchDir("unpack-linked-file-");
+  const elsewhere = scratchDir("unpack-elsewhere-");
+  cpSync(RECORDED, elsewhere, { recursive: true });
+  const [recorded = ""] = readdirSync(elsewhere, { recursive: true, encoding: "utf8" }).filter(
+    (name) => name.endsWith(".jsonl"),
+  );
+  const target = packSession(join(elsewhere, recorded));
+  const bytes = readFileSync(target);
+  const sessions = join(userData, "crewmates", "own", "sessions");
+  mkdirSync(sessions, { recursive: true });
+  symlinkSync(target, join(sessions, "linked.jsonl.zst"));
+
+  expect(unpackConversations(userData)).toEqual({
+    restored: 0,
+    failed: [join(sessions, "linked.jsonl")],
+  });
+  expect(readdirSync(sessions)).toEqual(["linked.jsonl.zst"]);
+  expect(readFileSync(target).equals(bytes)).toBe(true);
+});
+
+it("never answers that all went well for a folder it cannot look in", () => {
+  const userData = scratchDir("unpack-shut-");
+  const crewmates = join(userData, "crewmates");
+  // A data folder from before its first task has nothing to write back.
+  expect(unpackConversations(userData)).toEqual({ restored: 0, failed: [] });
+  cpSync(RECORDED, crewmates, { recursive: true });
+  // The Finder leaves one in any folder it shows.
+  writeFileSync(join(crewmates, ".DS_Store"), "");
+  const [first = ""] = readdirSync(crewmates).filter((name) => name !== ".DS_Store");
+  const sessions = join(crewmates, first, "sessions");
+  const shut = (folder: string, look: () => void) => {
+    chmodSync(folder, 0o000);
+    try {
+      look();
+    } finally {
+      chmodSync(folder, 0o700);
+    }
+  };
+  for (const folder of [userData, crewmates])
+    shut(folder, () => expect(() => unpackConversations(userData)).toThrow("EACCES"));
+  shut(sessions, () =>
+    expect(unpackConversations(userData)).toEqual({ restored: 0, failed: [sessions] }),
+  );
+  expect(() => unpackConversations(join(userData, "mistyped"))).toThrow("ENOENT");
 });

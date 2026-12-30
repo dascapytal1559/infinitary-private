@@ -17,5 +17,6 @@ node scripts/unpack-conversations.ts
 ```
 
 `--user-data <dir>` names another data folder.
-It writes each file back as it was and names any it could not (`tests/unpack-conversations.test.ts`).
+It writes each file back as it was and names any it could not, a link and a task's folder it cannot list included (`tests/unpack-conversations.test.ts`).
+It ends with exit code 1 then, and when it cannot list the data folder or its tasks, so an exit code of 0 means that every conversation is plain.
 Without a checkout, `zstd -d --long=27 --rm <file>` does the same for one file.
