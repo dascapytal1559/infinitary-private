@@ -410,7 +410,8 @@ extension PhoneJourney {
     /// (docs/live-voice/while-locked.md, "No card in front").
     private func callGoesOnOutOfSight() async throws {
         let elsewhere = app.staticTexts["card-title"].label
-        let front = try XCTUnwrap(try await home("call-berth-card")["title"] as? String)
+        let berth = try await home("call-berth-card")
+        let front = try XCTUnwrap(berth["title"] as? String)
         try await callReads("The cards list names the new card") { $0.instructions.contains("\"\(front)\"") }
         try await voiceGoesTo(front)
         let shown = try await cardKept(front)
@@ -437,7 +438,8 @@ extension PhoneJourney {
 
     /// The card as the computer keeps it, its answer included.
     private func cardKept(_ title: String) async throws -> NSDictionary {
-        let cards = try XCTUnwrap(try await home("state", method: "GET")["cards"] as? [NSDictionary])
+        let state = try await home("state", method: "GET")
+        let cards = try XCTUnwrap(state["cards"] as? [NSDictionary])
         return try XCTUnwrap(cards.first { $0["title"] as? String == title }, "\(cards)")
     }
 
@@ -446,7 +448,8 @@ extension PhoneJourney {
     /// speaks a real recording here, since the home's detector takes the steady tone for no speech.
     private func callHeldWhileLocked() async throws {
         app.terminate()
-        app.launchEnvironment["INFINITARY_TEST_CALL_SPEECH"] = try XCTUnwrap(try await home("call-speech")["folder"] as? String)
+        let recording = try await home("call-speech")
+        app.launchEnvironment["INFINITARY_TEST_CALL_SPEECH"] = try XCTUnwrap(recording["folder"] as? String)
         try await launchPhoneApp(app)
         reach("Live", timeout: 20)
         callIsOffered()
