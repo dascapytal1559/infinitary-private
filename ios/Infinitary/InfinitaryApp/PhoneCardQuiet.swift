@@ -13,7 +13,7 @@ struct PhoneCardQuietButton: View {
         Button { messageContext.toggleDoNotDisturb() } label: {
             Label(on ? PhoneMessages.uiCardLeaveDoNotDisturb() : PhoneMessages.uiCardDoNotDisturb(),
                   systemImage: on ? "moon.fill" : "moon")
-                .labelStyle(.iconOnly).foregroundStyle(on ? AnyShapeStyle(PhoneTheme.accent) : AnyShapeStyle(.tint))
+                .labelStyle(.iconOnly).foregroundStyle(on ? AnyShapeStyle(PhoneTheme.accent) : AnyShapeStyle(.foreground))
                 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }
         .keyboardShortcut(keys ? KeyboardShortcut("d", modifiers: [.command, .shift]) : nil)
