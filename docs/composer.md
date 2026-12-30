@@ -636,7 +636,13 @@ What the press does to the turn is `docs/firstmate-runaway-hardening.md`, "The p
 
 A window that may change nothing on its first mate's computer shows none of these.
 
-The iPhone, iPad and Android apps offer the same three in their own message box (`docs/ios.md`, "Talk and tasks"; `docs/android.md`, "The message box and the Conversation").
+The iPhone and iPad apps put the button on the first mate's mark,
+with the same cross,
+and an iPhone on its side,
+which draws no such line,
+keeps it in the message box (`docs/ios.md`,
+"Talk and tasks").
+The Android app offers the same three in its message box (`docs/android.md`, "The message box and the Conversation").
 
 ## At launch
 

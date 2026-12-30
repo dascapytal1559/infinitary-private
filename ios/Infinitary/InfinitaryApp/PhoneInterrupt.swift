@@ -3,8 +3,42 @@ import SwiftUI
 
 /// Interrupting the first mate's turn from this phone (docs/composer.md, "Interrupting your first mate").
 
-/// The message box's Interrupt: a neutral circle the size of send's, since send is the field's one accent. Pressed, it
-/// rests dimmed until the turn ends.
+extension ReadOnlySession {
+    /// The turn this phone offers to interrupt; one that may change nothing offers none.
+    var interruptible: PhoneFirstmateTurn? { canChange ? firstmateTurn.flatMap { $0.offered ? $0 : nil } : nil }
+}
+
+/// The first mate's mark beside its words. While its turn may be interrupted, the mark on the working line is the
+/// button: a cross stands still inside the turning hexagon, always shown, since a finger cannot rest on a line to ask for
+/// it. Pressed, it is the plain mark again beside Interrupting….
+struct PhoneMateMark: View {
+    let session: ReadOnlySession
+    let working: Bool
+    let still: Bool
+    /// The one working line that carries the button, since an earlier turn of a call can be working too.
+    let interrupts: Bool
+    var identifier = "interrupt-first-mate"
+
+    var body: some View {
+        let offered = interrupts && working && session.interruptible?.isStopping == false
+        MateMark(working: working, still: still, hollow: offered)
+            .frame(width: offered ? 20 : 16, height: offered ? 20 : 16).frame(width: 16, height: 16)
+            .overlay(alignment: .trailing) {
+                if offered {
+                    Button { Task { await session.interruptFirstmate() } } label: {
+                        Image(systemName: "xmark").font(.system(size: 8.5, weight: .bold)).foregroundStyle(PhoneTheme.secondary)
+                            // The 44 points end where the words begin, 8 past the mark, so a tap on the words still opens
+                            // the Conversation; the cross keeps the mark's own middle, 6 points off the target's.
+                            .padding(.leading, 12).frame(width: 44, height: 44).contentShape(Rectangle())
+                    }.buttonStyle(.plain).padding(.trailing, -8)
+                        .accessibilityLabel(PhoneMessages.commandFirstmateInterrupt()).accessibilityIdentifier(identifier)
+                }
+            }
+    }
+}
+
+/// The message box's Interrupt on an iPhone on its side, where no line of the first mate's is drawn: a neutral circle the
+/// size of send's, since send is the field's one accent. Pressed, it rests dimmed until the turn ends.
 struct PhoneInterruptButton: View {
     let session: ReadOnlySession
     let stopping: Bool

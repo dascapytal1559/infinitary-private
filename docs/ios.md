@@ -1952,12 +1952,27 @@ A press of Got it keeps the same revert icon for its own minute, on the strip an
 The icon has a 44-point touch area labeled Bring back this note.
 It returns the note to Home with its thread and reply field, closing the Conversation, and the press reads Reverted; a closed note opened again has a Bring back button with no time limit.
 Both show only while changes are on and the computer says the note may come back (`bringBack`), and a note that stays closed says why.
-While the first mate works, the box offers Interrupt (`PhoneInterrupt.swift`; `docs/composer.md`, "Interrupting your first mate"), as the computer says in `inf:firstmate:turn`.
+While the first mate works, its own line offers Interrupt (`PhoneInterrupt.swift`; `docs/composer.md`, "Interrupting your first mate"), as the computer says in `inf:firstmate:turn`.
 A computer too old to say so shows none, and neither does a phone that may change nothing.
-The button is a neutral circle with a filled rounded square (`interrupt-first-mate`), just before Call or Send, and before the button that puts the keyboard down while it is up.
+The button is the mark on the working line (`PhoneMateMark`),
+on the strip,
+on a card round and in the Conversation:
+while the computer offers it,
+the mark grows from 16 to 20 points and holds a still cross inside its turning hexagon.
+It always shows then, since a finger cannot rest on a line, and VoiceOver reads it as Interrupt your first mate.
+Its 44-point target ends where the line's words begin, so a tap on the words still opens the Conversation and a tap on the mark never does.
+When two lines work, as in a call, only the newest carries it.
+Upright the message box holds no such button,
+since one there reads as a stop for the captain's own microphone,
+and a strip that is not drawn,
+as beside a card's pager until the box is tapped,
+has none.
+An iPhone on its side draws no strip, so there the box keeps a neutral circle with a filled rounded square just before Call or Send, and before the button that puts the keyboard down while it is up.
 In an empty box it takes the field's end, so the hint stays where it was, or takes a shorter form that fits whole.
 A press names the turn the phone shows (`ReadOnlySession.interruptFirstmate`) and keeps the draft, its photos and its Replaces your last message mark.
-The button then rests and the first mate's line reads Interrupting… until the turn ends; a call goes on.
+The mark is then plain again and the first mate's line reads Interrupting… until the turn ends; a call goes on.
+A reply the turn stood beside gives its place to Interrupting… on the strip and comes back as the turn ends; the Conversation keeps the reply and says Interrupting… under it.
+On its side the box's button rests dimmed instead.
 Control-C on a hardware keyboard does the same while the box holds focus, before the button shows too, and a held key presses once.
 After three minutes without a word, a line under the box says for how long, with its own Interrupt, below any other notice there.
 Try again stands beside Interrupted on the strip and in the Conversation (`PhoneConversationRound.waitsAsk`), and the phone reads the last turn again after the press.

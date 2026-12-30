@@ -164,6 +164,7 @@ struct PhoneConversationSheet: View {
     private var everything: some View {
         let rounds = shown
         let newestMessage = rounds.first { $0.parts.contains(where: \.sentAsMessage) }?.id
+        let newestWorking = rounds.first { $0.live?.turn.working == true || (session.firstmateBusy && $0.id == newestMessage) }?.id
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: PhoneTheme.space4) {
                 if model.partial {
@@ -186,6 +187,7 @@ struct PhoneConversationSheet: View {
                     let before = index > 0 ? oldestFirst[index - 1] : nil
                     PhoneConversationRoundView(shown: round, before: before,
                                                working: session.firstmateBusy && round.id == newestMessage,
+                                               interrupts: round.id == newestWorking,
                                                session: session, openCard: openCard,
                                                noteToRevert: session.canChange ? PhoneNoteReturn.revertible(round.round, now: max(now, Date())) : nil,
                                                bringBackNote: bringBackNote)
@@ -280,6 +282,8 @@ private struct PhoneConversationRoundView: View {
     let shown: PhoneShownRound
     let before: PhoneShownRound?
     let working: Bool
+    /// The working line that carries the Interrupt cross on its mark.
+    let interrupts: Bool
     let session: ReadOnlySession
     let openCard: (String) -> Void
     /// The note this press of Got it closed, while its revert icon stands beside it.
@@ -403,12 +407,19 @@ private struct PhoneConversationRoundView: View {
             if crewmate {
                 Text(PhoneMessages.shellConversationCrewmate()).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
             } else {
-                MateMark(working: working, still: false).frame(width: 16, height: 16).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 3 }
+                PhoneMateMark(session: session, working: working, still: false, interrupts: interrupts, identifier: "conversation-interrupt")
+                    .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 3 }
             }
-            Text(words ?? (session.firstmateTurn?.isStopping == true ? PhoneMessages.shellInterrupting() : PhoneMessages.phoneComposerWorking())).font(PhoneFont.callout)
-                .foregroundStyle(words == nil ? PhoneTheme.muted : problem ? PhoneTheme.danger : PhoneTheme.text)
-                .textSelection(.enabled).frame(maxWidth: tryAgain == nil ? .infinity : nil, alignment: .leading)
-                .accessibilityIdentifier("conversation-words")
+            let stopping = session.firstmateTurn?.isStopping == true
+            VStack(alignment: .leading, spacing: 4) {
+                Text(words ?? (stopping ? PhoneMessages.shellInterrupting() : PhoneMessages.phoneComposerWorking()))
+                    .foregroundStyle(words == nil ? PhoneTheme.muted : problem ? PhoneTheme.danger : PhoneTheme.text)
+                    .textSelection(.enabled).frame(maxWidth: tryAgain == nil ? .infinity : nil, alignment: .leading)
+                    .accessibilityIdentifier("conversation-words")
+                if words != nil, working, interrupts, stopping {
+                    Text(PhoneMessages.shellInterrupting()).foregroundStyle(PhoneTheme.muted)
+                }
+            }.font(PhoneFont.callout)
             if let tryAgain {
                 PhoneTryAgain(session: session, ask: tryAgain).font(PhoneFont.callout)
                 Spacer(minLength: 0)

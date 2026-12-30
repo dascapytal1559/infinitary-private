@@ -62,10 +62,9 @@ struct MessageComposer: View {
         besideRest && !loading && photos.isEmpty && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
-    /// The turn the box offers to interrupt; a phone that may change nothing offers none.
-    private var interruptible: PhoneFirstmateTurn? {
-        session.canChange ? session.firstmateTurn.flatMap { $0.offered ? $0 : nil } : nil
-    }
+    /// The turn the box offers to interrupt, only on its side: upright the first mate's own line holds the button
+    /// (`PhoneMateMark`), since one here reads as a stop for the captain's own microphone.
+    private var interruptible: PhoneFirstmateTurn? { compact ? session.interruptible : nil }
 
     /// The empty box's hint; beside Interrupt, which takes the field's end, shorter words where those would not fit whole.
     private var hints: [String] {
@@ -346,7 +345,9 @@ struct MessageComposer: View {
         case reply(PhoneConversationRound.Reply), words(String, arriving: Bool), working, sending
     }
 
-    private func mateLine(_ shown: PhoneShownRound, busy: Bool, newest: Bool) -> MateLine? {
+    private func mateLine(_ shown: PhoneShownRound, busy: Bool, stopping: Bool, newest: Bool) -> MateLine? {
+        // An interrupted turn says so even over a reply it stood beside, which comes back as the turn ends.
+        if stopping { return .working }
         if shown.sentAsMessage, let reply = shown.round?.reply { return .reply(reply) }
         if let live = shown.live {
             switch PhoneCallTurns.line(live) {
@@ -367,9 +368,10 @@ struct MessageComposer: View {
     private func round(_ shown: PhoneShownRound, newest: Bool) -> some View {
         let id = newest ? "last-turn" : "last-turn-older"
         let live = shown.live, recorded = shown.round, words = shown.words
-        let line = mateLine(shown, busy: newest && session.firstmateBusy && shown.sentAsMessage, newest: newest)
         let working = (newest && session.firstmateBusy && shown.sentAsMessage) || (live?.turn.working == true && recorded?.reply == nil)
             || (live?.captions == true && session.call.working)
+        let line = mateLine(shown, busy: newest && session.firstmateBusy && shown.sentAsMessage,
+                            stopping: newest && working && session.firstmateTurn?.isStopping == true, newest: newest)
         let strength = newest || live?.speaking == true ? 1.0 : 0.5
         // What no request took is on no record, so it goes once the ended call's words were read.
         let leaving = shown.isTurn && recorded == nil && session.call.turnsLeaving
@@ -407,7 +409,7 @@ struct MessageComposer: View {
             }
             if let line {
                 HStack(spacing: 8) {
-                    MateMark(working: working, still: reduceMotion).frame(width: 16, height: 16)
+                    PhoneMateMark(session: session, working: working, still: reduceMotion, interrupts: newest)
                     mate(line, shown: shown, id: id, open: open)
                     if case .reply = line, let ask = shown.waitsAsk {
                         PhoneTryAgain(session: session, ask: ask)
@@ -579,9 +581,12 @@ struct MessageComposer: View {
                 }
             }
             if working {
-                MateMark(working: true, still: reduceMotion).frame(width: 16, height: 16)
-                    .accessibilityElement(children: .ignore).accessibilityLabel(PhoneMessages.phoneComposerWorking())
-                    .accessibilityIdentifier("\(id)-card-working")
+                PhoneMateMark(session: session, working: true, still: reduceMotion, interrupts: true)
+                    .background {
+                        Color.clear.accessibilityElement()
+                            .accessibilityLabel(session.firstmateTurn?.isStopping == true ? PhoneMessages.shellInterrupting() : PhoneMessages.phoneComposerWorking())
+                            .accessibilityIdentifier("\(id)-card-working")
+                    }
             }
         }.frame(maxWidth: .infinity)
     }
@@ -820,18 +825,21 @@ private struct ConversationOpening: Identifiable {
 struct MateMark: View {
     let working: Bool
     let still: Bool
+    /// Only the outer hexagon, with room for the Interrupt cross inside it (`PhoneMateMark`).
+    var hollow = false
     /// One whole turn, in seconds: INF-2483's chosen steady turn.
     static let turn = 2.0
 
-    var body: some View { MateMarkPicture(working: working, still: still).accessibilityHidden(true) }
+    var body: some View { MateMarkPicture(working: working, still: still, hollow: hollow).accessibilityHidden(true) }
 }
 
 private struct MateMarkPicture: UIViewRepresentable {
     let working: Bool
     let still: Bool
+    let hollow: Bool
 
     func makeUIView(context: Context) -> MateMarkView { MateMarkView() }
-    func updateUIView(_ view: MateMarkView, context: Context) { view.show(working: working, turning: working && !still) }
+    func updateUIView(_ view: MateMarkView, context: Context) { view.show(working: working, turning: working && !still, hollow: hollow) }
 }
 
 /// Drawn as one picture that iOS's render server turns: a mark SwiftUI turned drew again in the app on every frame of the
@@ -841,6 +849,7 @@ final class MateMarkView: UIView {
     let mark = CALayer()
     private var working: Bool?
     private var turning = false
+    private var hollow = false
     private var drawnSide: CGFloat = 0
 
     override init(frame: CGRect) {
@@ -864,10 +873,11 @@ final class MateMarkView: UIView {
         if drawnSide != min(bounds.width, bounds.height) { draw(over: nil) }
     }
 
-    func show(working: Bool, turning: Bool) {
-        let was = self.working
+    func show(working: Bool, turning: Bool, hollow: Bool) {
+        let was = self.working, wasHollow = self.hollow
         self.working = working
-        if was != working { draw(over: was == nil ? nil : working ? 0.16 : 0.36) }
+        self.hollow = hollow
+        if was != working || wasHollow != hollow { draw(over: was == nil ? nil : working ? 0.16 : 0.36) }
         guard turning != self.turning else { return }
         self.turning = turning
         if turning { startTurn() } else { endTurn(easing: !working) }
@@ -924,6 +934,7 @@ final class MateMarkView: UIView {
                 color.withAlphaComponent(alpha).setStroke(); path.stroke()
             }
             hexagon([(8, 1.2), (13.9, 4.6), (13.9, 11.4), (8, 14.8), (2.1, 11.4), (2.1, 4.6)], 1)
+            if hollow { return }
             hexagon([(12, 8), (10, 11.46), (6, 11.46), (4, 8), (6, 4.54), (10, 4.54)], 0.45)
             color.setFill()
             UIBezierPath(arcCenter: at(8, 8), radius: 1.3 * unit, startAngle: 0, endAngle: 2 * .pi, clockwise: true).fill()

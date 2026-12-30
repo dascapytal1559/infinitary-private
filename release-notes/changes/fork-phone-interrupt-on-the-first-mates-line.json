@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-phone-interrupt-on-the-first-mates-line",
+      "kind": "improvement",
+      "title": "Interrupt on the first mate's line on iPhone and iPad",
+      "body": "On iPhone and iPad, the button that interrupts your first mate is now a cross inside its mark on the line where it works, instead of a square in the message box that looked like it stopped your microphone. An iPhone on its side keeps the square.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

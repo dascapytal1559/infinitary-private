@@ -238,6 +238,8 @@ A stopped or lost connection clears that reading; an older home without the scen
 Listening remains a drawing capability, not a live phone state: native keyboard dictation supplies no public listening signal, and focus, typing, tasks and connection traffic never stand in for one.
 
 The conversation owner puts the message box at the foot of Home, with the conversation's last two rounds above it; Tasks and Activity run to the foot with nothing over them.
+While the first mate's turn may be interrupted, its mark on the working line is the button, on the last two rounds and in the Conversation: the ember hexagon grows from 16 to 20 points and keeps turning around a still 8.5-point bold cross in the secondary color, never red, since nothing is lost.
+Its 44-point target ends where the words begin, and once pressed the mark is plain again beside Interrupting…; upright no button in the capsule acts on the first mate's turn, and an iPhone on its side, which draws no such line, keeps a square on a neutral circle before Call or Send.
 One capsule sits in Home's column under the card's pager, or beside its pill on a phone with a card shown, and grows with the message, photos, last turn and problems; no panel sits behind it.
 On iOS 26 the capsule is native glass; on iOS 18 it is the field's fill and hairline.
 In the landscape sidebar layout it sits at the stage's foot.

@@ -5,7 +5,7 @@ import Foundation
 public struct PhoneFirstmateTurn: Decodable, Sendable, Equatable {
     /// What an interrupt names, so a late press ends no later turn.
     public let id: String
-    /// The Interrupt button stands in the message box; Control-C presses it before that too.
+    /// The Interrupt button shows; Control-C presses it before that too.
     public let offered: Bool
     /// Whole minutes without a word, once the quiet line shows.
     public let quietMinutes: Int?
