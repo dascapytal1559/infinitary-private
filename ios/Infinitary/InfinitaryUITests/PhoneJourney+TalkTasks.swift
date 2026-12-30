@@ -406,7 +406,8 @@ extension PhoneJourney {
         _ = try await home("talk-resumable")
         // The record bar, with Continue, ends Info; the Crewmate tab ends with its status line and the message box.
         tapOnPhone(app.buttons["record-tab-info"])
-        XCTAssertTrue(recordReads("Build · Interrupted").waitForPresence(timeout: 10), app.debugDescription)
+        // The seeded task is read-only, so it delivers an answer and its stage is a plan.
+        XCTAssertTrue(recordReads("Plan · Interrupted").waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertTrue(app.buttons["continue-task"].waitForPresence(timeout: 10))
         picture("task-interrupted")
         tapOnPhone(app.buttons["continue-task"])
