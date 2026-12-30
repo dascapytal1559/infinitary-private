@@ -168,21 +168,16 @@
       "phrases": ["commandCardsReviewModel"]
     },
     {
-      "reason": "The fork's direction row and its Waits on row's sentences are for the iPhone and iPad only (FORK.md); the fork leaves upstream's Android record as upstream has it.",
-      "phrases": [
-        "recordFactDirection",
-        "taskRecordHoldDue",
-        "taskRecordHoldUntil",
-        "taskWaitChainUntil",
-        "taskWaitChainUpdate",
-        "taskWaitChainVia",
-        "taskWaitOnUntil",
-        "taskWaitOnUpdate"
-      ]
+      "reason": "The fork's direction row and its held-until sentences are for the iPhone and iPad only (FORK.md); the fork leaves upstream's Android record as upstream has it.",
+      "phrases": ["recordFactDirection", "taskRecordHoldDue", "taskRecordHoldUntil"]
     },
     {
       "reason": "The fork's revert icon and Bring back button for a note closed with Got it are built for the iPhone and iPad only (FORK.md, Bring back a note closed with Got it); the fork leaves upstream's Android app as upstream has it.",
       "phrases": ["cardBringBack", "cardBringBackFailed", "shellLastTurnBringBack"]
+    },
+    {
+      "reason": "The iPhone and iPad record still says a step's run is out in a terminal; upstream's Android app does not, and the fork leaves it as upstream has it.",
+      "phrases": ["taskStatusStepOpenInTerminal", "taskStatusStepRunningAsAdministrator"]
     }
   ],
   "android": [
