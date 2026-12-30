@@ -425,6 +425,28 @@ export class TaskDeliveries {
     });
   }
 
+  /**
+   * A local-only task offers its merge at `head`, and reads no checks again:
+   * what a reading of an earlier version left goes, or the merge would be
+   * asked about and held at that version for good. A reading of `head` itself
+   * stays, and the task's change record keeps each version's own checks.
+   */
+  offerLocalHead(id: string, head: string): void {
+    const delivery = this.writer.mustGet(id).delivery;
+    if ([delivery?.headSha, delivery?.checks?.headSha].every((at) => !at || at === head)) return;
+    this.recordChangeEvidence(id, {
+      headSha: undefined,
+      unpushed: undefined,
+      checks: undefined,
+      ci: undefined,
+      ciAt: undefined,
+      ciStartedAt: undefined,
+      ciFinishedAt: undefined,
+      ciWatch: undefined,
+      mainChecks: undefined,
+    });
+  }
+
   /** The builder rebuilt the task's work on another branch, which becomes its own (`moveOwnBranch`). */
   moveOwnBranch(id: string, move: OwnBranchMove): void {
     moveOwnBranch(this.writer, id, move);

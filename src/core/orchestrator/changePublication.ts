@@ -578,10 +578,9 @@ export class ChangePublication {
       if (!this.options.presentations) throw new Error("Saved change stories are unavailable.");
       const head = await this.validateLocalStory(taskId);
       await this.checkLocalMerge(taskId, head);
-      return {
-        ...(await this.options.presentations.completion(taskId, revision, head)),
-        revision,
-      };
+      const completion = await this.options.presentations.completion(taskId, revision, head);
+      this.options.tasks.delivery.offerLocalHead(taskId, head);
+      return { ...completion, revision };
     }
     const located = this.context.locate(taskId);
     if ("said" in located) throw new Error(located.said);

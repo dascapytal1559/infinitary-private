@@ -5182,6 +5182,10 @@ and binds the local completion;
 the hosted revisions and their publication stay as they were,
 and a local story for another project is refused.
 `show_merge_card` given no story refuses the hosted revision after that move, saying to prepare the story again.
+A local-only task reads no checks again,
+so its merge card drops what a reading of an earlier version left on the record, that version and its checks (`TaskDeliveries.offerLocalHead`),
+and the merge question, the card's facts and the merge all read the version the card offers;
+the task's change record keeps each version's own checks.
 A pull request the task opened before the move stays open until the merge:
 the local merge card's change reference names it and says the merge closes it (`settleChangeClosesOnMerge`),
 and the local land closes it through discard's close (`TaskClose.closeOpenPullRequest`,
@@ -5203,6 +5207,7 @@ cards and their existing merge owners;
 `changePresentations.deliveryMove.test.ts` prepares a story's next revision after the task's delivery moves either way,
 and `changePublication.deliveryMove.test.ts` walks `show_merge_card` from the local merge card to the pull request's and back,
 and closes the pull request a local-only task kept.
+`changeRebuild.local.git.test.ts` merges a local-only task past an earlier pull request's version and an earlier branch check's, by the project's setting and by the click.
 `carefulRepair.local.git.test.ts` takes a refused local landing to its declared repair,
 its new merge card and the click that lands it,
 with and without a remote.

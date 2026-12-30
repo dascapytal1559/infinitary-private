@@ -9,7 +9,7 @@ import {
 import { ChangePresentations } from "../../src/core/orchestrator/changePresentations";
 import type { CrewmateSpec } from "../../src/core/orchestrator/crewSession";
 import { stageChangePresentation } from "../../src/core/pi/changePresentation";
-import { fakeCrewmate, intentOf, METER_RISK, setup, tick } from "./crewHarness";
+import { fakeCrewmate, intentOf, METER_RISK, type SetupExtras, setup, tick } from "./crewHarness";
 import { gitRepo } from "./crewHarnessGit";
 import { scratchDir } from "./scratchDirs";
 
@@ -17,12 +17,14 @@ export const TITLE = "The meter reads true";
 
 /**
  * A task of a project that merges locally, started on its own branch in a real working copy;
- * `into` names a branch of its own to go into, one commit past main.
+ * `into` names a branch of its own to go into, one commit past main, and `mergeDecision` turns
+ * the merge question on.
  */
 export async function localTask(
   automatic = false,
   rigor: "quick" | "standard" | "reviewed" = "quick",
   into?: string,
+  mergeDecision?: SetupExtras["mergeDecision"],
 ) {
   const crewmate = fakeCrewmate();
   const media = scratchDir("local-rebuild-media-");
@@ -33,6 +35,7 @@ export async function localTask(
   };
   const at = setup(crewmate, {
     realWorkspace: true,
+    ...(mergeDecision ? { mergeDecision } : {}),
     prepareChange: (id, input) => service().publication.preparePresentation(id, input),
     openChange: (id, input) => service().publication.open(id, input),
     mergeCardSteps: (id, story) => service().mergeCard.walk(id, story),
