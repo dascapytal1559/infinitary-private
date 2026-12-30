@@ -169,8 +169,7 @@ it.each([
   ["once it is past its days", pastItsDays],
   ["on the captain's delete", ({ outsideData }: Answered) => outsideData.deleteNow()],
 ] as const)(
-  // The fork's rule (FORK.md, "A moved task's saved files go when due"): upstream keeps this copy.
-  "removes a due saved attachment from the folder a task left on the first mate's computer when it moved, %s",
+  "leaves a saved attachment in the folder a task left on the first mate's computer when it moved, %s",
   async (_when, due) => {
     const world = await answeredLena("here");
     const { at, home, handoverHere } = world;
@@ -184,7 +183,9 @@ it.each([
 
     await due(world);
 
-    expect(readdirSync(handoverHere)).toEqual(["00112233445566aa-brief.pdf"]);
+    expect(readdirSync(handoverHere).sort()).toEqual(
+      ["00112233445566aa-brief.pdf", invoice].sort(),
+    );
   },
 );
 
@@ -203,7 +204,7 @@ it.each(["in reach", "out of reach"] as const)(
     await expect.poll(() => home.tasks.get(TASK)?.shape?.home_copy?.sha).toBeDefined();
     if (reach === "in reach") await outsideData.deleteNow();
     else await pastItsDays(world);
-    expect(existsSync(join(handoverHere, invoice))).toBe(false);
+    expect(existsSync(join(handoverHere, invoice))).toBe(true);
     expect(existsSync(join(handoverThere, invoice))).toBe(false);
 
     if (reach === "out of reach") await movedHomeWhileAway(world);

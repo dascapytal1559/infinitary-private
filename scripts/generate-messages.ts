@@ -91,8 +91,6 @@ export const catalogFile = (tag: string, id: string): string =>
 const PHONE_KIT = "ios/Infinitary/InfinitaryKit";
 /** The typed Swift functions that word the phone's Apple string files. */
 export const PHONE_MESSAGES_PATH = `${PHONE_KIT}/Sources/InfinitaryKit/PhoneMessages.generated.swift`;
-/** Each message's blanks and plural selector, loaded lazily on first use by `PhoneWords` so release compiles stay small. */
-export const PHONE_FILLS_PATH = `${PHONE_KIT}/Sources/InfinitaryKit/Resources/PhoneMessageFills.generated.json`;
 /** The fixture the phone's tests replay: saved facts and the desktop's English for each. */
 export const PHONE_WORDS_FIXTURE = `${PHONE_KIT}/Tests/InfinitaryKitTests/Fixtures/PhoneWords.generated.json`;
 const phoneStringsDir = (tag: string) => `${PHONE_KIT}/Sources/InfinitaryKit/Resources/${tag}.lproj`;
@@ -580,7 +578,7 @@ function appleStringFiles(catalog: Catalog, english: Catalog): { strings: string
   };
 }
 
-/** Each message's name, its fills and the fill its count is, apart by tabs: the table the Android app reads once. */
+/** Each message's name, its fills and the fill its count is, apart by tabs: the table both phone apps read once. */
 function messageFillLines(english: Catalog): string[] {
   return [...english].map(([id, message]) =>
     [id, placeholdersOf(message).join(","), message.kind === "plural" ? message.selector : ""].join("\t"));
@@ -590,7 +588,8 @@ const swiftName = (name: string) => `\`${name}\``;
 
 /**
  * The phone's typed messages: one Swift function per message, as the
- * desktop's compiled file has, worded from the Apple string files.
+ * desktop's compiled file has, worded from the Apple string files; and the
+ * table `PhoneWords.word` fills a saved fact from.
  */
 function phoneMessagesSwift(english: Catalog): string {
   const functions = [...english].map(([id, message]) => {
@@ -609,15 +608,17 @@ function phoneMessagesSwift(english: Catalog): string {
     ...functions,
     "}",
     "",
+    "extension PhoneWords {",
+    "    /// A line per message: its name, what it fills in the order its Apple format numbers them (the Mac's `MESSAGE_FILLS`),",
+    "    /// and the fill whose count picks a plural's form.",
+    "    /// One text, never a dictionary literal: Swift compiles a literal of the whole catalog as a single function, whose",
+    "    /// time and memory grow with the square of the catalog (docs/i18n.md, \"On the phone\").",
+    '    static let messageFills = """',
+    ...messageFillLines(english).map((line) => `        ${line}`),
+    '        """',
+    "}",
+    "",
   ].join("\n");
-}
-
-function phoneMessageFillsJson(english: Catalog): string {
-  const fills = [...english].map(([id, message]) => `    ${JSON.stringify(id)}: ${JSON.stringify(placeholdersOf(message))}`);
-  const counts = [...english].flatMap(([id, message]) =>
-    message.kind === "plural" ? [`    ${JSON.stringify(id)}: ${JSON.stringify(message.selector)}`] : [],
-  );
-  return `{\n  "fills": {\n${fills.join(",\n")}\n  },\n  "counts": {\n${counts.join(",\n")}\n  }\n}\n`;
 }
 
 /** The resource folder Android reads a language from: `values` for English, which every other language falls back to. */
@@ -868,10 +869,7 @@ export function compileCatalogs(sources: Record<string, string>, infoPlist?: str
   // The phone takes every message: the shared ones a saved fact may name, its own, and a panel's own that the
   // phone's generated words call, such as the Tasks panel's row words. Its parity fixture replays the shared ones.
   const sharedCatalog: Catalog = new Map(shared);
-  const phone: Record<string, string> = {
-    [PHONE_MESSAGES_PATH]: phoneMessagesSwift(english),
-    [PHONE_FILLS_PATH]: phoneMessageFillsJson(english),
-  };
+  const phone: Record<string, string> = { [PHONE_MESSAGES_PATH]: phoneMessagesSwift(english) };
   // The phone ships every language the catalog has, the pseudo-languages aside, as the desktop does.
   const catalogs = new Map<string, Catalog>([[SOURCE_LANGUAGE, english], ...translations]);
   checkInfoPlist(english, [...catalogs.keys()], infoPlist, problems);

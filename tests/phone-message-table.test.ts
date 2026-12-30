@@ -5,10 +5,10 @@ import { compileCatalogs, PHONE_MESSAGES_PATH, readCatalogs } from "../scripts/g
 import { phoneFileOwners } from "../scripts/phone-part-owners";
 
 // INF-6223's answer (the captain's "Run only the phone parts that read a changed word"), on the messages file as the
-// compiler writes it: a chooser that cannot read a line it wrote sends every new message to every part. The table of
-// fills is a JSON resource here (FORK.md, "Phone words table as a JSON resource"), so the Swift change is one function.
-it("sends a changed message to the owners of the Swift file that calls it", () => {
-  // The sheet that names another computer's address gives its placeholder a blank, which changes the message's function.
+// compiler writes it: a chooser that cannot read a line of its table of fills sends every new message to every part.
+it("sends a changed message to the owners of the Swift file that calls it, its line in the table of fills included", () => {
+  // The sheet that names another computer's address gives its placeholder a blank, which changes the message's function
+  // and its line in the table.
   const sheet = "ios/Infinitary/InfinitaryApp/PhoneReachAnother.swift";
   const catalog = readCatalogs().en!;
   const lines = (en: string) => compileCatalogs({ en }).phone[PHONE_MESSAGES_PATH]!.split("\n");
@@ -17,7 +17,7 @@ it("sends a changed message to the owners of the Swift file that calls it", () =
     JSON.stringify({ ...JSON.parse(catalog), phoneReachPlaceholder: "Address of {name}" }),
   );
   const changed = after.flatMap((line, at) => (line === before[at] ? [] : [at]));
-  expect(changed).toHaveLength(1);
+  expect(changed).toHaveLength(2);
   const diff = [
     `--- a/${PHONE_MESSAGES_PATH}`,
     `+++ b/${PHONE_MESSAGES_PATH}`,

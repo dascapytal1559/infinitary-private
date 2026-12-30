@@ -1,20 +1,17 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { phoneWordsFile, wordsReach } from "../scripts/affected-phone";
 import {
   CATALOG_DIR,
   catalogLayout,
   compileCatalogs,
   glossaryProblems,
   layoutProblems,
-  PHONE_FILLS_PATH,
   PHONE_INFO_PLIST,
   PHONE_MESSAGES_PATH,
   readCatalogs,
   readGlossaries,
   sortedGlossary,
 } from "../scripts/generate-messages";
-import { phoneFileOwners } from "../scripts/phone-part-owners";
 import * as knowledgeWords from "../src/panels/knowledge/messages.generated";
 
 // The approved plan (INF-3674, question 5 and "What done looks like"): the
@@ -223,29 +220,6 @@ describe("the phone's own messages", () => {
     expect(output).not.toContain("phoneCommonCancel");
   });
 
-  // Goal: PhoneWords.fills and PhoneWords.counts live in a generated JSON resource (one key per line in name order)
-  // while PhoneMessages functions stay in PhoneMessages.generated.swift.
-  it("writes PhoneWords fills and counts to a name-ordered JSON resource outside PhoneMessages.generated.swift", () => {
-    const { phone } = compileCatalogs({ en: english }, infoPlist);
-    const swift = phone[PHONE_MESSAGES_PATH] ?? "";
-    expect(swift).not.toContain("static let fills:");
-    expect(swift).not.toContain("static let counts:");
-    const raw = phone[PHONE_FILLS_PATH] ?? "";
-    const parsed = JSON.parse(raw) as {
-      fills: Record<string, string[]>;
-      counts: Record<string, string>;
-    };
-    const fillKeys = Object.keys(parsed.fills);
-    expect(fillKeys.length).toBe(Object.keys(catalog).length);
-    expect(fillKeys).toEqual([...fillKeys].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
-    expect(parsed.fills.fileCancel).toEqual(["name"]);
-    expect(parsed.counts.composerLines).toBe("count");
-    // One key per line so concurrent catalog edits merge cleanly.
-    const lines = raw.split("\n");
-    expect(lines.some((line) => line.trim().startsWith('"fileCancel": ["name"]'))).toBe(true);
-    expect(lines.some((line) => line.trim().startsWith('"composerLines": "count"'))).toBe(true);
-  });
-
   // The approved plan for opening the first mate in a browser, part 4: a phone's browser shows the
   // iPhone app's screens, in every language.
   it("compile for the window too when its phone layout draws them, in every language", () => {
@@ -286,35 +260,5 @@ describe("the phone's own messages", () => {
     expect(compileCatalogs(catalogs, missing).problems).toEqual([
       expect.stringContaining("CFBundleLocalizations must list"),
     ]);
-  });
-
-  // Goal: editing a message entry in PhoneMessageFills.generated.json narrows phone parts by wordsReach
-  // just like PhoneMessages.generated.swift, instead of triggering every part through Resources/.
-  it("narrows a changed key in PhoneMessageFills.generated.json to parts calling that message", () => {
-    const after = [
-      "{",
-      '  "fills": {',
-      '    "phoneSettingsAppStore": [],',
-      '    "welcomeTitle": []',
-      "  },",
-      '  "counts": {}',
-      "}",
-      "",
-    ].join("\n");
-    const diff = [
-      `diff --git a/${PHONE_FILLS_PATH} b/${PHONE_FILLS_PATH}`,
-      `--- a/${PHONE_FILLS_PATH}`,
-      `+++ b/${PHONE_FILLS_PATH}`,
-      "@@ -2,0 +3 @@",
-      '+    "phoneSettingsAppStore": [],',
-    ].join("\n");
-    const caller = "ios/Infinitary/InfinitaryApp/PhoneSettingsSheet.swift";
-    const owners = phoneFileOwners(caller);
-    expect(owners.length).toBeGreaterThan(0);
-    const sources = new Map<string, string>([
-      [caller, "let label = PhoneMessages.phoneSettingsAppStore()"],
-    ]);
-    expect(phoneWordsFile(PHONE_FILLS_PATH)).toBe(true);
-    expect(wordsReach(diff, after, sources, PHONE_FILLS_PATH)).toEqual(owners);
   });
 });

@@ -521,3 +521,16 @@ d1adcabc17	switches-for-the-two-sides-of-the-window,touch-id-only-on-a-mac-witho
 31690f2038	withdrawn	feat(tasks): fold Working and Queued to a count, as Backlog folds
 9067842ac4	the-changed-files-check-and-the-test-choosers-measured-from-the-local-main,a-rule-that-starts-a-task-by-itself,a-replied-cards-old-wait-for-work-kept-unread,merged-changes-on-one-card	test: fit four checks the upstream sync broke to this fork
 1f4382ce02	merged-changes-on-one-card,a-thread-beside-each-tasks-record,a-rule-that-starts-a-task-by-itself,a-week-of-each-computers-readings,programs-in-settings,fork-features-in-the-phones-settings	refactor(fork): move fork code out of files past the size warning line
+d6d890652e	withdrawn	fix(fork): keep removing a moved task's due saved files after the upstream sync
+8b6f829472	withdrawn	fix(browser): ask where the pointer arrives after a still's hold lets go
+ac507e031d	line-counts-for-local-only-work,settings-on-a-card,switches-for-the-two-sides-of-the-window,a-thread-beside-each-tasks-record,one-base-for-a-whole-branch-check,a-steady-copy-line-in-devices,work-built-on-a-merged-version-while-its-task-stays-open	refactor(fork): move fork code out of the remaining files past the size warning line
+4a4a8281c0	expiring-allowance-goes-first,a-second-press-clears-a-picked-answer,put-off-steps-read-backlog,list-and-detail-pages-in-settings,settings-on-a-card,browser-sign-ins-for-a-work-computer-finish-by-themselves,tests-leave-the-installed-chrome-alone,upstream-journeys-the-fork-repairs,language-sweep-of-the-forks-screens,upstream-sync-runbook	fix(fork): bring the sync's checks onto the fork's own rules
+e19dc0d4b9	withdrawn	fix(task-browser): keep a watched page's pictures in order
+f0148faf03	withdrawn	fix(task-browser): keep a press beside a still out of another site's frame
+9d88622cb0	a-work-computer-clears-a-moved-tasks-claude-files	fix(integrations): clear Google and X words a task leaves on a computer it moved off
+7cf1fc71e5	withdrawn	test(ios): drop undefined EVERY_PART import in generate-messages.test.ts
+11d69cff67	withdrawn	test(ios): keep PhoneMessageFills reach test in generate-messages.test.ts
+56d2f20c91	withdrawn	perf(ios): move PhoneWords fills and counts to a JSON resource
+5a946600f9	withdrawn	fix(integrations): try a moved task's files again after a failed delete
+41da6e7344	withdrawn	fix(integrations): clear due words from the Claude files a moved task left here
+2d5eb2008d	withdrawn	fix(integrations): remove a due saved file a moved task left on this computer

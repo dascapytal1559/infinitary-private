@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-moved-task-old-copies",
+      "kind": "removal",
+      "title": "Old copies after a task moves",
+      "body": "When a task moves off the first mate's computer, Google and X files and Claude conversation copies left there can stay past 30 days, even if you delete Google or X content in Settings.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

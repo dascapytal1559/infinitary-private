@@ -115,21 +115,11 @@ export async function conversationFiles(
   const { dir, token } = conversation;
   const files = await placeFiles("task", dir, "conversation");
   if (token?.endsWith(".jsonl") && !files.includes(token) && isFile(token)) files.push(token);
-  if (claude) files.push(...clientFiles(conversation, claude));
-  return files;
-}
-
-/**
- * The Claude client's own files for each Claude session a record folder
- * holds a copy of, and for the one its session names.
- */
-export function clientFiles(
-  { dir, token }: { dir: string; token?: string },
-  claude: ClaudeFiles,
-): string[] {
+  if (!claude) return files;
   const ids = new Set(sessionIdsIn(join(dir, "sessions")));
   if (token && SESSION_ID.test(token)) ids.add(token);
-  return [...ids].flatMap((id) => claude.filesOf(id));
+  for (const id of ids) files.push(...claude.filesOf(id));
+  return files;
 }
 
 /**

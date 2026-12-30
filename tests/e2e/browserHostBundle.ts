@@ -54,7 +54,6 @@ type Bundler = {
  * @journey-area src/main/host/pageClipboard.ts
  * @journey-area src/main/host/pageDocument.ts
  * @journey-area src/main/host/pageField.ts
- * @journey-area src/main/host/pageFrameOrder.ts
  * @journey-area src/main/host/pageGuard.ts
  * @journey-area src/main/host/pageHold.ts
  * @journey-area src/main/host/pagePrompt.ts

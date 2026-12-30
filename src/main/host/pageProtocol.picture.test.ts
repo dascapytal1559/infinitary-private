@@ -118,13 +118,6 @@ function engine(scrollY: number) {
     state,
     calls,
     watched,
-    /** One frame of the watcher's stream, with the size and time Chrome gave it. */
-    streamed: (metadata: { deviceWidth: number; deviceHeight: number; timestamp: number }) =>
-      protocolMessage(shared, state, "Page.screencastFrame", {
-        data: JPEG,
-        sessionId: 1,
-        metadata,
-      }),
     scroll: () => scroll,
     frames: (make: typeof next) => {
       next = make;
@@ -210,19 +203,5 @@ describe("a picture from the page's picture stream", () => {
     await page.capture({ fullPage: true });
     expect(page.state.size).toEqual(resized);
     expect(page.calls).toContain("size 800x500");
-  });
-
-  // INF-1250: a watched page made smaller stayed drawn at its old size. The
-  // sizes and times are the ones Chrome 159 on a Mac gave the two frames, in
-  // the order they came.
-  it("never goes back to one captured before the last one shown, unless the clock was set back", () => {
-    const page = engine(0);
-    page.streamed({ deviceWidth: 390, deviceHeight: 640, timestamp: 1798436148.676695 });
-    page.streamed({ deviceWidth: 1280, deviceHeight: 800, timestamp: 1798436148.622903 });
-    const sizes = () => page.watched.map((frame) => `${frame.width}x${frame.height}`);
-    expect(sizes()).toEqual(["390x640"]);
-    const anHourBack = 1798436148.7 - 3600;
-    page.streamed({ deviceWidth: 1280, deviceHeight: 800, timestamp: anHourBack });
-    expect(sizes()).toEqual(["390x640", "1280x800"]);
   });
 });

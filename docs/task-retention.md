@@ -745,8 +745,8 @@ X's words (`x-data`) follow the same clock under X's own label: 30 days (`X_DATA
 
 A file from outside saved into a task's hand-over folder, such as a Gmail attachment (`save_attachment`, [Integrations](integrations.md#google)), goes on the same clock: `OutsideReads` keeps its kept name, kind and time per task, and the pass that replaces that task's words removes each due file, or the delete removes it at once.
 On a computer that runs work the pass names the due files in `inf:session:delete-outside`'s `files`, and that computer removes them first, whatever its conversation is doing.
-The pass removes each due file from the hand-over folder on the first mate's computer wherever the task runs, so the folder a move left there never waits for a computer out of reach.
-Before a move reuses that folder, it removes any old due file and checks the files it will use against the current retention dates.
+The pass records due names without changing the old hand-over folder a move left here.
+Before a move reuses that folder, it removes those old files and checks the files it will use against the current retention dates.
 If the task instead closes, the first mate excludes those files when moving home leftovers into Kept working files and forgets their names once its hand-over folder goes.
 A file that cannot be removed, such as one open in another program on Windows,
 holds up none of the conversation's words, on either computer:
@@ -793,7 +793,7 @@ With fewer notes than calls the whole answer goes in the same pass,
 since a command can strip the marks from an answer it filters.
 `src/core/storage/outsideDataAgain.bounded.test.ts` holds that a second delete finds nothing and that the first leaves none of Google's words.
 A kept conversation is rewritten line by line, keeping every other line byte for byte, through a temporary file and one rename, and keeps its file times: the live copy of a Claude conversation left in several login folders is the one written last (`docs/claude-client.md`), so a rewrite never dates a frozen copy now.
-A pass lists each Claude login folder's `projects/` once, the first time a conversation needs the files the Claude client keeps on this computer, a folder at a time with the app's other work let in between reads, and asks whether a conversation is working before it lists anything (`ClaudeFiles.list`).
+A pass lists each Claude login folder's `projects/` once, the first time a conversation on this computer needs it, a folder at a time with the app's other work let in between reads, and asks whether a conversation is working before it lists anything (`ClaudeFiles.list`).
 A pass reads each file of a conversation 1 MiB at a time into one buffer,
 letting the app's other work run between pieces,
 and keeps only the lines it would change (`src/core/integrations/outsideDataFiles.ts`):
@@ -941,10 +941,6 @@ It marks that conversation so before letting go of its own session, and words al
 While this Mac's own turn on it has not ended, the cleanup asks for none of its words, marks nothing and leaves no release for that turn's end; a later pass cleans it.
 This Mac then copies each file that computer changed whole into its own copy of the record, written beside it and renamed into place once whole, and with them any file of its copy that still holds due words, so a pass a drop cut short is finished on the next.
 The answers this Mac kept for that conversation's callbacks (`crewmates/<taskId>/placed/calls.jsonl`) are replaced here first, whatever that computer can do.
-A task that moved there left the Claude client's own files for its earlier conversations on this computer, which that computer never sees, so the pass replaces what is due in them before it asks (`SavedOutsideData.clearLeftHere`).
-A move opens a new conversation, so no client here opens those files again and nothing is let go of for them.
-While that computer is out of reach the pass comes back every minute, but reads those files again at most once an hour, the ledger's grain, or on a delete.
-One that could not be written is tried again on a later sweep, and never keeps that computer from being asked.
 A computer out of reach or on another contract major is asked again on a later sweep: its own record, and this Mac's copy of it, keep the words until then, since this Mac's copy follows that record by where each file ends and can only take it whole once that computer has replaced them; the answers kept for its callbacks go at once.
 A computer no longer on the list has nothing more to copy, so this Mac's copy is replaced here, as a task of its own is.
 
@@ -1003,9 +999,6 @@ When the copy goes, its conversation history comes back to the live record, wher
 The Antigravity program's own folders, with their conversations and sign-ins, still go whole at startup ("The Antigravity program's own conversations").
 A work computer still answers [the published old-copy order](helper/words-from-outside-set-aside.md) if an earlier first mate sends it.
 
-One old copy is still replaced on the same clock: the Claude client's files a moved task left.
-Once a task has moved to another computer, words due in it are replaced in the Claude conversation files it left on the first mate's computer (`clearLeftHere`,
-`src/core/integrations/savedOutsideData.ts`), even while the other computer is out of reach.
 Before any folder a task leaves on a computer that runs work goes, this Mac has that computer replace every word from outside in that conversation's files,
 due or not (`PlacedCopies.removeThere`, `SavedOutsideData.everyWord`),
 since the Claude client there keeps those files outside that folder and only the folder names them.

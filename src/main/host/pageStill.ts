@@ -18,29 +18,28 @@ import type { ProtocolSend } from "./wheelScroll";
 export const WATCH_QUALITY = 80;
 /** A still's pixels per point. */
 const STILL_SCALE = 2;
-/**
- * How long after its start a still lets go of the resizes, inputs and
- * crewmate's pictures that wait for it, so one the browser never answers holds
- * them once and not for good. A busy Mac drawing without its graphics card
- * takes over a second for one, and a press let go into it lands elsewhere.
- */
-const STILL_HOLD_MS = 10_000;
+/** How long a resize, an input or a crewmate's picture waits for a still, and a still for the stream after it: each takes well under this unless the page is stopped. */
+const STILL_WAIT_MS = 1_000;
 /** How long after a still the browser may yet send the pointer by the page as the still drew it: 25 ms at most where it was measured, on busy Macs too. */
 const STRAYS_MS = 500;
-/** How long from a still's start an input let go beside it waits to be heard where it was aimed. */
-const STILL_STRAYS_MS = 1_000 + STRAYS_MS;
-/** How long a still waits for the stream after it to show its first picture: it takes well under this unless the page is stopped. */
-const STREAM_SHOWN_MS = 1_000;
-/** How long a still keeps the page's stream stopped. No shorter than an input waits: a stream started beside a slow still would catch it. */
-const STREAM_HELD_MS = STILL_HOLD_MS;
+/** How long a still keeps the page's stream stopped. Longer than an input waits: a stream started beside a slow still would catch it. */
+const STREAM_HELD_MS = 5_000;
 
 /**
- * Waits until the running still ends or lets go (`takeStill`). Nothing to
- * wait for when none runs, so a caller goes on at once and no still slips in
- * before it.
+ * Waits until no still runs, but not long: a page stopped on a dialog may
+ * never finish one. Nothing to wait for when none runs, so a caller goes on
+ * at once and no still slips in before it.
  */
 export function stillDone(state: ProtocolState): Promise<void> | undefined {
-  return state.still?.done;
+  const { still } = state;
+  if (!still) return undefined;
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, STILL_WAIT_MS);
+    void still.then(() => {
+      clearTimeout(timer);
+      resolve();
+    });
+  });
 }
 
 /** Runs what a still would spoil, never beside one: a crewmate's picture. */
@@ -156,20 +155,12 @@ export async function takeStill(
   // Nothing is awaited when nothing runs, so whatever is asked for next finds this still.
   while (state.besideStill.size > 0) await Promise.all(state.besideStill);
   if (state.still) return undefined;
-  let letGo = (): void => undefined;
-  const done = new Promise<void>((resolve) => {
-    letGo = resolve;
+  let done = (): void => undefined;
+  state.still = new Promise((resolve) => {
+    done = resolve;
   });
-  const held = setTimeout(() => {
-    // What it held goes out beside a still that may yet be drawn.
-    state.strayUntil = Date.now() + STILL_STRAYS_MS;
-    letGo();
-  }, STILL_HOLD_MS);
-  state.still = { done, letGo };
-  // A page stopped on a dialog may never finish a still.
-  if (state.dialogs.size > 0) letGo();
-  // For an input let go while this still runs on.
-  state.strayUntil = Date.now() + STILL_STRAYS_MS;
+  // For an input that stopped waiting for this still while it ran on.
+  state.strayUntil = Date.now() + STILL_WAIT_MS + STRAYS_MS;
   const size = state.size;
   // The stream would catch the page drawn at the still's scale, and nothing on
   // that frame tells: the browser gives it the size the page has once the frame
@@ -213,14 +204,13 @@ export async function takeStill(
     const beside = state.besideStill.size > 0;
     if (beside) await Promise.all(state.besideStill);
     if (beside || !answered || state.size !== size) await after.layOut().catch(() => undefined);
-    // Until the page is drawn at its own scale again, the browser still sends
-    // a press elsewhere, and a stream's first frame is one scaled down from the still.
+    // Until the page is drawn at its own scale again, a stream's first frame
+    // is one scaled down from the still.
     await ofThisDocument(after.drawn).catch(() => undefined);
-    clearTimeout(held);
     // The page drew its frames, and the browser may put them together later.
     state.strayUntil = Date.now() + STRAYS_MS;
     state.still = undefined;
-    letGo();
+    done();
     clearTimeout(release);
     state.streamHeld = false;
     // What the page drew meanwhile reached no stream, and a page that rests
@@ -228,7 +218,7 @@ export async function takeStill(
     // next picture, so whoever pairs the two sees a page that changed around
     // it, such as one just loaded.
     await new Promise<void>((resolve) => {
-      const timer = setTimeout(resolve, STREAM_SHOWN_MS);
+      const timer = setTimeout(resolve, STILL_WAIT_MS);
       const shown = (): void => {
         clearTimeout(timer);
         resolve();

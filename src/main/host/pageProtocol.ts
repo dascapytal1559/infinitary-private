@@ -34,7 +34,6 @@ import {
 import { TASK_BROWSER_PASTE_MAX } from "@shared/taskBrowser";
 import { furnishDocument, guardDocument, prepareDocument } from "./pageDocument";
 import { focusedField } from "./pageField";
-import { drawnAtOwnScale, overtaken } from "./pageFrameOrder";
 import { answerScript, type Holding, holdPage, newHolding } from "./pageHold";
 import { inputsBesideStill, takeStill, WATCH_QUALITY } from "./pageStill";
 import { cropPng } from "./pngCrop";
@@ -347,11 +346,7 @@ export type ProtocolState = {
   inputs: Promise<void>;
   frames: PageFrames;
   /** A sharp still being taken (`./pageStill.ts`), which a resize, an input and a crewmate's picture wait for. */
-  still?: {
-    /** Settles once the still ended or let go of what waits for it. */
-    done: Promise<void>;
-    letGo: () => void;
-  };
+  still?: Promise<void>;
   /** Until when the browser may send the pointer by the page as a still drew it. */
   strayUntil?: number;
   /** Set while a still keeps the page's stream stopped: one asked for meanwhile starts at its end. */
@@ -362,8 +357,6 @@ export type ProtocolState = {
   besideStill: Set<Promise<void>>;
   /** A picture's stream (`streamPicture`): every frame goes to it, none to the watcher. */
   picture?: (png: Buffer) => void;
-  /** When the browser captured the watcher's last picture, in seconds on the computer's clock. */
-  watchedAt?: number;
 };
 
 /**
@@ -562,13 +555,7 @@ export function protocolMessage(
       state.picture(Buffer.from(String(params.data ?? ""), "base64"));
       return true;
     }
-    const metadata = params.metadata as {
-      deviceWidth?: number;
-      deviceHeight?: number;
-      timestamp?: number;
-    };
-    if (overtaken(state, metadata?.timestamp)) return true;
-    state.watchedAt = metadata?.timestamp;
+    const metadata = params.metadata as { deviceWidth?: number; deviceHeight?: number };
     const frame = {
       data: String(params.data ?? ""),
       width: Math.round(metadata?.deviceWidth ?? state.size.width),
@@ -731,7 +718,6 @@ function pageDialog(
     end = resolve;
   });
   state.dialogs.set(key, end);
-  state.still?.letGo();
   for (const end of state.fieldReadings) end();
   const answer = ({ accept, text }: HostDialogAnswer): void => {
     if (state.dialogs.get(key) !== end || !page.alive()) return;
@@ -1599,7 +1585,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
     still: () =>
       takeStill(send, state, {
         layOut: () => layOut(send, state),
-        drawn: () => drawnAtOwnScale(send, frames, () => pageDrawn(send)),
+        drawn: () => pageDrawn(send),
         restream: (shown) => restream(send, state, shown),
       }),
     field: () => focusedField(page, state, (target) => boxOf(target, false)),

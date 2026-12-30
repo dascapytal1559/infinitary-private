@@ -1006,10 +1006,6 @@ After it the field draws the page's host in mono, the rest of its address quiete
 
 The page reaches the view as pictures, never as itself.
 While a view watches (`inf:browser:watch`, a core request every view may ask), the host streams the hidden page's own pictures over the browser's protocol - one when watching starts and one each time the page changes - and sends each to that viewer alone on `inf:browser:frame`; the view draws the newest on a canvas, fitted to its width or at the page's own size.
-Chrome can deliver a picture after one it captured later,
-so the host skips a picture up to two seconds older than the last it sent (`overtaken`,
-`src/main/host/pageProtocol.ts`):
-a page at rest after a resize would otherwise stay drawn at its old size.
 Chrome may send a picture at the old size last when a page is resized as it loads,
 so while the newest is not the page's size the host asks for the stream again,
 a quarter second apart and at most eight times (`keepToSize`,
@@ -1057,11 +1053,10 @@ A watch without options, as every window's is, gets the page's stream as it come
   so the browser's screenshot takes the still,
   scaled as it is drawn (`src/main/host/pageStill.ts`),
   and the page sees no resize and no other pixel ratio.
-  A resize, a crewmate's picture and every input, the captain's or the crewmate's, wait for a still to end:
+  A resize, a crewmate's picture and every input, the captain's or the crewmate's, wait for a still to end, at most a second:
   the browser puts back at a still's end the layout it found at its start,
-  and on a page holding a frame from another site it sends a press by the picture on screen, so one sent before the still's doubled picture is gone lands elsewhere, often in that frame.
-  So a still ends once the page is on screen at its own scale: two drawn frames after its picture, or, where such a frame is, once the browser answers a second picture at the page's own scale.
-  A still lets go of what waits for it as a dialog opens on the page, since a stopped page may never finish one, and at most ten seconds after it began.
+  and beside one sends the pointer by the page as the still draws it, twice its size.
+  A still ends two drawn frames after its picture, since a stream asked for sooner would start at the still's scale.
   A still also ends as the page opens another document,
   since Chrome never answers one of a page that has gone,
   and the next page gets its own once it rests.
@@ -2297,8 +2292,7 @@ the first PNG frame at the page's size is the picture,
 a watcher gets only JPEG frames at the page's own size,
 a whole page scrolls to its top before it takes its picture's size and is a frame drawn at that size,
 never one still holding the old screen,
-a size the core asked for meanwhile is kept,
-and a watcher never goes back to a picture captured before the last one shown;
+and a size the core asked for meanwhile is kept;
 `pngCrop.test.ts` holds the cut against a real Chrome frame and a picture whose rows use every PNG filter.
 `chromeEngine.integration.test.ts` also holds the requests of a frame inside a frame from another site,
 and of its worker,
@@ -2488,7 +2482,7 @@ and that every spacing of five pictures keeps the interval and ends on the newes
 a frame inside another included,
 and sends nothing while Electron takes that frame down.
 `pageField.test.ts` holds that a dialog ends a reading and that a stopped page is asked nothing until it closes.
-`pageStill.test.ts` holds that a press and its release beside a still that never ends go after ten seconds, in order,
+`pageStill.test.ts` holds that a press and its release beside a still that never ends go after one second, in order,
 and that a page opened beside a still ends it and gets its own.
 `pointerArrival.bounded.test.ts` holds that every press, release and wheel around a still reaches the document the page shows there, at that place and in the order given,
 for every moment it is given at and however late the browser leaves the still's drawing, up to a bound.
