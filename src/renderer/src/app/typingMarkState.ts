@@ -6,6 +6,7 @@ import { useCommandKeys } from "./keyHints";
 import { useKeyReminders } from "./keyReminderState";
 import { typingTarget } from "./notTypingKeys";
 import { useShellStore } from "./store";
+import { noteFrameTyping } from "./typingInCard";
 
 let report: { frame: HTMLIFrameElement; typing: boolean } | undefined;
 const changes = new EventTarget();
@@ -13,6 +14,7 @@ const publish = () => changes.dispatchEvent(new Event("change"));
 
 /** The mount already checked source and document. The word cannot affect keyboard routing. */
 export function reportFrameTyping(frame: HTMLIFrameElement, typing: boolean | undefined): void {
+  noteFrameTyping(frame, typing);
   if (typing === undefined) {
     if (report?.frame !== frame) return;
     report = undefined;

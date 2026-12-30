@@ -9,6 +9,7 @@
   "refuseCloseTheOpenDialogFirst": "Hãy đóng hộp thoại đang mở trước",
   "refuseCommandSearchIsOpen": "Tìm kiếm lệnh đang mở",
   "refuseDevicesOn": "Thiết bị nằm trên {home}",
+  "refuseDoNotDisturbReadsACard": "Không làm phiền dùng được trên thẻ đang mở",
   "refuseEachNewCardWasAlreadyShown": "Tất cả các thẻ mới đều đã được hiển thị",
   "refuseEveryProjectIsShown": "Tất cả các dự án đều đang hiển thị",
   "refuseFirstMateCannotControl": "Máy tính này không thể điều khiển nó",

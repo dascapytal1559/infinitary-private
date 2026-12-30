@@ -387,6 +387,34 @@ html[data-card-maximized] [data-prompt-dock],
 html[data-card-maximized] [data-prompt-notices] {
   visibility: hidden;
 }
+/* Do not disturb (docs/renderer.md, "Do not disturb"): the card runs from the
+   window's top margin down to the message box, which comes down to the bottom
+   one, and nothing else is drawn. The answer to a message keeps its lane above
+   the box, so the card gives it that room. The window turns opaque, so nothing
+   moving behind it shows through. */
+html[data-do-not-disturb] {
+  --prompt-floor: max(var(--space-4), calc(var(--prompt-notices) + var(--space-2)));
+  --undisturbed-top: var(--space-4);
+  --undisturbed-height: calc(
+    100vh -
+    var(--undisturbed-top) -
+    var(--space-4) -
+    var(--last-turn-lane) -
+    var(--prompt-growth) -
+    var(--prompt-height) -
+    var(--prompt-floor)
+  );
+}
+html[data-do-not-disturb] body {
+  background: var(--bg-0);
+}
+html[data-do-not-disturb] :is([data-topbar], [data-view-pill], [data-key-reminder]) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-med) var(--ease-out),
+    visibility 0s linear var(--dur-med);
+}
 [data-side-panel] {
   flex: 0 1 auto;
   min-height: 0;

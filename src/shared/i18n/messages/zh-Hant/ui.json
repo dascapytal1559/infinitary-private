@@ -19,6 +19,7 @@
   "uiCallSpoken": "通話中所說",
   "uiCallStart": "呼叫你的大副",
   "uiCallUnmute": "取消靜音",
+  "uiCardDoNotDisturb": "勿擾模式",
   "uiCardFind": "在這張卡片中尋找",
   "uiCardFindClose": "關閉尋找",
   "uiCardFindCount": "第 {current} 個，共 {total} 個",
@@ -32,6 +33,7 @@
   "uiCardKindNote": "筆記",
   "uiCardKindPriority": "緊急",
   "uiCardKindTask": "任務",
+  "uiCardLeaveDoNotDisturb": "退出勿擾模式",
   "uiCardListAside": {
     "plural": "count",
     "other": "已擱置 {count} 張"

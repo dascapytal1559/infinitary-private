@@ -48,6 +48,8 @@
   "commandCardsCursorWords": "con trỏ, cursor, normal, vim, caret, di chuyển, sao chép",
   "commandCardsDecline": "Kết thúc thẻ mà không chọn phương án nào",
   "commandCardsDeclineWords": "thẻ, từ chối, không, để sau, bỏ qua, đóng, đã giải quyết, không cần nữa",
+  "commandCardsDoNotDisturb": "Không làm phiền",
+  "commandCardsDoNotDisturbWords": "yên tĩnh, tập trung, mặt trăng, ẩn, toàn màn hình",
   "commandCardsDone": "Nhấn Xong hoặc Đã hiểu trên ghi chú",
   "commandCardsDoneWords": "thẻ, ghi chú, trả lời, xong, đã hiểu",
   "commandCardsFind": "Tìm trong thẻ này",

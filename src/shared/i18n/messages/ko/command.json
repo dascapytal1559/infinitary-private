@@ -48,6 +48,8 @@
   "commandCardsCursorWords": "커서, 노멀, vim, 이동, 복사",
   "commandCardsDecline": "어떤 선택지도 고르지 않고 카드 끝내기",
   "commandCardsDeclineWords": "카드, 거절, 아니요, 나중에, 없음, 거부, 닫기, 해결됨, 더 이상 필요 없음",
+  "commandCardsDoNotDisturb": "방해금지 모드",
+  "commandCardsDoNotDisturbWords": "조용히, 집중, 달, 숨기기, 전체, 화면",
   "commandCardsDone": "알림의 완료 또는 확인 누르기",
   "commandCardsDoneWords": "카드, 알림, 답변, 완료, 확인",
   "commandCardsFind": "이 카드에서 찾기",

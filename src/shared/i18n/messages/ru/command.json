@@ -48,6 +48,8 @@
   "commandCardsCursorWords": "курсор, обычный, vim, каретка, переместить, копировать",
   "commandCardsDecline": "Закрыть карточку, не выбрав ни одного варианта",
   "commandCardsDeclineWords": "карточка, отклонить, нет, не сейчас, ничего, отказать, закрыть, решено, больше не нужно",
+  "commandCardsDoNotDisturb": "Не беспокоить",
+  "commandCardsDoNotDisturbWords": "тишина, фокус, луна, скрыть, полный, экран",
   "commandCardsDone": "Нажать «Готово» или «Понятно» на заметке",
   "commandCardsDoneWords": "карточка, заметка, ответ, готово, понятно",
   "commandCardsFind": "Найти в этой карточке",

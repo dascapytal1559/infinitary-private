@@ -38,6 +38,7 @@ import {
   cardFindable,
   conversationShown,
   isHeldEntry,
+  listRests,
   newCardIndex,
   newCardOrigin,
   type StackEntry,
@@ -45,7 +46,7 @@ import {
   shownEntry,
   stackOf,
 } from "./stack";
-import { cardsHeldAside, cardsPutAside } from "./stackActions";
+import { cardsHeldAside, cardsPutAside, undisturbed } from "./stackActions";
 import type { ShellState } from "./store";
 import { revertible } from "./takeBack";
 
@@ -89,6 +90,9 @@ export type RefusalState = Pick<
       | "cardAnswers"
       | "newPass"
       | "conversation"
+      | "doNotDisturb"
+      | "listOpen"
+      | "cardView"
       | "viewBand"
       | "firstMates"
       | "stripPage"
@@ -257,7 +261,8 @@ function pageRefusal(s: RefusalState): string | null {
   const refused = cardRefusal(s);
   if (refused) return refused;
   // The arrows go round past either end (INF-4541): only a lone card stops them.
-  return stackOf(s).length <= 1 ? m.refuseThisIsTheOnlyCard() : null;
+  // Those do not disturb holds back count: paging ends it first.
+  return stackOf(undisturbed(s)).length <= 1 ? m.refuseThisIsTheOnlyCard() : null;
 }
 
 /**
@@ -312,6 +317,7 @@ const WAITS_FOR_CARD = new Set<ShellCommandId>([
   "cards.decline",
   "cards.minimize",
   "cards.maximize",
+  "cards.do-not-disturb",
   "cards.share",
   "cards.link-input",
   "cards.thread",
@@ -423,7 +429,8 @@ const REFUSALS: Readonly<
   "settings.find": () => null,
   "cards.previous": pageRefusal,
   "cards.next": pageRefusal,
-  "cards.next-new": (s) => {
+  "cards.next-new": (now) => {
+    const s = undisturbed(now);
     const refused = cardRefusal(s);
     if (refused) return refused;
     const shown = stackOf(s);
@@ -464,6 +471,14 @@ const REFUSALS: Readonly<
   "cards.decline": (s, facts) =>
     cardRefusal(s) ?? (facts.declineReady ? null : m.refuseThisCardHasNoWayToSay()),
   "cards.maximize": cardRefusal,
+  // Do not disturb reads one live card, wherever the stage shows it whole (docs/renderer.md, "Do not disturb").
+  "cards.do-not-disturb": (s) => {
+    const refused = cardRefusal(s);
+    if (refused) return refused;
+    if (listRests({ ...s, cardView: s.cardView ?? "stack" })) return m.refuseNoCardIsShown();
+    const entry = shownEntry(s);
+    return entry && isHeldEntry(entry) ? m.refuseDoNotDisturbReadsACard() : null;
+  },
   // A card a person could share, while the administrator allows it (docs/card-links.md, "The Share panel").
   "cards.share": (s, facts) =>
     cardRefusal(s) ?? (facts.shareReady ? null : m.refuseThisCardCannotBeShared()),

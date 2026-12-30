@@ -9,6 +9,7 @@
   "refuseCloseTheOpenDialogFirst": "Nejdřív zavřete otevřený dialog",
   "refuseCommandSearchIsOpen": "Hledání příkazů je otevřené",
   "refuseDevicesOn": "Sekce Zařízení je na počítači {home}",
+  "refuseDoNotDisturbReadsACard": "Nerušit funguje na otevřené kartě",
   "refuseEachNewCardWasAlreadyShown": "Každá nová karta už byla zobrazena",
   "refuseEveryProjectIsShown": "Zobrazují se všechny projekty",
   "refuseFirstMateCannotControl": "Tento počítač ho nemůže ovládat",

@@ -48,6 +48,8 @@
   "commandCardsCursorWords": "cursor, normal, vim, caret, move, copy",
   "commandCardsDecline": "End the card with none of its choices",
   "commandCardsDeclineWords": "card, decline, no, not now, none, reject, dismiss, close, settled, no longer needed",
+  "commandCardsDoNotDisturb": "Do not disturb",
+  "commandCardsDoNotDisturbWords": "quiet, focus, moon, hide, concentrate, full, screen",
   "commandCardsDone": "Press the note's Done or Got it",
   "commandCardsDoneWords": "card, note, answer, done, got it",
   "commandCardsFind": "Find in this card",

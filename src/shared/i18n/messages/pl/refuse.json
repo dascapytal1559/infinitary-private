@@ -9,6 +9,7 @@
   "refuseCloseTheOpenDialogFirst": "Najpierw zamknij otwarte okno dialogowe",
   "refuseCommandSearchIsOpen": "Wyszukiwanie poleceń jest otwarte",
   "refuseDevicesOn": "Sekcja „Urządzenia” jest na komputerze {home}",
+  "refuseDoNotDisturbReadsACard": "Nie przeszkadzać działa na otwartej karcie",
   "refuseEachNewCardWasAlreadyShown": "Każdą nową kartę już pokazano",
   "refuseEveryProjectIsShown": "Wszystkie projekty są pokazane",
   "refuseFirstMateCannotControl": "Ten komputer nie może nim sterować",

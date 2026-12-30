@@ -21,7 +21,7 @@ import { lockdownNavigation } from "./security/navigation";
 import type { RendererSourceOptions } from "./security/rendererSource";
 import type { Shell } from "./shell";
 import { showWhenReady } from "./showWhenReady";
-import { followWindowState } from "./windowControls";
+import { controlWindow, followWindowState } from "./windowControls";
 import { followWindowMaterial, mainWindowMaterial, windowMaterialOptions } from "./windowMaterial";
 import { followWindowSize } from "./windowSize";
 import {
@@ -149,7 +149,10 @@ function createMainWindow(start: MainWindowStart): BrowserWindow {
   // mounted; the shell forgets those documents rather than serving them
   // to nobody.
   win.webContents.on("did-start-navigation", (details) => {
-    if (details.isMainFrame) frameMounts.clear();
+    if (!details.isMainFrame) return;
+    frameMounts.clear();
+    // The page that hid them for do not disturb is gone, and its next one starts with it off.
+    controlWindow(win, "show-buttons");
   });
 
   if (isDev && rendererSource.devServerUrl) {

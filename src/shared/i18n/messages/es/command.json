@@ -48,6 +48,8 @@
   "commandCardsCursorWords": "cursor, normal, vim, mover, copiar",
   "commandCardsDecline": "Terminar la tarjeta sin elegir ninguna opción",
   "commandCardsDeclineWords": "tarjeta, rechazar, no, ahora no, ninguna, descartar, cerrar, resuelto, ya no hace falta",
+  "commandCardsDoNotDisturb": "No molestar",
+  "commandCardsDoNotDisturbWords": "silencio, concentración, luna, ocultar, completa, pantalla",
   "commandCardsDone": "Presionar Hecho o Entendido en la nota",
   "commandCardsDoneWords": "tarjeta, nota, respuesta, hecho, entendido",
   "commandCardsFind": "Buscar en esta tarjeta",

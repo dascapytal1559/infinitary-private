@@ -29,8 +29,18 @@ import {
 import { type ChannelDeclaration, okSchema } from "./common";
 import { runbookFolderRequestSchema } from "./ownWindow";
 
-/** `front` brings the window ahead of other apps, as when a sign-in in the browser finishes (INF-838). */
-const windowControlSchema = z.enum(["minimize", "maximize", "close", "front"]);
+/**
+ * `front` brings the window ahead of other apps, as when a sign-in in the browser finishes (INF-838);
+ * `hide-buttons` and `show-buttons` are a Mac's own window buttons while do not disturb is on.
+ */
+const windowControlSchema = z.enum([
+  "minimize",
+  "maximize",
+  "close",
+  "front",
+  "hide-buttons",
+  "show-buttons",
+]);
 export type WindowControl = z.infer<typeof windowControlSchema>;
 
 /** Whether the window fills the screen, so its middle button reads Restore. */

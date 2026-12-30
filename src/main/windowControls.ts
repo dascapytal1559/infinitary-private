@@ -26,6 +26,9 @@ export function controlWindow(win: BrowserWindow, control: WindowControl): Windo
     // is in front, as the browser is when a sign-in finishes there.
     if (hostPlatform() === "darwin") app.focus({ steal: true });
     win.focus();
+  } else if (control === "hide-buttons" || control === "show-buttons") {
+    // Only a Mac draws buttons of its own over the page; elsewhere the top bar holds them.
+    if (hostPlatform() === "darwin") win.setWindowButtonVisibility(control === "show-buttons");
   } else if (control === "minimize") win.minimize();
   else if (control === "maximize") {
     if (win.isMaximized()) win.unmaximize();

@@ -521,9 +521,16 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "computers.previous": () => crewOrbit().setPage(crewOrbit().page - 1),
   "crew.browse": () => window.dispatchEvent(new Event("inf:browse-crew")),
   "computers.next": () => crewOrbit().setPage(crewOrbit().page + 1),
-  "project-focus.open": () => projectFocus.askOpen(),
+  // The pill row and the switcher stand in the top bar, which do not disturb puts away.
+  "project-focus.open": () => {
+    useShellStore.getState().leaveDoNotDisturb();
+    projectFocus.askOpen();
+  },
   "project-focus.clear": () => projectFocus.pick(null),
-  "first-mates.open": () => useShellStore.setState({ firstMatesOpen: true }),
+  "first-mates.open": () => {
+    useShellStore.getState().leaveDoNotDisturb();
+    useShellStore.setState({ firstMatesOpen: true });
+  },
   "cards.go-to": () => openCommandSearch("cards"),
   "cards.show-section": () => openCommandSearch("sections"),
   "settings.find": () => openCommandSearch("settings"),
@@ -555,6 +562,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "cards.decline": (via) =>
     toShownPart(declineButton, (button) => pressForCommand(button, "cards.decline", via)),
   "cards.maximize": () => onShownCard((stage) => stage.toggleSize()),
+  "cards.do-not-disturb": () => onShownCard((stage) => stage.toggleDoNotDisturb?.()),
   "cards.share": () => shareShownCard(),
   "cards.link-input": () => showShownCardLinkInput(),
   "cards.find": () => openCardFind(false),

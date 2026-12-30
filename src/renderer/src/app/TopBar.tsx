@@ -13,6 +13,7 @@ import { useCommandKeys } from "./keyHints";
 import { ProgramUpdatesNotice } from "./ProgramUpdatesNotice";
 import { type BarRoom, ProjectFocusControl } from "./ProjectFocusControl";
 import { ReducedMotionIndicator } from "./ReducedMotionIndicator";
+import { useShellStore } from "./store";
 import { UpdateIndicator } from "./UpdateIndicator";
 import { WorkSetupLine } from "./WorkSetupNotice";
 import { WrappedDoor } from "./WrappedDoor";
@@ -198,6 +199,7 @@ function WindowControls() {
 export function TopBar({ onSettings }: TopBarProps) {
   const noDrag = { WebkitAppRegion: "no-drag" } as React.CSSProperties;
   const settingsKeys = useCommandKeys("settings.open");
+  const undisturbed = useShellStore((s) => s.doNotDisturb !== null);
   // A Mac's own buttons sit inset at the left; where the app draws them,
   // they take the right (design skill readme, "Linux desktop conventions").
   const appControls = thisDesktop().windowControls === "app";
@@ -215,82 +217,101 @@ export function TopBar({ onSettings }: TopBarProps) {
     return { left: start.right - bar.left, right: end.left - bar.left };
   }, []);
   return (
-    <div
-      ref={barRef}
-      data-topbar=""
-      style={
-        {
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: TOP_BAR_HEIGHT,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          // Leave room for a Mac's window buttons, which sit on the bar's line,
-          // or for the window's own buttons where the app draws them.
-          padding: topLinePadding("16px"),
-          WebkitAppRegion: "drag",
-        } as React.CSSProperties
-      }
-    >
+    <>
       <div
-        ref={startRef}
-        data-topbar-start=""
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
-          minWidth: 0,
-          maxWidth: startRoom ?? undefined,
-        }}
+        ref={barRef}
+        data-topbar=""
+        style={
+          {
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: TOP_BAR_HEIGHT,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            // Leave room for a Mac's window buttons, which sit on the bar's line,
+            // or for the window's own buttons where the app draws them.
+            padding: topLinePadding("16px"),
+            // Unseen with do not disturb on, it would still take the card's clicks as a drag.
+            WebkitAppRegion: undisturbed ? "no-drag" : "drag",
+          } as React.CSSProperties
+        }
       >
-        {/* Which first mate the window shows, and the switcher while several are kept (docs/view.md). */}
-        <FirstMateLine />
-        {/* The work notice put away with Not now, which reopens it (WorkSetupNotice). */}
-        <WorkSetupLine style={noDrag} />
-      </div>
-      {/* The project pill, over the stage's middle: focus the window on one project (docs/project-focus.md). */}
-      <ProjectFocusControl room={room} />
-      {/* The bar up to the stage's middle, where the pill stands, for useRoomBeforePill. */}
-      <span
-        data-topbar-middle=""
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: "calc(50% + var(--stage-shift))",
-          height: 0,
-          pointerEvents: "none",
-        }}
-      />
-      <div
-        ref={endRef}
-        style={{ display: "flex", alignItems: "center", gap: 6 }}
-        data-topbar-actions
-      >
-        {/* In December, Wrapped's door, first in the group (docs/usage.md, "The December door"). */}
-        <WrappedDoor style={noDrag} />
-        <UpdateIndicator />
-        {/* Beside Infinitary's own: the programs the crew runs (docs/devices.md, "Updating the programs the crew runs"). */}
-        <ProgramUpdatesNotice />
-        <ReducedMotionIndicator />
-        {/* The call, while a maximized card covers its row in the message box (docs/live-voice.md, "The look"). */}
-        <CoveredCall style={noDrag} />
-        <CoveredCapture style={noDrag} leavesFocusTo={besideChip} />
-        <AmbientSoundControl />
-        <IconButton
-          label={m.shellTopBarSettings()}
-          onClick={onSettings}
-          style={noDrag}
-          {...settingsKeys}
+        <div
+          ref={startRef}
+          data-topbar-start=""
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            minWidth: 0,
+            maxWidth: startRoom ?? undefined,
+          }}
         >
-          {Ico.gear}
-        </IconButton>
+          {/* Which first mate the window shows, and the switcher while several are kept (docs/view.md). */}
+          <FirstMateLine />
+          {/* The work notice put away with Not now, which reopens it (WorkSetupNotice). */}
+          <WorkSetupLine style={noDrag} />
+        </div>
+        {/* The project pill, over the stage's middle: focus the window on one project (docs/project-focus.md). */}
+        <ProjectFocusControl room={room} />
+        {/* The bar up to the stage's middle, where the pill stands, for useRoomBeforePill. */}
+        <span
+          data-topbar-middle=""
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: "calc(50% + var(--stage-shift))",
+            height: 0,
+            pointerEvents: "none",
+          }}
+        />
+        <div
+          ref={endRef}
+          style={{ display: "flex", alignItems: "center", gap: 6 }}
+          data-topbar-actions
+        >
+          {/* In December, Wrapped's door, first in the group (docs/usage.md, "The December door"). */}
+          <WrappedDoor style={noDrag} />
+          <UpdateIndicator />
+          {/* Beside Infinitary's own: the programs the crew runs (docs/devices.md, "Updating the programs the crew runs"). */}
+          <ProgramUpdatesNotice />
+          <ReducedMotionIndicator />
+          {/* The call, while a maximized card covers its row in the message box (docs/live-voice.md, "The look"). */}
+          <CoveredCall style={noDrag} />
+          <CoveredCapture style={noDrag} leavesFocusTo={besideChip} />
+          <AmbientSoundControl />
+          <IconButton
+            label={m.shellTopBarSettings()}
+            onClick={onSettings}
+            style={noDrag}
+            {...settingsKeys}
+          >
+            {Ico.gear}
+          </IconButton>
+        </div>
+        {appControls && <WindowControls />}
       </div>
-      {appControls && <WindowControls />}
-    </div>
+      {undisturbed && (
+        // The window still moves by its top margin (design/styles.css, "Do not disturb").
+        <div
+          data-undisturbed-drag=""
+          aria-hidden="true"
+          style={
+            {
+              position: "absolute",
+              top: 0,
+              insetInline: 0,
+              height: "var(--undisturbed-top)",
+              WebkitAppRegion: "drag",
+            } as React.CSSProperties
+          }
+        />
+      )}
+    </>
   );
 }

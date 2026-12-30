@@ -269,7 +269,7 @@ export function predictionSlice(
         // A card a refusal returns is no arrival, so it never takes the stage by its own claim.
         drawn.map((card) => (returning.has(card.id) ? { ...card, holdsPlace: undefined } : card)),
         holdOf(s),
-        typingInShownCard(),
+        typingInShownCard(s.doNotDisturb !== null),
       );
       noticed = reconciled.noticed;
       const after = { ...s, ...reconciled.state, cards: drawn };

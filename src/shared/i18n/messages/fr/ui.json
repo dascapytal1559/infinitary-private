@@ -19,6 +19,7 @@
   "uiCallSpoken": "Dit pendant un appel",
   "uiCallStart": "Appeler votre second",
   "uiCallUnmute": "Rétablir le micro",
+  "uiCardDoNotDisturb": "Ne pas déranger",
   "uiCardFind": "Rechercher dans cette carte",
   "uiCardFindClose": "Fermer la recherche",
   "uiCardFindCount": "{current} sur {total}",
@@ -32,6 +33,7 @@
   "uiCardKindNote": "Note",
   "uiCardKindPriority": "Urgente",
   "uiCardKindTask": "Tâche",
+  "uiCardLeaveDoNotDisturb": "Quitter Ne pas déranger",
   "uiCardListAside": {
     "plural": "count",
     "one": "{count} mise de côté",

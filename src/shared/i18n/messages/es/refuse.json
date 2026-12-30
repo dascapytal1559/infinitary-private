@@ -9,6 +9,7 @@
   "refuseCloseTheOpenDialogFirst": "Primero cierra el cuadro de diálogo abierto",
   "refuseCommandSearchIsOpen": "La búsqueda de comandos está abierta",
   "refuseDevicesOn": "Dispositivos está en {home}",
+  "refuseDoNotDisturbReadsACard": "No molestar funciona en una tarjeta abierta",
   "refuseEachNewCardWasAlreadyShown": "Ya se mostró cada tarjeta nueva",
   "refuseEveryProjectIsShown": "Ya se muestran todos los proyectos",
   "refuseFirstMateCannotControl": "Este ordenador no puede controlarlo",

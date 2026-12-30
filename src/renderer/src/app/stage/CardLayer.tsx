@@ -107,6 +107,7 @@ import {
   pagerUnread,
   type StackEntry,
   stackOf,
+  undisturbedCard,
 } from "../stack";
 import { cardsPutAside } from "../stackActions";
 import { useShellStore } from "../store";
@@ -232,6 +233,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const nextKeys = useCommandKeys("cards.next");
   const newKeys = useCommandKeys("cards.next-new");
   const maximizeKeys = useCommandKeys("cards.maximize");
+  const moonKeys = useCommandKeys("cards.do-not-disturb");
   const sharingOff = useCardSharingOff();
   const minimizeKeys = useCommandKeys("cards.minimize");
   const minimizeAllKeys = useCommandKeys("cards.minimize-all");
@@ -386,8 +388,21 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     opensMaximized: boolean;
     at: MaximizedAt | null;
   }>(openingSize);
+  // Do not disturb (docs/renderer.md, "Do not disturb"): the shown live card
+  // and the message box take the whole window. The size it covers is kept for
+  // the card being read, past a priority card that came through and past a
+  // message to the first mate, whose focus request restores a maximized card.
+  const quiet = useShellStore((s) => s.doNotDisturb);
+  const beginDoNotDisturb = useShellStore((s) => s.beginDoNotDisturb);
+  const leaveDoNotDisturb = useShellStore((s) => s.leaveDoNotDisturb);
+  const takesQuiet =
+    card !== undefined && !isHeldEntry(card) && !phone && !listing && !isCardOverlayPage();
+  const undisturbed = takesQuiet && quiet !== null && undisturbedCard(quiet) === cardId;
   // Reset before the new entry paints, rather than flashing its usual size.
-  if (
+  if (undisturbed) {
+    if (sizeChoice.at && sizeChoice.at.focusRequest !== focusRequest)
+      setSizeChoice({ ...sizeChoice, at: { ...sizeChoice.at, focusRequest } });
+  } else if (
     sizeChoice.cardId !== cardId ||
     sizeChoice.defaultCardSize !== defaultCardSize ||
     sizeChoice.opensMaximized !== entryOpensMaximized
@@ -398,7 +413,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // A maximized Settings card leaves the message box in sight, so asking for
   // the main message does not restore it.
   const maximized =
-    !listing && !phone && isMaximized(sizeChoice.at, cardId, focusRequest, settingsCard);
+    undisturbed ||
+    (!listing && !phone && isMaximized(sizeChoice.at, cardId, focusRequest, settingsCard));
   // The views on screen side by side; a maximized card still covers them,
   // and Esc that restores it brings the columns back.
   const columnViews = columnsOnScreen({
@@ -410,6 +426,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   useColumnFocusRequest(
     maximized,
     () => {
+      if (undisturbed) leaveDoNotDisturb();
       setSizeChoice((choice) => ({ ...choice, at: null }));
       if (keepCardsMaximized && !settingsCard) setCardsMaximized(false);
     },
@@ -419,7 +436,12 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const facts: ViewFacts = {
     // The card's column is a stage of its own, a full-size card wide, so a
     // thread opens inside it, never over a column beside it.
-    layout: sideColumns ? CARD_COLUMN_LAYOUT : layout,
+    // Do not disturb folds the side panels whatever room they leave.
+    layout: sideColumns
+      ? CARD_COLUMN_LAYOUT
+      : undisturbed
+        ? { ...layout, left: 0, right: 0, railsWidth: 0, panelsWidth: 0 }
+        : layout,
     phone,
     threads,
     replyNotes,
@@ -432,7 +454,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     ...recordThreads,
   };
   const view = card ? entryView(card, pastRead, facts, maximized) : undefined;
-  const coversPrompt = coversMessageBox(maximized, card);
+  const coversPrompt = !undisturbed && coversMessageBox(maximized, card);
   const folded = !listing && (view?.folded ?? false);
   // A panel asked into sight over this entry (`askPanelRoom`), as Find a task
   // asks the Tasks panel, takes its docks back: the entry gives up what folds
@@ -460,12 +482,22 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     foldRails("card", foldsRails);
     if (coversPrompt) root.setAttribute("data-card-maximized", "");
     else root.removeAttribute("data-card-maximized");
+    if (undisturbed) root.setAttribute("data-do-not-disturb", "");
+    else root.removeAttribute("data-do-not-disturb");
     return () => {
       foldRails("card", false);
       root.removeAttribute("data-card-stack-open");
       root.removeAttribute("data-card-maximized");
+      root.removeAttribute("data-do-not-disturb");
     };
-  }, [foldsRails, cardId, coversPrompt]);
+  }, [foldsRails, cardId, coversPrompt, undisturbed]);
+  useEffect(() => {
+    if (!undisturbed) return;
+    const control = (which: "hide-buttons" | "show-buttons") =>
+      void window.infinitary.app.controlWindow(which).catch(() => {});
+    control("hide-buttons");
+    return () => control("show-buttons");
+  }, [undisturbed]);
   // The ask is answered once, on a layout that measured the panel it brought
   // out of its collapse: this render's may predate it, and `useShellLayout`
   // has then already asked for the render that reads it. An ask over an
@@ -1083,10 +1115,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // Maximize and restore (design skill ResponseCard, "Maximize"): the same
   // entry stays mounted, its body, answers and reply with it; only its room
   // changes, at once, and the reading place in its body holds.
-  const sizeFocus = useRef(false);
+  const sizeFocus = useRef<{ control: string; ringed: boolean } | null>(null);
   const sizeAnchor = useRef<{ body: HTMLElement; anchor: ReadingAnchor } | null>(null);
-  const toggleSize = (byKey = false) => {
-    if (!cardId) return;
+  const holdReadingPlace = () => {
     const body = shellRef.current?.querySelector<HTMLElement>(
       ':scope > [data-stage-entry="shown"] [data-card-body]',
     );
@@ -1100,7 +1131,20 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           }),
         }
       : null;
-    sizeFocus.current = byKey;
+  };
+  const toggleDoNotDisturb = (byKey = false) => {
+    if (!takesQuiet) return;
+    holdReadingPlace();
+    sizeFocus.current = { control: "[data-card-do-not-disturb]", ringed: byKey };
+    if (undisturbed) leaveDoNotDisturb();
+    else beginDoNotDisturb();
+  };
+  const toggleSize = (byKey = false) => {
+    if (!cardId) return;
+    // Its size control is away meanwhile, so the command gives back the size do not disturb covers.
+    if (undisturbed) return toggleDoNotDisturb(byKey);
+    holdReadingPlace();
+    sizeFocus.current = byKey ? { control: "[data-card-size-toggle]", ringed: true } : null;
     setSizeChoice({
       ...sizeChoice,
       at: maximized
@@ -1113,22 +1157,25 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     // Every card follows this one from now on, until the next maximize or restore.
     if (keepCardsMaximized && !settingsCard) setCardsMaximized(!maximized);
   };
-  const sized = useRef(maximized);
+  const size = undisturbed ? "undisturbed" : maximized ? "maximized" : "usual";
+  const sized = useRef(size);
   // The drawing a size changes in moves at once: the stage's lift does not ease it.
-  const sizeChanged = sized.current !== maximized;
+  const sizeChanged = sized.current !== size;
   useLayoutEffect(() => {
-    if (sized.current === maximized) return;
-    sized.current = maximized;
+    if (sized.current === size) return;
+    sized.current = size;
     const held = sizeAnchor.current;
     sizeAnchor.current = null;
     const release = held?.body.isConnected ? holdReadingAnchor(held.body, held.anchor) : undefined;
-    // From a key, focus goes to the size control, as a click leaves it there.
-    if (sizeFocus.current) {
-      sizeFocus.current = false;
+    // From a key, focus goes to the control that undoes the change, as a click leaves it there.
+    const landing = sizeFocus.current;
+    sizeFocus.current = null;
+    if (landing) {
       const toggle = shellRef.current?.querySelector<HTMLElement>(
-        ':scope > [data-stage-entry="shown"] [data-card-size-toggle]',
+        `:scope > [data-stage-entry="shown"] ${landing.control}`,
       );
-      if (toggle) focusWithRing(toggle);
+      if (toggle && landing.ringed) focusWithRing(toggle);
+      else toggle?.focus({ preventScroll: true });
     }
     // The lift eases again from the next drawing on.
     const frame = requestAnimationFrame(() => redraw((n) => n + 1));
@@ -1136,7 +1183,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       cancelAnimationFrame(frame);
       release?.();
     };
-  }, [maximized]);
+  }, [size]);
   const corner = useEntryCorner(card);
   // The shown entry's one way aside, for its corner and for the commands:
   // a held view closes, and a card is put aside as it is mounted.
@@ -1177,6 +1224,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           : {}),
         corner,
         ...(phone ? {} : { toggle: toggleSize, ...maximizeKeys }),
+        ...(takesQuiet
+          ? { doNotDisturb: { on: undisturbed, toggle: () => toggleDoNotDisturb(), ...moonKeys } }
+          : {}),
         minimize: { run: putAside, ...minimizeKeys },
         minimizeAll: {
           // A click with right ⌥ held is not dictation (INF-4002).
@@ -1291,13 +1341,22 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       turned.current = null;
       return dir === 1 ? nextCard() : prevCard();
     }
-    const to = shown[pagedIndex(index, shown.length, dir)]?.id;
+    // Paging leaves do not disturb first, so the page is counted in the whole stack.
+    leaveDoNotDisturb();
+    const { cardIndex: at, ...stack } = useShellStore.getState();
+    const whole = stackOf(stack);
+    const to = whole[pagedIndex(Math.min(at, whole.length - 1), whole.length, dir)]?.id;
     turned.current = to ? { to, dir } : null;
     if (dir === 1) nextCard();
     else prevCard();
   };
   // "N new" is a jump: the stage crossfades and the number changes at once.
   const showNew = () => {
+    if (undisturbed) {
+      leaveDoNotDisturb();
+      turned.current = null;
+      return showNewCard();
+    }
     const to = newCardIndex(shown, unreadIndex, unreadCardIds, newPass);
     const entry = shown[to];
     if (!entry) return;
@@ -1370,6 +1429,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           toggleSize: () => {
             if (!listing && !phone) toggleSize(true);
           },
+          doNotDisturb: undisturbed,
+          ...(takesQuiet ? { toggleDoNotDisturb: () => toggleDoNotDisturb(true) } : {}),
           minimize: putAside,
           // On a phone only a thread a masked card still holds shut opens.
           ...(view && foldsThread(view) && !listing && (!phone || view.chatFirst)
@@ -1561,8 +1622,15 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
                 // Lifted by half the composer's growth (docs/composer.md); a
                 // maximized card hangs under the top bar instead, but Settings,
                 // which keeps the message box, stays over it.
-                top: coversPrompt ? MAXIMIZED_TOP : STAGE_TOP,
-                transform: coversPrompt ? "translateX(-50%)" : "translate(-50%,-50%)",
+                // With do not disturb on it takes the window from its top margin
+                // down to the message box (design/styles.css).
+                top: undisturbed
+                  ? "var(--undisturbed-top)"
+                  : coversPrompt
+                    ? MAXIMIZED_TOP
+                    : STAGE_TOP,
+                transform:
+                  undisturbed || coversPrompt ? "translateX(-50%)" : "translate(-50%,-50%)",
                 width: listing ? listWidth : layerView.width,
                 // The pair fits by construction; a lone card also gets the
                 // synchronous symmetric ceiling while script catches up.
@@ -1572,7 +1640,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
                 transition: maximized || sizeChanged ? "none" : STAGE_LIFT_EASE,
                 ...(coversPrompt
                   ? { "--card-max-height": maximizedHeight(drawsLane(shown.length, viewSwitch)) }
-                  : {}),
+                  : undisturbed
+                    ? { "--card-max-height": "var(--undisturbed-height)" }
+                    : {}),
               } as CSSProperties)),
           ...(unseen ? { visibility: "hidden", pointerEvents: "none" } : {}),
         }}
@@ -1586,7 +1656,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           newLeft={newLeft}
           width="100%"
           envelopeHeight={phone ? undefined : CARD_MAX_HEIGHT}
-          lane={!phone}
+          lane={!phone && !undisturbed}
           onPrev={() => page(-1)}
           onNext={() => page(1)}
           onNew={showNew}

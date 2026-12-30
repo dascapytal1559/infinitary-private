@@ -19,6 +19,7 @@
   "uiCallSpoken": "Сказано во время звонка",
   "uiCallStart": "Позвонить старпому",
   "uiCallUnmute": "Включить микрофон",
+  "uiCardDoNotDisturb": "Не беспокоить",
   "uiCardFind": "Найти в этой карточке",
   "uiCardFindClose": "Закрыть поиск",
   "uiCardFindCount": "{current} из {total}",
@@ -32,6 +33,7 @@
   "uiCardKindNote": "Заметка",
   "uiCardKindPriority": "Срочно",
   "uiCardKindTask": "Задача",
+  "uiCardLeaveDoNotDisturb": "Выключить «Не беспокоить»",
   "uiCardListAside": {
     "plural": "count",
     "one": "{count} в стороне",

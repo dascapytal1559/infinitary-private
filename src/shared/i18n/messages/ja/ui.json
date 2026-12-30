@@ -19,6 +19,7 @@
   "uiCallSpoken": "通話で話した言葉",
   "uiCallStart": "一等航海士に電話をかける",
   "uiCallUnmute": "ミュートを解除",
+  "uiCardDoNotDisturb": "おやすみモード",
   "uiCardFind": "このカード内を検索",
   "uiCardFindClose": "検索を閉じる",
   "uiCardFindCount": "{current} / {total}",
@@ -32,6 +33,7 @@
   "uiCardKindNote": "お知らせ",
   "uiCardKindPriority": "緊急",
   "uiCardKindTask": "タスク",
+  "uiCardLeaveDoNotDisturb": "おやすみモードを終了",
   "uiCardListAside": {
     "plural": "count",
     "other": "脇に置いたカード {count}枚"

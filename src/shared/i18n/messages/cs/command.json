@@ -48,6 +48,8 @@
   "commandCardsCursorWords": "kurzor, normální režim, vim, textový kurzor, pohyb, kopírovat",
   "commandCardsDecline": "Ukončit kartu bez výběru volby",
   "commandCardsDeclineWords": "karta, odmítnout, ne, teď ne, žádná, zamítnout, skrýt, zavřít, vyřízeno, už není potřeba",
+  "commandCardsDoNotDisturb": "Nerušit",
+  "commandCardsDoNotDisturbWords": "klid, soustředění, měsíc, skrýt, celá, obrazovka",
   "commandCardsDone": "Stisknout „Hotovo“ nebo „Rozumím“ v oznámení",
   "commandCardsDoneWords": "karta, oznámení, odpověď, hotovo, rozumím",
   "commandCardsFind": "Hledat v této kartě",

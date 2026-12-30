@@ -22,12 +22,15 @@ import { pressesSoFar } from "./presses";
 import { focusHoldsBack, heldProjectFocus } from "./projectFocus";
 import {
   type BrowserViewFrom,
+  beginDoNotDisturb,
   type CenterView,
   type ConversationEntry,
   type ConversationView,
   centerView,
   conversationShown,
+  type DoNotDisturb,
   departureIndex,
+  doNotDisturbStands,
   type EntryFrom,
   heldEntryId,
   indexKeeping,
@@ -53,6 +56,7 @@ import {
   returnedConversation,
   SETTINGS_ENTRY_ID,
   type StackEntry,
+  type StackState,
   shownEntry,
   sideBySide,
   stackEntry,
@@ -63,6 +67,7 @@ import {
 import { columnChange, conversationOnScreen } from "./stage/viewColumns";
 import { noteCardPress } from "./stageCleared";
 import type { ShellGet, ShellSet, ShellState } from "./store";
+import { followTypingInCard, typingInShownCard } from "./typingInCard";
 
 /**
  * How the stage last changed its view, stamped by the action that changed
@@ -261,6 +266,12 @@ export type StackSlice = {
   dragCard: (cardId: string, width: number | null) => void;
   /** Holds back, or lets back, the cards the project focus names as it moves (docs/project-focus.md). */
   applyHold: () => void;
+  /** The card read with do not disturb on (docs/renderer.md, "Do not disturb"); null while it is off. */
+  doNotDisturb: DoNotDisturb | null;
+  /** Turns do not disturb on for the shown live card; over any other entry it does nothing. */
+  beginDoNotDisturb: () => void;
+  /** Turns it off: the shown card stays, and every card held back joins the stack in one step, new. */
+  leaveDoNotDisturb: () => void;
   /**
    * Put every card aside (INF-4002): every entry on the stack gets what its
    * own minus does - a card is put aside or, ended, closed, and a held view
@@ -375,6 +386,38 @@ export function holdOf(
 ): (card: Card) => boolean {
   const letThrough = letThroughUnder(s);
   return (card) => !letThrough.includes(card.id) && focusHoldsBack(card);
+}
+
+/** The state with do not disturb off, so an action or a reader reaches the whole stack. */
+export function undisturbed<
+  S extends Omit<StackState, "cardsSeeded"> &
+    Partial<Pick<ShellState, "letThroughCardIds" | "letThroughFocus">>,
+>(s: S): S {
+  if (!s.doNotDisturb) return s;
+  const holds = holdOf({
+    letThroughCardIds: s.letThroughCardIds ?? [],
+    letThroughFocus: s.letThroughFocus ?? null,
+  });
+  const { state } = reconcileStack({ ...s, cardsSeeded: true, doNotDisturb: null }, s.cards, holds);
+  return { ...s, ...state, doNotDisturb: null };
+}
+
+/**
+ * Ends do not disturb once the stage shows another view or entry than it was
+ * turned on for (`doNotDisturbStands`), whichever action moved it, and brings
+ * a priority card that waited for typing to end to the front once it has.
+ */
+export function followDoNotDisturb(
+  get: ShellGet,
+  subscribe: (listener: () => void) => () => void,
+): void {
+  subscribe(() => {
+    const s = get();
+    if (s.doNotDisturb && !doNotDisturbStands(s)) s.leaveDoNotDisturb();
+  });
+  followTypingInCard(() => {
+    if (get().doNotDisturb) get().applyHold();
+  });
 }
 
 /** Puts `held` at the front of the stack, shown, in place of the records `replaces` names. */
@@ -579,6 +622,18 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
                 ...closeHeld(s, (held) => "restartLock" in held),
                 restartLockId: null,
               };
+        // With do not disturb on it waits behind the card being read, as every sign-in does.
+        if (s.restartLockId !== lock.id && s.doNotDisturb) {
+          const held: OpenRecord = { restartLock: lock };
+          const id = heldEntryId(held);
+          const records = [held, ...s.records.filter((record) => !("restartLock" in record))];
+          return {
+            records,
+            cardIndex: indexKeeping(stackOf({ ...s, records }), stackEntry(s)),
+            restartLockId: lock.id,
+            unreadCardIds: [...s.unreadCardIds.filter((unread) => unread !== id), id],
+          };
+        }
         if (s.restartLockId !== lock.id)
           return {
             ...toFront(s, { restartLock: lock }, (held) => "restartLock" in held),
@@ -611,7 +666,10 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     cardsSeeded: false,
     cardDrags: {},
     panelAskOver: null,
-    askPanelRoom: () => set((s) => ({ panelAskOver: shownEntry(s)?.id ?? null })),
+    askPanelRoom: () => {
+      get().leaveDoNotDisturb();
+      set((s) => ({ panelAskOver: shownEntry(s)?.id ?? null }));
+    },
     listOpen: false,
     conversation: null,
     viewMove: { seq: 0, to: "stack", motion: "slide" },
@@ -913,6 +971,9 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       set((s) => closeHeld(s, (record) => "pastCardId" in record && record.pastCardId === cardId));
     },
     focusCard: (cardId, since = pressesSoFar()) => {
+      // Pointing at any card but the one do not disturb shows ends it, before
+      // the project focus's own hold is asked about that card.
+      if (shownEntry(get())?.id !== cardId) get().leaveDoNotDisturb();
       const minimized = get().cards.find((card) => card.id === cardId)?.minimized;
       if (minimized) {
         if (changesOff(get().thisMac)) return false;
@@ -959,13 +1020,28 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         if (!s.cardsSeeded) return s;
         const letThrough = letThroughUnder(s);
         const held = { letThroughCardIds: letThrough, letThroughFocus: heldProjectFocus() };
-        const { state } = reconcileStack(s, s.cards, holdOf(held));
+        const { state } = reconcileStack(
+          s,
+          s.cards,
+          holdOf(held),
+          s.doNotDisturb !== null && typingInShownCard(true),
+        );
         // The focus store speaks on every rest in the pill row: unchanged, nothing is written.
-        if (state.heldBackCardIds === s.heldBackCardIds && letThrough === s.letThroughCardIds) {
+        if (
+          state.heldBackCardIds === s.heldBackCardIds &&
+          letThrough === s.letThroughCardIds &&
+          state.cardIndex === s.cardIndex
+        ) {
           return s;
         }
         return { ...state, ...held };
       });
+    },
+    doNotDisturb: null,
+    beginDoNotDisturb: () =>
+      set((s) => (s.doNotDisturb ? s : { doNotDisturb: beginDoNotDisturb(s) })),
+    leaveDoNotDisturb: () => {
+      if (get().doNotDisturb) set(undisturbed);
     },
     putEveryCardAside: () => {
       const s = get();
@@ -1000,6 +1076,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     bringBackEveryCard: () => {
       const s = get();
       if (changesOff(s.thisMac)) return;
+      s.leaveDoNotDisturb();
       bringBackCards(set, get, cardsPutAside(s));
     },
     goHome: () => {
@@ -1014,9 +1091,16 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       else get().closeConversation();
       get().bringBackEveryCard();
     },
-    prevCard: () => set((s) => pageTo(s, -1)),
-    nextCard: () => set((s) => pageTo(s, 1)),
-    showNewCard: (visibleId) =>
+    prevCard: () => {
+      get().leaveDoNotDisturb();
+      set((s) => pageTo(s, -1));
+    },
+    nextCard: () => {
+      get().leaveDoNotDisturb();
+      set((s) => pageTo(s, 1));
+    },
+    showNewCard: (visibleId) => {
+      get().leaveDoNotDisturb();
       set((s) => {
         const shown = stackOf(s);
         const visible = shown.findIndex((entry) => entry.id === visibleId);
@@ -1036,6 +1120,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
             ? { conversation: null, listOpen: true, viewMove: moveTo(s, "stack", "slide") }
             : {}),
         };
-      }),
+      });
+    },
   };
 }

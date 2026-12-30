@@ -9,6 +9,7 @@
   "refuseCloseTheOpenDialogFirst": "請先關閉開啟中的對話框",
   "refuseCommandSearchIsOpen": "指令搜尋已開啟",
   "refuseDevicesOn": "裝置在 {home} 上",
+  "refuseDoNotDisturbReadsACard": "勿擾模式用於開啟的卡片",
   "refuseEachNewCardWasAlreadyShown": "每張新卡片都已顯示過",
   "refuseEveryProjectIsShown": "所有專案都已顯示",
   "refuseFirstMateCannotControl": "這台電腦無法控制它",

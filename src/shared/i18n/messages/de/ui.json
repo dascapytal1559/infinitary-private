@@ -19,6 +19,7 @@
   "uiCallSpoken": "In einem Anruf gesagt",
   "uiCallStart": "Deinen ersten Offizier anrufen",
   "uiCallUnmute": "Stummschaltung aufheben",
+  "uiCardDoNotDisturb": "Nicht stören",
   "uiCardFind": "In dieser Karte suchen",
   "uiCardFindClose": "Suche schließen",
   "uiCardFindCount": "{current} von {total}",
@@ -32,6 +33,7 @@
   "uiCardKindNote": "Notiz",
   "uiCardKindPriority": "Dringend",
   "uiCardKindTask": "Aufgabe",
+  "uiCardLeaveDoNotDisturb": "Nicht stören beenden",
   "uiCardListAside": {
     "plural": "count",
     "one": "{count} beiseitegelegt",

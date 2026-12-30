@@ -19,6 +19,7 @@
   "uiCallSpoken": "통화 중에 한 말",
   "uiCallStart": "일등항해사에게 전화하기",
   "uiCallUnmute": "음소거 해제",
+  "uiCardDoNotDisturb": "방해금지 모드",
   "uiCardFind": "이 카드에서 찾기",
   "uiCardFindClose": "찾기 닫기",
   "uiCardFindCount": "{total}개 중 {current}",
@@ -32,6 +33,7 @@
   "uiCardKindNote": "알림",
   "uiCardKindPriority": "긴급",
   "uiCardKindTask": "작업",
+  "uiCardLeaveDoNotDisturb": "방해금지 모드 끝내기",
   "uiCardListAside": {
     "plural": "count",
     "other": "치워 둔 카드 {count}개"

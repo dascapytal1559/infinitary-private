@@ -177,6 +177,8 @@ export const HomePrompt = memo(function HomePrompt({
   const recallLastSent = useShellStore((s) => s.recallLastSent);
   const replacing = useShellStore((s) => s.replacing !== null);
   const showComposerNotice = useShellStore((s) => s.showComposerNotice);
+  // With do not disturb on, only what answers the person's own message shows under the box.
+  const undisturbed = useShellStore((s) => s.doNotDisturb !== null);
   const dictation = useShellStore((s) => s.dictation);
   const voiceSupported = useShellStore((s) => s.voiceSupported);
   // Another field's recording is drawn at that field (docs/composer.md, "Voice").
@@ -446,10 +448,10 @@ export const HomePrompt = memo(function HomePrompt({
         <ComposerNotice width={noticeWidth} />
         <CallNotice width={noticeWidth} leavesFocusTo={() => inputRef.current} />
         <VoiceNotice width={noticeWidth} />
-        <DiagnosticsNotice width={noticeWidth} />
-        <WorkSetupNotice width={noticeWidth} />
+        {!undisturbed && <DiagnosticsNotice width={noticeWidth} />}
+        {!undisturbed && <WorkSetupNotice width={noticeWidth} />}
         <ControlOffNotice width={noticeWidth} />
-        <QuietNotice width={noticeWidth} leavesFocusTo={() => inputRef.current} />
+        {!undisturbed && <QuietNotice width={noticeWidth} leavesFocusTo={() => inputRef.current} />}
       </div>
     </div>
   );

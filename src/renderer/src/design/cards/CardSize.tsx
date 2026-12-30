@@ -50,6 +50,18 @@ export type CardSize = {
   /** The command it runs, while that has a key, for the key reminder (`useCommandKeys`). */
   "data-key-command"?: AnyCommandId | undefined;
   /**
+   * Do not disturb (docs/renderer.md, "Do not disturb"): the moon beside the
+   * size control, which it stands in for while on. Absent where the entry has
+   * none: anything but a live card, and every card in the card overlay.
+   */
+  doNotDisturb?: {
+    on: boolean;
+    toggle: () => void;
+    keys?: string | undefined;
+    "aria-keyshortcuts"?: string | undefined;
+    "data-key-command"?: AnyCommandId | undefined;
+  };
+  /**
    * The card's ⋯ menu where the card adds rows of its own: Share, on a card that can be shared (docs/card-links.md,
    * "The Share panel"). It draws the whole `CardMenu` with `before`, Find in this card where the stage lends it,
    * first. Absent on every other entry, whose corner draws the menu with Find alone, or none.
@@ -92,7 +104,7 @@ const INWARD = (
 
 export function CardSizeToggle() {
   const size = useContext(CardSizeContext);
-  if (!size?.toggle) return null;
+  if (!size?.toggle || size.doNotDisturb?.on) return null;
   const toggle = size.toggle;
   return (
     <IconButton
@@ -112,6 +124,35 @@ export function CardSizeToggle() {
       onClick={() => toggle()}
     >
       {size.maximized ? INWARD : OUTWARD}
+    </IconButton>
+  );
+}
+
+/** Lucide moon: the card's do not disturb, lit while it is on. */
+export function DoNotDisturbToggle() {
+  const moon = useContext(CardSizeContext)?.doNotDisturb;
+  if (!moon) return null;
+  const { on, toggle, keys } = moon;
+  const shortcuts = moon["aria-keyshortcuts"];
+  return (
+    <IconButton
+      data-card-do-not-disturb={on ? "on" : "off"}
+      label={on ? m.uiCardLeaveDoNotDisturb() : m.uiCardDoNotDisturb()}
+      tone={on ? "accent" : "neutral"}
+      aria-pressed={on}
+      // Esc also turns it off (app/App.tsx), named when its command has no key of its own.
+      keys={on ? (keys ?? fixedKeys("Escape").keys) : keys}
+      aria-keyshortcuts={
+        on
+          ? [shortcuts, fixedKeys("Escape")["aria-keyshortcuts"]].filter(Boolean).join(" ")
+          : shortcuts
+      }
+      data-key-command={moon["data-key-command"]}
+      onClick={toggle}
+    >
+      <svg {...icon} aria-hidden="true">
+        <path d="M20.99 12.49A9 9 0 1 1 11.5 3a7 7 0 0 0 9.49 9.49Z" />
+      </svg>
     </IconButton>
   );
 }
@@ -141,7 +182,7 @@ function useOptionHeld(): [boolean, (event: { altKey: boolean }) => void] {
 /**
  * The only card corner: Point at on a card whose field shows (`lead`), the
  * card's ⋯ menu where it holds Find in this card or a row of the card's own,
- * maximize, then a minus that never ends work. With ⌥ held the minus puts
+ * maximize, do not disturb on a live card, then a minus that never ends work. With ⌥ held the minus puts
  * every card aside, and its label says so (INF-4002).
  */
 export function CardCorner({
@@ -179,6 +220,7 @@ export function CardCorner({
       {lead}
       {menu}
       <CardSizeToggle />
+      <DoNotDisturbToggle />
       <IconButton
         ref={buttonRef}
         data-card-leave={all ? "all" : ""}

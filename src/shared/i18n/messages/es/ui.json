@@ -19,6 +19,7 @@
   "uiCallSpoken": "Dicho en una llamada",
   "uiCallStart": "Llamar a tu primer oficial",
   "uiCallUnmute": "Dejar de silenciar",
+  "uiCardDoNotDisturb": "No molestar",
   "uiCardFind": "Buscar en esta tarjeta",
   "uiCardFindClose": "Cerrar la búsqueda",
   "uiCardFindCount": "{current} de {total}",
@@ -32,6 +33,7 @@
   "uiCardKindNote": "Nota",
   "uiCardKindPriority": "Urgente",
   "uiCardKindTask": "Tarea",
+  "uiCardLeaveDoNotDisturb": "Salir de No molestar",
   "uiCardListAside": {
     "plural": "count",
     "one": "{count} apartada",

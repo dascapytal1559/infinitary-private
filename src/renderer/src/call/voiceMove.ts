@@ -10,7 +10,7 @@ import { cardReadyForCommands, scrollShownCard } from "../app/cardStage";
 import { homeCardsOf } from "../app/predictedCards";
 import { runWindowCommand, windowCommandRefusal } from "../app/shellCommands";
 import { type CenterView, centerView, shownEntry } from "../app/stack";
-import { cardsPutAside } from "../app/stackActions";
+import { cardsPutAside, undisturbed } from "../app/stackActions";
 import { type ShellState, useShellStore } from "../app/store";
 import { showCardSection } from "../cards/cardSection";
 import { changesOff, changesOffWords, isView } from "../devices/viewWords";
@@ -162,7 +162,7 @@ async function placesNow(): Promise<CardPlaces | undefined> {
 async function goToCard(named: { id?: string; title?: string }): Promise<VoiceMoveRun> {
   const title = named.title?.trim() ?? "";
   if (!named.id && !title) return refused(VOICE_MOVE_REFUSALS.sayWhichCard);
-  const shell = useShellStore.getState();
+  const shell = undisturbed(useShellStore.getState());
   const card = shell.cards.find(
     (open) =>
       !open.ended &&

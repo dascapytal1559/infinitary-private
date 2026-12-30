@@ -48,6 +48,8 @@
   "commandCardsCursorWords": "游標, 一般模式, vim, 移動, 複製",
   "commandCardsDecline": "不選任何選項並結束卡片",
   "commandCardsDeclineWords": "卡片, 婉拒, 不要, 暫時不要, 都不要, 拒絕, 關閉, 忽略, 已解決, 不再需要",
+  "commandCardsDoNotDisturb": "勿擾模式",
+  "commandCardsDoNotDisturbWords": "安靜, 專注, 月亮, 隱藏, 全螢幕, 螢幕",
   "commandCardsDone": "按下筆記的「完成」或「知道了」",
   "commandCardsDoneWords": "卡片, 筆記, 回答, 完成, 知道了",
   "commandCardsFind": "在這張卡片中尋找",

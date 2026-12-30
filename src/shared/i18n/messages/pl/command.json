@@ -48,6 +48,8 @@
   "commandCardsCursorWords": "kursor, normal, vim, karetka, ruch, kopiuj",
   "commandCardsDecline": "Zakończ kartę bez wybierania żadnej opcji",
   "commandCardsDeclineWords": "karta, odmów, nie, nie teraz, żadna, odrzuć, zamknij, załatwione, już niepotrzebna",
+  "commandCardsDoNotDisturb": "Nie przeszkadzać",
+  "commandCardsDoNotDisturbWords": "cisza, skupienie, księżyc, ukryj, pełny, ekran",
   "commandCardsDone": "Naciśnij „Gotowe” lub „Rozumiem” na notatce",
   "commandCardsDoneWords": "karta, notatka, odpowiedź, gotowe, rozumiem",
   "commandCardsFind": "Znajdź w tej karcie",

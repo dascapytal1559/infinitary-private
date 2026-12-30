@@ -19,6 +19,7 @@
   "uiCallSpoken": "Řečeno během hovoru",
   "uiCallStart": "Zavolat prvnímu důstojníkovi",
   "uiCallUnmute": "Zrušit ztlumení",
+  "uiCardDoNotDisturb": "Nerušit",
   "uiCardFind": "Hledat v této kartě",
   "uiCardFindClose": "Zavřít hledání",
   "uiCardFindCount": "{current} z {total}",
@@ -32,6 +33,7 @@
   "uiCardKindNote": "Oznámení",
   "uiCardKindPriority": "Naléhavá",
   "uiCardKindTask": "Úkol",
+  "uiCardLeaveDoNotDisturb": "Ukončit Nerušit",
   "uiCardListAside": {
     "plural": "count",
     "one": "{count} stranou",

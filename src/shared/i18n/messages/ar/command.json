@@ -48,6 +48,8 @@
   "commandCardsCursorWords": "مؤشر, عادي, vim, تحريك, نسخ",
   "commandCardsDecline": "إنهاء البطاقة من دون أيّ من خياراتها",
   "commandCardsDeclineWords": "بطاقة, رفض, لا, ليس الآن, لا شيء, استبعاد, إغلاق, تمّ حسمه, لم يعد مطلوبًا",
+  "commandCardsDoNotDisturb": "عدم الإزعاج",
+  "commandCardsDoNotDisturbWords": "هدوء, تركيز, قمر, إخفاء, كامل, شاشة",
   "commandCardsDone": "ضغط «تم» أو «فهمت» في الملاحظة",
   "commandCardsDoneWords": "بطاقة, ملاحظة, إجابة, تم, فهمت",
   "commandCardsFind": "البحث في هذه البطاقة",

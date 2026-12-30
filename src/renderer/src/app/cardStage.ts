@@ -28,6 +28,10 @@ export type CardStage = {
   maximized: boolean;
   /** Maximizes or restores it, with the keyboard's focus on its size control. */
   toggleSize: () => void;
+  /** Do not disturb is on over it (docs/renderer.md, "Do not disturb"). */
+  doNotDisturb: boolean;
+  /** Turns do not disturb on or off, with the keyboard's focus on its moon; absent where a card has none. */
+  toggleDoNotDisturb?: () => void;
   /** Every shown card can be put away without ending work. */
   minimize?: () => void;
   /**

@@ -9,6 +9,7 @@
   "refuseCloseTheOpenDialogFirst": "Сначала закройте открытое диалоговое окно",
   "refuseCommandSearchIsOpen": "Открыт поиск команд",
   "refuseDevicesOn": "Раздел «Устройства» доступен только там: {home}",
+  "refuseDoNotDisturbReadsACard": "«Не беспокоить» работает на открытой карточке",
   "refuseEachNewCardWasAlreadyShown": "Все новые карточки уже показаны",
   "refuseEveryProjectIsShown": "Показаны все проекты",
   "refuseFirstMateCannotControl": "Этот компьютер не может им управлять",

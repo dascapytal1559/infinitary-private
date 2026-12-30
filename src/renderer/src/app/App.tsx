@@ -148,6 +148,13 @@ export function App() {
           !store.recording
         ) {
           if (shown?.id !== stage.shownId || !cardReadyForCommands(store, stage.shownId)) return;
+          // Do not disturb ends on Escape with not-typing keys too: from the card
+          // itself, where the first Escape puts focus.
+          const onCard = document.activeElement?.matches('[data-window-region="card"]') === true;
+          if (stage.doNotDisturb && onCard && !event.isComposing) {
+            stage.toggleDoNotDisturb?.();
+            return;
+          }
           if (escapeToMaximizedCard(event)) return;
           stage.toggleSize();
           return;

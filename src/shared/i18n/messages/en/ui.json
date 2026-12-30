@@ -19,6 +19,7 @@
   "uiCallSpoken": "Said on a call",
   "uiCallStart": "Call your first mate",
   "uiCallUnmute": "Unmute",
+  "uiCardDoNotDisturb": "Do not disturb",
   "uiCardFind": "Find in this card",
   "uiCardFindClose": "Close find",
   "uiCardFindCount": "{current} of {total}",
@@ -32,6 +33,7 @@
   "uiCardKindNote": "Note",
   "uiCardKindPriority": "Urgent",
   "uiCardKindTask": "Task",
+  "uiCardLeaveDoNotDisturb": "Leave do not disturb",
   "uiCardListAside": {
     "plural": "count",
     "one": "{count} put aside",

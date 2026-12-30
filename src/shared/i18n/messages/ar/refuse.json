@@ -9,6 +9,7 @@
   "refuseCloseTheOpenDialogFirst": "أغلق مربع الحوار المفتوح أولًا",
   "refuseCommandSearchIsOpen": "البحث في الأوامر مفتوح",
   "refuseDevicesOn": "الأجهزة على {home}",
+  "refuseDoNotDisturbReadsACard": "يعمل عدم الإزعاج على بطاقة مفتوحة",
   "refuseEachNewCardWasAlreadyShown": "سبق عرض كل بطاقة جديدة",
   "refuseEveryProjectIsShown": "كل المشاريع معروضة",
   "refuseFirstMateCannotControl": "لا يمكن لهذا الكمبيوتر التحكم فيه",

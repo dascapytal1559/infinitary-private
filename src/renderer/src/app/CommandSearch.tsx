@@ -41,6 +41,7 @@ import { useProjectFocus } from "./projectFocus";
 import { type SectionSearchRow, sectionIdentity, sectionSearchRows } from "./sectionSearchRows";
 import { type SettingSearchRow, settingSearchRows } from "./settingSearchRows";
 import { closeCommandSearch, runWindowCommand, windowCommandRefusal } from "./shellCommands";
+import { undisturbed } from "./stackActions";
 import { useShellStore } from "./store";
 
 export function CommandSearch() {
@@ -167,7 +168,8 @@ function SearchPanel({
       );
   const cards = includeCards
     ? cardSearchRows(
-        shell,
+        // A card do not disturb holds back is on the stack, as every other row says.
+        undisturbed(shell),
         query,
         (card) => {
           const away = taskKeyIndex.awayFrom(card.id);

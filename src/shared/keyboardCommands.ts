@@ -622,6 +622,20 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCardsMaximizeWords());
     },
   },
+  // The moon in the card's head (docs/renderer.md, "Do not disturb"): turns it on and off.
+  "cards.do-not-disturb": {
+    get label() {
+      return m.commandCardsDoNotDisturb();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [{ key: "d", meta: true, shift: true }],
+    get searchWords() {
+      return searchWords(m.commandCardsDoNotDisturbWords());
+    },
+  },
   // Share in the card's menu (docs/card-links.md, "The Share panel"): opens the shown card's Share panel. INF-15064
   // gives it ⇧⌘S once Share moved into the ⋯ menu, a key no other command, preset or system key holds.
   "cards.share": {

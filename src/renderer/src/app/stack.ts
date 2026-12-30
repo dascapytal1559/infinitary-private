@@ -1,5 +1,5 @@
 import { appPanelCardTitleWords } from "@shared/appPanelWords";
-import { type Card, onStage, type UnreadKind, unreadKind } from "@shared/cards";
+import { type Card, isPriorityCard, onStage, type UnreadKind, unreadKind } from "@shared/cards";
 import type { RestartLock } from "@shared/channels/secrets";
 import type { PanelCardHeight, PanelCardWidth, StoreValue } from "@shared/personal/contracts";
 import type { CardView } from "@shared/preferences";
@@ -566,7 +566,55 @@ export type StackState = {
    * Window memory, written by the card layer from the stage's width.
    */
   viewBand?: 1 | 2 | 3;
+  /** The card read with do not disturb on (`DoNotDisturb`); null or absent while it is off. */
+  doNotDisturb?: DoNotDisturb | null;
 };
+
+/**
+ * One reading of one card with do not disturb on (docs/renderer.md, "Do not
+ * disturb"): window memory, never saved, so a restart shows every card.
+ */
+export type DoNotDisturb = {
+  /** The card being read. */
+  cardId: string;
+  /** The cards on the stack when it began, short of those that left since: any other is held back. */
+  here: string[];
+  /** The priority cards that already had their turn: on the stack as it began, or brought forward since. */
+  known: string[];
+  /** The priority cards standing in front of the read card, the shown one last. */
+  through: string[];
+};
+
+/** The card do not disturb shows: the latest priority card that came through, else the one being read. */
+export const undisturbedCard = (quiet: DoNotDisturb): string =>
+  quiet.through.at(-1) ?? quiet.cardId;
+
+/** Do not disturb over the shown entry; null unless that is a live card in view. */
+export function beginDoNotDisturb(s: StackState): DoNotDisturb | null {
+  const entry = shownEntry(s);
+  if (!entry || isHeldEntry(entry) || listRests(s)) return null;
+  const live = stackOf(s).filter((card): card is Card => !isHeldEntry(card));
+  return {
+    cardId: entry.id,
+    here: live.map((card) => card.id),
+    known: live.filter(isPriorityCard).map((card) => card.id),
+    through: [],
+  };
+}
+
+/** Whether the stage still shows what do not disturb was turned on for: any other view or entry ends it. */
+export const doNotDisturbStands = (s: StackState & { view: string }): boolean =>
+  s.doNotDisturb != null &&
+  s.view === "home" &&
+  !listRests(s) &&
+  shownEntry(s)?.id === undisturbedCard(s.doNotDisturb);
+
+/** Whether do not disturb holds `card` back: it came since, and is neither priority nor already let through. */
+const disturbs = (quiet: DoNotDisturb, card: Card): boolean =>
+  card.id !== quiet.cardId &&
+  !isPriorityCard(card) &&
+  !quiet.here.includes(card.id) &&
+  !quiet.through.includes(card.id);
 
 /** The fewest entries the list draws: with one waiting, both views show that one, open. */
 export const LIST_LEAST = 2;
@@ -745,17 +793,24 @@ export function reconcileStack(
     StackState,
     "cardIndex" | "unreadCardIds" | "heldBackCardIds" | "cardsSeeded" | "listOpen"
   > &
-    Partial<Pick<StackState, "records" | "conversation">>;
+    Partial<Pick<StackState, "records" | "conversation" | "doNotDisturb">>;
   noticed: number;
   lostCard: boolean;
 } {
   const byId = new Map(cards.map((card) => [card.id, card]));
   const active = stackEntry(prev);
   const prevShownIds = stackOf(prev).map((card) => card.id);
+  // Do not disturb goes with the card being read: once that card leaves the
+  // stack, everything held back joins in this same step.
+  const reading = prev.doNotDisturb ?? null;
+  const quiet =
+    reading && visibleCards(cards).some((card) => card.id === reading.cardId && !holdsBack(card))
+      ? reading
+      : null;
   const heldBack = sameIds(
     prev.heldBackCardIds,
     visibleCards(cards)
-      .filter(holdsBack)
+      .filter((card) => holdsBack(card) || (quiet !== null && disturbs(quiet, card)))
       .map((card) => card.id),
   );
   const shown = visibleStack(cards, heldBack, prev.records);
@@ -801,12 +856,39 @@ export function reconcileStack(
   // after it, else the one before it (`departureIndex`). Records remain
   // available through paging.
   const stays = shown.findIndex((card) => card.id === active?.id);
+  // A priority card that has not had its turn comes in front of the card
+  // being read. One held up by typing in that card still waits for it here,
+  // since do not disturb draws no sign that it came.
+  const urgent =
+    quiet && !(typing && stays >= 0)
+      ? shown.filter(
+          (card) =>
+            !isHeldEntry(card) &&
+            isPriorityCard(card) &&
+            card.id !== quiet.cardId &&
+            !quiet.known.includes(card.id),
+        )
+      : [];
+  const onStack = (id: string) => shown.some((card) => card.id === id);
+  const urgentIds = urgent.map((card) => card.id);
+  const nextQuiet: DoNotDisturb | null = quiet && {
+    cardId: quiet.cardId,
+    here: sameIds(quiet.here, quiet.here.filter(onStack)),
+    known: sameIds(quiet.known, [...quiet.known.filter(onStack), ...urgentIds]),
+    // The stack's first is shown first, so it goes last.
+    through: sameIds(quiet.through, [...quiet.through.filter(onStack), ...urgentIds.reverse()]),
+  };
+  const undisturbed = nextQuiet
+    ? shown.findIndex((card) => card.id === undisturbedCard(nextQuiet))
+    : -1;
   let cardIndex =
-    stays >= 0
-      ? stays
-      : prev.cardsSeeded
-        ? departureIndex(shown, unseen, "depart", neighboursOf(prevShownIds, active?.id))
-        : firstCardIndex(shown);
+    undisturbed >= 0 && (urgent.length > 0 || stays < 0)
+      ? undisturbed
+      : stays >= 0
+        ? stays
+        : prev.cardsSeeded
+          ? departureIndex(shown, unseen, "depart", neighboursOf(prevShownIds, active?.id))
+          : firstCardIndex(shown);
   // An entry a conversation tile opened gives the stage back to the
   // conversation as it leaves (`ConversationEntry.opened`).
   const conversation = prev.conversation ?? null;
@@ -831,6 +913,7 @@ export function reconcileStack(
   // and never from a shown entry a person is typing in: it waits as new.
   const forward = shown.findIndex(
     (card) =>
+      quiet === null &&
       !isHeldEntry(card) &&
       card.holdsPlace &&
       card.id !== docking?.id &&
@@ -845,7 +928,7 @@ export function reconcileStack(
   const activeId = activeCard?.id;
   const listOpen = listOpenAfter(
     prev,
-    stays >= 0,
+    stays >= 0 || quiet !== null,
     shown.length,
     returned ? (returned.listOpen ?? prev.listOpen ?? false) : undefined,
   );
@@ -876,18 +959,20 @@ export function reconcileStack(
       listOpen,
       ...(records ? { records } : {}),
       ...(nextConversation !== conversation ? { conversation: nextConversation } : {}),
+      ...(reading ? { doNotDisturb: nextQuiet } : {}),
     },
-    noticed: prev.cardsSeeded
-      ? shown.filter(
-          (card) =>
-            card.id !== activeId &&
-            !(cardIndex === stays && card.id === docking?.id) &&
-            unread.includes(card.id) &&
-            (card.currentUpdateId !== undefined
-              ? prevById.get(card.id)?.currentUpdateId !== card.currentUpdateId
-              : arrived.includes(card.id)),
-        ).length
-      : 0,
+    noticed:
+      prev.cardsSeeded && quiet === null
+        ? shown.filter(
+            (card) =>
+              card.id !== activeId &&
+              !(cardIndex === stays && card.id === docking?.id) &&
+              unread.includes(card.id) &&
+              (card.currentUpdateId !== undefined
+                ? prevById.get(card.id)?.currentUpdateId !== card.currentUpdateId
+                : arrived.includes(card.id)),
+          ).length
+        : 0,
     // Whether the shown entry really departed: a project hold is not a loss, and
     // a question can close behind its retained record.
     lostCard: active !== undefined && !kept.has(active.id) && !conversationShown(prev),

@@ -19,6 +19,7 @@
   "uiCallSpoken": "Nói trong cuộc gọi",
   "uiCallStart": "Gọi thuyền phó",
   "uiCallUnmute": "Bật tiếng",
+  "uiCardDoNotDisturb": "Không làm phiền",
   "uiCardFind": "Tìm trong thẻ này",
   "uiCardFindClose": "Đóng tìm kiếm",
   "uiCardFindCount": "{current} / {total}",
@@ -32,6 +33,7 @@
   "uiCardKindNote": "Ghi chú",
   "uiCardKindPriority": "Khẩn cấp",
   "uiCardKindTask": "Tác vụ",
+  "uiCardLeaveDoNotDisturb": "Thoát Không làm phiền",
   "uiCardListAside": {
     "plural": "count",
     "other": "{count} đã gác lại"
