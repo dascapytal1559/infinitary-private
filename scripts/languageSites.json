@@ -166,6 +166,7 @@
       {
         "on": [
           "ar-XB home/after-merge-strip",
+          "ar-XB home/call-on-another-device",
           "ar-XB home/call-turns-beside-cards",
           "ar-XB home/card-action-feedback-pending",
           "ar-XB home/card-action-refusal-in-view",
@@ -249,6 +250,7 @@
           "ar-XB home/work-notice-folds",
           "en-XA home/card-drafts",
           "pl home/after-merge-strip",
+          "pl home/call-on-another-device",
           "pl home/call-turns-beside-cards",
           "pl home/card-action-feedback-pending",
           "pl home/card-action-refusal-in-view",
@@ -1086,6 +1088,7 @@
       },
       {
         "on": [
+          "en-XA home/call-on-another-device",
           "en-XA home/call-turns-beside-cards",
           "en-XA home/card-action-feedback-pending",
           "en-XA home/card-action-refusal-in-view",

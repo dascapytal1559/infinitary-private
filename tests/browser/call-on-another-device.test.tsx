@@ -29,11 +29,14 @@ const endIn = (where: Element | null) =>
 /** The window over a home that takes an end and says so only when the test does. */
 const open = async () => {
   await openSize();
-  return follow(fakeBridge(subscribed(await seededHome())), (bridge: FakeBridge) => {
-    bridge.answer("inf:cards:seen-update", { ok: true });
-    bridge.answer("inf:call:end", { ok: true });
-    bridge.answer("inf:call:start", { started: false, reason: "busy" });
-  });
+  return follow(
+    fakeBridge(subscribed(await seededHome({ titles: ["Merge the login fix"] }))),
+    (bridge: FakeBridge) => {
+      bridge.answer("inf:cards:seen-update", { ok: true });
+      bridge.answer("inf:call:end", { ok: true });
+      bridge.answer("inf:call:start", { started: false, reason: "busy" });
+    },
+  );
 };
 
 test("a call on another device shows with the device's name, in the message box and over a maximized card, and ends from either and from the call's key", async () => {
