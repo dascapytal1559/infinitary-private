@@ -1,4 +1,11 @@
-import { emptyValidation, type LiveValidation } from "@shared/liveValidation";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  emptyValidation,
+  type LiveValidation,
+  type ValidationScenario,
+  validationAssignment,
+} from "@shared/liveValidation";
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewTimersEachTest, tick } from "../../../tests/helpers/crewHarness";
 import {
@@ -8,6 +15,8 @@ import {
 } from "../../../tests/helpers/liveValidation";
 import { type LocalTask, localTask, TITLE } from "../../../tests/helpers/localMergeTask";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { crewmateCardPicturesDir } from "../paths";
+import { keepValidationEvidence } from "../pi/validationEvidence";
 import { recordValidation } from "../tasks/liveValidation";
 
 // Intent: the ask after a reviewed change's merge card was refused with "No live validation run
@@ -84,5 +93,109 @@ describe("the merge card of a reviewed change that planned no live validation", 
     const answer = await lab.showMergeCard("merge-meter", { ...story, validationRows: rows });
     expect(answer).toContain("Missing (proof): No live validation run is recorded");
     expect(await mergeCard(lab)).toBeUndefined();
+  });
+});
+
+// Intent: INF-1321's goal: "When live proof is accepted after a local-only change's story was
+// prepared, infinitary-change-axi merge-card shows the merge card in that same call, with the
+// accepted results on it."
+describe("the merge card of a local change whose live proof is accepted after its story", () => {
+  const meterReading: ValidationScenario = {
+    id: "meter-reading",
+    source: "Fix the meter reading",
+    importance: "required",
+    action: "Read the meter with one unit through it.",
+    expected: "The meter reads 1.",
+    adverse: "A meter with nothing through it still reads 0.",
+    environment: "The working copy's own meter",
+    signal: "The number the meter prints.",
+    boundary: "The meter module",
+  };
+
+  /** The run that read the meter, its transcript kept, and the review that accepted both. */
+  async function accepted(lab: LocalTask, planned: LiveValidation): Promise<LiveValidation> {
+    const at = { head: lab.oldHead, deviceId: null };
+    writeFileSync(join(lab.worktree, "meter-reading.log"), "meter = 1\n");
+    const run = await keepValidationEvidence(
+      {
+        kind: "run",
+        id: "meter-run",
+        head: lab.oldHead,
+        scenarioRevision: planned.scenarioRevision,
+        completion: "complete",
+        verdict: "go",
+        reason: "The meter read the true value.",
+        observations: [
+          {
+            scenario: meterReading.id,
+            result: "pass",
+            live: true,
+            actual: "The meter printed 1.",
+            evidence: ["transcript"],
+            standIns: [],
+            unproven: [],
+            attempted: [],
+          },
+        ],
+        evidence: [
+          { id: "transcript", path: "meter-reading.log", description: "What the meter printed" },
+        ],
+      },
+      {
+        worktree: lab.worktree,
+        dir: crewmateCardPicturesDir(lab.at.paths, lab.taskId),
+        taskId: lab.taskId,
+      },
+    );
+    const ran = recordValidation(planned, run, { ...at, at: 2 });
+    const assignment = validationAssignment(ran, lab.oldHead);
+    return recordValidation(
+      ran,
+      {
+        kind: "review",
+        head: lab.oldHead,
+        revision: assignment.revision,
+        code: "clear",
+        coverage: "complete",
+        coverageReason: "The reading is the whole ask.",
+        effects: [],
+        omitted: [],
+        verdict: "go",
+        reason: "The transcript shows the true value.",
+      },
+      { ...at, at: 3, reviewer: "reviewer", assignment },
+    );
+  }
+
+  it("shows in the first call after the proof, with the accepted results on it", async () => {
+    const lab = await localTask(false, "reviewed");
+    const planned = recordValidation(
+      undefined,
+      {
+        kind: "plan",
+        previousRevision: 0,
+        reason: "The meter is read live.",
+        scenarios: [meterReading],
+      },
+      { head: lab.oldHead, deviceId: null, at: 1 },
+    );
+    reviewed(lab, "pass", planned);
+    const story = {
+      ...(await lab.stage(lab.start, lab.oldHead)),
+      validationRows: [
+        { id: meterReading.id, scenario: meterReading.action, evidence: "The meter printed 1." },
+      ],
+    };
+    expect(await lab.showMergeCard("merge-meter", story)).toContain("Missing (proof)");
+    expect(await mergeCard(lab)).toBeUndefined();
+
+    reviewed(lab, "pass", await accepted(lab, planned));
+    expect(await lab.showMergeCard("merge-meter")).toContain(
+      "Showed the merge card from story revision 2",
+    );
+    const card = await mergeCard(lab);
+    expect(card?.body).toContain("The meter printed 1.");
+    expect(card?.body).toContain("Passed live");
+    expect(card?.body).not.toContain("Awaiting live validation");
   });
 });

@@ -1124,6 +1124,8 @@ A failed batch still needs a repair.
   The redraw skips a task whose own show_merge_card is writing the card, so the two writes never race.
   While the redraw writes, its author's story calls (prepare_change, open_change, emit_card with a story and show_merge_card) wait for it to finish instead of being refused as a story operation already in progress.
   A held card is still the task's open merge card, so the author's next merge card revises it in place, while checks run too.
+  On a task that merges on its own, the app takes the merge from that next card as it goes up, since the hold was on the version it replaces (`mergeGate`'s `revises`).
+  The app's own redraw takes no merge from a held card: its author only saved a story, and has not shown the card at that version.
   So is the story note the app made of a merge card it approved, under a standing direction or the task's own merge setting,
   while that note waits off the stack for its merge (INF-17450, INF-17474;
   `docs/card-authoring.md`,

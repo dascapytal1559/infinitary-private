@@ -188,6 +188,9 @@ export type MergeActor = "captain" | "firstmate" | "app";
  *   A decision to ask or the crewmate's asksFirst keeps the merge for a click;
  *   a stale grant cannot fall through to the project policy.
  *
+ * A held Merge belongs to the version its card showed, so it says nothing
+ * about the card its crewmate now puts up in its place (`scope.revises`).
+ *
  * Sending an untracked draft for review never passes the first mate or the app.
  * The captain must make a separate merge decision after the handoff.
  *
@@ -206,7 +209,7 @@ export function mergeGate(
   mode: "merge-pr" | "land",
   actor: MergeActor,
   asksFirst?: string,
-  scope?: { review?: string; head?: string; decision?: number | null },
+  scope?: { review?: string; head?: string; decision?: number | null; revises?: string },
 ): SettleRefusal | undefined {
   if (actor === "captain") return undefined;
   const handoff = !scope?.review && mergeHandoff(record.delivery);
@@ -284,7 +287,8 @@ export function mergeGate(
     scope?.decision === decision.row;
   const declared = asksFirst ?? open?.asksFirst;
   const permitted = typeof scope?.decision === "number" ? grant : host.taskAutonomy(record.id);
-  if (!hold && !declared && !ask && !open?.held && permitted) return undefined;
+  const held = open?.held && open.cardId !== scope?.revises;
+  if (!hold && !declared && !ask && !held && permitted) return undefined;
   const task = { id: record.id, key: record.key || record.id, title: record.title };
   const verb = mode === "merge-pr" ? "Merging the pull request for" : "Merging";
   const repo = record.repoId ? host.repos.get(record.repoId) : undefined;
