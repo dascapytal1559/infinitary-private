@@ -1191,6 +1191,53 @@ describe("complete journey selection", () => {
     ).toBe(0);
   });
 
+  // INF-1449: 33b95381fd made the Chrome engine read the process table, whose
+  // koffi cannot load from inside a bundle, and broke every journey that
+  // bundles the browser host. Its branch check ran none of them.
+  it("requests the journeys that bundle the browser host for a change to what the bundle holds, and for no other", () => {
+    const bundling = [
+      "tests/e2e/task-browser-actions.spec.ts",
+      "tests/e2e/task-browser-audit.spec.ts",
+      "tests/e2e/task-browser-diagnostics.spec.ts",
+      "tests/e2e/task-browser-download.spec.ts",
+      "tests/e2e/task-browser-drawn-typed.spec.ts",
+      "tests/e2e/task-browser-file-request.spec.ts",
+      "tests/e2e/task-browser-form-reload.spec.ts",
+      "tests/e2e/task-browser-frames.spec.ts",
+      "tests/e2e/task-browser-offscreen.spec.ts",
+      "tests/e2e/task-browser-opened-window.spec.ts",
+      "tests/e2e/task-browser-pictures.spec.ts",
+      "tests/e2e/task-browser-rules.spec.ts",
+      "tests/e2e/task-browser-typed-names.spec.ts",
+      "tests/e2e/task-browser-user-agent.spec.ts",
+    ];
+    const pick = (changed: string[]) => [
+      ...requested(
+        select({ changed, sourceDiff: "", specs: actualSpecs, read: readRepository }),
+      ).keys(),
+    ];
+    expect(
+      pick([
+        "FORK.md",
+        "docs/task-browser.md",
+        "release-notes/changes/fork-chrome-stop-ends-its-helpers.json",
+        "src/main/host/chrome/chromeEngine.dock.test.ts",
+        "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
+        "src/main/host/chrome/chromeEngine.ts",
+      ]).sort(),
+    ).toEqual(bundling);
+    // The reader of the process table, two imports from the host, is where koffi comes in.
+    expect(pick(["src/core/placed/windowsProcesses.ts"])).toEqual(expect.arrayContaining(bundling));
+    // 948af2150c: a change to the merge card's core, nowhere near a browser.
+    const unrelated = pick([
+      "src/core/orchestrator/changePresentations.ts",
+      "src/core/orchestrator/mergeCardSteps.ts",
+      "src/core/orchestrator/reviewCarry.ts",
+      "src/core/orchestrator/storyValidation.ts",
+    ]);
+    expect(unrelated.filter((spec) => bundling.includes(spec))).toEqual([]);
+  });
+
   it("records omissions at the cap and requires the entire sweep above it", () => {
     const short = actualSpecs.slice(0, JOURNEY_SELECTION_CAP);
     expect(selectionCoverage(short, short.slice(1), actualSpecs)).toMatchObject({

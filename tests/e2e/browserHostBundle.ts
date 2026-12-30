@@ -36,6 +36,48 @@ type Bundler = {
  * its own module, named by its full path because the bundle sits outside the
  * repository; `import()` takes that path only as a URL on Windows, and
  * `require` takes no URL.
+ *
+ * The journey chooser reads no import from the text above, so the areas below
+ * name what the bundle holds: the task browsers, their host, and what those two
+ * bring in for themselves. The rest of the bundle is what the whole app shares,
+ * such as `hostEnv.ts`, `paths.ts` and `src/shared/`: declaring it would run
+ * every journey here for changes that have nothing to do with a browser, and
+ * take some past the chooser's cap.
+ *
+ * @journey-area src/core/browser/
+ * @journey-area src/main/host/chrome/
+ * @journey-area src/main/host/endingWithFrame.ts
+ * @journey-area src/main/host/engineChoice.ts
+ * @journey-area src/main/host/offscreenInput.ts
+ * @journey-area src/main/host/openingWindows.ts
+ * @journey-area src/main/host/pageClipboard.ts
+ * @journey-area src/main/host/pageDocument.ts
+ * @journey-area src/main/host/pageField.ts
+ * @journey-area src/main/host/pageFrameOrder.ts
+ * @journey-area src/main/host/pageGuard.ts
+ * @journey-area src/main/host/pageHold.ts
+ * @journey-area src/main/host/pagePrompt.ts
+ * @journey-area src/main/host/pageProtocol.ts
+ * @journey-area src/main/host/pageStill.ts
+ * @journey-area src/main/host/pngCrop.ts
+ * @journey-area src/main/host/pointerArrival.ts
+ * @journey-area src/main/host/taskBrowser.ts
+ * @journey-area src/main/host/taskBrowserFrames.ts
+ * @journey-area src/main/host/wheelScroll.ts
+ * @journey-area src/main/lifecycle.ts
+ * @journey-area src/core/placed/execFailure.ts
+ * @journey-area src/core/placed/folderHolders.ts
+ * @journey-area src/core/placed/linuxProcesses.ts
+ * @journey-area src/core/placed/macFootprints.ts
+ * @journey-area src/core/placed/processResources.ts
+ * @journey-area src/core/placed/processRoots.ts
+ * @journey-area src/core/placed/sharedPass.ts
+ * @journey-area src/core/placed/startingApps.ts
+ * @journey-area src/core/placed/windowsProcesses.ts
+ * @journey-area src/core/programThread.ts
+ * @journey-area src/core/keptProfiles.ts
+ * @journey-area src/core/pngRows.ts
+ * @journey-area src/core/policy/readPolicy.ts
  */
 export async function bundleBrowserHost({
   exports = [],
