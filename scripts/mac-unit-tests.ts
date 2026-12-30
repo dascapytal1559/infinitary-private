@@ -35,6 +35,8 @@ export const MAC_UNIT_FILES = [
   "src/core/update/goLive.integration.test.ts",
   // The fork's phone release, which runs only on a Mac and reads PlistBuddy's answers.
   "tests/fork-release-phone.test.ts",
+  // A Swift package's hung `swift test`, whose output Foundation holds back from a pipe.
+  "tests/phone-deadlines.test.ts",
   // macOS's own sample tool reading the test's stuck main thread.
   "src/core/freeze/nativeSample.integration.test.ts",
   // The same tool telling a real program held in open from one that goes on.

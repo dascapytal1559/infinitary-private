@@ -76,6 +76,13 @@ export function phoneCommandBudget(command: string, args: readonly string[]): nu
   return PHONE_COMMAND_BUDGET_MS;
 }
 
+/** What a command `run` starts is told beside the gate's environment. `swift test` and the test program it starts each
+ * hold up to 64 KiB back while they write to a pipe, so a hung run ended at its deadline lost the lines naming its test
+ * (runs 52153361510 and 52532748873). Foundation's `NSUnbufferedIO` has both write each line at once. */
+export function phoneCommandEnv(command: string, args: readonly string[]): Record<string, string> {
+  return basename(command) === "swift" && args[0] === "test" ? { NSUnbufferedIO: "YES" } : {};
+}
+
 /** How a command is named when it passes its deadline: the program and what it was asked to do, never a path. */
 export function phoneCommandName(command: string, args: readonly string[]): string {
   const name = basename(command);

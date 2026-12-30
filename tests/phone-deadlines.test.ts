@@ -1,5 +1,5 @@
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { keepPhoneDiagnostic } from "../scripts/phone-checks";
@@ -7,6 +7,7 @@ import {
   endPhoneHang,
   PHONE_PART_BUDGET_FLOOR_MS,
   PhoneDeadlinePassed,
+  phoneCommandEnv,
   phonePartBudget,
   withinPhoneDeadline,
 } from "../scripts/phone-deadlines";
@@ -157,6 +158,64 @@ describe("a frozen simulator's command ends at its deadline", () => {
     ).rejects.toThrow(/did not finish within its 0\.0-minute deadline, so the check ended it/);
     expect(children.size).toBe(0);
   });
+});
+
+// INF-1399: the package tests hung on GitHub's iPhone check in runs 52153361510 and 52532748873, and both logs stopped
+// at a full 64 KiB block, before any line naming the test that hung.
+describe.runIf(process.platform === "darwin")("a hung package test run", () => {
+  // Building the package takes nearly all of it.
+  it("has given the check every line its tests printed when its deadline ends it", async () => {
+    const folder = scratchDir("phone-hung-package-");
+    const hangs = join(folder, "hangs");
+    const tests = join(folder, "Tests", "HangTests");
+    mkdirSync(tests, { recursive: true });
+    writeFileSync(
+      join(folder, "Package.swift"),
+      `// swift-tools-version: 6.0
+import PackageDescription
+let package = Package(name: "Hang", targets: [.testTarget(name: "HangTests")])
+`,
+    );
+    writeFileSync(
+      join(tests, "HangTests.swift"),
+      `import Foundation
+import Testing
+@Test func waitsForever() async throws {
+  print("the hung test's own line")
+  try Data().write(to: URL(fileURLWithPath: ProcessInfo.processInfo.environment["HANGS"]!))
+  while true { try await Task.sleep(for: .seconds(60)) }
+}
+`,
+    );
+    // SwiftPM leaves lock files in its temporary folder and writes its caches at home.
+    const own = { ...env, HOME: folder, CFFIXED_USER_HOME: folder, TMPDIR: join(folder, "tmp") };
+    mkdirSync(own.TMPDIR);
+    const at = ["--package-path", folder];
+    execFileSync("swift", ["build", "--build-tests", ...at], { env: own, stdio: "pipe" });
+    const args = ["test", "--skip-build", ...at];
+    const child = spawn("swift", args, {
+      env: { ...own, HANGS: hangs, ...phoneCommandEnv("swift", args) },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let output = "";
+    for (const stream of [child.stdout, child.stderr])
+      stream.on("data", (part) => {
+        output += part;
+      });
+    const closed = new Promise<number | null>((resolve) => child.once("close", resolve));
+    while (!existsSync(hangs)) {
+      if (child.exitCode !== null) throw new Error(`swift test ended before it hung: ${output}`);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    await expect(
+      withinPhoneDeadline("swift test", 1_000, closed, () =>
+        endPhoneHang({ name: "swift test", pid: child.pid, evidence: folder, env }),
+      ),
+    ).rejects.toThrow(PhoneDeadlinePassed);
+    await closed;
+    expect(output).toMatch(/Test waitsForever\(\) started\./);
+    expect(output).toContain("the hung test's own line");
+  }, 120_000);
 });
 
 describe("a part's deadline", () => {

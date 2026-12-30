@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-hung-package-test-output",
+      "reason": "Checks of this fork: the iPhone check's log of a hung Swift package test run keeps every line the tests printed, so it names the test that hung; nothing in the app changes."
+    }
+  ]
+}
