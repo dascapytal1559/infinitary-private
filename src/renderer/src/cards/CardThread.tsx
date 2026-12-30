@@ -1008,7 +1008,10 @@ export function MessageList({
   const entries = useMemo(() => threadEntries(lines), [lines]);
   const messages = useMemo(() => entries.map((entry) => entry.message), [entries]);
   const count = messages.length;
-  const newest = messages.at(-1)?.id;
+  // A reply on its way is drawn last under an id below zero (`drawnThread`), so it has no
+  // place among the ids the first mate's computer gave.
+  const newest = messages.findLast((message) => !message.sending)?.id ?? 0;
+  const sending = messages.filter((message) => message.sending).map((message) => message.id);
   const workingEntrance = useWorkingEntrance();
   const tailRow = working ? (
     <WorkingRow entrance={workingEntrance} doing={doing} />
@@ -1036,10 +1039,13 @@ export function MessageList({
   // revision's line is one message with the answer that lands on it a push later, so what
   // came since is read off the list, never added up.
   const [readTo, setReadTo] = useState<number | null>(null);
-  const unread = readTo === null ? [] : messages.filter((message) => message.id > readTo);
-  // The newest message the list has placed; it opens at its foot. Older
-  // messages read above it are no arrival.
-  const placed = useRef(newest);
+  const unread =
+    readTo === null
+      ? []
+      : messages.filter((message) => message.id > readTo && message.who !== "captain");
+  // The newest message the list has placed, and the replies on their way; it
+  // opens at its foot. Older messages read above it are no arrival.
+  const placed = useRef({ newest, sending });
   const nearTop = useRef(onNearTop);
   nearTop.current = onNearTop;
   const measure = useCallback(() => {
@@ -1077,15 +1083,21 @@ export function MessageList({
   useLayoutEffect(() => {
     const node = listRef.current;
     const last = placed.current;
-    placed.current = newest;
+    placed.current = { newest, sending };
     if (!node || (count === 0 && tail === undefined && pendingCount === 0)) return;
-    const arrived = last === undefined ? messages : messages.filter((message) => message.id > last);
+    // A reply the list took to its foot as it left is no arrival once the thread holds it.
+    const landed = last.sending.some((id) => !sending.includes(id));
+    const arrived = messages.filter((message) =>
+      message.sending
+        ? !last.sending.includes(message.id)
+        : message.id > last.newest && !(landed && message.who === "captain"),
+    );
     if (arrived.some((message) => message.who === "captain")) {
       // The captain's own reply: the foot, to watch the author take it up.
       toFoot(node);
     } else if (!atFoot.current) {
       // Reading above: the list stays, and the jump down counts the arrivals.
-      if (arrived.length > 0 && last !== undefined) setReadTo((was) => was ?? last);
+      if (arrived.length > 0) setReadTo((was) => was ?? last.newest);
       return;
     } else {
       // At the foot it follows, but new messages taller than the list open
@@ -1096,7 +1108,7 @@ export function MessageList({
       else toFoot(node);
     }
     measure();
-  }, [count, newest, tail, pendingCount, measure]);
+  }, [count, newest, sending.length, tail, pendingCount, measure]);
   // The list changing size, as the card or the reply field grows, keeps a
   // following foot in view and measures again, so a jump down leaves once
   // the whole thread fits.

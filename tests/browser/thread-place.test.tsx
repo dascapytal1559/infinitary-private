@@ -32,6 +32,7 @@ const later = () => new Promise<void>((resolve) => setTimeout(resolve));
 /** The first mate's card with a thread past its height, at its foot. */
 async function filledThread(): Promise<{
   bridge: FakeBridge;
+  thread: () => CardThread;
   say: (who: CardMessage["who"], text: string) => Promise<void>;
   busy: (busy: boolean) => Promise<void>;
 }> {
@@ -68,6 +69,7 @@ async function filledThread(): Promise<{
   await expect.poll(atFoot).toBe(true);
   return {
     bridge,
+    thread,
     say: async (who, text) => {
       add(who, text);
       bridge.push("inf:cards:thread", thread());
@@ -140,7 +142,7 @@ const topInList = async (id: number) => {
 };
 
 test("a thread holds the place read above, counts what arrives below, and follows at its foot", async () => {
-  const { bridge, say, busy } = await filledThread();
+  const { bridge, thread, say, busy } = await filledThread();
   // A slow scroll up from the foot moves the list, a pixel at a time as a
   // trackpad's slow scroll does. The bug this guards: the list read each
   // pixel as rounding and went back to its foot, so the scroll nudged and
@@ -225,5 +227,53 @@ test("a thread holds the place read above, counts what arrives below, and follow
   await busy(false);
   expect(list().scrollTop).toBe(held);
   await expect.poll(() => jump()?.textContent).toBe(threadJumpWords(0));
+
+  // A reply on its way takes the list to its foot. INF-1281 reads what arrived from the messages'
+  // ids, and such a reply stands last under one the first mate's computer never gives (`drawnThread`).
+  const sending = () => list().querySelector("[data-thread-sending]");
+  const replies = () => list().querySelectorAll('[data-thread-message="captain"]').length;
+  const waiting = { land: async () => {}, refuse: () => {} };
+  const send = async (text: string) => {
+    bridge.answer(
+      "inf:cards:reply",
+      () =>
+        new Promise((resolve, reject) => {
+          waiting.land = async () => {
+            await say("captain", text);
+            resolve(thread());
+          };
+          waiting.refuse = () => reject(new Error("The card closed before the reply reached it."));
+        }),
+    );
+    list().scrollTop = 0;
+    await expect.poll(() => jump()?.textContent).toBe(threadJumpWords(0));
+    await userEvent.fill(field, text);
+    await userEvent.click(page.getByRole("button", { name: "Chat", exact: true }));
+    await expect.poll(sending).not.toBeNull();
+    await expect.poll(atFoot).toBe(true);
+    await expect.poll(jump).toBeNull();
+    list().scrollTop = 0;
+    await expect.poll(() => jump()?.textContent).toBe(threadJumpWords(0));
+  };
+
+  // Read above it, the author's line is counted, and the reply landing moves and counts nothing.
+  await send("and the button?");
+  await say("firstmate", "The button comes last.");
+  await expect.poll(() => jump()?.textContent).toBe(threadJumpWords(1));
+  await waiting.land();
+  await expect.poll(sending).toBeNull();
+  expect(replies()).toBe(6);
+  expect(list().scrollTop).toBe(0);
+  expect(jump()?.textContent).toBe(threadJumpWords(1));
+
+  // One refused leaves the same way.
+  list().scrollTop = list().scrollHeight;
+  await expect.poll(jump).toBeNull();
+  await send("and the footer?");
+  waiting.refuse();
+  await expect.poll(sending).toBeNull();
+  expect(replies()).toBe(6);
+  expect(list().scrollTop).toBe(0);
+  expect(jump()?.textContent).toBe(threadJumpWords(0));
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });
