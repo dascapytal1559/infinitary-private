@@ -12,7 +12,10 @@ import {
 } from "../homeMove/record";
 import { hostEnv } from "../hostEnv";
 
-/** Where the record lies, as the thread walks it: `listRecord`'s own roots, passed in so they are written once. */
+/**
+ * Where the record lies, as the thread walks it for a copy: `COPIED_ROOTS`, passed in so they are
+ * written once. That is the record without what a move alone carries, the sound of the person's calls.
+ */
 export type RecordPlaces = {
   userData: string;
   roots: readonly string[];
