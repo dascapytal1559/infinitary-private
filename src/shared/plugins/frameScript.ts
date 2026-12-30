@@ -279,7 +279,7 @@ ${FRAME_SCROLL_BAR_SCRIPT}
   var keys = { known: null, rested: null, quiet: null, lit: null };
   var entries = { known: null };
   var addresses = { on: false, sites: [] };
-  var caps = { pictures: false, escape: false, expand: false, sound: false, capture: false };
+  var caps = { pictures: false, escape: false, expand: false, sound: false, capture: false, handsKeys: false };
   var held = { element: null, start: null, end: null, direction: null };
   var listen = EventTarget.prototype.addEventListener;
   // A hook in another spelling of the app's code names - Firstmate 3000's
@@ -598,6 +598,7 @@ ${FRAME_CAPTURE_SCRIPT}  // A window this page is or made, however deep. A sende
       caps.expand = data.expand === true;
       caps.sound = data.sound === true;
       caps.capture = data.capture === true;
+      caps.handsKeys = data.handsKeys === true;
       addresses.on = data.addresses === true;
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tagPictures, { once: true });
       else tagPictures();
@@ -1169,4 +1170,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-vwooreTiEbzpmmUBQkUqiija79nB8d2N4wgkYA8NWjE=";
+export const FRAME_BRIDGE_SHA256 = "sha256-eflJuMJThL1VQ8AboFOZWzWr9S5szjJUGnoxnD3CRMA=";
