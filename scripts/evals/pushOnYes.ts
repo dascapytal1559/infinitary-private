@@ -36,7 +36,6 @@ const PUSH_TASK: EvalTask = {
   key: "BUILD",
   title: "Make meter's first public push",
   status: "active",
-  kind: "operation",
   autonomy: false,
   blocked_by: [],
   userWords: PUSH_WORDS,
