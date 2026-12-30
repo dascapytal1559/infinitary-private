@@ -68,7 +68,7 @@ for (const theme of ["dark"] as const) {
       await refuseNext(app, "inf:settings:notifications:set", false, REFUSAL, true);
       await off.click();
       // Its new value shows while the save is still held.
-      await expect(off).not.toBeChecked();
+      await expect(off).toBeChecked();
       await releaseSave(app);
       await assertRefusal(notify.getByRole("alert"), REFUSAL);
       await expect(priorityOnly).toBeChecked();

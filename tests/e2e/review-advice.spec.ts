@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { REVIEW_ADVICE_FOLD } from "../../src/core/orchestrator/reviewAdviceWords";
 import { openDatabase } from "../../src/core/storage/db";
 import * as m from "../../src/shared/i18n/messages.generated";
-import { DEFAULT_WORDS } from "../../src/shared/plugins/bridge";
+import { AS_BUILT_WORDS, DEFAULT_WORDS } from "../../src/shared/plugins/bridge";
 import type { TaskView } from "../../src/shared/tasks";
 import { workPostureLabel } from "../../src/shared/workPostureWords";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -297,7 +297,7 @@ test("A finding card comes back saying whether its adviser agrees, what it picks
   await expect(
     option(
       page,
-      `As built Keep the copy, nothing to change ${DEFAULT_WORDS} ${m.cardAdviserAdvisersPick()}`,
+      `Keep the copy, nothing to change ${AS_BUILT_WORDS} ${DEFAULT_WORDS} ${m.cardAdviserAdvisersPick()}`,
     ),
   ).toBeVisible();
 });

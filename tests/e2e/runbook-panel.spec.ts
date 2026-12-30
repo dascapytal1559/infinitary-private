@@ -91,10 +91,11 @@ test("a runbook of your own shows its panel only while it is on", async ({}, tes
     await pressWindowKey(app, ",", ["meta"]);
     await focusOn(tab);
     await pressKey(tab, "Enter");
+    await runbookEntry(page, RUNBOOK);
     await focusOn(control);
     await pressKey(control, "Space");
     await expect(control).toHaveAttribute("aria-checked", "false");
-    await page.keyboard.press("Escape");
+    await leaveSettings(page);
     await expect(panel).toHaveCount(0);
     await expect(card).toHaveCount(0);
     await pressWindowKey(app, "k", ["meta"]);
