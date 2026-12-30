@@ -29,8 +29,9 @@ const METER = "The meter reads kilowatt hours";
 const PHOTOS = "The photos page loads in one step";
 const ASKED = "Does the old meter send the same unit?";
 const ANSWERED = "Yes, both meters send kilowatt hours.";
+const THANKED = "Thanks, I will tell the electrician.";
 
-test("a note closed with Got it comes back with its thread, from the revert icon, the command and the closed note", async () => {
+test("a note closed with Got it comes back with its thread, from the revert icon, sent words or not, the command and the closed note", async () => {
   const home = scratchDir("bring-back-note-");
   const db = openDatabase(home);
   const tasks = new TaskService({ db, strict: true });
@@ -78,6 +79,18 @@ test("a note closed with Got it comes back with its thread, from the revert icon
       await revert.click();
       await returned();
       await expect(cardRound(page)).toContainText(m.shellLastTurnReverted());
+      await expect(revert).toHaveCount(0);
+    });
+
+    await test.step("the revert icon on the row of words sent with the press", async () => {
+      await cardReply(page).field.fill(THANKED);
+      await noteDone(page).click();
+      await expectNoCard(page, METER);
+      await expect(shownCard(page, PHOTOS)).toBeVisible();
+      await expect(cardRound(page)).toContainText(THANKED);
+      await revert.click();
+      await returned();
+      await expect(cardThread(page, "card-meter-read")).toContainText(THANKED);
       await expect(revert).toHaveCount(0);
     });
 
