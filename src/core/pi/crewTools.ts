@@ -106,7 +106,8 @@ export type CrewStatusEntry = {
   ci?: CiReadingFact;
   /**
    * Where the independent review stands, on a task with a review or a
-   * review task: `review open (<key>)`, `review: findings` (with the
+   * review task: `review open (<key>)` (with the verdict it last returned,
+   * short of a pass), `review: findings` (with the
    * version it read when a newer one has no verdict), `review passed`,
    * or `reviews <key>` on the reviewer's own row. Absent with no review.
    */

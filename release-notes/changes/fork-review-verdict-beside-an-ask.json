@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-review-verdict-beside-an-ask",
+      "kind": "fix",
+      "title": "A review's verdict reaches its builder beside an ask",
+      "body": "When a reviewer also asks the first mate for something, the crewmate that built the change now gets the verdict at once instead of waiting idle until someone passes it on.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

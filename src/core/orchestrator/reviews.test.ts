@@ -1008,7 +1008,7 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
       expect(builder.promptCalls[0]).toContain(renderRigorSection("reviewed"));
       expect(inbox.allFor("supervision")).toHaveLength(0);
       expect(supervisor.facts.crewStatus(builderId)[0]?.review).toBe(
-        `review open (${review?.key})`,
+        `review open (${review?.key}); last returned findings at 0123456`,
       );
       expect(tasks.graph.blockerRefusal(builderId)).toBeUndefined();
 

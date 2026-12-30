@@ -919,9 +919,10 @@ export class Reviews {
    * blocked leave the reviewer idle and steerable for a re-review, and
    * the wake refs the review task.
    *
-   * Each wake it sends the first mate lists what the turn filed (`filed`);
-   * it answers whether it sent one, so its caller wakes them for a filing
-   * they read when it did not.
+   * The first wake it sends the first mate lists what the turn filed
+   * (`filed`), so a second beside it files nothing twice; it answers whether
+   * it sent one, so its caller wakes them for a filing they read when it did
+   * not.
    */
   async settleReview(
     task: TaskRuntime,
@@ -931,12 +932,9 @@ export class Reviews {
   ): Promise<boolean> {
     let told = false;
     await this.settleVerdict(task, report, typed, (facts, ref) => {
+      const lists = !told && filed.length > 0;
       told = true;
-      this.host.notifyOp(
-        { facts: filed.length > 0 ? { ...facts, filed } : facts },
-        "crewmate-report",
-        ref,
-      );
+      this.host.notifyOp({ facts: lists ? { ...facts, filed } : facts }, "crewmate-report", ref);
     });
     return told;
   }
@@ -1045,13 +1043,9 @@ export class Reviews {
     if (verdict === "findings") this.takeBackRead(review, builder);
     const needsFirstmate = this.options.tasks.lastReportEntries(task.id).at(-1)
       ?.declared.needsFirstmate;
-    if (needsFirstmate) {
-      this.options.tasks.delivery.recordChangeEvidence(builder.id, facts, {
-        kind: "review",
-        text: `review ${verdict} at ${shortSha}, ${riskText}`,
-        feed: false,
-        data: { reviewTaskId: task.id },
-      });
+    // The ask is a wake of its own and holds nothing: the first mate cannot
+    // tell from it that a verdict waits, so a held one left its builder idle.
+    if (needsFirstmate)
       tell(
         {
           kind: "report",
@@ -1064,8 +1058,6 @@ export class Reviews {
         },
         builder.id,
       );
-      return;
-    }
     if (verdict === "pass") {
       // INF-2672: whether the builder's live proof is accepted here decides
       // the next step the wake names - prove once, read it, or push.
