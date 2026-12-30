@@ -479,8 +479,9 @@ describe("Careful's bounded ordinary-session fixture", () => {
 
   // Intent: INF-15557's ask, every seat reaches the app's tools only as commands: the Careful
   // contract and every brief name them as commands. This case alone loads the harness as
-  // careful-live.ts does, in a child through the module runner. That is one cold compile: 6.7, 7.2
-  // and 11.0 s on GitHub's hosted Linux, so its budget is 35 s (docs/test-cohorts.md, "Budgets").
+  // careful-live.ts does, in a child through the module runner. That is one cold compile, on GitHub's
+  // hosted Linux 3.6 s alone and up to 11.0 s beside other files, so its budget is 20 s
+  // (docs/test-cohorts.md, "Budgets").
   it("prepares the packet in command words", async () => {
     const { root, options } = await cleanRepo("inf-careful-words-");
     const driver = join(root, "words.mjs");
@@ -507,5 +508,5 @@ try {
       expect(brief).toContain("infinitary-change-axi merge-card");
       expect(brief).not.toMatch(/show_merge_card|emit_card/);
     }
-  }, 35_000);
+  }, 20_000);
 });
