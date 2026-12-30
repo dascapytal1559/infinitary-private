@@ -23,6 +23,8 @@ public struct PhoneQuestionHold: Sendable {
     private var owed = false
     /// Where the card stood as it last lost room, until a scroll to its end was undone once.
     private var left: Double?
+    /// Whether the last answer asks again for an undone scroll. Asked for in the update that undid it, it is lost too.
+    public private(set) var undone = false
     public init() {}
 
     /// Takes each reading in turn; true when the question should be brought to the card's end: the card lost room under
@@ -32,6 +34,7 @@ public struct PhoneQuestionHold: Sendable {
     /// the end would still land past it, so the answer waits for the first reading after.
     public mutating func follows(_ now: Reading, slack: Double, moves: Bool, settles: Bool = false) -> Bool {
         defer { last = now }
+        undone = false
         if now.showsEnd(within: slack) {
             held = true; owed = false
             return !moves && !settles && now.past > slack + 0.5
@@ -43,12 +46,13 @@ public struct PhoneQuestionHold: Sendable {
         }
         if now.room < last.room { owed = true; left = now.offset }
         // Asked for again once, so a layout that kept undoing it could not keep the card moving.
-        else if now.offset < last.offset - 0.5 { owed = true; left = nil }
+        else if now.offset < last.offset - 0.5 { owed = true; left = nil; undone = true }
         return owed && !settles
     }
 
-    /// SwiftUI can put the card back where it stood in the frame after it reached its end, as the pager's row finishes
-    /// moving. That is no scroll of the reader's, who would not land on that very place with the card's room unchanged.
+    /// On a busy phone SwiftUI's scroller can apply an offset it had queued before the scroll to the end, which puts the card
+    /// back where it stood milliseconds after it landed. That is no scroll of the reader's, who would not land on that very
+    /// place with the card's room unchanged.
     private func undoes(_ now: Reading, _ last: Reading) -> Bool {
         guard let left else { return false }
         return abs(now.offset - left) < 0.5 && abs(now.room - last.room) < 0.5

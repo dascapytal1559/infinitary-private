@@ -49,6 +49,14 @@ final class PhoneQuestionHoldTests: XCTestCase {
             Reading(offset: 738, room: 510.7, content: 1314.3),
             undone, end, undone, end, undone,
         ]), [false, true, true, true, false, true, false, false])
+
+        // Asked for in the update that undid it, the scroll never came, so the pane has to know which answer this is.
+        var hold = PhoneQuestionHold()
+        let told = [Reading(offset: 738, room: 576.3, content: 1314.3), undone, end, undone, end, undone].map { reading in
+            _ = hold.follows(reading, slack: 12, moves: false)
+            return hold.undone
+        }
+        XCTAssertEqual(told, [false, false, false, true, false, false])
     }
 
     /// The same run's readings as the top bar and the bottom row came back over an open question, whose scrolls to the

@@ -589,7 +589,7 @@ The same value closes the swipe menu and the question before Discard or Review c
 The open question's buttons stay in view when the card loses room (`PhoneQuestionHold`),
 as when a new card's count takes the pager from beside the message box to a row of its own at a large text size,
 and they rest at the card's end once the top bar and the bottom row are back after reading;
-a scroll to the end that SwiftUI undoes as it lands is asked for again once;
+a scroll to the end that SwiftUI undoes as it lands, at times on a busy phone, is asked for again once, in the next update;
 a fold opened, a body still growing or a scroll leaves what the captain reads where it is, as on Android (`docs/android/swipe-changed-card.md`).
 A button that discards the task is an exception: picking its menu row opens the same inline question as tapping its button instead of holding a choice for Undo.
 Cancel takes focus; Enter never confirms, and only a separate Discard press sends the choice.
