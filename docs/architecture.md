@@ -1541,7 +1541,11 @@ Nothing that chooses a git repository is inherited: `hostEnv` drops `GIT_DIR` an
 So an app started from a `git bisect run` step, a hook or a `rebase --exec` in a linked working copy, where git sets `GIT_DIR`, still commits only in its own folders, and a crewmate's git answers for its own working copy.
 `hostEnv.test.ts` holds every name the git on the search path lists, and `tests/e2e/inherited-git-dir.spec.ts` launches the app with a real bisect step's variables.
 Where the build carries the app's own git (`src/core/workspace/bundledGit.ts`), host git runs it by path and the search path starts with `git-bin/`, a directory whose compiled `git` launcher (`scripts/git-launcher.c`) runs it, so `git` in a crewmate's shell is the app's and every other program stays behind it.
-Two stand-ins beside it refuse the few `launchctl` and `sfltool` calls that would end the person's session or ask for their password (`docs/agents-reach.md`, "Mac commands a crewmate's shell refuses").
+Stand-ins beside it refuse the few `launchctl`,
+`sfltool`,
+`pkill` and `killall` calls that would end the person's session,
+ask for their password or end processes by name (`docs/agents-reach.md`,
+"Mac commands a crewmate's shell refuses").
 `taskpolicy` (`utilityQos.ts`) passes the environment through unchanged.
 
 **One clock** (the primitives review's P5): the orchestrator runs on one `Ticker` (`src/core/orchestrator/ticker.ts`) - one interval and one injectable `now` that `createServices` also hands to the task record, the inbox store (its grace, backoff and dedupe arithmetic), the supervisor with its idle ladder, the job manager (the `startedAt` the job bound reads), the first mate's drains, the CI service and the scheduler.

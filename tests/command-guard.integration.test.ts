@@ -6,11 +6,11 @@ import { compileCommandGuard } from "../scripts/build-git-launcher";
 import { scratchDir } from "./helpers/scratchDirs";
 
 /**
- * The stand-ins for launchctl and sfltool on a crewmate's search path
+ * The stand-ins for a few Mac commands on a crewmate's search path
  * (scripts/command-guard.c), each compiled onto a fake that says what it was
  * given and exits 37. The real programs are never run: a call that slipped
- * through would end the session of whoever runs the test, or ask them for a
- * password.
+ * through would end the session or the programs of whoever runs the test, or
+ * ask them for a password.
  *
  * The intent is the captain's two asks. INF-383: a crewmate's
  * `launchctl bootout gui/501/$LABEL` with LABEL empty logged them out, so a
@@ -18,11 +18,16 @@ import { scratchDir } from "./helpers/scratchDirs";
  * other call passes. Then, of macOS asking for a password for sfltool: "I
  * keep getting these. [...] Let's find a sustainable solution." Each refusal
  * is counted, by their rule "Measure before adding a limit".
+ *
+ * pkill and killall are the bug two crewmates hit: each ended processes by
+ * pattern on a shared Mac, so "ending only a task's own process no longer
+ * rests on a rule being remembered".
  */
+const GUARDED = ["launchctl", "sfltool", "pkill", "killall"] as const;
 const guards: Record<string, string> = {};
 
 beforeAll(() => {
-  for (const name of ["launchctl", "sfltool"]) {
+  for (const name of GUARDED) {
     const real = join(scratchDir("infinitary-fake-command-"), name);
     writeFileSync(real, `#!/bin/sh\nprintf 'fake'\nprintf ' [%s]' "$@"\nexit 37\n`);
     chmodSync(real, 0o755);
@@ -34,7 +39,7 @@ beforeAll(() => {
 
 /** Runs a stand-in as a task's shell would: `data` is the app's data folder, so no real count is touched. */
 function run(
-  name: "launchctl" | "sfltool",
+  name: (typeof GUARDED)[number],
   args: readonly string[],
   data = scratchDir("infinitary-guard-data-"),
 ) {
@@ -123,6 +128,45 @@ describe("sfltool in a crewmate's shell", () => {
       });
     },
   );
+});
+
+describe("ending processes by name in a crewmate's shell", () => {
+  it.each([
+    ["pkill", ["-f", "cat"]], // ended other tasks' work
+    ["pkill", ["-f", "sleep 3660"]],
+    ["pkill", ["-INT", "-x", "bench"]],
+    ["pkill", ["-9", "node"]],
+    ["pkill", ["-U", "501"]],
+    ["pkill", ["-P", "1", "node"]], // every program whose own parent has ended
+    ["pkill", ["-v", "-P", "4242"]], // all but that program's children
+    ["pkill", ["node", "-P", "4242"]], // pkill reads options only before its first pattern
+    ["killall", ["Dock"]],
+    ["killall", ["-9", "node"]],
+    ["killall", ["-u", "me", "tccd"]],
+    ["killall", ["-m", "v.*"]],
+  ] as const)("refuses %s %j, and says how to end the task's own", (name, args) => {
+    const { status, stdout, stderr } = run(name, args);
+    expect({ status, stdout }).toEqual({ status: 1, stdout: "" });
+    expect(stderr).toContain("other tasks and the person run theirs on this computer");
+    expect(stderr).toContain("kill <pid> with the number you kept");
+  });
+
+  it.each([
+    ["pkill", ["-P", "4242"]],
+    ["pkill", ["-TERM", "-fP4242,4243", "node"]],
+    ["pkill", ["-F", "server.pid"]],
+    ["pkill", ["-g", "4242"]],
+    ["pkill", ["-0", "node"]],
+    ["killall", ["-s", "node"]],
+    ["killall", ["-0", "node"]],
+    ["killall", ["-l"]],
+  ] as const)("runs the real one for %s %j: held to a number, or ending nothing", (name, args) => {
+    expect(run(name, args)).toEqual({
+      status: 37,
+      stdout: `fake${args.map((arg) => ` [${arg}]`).join("")}`,
+      stderr: "",
+    });
+  });
 });
 
 describe("the count of refusals", () => {

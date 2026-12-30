@@ -112,6 +112,7 @@ export function clientStartOptions(start: {
         ? {
             actionGate: claudeActionGate({
               cwd: spec.cwd,
+              ...(spec.shell ? { shell: spec.shell } : {}),
               approval: () => spec.approval?.() ?? FULL_ACCESS,
               ask: spec.actionGate,
               clientMode: () => permission.reported ?? permission.requested,

@@ -503,7 +503,7 @@ function gitRouteVariables(): NodeJS.ProcessEnv {
  * The app's own git (git integration phase 2, `workspace/bundledGit.ts`):
  * the binary every host git runs, the environment that git is told where
  * its parts are with, and the directory whose `git` a crewmate's shell
- * finds first, with the stand-ins for two Mac commands beside it
+ * finds first, with the stand-ins for a few Mac commands beside it
  * (`scripts/command-guard.c`). Unset until the composition root resolves
  * it, and unset for good when this build carries none - then every git is
  * the one the search path finds.

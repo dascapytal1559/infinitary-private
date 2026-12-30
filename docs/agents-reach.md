@@ -40,23 +40,45 @@ The endpoint never judges what a push holds.
 
 ## Mac commands a crewmate's shell refuses
 
-On a Mac, two stand-ins beside the app's `git` on a crewmate's search path refuse the few calls that reach past the crewmate's work to the person (`scripts/command-guard.c`, built by `scripts/build-git-launcher.ts`):
+On a Mac,
+stand-ins beside the app's `git` on a crewmate's search path refuse the few calls that reach past the crewmate's work to the person or to other tasks (`scripts/command-guard.c`,
+built by `scripts/build-git-launcher.ts`):
 
 - `launchctl bootout` that names no service and no file, which ends the whole login session or the system, and every `launchctl reboot`, which restarts the Mac, logs the person out or closes their apps. launchd reads an empty name as the whole domain, so `gui/<uid>/`, `gui/<uid>//label` and an empty extra argument all count as naming nothing.
 - `sfltool dumpbtm`, `resetbtm`, `resetlist`, `clear` and `archive`, each of which asks the person for an administrator's password.
+- `pkill` and `killall`, which end every process a name or pattern matches, other tasks' and the person's included.
+  A `pkill` held to a parent (`-P`), a process group (`-g`) or a number kept in a file (`-F`) passes, though not `-P 1`, the parent of every program whose own has ended.
+  So does a call that ends nothing: signal 0, or `killall -s`, `-d` or `-l`.
 
-Each refusal exits 1 and says what passes: a bootout that names its service, or the launchd folders and `launchctl print` in place of `sfltool`.
+Each refusal exits 1 and says what passes: a bootout that names its service, the launchd folders and `launchctl print` in place of `sfltool`, or `kill` with the number of a program the task started.
 Every other call becomes the real program, with its arguments, streams and exit status.
 The stand-in sees the arguments after the shell filled in its variables, which the action gate and a hook, reading the command's text, do not.
+A command sent to a server, a container or a virtual machine runs that machine's own programs, so no stand-in meets it.
 
-Each refusal adds one line to `logs/refused-commands.log` in the app's data folder: the time, the command with its arguments, and the folder it ran in.
+`kill` is built into the shell, so no stand-in sees one that takes its numbers from a `pgrep` or `ps` search.
+The action gate reads the command's text for that one shape, on every computer and in every mode (`killRefusal`, `src/core/policy/killBySearch.ts`).
+It follows a search's output through a substitution, a variable, a loop, `read` and `xargs` to a `kill` on this computer, and refuses the whole command before any part of it runs.
+A search held to numbers the caller gave (`pgrep -P <pid>`, `ps -p <pid>`) is no search, so checking a kept number before ending it passes.
+Quoted text and here-documents are another shell's, such as a server's over `ssh`, and are never read; a task whose commands run in an environment of its own is not refused.
+
+Each refusal, the action gate's included, adds one line to `logs/refused-commands.log` in the app's data folder: the time, the command with its arguments, and the folder it ran in.
 A rule with no line after some weeks of work has not earned its place, and one with many shows what crewmates are trying to do.
 
 It guards against an accident, not an intent.
-It misses a call by full path (`/bin/launchctl`, `/usr/bin/sfltool`), a login shell (`zsh -lc`, `bash -lc`), whose startup files put the system's folders first, a script that sets its own search path, and other ways to end a session, such as ending its programs or asking the Mac to log out.
+It misses a call by full path (`/bin/launchctl`,
+`/usr/bin/pkill`),
+a login shell (`zsh -lc`,
+`bash -lc`),
+whose startup files put the system's folders first,
+a script that sets its own search path,
+and other ways to end a session,
+such as asking the Mac to log out.
+It also misses a `kill` whose numbers a search left in a file or an earlier command printed, one inside a script or a quoted `sh -c`, and a line whose quotes or brackets it cannot match.
+A registered stop that ends programs by name fails at the close, and the close keeps it as it keeps any failed stop (`docs/leftover-programs.md`).
 A checkout that runs the system's git (`docs/forge.md`, "The app's own git") has no stand-ins either.
 Every child the app starts gets the same search path, so a person's own hook meets the same refusals; the app itself runs `/bin/launchctl` by full path.
-`tests/command-guard.integration.test.ts` runs each stand-in onto a fake and never the real program.
+`tests/command-guard.integration.test.ts` runs each stand-in onto a fake and never the real program,
+and `src/core/policy/killBySearch.test.ts` holds the text the gate refuses and each runtime's refusal.
 
 ## The override counts
 

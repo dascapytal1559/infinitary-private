@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "crew-commands-end-programs-by-name",
+      "kind": "fix",
+      "title": "Crew commands that end programs by name",
+      "body": "A crewmate can no longer end programs by name or pattern on your Mac, which could also close your own apps or stop another task's work. It is told to end only the program it started.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
