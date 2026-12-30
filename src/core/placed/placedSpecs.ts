@@ -3,7 +3,6 @@ import type { CrewApproval } from "@shared/approvalMode";
 import type { HookRun } from "@shared/hooks";
 import { offeringKey } from "@shared/modelSlots";
 import { backendForProvider, type SpeedOffer, speedOfferFor } from "@shared/providers";
-import { ROUTED_SEARCH } from "@shared/webSearch";
 import { type PlacedSpec, type PlacedState, placedSpecSchema, workOrders } from "@shared/work";
 import { APP_COMMAND_TOOL_NAME } from "../axi/names";
 import {
@@ -11,8 +10,7 @@ import {
   type ContractChangeName,
   contractChange,
 } from "../connection/contractChanges";
-import { GENERATE_IMAGE_TOOL_NAME } from "../pi/generateImageTool";
-import { GENERATE_VIDEO_TOOL_NAME } from "../pi/generateVideoTool";
+import { RUN_THERE_TOOLS } from "../pi/crewmateTaskTools";
 import { compactionNow } from "../session/compaction";
 import type { SessionBackend, SessionShape, SessionSpec } from "../session/session";
 import { sameNames } from "../session/workRecovery";
@@ -379,16 +377,13 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
 }
 
 /**
- * The tools a session is served beside its crewmate's own (`crewHostedTools`),
- * each only where its instructions name it: the routed `web_search`
- * (docs/web-search.md), `generate_image` (docs/image-generation.md) and
- * `generate_video` (docs/video-generation.md).
+ * The tools a reopen keeps as the conversation opened with them, since its
+ * instructions name them: the routed `web_search` (docs/web-search.md),
+ * `generate_image` (docs/image-generation.md), `generate_video`
+ * (docs/video-generation.md) and `guide` (`crewGuides.ts`). Read from
+ * `RUN_THERE_TOOLS`, so a tool added there is kept too.
  */
-const HOSTED_TOOLS: ReadonlySet<string> = new Set([
-  ROUTED_SEARCH.tool,
-  GENERATE_IMAGE_TOOL_NAME,
-  GENERATE_VIDEO_TOOL_NAME,
-]);
+const HOSTED_TOOLS: ReadonlySet<string> = new Set(Object.keys(RUN_THERE_TOOLS));
 
 /**
  * The spec to open there again. Instructions stay exactly as the home
