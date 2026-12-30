@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-select-chevron-smaller",
+      "kind": "improvement",
+      "title": "Select chevrons",
+      "body": "Every drop-down's arrow is now smaller, 8 pixels wide instead of 10, so it no longer outweighs the words beside it.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

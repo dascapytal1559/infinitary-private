@@ -21,13 +21,16 @@ import { FIRSTMATE_SELECT_STYLE } from "../../src/renderer/src/settings/GeneralT
  * INF-58, the captain's ask: every select draws its own chevron, as INF-50's
  * card shows it. INF-647, Kun's change the captain chose on row 57 of
  * INF-589: the chevron sits 12px from the end edge and the words keep the
- * select's own padding, with nothing set beside it.
+ * select's own padding, with nothing set beside it. The captain's later ask,
+ * "down caret too big": the chevron is 8px wide and 4px tall.
  */
 
 /** --space-3 between the end edge and the chevron's point. */
 const CHEVRON_INSET = 12;
-/** The point, a 5px arm on each side of it, then --space-2 before the words. */
-const END_ROOM = CHEVRON_INSET + 10 + 8;
+/** Half the chevron's width, and its height. */
+const CHEVRON_ARM = 4;
+/** The inset, both arms, then --space-2 before the words. */
+const END_ROOM = CHEVRON_INSET + 2 * CHEVRON_ARM + 8;
 
 const SELECTS: {
   name: string;
@@ -65,7 +68,7 @@ function drawn(select: Element) {
 
 /** Where the two arms sit when the chevron ends `inset` px inside an edge. */
 const chevronAt = (side: "left" | "right", inset: number) => {
-  const arms = side === "right" ? [inset + 5, inset] : [inset, inset + 5];
+  const arms = side === "right" ? [inset + CHEVRON_ARM, inset] : [inset, inset + CHEVRON_ARM];
   const from = (px: number) => (side === "right" ? `calc(100% - ${px}px) 50%` : `${px}px 50%`);
   return arms.map(from).join(", ");
 };

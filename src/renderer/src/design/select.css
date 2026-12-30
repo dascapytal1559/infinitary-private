@@ -17,7 +17,7 @@
 @media not (forced-colors: active) {
   :where(select:not([multiple], [size]:not([size="1"]))) {
     --select-ink: currentColor;
-    --select-arm: 5px;
+    --select-arm: 4px;
     --select-near: var(--space-3);
     --select-far: calc(var(--select-near) + var(--select-arm));
     appearance: none !important;
