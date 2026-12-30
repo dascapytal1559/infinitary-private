@@ -115,6 +115,14 @@ export const CHANGE_PRESSES: { [C in ViewInvokeChannel]?: PressClass<C> } = {
     shows: "nothing",
     why: "An open: the task's browser says whether it takes the page",
   },
+  "inf:home-update:restart-offer": {
+    shows: "working",
+    why: "The first mate's computer reads its main and its running work before there is a restart to confirm",
+  },
+  "inf:home-update:restart": {
+    shows: "working",
+    why: "The first mate's computer says whether the confirmed commit still stands and the restart started",
+  },
 };
 
 /**
