@@ -11,7 +11,7 @@ import { measured, PERF_TAG } from "./perf";
 import { seedProject } from "./projectSeed";
 import { projectLine } from "./projects";
 import { seedQuotaFixture } from "./quotaFixtures";
-import { settingRow, settingsSection } from "./settings";
+import { runbookEntry, settingRow, settingsSection } from "./settings";
 import { HOME_NAME, type LinkSpeed, timesBack, twoComputers } from "./twoComputers";
 import { pressKey } from "./windowKeys";
 
@@ -41,7 +41,7 @@ const AUDIT = "Weekly dependency audit";
 const TIDES = "tides";
 const CHARTS = "charts";
 const HARBOUR = "harbour";
-/** Two built-in runbooks, each its own switch on the one saved list. */
+/** Two built-in runbooks, each its own switch, on its own open entry, of the one saved list. */
 const FIRST_BOOK = "clean-ui";
 const SECOND_BOOK = "sequences";
 
@@ -368,19 +368,23 @@ test("a change that was not made goes back with the words beside it, and nothing
 
     await test.step("one the drop took goes back unconfirmed, and one waiting behind it is not sent", async () => {
       await open(page, "runbooks");
+      await runbookEntry(page, FIRST_BOOK);
       await expect(bookSwitch(page, FIRST_BOOK)).toBeVisible();
       link.hold("to the home");
       await bookSwitch(page, FIRST_BOOK).click();
+      await runbookEntry(page, SECOND_BOOK);
       await bookSwitch(page, SECOND_BOOK).click();
-      await expect(bookSwitch(page, FIRST_BOOK)).toBeChecked({ checked: !first });
       await expect(bookSwitch(page, SECOND_BOOK)).toBeChecked({ checked: !second });
+      await runbookEntry(page, FIRST_BOOK);
+      await expect(bookSwitch(page, FIRST_BOOK)).toBeChecked({ checked: !first });
       link.cut();
       link.release();
       await expect(book(page, FIRST_BOOK)).toContainText(m.phoneJoinUnconfirmed(), {
         timeout: 30_000,
       });
-      await expect(book(page, SECOND_BOOK).getByRole("alert")).toBeVisible();
       await expect(bookSwitch(page, FIRST_BOOK)).toBeChecked({ checked: first });
+      await runbookEntry(page, SECOND_BOOK);
+      await expect(book(page, SECOND_BOOK).getByRole("alert")).toBeVisible();
       await expect(bookSwitch(page, SECOND_BOOK)).toBeChecked({ checked: second });
       expect((await atHome(two.home)).books).toEqual([first, second]);
     });
@@ -394,8 +398,10 @@ test("a change that was not made goes back with the words beside it, and nothing
       });
       await backInReach(page);
       // Settings are saved in the order pressed, so a refused press that was sent after all lands before this one.
+      await runbookEntry(page, FIRST_BOOK);
       await bookSwitch(page, FIRST_BOOK).click();
       await expect.poll(async () => (await atHome(two.home)).books).toEqual([!first, second]);
+      await runbookEntry(page, SECOND_BOOK);
       await expect(bookSwitch(page, SECOND_BOOK)).toBeChecked({ checked: second });
     });
   } finally {
@@ -477,6 +483,7 @@ test("a press in Settings shows within a tenth of a second on a distant link", {
         await point.selectOption({ index: (points.indexOf(await point.inputValue()) + 1) % 3 });
       });
       await open(page, "runbooks");
+      await runbookEntry(page, FIRST_BOOK);
       const runbook = bookSwitch(page, FIRST_BOOK);
       await expect(runbook).toBeVisible();
       await time("runbook, mouse", runbook, "aria-checked", () => runbook.click());
