@@ -162,7 +162,7 @@ it.
 - research: investigation beyond that boundary.
 For either: read-only; the goal names every source the answer needs, another computer
 included. One drawn card with citations whose first sentence answers my question as
-asked, revised on my questions. Separate fact from inference; my premise is not fact.
+asked. Separate fact from inference; my premise is not fact.
 "Not established" follows the answer, naming missing or conflicting evidence, never
 replacing it or permission to broaden. My Look deeper starts research built on it,
 naming the missing source; so does a retrieval report that its sources hold no
