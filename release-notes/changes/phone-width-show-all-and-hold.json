@@ -1,0 +1,29 @@
+{
+  "entries": [
+    {
+      "id": "phone-width-show-all",
+      "kind": "fix",
+      "title": "Show all on Waiting on you",
+      "body": "In a paired browser as narrow as a phone, Show all, Show every card and a message a panel starts for you now turn to Home, where you see the result.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    },
+    {
+      "id": "phone-width-hold-my-message",
+      "kind": "fix",
+      "title": "Hold my message",
+      "body": "In a paired browser as narrow as a phone, the Hold my message key now works during a call.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
