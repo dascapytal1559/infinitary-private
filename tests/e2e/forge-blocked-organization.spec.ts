@@ -141,7 +141,8 @@ test("Add project names the organization that limits apps, its page and GitHub C
     }),
     { timeout: 60_000 },
   );
-  await regionShot(add, test.info().outputPath("add-project-organization.png"));
+  // The fork's Settings view is shorter than the whole Add project section, at any window size.
+  await regionShot(refusal, test.info().outputPath("add-project-organization.png"));
   await pressKey(refusal.getByRole("button", { name: APP_PAGE_WORDS }), "Enter");
   await expect.poll(opened).toEqual([APP_PAGE]);
 
