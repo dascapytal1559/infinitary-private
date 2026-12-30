@@ -218,7 +218,7 @@ export class CrewmateCards {
    */
   crewmateCardWrite(
     task: TaskRuntime,
-    input: DeclaredCardInput & { selectedRequest?: number },
+    input: DeclaredCardInput & { selectedRequest?: number; appRedraw?: true },
   ): string | CardMutation | Promise<string> {
     const caller: CardCaller = { actor: "crewmate", taskId: task.id };
     const target = this.host.cards.targetOf(caller, input.id);
@@ -559,6 +559,7 @@ export class CrewmateCards {
           }),
         ],
         id: ownCardId(task.id, card.id.slice(crewmateCardId(task.id, "").length)),
+        appRedraw: true,
       });
     const running: Promise<void> = write()
       .then(ownCardShown)
@@ -610,7 +611,7 @@ export class CrewmateCards {
 
   private addCrewmateCard(
     task: TaskRuntime,
-    input: DeclaredCardInput & { selectedRequest?: number },
+    input: DeclaredCardInput & { selectedRequest?: number; appRedraw?: true },
     checkedHead?: string,
     presentationChecked?: { revision: number; head: string },
     drawnShare?: string,
@@ -932,6 +933,7 @@ export class CrewmateCards {
       risk: _undeclaredRisk,
       riskDeclaration,
       sinceSeen: sinceSeenGiven,
+      appRedraw,
       ...declared
     } = input;
     const browserDisabled = this.options.browserDisabled?.(task.id) === true;
@@ -1066,6 +1068,9 @@ export class CrewmateCards {
           declaredMerge,
           // A start-set task merges on its setting, never on a grant of the answer's.
           decision?.choice.startsWith("merge:") && !decision.start ? decision.row : undefined,
+          // The app's own redraw follows a story its crewmate only saved, so it
+          // keeps the hold: showing the card is what offers the version to merge.
+          input.id && !appRedraw ? crewmateCardId(task.id, input.id) : undefined,
         );
       // An unsure answer tells the captain nothing they can act on, so the
       // card says nothing about it; Activity still records it.

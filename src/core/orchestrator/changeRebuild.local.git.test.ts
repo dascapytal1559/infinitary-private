@@ -1,3 +1,4 @@
+import { MERGE_HELD_MARK } from "@shared/cardStanding";
 import type { Card } from "@shared/cards";
 import type { CheckSnapshot } from "@shared/checkSnapshot";
 import { describe, expect, it, vi } from "vitest";
@@ -98,6 +99,37 @@ describe("a task that merges locally, rebuilt on a new branch (#1119)", () => {
     expect(git(dir, "rev-parse", "main")).toBe(newHead);
     expect(git(worktree, "show", "main:meter.ts")).toBe("export const meter = 1;");
     expect(lab.forgeAsks).toEqual([]);
+    await parked(lab);
+  });
+
+  // Intent: INF-1051's rebuilt change went up with Merge and Not now though its project merges on
+  // its own: the app read the hold on the card this one replaced. The ask is that "the app takes
+  // the merge that first time, even when the card it revises was on hold".
+  it("is merged by the app from the first card at the new version, though the card it revises was on hold", async () => {
+    const lab = await localTask();
+    const { at, taskId, dir } = lab;
+    const card = () => at.cards().find((entry) => entry.title === TITLE) as Card;
+    await lab.showMergeCard("merge-meter", await lab.stage(lab.start, lab.oldHead));
+    await tick();
+    const first = card().id;
+    const { newMain, newHead } = rebuildOnNewerMain(lab);
+    await lab.spec.onCheckChange?.({ rebuild: { branch: NEW, evidence } });
+    lab.crewmate.finishPrompt();
+    await vi.waitFor(() => expect(card().body).toContain(MERGE_HELD_MARK));
+    vi.spyOn(at.supervisor.facts, "taskAutonomy").mockReturnValue(true);
+    await at.supervisor.steer.steerCrewmate(taskId, "Show the merge card again.");
+    await tick();
+
+    const again = await lab.showMergeCard("merge-meter", await lab.stage(newMain, newHead));
+    expect(again).toContain("Showed the merge card from story revision 1");
+    // The app took the merge, so the card it revised asks for no click.
+    expect(at.supervisor.cards.get(first)?.actions).toEqual([]);
+
+    lab.crewmate.finishPrompt();
+    await vi.waitFor(() =>
+      expect(at.tasks.get(taskId)).toMatchObject({ status: "done", closedReason: "landed" }),
+    );
+    expect(lab.git(dir, "rev-parse", "main")).toBe(newHead);
     await parked(lab);
   });
 

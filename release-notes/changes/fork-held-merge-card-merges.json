@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-held-merge-card-merges",
+      "kind": "fix",
+      "title": "A held merge card shown again merges on its own",
+      "body": "When a project merges on its own, a change brought up to date no longer asks you for a merge click.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -121,14 +121,15 @@ export class SettleService {
    * the app approve from the merge card, the kept merge run, and each
    * settle's own boundary - so they cannot disagree. `scope` names the
    * pull request it merges (`{ review: undefined }` for the task's own
-   * change); without it, the task's current change.
+   * change); without it, the task's current change. `revises` names the card
+   * the one asked about replaces.
    */
   mergeRefusal(
     record: TaskRecord,
     mode: "merge-pr" | "land",
     actor: MergeActor,
     asksFirst?: string,
-    scope?: { review?: string; head?: string; decision?: number | null },
+    scope?: { review?: string; head?: string; decision?: number | null; revises?: string },
   ): SettleRefusal | undefined {
     return mergeGate(this.host, record, mode, actor, asksFirst, scope);
   }
