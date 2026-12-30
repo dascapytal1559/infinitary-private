@@ -53,7 +53,7 @@ import XCTest
         // Under the ten seconds of one frame WebKit holds back.
         var drawing = PhoneWaitDeadline(8)
         while !host.drawn, !drawing.expired() { try await Task.sleep(for: .seconds(PhoneWaitDeadline.tick)) }
-        XCTAssertTrue(host.drawn, "The body stood blank in the card that shows it")
+        XCTAssertTrue(host.drawn, "The body never said it had drawn in the card that shows it, which keeps it cut off and its buttons off")
         window.layoutIfNeeded()
         XCTAssertTrue(host.placedView?.superview === card, "The card's slot never took the view")
         XCTAssertEqual(host.placedView?.frame, card.bounds)
