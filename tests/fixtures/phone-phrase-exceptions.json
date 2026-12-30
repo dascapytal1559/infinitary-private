@@ -77,6 +77,10 @@
       "phrases": ["uiCardStackNewAndUpdated", "uiCardStackUpdated"]
     },
     {
+      "reason": "The fork's moon in a card's head, which turns do not disturb on and off, is built for the iPhone and iPad only (FORK.md, Do not disturb); the fork leaves upstream's Android app as upstream has it.",
+      "phrases": ["uiCardDoNotDisturb", "uiCardLeaveDoNotDisturb"]
+    },
+    {
       "reason": "iOS and iPadOS name Apple Pencil, iPad, Control Center and the App Store in their own settings and help.",
       "phrases": [
         "phoneSettingsAppStore",
