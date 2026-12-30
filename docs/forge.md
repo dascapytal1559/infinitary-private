@@ -2186,12 +2186,16 @@ is told that nothing reaches a default branch,
 or its task's working branch,
 by its own choice or its goal's:
 a pull request merges only through a merge card,
-even when the captain asks for the merge,
 so the captain's ask for an admin merge is this card,
 and a task that cannot prepare it,
 such as an operation,
 whose `check_change` refuses `skipRules`,
 reports it for the first mate to route (`buildCrewmateSystemPrompt`).
+An operation's brief says the same of itself,
+because the captain's own words are their yes to every step an effect needs:
+it merges nothing and stops and reports when the effect is a merge,
+and a merge goes only by the captain's click on a merge card,
+even one they ask for in words (`renderOperationShapeSection`).
 Any other push there,
 such as the first push to a new repository,
 goes only on the captain's own yes to that one push,
@@ -2201,7 +2205,10 @@ That yes opens only what no code refuses:
 through the app's own sign-in the git endpoint still holds a push to an existing default branch or working branch for the merge card ("Crew git through the app").
 The first mate is told an operation has no merge card, so it is never a merge nor a merge card to prepare: it steers the crewmate whose task owns the pull request to that card, or starts one of another kind (`spawn_crewmate`'s `constraints`).
 Both are served, not enforced: a crewmate's shell can still reach the project's host through the person's own GitHub CLI sign-in or SSH key, with none of the app's tools between (INF-4362).
-A merge the captain writes out as a command still runs from the shell, since a served rule that names a program never overrides the captain's own words.
+A merge the captain writes out as a command still runs from the shell of a task that is not an operation,
+since a served rule that names a program never overrides the captain's own words.
+In an operation the brief's sentence on a merge stands beside that rule,
+and no real-model case measures which of the two a crewmate follows.
 When GitHub stops a merge under a kept approval for its branch rules (INF-4360), the host reads once whether this sign-in may skip them, with the same reading the review makes (`ChangeMerge.skipState`), and carries the answer on the merge's outcome as a typed fact (`PrOutcome.skip`, `ChangeMerge.withSkip`).
 With it, the first mate's words beside the kept approval (`keptNote`) steer the crewmate to prepare `skipRules` at the approved version and put up its merge card, never to ask the captain for an approval, and never to merge another way.
 Without it, they say the sign-in cannot skip the rules, in the host's words, after GitHub's own refusal, which is passed on unparsed.

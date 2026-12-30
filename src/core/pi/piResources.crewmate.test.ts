@@ -125,7 +125,7 @@ describe("what a crewmate asks before", () => {
       for (const kind of kinds) {
         const prompt = buildCrewmateSystemPrompt(backend, undefined, undefined, kind);
         expect(prompt).toContain(
-          "Nothing reaches a default branch by your own choice or your goal's: a pull request merges only through a merge card, even when the captain asks for the merge, and any other push there goes only on the captain's own yes to that one push, never forced or past a branch rule; otherwise report it for the first mate to route.",
+          "Nothing reaches a default branch by your own choice or your goal's: a pull request merges only through a merge card, and any other push there goes only on the captain's own yes to that one push, never forced or past a branch rule; otherwise report it for the first mate to route.",
         );
         expect(prompt).not.toContain("Never merge a pull request or push");
       }

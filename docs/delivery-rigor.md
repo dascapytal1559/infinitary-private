@@ -282,15 +282,27 @@ A plan is its own answer step since contract v4.6 (`docs/sequences.md`), so the 
 No agent judges it, the same way none judges the model tier or the care.
 
 An operation is not classified: R12 requests medium after a named model, premium, escalation and a program’s declared intelligence.
-Its brief says the effect is the deliverable: make it, check it took, commit and push nothing, open no pull request, and stop and report if code must change.
-The captain’s own words naming an effect, never a goal standing in for them, are their yes to every step it needs, including steps a project’s own instructions say to ask the captain before; keychain, signing, outside writes, payments, browser handoffs and anything beyond the named effects retain their existing consent requirements, and the outcome note names the steps that ran under the ask.
+Its brief says the effect is the deliverable: make it, check it took, commit, push and merge nothing, open no pull request, and stop and report if code must change or the effect is a merge.
+The captain’s own words naming an effect,
+never a goal standing in for them,
+are their yes to every step it needs,
+including steps a project’s own instructions say to ask the captain before;
+keychain,
+signing,
+outside writes,
+payments,
+browser handoffs and anything beyond the named effects retain their existing consent requirements,
+a merge goes only by the captain’s click on a merge card,
+even one they ask for in words,
+and the outcome note names the steps that ran under the ask.
 Its own project’s forge writes go at once, while outside-project writes still ask, and it has no prepare/open/check change tools.
 An operation has no delivery, autonomy or care policy, and no merge card; its factual outcome note stays until the captain closes it.
 An operation the crew started itself (`internal_step`) puts no outcome note up: its brief sends what took effect and its evidence to the first mate in the report, with a card only for what only the captain can give and a note only for a fact they should see (`FLEET_STARTED_OPERATION_WORDS` in `src/core/orchestrator/crewStartedWords.ts`, worded in where the brief enters the inbox as the answer and change briefs are).
 So a merge is never an operation's effect,
 past the branch rules included:
 the first mate is told so where it declares the constraint,
-and the crewmate is told a pull request merges only through a merge card (`docs/forge.md`,
+the operation's own brief says so in those two sentences,
+and every crewmate is told a pull request merges only through a merge card (`docs/forge.md`,
 "A merge past the branch rules").
 Once its crewmate is idle and has reported, the first mate declares verification with `settle_task` done, why `finished`, and `evidence`.
 The existing settle owner records `done/finished` and the evidence, checks outstanding work and decisions, and retires any scratch working copy through its existing owner; the project folder stays untouched.
