@@ -73,7 +73,7 @@ two for Urgent, one for High, none for Normal (FORK.md, "One level on every card
 |---|---|---|
 | **Urgent** | its author marked it (`Card.priorityCard`), which only the first mate may | a notification with sound |
 | **High** | its author marked it (`Card.highCard`, any author's `high: true`); or it has a button and its task ranks High or Urgent; or it is an app card with a button whose row says High | a notification without sound |
-| **Normal** | every other card, and every ended one | nothing |
+| **Normal** | every other card, and every ended one | nothing, unless the person chose Every card |
 
 The computer sends the level above Normal on the card (`Card.level`),
 and every view reads it through `cardLevel`.
