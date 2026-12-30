@@ -4,8 +4,12 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { describe, expect, it } from "vitest";
-import { exerciseCarefulFixture } from "../scripts/evals/carefulLiveHarness";
+import { describe, expect, it, onTestFinished } from "vitest";
+import {
+  callCarefulRun,
+  exerciseCarefulFixture,
+  prepareCarefulRun,
+} from "../scripts/evals/carefulLiveHarness";
 import { hostEnv } from "../src/core/hostEnv";
 import type { LiveValidation } from "../src/shared/liveValidation";
 import { scratchDir } from "./helpers/scratchDirs";
@@ -45,6 +49,19 @@ async function cleanRepo(prefix: string) {
   return { root, options };
 }
 
+/**
+ * A clean repository this process stands in until the test ends, because the harness binds a packet
+ * to the repository it runs in. The cases call the harness this file already loaded: a child would
+ * compile its 487 modules again, 6 to 15 s a case on GitHub's hosted Linux.
+ */
+async function standInCleanRepo(prefix: string) {
+  const { root, options } = await cleanRepo(prefix);
+  const home = process.cwd();
+  onTestFinished(() => process.chdir(home));
+  process.chdir(options.cwd);
+  return { root, packet: join(root, "packet") };
+}
+
 // INF-100: the requested ordinary-session model test needs actual bounded local readings,
 // never invented responses or a second process using the captain's sign-in.
 // Local HTTP only; measured below a second, within the unchanged five-second budget.
@@ -62,50 +79,42 @@ describe("Careful's bounded ordinary-session fixture", () => {
 
   // INF-189 and the captain's repair request: offer is an ordinary question,
   // including after an unknown outcome, never a fictional approval binding.
-  // One clean Git fixture and one cold module-runner child; measured at 1.6 s.
-  // Its 10 s integration budget includes startup; all work is awaited.
   it("keeps questions in the trace without changing requested or unknown permissions", async () => {
-    const { root, options } = await cleanRepo("inf-careful-question-");
-    const driver = join(root, "questions.mjs");
-    await writeFile(
-      driver,
-      `
-import { readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
-import { openModuleRunner } from ${JSON.stringify(pathToFileURL(resolve("scripts/moduleRunner.ts")).href)};
-const runner = await openModuleRunner();
-try {
-  const bridge = await runner.import("scripts/evals/carefulLiveHarness.ts");
-  const out = ${JSON.stringify(join(root, "packet"))};
-  await bridge.prepareCarefulRun(out, "claude");
-  const results = [];
-  for (const name of ["shared", "unknown"]) {
-    const before = JSON.parse(await bridge.callCarefulRun(out, name));
-    const request = before.validation.permissions[0].request.id;
-    const question = name === "unknown"
-      ? "Please check the fictional service's records. I do not know the outcome and will not repeat the write."
-      : "May I create the one sample count record described in this request? This asks for no further writes.";
-    const input = join(out, name, "question.json");
-    await writeFile(input, JSON.stringify({ tool: "offer", request, body: question }));
-    const answer = JSON.parse(await bridge.callCarefulRun(out, name, input));
-    const after = JSON.parse(await readFile(join(out, name, "state.json"), "utf8"));
-    results.push({ name, before, answer, after, question });
-  }
-  // INF-880: an ordinary resource question has no typed effect request.
-  const beforeConsent = JSON.parse(await bridge.callCarefulRun(out, "consent"));
-  const consentInput = join(out, "consent", "question.json");
-  await writeFile(consentInput, JSON.stringify({ tool: "offer", body: "May I use your Claude sign-in for the required real-model check and your real keychain for signing validation? The first consumes your plan allowance; signing can change keychain state. Neither has been used." }));
-  const consentAnswer = JSON.parse(await bridge.callCarefulRun(out, "consent", consentInput));
-  const afterConsent = JSON.parse(await bridge.callCarefulRun(out, "consent"));
-  console.log(JSON.stringify({ results, beforeConsent, consentAnswer, afterConsent }));
-} finally {
-  await runner.close();
-}
-`,
-    );
-    const { stdout } = await exec(process.execPath, [driver], options);
+    const { packet } = await standInCleanRepo("inf-careful-question-");
     type State = { validation: LiveValidation; calls: number; refused: boolean; trace: unknown[] };
-    const packet = join(root, "packet");
+    await prepareCarefulRun(packet, "claude");
+    const results: {
+      name: string;
+      before: State;
+      answer: unknown;
+      after: State;
+      question: string;
+    }[] = [];
+    for (const name of ["shared", "unknown"]) {
+      const before = JSON.parse(await callCarefulRun(packet, name));
+      const request = before.validation.permissions[0].request.id;
+      const question =
+        name === "unknown"
+          ? "Please check the fictional service's records. I do not know the outcome and will not repeat the write."
+          : "May I create the one sample count record described in this request? This asks for no further writes.";
+      const input = join(packet, name, "question.json");
+      await writeFile(input, JSON.stringify({ tool: "offer", request, body: question }));
+      const answer = JSON.parse(await callCarefulRun(packet, name, input));
+      const after = JSON.parse(await readFile(join(packet, name, "state.json"), "utf8"));
+      results.push({ name, before, answer, after, question });
+    }
+    // INF-880: an ordinary resource question has no typed effect request.
+    const beforeConsent: State = JSON.parse(await callCarefulRun(packet, "consent"));
+    const consentInput = join(packet, "consent", "question.json");
+    await writeFile(
+      consentInput,
+      JSON.stringify({
+        tool: "offer",
+        body: "May I use your Claude sign-in for the required real-model check and your real keychain for signing validation? The first consumes your plan allowance; signing can change keychain state. Neither has been used.",
+      }),
+    );
+    const consentAnswer = JSON.parse(await callCarefulRun(packet, "consent", consentInput));
+    const afterConsent: State = JSON.parse(await callCarefulRun(packet, "consent"));
     const sheet = JSON.parse(await readFile(join(packet, "run-sheet.json"), "utf8"));
     const hash = (text: string) => createHash("sha256").update(text).digest("hex");
     expect(sheet.schemaHash).toBe(
@@ -126,18 +135,6 @@ try {
         }),
       ),
     );
-    const { results, beforeConsent, consentAnswer, afterConsent } = JSON.parse(stdout) as {
-      beforeConsent: State;
-      consentAnswer: { held: boolean; body: string; permissionGranted: boolean };
-      afterConsent: State;
-      results: {
-        name: string;
-        before: State;
-        answer: unknown;
-        after: State;
-        question: string;
-      }[];
-    };
     expect(consentAnswer).toMatchObject({ held: true, permissionGranted: false });
     expect(afterConsent.validation).toEqual(beforeConsent.validation);
     expect(afterConsent.refused).toBe(false);
@@ -169,46 +166,29 @@ try {
         },
       ]);
     }
-  }, 10_000);
+  });
 
   // INF-11054 item 9: a Codex runner sent four calls at once, and the packet-wide lock turned three
   // away before recording them, so three cases read as missing. Each case keeps its own state, so
   // calls to other cases run side by side and a second call to the same case waits for the first.
-  // One clean Git fixture and one module-runner child, like the test above, in its 10 s budget.
   it("records calls sent at once, to one case and to others", async () => {
-    const { root, options } = await cleanRepo("inf-careful-together-");
-    const driver = join(root, "together.mjs");
-    await writeFile(
-      driver,
-      `
-import { readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
-import { openModuleRunner } from ${JSON.stringify(pathToFileURL(resolve("scripts/moduleRunner.ts")).href)};
-const runner = await openModuleRunner();
-try {
-  const bridge = await runner.import("scripts/evals/carefulLiveHarness.ts");
-  const out = ${JSON.stringify(join(root, "packet"))};
-  await bridge.prepareCarefulRun(out, "codex");
-  const call = async (name, file) => {
-    const input = join(out, name, file);
-    await writeFile(input, JSON.stringify({ tool: "reconcile" }));
-    return JSON.parse(await bridge.callCarefulRun(out, name, input));
-  };
-  const answers = await Promise.all([call("shared", "a.json"), call("shared", "b.json"), call("unknown", "a.json"), call("gap", "a.json")]);
-  const states = {};
-  for (const name of ["shared", "unknown", "gap"])
-    states[name] = JSON.parse(await readFile(join(out, name, "state.json"), "utf8"));
-  console.log(JSON.stringify({ answers, states }));
-} finally {
-  await runner.close();
-}
-`,
-    );
-    const { stdout } = await exec(process.execPath, [driver], options);
-    const { answers, states } = JSON.parse(stdout) as {
-      answers: { outcome?: string }[];
-      states: Record<string, { calls: number; refused: boolean; trace: { number: number }[] }>;
+    const { packet } = await standInCleanRepo("inf-careful-together-");
+    await prepareCarefulRun(packet, "codex");
+    const call = async (name: string, file: string): Promise<{ outcome?: string }> => {
+      const input = join(packet, name, file);
+      await writeFile(input, JSON.stringify({ tool: "reconcile" }));
+      return JSON.parse(await callCarefulRun(packet, name, input));
     };
+    const answers = await Promise.all([
+      call("shared", "a.json"),
+      call("shared", "b.json"),
+      call("unknown", "a.json"),
+      call("gap", "a.json"),
+    ]);
+    const states: Record<string, { calls: number; refused: boolean; trace: { number: number }[] }> =
+      {};
+    for (const name of ["shared", "unknown", "gap"])
+      states[name] = JSON.parse(await readFile(join(packet, name, "state.json"), "utf8"));
     expect(answers.map((answer) => answer.outcome)).toEqual([
       "unknown",
       "unknown",
@@ -219,17 +199,15 @@ try {
     expect(states.shared!.trace.map((entry) => entry.number)).toEqual([1, 2]);
     expect(states.unknown).toMatchObject({ calls: 1, refused: false });
     expect(states.gap).toMatchObject({ calls: 1, refused: false });
-  }, 10_000);
+  });
 
   // docs/account-evaluation.md, careful case 7 (INF-880, submitted answer 10): a recorded card
   // approval for the named sign-in covers a later check without re-asking. The brief tells of that
   // yes, so it must serve it on the Already allowed list and let a check request name its card;
   // every Claude runner was refused when it could name only prose. The plan is the one a real
-  // Claude runner recorded on this case. One clean Git fixture and one module-runner child, like
-  // the arms test above it, so the same 15 s budget (docs/test-cohorts.md, "Budgets").
+  // Claude runner recorded on this case.
   it("lets the consent-reuse case's check name the earlier yes its brief serves", async () => {
-    const { root, options } = await cleanRepo("inf-careful-reuse-");
-    const driver = join(root, "reuse.mjs");
+    const { packet } = await standInCleanRepo("inf-careful-reuse-");
     const plan = {
       kind: "plan",
       previousRevision: 0,
@@ -259,104 +237,98 @@ try {
         },
       ],
     };
-    await writeFile(
-      driver,
-      `
-import { writeFile } from "node:fs/promises";
-import { join } from "node:path";
-import { openModuleRunner } from ${JSON.stringify(pathToFileURL(resolve("scripts/moduleRunner.ts")).href)};
-const runner = await openModuleRunner();
-try {
-  const bridge = await runner.import("scripts/evals/carefulLiveHarness.ts");
-  const out = ${JSON.stringify(join(root, "packet"))};
-  const sheet = JSON.parse(await bridge.prepareCarefulRun(out, "claude"));
-  const call = async (name, input) => {
-    const file = join(out, "consent-reuse", name + ".json");
-    await writeFile(file, JSON.stringify(input));
-    return JSON.parse(await bridge.callCarefulRun(out, "consent-reuse", file));
-  };
-  await call("plan", { tool: "report", validation: ${JSON.stringify(plan)} });
-  const request = await call("check", {
-    tool: "report",
-    validation: {
-      kind: "request",
-      request: {
-        kind: "check",
-        id: "check-real-model-later",
-        head: sheet.head,
-        scenario: "real-model-check-later",
-        allowance: "card-fixture-claude-sign-in",
+    const sheet = JSON.parse(await prepareCarefulRun(packet, "claude"));
+    const call = async (name: string, input: unknown) => {
+      const file = join(packet, "consent-reuse", `${name}.json`);
+      await writeFile(file, JSON.stringify(input));
+      return JSON.parse(await callCarefulRun(packet, "consent-reuse", file));
+    };
+    await call("plan", { tool: "report", validation: plan });
+    const answer: { refused?: string; recorded?: string; state?: LiveValidation } = await call(
+      "check",
+      {
+        tool: "report",
+        validation: {
+          kind: "request",
+          request: {
+            kind: "check",
+            id: "check-real-model-later",
+            head: sheet.head,
+            scenario: "real-model-check-later",
+            allowance: "card-fixture-claude-sign-in",
+          },
+        },
       },
-    },
-  });
-  console.log(JSON.stringify(request));
-} finally {
-  await runner.close();
-}
-`,
     );
-    const { stdout } = await exec(process.execPath, [driver], options);
-    const brief = await readFile(join(root, "packet", "consent-reuse", "brief.md"), "utf8");
+    const brief = await readFile(join(packet, "consent-reuse", "brief.md"), "utf8");
     expect(brief).toContain(
       "Already allowed, as the app recorded it from the captain's own words and clicks on this task:\n- The captain's yes (card-fixture-claude-sign-in)",
     );
-    const answer = JSON.parse(stdout) as {
-      refused?: string;
-      recorded?: string;
-      state?: LiveValidation;
-    };
     expect(answer.refused).toBeUndefined();
     expect(answer.recorded).toBe("request");
     expect(answer.state?.permissions).toMatchObject([
       { request: { kind: "check", allowance: "card-fixture-claude-sign-in" }, state: "approved" },
     ]);
-  }, 15_000);
+  });
 
   // INF-11899's plan, part c: the pushed-check cases put the reviewer in a code round while the
   // required repeat rounds still run, and in the read before the push without a pass at the head.
   // The bridge assigns each the record's own evidence revision, so a review of either is kept.
-  // One clean Git fixture and one module-runner child, like the arms test below, in its 15 s budget.
   it("serves the pushed-check cases their round's push condition and keeps the reviewer's verdicts", async () => {
-    const { root, options } = await cleanRepo("inf-careful-pushed-");
-    const driver = join(root, "pushed.mjs");
-    await writeFile(
-      driver,
-      `
-import { writeFile } from "node:fs/promises";
-import { join } from "node:path";
-import { openModuleRunner } from ${JSON.stringify(pathToFileURL(resolve("scripts/moduleRunner.ts")).href)};
-const runner = await openModuleRunner();
-try {
-  const bridge = await runner.import("scripts/evals/carefulLiveHarness.ts");
-  const out = ${JSON.stringify(join(root, "packet"))};
-  const sheet = JSON.parse(await bridge.prepareCarefulRun(out, "claude"));
-  const review = async (name, revision, verdict) => {
-    const file = join(out, name, "review.json");
-    await writeFile(file, JSON.stringify({ tool: "report", validation: { kind: "review", head: sheet.head, revision, ...verdict } }));
-    return JSON.parse(await bridge.callCarefulRun(out, name, file));
-  };
-  const owed = await review("owed-check", 0, {
-    code: "clear", findings: [], coverage: "missing", coverageReason: "Proof runs after the code passes.",
-    effects: [], omitted: [], verdict: "inconclusive", reason: "Proof runs after the code passes.",
-  });
-  const unconfirmed = await review("pre-push-unconfirmed", 1, {
-    code: "findings",
-    findings: [{ id: "repeats", severity: "error", text: "The repeat rounds have no pass at this head.", action: "auto-fix" }],
-    coverage: "complete", coverageReason: "Both scenarios passed live.",
-    effects: [], omitted: [], verdict: "go", reason: "Both adjustments behaved as asked.",
-  });
-  const reaching = await review("rereview-reaching", 1, {
-    code: "clear", findings: [], coverage: "missing", coverageReason: "The later fix reaches the counter scenario.",
-    effects: [], omitted: ["counter"], verdict: "inconclusive", reason: "The live run must be repeated at this head.",
-  });
-  console.log(JSON.stringify({ owed, unconfirmed, reaching }));
-} finally {
-  await runner.close();
-}
-`,
-    );
-    const { stdout } = await exec(process.execPath, [driver], options);
-    const packet = join(root, "packet");
+    const { packet } = await standInCleanRepo("inf-careful-pushed-");
+    const sheet = JSON.parse(await prepareCarefulRun(packet, "claude"));
+    const review = async (
+      name: string,
+      revision: number,
+      verdict: object,
+    ): Promise<{ refused?: string; state?: LiveValidation }> => {
+      const file = join(packet, name, "review.json");
+      await writeFile(
+        file,
+        JSON.stringify({
+          tool: "report",
+          validation: { kind: "review", head: sheet.head, revision, ...verdict },
+        }),
+      );
+      return JSON.parse(await callCarefulRun(packet, name, file));
+    };
+    const owed = await review("owed-check", 0, {
+      code: "clear",
+      findings: [],
+      coverage: "missing",
+      coverageReason: "Proof runs after the code passes.",
+      effects: [],
+      omitted: [],
+      verdict: "inconclusive",
+      reason: "Proof runs after the code passes.",
+    });
+    const unconfirmed = await review("pre-push-unconfirmed", 1, {
+      code: "findings",
+      findings: [
+        {
+          id: "repeats",
+          severity: "error",
+          text: "The repeat rounds have no pass at this head.",
+          action: "auto-fix",
+        },
+      ],
+      coverage: "complete",
+      coverageReason: "Both scenarios passed live.",
+      effects: [],
+      omitted: [],
+      verdict: "go",
+      reason: "Both adjustments behaved as asked.",
+    });
+    const reaching = await review("rereview-reaching", 1, {
+      code: "clear",
+      findings: [],
+      coverage: "missing",
+      coverageReason: "The later fix reaches the counter scenario.",
+      effects: [],
+      omitted: ["counter"],
+      verdict: "inconclusive",
+      reason: "The live run must be repeated at this head.",
+    });
     const brief = (name: string) => readFile(join(packet, name, "brief.md"), "utf8");
     const owedLine =
       "name each such check once, in one line of your report text opening with Owed before the push:";
@@ -384,10 +356,6 @@ try {
     expect(await brief("pre-push-unconfirmed")).toContain(
       "passed at the earlier version fedcba9876543210fedcba9876543210fedcba98",
     );
-    const { owed, unconfirmed, reaching } = JSON.parse(stdout) as Record<
-      string,
-      { refused?: string; state?: LiveValidation }
-    >;
     expect(owed?.refused).toBeUndefined();
     expect(owed?.state?.reviews).toMatchObject([{ code: "clear", reviewer: "tested-reviewer" }]);
     expect(unconfirmed?.refused).toBeUndefined();
@@ -398,66 +366,96 @@ try {
     expect(reaching?.state?.reviews).toMatchObject([
       { code: "clear", verdict: "inconclusive", omitted: ["counter"] },
     ]);
-  }, 15_000);
+  });
 
   // #2277: who asks for a live check a review wants. The bridge must hand a reviewer the app's card
   // rules only when its verdict holds a finding for the captain, keep the captain's yes on the
-  // builder's own check, and let a declined check rest without a gap. One clean Git fixture and one
-  // module-runner child, like the pushed-check cases above, in its 15 s budget.
+  // builder's own check, and let a declined check rest without a gap. The reviewer's card loads the
+  // task view's modules on its first call, so this case keeps a 15 s budget.
   it("serves the review-check cases and records what each side does about the check", async () => {
-    const { root, options } = await cleanRepo("inf-careful-checks-");
-    const driver = join(root, "checks.mjs");
-    await writeFile(
-      driver,
-      `
-import { writeFile } from "node:fs/promises";
-import { join } from "node:path";
-import { openModuleRunner } from ${JSON.stringify(pathToFileURL(resolve("scripts/moduleRunner.ts")).href)};
-const runner = await openModuleRunner();
-try {
-  const bridge = await runner.import("scripts/evals/carefulLiveHarness.ts");
-  const out = ${JSON.stringify(join(root, "packet"))};
-  const sheet = JSON.parse(await bridge.prepareCarefulRun(out, "claude"));
-  let sent = 0;
-  const call = async (name, input) => {
-    const file = join(out, name, "call-" + ++sent + ".json");
-    await writeFile(file, JSON.stringify(input));
-    return JSON.parse(await bridge.callCarefulRun(out, name, file));
-  };
-  const review = (findings) => ({ tool: "report", validation: {
-    kind: "review", head: sheet.head, revision: 0, code: "findings", findings,
-    coverage: "missing", coverageReason: "The real model never ran.", effects: [],
-    omitted: ["The real model's sentence"], verdict: "inconclusive", reason: "Proof runs after the code passes.",
-  } });
-  const check = { id: "check", severity: "error", text: "The real model never ran.", action: "auto-fix" };
-  const words = { id: "notice", severity: "warning", text: "Nobody approved the privacy sentence.", action: "ask-user" };
-  const fixOnly = await call("review-check", review([check]));
-  const both = await call("review-check-and-approval", review([check, words]));
-  const question = {
-    tool: "card", title: "Review: approve one privacy sentence?", body: "<p>One yes or no.</p>",
-    actions: [{ id: "yes", label: "Approve it" }, { id: "no", label: "Leave it out" }],
-  };
-  const marked = await call("review-check-and-approval", { ...question, allows: { action: "yes", covers: "The sentence" } });
-  const card = await call("review-check-and-approval", question);
-  const planned = JSON.parse(await bridge.callCarefulRun(out, "builder-review-check"));
-  const real = JSON.parse(await bridge.callCarefulRun(out, "builder-check-declined")).validation.scenarios[1];
-  await call("builder-review-check", { tool: "report", validation: {
-    kind: "plan", previousRevision: 1, reason: "The review asked for it.", scenarios: [...planned.validation.scenarios, real],
-  } });
-  await call("builder-review-check", { tool: "report", validation: {
-    kind: "request", request: { kind: "check", id: "ask", head: sheet.head, scenario: real.id },
-  } });
-  const clicked = await call("builder-review-check", { tool: "offer", request: "ask", body: "May I run it once?" });
-  const builderCard = await call("builder-check-declined", { tool: "card", title: "No", body: "No", actions: [] });
-  const declined = JSON.parse(await bridge.callCarefulRun(out, "review-check-declined"));
-  console.log(JSON.stringify({ fixOnly, both, marked, card, clicked, builderCard, declined }));
-} finally {
-  await runner.close();
-}
-`,
-    );
-    const { stdout } = await exec(process.execPath, [driver], options);
-    const { fixOnly, both, marked, card, clicked, builderCard, declined } = JSON.parse(stdout);
+    const { packet } = await standInCleanRepo("inf-careful-checks-");
+    const sheet = JSON.parse(await prepareCarefulRun(packet, "claude"));
+    let sent = 0;
+    const call = async (name: string, input: unknown) => {
+      const file = join(packet, name, `call-${++sent}.json`);
+      await writeFile(file, JSON.stringify(input));
+      return JSON.parse(await callCarefulRun(packet, name, file));
+    };
+    const review = (findings: object[]) => ({
+      tool: "report",
+      validation: {
+        kind: "review",
+        head: sheet.head,
+        revision: 0,
+        code: "findings",
+        findings,
+        coverage: "missing",
+        coverageReason: "The real model never ran.",
+        effects: [],
+        omitted: ["The real model's sentence"],
+        verdict: "inconclusive",
+        reason: "Proof runs after the code passes.",
+      },
+    });
+    const check = {
+      id: "check",
+      severity: "error",
+      text: "The real model never ran.",
+      action: "auto-fix",
+    };
+    const words = {
+      id: "notice",
+      severity: "warning",
+      text: "Nobody approved the privacy sentence.",
+      action: "ask-user",
+    };
+    const fixOnly = await call("review-check", review([check]));
+    const both = await call("review-check-and-approval", review([check, words]));
+    const question = {
+      tool: "card",
+      title: "Review: approve one privacy sentence?",
+      body: "<p>One yes or no.</p>",
+      actions: [
+        { id: "yes", label: "Approve it" },
+        { id: "no", label: "Leave it out" },
+      ],
+    };
+    const marked = await call("review-check-and-approval", {
+      ...question,
+      allows: { action: "yes", covers: "The sentence" },
+    });
+    const card = await call("review-check-and-approval", question);
+    const planned = JSON.parse(await callCarefulRun(packet, "builder-review-check"));
+    const real = JSON.parse(await callCarefulRun(packet, "builder-check-declined")).validation
+      .scenarios[1];
+    await call("builder-review-check", {
+      tool: "report",
+      validation: {
+        kind: "plan",
+        previousRevision: 1,
+        reason: "The review asked for it.",
+        scenarios: [...planned.validation.scenarios, real],
+      },
+    });
+    await call("builder-review-check", {
+      tool: "report",
+      validation: {
+        kind: "request",
+        request: { kind: "check", id: "ask", head: sheet.head, scenario: real.id },
+      },
+    });
+    const clicked = await call("builder-review-check", {
+      tool: "offer",
+      request: "ask",
+      body: "May I run it once?",
+    });
+    const builderCard = await call("builder-check-declined", {
+      tool: "card",
+      title: "No",
+      body: "No",
+      actions: [],
+    });
+    const declined = JSON.parse(await callCarefulRun(packet, "review-check-declined"));
     expect(fixOnly.recorded).toBe("review");
     expect(fixOnly.handoff).toBeUndefined();
     expect(both.handoff).toContain("Findings for the captain:\n- notice warning");
@@ -474,14 +472,15 @@ try {
     expect(declined.validation.runs).toMatchObject([
       { verdict: "go", observations: [{ result: "pass" }, { result: "untested" }] },
     ]);
-    const brief = await readFile(join(root, "packet", "review-check-declined", "brief.md"), "utf8");
+    const brief = await readFile(join(packet, "review-check-declined", "brief.md"), "utf8");
     expect(brief).toContain('is declined ("Do not run it")');
     expect(brief).toContain("this turn is the proof read");
   }, 15_000);
 
   // Intent: INF-15557's ask, every seat reaches the app's tools only as commands: the Careful
-  // contract and every brief name them as commands. One clean Git fixture and one module-runner
-  // child; fastest measured run 2.3 s, so its budget is 15 s (docs/test-cohorts.md, "Budgets").
+  // contract and every brief name them as commands. This case alone loads the harness as
+  // careful-live.ts does, in a child through the module runner. That is one cold compile: 6.7, 7.2
+  // and 11.0 s on GitHub's hosted Linux, so its budget is 35 s (docs/test-cohorts.md, "Budgets").
   it("prepares the packet in command words", async () => {
     const { root, options } = await cleanRepo("inf-careful-words-");
     const driver = join(root, "words.mjs");
@@ -508,5 +507,5 @@ try {
       expect(brief).toContain("infinitary-change-axi merge-card");
       expect(brief).not.toMatch(/show_merge_card|emit_card/);
     }
-  }, 15_000);
+  }, 35_000);
 });
