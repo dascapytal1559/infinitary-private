@@ -306,6 +306,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
       "run-work.spec.ts",
       "silence-guard.spec.ts",
       "take-back.spec.ts",
+      "task-stage-marks.spec.ts",
       "task-wait-reason.spec.ts",
       "window-size.spec.ts",
     ],
