@@ -1,10 +1,12 @@
 import type { QuotaSnapshotView } from "@shared/quota";
+import { AdvocateGuess } from "./advocate/advocateGuess";
 import { ApnsClient } from "./apnsClient";
 import type { AccountScores } from "./computers/accountScores";
 import { startHomeAccountScores } from "./computers/homeAccountScores";
 import type { CoreEventSink } from "./events";
 import type { ForgeSignIns } from "./forge/signIns";
 import type { startHomeProjects } from "./homeProjects";
+import type { AppPaths } from "./paths";
 import { type PhonePushKeys, type PhonePushKeysDeps, phonePushKeys } from "./phonePushKey";
 import { ComputerReadings } from "./placed/computerReadings";
 import { programsListAt } from "./programs/programsList";
@@ -22,17 +24,25 @@ type StartedProjects = Parameters<ProjectsArgs["started"]>[0];
  */
 export function startForkHomeServices({
   db,
+  paths,
   settings,
   emit,
   now,
 }: {
   db: AppDatabase;
+  paths: Pick<AppPaths, "advocateMarksFile">;
   settings: SettingsStore;
   emit: CoreEventSink;
   now: () => number;
 }) {
   // A week of each computer's readings, kept from the shared feed's pushes.
   const computerReadings = new ComputerReadings({ db });
+  const advocateGuess = new AdvocateGuess({
+    file: paths.advocateMarksFile,
+    settings,
+    changed: (view) => emit("inf:advocate-guess", view),
+  });
+  advocateGuess.start();
   let pushKeys: PhonePushKeys | undefined;
   let projects: StartedProjects | undefined;
   // They read the account pick, so they exist only once routing and the computers' sign-ins do.
@@ -88,6 +98,7 @@ export function startForkHomeServices({
       return {
         accountScores,
         phonePushKeys: pushKeys,
+        advocateGuess,
         programUpdates: homeProgramUpdates({
           ...programs,
           releasesOrigin: standIns.programReleasesUrl,
@@ -103,6 +114,7 @@ export function startForkHomeServices({
       // The minute under way is kept as far as it went.
       computerReadings.dispose();
       accountScores?.dispose();
+      advocateGuess.dispose();
     },
   };
 }

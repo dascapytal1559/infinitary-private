@@ -78,4 +78,17 @@ export abstract class ForkSettingsRows {
     this.set("notifications", enabled);
     if (cards) this.set("notification-cards", cards);
   }
+
+  /**
+   * Whether the advocate's guesses are on (docs/card-authoring.md, "The advocate's mark"). The
+   * program that guesses reads this row itself, so its name and `true` are fixed for it too.
+   */
+  getAdvocateGuess(): boolean {
+    return this.get("advocate-guess") === true;
+  }
+
+  setAdvocateGuess(on: boolean): void {
+    if (on) this.set("advocate-guess", true);
+    else this.remove("advocate-guess");
+  }
 }

@@ -913,6 +913,8 @@ describe("ipc contract", () => {
       "inf:settings:added-panels:remove",
       "inf:settings:added:turn-on",
       "inf:settings:added:update",
+      "inf:settings:advocate-guess:get",
+      "inf:settings:advocate-guess:set",
       "inf:settings:appearance:get",
       "inf:settings:cost-limit:get",
       "inf:settings:cost-limit:set",

@@ -1,3 +1,4 @@
+import { advocateGuessChannels } from "../advocate/advocateGuess";
 import type { CoreServices } from "../coreServices";
 import { phonePushKeyChannels } from "../phonePushKey";
 import { forkStarHandlers } from "./forkStarHandlers";
@@ -12,6 +13,7 @@ export function forkChannels(services: CoreServices) {
   return {
     ...forkStarHandlers(services),
     ...phonePushKeyChannels(services),
+    ...advocateGuessChannels(services),
     "inf:cards:step-password": (
       input: Parameters<CoreServices["supervisor"]["hostOps"]["runStepPassword"]>[0],
     ) => services.supervisor.hostOps.runStepPassword(input),

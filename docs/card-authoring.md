@@ -2275,6 +2275,54 @@ The visual rules are the design skill's (`components/cards/ResponseCard.prompt.m
 
 Tests: `cardService.test.ts` "marks a crewmate's card from a quick answer task, and no research or step card", `ResponseCard.test.tsx` "draws the Quick answer mark after the kind chip only on a quick answer's card", `intentBrief.test.ts` "a quick answer's instructions".
 
+## The advocate's mark
+
+The advocate is a separate program the captain may run, which guesses the choice they are about to make on a card.
+While Settings → Appearance → Advocate's guess is on, each guessed choice carries one small mark; off, its default, removes every mark at once.
+The mark only shows a guess: it never presses, picks, fills in, reorders or holds anything, and it is in no answer a card sends and no reading an agent gets.
+
+- **The switch.**
+  The home keeps it as the settings row `advocate-guess`, whose JSON `true` is on and whose absence is off (`SettingsStore.getAdvocateGuess`).
+  Every window and phone reads and sets the one value (`inf:settings:advocate-guess:get` and `:set`), and the guessing program reads the same row, so off stops the guessing too.
+- **The marks file.**
+  The program replaces `advocate/marks.json` in the app's data folder whole, by a rename, and the app only reads it (`AdvocateGuess`, `src/core/advocate/advocateGuess.ts`).
+  It holds `version` 1 and `marks`,
+  each with `card_id`,
+  `offer_id`,
+  a whole `percent` from 0 to 100,
+  `not_sure`,
+  `fields` (one `field` and `value` for each guessed option,
+  by the control's name) and,
+  for a footer button,
+  `action`.
+  A file that is missing, over 1 MB, not JSON, of another version or with one entry out of shape draws nothing (`advocateMarksIn`, `src/shared/advocateGuess.ts`).
+  The app watches the folder only while the switch is on, and pushes `inf:advocate-guess` when the switch or the marks change.
+- **The exact version.**
+  A mark is drawn only on the card version whose `offerId` it names, so a revised card shows none until that version has a guess.
+  An answered card keeps its mark: a past card carries its `offerId` for it.
+- **The look.**
+  A dot when the guess is sure, a hollow ring when it is not, and one whole percent, pink in both modes and apart from the color themes' own tokens (`ADVOCATE_COLORS`).
+  In a body it stands on the option's title line,
+  after As built and before Recommended (`src/shared/plugins/frameAdvocateScript.ts`),
+  on a charted option's own mark too,
+  and on a line under a select with the guessed option's words.
+  On a footer button it lies over the top corner (`AdvocateButtonMark`; `PhoneAdvocateButtonMark` on the iPhone).
+  Every guessed option has its own mark, while the percent, which is for the whole card, shows once: on the first guessed option, or on the button when the body has none.
+  It reads out in words, which the app's label shows on a computer, on the pointer's rest and on the keyboard's focus of the choice or button that holds it (`docs/keyboard.md`, "Facts shown on rest").
+  On a past card, whose choices take no focus, each mark is a Tab stop of its own, and a guessed button is marked off rather than disabled.
+- **Its room.**
+  While the switch is on, every named option keeps the mark's room, guessed or not, so a guess that arrives late moves nothing.
+  Write-in rows and a preview's staged settings keep none, since they are never guessed.
+- **What a body can read.**
+  The mark is drawn in the body's own page, so a card's own script could read it there as it can any other part of its page.
+
+`src/core/advocate/advocateMarks.test.ts` holds the switch,
+the file and the exact version,
+`tests/browser/card-advocate-mark.test.tsx` the drawing,
+the words on rest,
+the kept room and the unchanged answer,
+and `tests/e2e/advocate-guess.spec.ts` the whole path in the running app.
+
 ## Revision links in the thread
 
 Each revised thread line keeps links for that revision alone, comparing its saved offer with its immediate predecessor, separately from the since-last-seen line and bars above.

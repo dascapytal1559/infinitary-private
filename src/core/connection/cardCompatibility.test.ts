@@ -476,6 +476,28 @@ describe("crewmate answerer compatibility", () => {
 });
 
 /**
+ * The advocate's mark (docs/card-authoring.md, "The advocate's mark") needs a past card's version,
+ * and a reader whose hello does not list `advocate-guess` reads past cards strictly.
+ */
+it("sends a past card's version only to a reader that lists the advocate's guess", () => {
+  const past = pastCardSchema.parse({
+    id: "layout-card",
+    offerId: "of_3k9d2m",
+    author: "crewmate",
+    title: "Which layout should the settings page use",
+    meta: "crewmate",
+    body: "<p>Keep the current layout, or move to two columns.</p>",
+    actions: [{ id: "two", label: "Two columns", default: true }],
+    ending: { how: "chose", at: 1, actionId: "two", label: "Two columns", by: "captain" },
+    answers: [],
+    messages: [],
+  });
+  const { offerId: _offerId, ...older } = past;
+  expect(pastCardFor("inf:cards:past", past, ["advocate-guess"])).toEqual(past);
+  expect(pastCardFor("inf:cards:past", past, [])).toEqual(older);
+});
+
+/**
  * INF-5608's plan, item 11: a past card names what its closing choice carried, and a reader
  * whose hello does not list `choice-attachments` reads past cards strictly, so it gets the
  * card without that field.

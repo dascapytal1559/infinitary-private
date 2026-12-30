@@ -22,6 +22,7 @@ export const VIEW_PUSHES: ReadonlySet<PushChannel> = new Set<PushChannel>([
   // Settings -> Sharing lists the first mate's card links.
   "inf:card-links",
   "inf:browser:private-sites",
+  "inf:advocate-guess",
   // A shared card's corner counts the votes and notes from its link.
   "inf:card-link-input",
   "inf:devices",

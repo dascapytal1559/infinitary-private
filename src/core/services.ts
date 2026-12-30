@@ -359,7 +359,7 @@ async function buildServices(
   });
   const activity = new ActivityStore(db);
   let closingResolutionOf: (taskId: string) => CardResolution | undefined = () => undefined;
-  const fork = startForkHomeServices({ db, settings, emit, now: ticker.now });
+  const fork = startForkHomeServices({ db, paths, settings, emit, now: ticker.now });
   const knowledge = startHomeKnowledge({
     db,
     paths,

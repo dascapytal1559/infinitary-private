@@ -295,6 +295,12 @@
       "group": "Saved state"
     },
     {
+      "name": "advocate",
+      "path": "src/core/advocate",
+      "about": "Reads the guesses the advocate leaves in a file, while its switch is on, and tells every window",
+      "group": "First mate and crew"
+    },
+    {
       "name": "personal",
       "path": "src/core/personal",
       "about": "The personal workspace and the panels it makes",
@@ -498,6 +504,21 @@
     }
   ],
   "links": [
+    {
+      "from": "dispatcher",
+      "to": "advocate",
+      "why": "serves the guesses and flips the switch"
+    },
+    {
+      "from": "advocate",
+      "to": "storage",
+      "why": "keeps the switch, which the advocate reads too"
+    },
+    {
+      "from": "advocate",
+      "to": "shared",
+      "why": "checks the marks against their shape"
+    },
     {
       "from": "dispatcher",
       "to": "computers",

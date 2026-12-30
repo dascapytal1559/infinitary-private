@@ -655,6 +655,7 @@ struct PhoneSettingsSheet: View {
             textSize
             language
             swipeToDecide(appearance)
+            if session.homeGuesses { PhoneAdvocateGuessRow(session: session) }
             if appearance.foldSeen { foldSplit(appearance) }
             if appearance.pencilSeen { pencilTop(appearance) }
             if groupingShown { crewGrouping(appearance); projectLabels(appearance) }

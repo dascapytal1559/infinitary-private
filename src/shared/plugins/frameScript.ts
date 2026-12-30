@@ -575,6 +575,8 @@ ${FRAME_CAPTURE_SCRIPT}  // A window this page is or made, however deep. A sende
         keyWatch.takeRecords();
       }
       rewriteLinks();
+    } else if (data.type === "advocate") {
+      hearAdvocate(data);
     } else if (data.type === "lit") {
       keys.lit = typeof data.key === "string" ? data.key : null;
       markLit();
@@ -1167,4 +1169,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-dnmqCR3RkfK+e2BBgxlYJ1pHXqeciF8WuHEk2kDJEl0=";
+export const FRAME_BRIDGE_SHA256 = "sha256-vwooreTiEbzpmmUBQkUqiija79nB8d2N4wgkYA8NWjE=";

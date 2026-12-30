@@ -184,6 +184,10 @@
     {
       "name": "container runtimes",
       "about": "Docker, Podman or Apple container, where the person has one"
+    },
+    {
+      "name": "the advocate",
+      "about": "A program the person may run beside the app, which guesses the choice they are about to make on a card"
     }
   ],
   "links": [
@@ -306,6 +310,11 @@
       "from": "core",
       "to": "other computers",
       "why": "pairs, connects, places work and runs reviewed administrator commands over SSH"
+    },
+    {
+      "from": "core",
+      "to": "the advocate",
+      "why": "reads the marks file it writes, while the switch both read is on"
     },
     {
       "from": "core",

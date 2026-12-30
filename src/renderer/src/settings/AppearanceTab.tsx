@@ -18,6 +18,7 @@ import { CREW_NAMES_UP_TO } from "../character/crew/orbitalPlanes";
 import { Button, GroupedPills, Switch } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
+import { AdvocateGuessRow } from "./AdvocateGuessRow";
 import { FontRows } from "./FontRows";
 import { ForkBadge } from "./forkSettings";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
@@ -335,6 +336,7 @@ export function AppearanceTab() {
             />
           }
         />
+        <AdvocateGuessRow />
         <PanelSpacingRow error={errorFor("panelSpacing")} />
         <SettingRow
           id="crew-labels"

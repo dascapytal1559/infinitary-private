@@ -41,6 +41,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "an advisor that sees more than two better options offers its best two; the person still writes any other answer in on the card",
     },
   },
+  // The marks file is another program's (docs/card-authoring.md, "The advocate's mark").
+  "src/shared/advocateGuess.ts": {
+    ADVOCATE_MARKS_MAX_BYTES: physical(
+      "a marks file over 1 MB draws no mark; the program that writes it keeps only its newest guesses",
+    ),
+  },
   // A voice pass on a graphics card takes seconds; one on Microsoft's software
   // adapter outlasted 20 minutes, and one that never ended held every later
   // request behind it (#1517, #1686).

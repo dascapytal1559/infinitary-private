@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-advocates-guess",
+      "kind": "feature",
+      "title": "Advocate's guess",
+      "body": "With Advocate's guess on in Settings, Appearance, a small pink mark on a card shows the choice your advocate expects you to make and how sure it is, on the computer and the iPhone.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

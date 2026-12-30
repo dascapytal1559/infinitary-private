@@ -388,6 +388,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "window",
     "The captain's own star on a fork feature in Settings → Features on any window or phone, kept once on the first mate's computer; it changes no behavior",
   ],
+  "inf:settings:advocate-guess:set": [
+    "consent",
+    "The captain's own yes to guesses that use their allowance; a model cannot grant it",
+  ],
   "inf:task:tags": [
     "window",
     "The captain's own Edit tags on a task's record; the first mate sets a task's tags with update_task, never an app setting",

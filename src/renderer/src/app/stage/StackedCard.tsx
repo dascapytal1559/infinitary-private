@@ -41,8 +41,10 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useArmedAction } from "../../call/callController";
+import { AdvocateButtonMark, advocateCorner, advocateNote } from "../../cards/AdvocateButtonMark";
 import { PointAtButton } from "../../cards/AnnotationControls";
 import { AskedLine } from "../../cards/AskedLine";
+import { useCardAdvocate } from "../../cards/advocateGuessView";
 import { afterMergeParts } from "../../cards/afterMergeStrip";
 import { pressQueuedNote } from "../../cards/annotationBridge";
 import { answersLine } from "../../cards/answersLine";
@@ -253,6 +255,7 @@ export function StackedCard({
   // The button a call's voice got ready here, lit while it waits for the
   // captain's yes to its read-back (docs/live-voice.md, "Buttons held for the click").
   const armed = useArmedAction(card.id);
+  const advocate = useCardAdvocate(card.id, card.offerId);
   // A button done only on that Mac - one that opens one of its Settings
   // sections, or hands the captain a task's browser - says so on rest,
   // before the click; the click sends nothing (`actOnCard`).
@@ -568,6 +571,7 @@ export function StackedCard({
             card.awaiting === "answer";
           const actionOff = answering ? m.shellCardMateAnswering() : offWords;
           const lit = armed === action.id;
+          const guessed = advocate.mark?.action === action.id;
           const words = action.confirmDiscard
             ? m.cardMergeDiscard()
             : wordedCardText(action.label, card.body, action.labelSaid);
@@ -599,21 +603,26 @@ export function StackedCard({
                     }
                   : {}),
                 ...(lit ? { boxShadow: "0 0 0 2px var(--accent), var(--glow-accent)" } : {}),
+                ...advocateCorner(advocate.mark, action.id),
                 ...half?.style,
               }}
               pending={pending?.actionId === action.id}
               disabled={Boolean(pending)}
               off={actionOff !== null || filesFirst}
-              note={
-                noticeCovers
+              // A guessed button's label shows for the guess, and its description is this note, so
+              // the reason a notice covers stays in it.
+              note={advocateNote(
+                noticeCovers && !guessed
                   ? undefined
                   : (actionOff ??
-                    (lit ? m.uiCallArmed() : undefined) ??
-                    (filesFirst ? pendingReplyWords : thereWords(action)) ??
-                    (mergeEffectOf(action) ? closesWords : undefined) ??
-                    // Where in Settings it opens, named before the press.
-                    settingsPlaceWords(action))
-              }
+                      (lit ? m.uiCallArmed() : undefined) ??
+                      (filesFirst ? pendingReplyWords : thereWords(action)) ??
+                      (mergeEffectOf(action) ? closesWords : undefined) ??
+                      // Where in Settings it opens, named before the press.
+                      settingsPlaceWords(action)),
+                advocate.mark,
+                action.id,
+              )}
               // The notice shows the reason in place of the label; a
               // screen reader on the button still hears it.
               aria-description={actionOff ?? undefined}
@@ -641,6 +650,7 @@ export function StackedCard({
             >
               {half?.words ?? words}
               <LinkButtonVotes cardId={card.id} actionId={action.id} />
+              <AdvocateButtonMark mark={advocate.mark} actionId={action.id} theme={theme} />
             </Button>
           );
           // Critique, Advise and Review carefully carry their model menu where the
@@ -672,7 +682,7 @@ export function StackedCard({
                 source={{ kind: "restart", card: card.id }}
                 button={{
                   ...choice.props,
-                  note: actionOff || lit || filesFirst ? choice.props.note : undefined,
+                  note: actionOff || lit || filesFirst || guessed ? choice.props.note : undefined,
                 }}
                 fallback={choice}
               />
@@ -1075,6 +1085,7 @@ export function StackedCard({
           <HtmlCardBody
             cardId={cardTakesReplies(card) ? card.id : undefined}
             linkCardId={card.id}
+            advocate={advocate.body}
             {...afterMergeParts(card)}
             body={body}
             reveal={bodyEntrance.reveal}

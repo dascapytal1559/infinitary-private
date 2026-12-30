@@ -749,6 +749,12 @@ The task record's body is a page of its own, which the window's label cannot rea
   "Someone else's pull request").
   Its author's own story is a fold like the card's own: Tab reaches it, Enter opens it, and Tab then reaches its pictures (`docs/forge.md`, "Someone else's own story").
 - A card's button that opens a place in Settings: the place, such as Settings › Integrations › Infinitary command (`src/renderer/src/settings/placeWords.ts`).
+- The advocate's mark on a card (`docs/card-authoring.md`,
+  "The advocate's mark"):
+  a guessed button's label and description say it,
+  and so does the label a guessed option or select shows,
+  which the card's body draws in its own page (`frameAdvocateScript.ts`);
+  on a past card a body's mark is a stop of its own.
 - A panel's status mark, named by its most urgent line; Enter or Space opens its details, and Esc closes them with focus back on the mark (`docs/personal-panels.md`, "The status mark").
 
 A dot inside a control, or one whose words are already written beside it, stays out of the Tab order: an Activity line's kind dot is such a dot, because the line's own words say what its color does, so it shows nothing on rest.

@@ -428,6 +428,12 @@ export function useFrameController(
     );
   }, [privateSites]);
 
+  // Compared by content: another card's guess hands this one a fresh object with the same mark.
+  const advocate = JSON.stringify(spec.advocate);
+  useEffect(() => {
+    controllerRef.current?.setAdvocate(advocate === undefined ? undefined : JSON.parse(advocate));
+  }, [advocate]);
+
   const litKey = spec.litKey ?? null;
   useEffect(() => {
     controllerRef.current?.setLitKey(litKey);

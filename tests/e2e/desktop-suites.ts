@@ -4,6 +4,7 @@ export const DESKTOP_SUITES = [
   "action-gate.spec.ts",
   "activity-line-preview.spec.ts",
   "administrator-step.spec.ts",
+  "advocate-guess.spec.ts",
   "after-merge-steps.spec.ts",
   "agent-hover-sidebar.spec.ts",
   "ambient-music.spec.ts",

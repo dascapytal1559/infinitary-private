@@ -40,8 +40,8 @@ export const FRAME_TAG_SCRIPT = `  // A question the captain may skip (INF-4425)
       if (kindOf(control) === "checkbox" && control.hasAttribute("data-inf-recommended")) control.checked = true;
     });
   }
-  // The app's own lines under a select, As built first, then Recommended.
-  var SELECT_TAGS = ["data-inf-as-built", "data-inf-recommendation"];
+  // The app's own lines under a select, As built first, then Recommended, then the advocate's.
+  var SELECT_TAGS = ["data-inf-as-built", "data-inf-recommendation", "data-inf-advocate-line"];
   function isSelectTag(element) {
     return element && SELECT_TAGS.some(function (attribute) { return element.hasAttribute(attribute); });
   }
@@ -107,7 +107,7 @@ export const FRAME_TAG_SCRIPT = `  // A question the captain may skip (INF-4425)
   }
   function placeTags(owner, control) {
     var tags = owner.querySelector("[data-inf-option-tags]");
-    if (!OPTION_TAGS.some(function (mark) { return owner.hasAttribute(mark); })) {
+    if (!advocateRoom(control) && !OPTION_TAGS.some(function (mark) { return owner.hasAttribute(mark); })) {
       if (tags) { tags.remove(); rename(control); }
       return;
     }
@@ -158,6 +158,7 @@ export const FRAME_TAG_SCRIPT = `  // A question the captain may skip (INF-4425)
       tagSelect(select, "data-inf-recommended", "data-inf-recommendation", group && skippable(group) ? ${JSON.stringify(DEFAULT_WORDS)} : "Recommended");
     });
     tagTradeoffs();
+    drawAdvocate();
   }
   // The tradeoff chart (docs/card-authoring.md, "The tradeoff chart"): each
   // option's mark on it follows the option it stands for - filled while that

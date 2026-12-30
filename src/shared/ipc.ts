@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { advocateGuessViewSchema } from "./advocateGuess";
 import { browsersViewSchema } from "./browsers";
 import { callAskSchema, sharedCallSchema } from "./callShare";
 import { captureEndedSchema } from "./capture";
@@ -418,6 +419,8 @@ export const pushContract = {
   // The captain's Private sites list, whole, after every change at the home: a
   // card opens plain http to a name it covers (docs/task-browser.md, "Private sites").
   "inf:browser:private-sites": { payload: privateSitesViewSchema, surface: "core" },
+  // The Advocate's guess switch and its marks, whole, after either changes; no mark while it is off.
+  "inf:advocate-guess": { payload: advocateGuessViewSchema, surface: "core" },
   // The sign-ins where projects live, whole, after every change (PR 1.2).
   "inf:forges": { payload: forgesViewSchema, surface: "core" },
   // The integrations, whole, after every change to one or to a sign-in it reads.

@@ -1139,6 +1139,7 @@ export class CardStore {
       id: card.id,
       ...(card.taskId ? { taskId: card.taskId } : {}),
       ...(reviewTaskId ? { reviewTaskId } : {}),
+      ...(offer && offerId ? { offerId } : {}),
       author: offer?.author ?? card.author,
       title: offer?.title ?? card.title,
       meta: offer?.meta ?? card.meta,

@@ -55,6 +55,11 @@ export type AppPaths = {
    */
   privateSitesFile: string;
   /**
+   * The marks the advocate's own program writes (docs/card-authoring.md, "The
+   * advocate's mark"); the app only reads it (`AdvocateGuess`).
+   */
+  advocateMarksFile: string;
+  /**
    * The freeze recorder's bounded record (docs/freeze-recorder.md): one
    * JSON line per main thread stall, written only by its watchdog thread.
    */
@@ -235,6 +240,7 @@ export function appPathsFor(userData: string): AppPaths {
     devicesDir: join(userData, "devices"),
     webSignInsDir: join(userData, "web-sign-ins"),
     privateSitesFile: join(userData, "private-sites.json"),
+    advocateMarksFile: join(userData, "advocate", "marks.json"),
     freezeRecordPath: join(userData, "freezes.jsonl"),
     freezeTallyPath: join(userData, "freeze-tally.json"),
     passRecordPath: join(userData, "minute-passes.jsonl"),

@@ -228,7 +228,7 @@ export async function startPhoneHome(
   const settingsRules = options.settings ? await seedRunningPhoneSettings(core) : {};
   const panels = phonePanelControls(core, frameLib);
   const launch = phoneLaunchWorld(core, userData, frameLib, () => connection.settled());
-  const cardReads = phoneCardReadControls(core, async () => {
+  const cardReads = phoneCardReadControls(core, paths.advocateMarksFile, async () => {
     sqlEntry ??= await bundleSqlProcess();
   });
   const readings = {

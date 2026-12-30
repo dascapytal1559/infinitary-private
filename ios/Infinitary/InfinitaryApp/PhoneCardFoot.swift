@@ -188,8 +188,11 @@ extension PhoneCardPane {
                     }
                     ForEach(Array(footerOrder.filter { !savesFromBack($0) }.enumerated()), id: \.offset) { _, action in
                         let lit = armed(action)
+                        let guess = advocateMark(on: action)
+                        let guessed = guess?.words(counted: guess?.fields.isEmpty == true) ?? ""
                         if !card.isPast, session.cardDrafts.takesReviewModels, PhoneReviewModels.offers(action) {
-                            reviewChoice(action, armed: lit, keys: shown && back == showsBack)
+                            reviewChoice(action, armed: lit, keys: shown && back == showsBack, guessed: guessed)
+                                .overlay(alignment: .topTrailing) { if let guess { PhoneAdvocateButtonMark(mark: guess) } }
                         } else {
                             Button { if !endsTypingInstead() { choose(action) } } label: {
                                 HStack(spacing: 6) {
@@ -199,7 +202,9 @@ extension PhoneCardPane {
                             }
                             .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : footerKind(action), chosen: chosenID == action["id"], armed: lit))
                             .disabled(card.isPast || host.changing || !session.canChange || !choicesDrawn || carry.holds || bringsNothing(action))
-                            .accessibilityValue(lit ? PhoneMessages.uiCallArmed() : chosenID == action["id"] ? PhoneMessages.phoneCardsChosen() : "")
+                            .overlay(alignment: .topTrailing) { if let guess { PhoneAdvocateButtonMark(mark: guess) } }
+                            .accessibilityValue([lit ? PhoneMessages.uiCallArmed() : chosenID == action["id"] ? PhoneMessages.phoneCardsChosen() : "",
+                                                 guessed].filter { !$0.isEmpty }.joined(separator: ", "))
                             .accessibilityIdentifier("card-action-\(action["id"].text ?? "")")
                         }
                     }
@@ -214,11 +219,11 @@ extension PhoneCardPane {
 
     /// Critique, Advise or Review carefully with its model menu, on a computer that reads a pick (docs/ios.md, "The review
     /// button's model menu"). `keys` says the side is the one showing, whose button the keyboard's chord opens.
-    func reviewChoice(_ action: PhoneJSON, armed: Bool, keys: Bool) -> some View {
+    func reviewChoice(_ action: PhoneJSON, armed: Bool, keys: Bool, guessed: String) -> some View {
         let id = action["id"].text ?? ""
         return PhoneReviewSplit(
             id: id, label: card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback(),
-            kind: replyTyping ? .muted : footerKind(action), armed: armed, sending: pending != nil && pending == id, keys: keys,
+            kind: replyTyping ? .muted : footerKind(action), armed: armed, sending: pending != nil && pending == id, keys: keys, guessed: guessed,
             pick: reviewPick(action),
             read: { try await session.ask(.reviewModels, [.string(card.id), .string(id)]) },
             choose: { session.cardDrafts.pick(card.id, reviewModel: $0) },

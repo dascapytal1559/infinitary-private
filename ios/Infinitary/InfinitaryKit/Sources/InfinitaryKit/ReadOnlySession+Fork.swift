@@ -8,6 +8,8 @@ extension ReadOnlySession {
         if !homeLightsSpotlight { crewSpotlight = "everyone" }
         homeProgramUpdates = homeChanges.contains(PhoneContract.programUpdates)
         if !homeProgramUpdates { programUpdates = nil }
+        homeSendsGuess = homeChanges.contains(PhoneContract.advocateGuess)
+        if !homeSendsGuess { advocateGuess = nil }
     }
 
     /// INF-623: `programUpdates` is the computer's last answer about the programs the crew runs and their updates

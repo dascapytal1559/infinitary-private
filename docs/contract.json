@@ -47201,6 +47201,9 @@
               "taskKey": {
                 "type": "string"
               },
+              "offerId": {
+                "type": "string"
+              },
               "author": {
                 "type": "string",
                 "enum": [
@@ -54673,6 +54676,9 @@
               "taskKey": {
                 "type": "string"
               },
+              "offerId": {
+                "type": "string"
+              },
               "author": {
                 "type": "string",
                 "enum": [
@@ -56954,6 +56960,9 @@
             "type": "string"
           },
           "taskKey": {
+            "type": "string"
+          },
+          "offerId": {
             "type": "string"
           },
           "author": {
@@ -164837,6 +164846,154 @@
         }
       }
     },
+    "inf:settings:advocate-guess:get": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          },
+          "marks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cardId": {
+                  "type": "string"
+                },
+                "offerId": {
+                  "type": "string"
+                },
+                "percent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "notSure": {
+                  "type": "boolean"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "field",
+                      "value"
+                    ]
+                  }
+                },
+                "action": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cardId",
+                "offerId",
+                "percent",
+                "notSure",
+                "fields"
+              ]
+            }
+          }
+        },
+        "required": [
+          "on",
+          "marks"
+        ]
+      }
+    },
+    "inf:settings:advocate-guess:set": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "boolean"
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          },
+          "marks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cardId": {
+                  "type": "string"
+                },
+                "offerId": {
+                  "type": "string"
+                },
+                "percent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "notSure": {
+                  "type": "boolean"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "field",
+                      "value"
+                    ]
+                  }
+                },
+                "action": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cardId",
+                "offerId",
+                "percent",
+                "notSure",
+                "fields"
+              ]
+            }
+          }
+        },
+        "required": [
+          "on",
+          "marks"
+        ]
+      }
+    },
     "inf:programs:list": {
       "effect": "read",
       "reach": "views",
@@ -231782,6 +231939,70 @@
         "required": [
           "available",
           "sites"
+        ]
+      }
+    },
+    "inf:advocate-guess": {
+      "payload": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          },
+          "marks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cardId": {
+                  "type": "string"
+                },
+                "offerId": {
+                  "type": "string"
+                },
+                "percent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "notSure": {
+                  "type": "boolean"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "field",
+                      "value"
+                    ]
+                  }
+                },
+                "action": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cardId",
+                "offerId",
+                "percent",
+                "notSure",
+                "fields"
+              ]
+            }
+          }
+        },
+        "required": [
+          "on",
+          "marks"
         ]
       }
     },

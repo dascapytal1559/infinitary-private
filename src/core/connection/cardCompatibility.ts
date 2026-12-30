@@ -1,3 +1,4 @@
+import { ADVOCATE_GUESS_CHANGE } from "@shared/advocateGuess";
 import { type SentFile, type SentPictures, shownLineText } from "@shared/attachments";
 import { withoutSkipped } from "@shared/cardAnswerLines";
 import { CARD_DRAFTS } from "@shared/cardDrafts";
@@ -291,6 +292,8 @@ export const PAST_CARD_TASK_KEY = contractChange("past-card-task-key");
 export const CARD_LABEL_FACTS = contractChange("card-label-facts");
 /** A past card's files for the captain (`past-card-files.md`). */
 export const PAST_CARD_FILES = contractChange("past-card-files");
+/** A past card's version, for its advocate's mark (`advocate-guess.md`). */
+export const ADVOCATE_GUESS = contractChange(ADVOCATE_GUESS_CHANGE);
 /** A past card saying its merge note was never shown (`quiet-merge-notes.md`). */
 export const QUIET_MERGE_NOTES = contractChange("quiet-merge-notes");
 export const FIRSTMATE_CARD_EFFORT = contractChange("firstmate-card-effort");
@@ -309,9 +312,10 @@ export const CARD_WORK_GOES_ON = contractChange("card-work-goes-on");
  * `choice-attachments` gets it without what its closing choice carried, one that lists it but not
  * `sent-pictures` gets what was carried without the pictures' `sent`, one that does not list
  * `sent-files` gets it without its text files' `files`, one that does not list
- * `past-card-task-key` gets it without its task key, which such a window reads for itself, and one
+ * `past-card-task-key` gets it without its task key, which such a window reads for itself, one
  * that does not list `past-card-files` gets it without its files for the captain, one that does not list
- * `bring-back-note` gets it without its Bring back, and one that does not
+ * `bring-back-note` gets it without its Bring back, one that does not list `advocate-guess` gets it
+ * without its version, and one that does not
  * list `quiet-merge-notes` reads an unshown merge note as taken down by the app. One that
  * does not list `plan-steps-in-body` draws a plan's steps above the body itself, so it gets the body
  * without the host's panel of them.
@@ -329,6 +333,7 @@ export function pastCardFor(
     ...(listsChange(changes, PAST_CARD_TASK_KEY) ? [] : ["taskKey"]),
     ...(listsChange(changes, PAST_CARD_FILES) ? [] : ["files"]),
     ...(listsChange(changes, BRING_BACK_NOTE) ? [] : ["bringBack"]),
+    ...(listsChange(changes, ADVOCATE_GUESS) ? [] : ["offerId"]),
     ...(readsModelEffort ? [] : ["modelEffort"]),
   ];
   let asSent = value as Record<string, unknown>;

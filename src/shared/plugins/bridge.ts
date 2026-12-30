@@ -228,6 +228,25 @@ export const AS_BUILT_WORDS = "As built";
  */
 export const DEFAULT_WORDS = "Default";
 
+/** The advocate's mark as a card body draws it (docs/card-authoring.md, "The advocate's mark"). */
+export const frameAdvocateSchema = z.object({
+  /** The switch: every choice keeps the mark's room while it is on. */
+  on: z.boolean(),
+  /** The guess for the version shown; null while there is none for a choice in the body. */
+  mark: z
+    .object({
+      fields: z.array(z.object({ field: z.string(), value: z.string() })),
+      percent: z.number(),
+      notSure: z.boolean(),
+      /** What the first mark reads out, its percent included, in the window's language. */
+      say: z.string(),
+      /** What each further mark reads out. */
+      sayAlone: z.string(),
+    })
+    .nullable(),
+});
+export type FrameAdvocate = z.infer<typeof frameAdvocateSchema>;
+
 const correlationId = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 const fmMarker = z.literal(FRAME_BRIDGE_VERSION);
 
@@ -991,6 +1010,8 @@ export type HostMessage =
    * links as an address the safe opener takes (src/shared/linkify.ts). Sent again on every change.
    */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "sites"; sites: string[] }
+  /** The advocate's mark for this exact card version, drawn on its choices by ./frameAdvocateScript.ts. Sent again on every change. */
+  | ({ fm: typeof FRAME_BRIDGE_VERSION; type: "advocate" } & FrameAdvocate)
   /** The linked key a rest elsewhere in the window lights (INF-237), or null: the bridge marks `data-inf-lit` on each split key with it (`[data-inf-key]`) and on each lone link an author wrote to it. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "lit"; key: string | null }
   /** The knowledge entries the body names that the window reads, with each reference's words. */

@@ -1,4 +1,5 @@
 import { AS_BUILT_WORDS, DEFAULT_WORDS } from "@shared/plugins/bridge";
+import { ADVOCATE_COLORS } from "@shared/plugins/frameAdvocateScript";
 import { frameFontUrl, PANEL_ROOT_ID } from "@shared/plugins/frameDocument";
 import panelExpandChevronCss from "../../design/panel/panelExpandChevron.css?raw";
 import revealsCss from "../../design/reveals.css?raw";
@@ -720,6 +721,38 @@ export const FRAME_BASE_STYLE = `
   [data-inf-option-tags]::before, [data-inf-option-tags]::after { margin-inline-start: var(--space-2); white-space: nowrap; }
   label[data-inf-current-label] [data-inf-option-tags]::after { margin-inline-start: var(--space-1); }
   [data-inf-as-built] { margin-top: var(--space-1); margin-inline-end: var(--space-1); }
+  /* The advocate's mark (docs/card-authoring.md, "The advocate's mark"): a
+     dot, or a ring when it is not sure, and one percent, between As built and
+     Recommended. The room is as wide as two digits, and "100%" runs into the
+     gap after it. The dot stands on the line the digits stand on and is as
+     tall as they are, so both share one middle. */
+  :root { --advocate: ${ADVOCATE_COLORS.dark}; }
+  :root[data-theme="light"] { --advocate: ${ADVOCATE_COLORS.light}; }
+  [data-inf-advocate-room] {
+    display: inline-block; width: 36px; margin-inline-start: var(--space-2); white-space: nowrap;
+    color: var(--advocate); font: 500 var(--text-xs)/1 var(--font-ui); font-variant-numeric: tabular-nums;
+  }
+  [data-inf-advocate]::before {
+    content: ""; display: inline-block; box-sizing: border-box; width: 8px; height: 8px;
+    border: 2px solid currentColor; border-radius: 50%; background: currentColor;
+  }
+  [data-inf-advocate="not-sure"]::before { background: none; }
+  [data-inf-advocate-percent]::after { content: attr(data-inf-advocate-percent); margin-inline-start: 5px; }
+  [data-inf-advocate-line] {
+    display: block; height: 1lh; margin-top: var(--space-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: var(--fg-2); font-size: var(--text-sm);
+  }
+  /* The line holds the mark and its option alone, so no room is kept for a percent it does not show. */
+  [data-inf-advocate-line] > [data-inf-advocate-room] { width: auto; margin-inline-start: 0; }
+  /* Its words on rest, in the window's own label's look (iconLabel.ts). */
+  [data-inf-advocate-label] {
+    position: fixed; left: 0; top: 0; z-index: 2000; box-sizing: border-box; width: max-content; max-width: min(360px, calc(100vw - 16px));
+    padding: 2px 8px; border: 1px solid var(--line-2); border-radius: var(--radius-s); background: var(--bg-3); color: var(--fg-1);
+    font: 400 var(--text-sm)/1.4 var(--font-ui); overflow-wrap: anywhere; pointer-events: none; box-shadow: var(--shadow-1);
+  }
+  [data-inf-advocate-label][hidden] { display: none; }
+  [data-inf-advocate-label]::before { content: attr(data-inf-advocate-label); }
+  [data-inf-advocate-option]::after { content: attr(data-inf-advocate-option); margin-inline-start: var(--space-2); }
   /* The tradeoff chart (docs/card-authoring.md, "The tradeoff chart"),
      drawn from the author's table marked data-inf-tradeoff: each option one
      mark that a press picks, the question's own option picked with it, and
