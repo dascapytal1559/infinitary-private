@@ -562,6 +562,15 @@ export class JobManager {
       }));
   }
 
+  /** Every background command running here now: whose it is and when it started. */
+  runningJobs(): { jobId: string; ownerId: string; startedAt: number }[] {
+    return [...this.jobs.entries()].map(([jobId, { ownerId, startedAt }]) => ({
+      jobId,
+      ownerId,
+      startedAt,
+    }));
+  }
+
   /** Each task with background commands running here now, by its id, and how many it runs. */
   runningByOwner(): Map<string, number> {
     const owners = new Map<string, number>();

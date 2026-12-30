@@ -8,7 +8,9 @@ import type { AwakePort } from "./stayAwake";
  * hold while background runs continue"): on the home, plugged in and with no
  * standing direction, this computer holds exactly while a crewmate works on
  * it - in a turn, in a command its shell left running, or in a background
- * task its client runs. Another computer's work never holds this one, nor
+ * task its client runs - or installs an update a person confirmed from their
+ * phone ("I just want the ability to be able to remotely command a restart to
+ * the latest"). Another computer's work never holds this one, nor
  * does a command the first mate left running.
  *
  * Every sequence of `BOUND` starts and ends of those kinds of work runs on
@@ -23,9 +25,15 @@ const KINDS = [
   "first mate's run here",
   "client run here",
   "client run there",
+  "confirmed update here",
 ] as const;
 type Kind = (typeof KINDS)[number];
-const HOLDS_HERE: ReadonlySet<Kind> = new Set(["turn here", "shell run here", "client run here"]);
+const HOLDS_HERE: ReadonlySet<Kind> = new Set([
+  "turn here",
+  "shell run here",
+  "client run here",
+  "confirmed update here",
+]);
 const BOUND = 5;
 
 function home() {
@@ -84,6 +92,7 @@ function home() {
     nameOf: (id) => id ?? "this computer",
     changed: () => {},
   });
+  awake.followUpdate(() => running.has("confirmed update here"));
   return {
     running,
     holds: () => holds,

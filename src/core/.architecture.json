@@ -1991,7 +1991,7 @@
     {
       "from": "update",
       "to": "orchestrator",
-      "why": "reads the Pacific day for the active mark and keeps the host's clock"
+      "why": "reads the Pacific day for the active mark, keeps the host's clock and asks whether the first mate's turn runs before a restart asked from afar"
     },
     {
       "from": "update",
@@ -3637,6 +3637,26 @@
       "from": "placed",
       "to": "environments",
       "why": "asks a computer which container runtimes are ready"
+    },
+    {
+      "from": "update",
+      "to": "jobs",
+      "why": "reads which commands a restart would stop"
+    },
+    {
+      "from": "update",
+      "to": "secrets",
+      "why": "waits for approved uses of a secret before a restart"
+    },
+    {
+      "from": "update",
+      "to": "placed",
+      "why": "keeps this computer awake while it installs an update asked from afar"
+    },
+    {
+      "from": "update",
+      "to": "session",
+      "why": "reads which work a crewmate's own client runs"
     }
   ],
   "machines": [
@@ -4776,6 +4796,101 @@
           "to": "serving",
           "why": "a read of the public list no longer calls it harmful",
           "by": "plugins"
+        }
+      ]
+    },
+    {
+      "name": "a restart to latest",
+      "in": "update",
+      "about": "One confirmation from a paired phone, carried out with the phone put away",
+      "states": [
+        "building",
+        "waiting",
+        "saving",
+        "restarting",
+        "done",
+        "failed",
+        "cancelled",
+        "rolled-back"
+      ],
+      "moves": [
+        {
+          "from": "building",
+          "to": "waiting",
+          "why": "the confirmed commit's build is ready",
+          "by": "update"
+        },
+        {
+          "from": "building",
+          "to": "failed",
+          "why": "main moved, the build failed, another update began or time ran out",
+          "by": "update"
+        },
+        {
+          "from": "building",
+          "to": "cancelled",
+          "why": "someone cancels from a phone",
+          "by": "dispatcher"
+        },
+        {
+          "from": "waiting",
+          "to": "saving",
+          "why": "only work the person confirmed still runs",
+          "by": "update"
+        },
+        {
+          "from": "waiting",
+          "to": "failed",
+          "why": "main moved, another update began or work did not end in time",
+          "by": "update"
+        },
+        {
+          "from": "waiting",
+          "to": "cancelled",
+          "why": "someone cancels from a phone or at the computer",
+          "by": "dispatcher"
+        },
+        {
+          "from": "saving",
+          "to": "waiting",
+          "why": "a running call outlasts the save, so the work goes on",
+          "by": "orchestrator"
+        },
+        {
+          "from": "saving",
+          "to": "restarting",
+          "why": "work is saved and main is still the confirmed commit",
+          "by": "update"
+        },
+        {
+          "from": "saving",
+          "to": "failed",
+          "why": "main moved while work was saved",
+          "by": "update"
+        },
+        {
+          "from": "saving",
+          "to": "cancelled",
+          "why": "someone cancels from a phone or at the computer",
+          "by": "dispatcher"
+        },
+        {
+          "from": "restarting",
+          "to": "done",
+          "why": "the confirmed build runs and the installer, which waits for its start to be done, has ended",
+          "by": "update"
+        },
+        {
+          "from": "restarting",
+          "to": "rolled-back",
+          "why": "the new build did not finish its start in time, so the installer put the old app and record back",
+          "by": "update"
+        },
+        {
+          "from": "restarting",
+          "to": "failed",
+          "why": "the installer replaced nothing",
+          "by": "update"
         }
       ]
     }

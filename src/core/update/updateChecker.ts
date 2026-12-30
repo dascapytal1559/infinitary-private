@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { AppFollowReason, AppFollowResult, FollowedInstallResult } from "@shared/appFollow";
 import type { DeviceChip } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
+import type { HomeRestart } from "@shared/homeUpdate";
 import * as m from "@shared/i18n/messages.generated";
 import { PolicyLocked } from "@shared/managedPolicy";
 import { ALLOW_UPDATES_LINE } from "@shared/passwordFreeUpdates";
@@ -46,6 +47,7 @@ import {
   WINDOWS_INSTALLER,
 } from "./releaseBuilds";
 import { PUBLIC_RELEASE_NAMES, publicBuildsUrl, releaseSource } from "./releaseSource";
+import type { RestartToLatest, RestartWork } from "./restartToLatest";
 import { createRootUpdater, type RootUpdater } from "./rootUpdater";
 import { createSourceUpdateChecker } from "./sourceUpdates";
 import {
@@ -135,6 +137,17 @@ export type UpdateChecker = {
    * the work carries on; nothing happens once the copy is being replaced.
    */
   later?: () => Promise<UpdateStatus>;
+  /**
+   * Restart to latest (./restartToLatest.ts), confirmed once from a paired
+   * view: only a build of the fork, in the program that runs the crew.
+   */
+  toLatest?: {
+    state: () => HomeRestart;
+    /** A run is under way, from the confirmation until it ends or the installer ends this app. */
+    underWay: () => boolean;
+    offer: RestartToLatest["offer"];
+    start: RestartToLatest["start"];
+  };
   /**
    * Turns off updates with no password (docs/linux-packages.md, "Updates
    * with no password"): only a deb or rpm whose package ships the updater.
@@ -1007,6 +1020,8 @@ export type InstalledUpdateCheckerOptions = {
    * channel"); absent, nothing locks it.
    */
   policy?: ChannelPolicy;
+  /** The work here a restart would end (`restartWork` in ./forkUpdates.ts). */
+  restartWork?: RestartWork;
   /** Says a build of the fork is ready, on this computer. */
   notify?: (words: string) => void;
 };
@@ -1079,6 +1094,7 @@ export function createInstalledUpdateChecker(
       dataDir: app.userDataDir,
       channel: () => policyChannel() ?? resolveUpdateChannel(app.userDataDir, currentVersion),
       saving: createUpdateSaving(options.work),
+      ...(options.restartWork ? { restartWork: options.restartWork } : {}),
       ...(options.notify ? { notify: options.notify } : {}),
     });
   const installation = options.macDriver?.installation;

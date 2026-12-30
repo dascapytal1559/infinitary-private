@@ -275,6 +275,39 @@ The Mac updater asks once the download is done and before native installation; t
   A turn on another computer goes on there; the connection and Remote Login updates of a computer that runs work still pause its turns the earlier way ("Updating" in `docs/devices.md`).
   The guarantee starts with the copy that has this code: an update that replaces an older copy stops work the way that copy did.
 
+## Restart to latest
+
+One confirmation on a paired phone or computer brings a build of the fork to its checkout's newest local `main`,
+with nobody at the computer and the phone put away (`createRestartToLatest`,
+`src/core/update/restartToLatest.ts`).
+It uses the fork updater's own build, save, installer, record copy and way back (`FORK.md`, "Updating itself"), and differs from its Restart in one rule: a limit never cuts work.
+
+- **What is confirmed.**
+  The offer reads `main` now and names one commit, the tasks whose turns pause and the background jobs that stop.
+  It lasts 10 minutes, starts one run, and only a paired view may confirm it: a crewmate, the first mate and a file on disk cannot.
+- **The build.**
+  A kept build of that exact commit is used and a build of it under way is joined; otherwise the computer builds it while the app works on.
+  A build of any other commit is never used.
+- **What it waits for.**
+  Running turns stop as in any save, each after the call it began ends; `saveUncut` lets the save go at 2 minutes where the ordinary save cuts.
+  The first mate's turn,
+  an approved use of a secret,
+  and a background job or subagent that started after the confirmation are waited for,
+  never stopped (`homeRestartWork`,
+  `src/core/update/restartWork.ts`).
+  Work held for 2 minutes goes on, and the save is tried again after 5 minutes.
+- **When it stops.**
+  It installs nothing, and says why, when `main` moves off the confirmed commit, another build or install is started, the build fails, or 90 minutes pass; work that did not end in time is named.
+  `main` is read every 15 seconds and once more after the work is saved, right before the installer gets the build.
+  The phone's Cancel restart ends it at any point before that, and the computer's own once the build is ready and work is waited for.
+- **What survives.**
+  The run is kept in a file beside the builds, not in the saved data an install may put back, so the next app reads how it ended.
+  The new version has 3 minutes to finish its start (`FORK.md`, "Updating itself", "The swap").
+  It says it worked only if it is itself the confirmed commit, and only once the installer, which waits for that start to be done, has ended;
+  a build put back,
+  an install that never replaced the app and an app that closed meanwhile each say so.
+  No start resumes a run: it needs a new confirmation.
+
 ## Updates from source
 
 A copy run by `pnpm dev` updates from where the project lives instead of from a release, through a starter that stays as the app's parent (`scripts/dev.ts`, `scripts/dev-starter.ts`).

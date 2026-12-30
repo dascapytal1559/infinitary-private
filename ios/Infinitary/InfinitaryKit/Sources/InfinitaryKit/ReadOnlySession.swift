@@ -291,6 +291,8 @@ import Observation
     public private(set) var homeUpdateChecks = false
     public internal(set) var homeUpdateChecking = false
     public internal(set) var homeUpdateCheckFailed = false
+    /// The computer answers Restart to latest (`home-restart-to-latest`); `homeUpdate.restart` says whether it has one.
+    public private(set) var homeRestarts = false
     public internal(set) var homeProgramUpdates = false
     public internal(set) var programUpdates: PhoneProgramUpdates?
     /// INF-6888's part 3: the person's own color themes as the computer last worked them out, read from a computer whose
@@ -299,7 +301,7 @@ import Observation
     public private(set) var ownThemes: [PhoneOwnTheme]
     @ObservationIgnored private var homeWorksOutOwnThemes = false
     /// The connection ended just as the computer was about to restart for its update: the line says Restarting, never
-    /// Out of reach, and after `PhoneHomeRestart.patience` says it has not come back. It never claims the update worked.
+    /// Out of reach, and after its `restartPatience` says it has not come back. It never claims the update worked.
     public private(set) var homeRestartingSince: Date?
     public private(set) var homeNotBack = false
     @ObservationIgnored private var homeRestartTimer: Task<Void, Never>?
@@ -572,10 +574,11 @@ import Observation
             if homeSharesCards || homeCountsLinkInput { Task { [weak self] in await self?.readCardLinks() } }
             return
         }
-        guard was == "in-reach", homeRestartingSince == nil, homeUpdate?.aboutToRestart == true else { return }
+        guard was == "in-reach", homeRestartingSince == nil, let update = homeUpdate, update.aboutToRestart else { return }
+        let patience = update.restartPatience
         homeRestartingSince = Date()
         homeRestartTimer = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(PhoneHomeRestart.patience))
+            try? await Task.sleep(for: .seconds(patience))
             guard !Task.isCancelled, let self, self.homeRestartingSince != nil else { return }
             self.homeNotBack = true
         }
@@ -1300,6 +1303,8 @@ import Observation
                                                     changes: homeChanges)
             homeUpdateChecks = homeUpdates && PhoneHomeUpdate.checks(homeVersion: frame["protocolVersion"] as? String,
                                                                      changes: homeChanges)
+            homeRestarts = homeUpdates && PhoneHomeUpdate.restarts(homeVersion: frame["protocolVersion"] as? String,
+                                                                   changes: homeChanges)
             if !homeUpdates { homeUpdate = nil }
             homeHearsWhileReading = folded
                 || homeChanges.contains(PhoneContract.messagesWhileReading)

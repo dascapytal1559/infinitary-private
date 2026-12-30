@@ -8,7 +8,12 @@ import {
 } from "../adminStep";
 import { decisionModelIdSchema, decisionsSettingsSchema, decisionsViewSchema } from "../decisions";
 import { decisionUseRequestSchema } from "../decisionUses";
-import { homeUpdateSchema } from "../homeUpdate";
+import {
+  homeRestartAnswerSchema,
+  homeRestartOfferSchema,
+  homeRestartRequestSchema,
+  homeUpdateSchema,
+} from "../homeUpdate";
 import {
   keptFilesComputersSchema,
   keptFilesLengthSchema,
@@ -206,6 +211,24 @@ export const upkeepChannels = {
     reach: "views",
     request: z.tuple([]),
     response: homeUpdateSchema,
+  },
+  // Restart to latest, on a build of the fork alone (FORK.md, "Updating
+  // itself"; `home-restart-to-latest.md`). The offer names the one commit and
+  // the work a confirmation covers and changes nothing; the confirmation
+  // starts that one run, which the home then finishes with no view.
+  "inf:home-update:restart-offer": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: homeRestartOfferSchema,
+  },
+  "inf:home-update:restart": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([homeRestartRequestSchema]),
+    response: homeRestartAnswerSchema,
   },
   "inf:home-update:channel": {
     effect: "change",

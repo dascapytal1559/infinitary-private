@@ -22,6 +22,8 @@ public struct PhoneHomeUpdate: Decodable, Equatable, Sendable {
     public var checkedAt: Double?
     /// Every computer that follows this computer's version; absent from a computer without `home-update-check`.
     public var followers: [Follower]?
+    /// Restart to latest, from a computer that runs a build of the fork (`home-restart-to-latest`); absent from any other.
+    public var restart: PhoneRestartToLatest?
 
     public struct Stops: Decodable, Equatable, Sendable {
         public var tasks: [String]
@@ -49,23 +51,38 @@ public struct PhoneHomeUpdate: Decodable, Equatable, Sendable {
 
     public init(version: String, channel: String = "alpha", offered: String?, step: String, percent: Double? = nil,
                 waitingFor: [String] = [], stops: Stops = Stops(tasks: [], jobs: 0), problem: String? = nil,
-                checkedAt: Double? = nil, followers: [Follower]? = nil) {
+                checkedAt: Double? = nil, followers: [Follower]? = nil, restart: PhoneRestartToLatest? = nil) {
         self.version = version; self.channel = channel; self.offered = offered; self.step = step
         self.percent = percent; self.waitingFor = waitingFor; self.stops = stops; self.problem = problem
-        self.checkedAt = checkedAt; self.followers = followers
+        self.checkedAt = checkedAt; self.followers = followers; self.restart = restart
     }
 
     /// The steps during which the update moves on by itself, so the phone reads again every few seconds.
-    public var underWay: Bool { ["starting", "downloading", "saving", "restarting", "resuming"].contains(step) }
+    public var underWay: Bool { restart?.run?.underWay == true || ["starting", "downloading", "saving", "restarting", "resuming"].contains(step) }
 
     /// The steps after which the computer quits to replace its copy: a connection that ends now is the restart.
-    public var aboutToRestart: Bool { step == "saving" || step == "restarting" }
+    public var aboutToRestart: Bool {
+        if let run = restart?.run, run.underWay { return run.aboutToRestart }
+        return step == "saving" || step == "restarting"
+    }
 
-    /// Update starts the offered version: a newer one is offered, or the last try failed and it still is.
-    public var offersUpdate: Bool { offered != nil && (step == "offered" || step == "failed") }
+    /// How long this computer has to come back before the phone sends someone to it.
+    var restartPatience: TimeInterval {
+        restart?.run?.underWay == true ? PhoneHomeRestart.patienceToLatest : PhoneHomeRestart.patience
+    }
+
+    /// Update starts the offered version: a newer one is offered, or the last try failed and it still is. Never beside
+    /// Restart to latest: what such a computer has ready can be an older commit than its main.
+    public var offersUpdate: Bool { restart == nil && offered != nil && (step == "offered" || step == "failed") }
 
     /// Update later lets the update go while it waits on running work, as the computer's own notice does.
-    public var offersLater: Bool { step == "saving" }
+    public var offersLater: Bool { step == "saving" && restart?.run?.underWay != true }
+
+    /// Restart to latest is offered only while main is past the running commit and nothing else moves.
+    public var offersRestart: Bool { restart?.ahead == true && !underWay }
+
+    /// Cancel restart lets a confirmed restart go until the computer's installer has the build.
+    public var offersRestartCancel: Bool { restart?.run?.cancels == true }
 
     /// When the computer's release source last answered, as the desktop's row says it: "Checked 3h ago."
     func checked(now: Double) -> String? {
@@ -78,6 +95,7 @@ public struct PhoneHomeUpdate: Decodable, Equatable, Sendable {
     /// the computer answers Check for updates (`checks(homeVersion:changes:)`), and `checkFailed` whether the last one
     /// pressed did not reach its release source, which keeps the version known before.
     public func line(name: String, checks: Bool, now: Double, checkFailed: Bool = false) -> String? {
+        if let run = restart?.run, run.underWay || run.news(now: now) { return run.line(name: name) }
         switch step {
         case "offered":
             guard let offered else { return nil }
@@ -104,6 +122,11 @@ public struct PhoneHomeUpdate: Decodable, Equatable, Sendable {
     /// The Settings row's second line: the line above with when the computer last checked, or a computer that cannot
     /// check from here saying so, that the computer is up to date, or the version alone for a step this phone does not know.
     public func status(name: String, checks: Bool, now: Double, checkFailed: Bool = false) -> String {
+        if let restart {
+            if let run = restart.run, run.underWay { return run.line(name: name) ?? restart.commits }
+            if checkFailed { return PhoneMessages.settingsHomeUpdateCheckFailed(name: name) }
+            if restart.ahead { return restart.commits }
+        }
         let later = checks ? nil : PhoneMessages.settingsHomeUpdateChecksLater(name: name)
         switch step {
         case "offered" where offered != nil:
@@ -162,6 +185,11 @@ public struct PhoneHomeUpdate: Decodable, Equatable, Sendable {
         homeMajor(homeVersion) >= PhoneContract.homeUpdateFolded || changes.contains(PhoneContract.homeUpdateChecks)
     }
 
+    /// The computer answers Restart to latest (`home-restart-to-latest`); its answer's `restart` says whether it has one.
+    public static func restarts(homeVersion: String?, changes: [String]) -> Bool {
+        homeMajor(homeVersion) >= PhoneContract.homeUpdateFolded || changes.contains(PhoneContract.homeRestart)
+    }
+
     private static func homeMajor(_ homeVersion: String?) -> Int {
         (homeVersion?.split(separator: ".").first).flatMap { Int($0) } ?? 0
     }
@@ -176,6 +204,9 @@ public struct PhoneHomeUpdate: Decodable, Equatable, Sendable {
 /// How long a computer restarting for an update has to come back before the phone says it has not.
 public enum PhoneHomeRestart {
     public static let patience: TimeInterval = 180
+    /// Restart to latest goes back by itself: its installer gives the new version 3 minutes to start (`START_SECONDS`,
+    /// fork/go-live.sh), then puts the old one back, which gets as long again.
+    static let patienceToLatest: TimeInterval = 360
 }
 
 extension ReadOnlySession {

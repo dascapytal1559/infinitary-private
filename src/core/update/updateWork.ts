@@ -7,6 +7,8 @@ import { UPDATE_SAVE_LIMIT_MS } from "@shared/workUpdate";
  * limit let its update go, read as Update later.
  */
 export type UpdateSaveEnd = "saved" | "withdrawn" | "let-go";
+/** How a save that cuts nothing ended: `busy` when running work did not stop by itself. */
+export type UncutSaveEnd = UpdateSaveEnd | "busy";
 
 /**
  * What an update of this computer's own copy asks of the crew's work here
@@ -25,6 +27,15 @@ export type CrewWorkForUpdate = {
     waiting: (tasks: string[], until?: number) => void;
   }) => Promise<UpdateSaveEnd>;
   /**
+   * The same save with nothing ever cut, for an update nobody is watching
+   * (./restartToLatest.ts): work still running at the save's limit goes on,
+   * and it ends `busy`. Absent where the work is another program's.
+   */
+  saveUncut?: (options: {
+    signal: AbortSignal;
+    waiting: (tasks: string[]) => void;
+  }) => Promise<UncutSaveEnd>;
+  /**
    * The save's limit is counted where the work is, which says when it
    * passes through `waiting`: until then, no deadline is shown.
    */
@@ -42,6 +53,8 @@ export type UpdateSaving = {
    * update go first. Past its limit the save cuts what still runs and is saved.
    */
   save: () => Promise<boolean>;
+  /** The same with nothing cut: `busy` when running work did not stop by itself in time. */
+  saveUncut: () => Promise<UncutSaveEnd>;
   /** Update later: lets the update go while work is being saved; false when none is. */
   later: () => boolean;
   /** The update did not replace the copy after its work was saved: the work carries on. */
@@ -57,6 +70,27 @@ export function createUpdateSaving(
     | undefined;
   // Saved and not let go: the copy is being replaced, and nothing resumes yet.
   let saved = false;
+  const run = async (
+    until: number | undefined,
+    save: (options: Parameters<CrewWorkForUpdate["save"]>[0]) => Promise<UncutSaveEnd>,
+  ): Promise<UncutSaveEnd> => {
+    if (saving) return "withdrawn";
+    const own = { controller: new AbortController(), tasks: [] as string[], until };
+    saving = own;
+    try {
+      const outcome = await save({
+        signal: own.controller.signal,
+        waiting: (tasks, at) => {
+          own.tasks = tasks;
+          if (work?.limitThere) own.until = at;
+        },
+      });
+      saved = outcome === "saved";
+      return outcome;
+    } finally {
+      if (saving === own) saving = undefined;
+    }
+  };
   return {
     status: () => {
       if (saving)
@@ -71,27 +105,14 @@ export function createUpdateSaving(
     },
     save: async () => {
       if (!work) return true;
-      if (saving) return false;
       // The crew counts the same limit from this same moment (`CrewUpdates.saveForUpdate`).
-      const own = {
-        controller: new AbortController(),
-        tasks: [] as string[],
-        until: work.limitThere ? undefined : now() + UPDATE_SAVE_LIMIT_MS,
-      };
-      saving = own;
-      try {
-        const outcome = await work.save({
-          signal: own.controller.signal,
-          waiting: (tasks, until) => {
-            own.tasks = tasks;
-            if (work.limitThere) own.until = until;
-          },
-        });
-        saved = outcome === "saved";
-        return saved;
-      } finally {
-        if (saving === own) saving = undefined;
-      }
+      const until = work.limitThere ? undefined : now() + UPDATE_SAVE_LIMIT_MS;
+      return (await run(until, work.save)) === "saved";
+    },
+    // No deadline is said: past the limit the work goes on, and nothing is stopped then.
+    saveUncut: async () => {
+      if (!work) return "saved";
+      return work.saveUncut ? run(undefined, work.saveUncut) : "busy";
     },
     later: () => {
       if (!saving) return false;
@@ -114,12 +135,19 @@ export function withUpdateWork(status: UpdateStatus, saving: UpdateSaving): Upda
 
 /** The core's crew (`CrewUpdates`) as this computer's work for an update. */
 export function crewWorkFor(updates: {
-  saveForUpdate: CrewWorkForUpdate["save"];
+  saveForUpdate: (
+    options: Parameters<CrewWorkForUpdate["save"]>[0] & { cuts?: boolean },
+  ) => Promise<UncutSaveEnd>;
   releaseUpdate: () => void;
   resumingAfterUpdate: () => string[];
 }): CrewWorkForUpdate {
   return {
-    save: (options) => updates.saveForUpdate(options),
+    // `busy` is only ever the answer of a save that may cut nothing.
+    save: async (options) => {
+      const end = await updates.saveForUpdate(options);
+      return end === "busy" ? "withdrawn" : end;
+    },
+    saveUncut: (options) => updates.saveForUpdate({ ...options, cuts: false }),
     release: () => updates.releaseUpdate(),
     resuming: () => updates.resumingAfterUpdate(),
   };

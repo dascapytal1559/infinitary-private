@@ -4,8 +4,10 @@ import type { UpdateChannel, UpdateStatus } from "@shared/update";
 import type { HostCapabilities } from "../host";
 import { hostEnv } from "../hostEnv";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
+import type { startHomeAwake } from "../placed/homeAwake";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import { channelPolicyOf } from "./channelLock";
+import { homeRestartWork } from "./restartWork";
 import {
   createInstalledUpdateChecker,
   type InstalledUpdateChecker,
@@ -31,16 +33,21 @@ export type HomeUpdateChecker = InstalledUpdateChecker & {
  */
 export function startHomeUpdateChecker({
   host,
-  supervisor,
   policy,
+  crew,
 }: {
   host: Pick<
     HostCapabilities,
     "app" | "macUpdates" | "openExternal" | "relaunch" | "endForInstaller"
   >;
-  supervisor: Pick<CrewSupervisor, "updates">;
   policy: ManagedPolicyOwner;
+  /** The crew an update saves, and the owners of the other work a restart would end. */
+  crew: Omit<Parameters<typeof homeRestartWork>[0], "crew" | "moved"> & {
+    supervisor: Pick<CrewSupervisor, "updates">;
+    awake: Pick<ReturnType<typeof startHomeAwake>, "backgroundMoved" | "followUpdate">;
+  };
 }): HomeUpdateChecker {
+  const { supervisor, awake, ...work } = crew;
   const checker = createInstalledUpdateChecker({
     app: host.app,
     ...(host.macUpdates ? { macDriver: host.macUpdates } : {}),
@@ -52,8 +59,14 @@ export function startHomeUpdateChecker({
     work: crewWorkFor(supervisor.updates),
     // An update channel the organization locks is the one read (docs/managed-policy.md).
     policy: channelPolicyOf(policy),
+    restartWork: homeRestartWork({
+      ...work,
+      crew: supervisor.updates,
+      moved: awake.backgroundMoved,
+    }),
     ...(host.app.packaged && host.app.platform === "darwin" ? { notify: postNotice } : {}),
   });
+  awake.followUpdate(() => checker.toLatest?.underWay() === true);
   let said: KnownUpdate | null = null;
   return {
     ...checker,

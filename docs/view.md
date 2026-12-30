@@ -689,6 +689,16 @@ Update runs the home's own update unchanged, so the crew's work is saved first, 
 A first mate a command started has no window of its own, so it opens the window beside it and asks it to install (`inf:own-window:ask`'s `update` kind); a window that does not open in time says so, and nothing starts.
 That window installs from its own reading of the releases and the channel, so while it is open a check and a channel change go to it too; with a window from before them, the first mate checks by itself and changes no channel from afar.
 The home's update notice opens on its own when a view starts the update and names who asked (`inf:update:asked`, `askedFrom`), so someone at that computer can still choose Update later.
+A home that is a build of the fork also answers Restart to latest from a paired view,
+with two requests of its own (`inf:home-update:restart-offer` and `inf:home-update:restart`,
+the `home-restart-to-latest` contract change;
+`docs/alpha.md`,
+"Restart to latest").
+A view shows it only where the home's status carries `restart`,
+and never sends `inf:home-update:install` in its place,
+since that installs whatever build is kept,
+one made from an older commit included.
+The desktop's own row does not show it.
 
 Updating the first mate's computer is the way every other computer gets a new version, since each follows it ("Following the home's version"; `docs/devices.md`, "Updating by itself"), so on a computer that controls another it leads the update area at the end of Settings → General, and this computer has no update of its own there.
 The first row is "Infinitary on Mac mini" with a First mate tag, the version it runs, where its update stands, and Check for updates beside a filled Update on its title line (`HomeUpdateRow`, words in `src/renderer/src/settings/homeUpdateWords.ts`); a section that waits for that computer's update shows the same row under its words.

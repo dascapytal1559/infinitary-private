@@ -17,7 +17,7 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import type { BrowserViewer } from "../browser/browserViews";
 import { createUpdateHold, crewWorkHeldThere } from "../update/updateHold";
-import { type CrewWorkForUpdate, createUpdateSaving } from "../update/updateWork";
+import { createUpdateSaving, crewWorkFor } from "../update/updateWork";
 import { QUIT_SETTLE_MS } from "./crewRuntime";
 
 fakeCrewTimersEachTest();
@@ -72,12 +72,8 @@ async function watcherAndIdleTask(outlivesAbort = false) {
   notes.finishPrompt();
   await tick();
   expect(notes.promptCalls).toHaveLength(1);
-  // The crew's work for an update, wired as services.ts wires it.
-  const work: CrewWorkForUpdate = {
-    save: (options) => h.supervisor.updates.saveForUpdate(options),
-    release: () => h.supervisor.updates.releaseUpdate(),
-    resuming: () => h.supervisor.updates.resumingAfterUpdate(),
-  };
+  // The crew's work for an update, wired as homeUpdateChecker.ts wires it.
+  const work = crewWorkFor(h.supervisor.updates);
   // The app's own save, as the Mac updater asks it.
   const saving = createUpdateSaving(work);
   const resumedRows = () =>
@@ -173,6 +169,41 @@ describe("an update whose save waits on a call that never ends", () => {
     expect(saving.status()?.until).toBe(started + UPDATE_SAVE_LIMIT_MS);
     saving.later();
     await tick();
+    await h.supervisor.disposeAll();
+  });
+});
+
+// The person's ask: restart the computer to its latest build from afar, with
+// nobody at it. Unsafe work is never cut because a timer ran out.
+describe("a save with nobody watching, whose limit cuts nothing", () => {
+  it("lets every turn go on at 2 minutes, and sends the words held meanwhile", async () => {
+    const { h, watcher, notes, idle, saving, resumedRows } = await watcherAndIdleTask();
+    let ended: string | undefined;
+    void saving.saveUncut().then((end) => {
+      ended = end;
+    });
+    await tick();
+    expect(await h.supervisor.steer.steerCrewmate(idle.taskId, "Add the new keys", "captain")).toBe(
+      "recorded-held",
+    );
+    await vi.advanceTimersByTimeAsync(2 * MINUTE);
+    await tick();
+    expect(ended).toBe("busy");
+    expect(watcher.aborts).toEqual([]);
+    expect(watcher.isStreaming()).toBe(true);
+    expect(saving.status()).toBeUndefined();
+    expect(resumedRows()).toEqual([]);
+    expect(notes.promptCalls).toHaveLength(2);
+    await h.supervisor.disposeAll();
+  });
+
+  it("lets go when a turn runs on a session that cannot stop by itself", async () => {
+    const { h, watcher, saving } = await watcherAndIdleTask();
+    watcher.stopSafely = undefined;
+    await expect(saving.saveUncut()).resolves.toBe("busy");
+    expect(watcher.aborts).toEqual([]);
+    expect(watcher.isStreaming()).toBe(true);
+    expect(saving.status()).toBeUndefined();
     await h.supervisor.disposeAll();
   });
 });

@@ -66,6 +66,7 @@ import {
   type UseState,
   validInjection,
 } from "./requests";
+import { RunningUses } from "./runningUses";
 import { SavedTaskUses } from "./savedTaskUses";
 import { SecretCopies } from "./secretCopies";
 import { putWithCopies, sourceCurrent } from "./secretGiveCopies";
@@ -225,6 +226,8 @@ export class ProtectedSecrets implements SecretsBackend {
   private readEpoch = 0;
   private materialEpoch = 0;
   private readonly secretWrites = new SecretWrites();
+  /** Every approved use running now, its own and its brokers'. */
+  readonly running = new RunningUses();
   /** How many recoveries or start-overs began, one that failed included. */
   private recoveries = 0;
   private mutation: Promise<unknown> = Promise.resolve();
@@ -255,6 +258,7 @@ export class ProtectedSecrets implements SecretsBackend {
     this.brokered = new BrokeredUses(ready, {
       now: this.now,
       stopped: () => this.recovering || this.retired,
+      running: this.running,
       writes: (refs) => this.secretWrites.of(refs),
       recoveries: () => this.recoveries,
       readEpoch: () => this.readEpoch,
@@ -764,84 +768,87 @@ export class ProtectedSecrets implements SecretsBackend {
       rule: evaluation.effect,
       ...(evaluation.allowedBy === "setting" ? { allowedBy: "setting" as const } : {}),
       current,
-      execute: async (began) => {
-        try {
-          await ready.journal.append({ kind: "consumed", request });
-        } catch {
-          // Consumption could not be made durable: nothing starts.
-          await end("unavailable");
-          return { state: "unavailable" };
-        }
-        const values: Record<string, Buffer> = {};
-        try {
-          for (const [name, ref] of Object.entries(input.env)) {
-            const opened = await ready.vault.open(ref);
-            const bound = versions.find((one) => one.ref === ref);
-            if (
-              !opened ||
-              !bound ||
-              opened.entry.version !== bound.version ||
-              opened.entry.revision !== bound.revision
-            ) {
-              opened?.value.fill(0);
-              await end("invalidated");
-              return { state: "invalidated" };
-            }
-            values[name] = opened.value;
-          }
-          if (this.firstInPlace.has(request) && inPlace) {
-            const placed = await this.boundInPlace(recipient, inPlace);
-            if (!placed) {
-              await end("invalidated");
-              return { state: "invalidated" };
-            }
-            running = placed;
-          }
-          if (!(await current())) {
-            await end("invalidated");
-            return { state: "invalidated" };
-          }
-          const launched = await running
-            .launch(values, base, authorized, began)
-            .catch(() => "failed" as const);
-          if (launched === "changed") {
-            await end("invalidated");
-            return { state: "invalidated" };
-          }
-          if (launched === "undeliverable") {
+      execute: (began) =>
+        this.running.during(async () => {
+          try {
+            await ready.journal.append({ kind: "consumed", request });
+          } catch {
+            // Consumption could not be made durable: nothing starts.
             await end("unavailable");
             return { state: "unavailable" };
           }
-          if (launched === "failed") {
-            await end("unknown");
-            return { state: "unknown" };
+          const values: Record<string, Buffer> = {};
+          try {
+            for (const [name, ref] of Object.entries(input.env)) {
+              const opened = await ready.vault.open(ref);
+              const bound = versions.find((one) => one.ref === ref);
+              if (
+                !opened ||
+                !bound ||
+                opened.entry.version !== bound.version ||
+                opened.entry.revision !== bound.revision
+              ) {
+                opened?.value.fill(0);
+                await end("invalidated");
+                return { state: "invalidated" };
+              }
+              values[name] = opened.value;
+            }
+            if (this.firstInPlace.has(request) && inPlace) {
+              const placed = await this.boundInPlace(recipient, inPlace);
+              if (!placed) {
+                await end("invalidated");
+                return { state: "invalidated" };
+              }
+              running = placed;
+            }
+            if (!(await current())) {
+              await end("invalidated");
+              return { state: "invalidated" };
+            }
+            const launched = await running
+              .launch(values, base, authorized, began)
+              .catch(() => "failed" as const);
+            if (launched === "changed") {
+              await end("invalidated");
+              return { state: "invalidated" };
+            }
+            if (launched === "undeliverable") {
+              await end("unavailable");
+              return { state: "unavailable" };
+            }
+            if (launched === "failed") {
+              await end("unknown");
+              return { state: "unknown" };
+            }
+            // The system refused the start, so nothing ran and the run may be
+            // asked again (docs/secrets.md, "Why a run failed").
+            if ("notStarted" in launched) {
+              const failure = { reason: "not-started", code: launched.notStarted } as const;
+              await end("unavailable", { failure });
+              return { state: "unavailable", failure };
+            }
+            const removed = {
+              ...(launched.filesRemoved !== undefined
+                ? { filesRemoved: launched.filesRemoved }
+                : {}),
+              ...(launched.failure ? { failure: launched.failure } : {}),
+            };
+            if ("signal" in launched) {
+              await end("unknown", removed);
+              return { state: "unknown", ...removed };
+            }
+            recorded = true;
+            await ready.journal
+              .append({ kind: "completed", request, exitCode: launched.exitCode, ...removed })
+              .catch(() => {
+                // The effect happened; the next open reads this use as unknown, which is honest.
+              });
+            return { exitCode: launched.exitCode, ...removed };
+          } finally {
+            for (const value of Object.values(values)) value.fill(0);
           }
-          // The system refused the start, so nothing ran and the run may be
-          // asked again (docs/secrets.md, "Why a run failed").
-          if ("notStarted" in launched) {
-            const failure = { reason: "not-started", code: launched.notStarted } as const;
-            await end("unavailable", { failure });
-            return { state: "unavailable", failure };
-          }
-          const removed = {
-            ...(launched.filesRemoved !== undefined ? { filesRemoved: launched.filesRemoved } : {}),
-            ...(launched.failure ? { failure: launched.failure } : {}),
-          };
-          if ("signal" in launched) {
-            await end("unknown", removed);
-            return { state: "unknown", ...removed };
-          }
-          recorded = true;
-          await ready.journal
-            .append({ kind: "completed", request, exitCode: launched.exitCode, ...removed })
-            .catch(() => {
-              // The effect happened; the next open reads this use as unknown, which is honest.
-            });
-          return { exitCode: launched.exitCode, ...removed };
-        } finally {
-          for (const value of Object.values(values)) value.fill(0);
-        }
-      },
+        }),
       dispose: async (ended) => {
         this.described.delete(request);
         this.forTaskRecords.delete(request);

@@ -106,6 +106,87 @@ export const HOME_UPDATE_STEPS = [
 ] as const;
 export type HomeUpdateStep = (typeof HOME_UPDATE_STEPS)[number];
 
+const restartCommitSchema = z.string().regex(/^[0-9a-f]{40}$/);
+
+/**
+ * The contract change that adds Restart to latest: a view confirms once, and
+ * the home builds its own local main and restarts to it with nobody watching
+ * (`home-restart-to-latest.md`). Only a build of the fork has it (FORK.md).
+ */
+export const HOME_RESTART = "home-restart-to-latest";
+
+/**
+ * Where a confirmed restart stands, an open list: a view that meets a word it
+ * does not know shows the two commits alone.
+ * - `building`: the home builds the confirmed commit; `percent` says how far.
+ * - `waiting`: it is built, and the restart waits for `waitingFor`.
+ * - `saving`: running work is being saved, and the restart follows.
+ * - `restarting`: the installer has the build; nothing can be cancelled now.
+ * - `done`: the home runs the confirmed commit, and its start there is done.
+ * - `failed`: nothing was installed; `problem` says why.
+ * - `rolled-back`: the new version did not start, and the one before is back.
+ * - `cancelled`: a person let it go before the installer had it.
+ */
+export const HOME_RESTART_STATES = [
+  "building",
+  "waiting",
+  "saving",
+  "restarting",
+  "done",
+  "failed",
+  "rolled-back",
+  "cancelled",
+] as const;
+export type HomeRestartState = (typeof HOME_RESTART_STATES)[number];
+
+/** Waits a view lets the person cancel, by `inf:home-update:later`. */
+export const HOME_RESTART_CANCELS: readonly HomeRestartState[] = ["building", "waiting", "saving"];
+
+const homeStopsSchema = z.object({
+  /** Each task whose running work the save would wait for. */
+  tasks: z.array(z.string()),
+  /** How many background jobs the restart would stop. */
+  jobs: z.number().int().nonnegative(),
+  /**
+   * Whose background jobs the restart would stop: each task's title and how
+   * many it runs, never the commands. Absent from an older home, which says
+   * only the count.
+   */
+  jobsBy: z
+    .array(z.object({ task: z.string().max(400), jobs: z.number().int().positive() }))
+    .max(HOME_STOPS_MAX)
+    .optional(),
+});
+
+/** One confirmed restart, as the home keeps it across the restart itself. */
+export const homeRestartRunSchema = z.object({
+  id: z.string().min(1).max(64),
+  /** The one commit the person confirmed; nothing else is ever installed for it. */
+  target: restartCommitSchema,
+  /** One of `HOME_RESTART_STATES`, read as an open list. */
+  state: z.string().max(32),
+  percent: z.number().min(0).max(100).optional(),
+  /** The work it waits for, by title. */
+  waitingFor: z.array(z.string()).max(HOME_STOPS_MAX).optional(),
+  /** The home's words for why nothing was installed. */
+  problem: z.string().max(4000).optional(),
+  /** When it moved to this state, in milliseconds since the epoch. */
+  at: z.number(),
+});
+export type HomeRestartRun = z.infer<typeof homeRestartRunSchema>;
+
+export const homeRestartSchema = z.object({
+  /** The commit the home runs, whole. */
+  running: restartCommitSchema,
+  /** Its local main as last read, whole; null when it could not be read. */
+  main: restartCommitSchema.nullable(),
+  /** Main is past the running commit, so there is something to restart to. */
+  ahead: z.boolean(),
+  /** The restart under way, or the last one while its end is still news. */
+  run: homeRestartRunSchema.optional(),
+});
+export type HomeRestart = z.infer<typeof homeRestartSchema>;
+
 export const homeUpdateSchema = z.object({
   /** The Infinitary version the home runs. */
   version: z.string(),
@@ -119,21 +200,7 @@ export const homeUpdateSchema = z.object({
   /** Saving: each task whose running work the update waits for. Resuming: each not started again. */
   waitingFor: z.array(z.string()),
   /** What an update would stop on the home now, for the view to confirm against. */
-  stops: z.object({
-    /** Each task whose running work the save would wait for. */
-    tasks: z.array(z.string()),
-    /** How many background jobs the restart would stop. */
-    jobs: z.number().int().nonnegative(),
-    /**
-     * Whose background jobs the restart would stop: each task's title and how
-     * many it runs, never the commands. Absent from an older home, which says
-     * only the count.
-     */
-    jobsBy: z
-      .array(z.object({ task: z.string().max(400), jobs: z.number().int().positive() }))
-      .max(HOME_STOPS_MAX)
-      .optional(),
-  }),
+  stops: homeStopsSchema,
   /** The home's own words for why it cannot update from here, or what went wrong. */
   problem: z.string().nullable(),
   /** Saving: when the save's limit passes and what still runs is cut, in milliseconds since the epoch. */
@@ -160,8 +227,52 @@ export const homeUpdateSchema = z.object({
   channelChoice: z.boolean().optional(),
   /** Every computer that follows the home's version, phones never among them; absent from an older home. */
   followers: z.array(homeFollowerSchema).max(HOME_FOLLOWERS_MAX).optional(),
+  /** Restart to latest, where the home's copy offers it (`home-restart-to-latest.md`). */
+  restart: homeRestartSchema.optional(),
 });
 export type HomeUpdate = z.infer<typeof homeUpdateSchema>;
+
+/**
+ * What one confirmation covers, minted by the home for the view that asked:
+ * this commit, the background jobs running now, and nothing after
+ * `expiresAt`. It changes nothing on the home.
+ */
+export const homeRestartOfferSchema = z.object({
+  home: homeUpdateSchema,
+  offer: z
+    .object({
+      id: z.string().min(1).max(64),
+      target: restartCommitSchema,
+      running: restartCommitSchema,
+      /** The commit is built already, so only the save and the restart remain. */
+      built: z.boolean(),
+      stops: homeStopsSchema,
+      expiresAt: z.number(),
+      /** How long the home waits for running work before it installs nothing. */
+      waitMinutes: z.number().int().positive(),
+    })
+    .nullable(),
+  /** Why there is no offer, in the home's words. */
+  problem: z.string().nullable(),
+});
+export type HomeRestartOffer = z.infer<typeof homeRestartOfferSchema>;
+
+/** The person's one confirmation: the offer they saw, with both commits it named. */
+export const homeRestartRequestSchema = z.strictObject({
+  offer: z.string().min(1).max(64),
+  target: restartCommitSchema,
+  running: restartCommitSchema,
+});
+export type HomeRestartRequest = z.infer<typeof homeRestartRequestSchema>;
+
+export const homeRestartAnswerSchema = z.object({
+  home: homeUpdateSchema,
+  /** The home took this confirmation, now or when it was first sent. */
+  started: z.boolean(),
+  /** Why it did not, in the home's words. */
+  problem: z.string().nullable(),
+});
+export type HomeRestartAnswer = z.infer<typeof homeRestartAnswerSchema>;
 
 export type HomeUpdateStops = HomeUpdate["stops"];
 
@@ -228,3 +339,7 @@ export const HOME_UPDATE_LATER = "inf:home-update:later";
 export const HOME_UPDATE_CHECK = "inf:home-update:check";
 /** Sets the home's update channel (`home-update-check.md`). */
 export const HOME_UPDATE_CHANNEL = "inf:home-update:channel";
+/** What one confirmation of Restart to latest would cover (`home-restart-to-latest.md`). */
+export const HOME_RESTART_OFFER = "inf:home-update:restart-offer";
+/** The person's one confirmation of that offer (`home-restart-to-latest.md`). */
+export const HOME_RESTART_START = "inf:home-update:restart";

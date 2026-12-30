@@ -472,6 +472,14 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "consent",
     "The captain's own Check for updates of the first mate's computer from another computer, the first step of its Update; a model cannot press it",
   ],
+  "inf:home-update:restart-offer": [
+    "consent",
+    "The captain's own Restart to latest on a paired phone, which reads what its confirmation would cover; a model cannot press it",
+  ],
+  "inf:home-update:restart": [
+    "consent",
+    "The captain's one confirmation, on a paired phone, of a restart to one named commit; a model cannot grant it, and it grants no later one",
+  ],
   "inf:home-update:channel": [
     "consent",
     "The captain's own Update channel choice for the first mate's computer from another computer, which every computer then follows; a model cannot choose it",

@@ -10,7 +10,11 @@ extension ReadOnlySession {
 
     /// Update, Update later and Check for updates of the computer's own update, with no arguments: the other changes a
     /// reading-only phone sends, the shape the computer's `READ_ONLY_ASKS` lets through (src/shared/contractFeatures.ts).
+    /// Restart to latest is the same way out: what it covers, and its one confirmation.
     static func homeUpdateAsk(_ channel: String, _ args: [Any]) -> Bool {
-        args.isEmpty && [PhoneRequest.homeUpdateInstall, .homeUpdateLater, .homeUpdateCheck].map(\.rawValue).contains(channel)
+        if channel == PhoneRequest.homeRestart.rawValue {
+            return args.count == 1 && (args[0] as? [String: String]).map { Set($0.keys) } == ["offer", "target", "running"]
+        }
+        return args.isEmpty && [PhoneRequest.homeUpdateInstall, .homeUpdateLater, .homeUpdateCheck, .homeRestartOffer].map(\.rawValue).contains(channel)
     }
 }

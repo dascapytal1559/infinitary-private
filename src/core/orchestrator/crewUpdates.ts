@@ -13,11 +13,19 @@ import type { RestartWatch } from "./restartWatch";
  * its limit (`UPDATE_SAVE_LIMIT_MS`) it cuts what still runs and is `saved`.
  */
 export type UpdateSaveOutcome = Exclude<UpdateStopsOutcome, "limit">;
+/** A save that may cut nothing (`cuts: false`) ends `busy` when a turn's work could not stop by itself. */
+export type UncutSaveOutcome = UpdateSaveOutcome | "busy";
 /**
  * How a computer's pause for its update ended (`pauseForUpdate`); its limit
  * is counted by the update that asked it (`Computers.saveWork`).
  */
 type PauseOutcome = "saved" | "withdrawn";
+
+type UpdateSaveOptions = {
+  signal?: AbortSignal;
+  waiting?: (tasks: string[]) => void;
+  limitMs?: number;
+};
 
 /** One turn this computer's own update stops (`stopForUpdate`). */
 type UpdateTurn = {
@@ -81,8 +89,13 @@ type LocalUpdate = {
   saved: boolean;
   /** Past the save's limit: each turn it stops is cut at once, rather than waited for. */
   now: boolean;
+  /**
+   * Set for a save that cuts nothing: lets the save go because a turn runs
+   * on a session that cannot hold its calls.
+   */
+  cannotStop?: AbortController;
   /** The save under way, which a second ask joins. */
-  saving: Promise<UpdateSaveOutcome>;
+  saving: Promise<UncutSaveOutcome>;
 };
 
 /**
@@ -419,6 +432,18 @@ export class CrewUpdates {
       .map((task) => task.title);
   }
 
+  /**
+   * Each task running a turn here on a session that cannot hold its calls,
+   * by its title: stopping it for an update would cut the call it runs.
+   */
+  cannotStopHere(): string[] {
+    return [...this.host.runtimes()]
+      .filter(
+        (task) => task.turn.running && this.heldForUpdate(task.id) && !task.session?.stopSafely,
+      )
+      .map((task) => task.title);
+  }
+
   /** A turn began while its computer is being updated: it stops too. */
   turnBegan(task: TaskRuntime): void {
     const update = this.updating.get(this.host.machineOf(task.id));
@@ -739,11 +764,18 @@ export class CrewUpdates {
    * `saved` with their rows kept. A second ask joins the
    * first. Turns on other computers go on there, and an idle or paused task
    * is left as it is.
+   *
+   * With `cuts: false`, for an update nobody is watching
+   * (../update/restartToLatest.ts), nothing is ever cut: a save past its
+   * limit, or one that meets a turn whose session cannot hold its calls,
+   * lets every turn go on and resolves `busy`. It joins no other save, which
+   * may cut.
    */
-  saveForUpdate(
-    options: { signal?: AbortSignal; waiting?: (tasks: string[]) => void; limitMs?: number } = {},
-  ): Promise<UpdateSaveOutcome> {
-    if (this.localUpdate) return this.localUpdate.saving;
+  saveForUpdate(options?: UpdateSaveOptions & { cuts?: true }): Promise<UpdateSaveOutcome>;
+  saveForUpdate(options: UpdateSaveOptions & { cuts?: boolean }): Promise<UncutSaveOutcome>;
+  saveForUpdate(options: UpdateSaveOptions & { cuts?: boolean } = {}): Promise<UncutSaveOutcome> {
+    const cuts = options.cuts !== false;
+    if (this.localUpdate) return cuts ? this.localUpdate.saving : Promise.resolve("busy");
     if (this.host.disposed()) return Promise.resolve("saved");
     const turns = new Map<string, UpdateTurn>();
     const report = () =>
@@ -756,6 +788,7 @@ export class CrewUpdates {
       report,
       saved: false,
       now: false,
+      ...(cuts ? {} : { cannotStop: new AbortController() }),
       saving: Promise.resolve("saved"),
     };
     this.localUpdate = update;
@@ -776,9 +809,13 @@ export class CrewUpdates {
    */
   private async saveTurns(
     update: LocalUpdate,
-    signal: AbortSignal | undefined,
+    asked: AbortSignal | undefined,
     limitMs: number,
-  ): Promise<UpdateSaveOutcome> {
+  ): Promise<UncutSaveOutcome> {
+    const { cannotStop } = update;
+    const signal = cannotStop
+      ? AbortSignal.any([cannotStop.signal, ...(asked ? [asked] : [])])
+      : asked;
     const settle = (ms: number, atLimit: "limit" | "saved") =>
       update.stops.settle({
         current: () => this.localUpdate === update,
@@ -787,6 +824,12 @@ export class CrewUpdates {
         atLimit,
       });
     let outcome = await settle(limitMs, "limit");
+    if (cannotStop && (outcome === "limit" || cannotStop.signal.aborted)) {
+      const held = this.localUpdate === update;
+      if (held) this.releaseUpdate();
+      // Let go from outside first: that is the captain's cancel, never a busy crew.
+      return held && !asked?.aborted ? "busy" : "withdrawn";
+    }
     if (outcome === "limit") {
       update.now = true;
       for (const { task } of update.turns.values())
@@ -831,6 +874,10 @@ export class CrewUpdates {
       !session
     )
       return;
+    if (update.cannotStop && !session.stopSafely) {
+      update.cannotStop.abort();
+      return;
+    }
     const kept = this.undelivered(earlier);
     const look = isQuietTurn(task);
     const row = look

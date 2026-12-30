@@ -15,14 +15,15 @@ import {
 } from "node:fs";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { commit, fork, forkUpdatersEachTest } from "../../../tests/helpers/forkCheckout";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
 import { loadCatalog } from "../releaseNotes/startup";
 import { noteVersion } from "../releaseTracking";
 import { readSelfSource } from "../selfSource/resolve";
 import { git } from "../workspace/git";
-import { readForkBuild } from "./forkUpdates";
+import { noteForkStarted, readForkBuild } from "./forkUpdates";
 
 // The captain's report that the app closed for its update and did not reopen,
 // and the fix they approved: the way back holds no working copies, the app
@@ -383,6 +384,140 @@ fi`);
         .map((name) => join(data, name, "Infinitary.app/Contents/Resources/fork-build.json"))
         .map((file) => JSON.parse(readFileSync(file, "utf8")).commit);
       expect(commits).toEqual([older, installed]);
+    });
+  },
+);
+
+/**
+ * The real updater over the real installer: each commit's own go-live script
+ * makes a stand-in app, and installs it with this repository's script, whose
+ * `codesign`, `launchctl` and `open` are stood in.
+ */
+async function restartsToLatest(startSeconds: number) {
+  const bin = scratchDir("go-live-tools-");
+  program(join(bin, "codesign"), "exit 0");
+  program(join(bin, "launchctl"), "exit 1");
+  const script = `#!/bin/bash
+if [ "$1" = --build-only ]; then
+  repo=$3
+  while [ $# -gt 0 ]; do [ "$1" = --into ] && into=$2; shift; done
+  contents="$into/Infinitary.app/Contents"
+  mkdir -p "$contents/Resources"
+  basename "$into" >"$contents/version"
+  printf '{"commit":"%s","repo":"%s","installPath":"%s"}' "$(basename "$into")" "$repo" "$FORK_INSTALL_PATH" \
+    >"$contents/Resources/fork-build.json"
+  exit
+fi
+# Unset, the installer would take the app and the data of whoever runs this test.
+: "\${FORK_INSTALL_PATH:?}" "\${FORK_DATA_DIR:?}"
+export PATH="${bin}:/usr/bin:/bin:/usr/sbin:/sbin"
+export FORK_RUN_LABEL=inf.test.go-live FORK_START_SECONDS=${startSeconds}
+exec bash "${SCRIPT}" "$@"
+`;
+  const f = await fork(
+    { restartWork: { turns: () => [], cannotStop: () => [], atRisk: () => [] } },
+    { script },
+  );
+  const version = join(f.installPath, "Contents", "version");
+  const record = join(f.dataDir, "firstmate.db");
+  mkdirSync(join(f.installPath, "Contents"), { recursive: true });
+  writeFileSync(version, `${f.installed}\n`);
+  mkdirSync(f.dataDir);
+  writeFileSync(record, "old record");
+  const opened = join(bin, "opened");
+  program(join(bin, "open"), `cat "$2/Contents/version" >>"${opened}"`);
+
+  const next = await commit(f.repo, { script }, "next");
+  const app = f.start();
+  /** One confirmation from a phone, and nothing more from it; ends once the installer opened the new build. */
+  const confirm = async () => {
+    const { offer } = (await app.toLatest?.offer()) ?? {};
+    if (!offer) throw new Error("nothing was offered");
+    const { id, target, running } = offer;
+    expect(app.toLatest?.start({ offer: id, target, running }, "Pocket phone").started).toBe(true);
+    // The installer stops the app before it opens the new build; this one runs in the test itself.
+    await vi.waitFor(() => expect(existsSync(opened)).toBe(true), {
+      timeout: 20_000,
+      interval: 50,
+    });
+    app.dispose();
+  };
+  const opens = (commits: string[]) =>
+    vi.waitFor(() => expect(readFileSync(opened, "utf8").trim().split("\n")).toEqual(commits), {
+      timeout: 20_000,
+      interval: 50,
+    });
+  /** The app in place, past the end of its own start, as `src/main/app.ts` says it. */
+  const startDone = () =>
+    noteForkStarted({
+      packaged: true,
+      resourcesDir: join(f.installPath, "Contents", "Resources"),
+      userDataDir: f.dataDir,
+    });
+  return { ...f, next, bin, record, opened, confirm, opens, startDone, version };
+}
+
+// The person's ask: "I just want the ability to be able to remotely command a
+// restart to the latest so Infinitary can be up to date by the time I get to
+// the desk." What the phone reads afterwards comes from the app that opened
+// the saved data, whichever build that is.
+describe.runIf(process.platform === "darwin")(
+  "Restart to latest through the installer",
+  { timeout: 60_000 },
+  () => {
+    forkUpdatersEachTest();
+
+    it("puts the confirmed commit in place, and says so once that build's start is done", async () => {
+      const f = await restartsToLatest(20);
+      await f.confirm();
+      await f.opens([f.next]);
+
+      const updated = f.start(undefined, f.next);
+
+      // The installer still waits for the new build's word, so nothing says done yet.
+      expect(updated.toLatest?.state().run?.state).toBe("restarting");
+      await f.startDone();
+      await vi.waitFor(() => expect(updated.toLatest?.state().run?.state).toBe("done"), {
+        timeout: 10_000,
+      });
+      expect(updated.toLatest?.state()).toMatchObject({ running: f.next, run: { target: f.next } });
+      expect(readFileSync(f.version, "utf8").trim()).toBe(f.next);
+      expect(readFileSync(f.record, "utf8")).toBe("old record");
+    });
+
+    it("puts the old build and its data back when the new one's start never ends, and says that", async () => {
+      const f = await restartsToLatest(2);
+      const read = join(f.bin, "read");
+      // The new build keeps the record and changes it, and the installer's wait for its word
+      // begins once the test has read what its updater says meanwhile.
+      program(
+        join(f.bin, "open"),
+        `cat "$2/Contents/version" >>"${f.opened}"
+if [ "$(cat "$2/Contents/version")" = ${f.next} ]; then
+  mkdir -p "${f.dataDir}/before-source-run"
+  cp "${f.record}" "${f.dataDir}/before-source-run/firstmate.db"
+  echo migrated >"${f.record}"
+  for _ in $(seq 200); do [ -f "${read}" ] && break; sleep 0.1; done
+fi`,
+      );
+      await f.confirm();
+      const failing = f.start(undefined, f.next);
+      expect(failing.toLatest?.state().run?.state).toBe("restarting");
+      failing.dispose();
+      writeFileSync(read, "");
+      await f.opens([f.next, f.installed]);
+
+      const back = f.start();
+
+      await vi.waitFor(() => expect(back.toLatest?.state().run?.state).toBe("rolled-back"), {
+        timeout: 10_000,
+      });
+      expect(back.toLatest?.state()).toMatchObject({
+        running: f.installed,
+        run: { target: f.next },
+      });
+      expect(readFileSync(f.version, "utf8").trim()).toBe(f.installed);
+      expect(readFileSync(f.record, "utf8")).toBe("old record");
     });
   },
 );

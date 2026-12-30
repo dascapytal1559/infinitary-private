@@ -61,8 +61,14 @@ export function startHomeAwake(options: {
   crewWork: () => (string | null)[];
   /** Background work started or ended, which no task write tells. */
   backgroundMoved: () => void;
+  /**
+   * What says whether this computer builds and installs an update someone confirmed from afar
+   * (../update/restartToLatest.ts). The updater starts after this, once the crew it saves is wired.
+   */
+  followUpdate: (underWay: () => boolean) => void;
   stop: () => void;
 } {
+  let updating = () => false;
   const here = options.host.awake ? new AwakeHold(options.host.awake, options.changed) : undefined;
   const choices = new AwakeChoices({
     models: options.models,
@@ -92,7 +98,7 @@ export function startHomeAwake(options: {
   });
   const following = followWorkingComputers(
     {
-      devices: () => crewWorkDevices(options),
+      devices: () => [...crewWorkDevices(options), ...(updating() ? [null] : [])],
       onChange: (listener) => options.tasks.onChange(listener),
     },
     (computerId, working) => choices.setWorking(computerId, working),
@@ -101,6 +107,9 @@ export function startHomeAwake(options: {
     line: (computerId) => choices.line(computerId),
     crewWork: () => crewWorkDevices(options),
     backgroundMoved: following.read,
+    followUpdate: (underWay) => {
+      updating = underWay;
+    },
     stop: () => {
       following.stop();
       choices.dispose();

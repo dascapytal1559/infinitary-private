@@ -67,6 +67,8 @@ const requests = {
   homeUpdate: "inf:home-update:status", homeUpdateInstall: "inf:home-update:install", homeUpdateLater: "inf:home-update:later",
   // INF-14651's plan, part 2: Check for updates reads the computer's release source now (`home-update-check.md`).
   homeUpdateCheck: "inf:home-update:check",
+  // Restart to latest: what one confirmation covers, and that confirmation (`home-restart-to-latest.md`).
+  homeRestartOffer: "inf:home-update:restart-offer", homeRestart: "inf:home-update:restart",
   // INF-623: the programs the crew runs on every computer, and Update for their newer releases (`program-updates.md`).
   programUpdates: "inf:program-updates:status", programUpdatesUpdate: "inf:program-updates:update",
   // INF-4794: the phone hands its computer where its cards are pushed, or null to stop (docs/phone-push.md).
@@ -428,9 +430,10 @@ try {
   const groupEnum = `\npublic enum PhoneTaskGroup: String, CaseIterable, Sendable {\n    case ${NOW_GROUPS.join(", ")}\n    public var title: String {\n        switch self {\n${NOW_GROUPS.map((group) => `        case .${group}: ${capitalized(NOW_GROUP_TITLES[group])}`).join("\n")}\n        }\n    }\n    public static func reading(status: String, work: Bool, required: Bool, waiting: Bool, starting: Bool, onRequest: Bool, minimized: Bool = false, backlog: Bool = false, handed: Bool = false, held: Bool = false, putOff: Bool = false) -> Self? {\n        guard let state = ${JSON.stringify(statuses)}.firstIndex(of: status) else { return nil }\n        let bits = (putOff ? 512 : 0) + (held ? 256 : 0) + (handed ? 128 : 0) + (backlog ? 64 : 0) + (minimized ? 32 : 0) + (work ? 16 : 0) + (required ? 8 : 0) + (waiting ? 4 : 0) + (starting ? 2 : 0) + (onRequest ? 1 : 0)\n        return readings[state * 1024 + bits]\n    }\n    private static let readings: [Self?] = [\n${groupRows}\n    ]\n}\n`;
   // A phone reads the scene from a home on this major or later without its change name.
   const { CARD_SEEN_UPDATE_SINCE, FOLDED_INTO_16_SINCE, HOME_UPDATE_FOLDED, MESSAGES_WHILE_READING, PHONE_DIAGNOSTICS_SINCE, SCENE_OBSERVATIONS_SINCE } = await runner.import<typeof import("../src/shared/contractFeatures.ts")>(join(REPO_ROOT, "src/shared/contractFeatures.ts"));
-  const { HOME_UPDATE, HOME_UPDATE_CHECKS } = await runner.import<typeof import("../src/shared/homeUpdate.ts")>(join(REPO_ROOT, "src/shared/homeUpdate.ts"));
+  const { HOME_RESTART, HOME_RESTART_CANCELS, HOME_UPDATE, HOME_UPDATE_CHECKS } = await runner.import<typeof import("../src/shared/homeUpdate.ts")>(join(REPO_ROOT, "src/shared/homeUpdate.ts"));
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${HOME_UPDATE}.md`))) throw new Error(`No contract change ${HOME_UPDATE}`);
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${HOME_UPDATE_CHECKS}.md`))) throw new Error(`No contract change ${HOME_UPDATE_CHECKS}`);
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${HOME_RESTART}.md`))) throw new Error(`No contract change ${HOME_RESTART}`);
   const { UPDATE_SAVE_LIMIT_MS } = await runner.import<typeof import("../src/shared/workUpdate.ts")>(join(REPO_ROOT, "src/shared/workUpdate.ts"));
   // A line in the Mac's own words names that Mac where it says this computer (docs/view.md, "The first mate's own words").
   // The welcome card's title in the phone's language, as the Mac's `wordedTitle` (src/shared/welcome.ts): its body's
@@ -519,6 +522,8 @@ public enum PhoneContract {
     public static let homeUpdate = ${JSON.stringify(HOME_UPDATE)}
     public static let homeUpdateFolded = ${HOME_UPDATE_FOLDED}
     public static let homeUpdateChecks = ${JSON.stringify(HOME_UPDATE_CHECKS)}
+    public static let homeRestart = ${JSON.stringify(HOME_RESTART)}
+    public static let homeRestartCancels = ${JSON.stringify(HOME_RESTART_CANCELS)}
     public static let homeUpdateSaveMinutes = ${UPDATE_SAVE_LIMIT_MS / 60_000}
     public static let callsOffered = ${JSON.stringify(callsOfferedChange)}
     public static let liveVoiceSources = ${JSON.stringify(liveVoiceSourcesChange)}

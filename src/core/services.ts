@@ -1243,7 +1243,20 @@ async function buildServices(
     repos,
   });
   const tagging = startTaskTagger({ ...decisionUses, broadcastEvent });
-  const updateChecker = startHomeUpdateChecker({ host, supervisor, policy });
+  const updateChecker = startHomeUpdateChecker({
+    host,
+    policy,
+    crew: {
+      supervisor,
+      jobs,
+      jobEnds,
+      // The first mate reads what this checker knows, so it starts just after it.
+      firstmate: { isBusy: () => firstmate.isBusy() },
+      secrets,
+      tasks,
+      awake,
+    },
+  });
   // The first mate's allowance line names every computer's accounts; the port is built after it.
   const firstmate = startHomeFirstmate({
     step,
