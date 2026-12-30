@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openDatabase } from "@core/storage/db";
@@ -16,6 +16,7 @@ import {
   parseArgs,
   summarize,
 } from "../scripts/measure-session-footprint.ts";
+import { packSession } from "./helpers/packedSession";
 import { scratchDir } from "./helpers/scratchDirs";
 
 /**
@@ -394,6 +395,7 @@ describe("measure-session-footprint (task-system P5)", () => {
     expect(report.totals.bytes).toBe(4 * file.bytes + report.singletons.firstmate.bytes);
     expect(report.singletons.firstmate.classes.compaction).toBe("earlier: meter work".length);
     expect(report.singletons.supervision.files).toBe(0);
+    expect(report.totals.diskBytes).toBe(report.totals.bytes);
 
     expect(report.crewmates.map((c) => [c.taskId, c.status, c.closedDays])).toEqual([
       ["live1", "active", null],
@@ -434,6 +436,13 @@ describe("measure-session-footprint (task-system P5)", () => {
     expect(text).toContain("candidates (closed >= 30 days): 1 tasks");
     expect(text).toContain("nothing was changed");
     expect(text).not.toContain("flaky meter");
+
+    // INF-1547: a compressed conversation counts the same words in less of the disk, and stays as it is.
+    const packed = packSession(join(dir, "crewmates", "old1", "sessions", "session.jsonl"));
+    const later = measureSessionFootprint({ userDataDir: dir, olderThanDays: 30, now: NOW });
+    const diskBytes = report.totals.bytes - file.bytes + statSync(packed).size;
+    expect(later.totals).toEqual({ ...report.totals, diskBytes });
+    expect(diskBytes).toBeLessThan(report.totals.bytes);
   });
 
   it("runs without a database and reports statuses unknown", () => {

@@ -3,7 +3,7 @@ import type { LoadRun } from "@shared/load";
 import type { TaskTime, TaskTimeSpan } from "@shared/taskTime";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import { takeOwnTurn } from "../ownTurns";
-import { type AppPaths, crewmateCardPicturesDir } from "../paths";
+import { type AppPaths, crewmateCardPicturesDir, crewmateSessionsDir } from "../paths";
 import { readKeptValidationEvidence } from "../pi/validationEvidence";
 import type { ComputerLoads } from "../placed/computerLoads";
 import type { RecordReader } from "../recordReads/recordReader";
@@ -13,6 +13,7 @@ import { servedSlots } from "../routing/router";
 import { taskCardRowsWithHolds } from "../storage/cardHolds";
 import type { CardStore } from "../storage/cardStore";
 import type { DecisionStore } from "../storage/decisionStore";
+import { unpackSessionsAhead } from "../storage/packedSessions";
 import type { SettingsStore } from "../storage/settingsStore";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -183,6 +184,7 @@ export function startHomeTaskProtocol({
     browser: (taskId) => late.browser?.(taskId),
     browserDisabled: (taskId) => late.browserDisabled?.(taskId) === true,
     sessionsAhead: async (record, turns) => {
+      await unpackSessionsAhead(crewmateSessionsDir(paths, record.id));
       await inTurns(crewActions.ahead(record), turns);
       // Never `ahead`, which leaves the followers unread: a live session that grew before the
       // page's `of` would then be parsed whole on one turn.
@@ -228,6 +230,7 @@ export function startHomeTaskProtocol({
     taskReads: {
       taskTime: (record, read) => timeOf(record, read?.events, undefined, read?.turns),
       taskAhead: async (record) => {
+        await unpackSessionsAhead(crewmateSessionsDir(paths, record.id));
         const [turns] = await Promise.all([
           crewTurns.ahead(record),
           // The row reads the same rows itself, so a failure costs only its disk waits.

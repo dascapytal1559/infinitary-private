@@ -35,6 +35,7 @@ import {
   isDevObserveEnabled,
   OBSERVE_DISABLED_MESSAGE,
 } from "../src/core/observe/gate.ts";
+import { plainPathsIn, standingForm } from "../src/core/storage/packedSessions.ts";
 import {
   sessionDialectAt,
   sessionFilesIn,
@@ -135,7 +136,10 @@ export function discoverSources(input: SourceInput): ReplaySources {
   const crewmateFiles: Record<string, string[]> = {};
   if (crewmatesDir && existsSync(crewmatesDir)) {
     for (const alias of readdirSync(crewmatesDir).sort()) {
-      const files = sessionFilesIn(join(crewmatesDir, alias, "sessions"));
+      const dir = join(crewmatesDir, alias, "sessions");
+      // Listing writes compressed files back, so a task that wrote nothing since the window opened is passed over first.
+      if (window && !wroteSince(dir, window.from ?? 0)) continue;
+      const files = sessionFilesIn(dir);
       if (files.length === 0) continue;
       if (window && !hasMessageInWindow(files, window)) continue;
       crewmateFiles[alias] = files;
@@ -164,6 +168,10 @@ export function discoverSources(input: SourceInput): ReplaySources {
     approvalLabels:
       input.approvalLabels === undefined ? APPROVAL_LABELS_PATH : input.approvalLabels,
   };
+}
+
+function wroteSince(dir: string, since: number): boolean {
+  return plainPathsIn(dir).some((path) => statSync(standingForm(path) ?? path).mtimeMs >= since);
 }
 
 /** Every subdirectory of a fixtures root that holds a recording is one session. */

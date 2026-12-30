@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { HERE, PLACE_SAID } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
@@ -13,6 +13,8 @@ import {
 } from "../../../tests/helpers/computerMoveHome";
 import { fakeCrewTimersEachTest } from "../../../tests/helpers/crewHarness";
 import { deferred } from "../../../tests/helpers/deferred";
+import { packSession } from "../../../tests/helpers/packedSession";
+import { crewmateSessionsDir } from "../paths";
 import type { TaskRecord } from "../storage/taskRecords";
 import { git } from "../workspace/git";
 import { CONTEXT_CONTINUE_TEXT } from "./crewRenewals";
@@ -519,6 +521,22 @@ describe("a started task moves to another computer (INF-1713, real git)", {
     await vi.waitFor(() => expect(heard()).toContain('stop "the dev server" ran.'), REAL_GIT_WAIT);
     expect(heard()).toContain("or in your container or virtual machine there before it goes");
     await h.supervisor.disposeAll();
+  });
+
+  // INF-1547: a reopened task's conversation may still stand compressed, and that computer may read only plain ones.
+  it("carries a conversation kept compressed here as the plain file it was", async () => {
+    const h = await startedHere();
+    const sessions = crewmateSessionsDir(h.paths, h.taskId);
+    mkdirSync(sessions, { recursive: true });
+    writeFileSync(join(sessions, "earlier.jsonl"), '{"type":"session","id":"earlier"}\n');
+    packSession(join(sessions, "earlier.jsonl"));
+    await h.supervisor.moves.requestComputerMove(h.taskId, "Kun's Mac mini", "captain");
+    h.crewmate.finishPrompt();
+    await vi.waitFor(() => expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI), REAL_GIT_WAIT);
+    expect(readdirSync(join(h.there, "sessions"))).toEqual(["earlier.jsonl"]);
+    expect(readFileSync(join(h.there, "sessions", "earlier.jsonl"), "utf8")).toBe(
+      '{"type":"session","id":"earlier"}\n',
+    );
   });
 
   it("carries the ignored files the move names to keep", async () => {

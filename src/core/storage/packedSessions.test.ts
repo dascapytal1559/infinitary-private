@@ -1,0 +1,100 @@
+import {
+  chmodSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
+import { basename, join } from "node:path";
+import { constants, zstdDecompressSync } from "node:zlib";
+import { describe, expect, it } from "vitest";
+import { packSession } from "../../../tests/helpers/packedSession";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { plainPathsIn, unpackSessionsAhead } from "./packedSessions";
+import { jsonlFilesIn, sessionFilesIn } from "./sessionReader";
+
+/**
+ * The approved part's goal (INF-1547): every word of every conversation is
+ * kept in less of the disk, and every reader opens a file in either form.
+ */
+
+const RECORDED = join(
+  import.meta.dirname,
+  "../../../tests/fixtures/replay/handoff-approval/crewmates/8c300001/sessions",
+);
+const NAME = "8c300001-235a-429d-a3ec-f812f73b4e00.jsonl";
+const words = readFileSync(join(RECORDED, NAME));
+
+/** A closed task's sessions folder holding a recorded conversation and its sidecar, written days ago. */
+function closedSessions() {
+  const dir = join(scratchDir("packed-sessions-"), "sessions");
+  mkdirSync(dir);
+  for (const name of readdirSync(RECORDED)) {
+    copyFileSync(join(RECORDED, name), join(dir, name));
+    chmodSync(join(dir, name), 0o600);
+    utimesSync(join(dir, name), 1_744_016_500, 1_744_016_500);
+  }
+  return { dir, file: join(dir, NAME) };
+}
+
+describe("a closed task's compressed conversation", () => {
+  it("is a standard file of the same bytes that Node's own reader opens with a 128 MB window", () => {
+    const { file } = closedSessions();
+    const packed = packSession(file);
+    expect(basename(packed)).toBe(`${NAME}.zst`);
+    expect(statSync(packed).size).toBeLessThan(words.length / 2);
+    const read = zstdDecompressSync(readFileSync(packed), {
+      params: { [constants.ZSTD_d_windowLogMax]: 27 },
+    });
+    expect(read.equals(words)).toBe(true);
+  });
+
+  it.each([
+    ["listed", (dir: string) => Promise.resolve(void jsonlFilesIn(dir))],
+    ["read ahead", unpackSessionsAhead],
+  ])("comes back as it was when its folder is %s, dates and rights included", async (_, read) => {
+    const { dir, file } = closedSessions();
+    const names = readdirSync(dir).sort();
+    for (const path of plainPathsIn(dir)) packSession(path);
+    await read(dir);
+    expect(readdirSync(dir).sort()).toEqual(names);
+    expect(readFileSync(file).equals(words)).toBe(true);
+    const { mtimeMs, mode } = statSync(file);
+    expect({ mtimeMs, mode: mode & 0o777 }).toEqual({ mtimeMs: 1_744_016_500_000, mode: 0o600 });
+    // Its sidecar is still told from the conversation.
+    expect(sessionFilesIn(dir)).toEqual([file]);
+  });
+
+  it("is named by its plain path in a pass over many tasks, which writes nothing", () => {
+    const { dir, file } = closedSessions();
+    packSession(file);
+    const names = readdirSync(dir);
+    expect(plainPathsIn(dir)).toContain(file);
+    expect(readdirSync(dir)).toEqual(names);
+  });
+
+  it("never replaces the plain file a reopened task went on in", async () => {
+    const { dir, file } = closedSessions();
+    packSession(file);
+    const more = `${words.toString("utf8")}{"type":"user","message":{"role":"user","content":"One more thing."}}\n`;
+    writeFileSync(file, more);
+    expect(jsonlFilesIn(dir)).toContain(file);
+    await unpackSessionsAhead(dir);
+    expect(readFileSync(file, "utf8")).toBe(more);
+  });
+
+  it("stays on the disk, with no plain file beside it, when it cannot be read back", () => {
+    const { dir, file } = closedSessions();
+    const packed = packSession(file);
+    const damaged = readFileSync(packed);
+    damaged.writeUInt8(damaged.readUInt8(damaged.length - 9) ^ 1, damaged.length - 9);
+    writeFileSync(packed, damaged);
+    expect(() => jsonlFilesIn(dir)).toThrow();
+    expect(existsSync(file)).toBe(false);
+    expect(readFileSync(packed).equals(damaged)).toBe(true);
+  });
+});

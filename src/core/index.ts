@@ -555,6 +555,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       customApiFile.close();
       // A custom connection's catalog fetch stops, so no late write puts its store back.
       const catalog = services.vault.closeCustomCatalog();
+      const conversations = services.stopClosedConversations();
       return Promise.all([
         firstmate,
         crew,
@@ -567,6 +568,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
         panels,
         lineWritten,
         freezeStopped,
+        conversations,
       ])
         .then(() => services.placed.answersWritten())
         .then(() => services.stopGitRoute());

@@ -1,6 +1,7 @@
-import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
+import { packSession } from "../../../tests/helpers/packedSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { appPathsFor, crewmateSessionsDir } from "../paths";
 import { CardStore } from "../storage/cardStore";
@@ -86,5 +87,15 @@ it("reads a close's whole time ahead on a turn of its own, again only once the s
   await tasks.readAheadOfClose("harbour");
   expect(ran.filter((name) => name === "close-ahead")).toHaveLength(2);
   expect(working()).toBe(180_000);
+  stop();
+});
+
+// INF-1547: a day after the close the session stands compressed, and the task's time still counts it.
+it("reads the time ahead of a task whose session is kept compressed", async () => {
+  const { tasks, session, working, stop } = home();
+  packSession(session);
+  await tasks.readAheadOfClose("harbour");
+  expect(existsSync(session)).toBe(true);
+  expect(working()).toBe(120_000);
   stop();
 });

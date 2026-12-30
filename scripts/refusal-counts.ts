@@ -35,10 +35,11 @@
  *   node scripts/refusal-counts.ts --dir /path/to/sessions --all --json
  */
 
-import { type Dirent, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { type Dirent, existsSync, readdirSync, statSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { appToolCommandSpec } from "../src/core/axi/appToolRegistry.ts";
+import { plainNameOf, savedBytes } from "../src/core/storage/packedSessions.ts";
 import { defaultUserDataDir } from "./dispatch-corpus/userData.ts";
 
 const APP_TOOL_PREFIX = "mcp__infinitary__";
@@ -1188,7 +1189,7 @@ export function summarizeRefusals(
 }
 
 /**
- * Collects `.jsonl` session files from task roots (`<root>/<taskId>/sessions/*.jsonl`),
+ * Collects `.jsonl` session files, compressed ones included, from task roots (`<root>/<taskId>/sessions/*.jsonl`),
  * a `sessions/` directory, or a folder holding `.jsonl` files directly, without
  * descending into unrelated task folders (`temp/`, `evidence/`, `staged/`, `antigravity/`).
  */
@@ -1203,7 +1204,7 @@ export function discoverSessionFiles(roots: readonly string[], sinceMs?: number)
       return;
     }
     for (const entry of entries) {
-      if (!entry.isFile() || !entry.name.endsWith(".jsonl")) continue;
+      if (!entry.isFile() || !plainNameOf(entry.name).endsWith(".jsonl")) continue;
       const full = join(dir, entry.name);
       if (sinceMs !== undefined) {
         try {
@@ -1226,7 +1227,7 @@ export function discoverSessionFiles(roots: readonly string[], sinceMs?: number)
     }
     for (const entry of entries) {
       const full = join(root, entry.name);
-      if (entry.isFile() && entry.name.endsWith(".jsonl")) {
+      if (entry.isFile() && plainNameOf(entry.name).endsWith(".jsonl")) {
         if (sinceMs !== undefined) {
           try {
             if (statSync(full).mtimeMs < sinceMs) continue;
@@ -1260,7 +1261,7 @@ export function scanSessionDirectories(
   for (const file of files) {
     let text: string;
     try {
-      text = readFileSync(file, "utf8");
+      text = savedBytes(file).toString("utf8");
     } catch {
       continue;
     }

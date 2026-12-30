@@ -11,6 +11,7 @@ import {
   scanSessionText,
   summarizeRefusals,
 } from "../scripts/refusal-counts.ts";
+import { packSession } from "./helpers/packedSession";
 
 // Intent: INF-9094 part 1 (`docs/agents-reach.md`, "The weekly audit", step 4) —
 // count refused app-tool calls across Claude and Pi crewmate sessions, tracking
@@ -274,6 +275,15 @@ describe("refusal-counts", () => {
     const formatted = formatReport(report);
     expect(formatted).toContain("Top 2 costliest refusals:");
     expect(formatted).toContain("[report] cost=4 refusals=2 tasks=2");
+
+    // INF-1547: a closed task's conversation is kept compressed, and counts the same.
+    packSession(join(claudeDir, "session.jsonl"));
+    expect(
+      scanSessionDirectories([join(root, "crewmates"), join(root, "work", "tasks")], {
+        sinceMs: Date.parse("2026-12-01T00:00:00Z"),
+        top: 10,
+      }),
+    ).toEqual(report);
   });
 
   it("summarizes empty event lists cleanly", () => {

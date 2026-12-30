@@ -2,6 +2,7 @@ import { chmodSync, mkdirSync, readdirSync, rmSync, utimesSync, writeFileSync } 
 import { dirname, join } from "node:path";
 import Database from "better-sqlite3";
 import { beforeEach, describe, expect, it } from "vitest";
+import { packSession } from "../../tests/helpers/packedSession";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { CrewReportFiles, crewStatusReport } from "./crewReportFiles";
 import { initOverflowDir, MESSAGE_EXCERPT_LIMIT } from "./overflow";
@@ -116,6 +117,13 @@ const PLACES: Record<string, (pointer: string) => void> = {
       join(paths.crewmatesDir, "t-footer", "sessions", "agents", "helper.jsonl"),
       answered(pointer),
     ),
+  "closed task's compressed conversation": (pointer) => {
+    // Named by the file it points at, since a compressed file takes no more lines.
+    const named = pointer.slice(-"00000000.txt]".length, -".txt]".length);
+    const session = join(paths.crewmatesDir, "t-closed", "sessions", `${named}.jsonl`);
+    append(session, answered(pointer));
+    packSession(session);
+  },
 };
 
 describe("the files earlier crew status readings wrote", () => {
@@ -136,7 +144,7 @@ describe("the files earlier crew status readings wrote", () => {
     expect(await reportFiles().sweep()).toEqual({
       removed: 2,
       bytes: 2 * REPORT.length,
-      kept: 127,
+      kept: 255,
       refused: 0,
     });
     expect(readdirSync(paths.overflowDir).sort()).toEqual([...kept, ...others].sort());

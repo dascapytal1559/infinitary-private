@@ -6,8 +6,9 @@
  * Each case drives a real CrewSupervisor through the crew harness
  * (tests/helpers/crewHarness.ts) and reads what it answers, the cards and the record.
  */
+
 import { createHash } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { HOME } from "@shared/deviceNames";
 import type { FmEvent } from "@shared/events";
@@ -27,7 +28,9 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import type { FakeSessionOptions } from "../../../tests/helpers/fakeSession";
+import { packSession } from "../../../tests/helpers/packedSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { crewmateSessionsDir } from "../paths";
 import { PI_CONTROL_PROFILE } from "../pi/controlProfile";
 import type { CrewMachines } from "../placed/crewMachines";
 import type { SessionSpec } from "../session/session";
@@ -1731,6 +1734,41 @@ describe("CrewSupervisor", () => {
     expect(note).toMatchObject({ feed: true, data: { undelivered: 1 } });
     expect(note?.text).toContain("also fix the links");
     expect(tasks.get("t-cursor")).toMatchObject({ status: "active", activity: "idle" });
+  });
+
+  // INF-1547: a reopened task goes on as before, though its conversation was compressed a day after its close.
+  it("resumes a conversation kept compressed from its plain file, as it was", async () => {
+    const name = "2026-09-10T08-00-00-000Z_pi.jsonl";
+    const crewmate = fakeCrewmate({ resume: { backend: "pi", sessionFile: name } });
+    const { supervisor, tasks, sessionSpecs, paths } = setup(crewmate);
+    const sessions = crewmateSessionsDir(paths, "t-packed");
+    mkdirSync(sessions, { recursive: true });
+    const sessionFile = join(sessions, name);
+    const words = `${JSON.stringify({ type: "session", version: 3, id: "pi", cwd: "/tmp/wt" })}\n`;
+    writeFileSync(sessionFile, words);
+    packSession(sessionFile);
+    seedTask(tasks, {
+      id: "t-packed",
+      title: "Old task",
+      prompt: "old work",
+      repoDir: "/tmp/repo",
+      worktreeDir: "/tmp/wt",
+      branch: "fm/task-t-packed",
+      sessionFile,
+      status: "idle",
+      createdAt: Date.now(),
+    });
+
+    await supervisor.steer.steerCrewmate("t-packed", "carry on");
+    await tick();
+
+    const shape = sessionSpecs[0]?.shape;
+    expect(shape?.turns === "rolling" && shape.record.resume).toEqual({
+      backend: "pi",
+      sessionFile,
+    });
+    expect(readFileSync(sessionFile, "utf8")).toBe(words);
+    expect(crewmate.promptCalls).toEqual(["carry on"]);
   });
 
   it("restores unresolved cards across restarts", async () => {

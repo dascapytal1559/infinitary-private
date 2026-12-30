@@ -1,10 +1,11 @@
 import { existsSync, lstatSync, readdirSync } from "node:fs";
 import { extname, join } from "node:path";
+import { plainNameOf } from "../storage/packedSessions";
 
 /**
  * The text files a saved conversation is kept in, `.output` the Claude
  * client's from a background command; anything else (a picture) has no words
- * to find.
+ * to find. A conversation kept compressed is one by its plain name.
  */
 const TEXT_FILES = new Set([".jsonl", ".json", ".txt", ".md", ".log", ".output"]);
 
@@ -30,7 +31,7 @@ export function textFilesUnder(dir: string): string[] {
         continue;
       }
       if (kind.isDirectory()) walk(path);
-      else if (kind.isFile() && TEXT_FILES.has(extname(name))) files.push(path);
+      else if (kind.isFile() && TEXT_FILES.has(extname(plainNameOf(name)))) files.push(path);
     }
   };
   if (existsSync(dir)) walk(dir);

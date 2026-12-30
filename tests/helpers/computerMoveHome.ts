@@ -153,6 +153,7 @@ export function computerMoveHome() {
         await unpackWork(work, input.pack, {
           evidence: join(thereOf(machine), "evidence"),
           handover: join(thereOf(machine), "handover"),
+          sessions: join(thereOf(machine), "sessions"),
         });
         copied.resolve();
         // A computer that holds the work but has not answered yet.
