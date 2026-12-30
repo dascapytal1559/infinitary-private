@@ -1,0 +1,44 @@
+/*
+ * The Interrupt control on the first mate's line (docs/composer.md,
+ * "Interrupting your first mate"): a 20 px cross after the line's words, in
+ * --fg-2. It shows while its round is rested on or holds focus, and keeps its
+ * Tab stop and its room at every moment, so nothing moves as it shows.
+ */
+.interrupt-control {
+  position: relative;
+  flex: none;
+  /* The browser's own button padding would squeeze the glyph to 6 px. */
+  padding: 0;
+  color: var(--fg-2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+:is([data-last-turn-pair], .conversation-round):is(:hover, :has(button:focus)) .interrupt-control {
+  opacity: 1;
+  pointer-events: auto;
+}
+.interrupt-control:is(:hover, :focus-visible) {
+  color: var(--fg-1);
+}
+/* Nothing rests on a round where there is no pointer, so the cross always
+   shows. Its 44 px target stops at the message box 10 px under the newest
+   round and at the card's name 8 px after it on a card round; the insets
+   count from inside the button's 1 px border. */
+@media (hover: none) {
+  .interrupt-control {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .interrupt-control::after {
+    content: "";
+    position: absolute;
+    inset-block: -15px -11px;
+    inset-inline: -17px -9px;
+  }
+  /* The target reaches the row above, where the revert icon keeps its own press. */
+  [data-last-turn] .revert {
+    position: relative;
+    z-index: 1;
+  }
+}

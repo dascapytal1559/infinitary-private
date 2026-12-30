@@ -25,6 +25,8 @@ import { changesOff } from "../devices/viewWords";
 import { revertGotIt } from "./bringBackNote";
 import { useConversationReads } from "./conversationVisit";
 import { noteOnRow, useRevertEnds } from "./gotItMinute";
+import { InterruptControl } from "./InterruptControl";
+import { useInterruptOffered } from "./interrupt";
 import { useCommandKeys } from "./keyHints";
 import {
   fadeKey,
@@ -63,7 +65,9 @@ import "./lastTurn.css";
  * While the Firstmate works, the newest round's mark turns ember and spins
  * (INF-2483's plan, the captain's Approve and build: "turn the mark to
  * orange and spin it"); a message with no reply yet shows the spinning mark
- * and "Working…" in its reply's place. Working never hides a reply. Becoming the older round starts 15
+ * and "Working…" in its reply's place. Working never hides a reply; only an
+ * interrupt does, until its turn ends. While that turn may be interrupted a
+ * cross stands after the line's words (./InterruptControl). Becoming the older round starts 15
  * seconds of visible reading time (./lastTurnFade), after which only that
  * round dissolves, even during work; the newest stays until the next round. Each
  * reply line, and a card round's name, is a button that opens the
@@ -116,7 +120,6 @@ function mateOf(
   busy: boolean,
   round: LastRound,
   writing: { askId: string; text: string } | null,
-  stopping: boolean,
 ): Mate | null {
   if (round.reply)
     return {
@@ -128,13 +131,16 @@ function mateOf(
         : {}),
     };
   if (!busy) return null;
-  if (stopping) return { kind: "working", stopping };
   return writing && round.askId !== undefined && writing.askId === round.askId
     ? { kind: "writing", text: writing.text }
     : { kind: "working" };
 }
 
-/** The first mate's line of a call's turn: the recorded answer, else what the live turn says. */
+/**
+ * The first mate's line: the recorded answer, else what a call's live turn
+ * says. The turn an interrupt is ending may be one that reads no message, as
+ * a crewmate's report, and the reply it stands beside comes back as it ends.
+ */
 function turnMate(
   round: LastRound,
   live: DrawnTurn | undefined,
@@ -142,12 +148,13 @@ function turnMate(
   writing: { askId: string; text: string } | null,
   stopping: boolean,
 ): Mate | null {
-  if (!live || round.reply) return mateOf(busy, round, writing, stopping);
+  if (busy && stopping) return { kind: "working", stopping };
+  if (!live || round.reply) return mateOf(busy, round, writing);
   const line = turnLine(live);
   if (line?.kind === "answer") return { kind: "reply", text: line.text, problem: false };
   if (line?.kind === "said") return { kind: "writing", text: line.text, arriving: line.arriving };
   if (line?.kind !== "working") return null;
-  const mate = mateOf(true, round, writing, stopping);
+  const mate = mateOf(true, round, writing);
   return mate?.kind === "writing" ? { ...mate, arriving: true } : mate;
 }
 
@@ -356,6 +363,7 @@ function MateLine({
   opens,
   turn,
   away,
+  interrupts,
 }: {
   target: Mate | null;
   /** The Firstmate works: the mark spins beside the working words or the reply. */
@@ -368,6 +376,8 @@ function MateLine({
   turn?: string | undefined;
   /** The round is on its way out, and nothing in it can be pressed. */
   away: boolean;
+  /** The turn at work can be interrupted from this line. */
+  interrupts: boolean;
 }) {
   const [shown, setShown] = useState<Mate | null>(target);
   const [leaving, setLeaving] = useState(false);
@@ -437,6 +447,11 @@ function MateLine({
   const mateFit = useOverflowTitle(shown ? mateWords : undefined);
   const mateCut = useWholeWords(shown ? mateWords : undefined, LANE);
   const mateRef = useCuttingRef(mateFit.ref, mateCut);
+  // An interrupt hides the reply only until its turn ends, so what was read out stays put
+  // meanwhile: the same reply coming back is no new one to read.
+  const readReply = useRef("");
+  const held = stopping || (target?.kind === "working" && target.stopping === true);
+  if (!held) readReply.current = announce && reply && !leaving ? reply.text : "";
   // A reply is a button that opens it whole; the working words, and a reply that opens nothing, are not.
   const Bubble = reply && opens !== null ? "button" : "span";
   const replyButton = useOpensConversation(reply ? (opens ?? undefined) : undefined, {
@@ -478,13 +493,14 @@ function MateLine({
               </Bubble>
               {reply?.tryAgain && !leaving && !away ? <TryAgain askId={reply.tryAgain} /> : null}
             </span>
+            {interrupts ? <InterruptControl /> : null}
           </>
         )}
       </div>
       {/* The newest reply is read out once as it arrives, never the working words. */}
       {!older && (
         <div className="status" role="status" aria-live="polite" aria-atomic="true">
-          {turn !== undefined ? readOut : announce && reply && !leaving ? reply.text : ""}
+          {turn !== undefined ? readOut : readReply.current}
         </div>
       )}
     </>
@@ -585,7 +601,8 @@ export function LastTurnRound({
    * (INF-9586's plan), or a line typed under a crewmate's card. Either is
    * one row, with no reply line; while it is the newest and the Firstmate
    * works, the row starts with the spinning mark and no words (the captain's
-   * choice in INF-6365's review).
+   * choice in INF-6365's review), save Interrupting… while an interrupt ends
+   * the turn.
    */
   act?: "choice" | "reply";
   /** The call's turn this round is, as it stands now (docs/live-voice/the-words.md). */
@@ -604,6 +621,7 @@ export function LastTurnRound({
 }) {
   const writing = useShellStore((s) => s.firstmateWriting);
   const stopping = useShellStore((s) => s.firstmateTurn?.stopping === true);
+  const offered = useInterruptOffered();
   const spoken = useMemo(
     () => (live && !round.takenBack ? turnWords(live.turn) : null),
     [live, round.takenBack],
@@ -624,6 +642,8 @@ export function LastTurnRound({
     spoken && !spoken.arriving && !older && !leaving ? said : undefined,
   );
   const working = live?.turn.working === true && !round.reply;
+  const works = (busy && !older) || working;
+  const interrupts = offered && works && !older && !leaving && !fading;
   // An answer to an older turn is heard now: its round reads at full strength meanwhile.
   const speaking = live?.turn.voice !== undefined && live.turn.voice.ended === undefined;
   return (
@@ -650,6 +670,8 @@ export function LastTurnRound({
         {act && busy && !older ? (
           <span className="card-working" data-last-turn-card-working="">
             <MateMark working />
+            {stopping ? <span className="stopping">{m.shellInterrupting()}</span> : null}
+            {interrupts ? <InterruptControl /> : null}
           </span>
         ) : null}
         {round.through ? (
@@ -704,12 +726,13 @@ export function LastTurnRound({
       {act ? null : (
         <MateLine
           target={turnMate(round, live, busy && !older, writing, stopping)}
-          busy={(busy && !older) || working}
+          busy={works}
           turn={turn}
           announce={announce && !older}
           older={older}
           opens={opens}
           away={leaving || fading}
+          interrupts={interrupts}
         />
       )}
     </div>

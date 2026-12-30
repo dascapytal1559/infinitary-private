@@ -114,7 +114,7 @@ a turn that ignores its limit gets that limit's one stop,
 the quiet line at 10 minutes and the quiet card at 20 (the captain's answer of 2026-12-27,
 "only a press ends a turn that ignores its limit").
 The press names the turn it is for (`interruptible`), so one that arrives after that turn ended changes nothing.
-It comes from a window's message box or command search (`docs/composer.md`,
+It comes from the first mate's line in a window, its message box's key or command search (`docs/composer.md`,
 "Interrupting your first mate") or from the quiet card's Interrupt (the `interrupt-firstmate` host op);
 a desktop view that does not list `interrupt-first-mate` gets that button with no effect to read,
 and its click still interrupts.

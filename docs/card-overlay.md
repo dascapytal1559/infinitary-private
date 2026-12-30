@@ -164,6 +164,7 @@ A send carries the shown card's id as the window's does (`visibleCardId`), as a 
 The box offers Call as the window's does, and during a call shows the call's row and its two lines (`docs/live-voice/in-the-card-overlay.md`).
 
 After a send from the box in this opening, the newest round - the message, the first mate's mark, its working words, its words so far as it writes and its reply line - shows above the field on the same surface; it is not a button and opens nothing, since the conversation stays in the window.
+While the first mate's turn may be interrupted, the Interrupt cross stands on it (`docs/composer.md`, "Interrupting your first mate").
 
 ## On Windows
 

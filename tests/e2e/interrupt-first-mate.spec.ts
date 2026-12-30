@@ -13,8 +13,8 @@ import {
 /**
  * Interrupting a stuck first mate from the window (docs/composer.md,
  * "Interrupting your first mate"). The captain: "we should give user an
- * explicit control to interrupt first mate's turn so it can unstuck", and
- * the picked answer: the message "waits, marked Interrupted, with Try again
+ * explicit control to interrupt first mate's turn so it can unstuck", later
+ * "put it up where first mate is chatting", and the picked answer: the message "waits, marked Interrupted, with Try again
  * beside it". Here the window, the core and the model client meet: the
  * model never answers, and only the press frees the first mate.
  */
@@ -26,11 +26,11 @@ test.afterEach(async () => {
   launched = undefined;
 });
 
-test("a turn that hangs is ended from the message box, and Try again has the message answered", async () => {
+test("a turn that hangs is ended from the first mate's line, and Try again has the message answered", async () => {
   launched = await launchApp({ scenarios: [hangsOnce], withMockProvider: true });
   const { page, mockProvider } = launched;
   await expect(promptInput(page)).toBeEnabled({ timeout: 30_000 });
-  const interrupt = page.locator("[data-interrupt-firstmate]");
+  const interrupt = page.locator("[data-last-turn-pair] [data-interrupt-firstmate]");
   await expect(interrupt).toHaveCount(0);
 
   await promptInput(page).fill(HANGS_ONCE_WORDS);
@@ -40,6 +40,8 @@ test("a turn that hangs is ended from the message box, and Try again has the mes
   // Offered at once for a turn on the captain's message, while a draft waits in the box.
   await promptInput(page).fill("and the docs");
   await expect(interrupt).toHaveAccessibleName(m.commandFirstmateInterrupt());
+  // The cross shows, and takes a press, while its round is pointed at.
+  await mateBubble(page).hover();
   await interrupt.click();
   // The button goes as the turn ends; the draft keeps the first mate listening, never idle.
   await expect(interrupt).toHaveCount(0, { timeout: 30_000 });

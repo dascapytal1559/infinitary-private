@@ -154,6 +154,7 @@ A round is one thing the captain did and what came back: a message and the reply
   A line mixing both reading directions ends on the last whole word drawn before the ellipsis, wherever that word stands in the text.
   A press anywhere on a round opens the conversation (below) at that round, unless it ended a drag that selected words, so no press on the strip opens a card: a card opens from its tile in the conversation (INF-6623's plan, the captain's Approve and build: "always open up the conversation first"); the captain's words take no Tab stop and draw no underline or focus ring.
   Each round has one Tab stop, a button that opens the conversation at its round: a message's reply line, the older one included, or a card round's name (below); it takes the focus ring and no other chrome; the working words are not a button.
+  While the first mate's turn may be interrupted its line holds a second, the Interrupt cross ("Interrupting your first mate"), and the revert icon is its own (below).
   While a card or another stack entry is up, only the newest round shows, so a card keeps about the room it had with one round.
 - **Card rounds.**
   The captain's own press of a card's button, Got it and Done included, and a line they typed under a card are rounds too, among the messages by time (INF-6337's plan, the captain's Approve and build: "cards they interacted"; the strip's part of it).
@@ -187,10 +188,14 @@ A round is one thing the captain did and what came back: a message and the reply
   Its mark spins while a request of the turn is open, on the older round too.
 - **Working.**
   While the first mate's busy signal is up (`firstmate_state`), the newest round's mark turns `--hot`, the ember the app uses for work in flight, over `--dur-fast` and spins one steady turn every 2 seconds; no dots show.
-  Working never takes a reply's place: an operational wake leaves the reply on screen with its own mark spinning beside it.
+  Working never takes a reply's place, though an interrupt does until its turn ends: an operational wake leaves the reply on screen with its own mark spinning beside it.
   A message with no reply yet shows the spinning mark and "Working…" in `--fg-3` where its reply will go.
   When the busy signal falls, the mark eases on to its next resting sixth of a turn over `--dur-med` as it fades back to `--accent`; the older round's mark never spins.
-  A card round has no reply line, so while it is the newest round its row starts with the same spinning mark, at least 8 px before the card's glyph, with no words, and stays 22 px.
+  A card round has no reply line,
+  so while it is the newest round its row starts with the same spinning mark,
+  at least 8 px before the card's glyph,
+  with no words but Interrupting… after an interrupt,
+  and stays 22 px.
   The mark leaves when the busy signal falls (INF-6365's review, the captain's choice: "Spin the first mate's mark beside your card answer").
   The phone draws the same spinning mark (`MessageComposer.swift`); card threads keep their own working words.
   Before its turn has started, and after a turn that closed with no words where nothing took effect, the first mate's line is absent and the captain's words stand alone.
@@ -584,16 +589,28 @@ It stays until it is dismissed or another line takes its place, and a phone says
 
 ## Interrupting your first mate
 
-The captain can end the first mate's turn from the message box of any computer's window, and from the card overlay's (`src/renderer/src/app/interrupt.ts`).
+The captain can end the first mate's turn from its own line in any computer's window and in the card overlay, or with a key in the message box (`src/renderer/src/app/interrupt.ts`).
 The first mate's computer decides what is offered and tells every window (`inf:firstmate:turn`,
 `src/core/orchestrator/interruptOffer.ts`),
 so windows whose clocks differ show the same;
 a window whose first mate's computer is too old to tell shows no control.
 What the press does to the turn is `docs/firstmate-runaway-hardening.md`, "The person's stop"; it undoes nothing the turn already did, and a call goes on.
 
-- **The button** is a neutral 32 px icon button with a filled rounded square, just before Call or Submit, in the foot row of a long draft and beside Submit while recording.
-  It shows at once for a turn that reads the captain's message and after 30 seconds for any other (`INTERRUPT_OFFER_MS`), and stays until the turn ends.
-  Over an empty field it stands on the field's end, so the centered hint does not move; a hint that would run under it takes a shorter form, down to "message" (`hintInset`, `ComposerField`).
+- **The button** is a cross in a 20 px icon button after the words of the line the first mate works on (`InterruptControl`):
+  the newest round's above the box,
+  a card round's mark,
+  the conversation's line and the card overlay's round.
+  The message box draws none, since a button there reads as one for the captain's own microphone or draft.
+  It is offered at once for a turn that reads the captain's message and after 30 seconds for any other (`INTERRUPT_OFFER_MS`), until it is pressed or the turn ends.
+  While offered it is a Tab stop at zero opacity until its round is rested on or a button in it has focus, then in `--fg-2`, and `--fg-1` while it is itself rested on or focused.
+  Its room is kept throughout, so nothing moves as it shows, and in the conversation it stands past a long reply's widest line, which never re-wraps for it.
+  Where the device has no pointer to rest (`hover: none`) it always shows, with a 44 px target that ends at the message box and lies under the revert icon.
+  A line that is not drawn has no button:
+  with the conversation's Cards view open,
+  with a made-large card over the strip,
+  on a call before the newest turn has an answer under way,
+  and in the overlay before a message is sent from it;
+  the key and the command work there.
 - **The keys.** ⌃C in the message box on a Mac, and Ctrl+C elsewhere while nothing is selected there, since Ctrl+C copies a selection; Esc never interrupts, and holding the key presses once.
   Interrupt your first mate (`firstmate.interrupt`, `docs/keyboard.md`) does the same from command search and says when the first mate is not working.
   Both work from the turn's start, before the button shows.
@@ -601,8 +618,13 @@ What the press does to the turn is `docs/firstmate-runaway-hardening.md`, "The p
   After 3 minutes without a word (`QUIET_LINE_MS`), a line under the box says for how long, with its own Interrupt (`QuietNotice`).
   It goes by itself at the first mate's next sign of life, and any other notice keeps its place above it.
   It never says the app will end the turn, since only a press does.
-- **A press** asks nothing first, names the turn the window showed and puts the cursor in the message box; the draft, its files and its Replaces your last message mark stay.
-  Until the turn ends, the button is at rest and the first mate's line reads Interrupting…
+- **A press** asks nothing first, names the turn the window showed, opens no conversation and puts the cursor in the message box; the draft, its files and its Replaces your last message mark stay.
+  Until the turn ends, the button is gone and the first mate's line reads Interrupting…, beside the mark on a card round.
+  A reply the turn stood beside,
+  as when the first mate read a crewmate's report,
+  gives its place to Interrupting… above the box and comes back as the turn ends,
+  with nothing read out again;
+  the conversation keeps the reply and says Interrupting… under it.
 - **Try again** stands beside Interrupted on the round above the box and in the conversation (`TryAgain`), and puts that message back to the first mate; a press in one window takes it from the others.
 
 A window that may change nothing on its first mate's computer shows none of these.
@@ -671,10 +693,14 @@ Thread messages render with `white-space: pre-wrap`, so a multi-line reply keeps
   Esc keeps the words,
   no mark past the minute or for a refused send),
   `firstmateAgent.interruptOffer.test.ts` (when a turn is offered and when it is quiet),
-  `tests/browser/interrupt-first-mate.test.tsx` (the Interrupt button's place in the box,
+  `tests/browser/interrupt-first-mate.test.tsx` (the Interrupt cross after the line's words and none in the box,
+  shown on rest and by Tab,
   its key,
   the quiet line and Try again),
-  `tests/browser/card-overlay-interrupt.test.tsx` (the same in the overlay's box),
+  `tests/browser/interrupt-line-places.test.tsx` (the cross beside a reply,
+  on a card round and in the conversation,
+  and its touch target),
+  `tests/browser/card-overlay-interrupt.test.tsx` (the cross on the overlay's round),
   `tests/e2e/interrupt-first-mate.spec.ts` (a turn that hangs is ended,
   then Try again has the message answered),
   `tests/e2e/take-back.spec.ts` (the revert icon,

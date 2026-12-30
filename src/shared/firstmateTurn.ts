@@ -9,7 +9,7 @@ import { z } from "zod";
 export const firstmateTurnSchema = z.object({
   /** What an interrupt names, so a late press ends no later turn. */
   id: z.string().min(1).max(128),
-  /** The Interrupt control stands in the message box; its key and command run before that too. */
+  /** The Interrupt control stands on the first mate's line; its key and command run before that too. */
   offered: z.boolean(),
   /** Whole minutes without a word, once the quiet line shows. */
   quietMinutes: z.number().int().positive().optional(),

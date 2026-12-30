@@ -8,20 +8,25 @@ import { messageBox, messageBoxLocator } from "./prompt";
 import { openSize, openWindow } from "./window";
 
 /**
- * Intent: "give user an explicit control to interrupt first mate's turn so it
- * can unstuck. probably a button in the chat input", and the approved plan's
- * picks: the button stands in the message box just before Call or Submit, and
- * the message waits marked Interrupted with Try again beside it
+ * Intent: "we should put it up where first mate is chatting", shown on "hover
+ * over it", "maybe it's like a cross button", with the approved plan's picks:
+ * a cross after the line's words and none in the message box; and, from the
+ * first ask, the message waits marked Interrupted with Try again beside it
  * (docs/composer.md, "Interrupting your first mate"). Fixture: the turn as
  * the first mate's computer tells it, from its start to its interrupt.
- * Failure: no control, one that covers Call or Submit or moves the hint, a
- * press that names another turn or loses the draft, or a line that stays.
+ * Failure: a control left in the box, one the pointer or Tab never reaches or
+ * that moves the words, a press that opens the conversation, names another
+ * turn or loses the draft, or a line that stays.
  */
 
 const find = (selector: string) => document.querySelector<HTMLElement>(selector);
 const interrupt = () => find("[data-interrupt-firstmate]");
+const words = () => find('[data-last-turn-bubble="firstmate"]');
+const seen = () => getComputedStyle(interrupt() as HTMLElement).opacity;
+const inTheBox = () =>
+  find("[data-voice-input-text]")?.parentElement?.querySelector("[data-interrupt-firstmate]") ??
+  null;
 const quiet = () => find("[data-firstmate-quiet]");
-const named = (name: string) => page.getByRole("button", { name, exact: true }).element();
 const box = (element: Element | null) => {
   if (!element) throw new Error("Nothing is drawn there");
   return element.getBoundingClientRect();
@@ -62,24 +67,50 @@ test("the message box interrupts the turn the first mate runs, keeps the draft, 
   await new Promise(requestAnimationFrame);
   expect(interrupt()).toBeNull();
 
-  // Section: offered, it stands just before Call, and the empty field keeps its place.
-  const before = box(field);
+  // Section: offered, it stands after the line's words, unseen, and moves neither them nor the hint.
+  bridge.answer("inf:conversation:state", { busy: true, turn: { id: "turn-1", offered: true } });
+  bridge.push("inf:event", { type: "firstmate_state", busy: true });
+  await expect.poll(() => words()?.textContent).toBe("Working…");
+  const before = { words: box(words()), hint: field.placeholder };
   tell({ id: "turn-1", offered: true });
   await expect.poll(interrupt).not.toBeNull();
-  const call = find("[data-call-start]");
-  expect(box(interrupt()).right).toBeLessThanOrEqual(box(call).left);
-  expect(box(call).left - box(interrupt()).right).toBeLessThan(16);
-  expect([box(field).left, box(field).width]).toEqual([before.left, before.width]);
+  expect(box(interrupt()).left - box(words()).right).toBe(8);
+  expect([box(interrupt()).width, box(interrupt()).height]).toEqual([20, 20]);
+  expect(box(words())).toEqual(before.words);
+  expect(field.placeholder).toBe(before.hint);
+  expect(inTheBox()).toBeNull();
+  expect(seen()).toBe("0");
   expect(interrupt()?.getAttribute("aria-label")).toBe("Interrupt your first mate");
   expect(interrupt()?.getAttribute("aria-keyshortcuts")).toBe("Control+C");
 
-  // Section: a draft puts it before Submit, on one line and in a long draft's foot row.
-  await userEvent.fill(messageBoxLocator(), DRAFT);
-  await expect.poll(() => box(interrupt()).right <= box(named("Submit")).left).toBe(true);
+  // Section: resting on the round shows it, and leaving hides it.
+  await userEvent.hover(words() as HTMLElement);
+  await expect.poll(seen).toBe("1");
+  await userEvent.hover(field);
+  await expect.poll(seen).toBe("0");
+
+  // Section: Tab reaches it from the box, past Add files, and shows it.
+  await userEvent.click(messageBoxLocator());
+  await userEvent.keyboard("{Shift>}{Tab}{Tab}{/Shift}");
+  expect(document.activeElement).toBe(interrupt());
+  await expect.poll(seen).toBe("1");
+
+  // Section: a draft, a long one's foot row included, draws none in the box.
   await userEvent.fill(messageBoxLocator(), `${DRAFT}\nand the migration\nand the docs`);
-  await expect.poll(() => interrupt()?.closest("[data-voice-input-foot]")).not.toBeNull();
-  expect(box(interrupt()).right).toBeLessThanOrEqual(box(named("Submit")).left);
+  await expect.poll(() => find("[data-voice-input-foot]")).not.toBeNull();
+  expect(inTheBox()).toBeNull();
   await userEvent.fill(messageBoxLocator(), DRAFT);
+
+  // Section: a press on it interrupts the turn shown and does nothing else.
+  await userEvent.hover(words() as HTMLElement);
+  await expect.poll(seen).toBe("1");
+  await userEvent.click(interrupt() as HTMLElement);
+  await expect
+    .poll(() => bridge.requests("inf:firstmate:interrupt"))
+    .toEqual([[{ turnId: "turn-1" }]]);
+  await expect.poll(() => document.activeElement).toBe(field);
+  expect(field.value).toBe(DRAFT);
+  expect(find("[data-conversation-rounds]")).toBeNull();
 
   // Section: after three quiet minutes a line says so, and its Interrupt is the same press.
   tell({ id: "turn-1", offered: true, quietMinutes: 3 });
@@ -91,19 +122,17 @@ test("the message box interrupts the turn the first mate runs, keeps the draft, 
   );
   await expect
     .poll(() => bridge.requests("inf:firstmate:interrupt"))
-    .toEqual([[{ turnId: "turn-1" }]]);
+    .toEqual([[{ turnId: "turn-1" }], [{ turnId: "turn-1" }]]);
   expect(document.activeElement).toBe(field);
   expect(field.value).toBe(DRAFT);
 
-  // Section: while it ends, the line goes, the button rests and the strip says so.
+  // Section: while it ends, the line and the cross go and the strip says so.
   tell({ id: "turn-1", offered: true, stopping: true });
-  await expect.poll(() => interrupt()?.getAttribute("aria-disabled")).toBe("true");
+  await expect.poll(interrupt).toBeNull();
   await expect.poll(quiet).toBeNull();
-  await expect
-    .poll(() => find('[data-last-turn-bubble="firstmate"]')?.textContent)
-    .toContain("Interrupting…");
+  await expect.poll(() => words()?.textContent).toContain("Interrupting…");
   await userEvent.keyboard("{Control>}c{/Control}");
-  expect(bridge.requests("inf:firstmate:interrupt")).toHaveLength(1);
+  expect(bridge.requests("inf:firstmate:interrupt")).toHaveLength(2);
 
   // Section: once over, the message says Interrupted, and Try again puts it back.
   reply = { text: "Interrupted", interrupted: true };

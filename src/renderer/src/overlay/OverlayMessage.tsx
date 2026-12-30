@@ -4,7 +4,7 @@ import { CallNotice } from "../app/CallNotice";
 import { ComposerNotice } from "../app/ComposerNotice";
 import { mainInputHeld } from "../app/composer";
 import { inputPlaceholder, useReturnToMessageKey } from "../app/HomePrompt";
-import { interruptFromField, useMessageBoxInterrupt } from "../app/interrupt";
+import { interruptFromField } from "../app/interrupt";
 import { LastTurnRound, UNRECORDED } from "../app/LastTurn";
 import { pressedAway } from "../app/pressLedger";
 import { QuietNotice } from "../app/QuietNotice";
@@ -66,7 +66,6 @@ export function OverlayMessage({ alone }: { alone: boolean }) {
   const returnToMessageKey = useReturnToMessageKey(focused, held);
   const round = roundAfter(sentAt, lastTurnSeq, lastTurn);
   const call = useMessageBoxCall();
-  const interrupt = useMessageBoxInterrupt();
   const onCall = useAnyCallOn();
   const turns = useCallTurns();
   const turnsLeaving = useEndedTurns((s) => s.leaving);
@@ -194,10 +193,8 @@ export function OverlayMessage({ alone }: { alone: boolean }) {
           transcribing: false,
           returnToMessageKey,
           onCall,
-          interrupt: interrupt !== undefined,
         })}
         call={call}
-        interrupt={interrupt}
         onFocusChange={setFocused}
         attachments={attachments}
         onAttach={attachImages}

@@ -21,7 +21,7 @@ import { mainInputHeld, recordingIntoMain } from "./composer";
 import { DiagnosticsNotice } from "./DiagnosticsNotice";
 import { focusInSettings } from "./focusLanding";
 import { focusTakenElsewhere } from "./focusRecovery";
-import { interruptFromField, useMessageBoxInterrupt } from "./interrupt";
+import { interruptFromField } from "./interrupt";
 import { useCommandKeys } from "./keyHints";
 import { LastTurn, useCardUp } from "./LastTurn";
 import { usePromptFoot } from "./promptFoot";
@@ -74,8 +74,6 @@ export function inputPlaceholder(input: {
   onCall?: boolean;
   /** The phone layout's own hint: beside a card it asks shortly, as its box there is narrow. */
   phone?: "ask" | "message" | undefined;
-  /** The Interrupt button stands over the empty field's end, which leaves the hint less room. */
-  interrupt?: boolean;
 }): readonly string[] {
   if (input.transcribing) return [m.shellPromptTranscribing(), m.shellPromptTranscribingShort()];
   if (input.firstRun?.gateOpen)
@@ -83,10 +81,9 @@ export function inputPlaceholder(input: {
       input.firstRun.freshCheck ? m.shellPromptCheckConnection() : m.shellPromptConnectFirst(),
     ];
   if (input.onCall) return [m.shellPromptOnCall()];
-  const beside = input.interrupt ? [m.shellPromptMessageShortest()] : [];
-  if (input.phone === "ask") return [m.phoneComposerAskPlaceholder(), ...beside];
-  if (input.phone === "message") return [m.phoneComposerPlaceholder(), ...beside];
-  const typeOnly = [m.shellPromptMessageFirstMate(), ...beside];
+  if (input.phone === "ask") return [m.phoneComposerAskPlaceholder()];
+  if (input.phone === "message") return [m.phoneComposerPlaceholder()];
+  const typeOnly = [m.shellPromptMessageFirstMate()];
   if (input.returnToMessageKey) {
     const key = typedKeys(input.returnToMessageKey);
     return [
@@ -115,7 +112,6 @@ export function inputPlaceholder(input: {
         m.shellPromptVoice({ key }),
         m.shellPromptVoiceShort({ key }),
         m.shellPromptVoiceShortest({ key }),
-        ...beside,
       ];
 }
 
@@ -199,7 +195,6 @@ export const HomePrompt = memo(function HomePrompt({
   const turns = useCallTurns();
   const onCall = useAnyCallOn();
   const call = useMessageBoxCall();
-  const interrupt = useMessageBoxInterrupt();
   // The rounds' heights as one value, so the lane reads again only when they change.
   const lastTurnHeights = useShellStore((s) =>
     shownStrip(s, cardUp, turns).map(stripRoundHeight).join(","),
@@ -393,10 +388,8 @@ export const HomePrompt = memo(function HomePrompt({
             returnToMessageKey,
             onCall,
             phone: phone ? (cardUp && !focused ? "ask" : "message") : undefined,
-            interrupt: interrupt !== undefined,
           })}
           call={call}
-          interrupt={interrupt}
           attachments={attachments}
           onAttach={attachImages}
           onPictureTooBig={() => showComposerNotice("picture-too-big")}
