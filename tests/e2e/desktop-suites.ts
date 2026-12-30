@@ -133,6 +133,7 @@ export const DESKTOP_SUITES = [
   "devices-topology.spec.ts",
   "devices-work-setup.spec.ts",
   "devices.spec.ts",
+  "do-not-disturb.spec.ts",
   "done-close.spec.ts",
   "effort-switch.spec.ts",
   "ended-card-picks.spec.ts",

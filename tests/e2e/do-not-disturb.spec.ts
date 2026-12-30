@@ -18,7 +18,7 @@ import {
   TRIPS_ANSWER,
   TRIPS_ASK,
 } from "./scenarios/doNotDisturb";
-import { cardScroller, pagerAt, showCard, shownCard, shownEntry, stageAtRest } from "./stack";
+import { cardScroller, clickInBody, pagerAt, showCard, shownCard, shownEntry, stageAtRest } from "./stack";
 import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
 // The captain's ask (INF-1341): "when you're looking at a card really
@@ -95,7 +95,7 @@ test("do not disturb keeps the read card alone while ordinary cards wait, and le
     await showCard(page, READ);
     await expect(pagerAt(page, 1, 2)).toBeVisible();
     await expect(page.locator("[data-card-new]")).toHaveText("1 new");
-    await cardBody(page, READ).getByLabel("One long wall").check();
+    await clickInBody(cardBody(page, READ).getByLabel("One long wall"));
     const usual = await cardBox(page);
 
     await pressWindowKey(app, "d", ["meta", "shift"]);
