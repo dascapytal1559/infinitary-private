@@ -4,6 +4,7 @@ import type { QuotaProviderView } from "@shared/quota";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, type RowMenuItem } from "../design";
 import { PanelExpandChevron } from "../design/panel/PanelExpandChevron";
+import type { RowView } from "./accountRows";
 
 function preview(row: QuotaProviderView) {
   // The usage parser falls back to a slot's name for unfamiliar durations. A longer
@@ -69,17 +70,18 @@ function preview(row: QuotaProviderView) {
 
 export function useSavedResetPanel(
   row: QuotaProviderView | undefined,
-  line: string | undefined,
+  { savedResets: line, noSavedResets }: RowView,
   redeem: (() => Promise<unknown> | void) | undefined,
   off: string | undefined,
+  signingIn: boolean,
 ) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const id = useId();
-  const count = row?.provider === "codex" ? row.savedResets?.available : undefined;
-  const held = !!count && !!redeem;
+  const held = !!line && !!redeem;
+  const busy = pending || signingIn;
   useEffect(() => {
     if (!held) setOpen(false);
     else if (open) cancel.current?.focus();
@@ -93,21 +95,20 @@ export function useSavedResetPanel(
     else setOpen(true);
   };
   const item: RowMenuItem | null =
-    !redeem || count === undefined
+    !redeem || (!line && !noSavedResets)
       ? null
       : {
           id: "use-saved-reset",
           label: m.settingsSubscriptionsMenuUseReset(),
-          detail:
-            count === 0
-              ? m.settingsSubscriptionsResetNone()
-              : (off ?? m.settingsSubscriptionsMenuUseResetDetail()),
-          disabled: count === 0 || !!off || pending,
+          detail: noSavedResets
+            ? m.settingsSubscriptionsResetNone()
+            : (off ?? m.settingsSubscriptionsMenuUseResetDetail()),
+          disabled: noSavedResets || !!off || pending,
           onSelect: show,
         };
-  if (!row || !held || !redeem || !line) return { item };
+  if (!row || !redeem || !line) return { item };
   const confirm = async () => {
-    if (pending || off) return;
+    if (busy || off) return;
     setPending(true);
     try {
       await redeem();
@@ -150,13 +151,7 @@ export function useSavedResetPanel(
         {preview(row)}
         {off && <div>{off}</div>}
         <div className="fm-reset-actions">
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={!!off}
-            pending={pending}
-            onClick={confirm}
-          >
+          <Button variant="secondary" size="sm" disabled={!!off} pending={busy} onClick={confirm}>
             {m.settingsSubscriptionsMenuUseReset()}
           </Button>
           <Button ref={cancel} variant="ghost" size="sm" disabled={pending} onClick={close}>

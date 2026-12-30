@@ -130,6 +130,8 @@ export type RowView = {
   credits?: string;
   /** Saved resets the account holds and the first known expiry, in one line (`savedResetsLine`). */
   savedResets?: string;
+  /** Only a known zero offers the disabled menu item; a sign-in can retain an old reading. */
+  noSavedResets?: true;
   /** The one-line state for a row with no meter to show. */
   stateText?: string;
   stateTone?: "danger";
@@ -234,10 +236,7 @@ export function rowView(
   now: number,
   score?: AccountScore,
 ): RowView {
-  const view = withScore(ownFolderSignIn(readRow(account, row, now), account), row, score);
-  const savedResets = row ? savedResetsLine(row.provider, row.savedResets) : undefined;
-  if (savedResets) view.savedResets = savedResets;
-  return view;
+  return withScore(ownFolderSignIn(readRow(account, row, now), account), row, score);
 }
 
 /**
@@ -429,7 +428,19 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
     ? creditsLine(row.provider, row.credits, account.keepGoingOnCredits === true)
     : undefined;
   if (credits) view.credits = credits;
-  return withHold(view, account, now);
+  const result = withHold(view, account, now);
+  if (
+    row &&
+    !result.signIn &&
+    account.connected &&
+    !account.needsReauth &&
+    row.status !== "auth_required"
+  ) {
+    const savedResets = savedResetsLine(row.provider, row.savedResets);
+    if (savedResets) result.savedResets = savedResets;
+    if (row.savedResets?.available === 0) result.noSavedResets = true;
+  }
+  return result;
 }
 
 /**

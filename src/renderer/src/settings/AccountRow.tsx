@@ -434,7 +434,7 @@ export function AccountRow({
       ? { provider: providerName, ...(seat?.active ? { active: seat.active } : {}) }
       : undefined,
   );
-  const resets = useSavedResetPanel(quotaRow, view.savedResets, onUseSavedReset, off.savedReset);
+  const resets = useSavedResetPanel(quotaRow, view, onUseSavedReset, off.savedReset, signingIn);
   const items: RowMenuItem[] = accountMenu(
     [
       oneAccount ? null : own.prefer,
