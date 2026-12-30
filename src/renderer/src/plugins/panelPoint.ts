@@ -227,7 +227,7 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
       if (!(await page.gate())) return false;
       const shell = useShellStore.getState();
       if (mainMessageRefusal(shell) !== null) return false;
-      if (shell.view !== "home") shell.setView("home");
+      shell.goHome();
       shell.beginDraft(parsed.data);
       return true;
     },

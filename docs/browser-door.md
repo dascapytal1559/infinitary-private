@@ -238,6 +238,8 @@ The desktop app's own window never takes it, whatever its Size does to the page'
 
 A window command for a part no phone page has does nothing there, and one for a card or the message box shows Home first (`phoneCommand`,
 `src/renderer/src/phone/phoneCommands.ts`; `docs/keyboard.md`, "On a phone's screen").
+What a panel asks of the stage or the message box, such as the Tasks panel's Show all or a message it starts, turns to Home too (`goHome`,
+`src/renderer/src/app/stackActions.ts`).
 No key cap is drawn beside a control.
 
 A finger turns the cards (`src/renderer/src/phone/swipes.ts`): past 35% of the card's width, or on a quick flick, the next or previous card comes, as the pager's arrows do.

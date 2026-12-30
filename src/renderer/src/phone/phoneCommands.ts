@@ -29,6 +29,7 @@ const ON_HOME: ReadonlySet<string> = new Set<ShellCommandId>([
   "firstmate.interrupt",
   "message.take-back",
   "cards.bring-back-note",
+  "cards.show-all",
 ]);
 const ANYWHERE: ReadonlySet<string> = new Set<ShellCommandId>([
   "regions.next",
@@ -39,6 +40,7 @@ const ANYWHERE: ReadonlySet<string> = new Set<ShellCommandId>([
   "regions.down",
   "project-focus.clear",
   "call.toggle",
+  "call.hold",
   "call.mute",
 ]);
 

@@ -46,9 +46,10 @@ export function useStageCovered(): boolean {
 const entryAsks = (s: ShellState) => ({ entry: shownEntry(s), asks: s.cardFocusRequest });
 
 /**
- * What a press on another tab opened decides the screen: a live card shows on
- * Home, and a held view, such as a task's record, stands over the tab until it
- * closes. A card that only arrives moves nothing.
+ * What a press on another tab opened decides the screen: a live card, and
+ * whatever asks for the window's home (`goHome`), shows on Home, and a held
+ * view, such as a task's record, stands over the tab until it closes. A card
+ * that only arrives moves nothing.
  */
 export function followOpened(): () => void {
   return useShellStore.subscribe((s, before) => {
@@ -57,7 +58,8 @@ export function followOpened(): () => void {
     const now = entryAsks(s);
     const was = entryAsks(before);
     const held = isHeldEntry(now.entry);
-    if (now.asks !== was.asks && !held) usePhoneStore.setState({ tab: "home", over: false });
+    if (s.homeRequest !== before.homeRequest || (now.asks !== was.asks && !held))
+      usePhoneStore.setState({ tab: "home", over: false });
     else if (held && s.records !== before.records) usePhoneStore.setState({ over: true });
     else if (over && !held) usePhoneStore.setState({ over: false });
   });

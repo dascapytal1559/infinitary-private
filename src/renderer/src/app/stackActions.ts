@@ -93,6 +93,8 @@ export type StackSlice = {
   cardFocusTarget: string | null;
   /** The captain's presses counted when the pointing began: one begun since keeps focus where it is. */
   cardFocusPresses: number;
+  /** Counts each ask for the window's home (`goHome`), which the phone layout turns its tab on. */
+  homeRequest: number;
   /**
    * The browser a request card's open-browser click handed the captain
    * (docs/task-browser.md, "Asking for help"), with the presses counted when
@@ -266,6 +268,12 @@ export type StackSlice = {
   putEveryCardAside: () => void;
   /** Brings back every card put aside that the project focus lets through (INF-4002). */
   bringBackEveryCard: () => void;
+  /**
+   * Shows the stage and the message box for something asked from another part
+   * of the window. The view alone does not say it on the phone layout, where
+   * it is already "home" behind the Tasks, Activity and Panels tabs.
+   */
+  goHome: () => void;
   /**
    * Show all on the Tasks panel's Waiting on you heading, and Show every card:
    * the window goes home, leaves the conversation, and runs the one bring-back,
@@ -572,6 +580,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       }),
     cardIndex: 0,
     cardFocusRequest: 0,
+    homeRequest: 0,
     cardFocusTarget: null,
     cardFocusPresses: 0,
     browserPageFocus: null,
@@ -971,9 +980,13 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       if (changesOff(s.thisMac)) return;
       bringBackCards(set, get, cardsPutAside(s));
     },
+    goHome: () => {
+      if (get().view !== "home") get().setView("home");
+      set((s) => ({ homeRequest: s.homeRequest + 1 }));
+    },
     showEveryCard: () => {
       const s = get();
-      if (s.view !== "home") s.setView("home");
+      s.goHome();
       // The cards come back where they can be seen: the conversation closes and the list, in List view, rests.
       if (s.cardView === "list") get().showList();
       else get().closeConversation();
