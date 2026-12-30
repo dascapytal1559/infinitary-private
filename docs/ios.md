@@ -3450,6 +3450,10 @@ the cards-share part drags across Share's margin,
 since a drag down it on the iPad would also scroll Share;
 the settings-pages part drags across a project page's words,
 since a drag down them would scroll the page.
+The menu over a card's selected words closes the same way, with a drag on the empty stage below the card, which leaves the words selected.
+A tap beside the words closes it only when the app reads the lift in time:
+WebKit takes a tap whose lift a busy app reads about a third of a second after the touch-down for a held press,
+which leaves the menu up.
 On the open Duo the fold part's Tab, Return and Escape go through the test home instead ("The Duo's hinge"), and each must come back with backboardd naming Infinitary's process as its keyboard-focus destination before the journey reads what the app did with it.
 A key-command registration, typed text or a key with no destination does not prove delivery.
 As for crew browsing's unmodified keys, BackBoard publishes no registration to wait for, so the journey reads Show panels' own selection before each press that expects a command and its result on screen after.
@@ -3526,7 +3530,8 @@ So the talk-compose part long-presses the newest message only once the test home
 A long press that selects a card's words holds a fixed 1.2 seconds, and WebKit starts the selection only once the app's main thread is free.
 The first long press in a card body sets up UIKit's keyboard tracking and opens its keyboard connection, once per launch, on the main thread, which can take over half a second on a busy runner; a tap does neither.
 Paid inside the press a part checks, that setup starts the selection after the press has ended, and the selection's menu never shows.
-So a part whose checked press would be the first long press in a body first long-presses words on another card and taps beside them to clear the selection, and XCTest's run loop wait orders the checked press after that setup (INF-6042).
+So a part whose checked press would be the first long press in a body first long-presses words on another card and closes their menu with `dragOutsidePopoverOnPhone`,
+and XCTest's run loop wait orders the checked press after that setup (INF-6042).
 A task row's long press opens the row's menu only once UIKit's long-press timer runs on the app's main thread, and a lift that reaches the app before then reads as a tap, which opens the row's record.
 XCTest lifts at a fixed time whatever the app is doing, so on a busy runner a main thread that stops from just after touch-down until past the lift turns the press into that tap; the talk-tasks part therefore holds each task row's long press 3 seconds, which still opens the menu when the thread stops for over two seconds (INF-6075).
 A drag scrolls a card only as far as the finger moves after the app's main thread reads it, and a thread stopped that way read a one-second drag on the card's map only after its lift, so the card never moved; the cards-diagram part therefore drags the map at 50 points a second and rests a second before the lift, so a thread stopped for over two seconds still reads more than the 80 points the part checks (INF-6501).
