@@ -355,8 +355,11 @@ export function viewOf(
       gateCard !== null ||
       (open && decision !== null && !stepHeld) ||
       deadBlocker);
-  const filing = crewFilingStateOf(record, crewFilingOrigin(record, graph), () =>
-    options.tasks.starts.stoppedByCaptain(record),
+  const toldToWaitSince = options.tasks.starts.toldToWaitSince(record);
+  const filing = crewFilingStateOf(
+    record,
+    crewFilingOrigin(record, graph),
+    () => toldToWaitSince !== undefined,
   );
   const view = withMoves({
     id: record.id,
@@ -467,6 +470,7 @@ export function viewOf(
           ...backlogStopOf(crewStop),
         }
       : {}),
+    ...(toldToWaitSince !== undefined ? { toldToWaitSince } : {}),
     ...(record.pinnedAt != null ? { pinnedAt: record.pinnedAt } : {}),
     ...tagsOf(options.tasks.tagsOf(record.id)),
     createdAt: record.createdAt,

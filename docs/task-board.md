@@ -328,6 +328,16 @@ Unless the captain moved it there, the first mate recorded that the captain aske
 Start, from the board, the record or `start_now`, takes it out (`TaskService.starts.leaveBacklog`) and delivers what waited, with one line that it left the backlog, in the same conversation; a task whose turn is crash-held delivers nothing, and its Start says the turn stays held (`docs/inbox.md`, "A turn the app stops under twice").
 The board lists it under Backlog, its status "Started", with how long it has waited; `crew_status` lists it with status `backlog`.
 
+### A task told to wait
+
+A task the captain told to wait carries when they did on its row,
+`toldToWaitSince` (`TaskStarts.toldToWaitSince`,
+`src/core/tasks/taskStarts.ts`),
+and a panel reads it with `tasks.board` or `tasks.detail`.
+It is there while unstarted work on request, or started work in the backlog, waits on the captain's own move to the backlog or on the first mate's record that they asked for the wait (`captain_stop`).
+It goes when the task starts or is queued, when anyone else sets its start policy, and when its hold behind other work ends (`docs/task-graph.md`, "A hold behind another task").
+Work on request that nobody told to wait, and work the first mate or its crew parked, has none; the app itself draws nothing from it.
+
 ### A stop the crew declared
 
 A crewmate whose project's instructions, a check that asks for a person or the captain's words say to pause or ask before a review handoff or repair goes on reports with `stop`, why and until (#357; INF-10347's plan, part crew-stop).

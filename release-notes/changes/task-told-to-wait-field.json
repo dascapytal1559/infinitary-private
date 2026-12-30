@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "task-told-to-wait-field",
+      "reason": "Internal: a task's row now carries when the captain told it to wait as a typed field that panels can read; no screen draws it yet, so nothing a person sees changes."
+    }
+  ]
+}

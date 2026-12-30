@@ -250,6 +250,12 @@ export type PanelTaskRow = {
    * kept. Absent otherwise, and on an older home.
    */
   backlogSince?: number;
+  /**
+   * Work in the backlog, started or not, that the captain told to wait: when they moved it there
+   * themselves, or when the first mate recorded that they asked for the wait. Absent on any other
+   * row, and on an older home.
+   */
+  toldToWaitSince?: number;
   /** On a backlog parent that runs no program and nothing blocks: its open parts' status. */
   partsStatus?: "waiting" | "interrupted" | "working" | "starting" | "idle" | "queued" | "backlog";
   /** Its project's tags it carries, alphabetical, with who set each; absent while none. */
