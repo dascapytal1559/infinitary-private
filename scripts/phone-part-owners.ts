@@ -72,6 +72,9 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneCardDeck.swift",
     // The Maximize card control in every card head beside a side panel (PhoneCardHead.swift).
     "ios/Infinitary/InfinitaryApp/PhoneCardSize.swift",
+    // The moon in every open card's head, and the rule Home's row reads while it is on (PhoneCardHead.swift, PhoneCards.swift).
+    "ios/Infinitary/InfinitaryApp/PhoneCardQuiet.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneDoNotDisturb.swift",
     // Report in every card head and on every part's strip reply, its sheet, and what it asks the computer through the
     // session (PhoneCardHead.swift, MessageComposer.swift).
     "ios/Infinitary/InfinitaryApp/PhoneReportSheet.swift",

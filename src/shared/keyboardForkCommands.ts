@@ -37,6 +37,23 @@ export const SHOW_ALL_COMMAND = {
   },
 } as const satisfies Record<string, KeyboardCommand>;
 
+export const DO_NOT_DISTURB_COMMAND = {
+  // The moon in the card's head (docs/renderer.md, "Do not disturb"): turns it on and off.
+  "cards.do-not-disturb": {
+    get label() {
+      return m.commandCardsDoNotDisturb();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [{ key: "d", meta: true, shift: true }],
+    get searchWords() {
+      return searchWords(m.commandCardsDoNotDisturbWords());
+    },
+  },
+} as const satisfies Record<string, KeyboardCommand>;
+
 export const PROGRAM_NOTICE_COMMAND = {
   // The program update notice, reached by name; opening it runs no updater.
   "updates.programs": {
