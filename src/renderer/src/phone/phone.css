@@ -375,7 +375,8 @@ html[data-phone] body {
 }
 .phone-new > span {
   display: block;
-  padding: var(--space-1) var(--space-2);
+  /* Even on every side: with a wider inset, two counts push the box until its hint is cut. */
+  padding: var(--space-1);
   border-radius: var(--radius-s);
   background: var(--accent-dim);
   text-transform: uppercase;
