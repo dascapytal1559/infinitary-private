@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "settings-pages-journey-first-feature",
+      "reason": "Internal: the iPhone settings pages journey reads the first feature in Settings → Features from the screen, so a feature row that sorts first no longer fails it. Nothing a person sees in the app changes."
+    }
+  ]
+}

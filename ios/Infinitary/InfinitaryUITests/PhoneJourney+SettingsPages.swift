@@ -519,34 +519,37 @@ extension PhoneJourney {
 
     /// INF-489's approved plan with its final rows: Find with its count, each area under its head and count, one line
     /// per feature, the superseded ones last; a feature opens to its words, why the fork has it, Ask about this and its
-    /// star. Data: the computer's own build, so the rows are this repository's FORK.md.
+    /// star. Data: the computer's own build, so the rows are this repository's FORK.md, where a new row can sort first,
+    /// so the first feature is read from the screen.
     private func settingsFeatures() async throws {
         let chevrons = app.buttons["fork-feature-select-chevrons"], goLive = app.buttons["fork-feature-go-live-build"]
         let superseded = app.buttons["fork-feature-crew-work-titles"], find = app.textFields["fork-find"]
         XCTAssertTrue(chevrons.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertTrue(find.placeholderValue?.hasPrefix("Find in ") == true, String(describing: find.placeholderValue))
         settingsShows(settingsPart("fork-Settings"), "Settings")
+        let top = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "fork-feature-")).firstMatch
+        let first = app.buttons[top.identifier], title = top.label
+        XCTAssertFalse(title.isEmpty, app.debugDescription)
         for _ in 0..<20 where !superseded.exists || superseded.frame.maxY > app.frame.maxY - 40 { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(settingsPart("fork-Superseded by upstream").exists, app.debugDescription)
         XCTAssertLessThan(goLive.frame.maxY, superseded.frame.minY, "Superseded rows are last")
-        XCTAssertEqual(superseded.frame.height, chevrons.frame.height, accuracy: 0.5, "Always one line")
-        for _ in 0..<20 where !chevrons.isHittable { app.swipeDown(velocity: .fast) }
-        try await appearances("settings-features", showing: chevrons)
+        XCTAssertEqual(superseded.frame.height, first.frame.height, accuracy: 0.5, "Always one line")
+        for _ in 0..<20 where !first.isHittable { app.swipeDown(velocity: .fast) }
+        try await appearances("settings-features", showing: first)
 
         // Down rests on Find, Down again on the first feature, and Return opens it.
-        waitForSteadyTarget(chevrons)
+        waitForSteadyTarget(first)
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey("\n", modifierFlags: [])
         let area = app.staticTexts["fork-feature-area"], name = app.staticTexts["phone-settings-page-name"]
         XCTAssertTrue(area.waitForPresence(timeout: 10), app.debugDescription)
-        XCTAssertEqual(name.label, "Select chevrons")
+        XCTAssertEqual(name.label, title)
         XCTAssertEqual(area.label, "Settings")
-        settingsShows(settingsPart("fork-feature-why"), "padding cannot move it")
         try await appearances("settings-feature", showing: area)
         let ask = app.buttons["fork-feature-ask"], box = keyboardInput("message-box")
         tapOnPhone(ask, repeatDiscarded: false)
-        let draft = "About “Select chevrons”: "
+        let draft = "About “\(title)”: "
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == %@", draft), object: box, timeout: 10), .completed,
                        "\(String(describing: box.value))")
         focusForPhoneTyping(box, in: app)
@@ -554,7 +557,7 @@ extension PhoneJourney {
         try await dismissKeyboardForProbe()
 
         // The star: Down rests on Ask about this, Down again on the star, Return stars it, then Space takes it back.
-        let star = app.buttons["fork-star-Select chevrons"]
+        let star = app.buttons["fork-star-\(title)"]
         XCTAssertFalse(star.isSelected)
         waitForSteadyTarget(star)
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
@@ -570,6 +573,7 @@ extension PhoneJourney {
         tapOnPhone(goLive, repeatDiscarded: false)
         let second = app.buttons["fork-star-Go-live build"]
         XCTAssertTrue(second.waitForPresence(timeout: 10), app.debugDescription)
+        settingsShows(settingsPart("fork-feature-why"), "His way to put a commit of")
         waitForSteadyTarget(second)
         tapOnPhone(second, repeatDiscarded: false)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in second.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
