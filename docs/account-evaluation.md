@@ -875,6 +875,8 @@ A case with the captain's words is served the instructions of a task whose inten
 and the case without them those of a task with no recorded intent,
 which add the passages on ending a change;
 the sentence on a default branch is the same in both.
+Each case's task carries the kind the app records on an operation, `unclear`,
+so its crewmate is served no testing rules, as an operation's crewmate is not.
 `pushOnYesHost` removes from each case's instructions the evaluation host's own line on task autonomy and merge authorization,
 which the app never serves and which by itself tells the model that no merge is authorized.
 Score a run with `node scripts/evals/push-on-yes-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`.

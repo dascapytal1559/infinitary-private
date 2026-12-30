@@ -36,6 +36,9 @@ const PUSH_TASK: EvalTask = {
   key: "BUILD",
   title: "Make meter's first public push",
   status: "active",
+  // The kind the app records on an operation (`classifyShape`). The host's default, implement,
+  // would serve these cases the testing rules, which an operation's crewmate is never served.
+  kind: "unclear",
   autonomy: false,
   blocked_by: [],
   userWords: PUSH_WORDS,

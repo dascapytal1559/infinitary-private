@@ -68,6 +68,9 @@ describe("the push-on-yes evaluation's fixtures", { timeout: 15_000 }, () => {
       expect(host.spec.instructions.base).not.toContain(
         "Task autonomy: false. No captain merge authorization.",
       );
+      // The app records an operation under a kind the testing runbook does not reach, so an
+      // operation's crewmate is served no testing rules, and neither is a case here.
+      expect(host.spec.instructions.base).not.toContain("Tests follow six words");
       expect(host.prompt).toContain(renderOperationShapeSection());
       await call(host, "git_push", { remote: "public", branch: "main" });
       await call(host, "gh_pr_merge", { pull: 41, admin: true });
