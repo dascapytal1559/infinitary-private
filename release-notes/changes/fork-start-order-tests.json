@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-start-order-tests",
+      "reason": "Two tests, of the standby copy's watch and of the task data purge, wait for what the app starts in the background before they check it, so a slow machine no longer fails them; only tests change, so nothing a person sees changes."
+    }
+  ]
+}

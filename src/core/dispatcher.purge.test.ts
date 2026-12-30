@@ -152,7 +152,18 @@ describe("a purge past every set of folders that refuse removal", () => {
     vi.stubEnv("PI_OFFLINE", "1");
     userData = scratchDir("dispatcher-purge-refusals-");
     paths = appPathsFor(userData);
+    // The start removes this folder without waiting for it, so a removal still on its way
+    // would take the file `fill` puts there. One that stands before the start shows it is over.
+    mkdirSync(paths.firstmateAntigravityDir, { recursive: true });
     core = await startCore(fakeHost(userData).host);
+    await vi.waitFor(
+      () =>
+        expect(
+          existsSync(paths.firstmateAntigravityDir),
+          "the start still has the first mate's old Antigravity folder to remove",
+        ).toBe(false),
+      { timeout: 60_000 },
+    );
   }, 60_000);
   afterAll(async () => {
     await core?.dispose();
