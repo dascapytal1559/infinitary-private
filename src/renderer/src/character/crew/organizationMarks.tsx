@@ -17,7 +17,7 @@ import { paintRingLine } from "./ringLine";
  */
 
 /** The wash's reach past the crews, and its strength at the middle. */
-const WASH = { pastPx: 20, alpha: 0.09 } as const;
+export const ORGANIZATION_WASH = { pastPx: 20, alpha: 0.09 } as const;
 /** Screen px: clear air each side of a name or icon inside the ring, half its height, and how far under the crews one that does not fit stands. */
 const NAME = { clearPx: 14, halfPx: 15, underPx: 36 } as const;
 
@@ -36,9 +36,9 @@ export function paintOrganizations(
 ): void {
   const accent = colors.accent.join(",");
   for (const { x, y, ring, reach, light = 1 } of organizations) {
-    const radius = reach + WASH.pastPx;
+    const radius = reach + ORGANIZATION_WASH.pastPx;
     const wash = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
-    wash.addColorStop(0, `rgba(${accent},${WASH.alpha * light})`);
+    wash.addColorStop(0, `rgba(${accent},${ORGANIZATION_WASH.alpha * light})`);
     wash.addColorStop(1, `rgba(${accent},0)`);
     ctx.save();
     ctx.translate(cx + x, cy + y);

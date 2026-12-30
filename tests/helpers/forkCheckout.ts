@@ -13,7 +13,11 @@ import {
   type ForkUpdateChecker,
   type ForkUpdateOptions,
 } from "../../src/core/update/forkUpdates";
-import { type CrewWorkForUpdate, createUpdateSaving } from "../../src/core/update/updateWork";
+import {
+  type CrewWorkForUpdate,
+  createUpdateSaving,
+  type WordsForUpdate,
+} from "../../src/core/update/updateWork";
 import { git } from "../../src/core/workspace/git";
 import { processTable } from "./processTable";
 import { scratchDir } from "./scratchDirs";
@@ -71,10 +75,15 @@ export async function commit(repo: string, build: Build, words: string): Promise
 
 /**
  * A checkout with one commit, installed, and the real fork updater over it.
- * `parts` gives a test its own crew or its own work at risk.
+ * `parts` gives a test its own crew, its own work at risk or the words a window holds.
  */
 export async function fork(
-  parts: Pick<Partial<ForkUpdateOptions>, "restartWork" | "restartTiming" | "now"> = {},
+  {
+    words,
+    ...parts
+  }: Pick<Partial<ForkUpdateOptions>, "restartWork" | "restartTiming" | "now"> & {
+    words?: WordsForUpdate;
+  } = {},
   build: Build = "ok",
 ) {
   const root = scratchDir("fork-updates-");
@@ -103,7 +112,7 @@ export async function fork(
       currentVersion: "0.8.17",
       dataDir,
       channel: () => "stable",
-      saving: createUpdateSaving(work),
+      saving: createUpdateSaving(work, Date.now, words),
       notify,
       everyMs,
       ...parts,

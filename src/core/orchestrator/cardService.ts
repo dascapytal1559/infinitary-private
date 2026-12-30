@@ -17,6 +17,7 @@ import {
 } from "@shared/cards";
 import type { CardEnded } from "@shared/endedCard";
 import { said } from "@shared/i18n/said";
+import type { KeptCardDraft } from "@shared/putOff";
 import { unknownCloseCardRefusal } from "@shared/refusalList";
 import { SPENT_START_CARD_PREFIX } from "@shared/spentStartAnswer";
 import { shortTaskTitle } from "@shared/taskTitle";
@@ -203,6 +204,7 @@ export class CardService {
     this.fork = forkCardParts(host, this.cards, this, {
       topPriority: (floor) => this.topPriority(floor),
       showNow: (cardId) => this.releases.now(cardId),
+      leftOn: (cardId, draft) => this.leftOn(cardId, draft),
       evidence: this.evidence,
       drop: (id) => this.drop(id),
       push: () => this.scheduleBroadcast(),
@@ -216,8 +218,7 @@ export class CardService {
       // The captain asked for its return, so Infinitary's own note comes back
       // without its mark and notifies like any card (#656).
       raise: ({ minimized: _aside, awaiting: _held, appNote: _own, ...card }, draft) => {
-        // Its ended card still up holds the newer of the two, and `put` closes it.
-        const left = this.ended.has(card.id) && host.keptDraft ? host.keptDraft(card.id) : draft;
+        const left = this.leftOn(card.id, draft);
         this.put({ ...card, priority: this.topPriority(card.priority) });
         const back = this.cards.get(card.id);
         if (left && back) host.giveBackDraft?.(card.id, back.lifecycleId, left);
@@ -1466,6 +1467,11 @@ export class CardService {
     let top = floor - 1;
     for (const card of this.cards.values()) top = Math.max(top, card.priority);
     return top + 1;
+  }
+
+  /** What the captain left on a put-off card: its ended card still up holds the newer of the two, and `put` closes it. */
+  private leftOn(cardId: string, draft: KeptCardDraft | undefined): KeptCardDraft | undefined {
+    return this.ended.has(cardId) && this.host.keptDraft ? this.host.keptDraft(cardId) : draft;
   }
 
   has(id: string): boolean {

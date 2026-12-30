@@ -39,6 +39,8 @@ type Reach = { x: number; up: number; down: number };
 function notingLayer(reach: Reach): Layer {
   let moves: Array<{ x: number; y: number }> = [{ x: 0, y: 0 }];
   let path: Array<{ x: number; y: number; r: number }> = [];
+  let turn = 0;
+  let flat = 1;
   const at = (x: number, y: number, r = 0) => {
     // A turned canvas holds only a glint round its own origin; its arm bounds it at any angle.
     const { x: ox, y: oy } = moves.at(-1) as { x: number; y: number };
@@ -53,9 +55,14 @@ function notingLayer(reach: Reach): Layer {
       reach.down = Math.max(reach.down, p.y + p.r + half);
     }
   };
-  const gradient = () => {
+  const gradient = (...ends: number[]) => {
     const stops: number[] = [];
-    return { stops, addColorStop: (_: number, color: string) => stops.push(alphaOf(color)) };
+    return {
+      stops,
+      /** A radial one's far circle, past which its last stop, clear in every glow here, draws nothing. */
+      circle: ends.length === 6 ? { x: ends[3], y: ends[4], r: ends[5] } : null,
+      addColorStop: (_: number, color: string) => stops.push(alphaOf(color)),
+    };
   };
   const ctx: Record<string, unknown> = {
     globalAlpha: 1,
@@ -64,13 +71,21 @@ function notingLayer(reach: Reach): Layer {
     restore: () => {
       if (moves.length > 1) moves = moves.slice(0, -1);
       ctx.globalAlpha = 1;
+      turn = 0;
+      flat = 1;
     },
     translate: (x: number, y: number) => {
       const top = moves.at(-1) as { x: number; y: number };
       top.x += x;
       top.y += y;
     },
-    rotate: () => {},
+    // Only a group's wash is squashed, round its own origin and after it is turned.
+    rotate: (angle: number) => {
+      turn = angle;
+    },
+    scale: (_: number, down: number) => {
+      flat = down;
+    },
     clearRect: () => {},
     setLineDash: () => {},
     closePath: () => {},
@@ -79,6 +94,12 @@ function notingLayer(reach: Reach): Layer {
     },
     moveTo: at,
     lineTo: at,
+    // A curve lies inside its ends and the middle of its bend.
+    quadraticCurveTo: (bx: number, by: number, x: number, y: number) => {
+      const from = path.at(-1) as { x: number; y: number };
+      at((from.x + 2 * bx + x) / 4, (from.y + 2 * by + y) / 4);
+      at(x, y);
+    },
     arc: (x: number, y: number, r: number) => at(x, y, r),
     ellipse: (x: number, y: number, rx: number, ry: number) => {
       path.push({ x: x - rx, y: y - ry, r: 0 }, { x: x + rx, y: y + ry, r: 0 });
@@ -86,6 +107,18 @@ function notingLayer(reach: Reach): Layer {
     fill: () => ink(ctx.fillStyle, 0),
     stroke: () => ink(ctx.strokeStyle, (ctx.lineWidth as number) / 2),
     fillRect: (x: number, y: number, w: number, h: number) => {
+      const { x: ox, y: oy } = moves.at(-1) as { x: number; y: number };
+      const wash = (ctx.fillStyle as { circle?: { r: number } | null }).circle;
+      if (flat !== 1 && wash) {
+        const across = wash.r * Math.hypot(Math.cos(turn), flat * Math.sin(turn));
+        const down = wash.r * Math.hypot(Math.sin(turn), flat * Math.cos(turn));
+        path = [
+          { x: ox - across, y: oy - down, r: 0 },
+          { x: ox + across, y: oy + down, r: 0 },
+        ];
+        ink(ctx.fillStyle, 0);
+        return;
+      }
       path = [
         { x, y, r: 0 },
         { x: x + w, y: y + h, r: 0 },
@@ -136,10 +169,15 @@ function player(effect: Effect | null, startAt: number) {
 }
 
 /** A made-up crew on a stage: `next` paints its next frame and says how far the ink and the canvases reach. */
-function stageOf(random: () => number, viewport: { width: number; height: number }) {
+function stageOf(
+  random: () => number,
+  viewport: { width: number; height: number },
+  { scale = 1, rested }: { scale?: number; rested?: string } = {},
+) {
   let now = 1_000;
   let playing = player(null, 0);
   const model = new ComputerOrbits(now, random);
+  model.setBox(viewport.width, viewport.height - CREW_FIT.reservePx);
   const fit = new CanvasFit();
   return {
     model,
@@ -151,9 +189,16 @@ function stageOf(random: () => number, viewport: { width: number; height: number
     next: (ms: number, inspected: string | null = null, rush = 0) => {
       now += ms;
       const { warp, supernova, meteors } = playing(now);
-      const frame = model.update(now, false, rush, warp, supernova, meteors);
+      const drawn = model.update(now, false, rush, warp, supernova, meteors);
+      // As the stage does for the project a pointer rests on (./CrewOrbit.tsx).
+      const frame = rested
+        ? { ...drawn, suns: drawn.suns?.map((sun) => ({ ...sun, glow: 1 })), twins: rested }
+        : drawn;
       const stage = sceneBox(frame.scene, viewport, CREW_FIT.extentPx);
-      const box = fit.next(drawnBox(frame, stage, Boolean(warp || supernova || meteors)), now);
+      const box = fit.next(
+        drawnBox(frame, stage, Boolean(warp || supernova || meteors), scale),
+        now,
+      );
       const ink: Reach = { x: 0, up: 0, down: 0 };
       // On a sheet of no size its middle is (0, 0), so a shape's place is its reach.
       paintFrame(
@@ -167,9 +212,9 @@ function stageOf(random: () => number, viewport: { width: number; height: number
         warp,
         supernova,
         meteors,
-        1,
+        scale,
       );
-      return { ink, box };
+      return { frame, ink, box };
     },
   };
 }
@@ -295,6 +340,66 @@ describe("the crew canvases hold everything drawn on them", () => {
     expect(cut.slice(0, 5)).toEqual([]);
   });
 
+  // FORK.md, "Tilted project rings", "Organization groups" and "Computer wings
+  // with project suns": upstream's fit counts none of these marks, so a sync
+  // that took it alone cut a ring off beside its groups.
+  it.each([
+    { grouping: "project" as const, projects: 2, computers: 1 },
+    { grouping: "project" as const, projects: 5, computers: 1 },
+    { grouping: "computer-project" as const, projects: 5, computers: 3 },
+  ])(
+    "with $projects projects by $grouping on $computers computers, one organization and a rested sun",
+    ({ grouping, projects, computers }) => {
+      const cut: string[] = [];
+      let marks = 0;
+      for (const scale of [1, 0.5])
+        for (const viewport of [
+          { width: 1492, height: 922 },
+          { width: 2560, height: 1400 },
+        ]) {
+          const stage = stageOf(seededRandom(SEED), viewport, { scale, rested: "p0" });
+          const devices = Array.from({ length: computers - 1 }, (_, i) => `d${i}`);
+          stage.model.configure(
+            devices.map((id) => ({
+              id,
+              deviceId: id,
+              name: `Studio ${id}`,
+              kind: "work",
+              role: "work",
+              inReach: true,
+            })) as never,
+            "Home",
+          );
+          stage.model.setGrouping({
+            grouping,
+            focus: null,
+            projects: Array.from({ length: projects }, (_, i) => ({
+              id: `p${i}`,
+              name: `Project ${i}`,
+              builtIn: false,
+              ...(i > 2 ? { organization: { id: "github.com/acme-labs", name: "Acme Labs" } } : {}),
+            })),
+            projectOf: (id: string) => `p${Number(id.slice(1)) % projects}`,
+          });
+          for (let i = 0; i < projects * computers; i++) {
+            stage.model.spawn(`c${i}`, i % 2 ? "working" : "idle", stage.now());
+            stage.model.setPlacement(`c${i}`, devices[Math.floor(i / projects) - 1] ?? null);
+          }
+          for (let f = 0; f < 120; f++) {
+            const drawn = stage.next(100);
+            const { projectPath, computerRings = [], organizations = [] } = drawn.frame;
+            marks += (projectPath ? 1 : 0) + computerRings.length + organizations.length;
+            if (outside(drawn))
+              cut.push(
+                `${viewport.width} px at ${scale}, frame ${f}: ${JSON.stringify(drawn.ink)}`,
+              );
+          }
+        }
+      expect(marks, "rings and washes drawn").toBeGreaterThan(0);
+      expect(cut.slice(0, 5)).toEqual([]);
+    },
+  );
+
   // INF-22044: the canvases reached 352 px above the first mate in a 1492 x
   // 922 window, and the storm's light trails higher.
   it.each([
@@ -344,6 +449,6 @@ describe("the crew canvases' size over time", () => {
 
   it("gives an effect 832 px of width and the stage's full height", () => {
     const frame = new ComputerOrbits(0).update(16);
-    expect(drawnBox(frame, box(2560, 1184), true)).toEqual({ width: 832, height: 1184 });
+    expect(drawnBox(frame, box(2560, 1184), true, 1)).toEqual({ width: 832, height: 1184 });
   });
 });

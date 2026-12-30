@@ -1,4 +1,5 @@
 import type { Card } from "@shared/cards";
+import type { KeptCardDraft } from "@shared/putOff";
 import type { CardEvidence } from "./cardEvidence";
 import { cardFold, type FoldMark } from "./cardFold";
 import type { CardService } from "./cardService";
@@ -16,6 +17,8 @@ type CardServiceReach = {
   topPriority: (floor: number) => number;
   /** Shows a held card at once (`CardRelease.now`). */
   showNow: (cardId: string) => void;
+  /** What the captain left on a put-off card, read before `put` closes its ended card. */
+  leftOn: (cardId: string, draft: KeptCardDraft | undefined) => KeptCardDraft | undefined;
 };
 
 /**
@@ -32,13 +35,14 @@ export function forkCardParts(
     ? {
         wakeFirst: {
           raiseHeld: ({ minimized: _aside, ...card }, draft) => {
+            const left = reach.leftOn(card.id, draft);
             stack.put({
               ...card,
               awaiting: "close-out",
               priority: reach.topPriority(card.priority),
             });
             const back = cards.get(card.id);
-            if (draft && back) host.giveBackDraft?.(card.id, back.lifecycleId, draft);
+            if (left && back) host.giveBackDraft?.(card.id, back.lifecycleId, left);
           },
           held: (cardId) => cards.get(cardId)?.awaiting === "close-out",
           showNow: reach.showNow,

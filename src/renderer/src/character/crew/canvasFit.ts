@@ -1,3 +1,4 @@
+import { reachGroups } from "./groupInk";
 import type { OrbitFrame } from "./orbit";
 import type { CanvasBox } from "./paintFrame";
 
@@ -39,8 +40,13 @@ const EFFECT_ROOM = { width: 832, height: 960 } as const;
 
 const stepUp = (px: number): number => Math.ceil(px / STEP_PX) * STEP_PX;
 
-/** The room one frame's drawing needs. `stage` is the stage's whole box, whose height an effect takes at least. */
-export function drawnBox(frame: OrbitFrame, stage: CanvasBox, effect: boolean): CanvasBox {
+/** The room one frame's drawing needs. `stage` is the stage's whole box, whose height an effect takes at least; `scale` is the scene's fit. */
+export function drawnBox(
+  frame: OrbitFrame,
+  stage: CanvasBox,
+  effect: boolean,
+  scale: number,
+): CanvasBox {
   let halfWidth = LEAST_PX / 2;
   let halfHeight = LEAST_PX / 2;
   const reach = (at: { x: number; y: number }, by: number) => {
@@ -60,6 +66,7 @@ export function drawnBox(frame: OrbitFrame, stage: CanvasBox, effect: boolean): 
     for (const ring of program.rings) for (const at of ring) reach(at, LINE_PX);
   }
   for (const mote of frame.galaxy?.dust ?? []) reach(mote, mote.size);
+  reachGroups(frame, scale, reach);
   const width = effect ? Math.max(2 * halfWidth, EFFECT_ROOM.width) : 2 * halfWidth;
   const height = effect
     ? Math.max(2 * halfHeight, EFFECT_ROOM.height, stage.height)

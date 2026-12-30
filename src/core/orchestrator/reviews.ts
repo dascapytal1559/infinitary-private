@@ -929,8 +929,7 @@ export class Reviews {
    * a wake naming a closed task would be purged with it. Findings and
    * blocked leave the reviewer idle and steerable for a re-review, and
    * the wake refs the review task. What the report asks of the Firstmate
-   * is a wake of its own beside findings or blocked; a pass waits for its
-   * answer, with the review left open (#2386).
+   * is a wake of its own beside any verdict, and holds nothing.
    *
    * The first wake it sends the first mate lists what the turn filed
    * (`filed`), so a second beside it files nothing twice; it answers whether

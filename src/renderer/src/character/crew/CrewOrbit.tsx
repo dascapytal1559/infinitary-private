@@ -778,22 +778,6 @@ export function CrewOrbit({
       }
       const viewport = { width: viewportWidth, height: viewportHeight };
       const stage = sceneBox(frame.scene, viewport, extent);
-      const box = canvasFit.current.next(
-        drawnBox(frame, stage, Boolean(warp || supernova || meteors)),
-        real,
-        reducedMotion,
-      );
-      for (const canvas of [nearRef.current, farRef.current]) {
-        if (!canvas) continue;
-        writeStyle(canvas, "width", `${box.width}px`);
-        writeStyle(canvas, "height", `${box.height}px`);
-        writeStyle(canvas, "left", `${(extent - box.width) / 2}px`);
-        writeStyle(canvas, "top", `${(extent - box.height) / 2}px`);
-      }
-      const near = layerOf(nearRef.current, box);
-      const far = layerOf(farRef.current, box);
-      if (!near || !far) return;
-      pictureRef.current = true;
       const labelsVisible = crewModelLabelsVisible(
         computers ? frame.crew.filter((c) => c.computerId === HOME_COMPUTER) : frame.crew,
       );
@@ -893,6 +877,22 @@ export function CrewOrbit({
         writeStyle(root, "--crew-outline-bottom", `${viewportHeight - next.room.bottom}px`);
       }
       const scale = camera.current?.scale ?? fit;
+      const box = canvasFit.current.next(
+        drawnBox(frame, stage, Boolean(warp || supernova || meteors), scale),
+        real,
+        reducedMotion,
+      );
+      for (const canvas of [nearRef.current, farRef.current]) {
+        if (!canvas) continue;
+        writeStyle(canvas, "width", `${box.width}px`);
+        writeStyle(canvas, "height", `${box.height}px`);
+        writeStyle(canvas, "left", `${(extent - box.width) / 2}px`);
+        writeStyle(canvas, "top", `${(extent - box.height) / 2}px`);
+      }
+      const near = layerOf(nearRef.current, box);
+      const far = layerOf(farRef.current, box);
+      if (!near || !far) return;
+      pictureRef.current = true;
       viewRef.current = { frame, now, scale, box };
       // A crewmate that is gone, or going, lets its summary and its pause go.
       const inspected = inspectingRef.current;

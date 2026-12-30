@@ -799,17 +799,21 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
       installing = false;
       return { ok: false, later: true, problem: UPDATE_LATER };
     }
-    // The save can take minutes, in which main may move back past the build or
-    // a newer build may replace it; a read that fails confirms nothing.
-    if ((await readNow())?.ready !== ready) {
-      installing = false;
-      saving.release();
-      return { ok: false, problem: m.updateForkNotInstalled({ commit: short(ready) }) };
-    }
-    // Words begun since the save would be lost when the build is handed over.
-    if (!(await saving.stillSaved())) {
-      installing = false;
-      return { ok: false, later: true, problem: UPDATE_LATER };
+    for (;;) {
+      // The save can take minutes, in which main may move back past the build or
+      // a newer build may replace it; a read that fails confirms nothing.
+      if ((await readNow())?.ready !== ready) {
+        installing = false;
+        saving.release();
+        return { ok: false, problem: m.updateForkNotInstalled({ commit: short(ready) }) };
+      }
+      // Words begun since the save would be lost when the build is handed over,
+      // and waiting for them gives main time to move again.
+      if (!saving.wordsLeft()) break;
+      if (!(await saving.stillSaved())) {
+        installing = false;
+        return { ok: false, later: true, problem: UPDATE_LATER };
+      }
     }
     stopBuild();
     try {

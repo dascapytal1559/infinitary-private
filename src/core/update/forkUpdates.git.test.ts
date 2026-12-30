@@ -382,6 +382,45 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
     expect(status.phase).toBeUndefined();
   });
 
+  // FORK.md: the build goes in only while main still holds it. A review of an
+  // upstream sync found the wait for words begun during the save came after that read.
+  it("does not install a build that main moved back from while it waited for words", async () => {
+    let left = false;
+    let sent = () => {};
+    const f = await fork({
+      words: {
+        left: () => left,
+        onSent: (told) => {
+          sent = told;
+          return () => {};
+        },
+      },
+    });
+    const checker = f.start();
+    const next = await commit(f.repo, "ok", "next");
+    await pressAndWait(checker);
+    f.work.release.mockImplementationOnce(() => {
+      // The wait has begun: main moves back, and then the person sends their words.
+      void git(f.repo, ["reset", "-q", "--hard", f.installed]).then(() => {
+        left = false;
+        sent();
+      });
+    });
+    f.work.save.mockImplementationOnce(async () => {
+      // Typed once the save has ended, while main is read again.
+      setImmediate(() => {
+        left = true;
+      });
+      return "saved" as const;
+    });
+
+    expect(await checker.install()).toEqual({
+      ok: false,
+      problem: m.updateForkNotInstalled({ commit: short(next) }),
+    });
+    expect(f.handedOver(next)).toBe(false);
+  });
+
   // A defect found in the real app: with main unreadable, the Version row
   // offered Open the releases page, which a build of the fork has none of, so
   // the press did nothing. The row offers a copy that names the branch it

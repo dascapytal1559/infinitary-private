@@ -10,7 +10,7 @@ import type { OrbitFrame, ProjectSun } from "./orbitFrame";
 import { paintRingLine } from "./ringLine";
 
 /** A sun's glow, screen px (docs/crew-orbits.md, "Project suns"). */
-const SUN_GLOW_PX = 46;
+export const SUN_GLOW_PX = 46;
 /** A sun's icon, and a project group's in the middle of its ring, screen px. */
 export const SUN_ICON_PX = 30;
 
@@ -81,7 +81,7 @@ export function twinsOf(suns: readonly ProjectSun[], rested: string | null): str
 const TWIN_DASH_PX = [4, 5];
 const TWIN_ALPHA = 0.72;
 /** How far a twin arc's middle lifts above the line between its ends, as a share of their distance. */
-const TWIN_LIFT = 0.22;
+export const TWIN_LIFT = 0.22;
 
 /**
  * The faint dashed arc from the first of `twins`' suns to each next one, on

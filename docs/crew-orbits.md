@@ -183,7 +183,8 @@ and the stage's height where that is more;
 the storm's light trails up to 480 px above the first mate,
 past the window's own height in all but tall windows.
 A drawing that reaches further from its point than `drawnBox` counts is cut off,
-so it grows that reach with it;
+so it grows that reach with it,
+as `reachGroups` in `groupInk.ts` does for the groups' rings, washes, sun glows and joining arcs;
 `canvasFit.property.test.ts` paints made-up crews and every effect and fails on any ink outside.
 The stage around them stays the window's width,
 and its height less the room the activity line and the input keep (`sceneBox` in `crewCanvas.ts`),

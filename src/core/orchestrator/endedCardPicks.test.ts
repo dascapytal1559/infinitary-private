@@ -9,6 +9,7 @@
 import { OPENED_TEXT_ANSWER, withAnythingElse } from "@shared/cardAnswers";
 import { cardMoveLines } from "@shared/cardMoveActions";
 import type { FrameAnswer } from "@shared/plugins/bridge";
+import type { PutOffUntil } from "@shared/putOff";
 import type { IntegrationAsk } from "@shared/writeAsk";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
@@ -416,6 +417,7 @@ describe("a card put off when its task closes", () => {
     seen: boolean,
     enter: (h: Survey) => void,
     enterAfterReply?: (h: Survey) => void,
+    until: PutOffUntil = { kind: "word" },
   ) {
     const h = await surveyUp();
     enter(h);
@@ -433,7 +435,7 @@ describe("a card put off when its task closes", () => {
       cardId: h.id,
       text: "I will wait for your word.",
       answersMessage: message?.id,
-      putsOff: { kind: "word" },
+      putsOff: until,
     } as never);
     expect(h.supervisor.cards.putOffs.kept(h.id), String(answer)).toBeDefined();
     return h;
@@ -476,12 +478,22 @@ describe("a card put off when its task closes", () => {
   it.each([
     { ending: "its task closes", closes: true },
     { ending: "it comes back", closes: false },
-  ])("keeps the pick and words entered after the put-off once $ending", async ({ closes }) => {
-    const h = await putOff(true, (up) => up.enter({ answers: [FRIDAY] }));
+    // FORK.md: at a put-off's moment the card waits off the stage while its author is woken first.
+    { ending: "its day comes and its crewmate is woken first", closes: false, day: true },
+  ])("keeps the pick and words entered after the put-off once $ending", async ({ closes, day }) => {
+    const h = await putOff(
+      true,
+      (up) => up.enter({ answers: [FRIDAY] }),
+      undefined,
+      day ? { kind: "date", at: Date.now() + 86_400_000 } : undefined,
+    );
     h.enter({ answers: [MONDAY] });
     h.enter({ words: WORDS });
     if (closes) await closeTask(h);
-    else h.supervisor.cards.putOffs.raiseForTask(h.taskId);
+    else if (day) {
+      h.supervisor.cards.putOffs.raiseCard(h.id);
+      expect(h.supervisor.cards.putOffs.heldBack(h.id)).toBe(true);
+    } else h.supervisor.cards.putOffs.raiseForTask(h.taskId);
     expect(h.drawn()?.ended === undefined).toBe(!closes);
     expect(h.cardDrafts.of(h.id)).toMatchObject({ answers: [MONDAY], words: WORDS });
     // What every window was last told.
