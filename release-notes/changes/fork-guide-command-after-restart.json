@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-guide-command-after-restart",
+      "kind": "fix",
+      "title": "The guide command stays when a computer's app restarts",
+      "body": "A crewmate working on another of your computers can still open its guides, such as the rules for writing cards, after the app on that computer restarts or updates.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
