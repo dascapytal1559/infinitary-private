@@ -632,7 +632,12 @@ describe("the card contract is re-homed by kind (contract v3.6, captain lock 1)"
     expect(CARD_AUTHORING).not.toContain("quotaMeter");
     expect(CARD_AUTHORING).toContain("Draw whatever figure the explanation calls for.");
     expect(CARD_AUTHORING).toContain("Answers, plans, decisions and notes may include demos");
-    expect(CARD_AUTHORING).toContain("Draw figures as inline <svg>");
+    // INF-1458's approved plan: a bar chart is HTML rows, whose words keep the
+    // phone's text size; every other figure stays inline SVG.
+    expect(CARD_AUTHORING).toContain(
+      "Draw a bar chart as HTML rows, each with its label and value above a bar sized in percent, so its words keep their size on a phone",
+    );
+    expect(CARD_AUTHORING).toContain("draw other figures as inline <svg>");
     expect(CARD_AUTHORING).toContain("A full-width drawing is 750 units wide");
     expect(CARD_AUTHORING).not.toContain("350px");
     // Contract v2.6: the accent budget is per figure, not per card.

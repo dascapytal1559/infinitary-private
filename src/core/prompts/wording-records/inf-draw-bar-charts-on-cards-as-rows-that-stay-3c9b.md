@@ -1,0 +1,2 @@
+A bar chart is drawn as HTML rows, each with its label and value above a bar sized in percent, and every other figure stays inline SVG. SVG labels shrink with their drawing to about 6px in a phone's card, while HTML words keep the phone's text size. The figure and aria-label clause becomes its own sentence so it covers both forms.
+reviewed CARD_AUTHORING read=d580ce98cefd4740 lines=16d6859e,b9df639c,76eaefa8

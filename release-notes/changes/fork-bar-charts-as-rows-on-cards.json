@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-bar-charts-as-rows-on-cards",
+      "kind": "improvement",
+      "title": "Bar charts as rows on cards",
+      "body": "A bar chart on a card is now drawn as rows of text, each label and value above its bar, so the words stay at reading size on a phone instead of shrinking with the drawing.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

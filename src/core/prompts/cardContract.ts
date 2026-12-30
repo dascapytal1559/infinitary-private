@@ -45,6 +45,7 @@ export const ORDINARY_NOTE_READ_GUIDANCE = `${ORDINARY_NOTE_READ_ACK} After Got 
  * accent as the lit element, ok/warn/danger as real state - and leaves the
  * drawing to the explanation, because the audit that forced it found every
  * recent card carrying the same one figure. Never reintroduce a recipe list.
+ * A bar chart's HTML rows are the one prescribed form (INF-1458's approved plan).
  * The accent budget is scoped PER FIGURE (v2.6, the captain's call reversing
  * v2.5's whole-card reading). At v2.7 the settle facts the host appends are
  * the fact strip (`.inf-facts`, `SettleFacts.strip`), a status line since
@@ -191,9 +192,11 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   ),
   composing("Answers, plans, decisions and notes may include demos."),
   "The open body holds the answer, figures, one sentence beside each, and questions; the rest - reasons, steps, caveats, a builder's spec, evidence, paths - folds in <details> whose <summary> names it.",
+  // SVG type shrinks with its drawing, to about 6px on a phone, while HTML words
+  // keep the phone's text size, so a bar chart is HTML (INF-1458's approved plan).
   readBy(
     ["crewmate", "figures"],
-    'Draw figures as inline <svg> with a viewBox, width="100%" at full width, in <figure> with an aria-label. Use design-system theme tokens (--fg-1..3, --bg-0..3, --line-1..2, --idle, and --accent, --ok, --warn and --danger with -dim fills) for light and dark. Use --accent for the lit or current element, one accent per figure, not per card; use ok/warn/danger for real state. Literal colors are fine where a token says no more. Draw whatever figure the explanation calls for.',
+    'Draw a bar chart as HTML rows, each with its label and value above a bar sized in percent, so its words keep their size on a phone; draw other figures as inline <svg> with a viewBox, width="100%" at full width. Every figure sits in <figure> with an aria-label. Use design-system theme tokens (--fg-1..3, --bg-0..3, --line-1..2, --idle, and --accent, --ok, --warn and --danger with -dim fills) for light and dark. Use --accent for the lit or current element, one accent per figure, not per card; use ok/warn/danger for real state. Literal colors are fine where a token says no more. Draw whatever figure the explanation calls for.',
   ),
   readBy(
     ["crewmate", "figures"],
