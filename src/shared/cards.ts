@@ -510,6 +510,18 @@ export function onStage(card: Pick<Card, "awaiting" | "sentBackAt">): boolean {
   return card.awaiting === undefined || card.sentBackAt !== undefined;
 }
 
+/** What waits in an unread card: one never seen, or a change to one that was. */
+export type UnreadKind = "new" | "updated";
+
+/**
+ * Which of the two an unread card is, the one rule for every mark that tells
+ * them apart; the iPhone and iPad read it as `PhoneCard.unreadKind`. A home
+ * that sends no `seen` tells nothing, so its card reads new.
+ */
+export function unreadKind(card: Pick<Card, "seen">): UnreadKind {
+  return card.seen === true ? "updated" : "new";
+}
+
 /**
  * The sort number an earlier build of this fork gave a priority card in place
  * of `Card.priorityCard`: the saved move finds such cards by it

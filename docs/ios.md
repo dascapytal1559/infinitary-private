@@ -464,6 +464,15 @@ A swipe past the first or last card goes round; with one card the row moves a th
 While the keyboard is up the swipe waits, and the chevrons still change cards; a card closed on another computer mid-swipe lets the swipe go.
 The chevrons and Shift-Command-[ and ] slide the row one card, as a swipe does, and go round past either end, as the Mac's arrows do; while two or more cards are on Home the chevrons are never greyed out.
 Option-Shift-Command-] shows the next new card, as `cards.next-new` does on the Mac.
+The count beside the pager,
+called "N new" on this page,
+tells new cards from updated ones:
+a full circle with how many the captain has not seen,
+then a half circle with how many changed since they did,
+by the card's own `seen` (`PhoneUnreadCount`,
+`PhoneUnreadMark`),
+and VoiceOver says "1 new,
+1 updated".
 "N new" shows each new card besides the shown one once, in the stack's order, and goes away once it has shown them all, whether or not their sightings reached the computer, rather than going round again; before it goes, it comes back once to each card it passed before that card's body drew while shown at rest, in reach or not; a card update that arrives later is new to it again (INF-7399).
 Under Reduce Motion the row stays still: the shown card dims as the finger moves and a chevron brightens at the side it heads to, and a page turn fades the new row in over `--dur-fade`.
 With **Swipe to decide** on under Settings → Appearance (INF-9611's approved plan, off by default, saved on this device alone in `PhoneSwipeToDecide`, never sent to the computer), Home draws the cards as a deck: up to two peeking card edges show 8 points apart above the shown card at 97% scale, and the chevrons, the count's menu and Shift-Command-[ and ] change cards.

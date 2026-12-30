@@ -104,9 +104,9 @@ import {
   newCardOrigin,
   offeredViews,
   pagedIndex,
+  pagerUnread,
   type StackEntry,
   stackOf,
-  unreadAround,
 } from "../stack";
 import { cardsPutAside } from "../stackActions";
 import { useShellStore } from "../store";
@@ -844,7 +844,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const heldIndex = heldPagerIndex(stage.revealed, outgoingIndex);
   const pendingPage = heldIndex !== null;
   const unreadIndex = newCardOrigin(conversationOn, heldIndex ?? index);
-  const unread = unreadAround(shown, unreadIndex, unreadCardIds);
+  const unread = pagerUnread(shown, unreadIndex, unreadCardIds);
   const unreadEntry = shown[unreadIndex];
   const newLeft = newCardIndex(shown, unreadIndex, unreadCardIds, newPass) >= 0;
   const leaving = stage.revealed || departed ? (stage.outgoing?.key ?? null) : null;
@@ -1582,9 +1582,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           index={index}
           count={shown.length}
           pendingPage={pendingPage}
-          unreadBefore={unread.before}
-          unreadAfter={unread.after}
-          unreadCurrent={unreadEntry !== undefined && unreadCardIds.includes(unreadEntry.id)}
+          {...unread}
           newLeft={newLeft}
           width="100%"
           envelopeHeight={phone ? undefined : CARD_MAX_HEIGHT}

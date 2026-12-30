@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-new-and-updated-cards-told-apart",
+      "kind": "improvement",
+      "title": "New and updated cards told apart",
+      "body": "The count beside the card arrows now shows new cards after a full circle and cards updated since you saw them after a half circle, on your computer, iPhone and iPad.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

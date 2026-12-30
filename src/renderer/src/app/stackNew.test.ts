@@ -9,6 +9,7 @@ import {
   shownEntry,
   stackOf,
   unreadAround,
+  unreadCounts,
 } from "./stack";
 import { useShellStore } from "./store";
 import { card, DECIDE, resetShell, settle, throughDoor } from "./storeTestKit";
@@ -183,6 +184,21 @@ describe('"N new" on the stack (INF-4541)', () => {
     expect(shownId()).toBe("e");
     press();
     expect(shownId()).toBe("e");
+  });
+});
+
+// The captain, on the plan for new and updated cards (INF-1395): "[2 NEW] chip should
+// distinguish between [1 UPDATED] and [1 NEW]". A card is updated when they saw it before.
+it("counts an unread card as updated once the captain has seen it, and as new otherwise", () => {
+  const stack = [
+    card({ id: "never-seen", status: "ready", seen: false }),
+    card({ id: "revised", status: "ready", seen: true }),
+    card({ id: "from-an-older-home", status: "ready" }),
+    card({ id: "read", status: "ready", seen: true }),
+  ];
+  expect(unreadCounts(stack, ["never-seen", "revised", "from-an-older-home"])).toEqual({
+    new: 2,
+    updated: 1,
   });
 });
 

@@ -38,7 +38,7 @@ test('pressing the shown card\'s own "1 new" by the keyboard marks it read', asy
     await openWindow(bridge);
     await bodyDrawn(TITLE);
     await stageAtRest();
-    await expect.poll(() => newButton()?.textContent).toBe(m.uiCardStackNew({ count: 1 }));
+    await expect.poll(() => newButton()?.getAttribute("aria-label")).toBe("1 new");
     expect(newButton()?.getAttribute("aria-description")).toBe(m.uiCardStackMarkShownRead());
     expect(bridge.requests("inf:cards:seen-update")).toEqual([]);
 

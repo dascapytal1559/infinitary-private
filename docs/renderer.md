@@ -122,7 +122,12 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A sighting the owner does not take goes again, after 2, 5 and 15 seconds and then every 30, for as long as the same update stays drawn in front with someone there (`sendUntilTaken`, `useSeenReport.ts`).
   A failed read of the cards leaves the stack unloaded (`cardsSnapshotLoaded`), which holds every sighting back, so the window remembers it (`cardsReadFailed`) and reads the cards again on the next return to reach: a view back in reach, or a link that came back within its grace or with a replay (`linkBack`).
   When the shown card is the only new one, "1 new" is a button that sends its sighting at once (design skill `CardStack`), so a person can always clear a mark the window did not report; a view that reads only (`readOnly`) neither sends sightings nor offers the press, as its home refuses them.
-  The pager's new count includes the shown update until this window reports it drawn; arrow dots still locate only unread updates before and after it.
+  The pager's count tells the cards never seen from the ones updated since the captain saw them,
+  by the card's own `seen` (`unreadKind`,
+  `src/shared/cards.ts`),
+  and the list's rows and command search draw the same two marks (`UnreadMark`,
+  `design/core/UnreadMark.tsx`).
+  That count includes the shown update until this window reports it drawn; arrow dots still locate only unread updates before and after it.
   "N new" (`newCardIndex`) shows each new entry besides the shown one once, in the pager's order, and goes away once it has shown them all, whether or not their seen marks reached the owner, rather than going round again; before it goes, it comes back once to each entry it passed before that entry's body drew while shown (the same drawn reading the sighting waits for); a newer update of a card is new to it again (`newKey`), as on the phone (`docs/ios.md`).
   An older home without `card-current-update-seen` keeps the legacy offer request and local unread fallback; `tests/e2e/stack-visibility.spec.ts` and `card-current-seen.spec.ts` cover retention, news and multiple views.
 - The character (captain-approved spec, `firstmate/data/fm3000-character-animation-prototypes-s1/report.md`): `src/renderer/src/character/machine.ts` is an explicit input-reconciled state machine - base states idle|listening|working, one-shot emotes (greet/celebrate/ponder/confused/fidget pool: roll, yawn, orbit, the five sky fidgets, the three 6s warps, the 6s supernova, the three meteor fidgets and a 5.6s pretend black hole), and a `busy` parameter that carries the ember INDEPENDENTLY of state (heat is deliberately not in the state targets - listening mid-turn runs hot and cools in place).
@@ -510,7 +515,12 @@ the bar narrows a box by 12 px while its subgrid rows keep the surface's columns
 and a sideways bar for that empty last gap would cover the last row's foot.
 The whole surface keeps within `min(60vh, 528px)` and the stage's card cap (`CARD_MAX_HEIGHT`), so on a short window it never reaches the pager under it.
 Every row takes the surface's columns as a subgrid, so the key column is as wide as the widest key drawn, at least 72 px: a first mate row's projects stay whole, every title starts in line, and a card put aside widens nothing while its fold is closed.
-Each row's left 6 px cell shows an orange working dot (`StatusDot` tone `busy`, labelled "Crewmate working" on rest and in the row's description) while `entryCrewmateWorking` (`stage/entryWorking.ts`) holds for that entry (a crewmate-answered card or a task's held view whose crewmate activity is starting or running, put-aside rows included), taking precedence over the blue unread dot while keeping an unread title bright and bold; `CardLayer` passes `workingIds` beside `unreadIds`.
+Each row's left 6 px cell shows an orange working dot (`StatusDot` tone `busy`,
+labelled "Crewmate working" on rest and in the row's description) while `entryCrewmateWorking` (`stage/entryWorking.ts`) holds for that entry (a crewmate-answered card or a task's held view whose crewmate activity is starting or running,
+put-aside rows included),
+taking precedence over the blue unread mark (a dot while the card is new,
+a half circle labelled "Updated" on rest and in the row's description once it is updated) while keeping an unread title bright and bold;
+`CardLayer` passes `workingIds` beside `unreadIds`.
 Its lit row is the stack's shown entry (`cardIndex`), so the window's card commands act on it: `cards.minimize` puts it aside, `cards.done` presses its note's check, and the pager's commands light the next or previous row; they and the list's own ↓ and ↑ go round past either end (`pagedIndex`).
 `listOpen` (window memory in the stack slice) says whether an entry is open in front of the list; the list rests on the stage while `listRests` holds, that is in the list view with nothing open.
 A row's press, Enter or Space opens it (`openListRow`); Esc, the switch's List segment or `showList` shows the list again with that row lit.

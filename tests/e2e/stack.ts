@@ -108,6 +108,12 @@ export function readAgain(
   return body.replaceAll(was.words, now.words).replaceAll(time(was.at), time(now.at));
 }
 
+/**
+ * The pager's unread count, a button or not. It draws marks and numbers, so a
+ * journey reads its words from its name: "2 new, 1 updated".
+ */
+export const unreadBadge = (page: Page) => page.locator("[data-card-unread]");
+
 /** The pager of a stack of `count`, whatever position is shown; its words are the stack's own. */
 export const pager = (page: Page, count: number) =>
   page.locator(`[data-card-pager][data-pager-count="${count}"]`);

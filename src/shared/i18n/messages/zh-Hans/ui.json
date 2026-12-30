@@ -54,9 +54,14 @@
     "plural": "count",
     "other": "{count} 张新卡片"
   },
+  "uiCardStackNewAndUpdated": "{fresh}，{updated}",
   "uiCardStackNext": "下一张卡片",
   "uiCardStackPrevious": "上一张卡片",
   "uiCardStackShowNew": "显示下一张新卡片",
+  "uiCardStackUpdated": {
+    "plural": "count",
+    "other": "{count} 张有更新的卡片"
+  },
   "uiCardTaskRecord": "任务记录",
   "uiCardViews": "视图",
   "uiChecksCancelledHeading": "完成前被取消",

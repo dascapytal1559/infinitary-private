@@ -2,14 +2,15 @@ import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { useSyncExternalStore } from "react";
 import { cardStage, cardStageUnreadSnapshot, subscribeCardStage } from "../app/cardStage";
-import { newCardIndex, newCardOrigin, stackOf, unreadAround } from "../app/stack";
+import { newCardIndex, newCardOrigin, stackOf, unreadAround, unreadCounts } from "../app/stack";
 import { useShellStore } from "../app/store";
 import { RowMenu } from "../design/core/RowMenu";
+import { UnreadCount, unreadWords } from "../design/core/UnreadMark";
 import { CHECK, CHEVRON } from "./icons";
 
 /**
  * The pager beside the message box (design skill PhoneView): two chevrons
- * around the count, which opens the current titles, and "N new". It drives
+ * around the position, which opens the current titles, and the unread count. It drives
  * the card layer's own paging (`app/cardStage.ts`), as the window's keys do.
  */
 export function PhonePager() {
@@ -28,8 +29,11 @@ export function PhonePager() {
   const visible = shown.findIndex((entry) => entry.id === visibleId);
   const origin = newCardOrigin(false, visible < 0 ? index : visible);
   const unread = unreadAround(shown, origin, unreadCardIds);
-  const count = unread.before + unread.after;
-  const fresh = count > 0 && newCardIndex(shown, origin, unreadCardIds, newPass) >= 0;
+  const counts = unreadCounts(
+    shown.filter((_, at) => at !== origin),
+    unreadCardIds,
+  );
+  const fresh = newCardIndex(shown, origin, unreadCardIds, newPass) >= 0;
   return (
     <div className="phone-pager" data-phone-pager="">
       <button
@@ -69,9 +73,12 @@ export function PhonePager() {
           type="button"
           className="phone-new"
           data-phone-new=""
+          aria-label={unreadWords(counts)}
           onClick={() => cardStage()?.showNew()}
         >
-          <span>{m.uiCardStackNew({ count })}</span>
+          <span>
+            <UnreadCount counts={counts} />
+          </span>
         </button>
       )}
     </div>

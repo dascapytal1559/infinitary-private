@@ -60,9 +60,16 @@
     "many": "{count} novos",
     "other": "{count} novos"
   },
+  "uiCardStackNewAndUpdated": "{fresh}, {updated}",
   "uiCardStackNext": "Próximo cartão",
   "uiCardStackPrevious": "Cartão anterior",
   "uiCardStackShowNew": "Mostrar o próximo cartão novo",
+  "uiCardStackUpdated": {
+    "plural": "count",
+    "one": "{count} atualizado",
+    "many": "{count} atualizados",
+    "other": "{count} atualizados"
+  },
   "uiCardTaskRecord": "Registro da tarefa",
   "uiCardViews": "Visualizações",
   "uiChecksCancelledHeading": "Canceladas antes de terminar",

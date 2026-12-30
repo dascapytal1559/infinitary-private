@@ -1,5 +1,5 @@
 import { appPanelCardTitleWords } from "@shared/appPanelWords";
-import { type Card, onStage } from "@shared/cards";
+import { type Card, onStage, type UnreadKind, unreadKind } from "@shared/cards";
 import type { RestartLock } from "@shared/channels/secrets";
 import type { PanelCardHeight, PanelCardWidth, StoreValue } from "@shared/personal/contracts";
 import type { CardView } from "@shared/preferences";
@@ -424,6 +424,28 @@ export function unreadAround(
     else if (i > index) after += 1;
   });
   return { before, after };
+}
+
+/** The unread among `entries`, as the pager's count splits them. */
+export function unreadCounts(
+  entries: readonly StackEntry[],
+  unread: readonly string[],
+): Record<UnreadKind, number> {
+  const counts = { new: 0, updated: 0 };
+  for (const entry of entries) if (unread.includes(entry.id)) counts[unreadKind(entry)] += 1;
+  return counts;
+}
+
+/** The unread on the desktop's pager around the entry at `index`, as `CardStack` takes it. */
+export function pagerUnread(shown: StackEntry[], index: number, unread: readonly string[]) {
+  const { before, after } = unreadAround(shown, index, unread);
+  const counts = unreadCounts(shown, unread);
+  return {
+    unreadBefore: before,
+    unreadAfter: after,
+    unreadCurrent: counts.new + counts.updated > before + after,
+    unreadUpdated: counts.updated,
+  };
 }
 
 /**

@@ -26,6 +26,7 @@
   "shellCardSearchShown": "Zobrazené",
   "shellCardSearchUpdateHere": "Pro změny aktualizujte aplikaci Infinitary na tomto počítači",
   "shellCardSearchUpdateThere": "Pro změny aktualizujte aplikaci Infinitary na počítači {mac}",
+  "shellCardSearchUpdated": "Aktualizované",
   "shellCardSearchWaitForComputer": "Změny nejsou možné, dokud se nevrátí počítač {mac}",
   "shellCardSearchWaiting": "Čeká",
   "shellCardSearchWaitsForAnswer": "Vrátí se, až autor odpoví",

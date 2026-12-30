@@ -63,9 +63,17 @@
     "many": "{count} nové",
     "other": "{count} nových"
   },
+  "uiCardStackNewAndUpdated": "{fresh}, {updated}",
   "uiCardStackNext": "Další karta",
   "uiCardStackPrevious": "Předchozí karta",
   "uiCardStackShowNew": "Zobrazit další novou kartu",
+  "uiCardStackUpdated": {
+    "plural": "count",
+    "one": "{count} aktualizovaná",
+    "few": "{count} aktualizované",
+    "many": "{count} aktualizované",
+    "other": "{count} aktualizovaných"
+  },
   "uiCardTaskRecord": "Záznam úkolu",
   "uiCardViews": "Zobrazení",
   "uiChecksCancelledHeading": "Zrušeny před dokončením",

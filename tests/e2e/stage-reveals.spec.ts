@@ -36,6 +36,7 @@ import {
   shownCard,
   shownCardFrame,
   shownEntry,
+  unreadBadge,
 } from "./stack";
 
 function seededCard(
@@ -76,9 +77,7 @@ async function receiveUnreadCard(page: Page): Promise<void> {
   const input = promptInput(page);
   await input.fill(ANSWER_PROMPT_MARKER);
   await input.press("Enter");
-  await expect(page.getByRole("status").filter({ hasText: "1 new" })).toBeVisible({
-    timeout: 30_000,
-  });
+  await expect(unreadBadge(page)).toHaveAccessibleName("1 new", { timeout: 30_000 });
 }
 
 const surface = (page: Page) => shownEntry(page);
@@ -238,7 +237,6 @@ test("closing a card brings up the first unread card, not the first card, and a 
       (await page.evaluate(() => window.infinitary.cards.list()))
         .filter((card) => card.title === MOCK_ANSWER_TITLE)
         .map((card) => card.id);
-    const unreadBadge = page.getByRole("status").filter({ hasText: "new" });
     // The later live arrival, not an unvisited startup card, owns unread here.
     await expect(shownCard(page, READ_NOTE)).toBeVisible();
     await expectUpdateSeen(page, "seen-first");
@@ -251,7 +249,7 @@ test("closing a card brings up the first unread card, not the first card, and a 
     await test.step("a close skips the first card for the unread one", async () => {
       await cardLeave(page, shownEntry(page)).click();
       await expect(shownCard(page, MOCK_ANSWER_TITLE)).toBeVisible();
-      await expect(unreadBadge).toHaveCount(0);
+      await expect(unreadBadge(page)).toHaveCount(0);
     });
     let arrived = "";
     await test.step("a reply keeps its card shown, and the unread card waits behind it", async () => {
@@ -276,14 +274,14 @@ test("closing a card brings up the first unread card, not the first card, and a 
         )
         .toBe("answered");
       await expectUpdateSeen(page, "replying");
-      await expect(page.getByRole("status").filter({ hasText: "1 new" })).toBeVisible();
+      await expect(unreadBadge(page)).toHaveAccessibleName("1 new");
       // The reply field keeps the focus for the next reply (FI3-722).
       await expect(cardReply(page).field).toBeFocused();
     });
     await test.step("once its author answered, a close brings up the unread card", async () => {
       await cardLeave(page, shownEntry(page)).click();
       await expect(cardReply(page).row).toHaveAttribute("data-card-reply", arrived);
-      await expect(unreadBadge).toHaveCount(0);
+      await expect(unreadBadge(page)).toHaveCount(0);
     });
     await test.step("with nothing unread, closing the last card brings up the one before it", async () => {
       await cardLeave(page, shownEntry(page)).click();
@@ -408,7 +406,7 @@ for (const held of ["record", "past"] as const) {
       const preparedTitle = await warm.getAttribute("title");
       await shownEntry(page).getByRole("button", { name: "Hide", exact: true }).click();
       await expect(shownCard(page, READ_NOTE)).toBeVisible();
-      await expect(page.getByRole("status").filter({ hasText: "1 new" })).toBeVisible();
+      await expect(unreadBadge(page)).toHaveAccessibleName("1 new");
       await expect(cardBody(page, READ_NOTE).locator("html")).toHaveAttribute(
         "data-hide-prepared",
         "same-document",
@@ -429,7 +427,7 @@ for (const held of ["record", "past"] as const) {
               documentMarker: await cardBody(page, READ_NOTE)
                 .locator("html")
                 .getAttribute("data-hide-prepared"),
-              unread: await page.getByRole("status").filter({ hasText: "1 new" }).textContent(),
+              unread: await unreadBadge(page).getAttribute("aria-label"),
             },
             null,
             2,

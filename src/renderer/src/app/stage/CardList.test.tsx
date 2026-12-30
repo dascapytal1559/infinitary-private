@@ -88,6 +88,40 @@ describe("CardList working and unread dot", () => {
   });
 });
 
+// The captain, on the plan for new and updated cards (INF-1395): "new as a full
+// circle still, and update it as a half circle".
+describe("CardList new and updated rows", () => {
+  it("draws the half circle, named Updated, for an unread card seen before, and the dot for a new one", () => {
+    const html = renderToStaticMarkup(
+      <CardList
+        entries={[
+          { ...sampleCard("c-new", "Never seen"), seen: false },
+          { ...sampleCard("c-updated", "Changed since it was read"), seen: true },
+          { ...sampleCard("c-read", "Read"), seen: true },
+        ]}
+        aside={[]}
+        lit={0}
+        unreadIds={["c-new", "c-updated"]}
+        width={800}
+        resting
+        onLight={() => {}}
+        onOpen={() => {}}
+        onPutAside={() => {}}
+        onPutAllAside={() => {}}
+        onDone={() => {}}
+        onBringBack={() => {}}
+      />,
+    );
+    const [, fresh = "", updated = "", read = ""] = html.split("data-list-row-id=");
+    const marks = (row: string) =>
+      [...row.matchAll(/data-unread-mark="(\w+)"/g)].map(([, kind]) => kind);
+    expect(marks(fresh)).toEqual(["new"]);
+    expect(marks(updated)).toEqual(["updated"]);
+    expect(updated).toContain('aria-label="Updated"');
+    expect(marks(read)).toEqual([]);
+  });
+});
+
 // The captain's ask that an urgent card and Attention stop looking alike
 // (INF-962's approved plan): the first mate's marked card reads Urgent and is
 // the only red chip; Attention, the app's own card, is amber.

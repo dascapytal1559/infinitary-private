@@ -85,6 +85,7 @@ import {
   showCard,
   shownCard,
   shownEntry,
+  unreadBadge,
 } from "./stack";
 import { MAC_ONLY_TAG } from "./tags";
 import { focusOn, pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
@@ -647,7 +648,7 @@ test("a reply keeps the card shown with its thread while another card waits; an 
   expect(cardId).toBeTruthy();
   await expandDock(page, "activity");
 
-  const newBadge = page.getByRole("status").filter({ hasText: /^\d+ new$/ });
+  const newBadge = unreadBadge(page);
   const asked = feedLine(page, askedUnder(THREAD_CARD_TITLE));
   const askedBefore = await asked.count();
   const thread = shownEntry(page).locator("[data-card-thread]");

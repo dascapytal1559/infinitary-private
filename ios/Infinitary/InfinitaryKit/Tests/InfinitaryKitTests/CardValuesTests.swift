@@ -32,6 +32,30 @@ struct CardValuesTests {
         #expect(try PhoneCard(card("card-device-update-old-studio", author: "host", title: "Update Infinitary on Mac Studio", body: body)).body == body)
     }
 
+    /// The captain, on the plan for new and updated cards (INF-1395): "[2 NEW] chip should distinguish between [1 UPDATED]
+    /// and [1 NEW]". A card is updated when they saw it before; the pager draws the parts in order and VoiceOver says the words.
+    @Test func theUnreadCountTellsNewCardsFromUpdatedOnes() throws {
+        func card(_ id: String, seen: Bool?) throws -> PhoneCard {
+            var fields: [String: PhoneJSON] = ["id": .string(id), "author": .string("firstmate"), "title": .string("Tide table"),
+                                               "body": .string("<p>High water is at 09:40.</p>"), "actions": .array([])]
+            if let seen { fields["seen"] = .bool(seen) }
+            return try PhoneCard(.object(fields))
+        }
+        let revised = try card("revised", seen: true)
+        let fresh = try [card("never-seen", seen: false), card("from-an-older-home", seen: nil)]
+        let mixes: [(cards: [PhoneCard], parts: [PhoneUnreadCount.Part], words: String)] = [
+            ([revised] + fresh, [.init(kind: .new, count: 2), .init(kind: .updated, count: 1)], "2 new, 1 updated"),
+            (fresh, [.init(kind: .new, count: 2)], "2 new"),
+            ([revised], [.init(kind: .updated, count: 1)], "1 updated"),
+            ([], [], ""),
+        ]
+        for mix in mixes {
+            let count = PhoneUnreadCount(mix.cards)
+            #expect(count.parts == mix.parts)
+            #expect(count.words == mix.words)
+        }
+    }
+
     /// INF-2022: the native reader is extensible JSON, so optional update fields do not alter legacy body/actions.
     @Test func optionalUpdateFieldsKeepLegacyCardReading() throws {
         let value: PhoneJSON = .object([

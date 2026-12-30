@@ -26,6 +26,7 @@
   "shellCardSearchShown": "Visible",
   "shellCardSearchUpdateHere": "Actualiza Infinitary en este equipo para hacer cambios",
   "shellCardSearchUpdateThere": "Actualiza Infinitary en {mac} para hacer cambios",
+  "shellCardSearchUpdated": "Actualizada",
   "shellCardSearchWaitForComputer": "No se pueden hacer cambios hasta que vuelva {mac}",
   "shellCardSearchWaiting": "En espera",
   "shellCardSearchWaitsForAnswer": "Vuelve cuando su autor responda",

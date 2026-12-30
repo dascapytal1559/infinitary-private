@@ -7,9 +7,11 @@ export interface CardStackProps {
   unreadBefore?: number;
   /** Unseen cards after the visible one: an accent dot on "Next card". */
   unreadAfter?: number;
+  /** How many of the unseen cards the captain saw before their latest revision: the badge counts them after a half circle, and the rest after a full one. */
+  unreadUpdated?: number;
   onPrev?: () => void;
   onNext?: () => void;
-  /** When the visible card is the only new one, "1 new" is a button whose press marks that card read. */
+  /** When the visible card is the only unread one, the badge is a button whose press marks that card read. */
   onSeeShown?: () => void;
   /** The arrows' key hints (IconButton `keys` and `aria-keyshortcuts`): the window's keys that page the same way. */
   prevKeys?: { keys?: string; "aria-keyshortcuts"?: string };
