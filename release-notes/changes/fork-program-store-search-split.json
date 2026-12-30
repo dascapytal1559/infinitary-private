@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-program-store-search-split",
+      "reason": "The test that searches every order of reading, deleting and waiting for the Antigravity program's store runs as eight tests instead of one, so a loaded machine no longer ends it at its time limit; only the test changes, so nothing a person sees changes."
+    }
+  ]
+}
