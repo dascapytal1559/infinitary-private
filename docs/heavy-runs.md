@@ -494,6 +494,10 @@ Rate and diagnosis history follow the mounted filesystem when a different work f
 While filling or low and falling, the computer compares open regular files every 30 seconds and uses the same process owners as the memory reading.
 It sends the task and root-relative file, program, size, growth and whether the writer also has it open to read.
 A file several programs hold open to write gives a row only when every writer agrees on its owner, one task’s folder or none, and the row names the writer the floor pause below would choose, one that also reads the file first.
+It never names an Antigravity crewmate's own conversation databases (`isCrewConversation`),
+nor counts them toward the fall,
+since emptying one destroys the session;
+a command's output that program keeps is still named.
 For an unowned writer, it sends only its program and growth.
 When open files explain less than half the fall, the computer compares its open tasks' temporary, evidence and working-copy folders a minute apart, with a time limit per task.
 The comparison uses allocated bytes where available; on Windows, logical folder growth is only a lead.
