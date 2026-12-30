@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "disk-volume-tests-hold-their-clock",
+      "reason": "Internal: the free space tests hold the clock of the app's disk read limits in a worker of their own, so they no longer fail on a busy computer or after another test file loaded the same code. Nothing in the app changes."
+    }
+  ]
+}
