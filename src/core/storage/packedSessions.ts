@@ -37,7 +37,13 @@ export const PACKED_SUFFIX = ".zst";
 const SESSION_SUFFIX = ".jsonl";
 
 /** A part file's name (`partPathOf`), and no other file's: only these are ever removed as left over. */
-export const PART_NAME = /\.jsonl(?:\.zst)?\.[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.part$/;
+const PART_NAME = /\.jsonl(?:\.zst)?\.[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.part$/;
+
+/** A file directly in a task's sessions folder, by its place in the record: only there does a conversation change form. */
+const IN_SESSIONS = /^crewmates\/[^/]+\/sessions\/[^/]+$/;
+
+/** A part file's place in the record. The same name anywhere else is some other file's, and is the record's. */
+export const PART_PLACE = new RegExp(`${IN_SESSIONS.source.slice(0, -1)}${PART_NAME.source}`);
 
 /**
  * How far back a repeat is found. A conversation carries the same text again
@@ -86,6 +92,11 @@ export function isPart(name: string): boolean {
   return PART_NAME.test(name);
 }
 
+/** `isPart`, by the file's place in the record. */
+export function isRecordPart(path: string): boolean {
+  return PART_PLACE.test(path);
+}
+
 export function packedPathOf(path: string): string {
   return `${path}${PACKED_SUFFIX}`;
 }
@@ -113,12 +124,41 @@ function otherFormOf(path: string): string | null {
  * for a removed one would be left with neither.
  */
 export function followForm(file: { path: string; abs: string }): boolean {
+  if (!IN_SESSIONS.test(file.path)) return false;
   const abs = otherFormOf(file.abs);
   const path = otherFormOf(file.path);
   if (!abs || !path || !factsAt(abs)?.isFile()) return false;
   file.abs = abs;
   file.path = path;
   return true;
+}
+
+/** Whether nothing stands at `path`; what cannot be looked at throws, since it may stand. */
+export function isGone(path: string): boolean {
+  return lstatSync(path, { throwIfNoEntry: false }) === undefined;
+}
+
+/** A form changes at most once a day by itself, so a file missing this often is missing for another reason. */
+const MOST_READS = 3;
+
+/**
+ * What `read` makes of a listed file in the form it has now (`followForm`);
+ * null once neither form stands. Any other failure is thrown: a copy told
+ * that a file went because the disk was full or the file could not be read
+ * would let go of the good one it has.
+ */
+export async function readStanding<T>(
+  file: { path: string; abs: string },
+  read: (abs: string) => Promise<T>,
+): Promise<T | null> {
+  for (let reads = 1; ; reads += 1) {
+    try {
+      return await read(file.abs);
+    } catch (caught) {
+      if ((caught as NodeJS.ErrnoException).code !== "ENOENT" || reads === MOST_READS) throw caught;
+      if (isGone(file.abs) && !followForm(file)) return null;
+    }
+  }
 }
 
 /** The bytes of a conversation file in either form, as the plain one holds them. */
@@ -251,14 +291,16 @@ async function unpackAhead(path: string): Promise<void> {
   const part = partPathOf(path);
   try {
     // Again when the packed file was put there anew meanwhile.
-    while (awaitsUnpacking(path)) {
-      const was = await lstat(packed);
-      await writeFile(part, await savedBytesAhead(packed), partOptions(was));
+    for (let was = awaitsUnpacking(path); was; was = awaitsUnpacking(path)) {
+      const bytes = await savedBytesAhead(packed);
+      // Its folder too can have become a link meanwhile, through which nothing is written.
+      if (!awaitsUnpacking(path) || !isUnchanged(packed, was)) continue;
+      await writeFile(part, bytes, partOptions(was));
       await utimes(part, was.atime, was.mtime);
       const written = await lstat(part);
       if (awaitsUnpacking(path) && isUnchanged(packed, was))
         changeForm(part, written, path, packed);
-      else await rm(part);
+      else await rm(part, { force: true });
     }
   } catch (caught) {
     // A reader that could not wait wrote it back meanwhile, and the packed file went with that.
@@ -308,12 +350,16 @@ function awaitsUnpacking(path: string): Stats | undefined {
   const packed = packedPathOf(path);
   const facts = isPacked(packed) && !factsAt(path) ? factsAt(packed) : undefined;
   if (!facts?.isFile()) return undefined;
-  const sessions = dirname(path);
-  if (![sessions, dirname(sessions)].every((dir) => factsAt(dir)?.isDirectory())) return undefined;
+  if (!isOwnSessions(dirname(path))) return undefined;
   for (const root of ended)
     if (path.startsWith(root + sep))
       throw new Error("This record is closing, so its compressed conversations stay as they are");
   return facts;
+}
+
+/** Whether a sessions folder and its task's are folders themselves: a link leads to another record's files. */
+export function isOwnSessions(dir: string): boolean {
+  return [dir, dirname(dir)].every((each) => factsAt(each)?.isDirectory());
 }
 
 /** Whether the file at `path` is the one it `was`, with nothing written to it since. */

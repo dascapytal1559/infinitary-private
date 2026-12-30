@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   chmodSync,
   copyFileSync,
@@ -14,10 +15,11 @@ import {
 import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { constants, zstdCompress, zstdCompressSync, zstdDecompressSync } from "node:zlib";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { packedTooLong, packSession } from "../../../tests/helpers/packedSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
+  followForm,
   LONGEST_PACKED,
   openable,
   PACKING,
@@ -25,12 +27,28 @@ import {
   plainPathsIn,
   unpackSessionsAhead,
 } from "./packedSessions";
-import { jsonlFilesIn, sessionFilesIn, sessionLength } from "./sessionReader";
+import { jsonlFilesIn, sessionDialectAt, sessionFilesIn, sessionLength } from "./sessionReader";
 
 /**
  * The approved part's goal (INF-1547): every word of every conversation is
  * kept in less of the disk, and every reader opens a file in either form.
  */
+
+/** The bytes handed to Node to decompress on the thread that asks. */
+const decompressed = vi.hoisted(() => ({ bytes: 0 }));
+
+vi.mock("node:zlib", async (load) => {
+  const actual = await load<typeof import("node:zlib")>();
+  const zstdDecompressSync: typeof actual.zstdDecompressSync = (bytes, options) => {
+    decompressed.bytes += Buffer.byteLength(bytes);
+    return actual.zstdDecompressSync(bytes, options);
+  };
+  return { ...actual, zstdDecompressSync };
+});
+
+beforeEach(() => {
+  decompressed.bytes = 0;
+});
 
 const RECORDED = join(
   import.meta.dirname,
@@ -146,6 +164,55 @@ describe("a closed task's compressed conversation", () => {
       writeFileSync(packed, await promisify(zstdCompress)(words.subarray(0, length), PACKING));
       expect(sessionLength(packed)).toBe(length);
     }
+  });
+
+  // Review of INF-1547: replay and Observe tell who wrote a conversation on the app's own thread.
+  it("is told by a first line of any length, its file decompressed once past its first piece", () => {
+    const { file } = closedSessions();
+    // A first message with a picture, whose bytes hardly compress.
+    const picture = Buffer.concat(
+      Array.from({ length: 16_384 }, (_, at) => createHash("sha512").update(`${at}`).digest()),
+    ).toString("base64");
+    const source = { type: "base64", media_type: "image/png", data: picture };
+    const message = { role: "user", content: [{ type: "image", source }] };
+    const first = { type: "user", sessionId: NAME.slice(0, -6), message };
+    writeFileSync(file, `${JSON.stringify(first)}\n${words.toString("utf8")}`);
+    expect(sessionDialectAt(file)).toBe("claude");
+    const packed = packSession(file);
+    const { size } = statSync(packed);
+    expect(size).toBeGreaterThan(1024 * 1024);
+    expect(sessionDialectAt(packed)).toBe("claude");
+    expect(decompressed.bytes).toBeLessThan(size * 1.1);
+  });
+
+  it("has no length when it says it opens as more than any the app compresses, or is itself longer", () => {
+    const { file } = closedSessions();
+    const packed = packSession(file);
+    const claims = Buffer.from([0x28, 0xb5, 0x2f, 0xfd, 0xe0, ...Array(8).fill(0)]);
+    claims.writeBigUInt64LE(2n ** 40n, 5);
+    writeFileSync(packed, claims);
+    expect(sessionLength(packed)).toBe(0);
+    writeFileSync(packed, zstdCompressSync(words, PACKING));
+    truncateSync(packed, LONGEST_PACKED + 1);
+    expect(sessionLength(packed)).toBe(0);
+  });
+
+  // Review of INF-1547: a copy of the record carries every other file under its own name.
+  it("is the only file followed into another form", () => {
+    const { dir, file } = closedSessions();
+    const gone = { path: `crewmates/forecast/sessions/${NAME}`, abs: file };
+    const packed = packSession(file);
+    for (const place of [
+      "crewmates/forecast/evidence",
+      "crewmates/forecast/sessions/old",
+      "kept",
+    ]) {
+      const other = { path: `${place}/${NAME}`, abs: file };
+      expect(followForm(other)).toBe(false);
+      expect(other).toEqual({ path: `${place}/${NAME}`, abs: join(dir, NAME) });
+    }
+    expect(followForm(gone)).toBe(true);
+    expect(gone).toEqual({ path: `crewmates/forecast/sessions/${NAME}.zst`, abs: packed });
   });
 
   // Review of INF-1547: a small file can open as more than memory holds.

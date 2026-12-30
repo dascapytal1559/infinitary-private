@@ -1,5 +1,4 @@
 import {
-  appendFileSync,
   chmodSync,
   copyFileSync,
   existsSync,
@@ -12,7 +11,7 @@ import {
   utimesSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import type { WorkerOptions } from "node:worker_threads";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { packSession } from "../../../tests/helpers/packedSession";
@@ -58,13 +57,14 @@ function idleAt(share: () => number) {
 /**
  * Stands between a conversation's part file and its new name, each once: the
  * compressing thread's answer that it wrote one, and a read ahead's step after
- * it wrote one. `program` runs in that thread before the pass's own.
+ * it wrote one. `read` comes before that, as the packed file is read. `program` runs in that thread before the pass's own.
  */
 const boundary = vi.hoisted(() => ({
   threads: 0,
   program: "",
   packed: undefined as (() => void) | undefined,
   unpacked: undefined as (() => Promise<void>) | undefined,
+  read: undefined as (() => void) | undefined,
 }));
 
 vi.mock("node:worker_threads", async (load) => {
@@ -94,11 +94,24 @@ vi.mock("node:fs/promises", async (load) => {
     await unpacked?.();
     return actual.utimes(...dates);
   };
-  return { ...actual, utimes };
+  const readFile = async (...asked: Parameters<typeof actual.readFile>) => {
+    const bytes = await actual.readFile(...asked);
+    const read = boundary.read;
+    boundary.read = undefined;
+    read?.();
+    return bytes;
+  };
+  return { ...actual, utimes, readFile };
 });
 
 afterEach(() => {
-  Object.assign(boundary, { threads: 0, program: "", packed: undefined, unpacked: undefined });
+  Object.assign(boundary, {
+    threads: 0,
+    program: "",
+    packed: undefined,
+    unpacked: undefined,
+    read: undefined,
+  });
 });
 
 const partsIn = (dir: string) => readdirSync(dir).filter((name) => name.endsWith(".part"));
@@ -188,28 +201,23 @@ describe("a closed task's conversations", () => {
     for (const { dir } of places) expect(readdirSync(dir)).toEqual([NAME]);
   });
 
-  // Each happens after the thread read the file and before the pass lets it go.
+  // Each happens once the thread has read the file and written its part file, before the pass lets the file go.
   it.each([
-    ["grew", ({ file }: { file: string }) => appendFileSync(file, "{}\n")],
-    [
-      "is written again at the same length",
-      ({ file }: { file: string }) => writeFileSync(file, words),
-    ],
-  ])("keep a file that %s while it was being compressed", async (_, change) => {
-    let place: ReturnType<ReturnType<typeof setup>["task"]> | undefined;
-    let asks = 0;
-    const { conversations, pass, task } = setup({
-      held: () => {
-        asks += 1;
-        // Asked before the rest, after it, and once the thread is done.
-        if (asks === 3 && place) change(place);
-        return false;
-      },
-    });
-    place = task("forecast");
+    ["grew", Buffer.concat([words, Buffer.from("{}\n")])],
+    ["was written again at the same length", Buffer.from(words).fill("another", 900, 907)],
+  ])("keep a file that %s while it was being compressed", async (_, now) => {
+    const { conversations, pass, task } = setup();
+    const { dir, file } = task("forecast");
     pass(2);
+    let parts = 0;
+    boundary.packed = () => {
+      parts = partsIn(dir).length;
+      writeFileSync(file, now);
+    };
     expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
-    expect(readdirSync(place.dir)).toEqual([NAME]);
+    expect(parts).toBe(1);
+    expect(readdirSync(dir)).toEqual([NAME]);
+    expect(readFileSync(file).equals(now)).toBe(true);
   });
 
   it("keep a file the pass cannot read, and go on with the next", async () => {
@@ -297,6 +305,46 @@ describe("a closed task's conversations", () => {
     pass(2);
     expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
     expect(readdirSync(elsewhere.dir)).toEqual([NAME]);
+  });
+
+  // Review of INF-1547: a rest can last half an hour, and a folder may have become a link in it.
+  it.each([
+    ["sessions folder", (dir: string) => dir],
+    ["task's folder", (dir: string) => dirname(dir)],
+  ])("leave what a %s switched for a link during a rest leads to as it is", async (_, switched) => {
+    const from = switched(join("record", "sessions"));
+    const { paths, conversations, pass, task } = setup({
+      rest: async () => {
+        renameSync(switched(own.dir), join(paths.userData, "moved-away"));
+        symlinkSync(join(paths.userData, "elsewhere", from), switched(own.dir));
+      },
+    });
+    const own = task("forecast");
+    const elsewhere = join(paths.userData, "elsewhere", "record", "sessions");
+    mkdirSync(elsewhere, { recursive: true });
+    copyFileSync(RECORDED, join(elsewhere, NAME));
+    pass(2);
+    expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
+    expect(readdirSync(own.dir)).toEqual([NAME]);
+    expect(readdirSync(elsewhere)).toEqual([NAME]);
+  });
+
+  it("are written back through no link their folder was switched for as they were read", async () => {
+    const { paths, task } = setup();
+    const { dir, file } = task("forecast");
+    const packed = packSession(file);
+    const elsewhere = join(paths.userData, "elsewhere");
+    let written = false;
+    boundary.unpacked = async () => {
+      written = true;
+    };
+    boundary.read = () => {
+      renameSync(dir, elsewhere);
+      symlinkSync(elsewhere, dir);
+    };
+    await unpackSessionsAhead(dir);
+    expect(readdirSync(elsewhere)).toEqual([basename(packed)]);
+    expect(written).toBe(false);
   });
 
   // Review of INF-1547: one pass over a long backlog lasts days.

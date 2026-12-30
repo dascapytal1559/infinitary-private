@@ -19,7 +19,7 @@ import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { DATABASE_SIDECARS, SQLITE_HEADER } from "../files/heldTogether";
 import { TASK_SEARCH_FILE } from "../paths";
 import { removeTreeSync } from "../removeWhole";
-import { followForm, isPart } from "../storage/packedSessions";
+import { followForm, isRecordPart } from "../storage/packedSessions";
 import { KEPT_INDEX_DIR, KEPT_LEFTOVERS_FILE } from "../tasks/leftBehind";
 import { STOPS_FILE_NAME } from "../tasks/taskStops";
 
@@ -240,7 +240,7 @@ function toRecordPath(path: string): string {
  * conversations in `claudeDir`, as it stands now. Links and anything that is
  * not a plain file are left out, and so are what SQLite keeps beside a
  * database, a sign-in (`signInStays`) and a conversation's part file
- * (`isPart`). With `kinds` false it reads only
+ * (`isRecordPart`). With `kinds` false it reads only
  * each file's size, opening none, for the Ready list, and calls every file a
  * plain one.
  */
@@ -324,7 +324,7 @@ function* recordEntries(
       yield* walk(abs, path);
       return;
     }
-    if (!facts.isFile() || signInStays(path) || isPart(path)) return;
+    if (!facts.isFile() || signInStays(path) || isRecordPart(path)) return;
     if (DATABASE_SIDECARS.some((suffix) => path.endsWith(suffix))) {
       const base = path.slice(0, path.lastIndexOf("-"));
       if (existsSync(join(dirname(abs), base.slice(base.lastIndexOf("/") + 1)))) return;

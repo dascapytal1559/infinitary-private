@@ -51,7 +51,7 @@ import {
   type WalkOptions,
 } from "../homeMove/record";
 import { hostPlatform } from "../platform";
-import { followForm, isPart } from "../storage/packedSessions";
+import { followForm, isGone, isRecordPart } from "../storage/packedSessions";
 import type { LogFolding } from "../storage/sqliteThread";
 import { type CopyFile, CopySender, CopyStopped, fullParts } from "./copyPacks";
 import { packPages } from "./keeper";
@@ -853,7 +853,7 @@ export class StandbyStream {
       const parts = path.split("/");
       if (parts[0] === "crewmates" && parts.length >= 3 && SKIPPED_IN_TASK.has(parts[2] ?? ""))
         return null;
-      return signInStays(path) || isPart(path) ? null : path;
+      return signInStays(path) || isRecordPart(path) ? null : path;
     }
     if (!this.host.claudeDir) return null;
     for (const [index, folder] of CLAUDE_FOLDERS.entries()) {
@@ -1380,7 +1380,10 @@ export class StandbyStream {
     return { kind: "gone", seq, at, path };
   }
 
-  /** What a touched file is now, as a change: gone, added to, or whole. */
+  /**
+   * What a touched file is now, as a change: gone, added to, or whole. One
+   * that stands and cannot be read fails the order, and the copy keeps its own.
+   */
   private async fileChange(
     follower: Follower,
     entry: Extract<Entry, { kind: "touch" }>,
@@ -1388,14 +1391,9 @@ export class StandbyStream {
   ): Promise<StandbyChange | null> {
     const base = { seq: entry.seq, at: entry.at, path: entry.path };
     const abs = this.abs(entry.path);
-    let size: number;
-    try {
-      const facts = lstatSync(abs);
-      if (!facts.isFile()) throw new Error("not a file");
-      size = facts.size;
-    } catch {
-      return this.goneChange(follower, entry, sentNow);
-    }
+    const facts = lstatSync(abs, { throwIfNoEntry: false });
+    if (!facts?.isFile()) return this.goneChange(follower, entry, sentNow);
+    const { size } = facts;
     if (looksLikeDatabase(abs)) {
       let reading = this.readNow.get(entry.path);
       if (!reading) {
@@ -1434,7 +1432,8 @@ export class StandbyStream {
       let data: Buffer;
       try {
         data = await readFile(abs);
-      } catch {
+      } catch (caught) {
+        if (!isGone(abs)) throw caught;
         return this.goneChange(follower, entry, sentNow);
       }
       const known = this.endings.of(data);
@@ -1449,7 +1448,8 @@ export class StandbyStream {
       try {
         // Avoid clonefile(2) on a watched record file: macOS reports a clone as a change on `abs`, looping forever.
         await copyFile(abs, own, constants.COPYFILE_FICLONE);
-      } catch {
+      } catch (caught) {
+        if (!isGone(abs)) throw caught;
         return this.goneChange(follower, entry, sentNow);
       }
       const known = await this.endings.ofFile(own);

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { constants, mkdirSync, rmSync } from "node:fs";
-import { copyFile, open, readFile } from "node:fs/promises";
+import { copyFile, open, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { HOME_MOVE_ORDERS_IN_FLIGHT } from "@shared/homeMove";
 import {
@@ -11,7 +11,7 @@ import {
   standbyOrders,
 } from "@shared/standby";
 import { Inflight, PACK_BYTES, packBytes } from "../homeMove/packs";
-import { followForm } from "../storage/packedSessions";
+import { readStanding } from "../storage/packedSessions";
 import { type Known, knownFile, knownOf } from "./known";
 
 /** One file of a full copy: where the home reads it, and what the copy is told it is. */
@@ -33,8 +33,9 @@ export class CopyStopped extends Error {}
  * crossed, read once: a small file from one read, a larger one from a
  * staging copy, which nothing writes while it crosses. A conversation that took
  * its other form since it was listed crosses in that one, under that one's name
- * (`followForm`); any other file gone since then crosses empty, as the stream's
- * next change of it then says.
+ * (`readStanding`); any other file gone since then crosses empty, as the stream's
+ * next change of it then says. One that stands and cannot be read or staged
+ * fails the full copy, which leaves the copy there as it was.
  *
  * Once the copy is stopped, the next file, order or piece throws
  * `CopyStopped` before it reads or asks anything: what landed after the
@@ -71,26 +72,28 @@ export class CopySender {
       return this.small(file, await readFile(file.abs));
     }
     if (file.size >= PACK_BYTES) return this.whole(file, () => this.clone(file));
-    return this.small(file, await this.bytesOf(file));
+    const bytes = await readStanding(file, async (abs) =>
+      // A conversation written back since it was listed is many times as long, and no longer small.
+      (await stat(abs)).size < PACK_BYTES ? readFile(abs) : "long",
+    );
+    if (bytes === "long") return this.whole(file, () => this.clone(file));
+    return this.small(file, bytes ?? Buffer.alloc(0));
   }
 
   private async clone(file: CopyFile): Promise<{ abs: string | null; done?: () => void }> {
     const own = join(this.way.dir, "clones", randomUUID());
     mkdirSync(join(this.way.dir, "clones"), { recursive: true, mode: 0o700 });
+    const done = () => rmSync(own, { force: true });
     try {
-      // Avoid clonefile(2) on a watched record file: macOS reports a clone as a change on `file.abs`, seeding a loop.
-      await copyFile(file.abs, own, constants.COPYFILE_FICLONE);
-    } catch {
-      return followForm(file) ? this.clone(file) : { abs: null };
-    }
-    return { abs: own, done: () => rmSync(own, { force: true }) };
-  }
-
-  private async bytesOf(file: CopyFile): Promise<Buffer> {
-    try {
-      return await readFile(file.abs);
-    } catch {
-      return followForm(file) ? this.bytesOf(file) : Buffer.alloc(0);
+      const copied = await readStanding(file, async (abs) => {
+        // Avoid clonefile(2) on a watched record file: macOS reports a clone as a change on `file.abs`, seeding a loop.
+        await copyFile(abs, own, constants.COPYFILE_FICLONE);
+        return own;
+      });
+      return { abs: copied, done };
+    } catch (caught) {
+      done();
+      throw caught;
     }
   }
 

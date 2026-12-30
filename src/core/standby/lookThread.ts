@@ -11,7 +11,7 @@ import {
   SKIPPED_IN_TASK,
 } from "../homeMove/record";
 import { hostEnv } from "../hostEnv";
-import { PART_NAME } from "../storage/packedSessions";
+import { PART_PLACE } from "../storage/packedSessions";
 
 /**
  * Where the record lies, as the thread walks it for a copy: `COPIED_ROOTS`, passed in so they are
@@ -26,7 +26,7 @@ export type RecordPlaces = {
   sidecars: readonly string[];
   /** `signInStays`'s own expression. */
   signIns: RegExp;
-  /** `isPart`'s own expression. */
+  /** `isRecordPart`'s own expression. */
   parts: RegExp;
 };
 
@@ -47,7 +47,7 @@ export function recordPlaces(userData: string, claudeDir: string | null): Record
     skippedInTask: [...SKIPPED_IN_TASK],
     sidecars: DATABASE_SIDECARS,
     signIns: SIGN_IN_PLACES,
-    parts: PART_NAME,
+    parts: PART_PLACE,
   };
 }
 

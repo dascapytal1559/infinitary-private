@@ -13,6 +13,7 @@ import {
   changeForm,
   endUnpacking,
   type FileFacts,
+  isOwnSessions,
   isPart,
   isUnchanged,
   LONGEST_PACKABLE,
@@ -184,7 +185,7 @@ export class ClosedConversations {
     try {
       if (await this.options.holdsOutsideWords(file)) return;
       // Again, since a stop meanwhile has ended the thread for good.
-      if (!this.mayPack(id)) return;
+      if (!this.mayPack(id, file)) return;
       const packed = await this.pack(file);
       try {
         if (!this.put(id, file, was, packed)) return;
@@ -199,8 +200,11 @@ export class ClosedConversations {
     }
   }
 
-  /** Read anew each time: a pass over a long backlog lasts days, and a task reopened in it may have closed again. */
-  private mayPack(id: string): boolean {
+  /**
+   * Read anew each time: a pass over a long backlog lasts days, in which a
+   * task may have reopened and closed again, or its folder become a link.
+   */
+  private mayPack(id: string, file: string): boolean {
     const { tasks, held, now } = this.options;
     const record = tasks.get(id);
     return (
@@ -208,6 +212,7 @@ export class ClosedConversations {
       TaskService.isClosed(record) &&
       record.closedAt !== null &&
       now() - record.closedAt >= DAY_MS &&
+      isOwnSessions(dirname(file)) &&
       !held(id) &&
       !this.stopped
     );
@@ -221,7 +226,7 @@ export class ClosedConversations {
       facts.size <= LONGEST_PACKABLE &&
       // The change time, since a file written back keeps its modification time.
       this.options.now() - facts.ctimeMs >= DAY_MS &&
-      this.mayPack(id)
+      this.mayPack(id, file)
       ? facts
       : undefined;
   }
@@ -231,7 +236,7 @@ export class ClosedConversations {
    * look to the last, so no turn opens or adds to the conversation between them.
    */
   private put(id: string, file: string, was: Stats, packed: Packed): boolean {
-    if (!this.mayPack(id) || !isUnchanged(file, was)) return false;
+    if (!this.mayPack(id, file) || !isUnchanged(file, was)) return false;
     changeForm(packed.part, packed, packedPathOf(file), file);
     return true;
   }
@@ -298,7 +303,7 @@ export class ClosedConversations {
 
   private async removeLeft(part: string): Promise<void> {
     const facts = await standing(part);
-    if (facts && this.options.now() - facts.ctimeMs >= LEFT_PART_MS)
+    if (facts && this.options.now() - facts.ctimeMs >= LEFT_PART_MS && isOwnSessions(dirname(part)))
       await rm(part, { force: true });
   }
 }

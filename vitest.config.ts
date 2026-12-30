@@ -83,6 +83,8 @@ const isolatedUnit = [
   // Names a changed file when the test says so by mocking node:fs, which a shared
   // worker may already hold through folderWatch.ts's other importers.
   "src/core/standby/changedForm.test.ts",
+  // Counts the bytes decompressed by mocking node:zlib, which a shared worker may already hold.
+  "src/core/storage/packedSessions.test.ts",
   // Stops between a part file and its new name by mocking node:worker_threads and
   // node:fs/promises, which a shared worker may already hold through packedSessions.ts's other importers.
   "src/core/tasks/closedConversations.test.ts",

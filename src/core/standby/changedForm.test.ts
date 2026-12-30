@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import { mkdirSync, type PathLike, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import {
   STANDBY_APPLY_ORDER,
   STANDBY_FULL_ORDER,
@@ -41,6 +41,31 @@ vi.mock("node:fs", async (load) => {
   return { ...actual, watch };
 });
 
+/** The home's disk: whether it fails every read and copy of a conversation, and which it read whole. */
+const disk = vi.hoisted(() => ({ failing: false, readWhole: [] as string[] }));
+
+vi.mock("node:fs/promises", async (load) => {
+  const actual = await load<typeof import("node:fs/promises")>();
+  const failWhileFull = async (path: unknown) => {
+    if (!disk.failing || !String(path).includes(".jsonl")) return;
+    // A real failure answers on a later turn, which leaves a loop that never ends one a test can time out.
+    await new Promise((turn) => setImmediate(turn));
+    throw Object.assign(new Error("ENOSPC: no space left on device"), { code: "ENOSPC" });
+  };
+  return {
+    ...actual,
+    readFile: async (...asked: Parameters<typeof actual.readFile>) => {
+      await failWhileFull(asked[0]);
+      disk.readWhole.push(String(asked[0]));
+      return actual.readFile(...asked);
+    },
+    copyFile: async (...asked: Parameters<typeof actual.copyFile>) => {
+      await failWhileFull(asked[0]);
+      return actual.copyFile(...asked);
+    },
+  };
+});
+
 const RECORDED = readFileSync(
   join(
     import.meta.dirname,
@@ -58,6 +83,7 @@ const streams: StandbyStream[] = [];
 afterEach(() => {
   for (const each of streams.splice(0)) each.dispose();
   watches.told = [];
+  Object.assign(disk, { failing: false, readWhole: [] });
 });
 
 /** What a closed task's conversation changes from, and what changes it. */
@@ -85,7 +111,8 @@ function home(packedAtFirst: boolean) {
   let views: StandbyView[] = [];
   /** Whether the copy held the whole conversation after each order that changed it. */
   const held: boolean[] = [];
-  const at: { listed?: () => void; order?: (channel: string) => void } = {};
+  const at: { listed?: () => void; order?: (channel: string) => void; failed?: () => void } = {};
+  let reach = (_deviceId: string) => {};
   const once = (moment: "listed" | "order", channel = "") => {
     const run = at[moment];
     if (moment === "listed") at.listed = undefined;
@@ -114,11 +141,19 @@ function home(packedAtFirst: boolean) {
       once("listed");
       return true;
     },
-    onReach: () => () => {},
+    onReach: (heard) => {
+      reach = heard;
+      return () => {};
+    },
     emit: (next) => {
       views = next;
     },
-    log: () => {},
+    log: (line) => {
+      if (!line.includes("ENOSPC")) return;
+      at.failed?.();
+      // Its computer coming into reach ends the wait before the next try, which begins after this.
+      setImmediate(() => reach("one"));
+    },
     watchApart: false,
   });
   streams.push(stream);
@@ -191,6 +226,8 @@ describe.each(Object.entries(CHANGES))("a conversation that %s", (_, { packedAtF
     expect(readdirSync(sessions)).toEqual([after]);
     expect(readdirSync(copied)).toEqual([after]);
     expect(held).toEqual([true]);
+    // Long as it is, it crosses a piece at a time: up to eight files cross at once.
+    expect(disk.readWhole).not.toContain(file);
   });
 
   it("while the record is being listed is still listed", async () => {
@@ -220,16 +257,69 @@ describe.each(Object.entries(CHANGES))("a conversation that %s", (_, { packedAtF
   });
 });
 
+// Review of INF-1547: a file the home cannot read now is not a file that went.
+describe.each([
+  ["plain", [NAME]],
+  ["compressed", [`${NAME}.zst`]],
+  ["in both forms", [NAME, `${NAME}.zst`]],
+])("a conversation that stands %s while the home's disk is full", (_, stands) => {
+  const full = () => {
+    const at = home(!stands.includes(NAME));
+    if (stands.length === 2) {
+      packSession(at.file);
+      writeFileSync(at.file, words);
+    }
+    let failures = 0;
+    at.at.failed = () => {
+      failures += 1;
+      disk.failing = false;
+    };
+    return { ...at, failures: () => failures };
+  };
+
+  it("reaches a first copy whole once there is room", async () => {
+    const { stream, copied, held, inSync, failures } = full();
+    disk.failing = true;
+    stream.start();
+    stream.name("one", true);
+    await inSync();
+    expect(failures()).toBe(1);
+    expect(held).toEqual([true]);
+    expect(readdirSync(copied).sort()).toEqual(stands);
+  });
+
+  it("stays whole on a copy that has it", async () => {
+    const { stream, copied, held, inSync, name, failures } = full();
+    stream.start();
+    stream.name("one", true);
+    await inSync();
+    disk.failing = true;
+    for (const each of stands) name(each);
+    await vi.waitFor(() => expect(failures()).toBe(1), { interval: 5 });
+    await inSync();
+    await stream.settled();
+    expect(held).not.toContain(false);
+    expect(readdirSync(copied).sort()).toEqual(stands);
+  });
+});
+
 it("a conversation's part file reaches no copy, at the first copy, once a watch names it or in a look over the record", async () => {
   const { stream, sessions, file, copied, inSync, name } = home(false);
   const [early, late] = [partPathOf(file), partPathOf(file)];
   writeFileSync(early, words.subarray(0, 900));
+  // Of the same name, but not among a task's conversations: a file of the record like any other.
+  const evidence = join(dirname(sessions), "evidence");
+  const kept = join(dirname(dirname(copied)), "forecast", "evidence");
+  mkdirSync(evidence);
+  writeFileSync(join(evidence, basename(early)), "A saved part.\n");
   stream.start();
   stream.name("one", true);
   await inSync();
   expect(readdirSync(copied)).toEqual([NAME]);
+  expect(readdirSync(kept)).toEqual([basename(early)]);
 
   writeFileSync(late, words.subarray(0, 900));
+  writeFileSync(join(evidence, basename(late)), "Another saved part.\n");
   writeFileSync(join(sessions, "notes.md"), "Rain by noon.\n");
   name(late.slice(sessions.length + 1));
   name("notes.md");
@@ -239,4 +329,5 @@ it("a conversation's part file reaches no copy, at the first copy, once a watch 
   await stream.rescan();
   await stream.settled();
   expect(readdirSync(copied).sort()).toEqual([NAME, "notes.md"]);
+  expect(readdirSync(kept).sort()).toEqual([early, late].map((path) => basename(path)).sort());
 });

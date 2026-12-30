@@ -1,7 +1,7 @@
 import { createHash, type Hash } from "node:crypto";
 import { type FileHandle, open, stat } from "node:fs/promises";
 import { PLACED_COPY_CHUNK_BYTES } from "@shared/work";
-import { followForm } from "../storage/packedSessions";
+import { readStanding } from "../storage/packedSessions";
 
 /** How much of a file's end is remembered, to tell a file that only grew from one written anew. */
 const TAIL_BYTES = 4096;
@@ -85,7 +85,7 @@ export async function knownFile(abs: string): Promise<Known> {
 }
 
 /**
- * What a listed file holds, in the form it has now (`followForm`); null once
+ * What a listed file holds, in the form it has now (`readStanding`); null once
  * it is gone. `read` keeps each by path with the time it was read at, so one
  * unchanged since is not read again.
  */
@@ -93,16 +93,14 @@ export async function standingKnown(
   entry: { path: string; abs: string },
   read: Map<string, Known & { mtimeMs: number }>,
 ): Promise<Known | null> {
-  try {
-    const { size, mtimeMs } = await stat(entry.abs);
+  return readStanding(entry, async (abs) => {
+    const { size, mtimeMs } = await stat(abs);
     const kept = read.get(entry.path);
     if (kept?.size === size && kept.mtimeMs === mtimeMs) return kept;
-    const known = { ...(await knownFile(entry.abs)), mtimeMs };
+    const known = { ...(await knownFile(abs)), mtimeMs };
     read.set(entry.path, known);
     return known;
-  } catch {
-    return followForm(entry) ? standingKnown(entry, read) : null;
-  }
+  });
 }
 
 /**
@@ -136,7 +134,7 @@ export class Endings {
    * must still be there. With no ending kept for `before`, the file's start
    * is read and hashed once more and must be `before` whole, so a file the
    * home has not read since a full copy is still told by what it added. A
-   * file that cannot be read answers null too, and crosses whole or gone.
+   * file that cannot be read answers null too, and is then read whole.
    */
   async grown(
     abs: string,

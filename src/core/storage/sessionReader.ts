@@ -3,6 +3,8 @@ import { type FileHandle, open } from "node:fs/promises";
 import {
   isPacked,
   LONGEST_HEADER,
+  LONGEST_PACKABLE,
+  LONGEST_PACKED,
   openedPathsIn,
   packedLength,
   packedStart,
@@ -1167,10 +1169,13 @@ function fromFile<T>(path: string, unread: T, read: (fd: number) => T): T {
 /** How long a session's file is in its plain form, so either form compares with a file elsewhere; 0 when unreadable. */
 export function sessionLength(path: string): number {
   return fromFile(path, 0, (fd) => {
-    if (!isPacked(path)) return fstatSync(fd).size;
+    const { size } = fstatSync(fd);
+    if (!isPacked(path)) return size;
+    if (size > LONGEST_PACKED) return 0;
     const head = Buffer.alloc(LONGEST_HEADER);
     readSync(fd, head, 0, head.length, 0);
-    return packedLength(head) ?? savedBytes(path).length;
+    const length = packedLength(head) ?? savedBytes(path).length;
+    return length > LONGEST_PACKABLE ? 0 : length;
   });
 }
 
@@ -1187,6 +1192,8 @@ function firstLineAt(path: string): string | null {
       const line = firstLineOf(text);
       // The first line is whole once a newline follows it, or the file ends.
       if (read === 0 || (line && text.indexOf("\n", text.indexOf(line)) >= 0)) return line;
+      // Each further piece opens only with every one before it, so a longer line is read from the whole at once.
+      if (isPacked(path)) return firstLineOf(savedBytes(path).toString("utf8"));
     }
   });
 }
