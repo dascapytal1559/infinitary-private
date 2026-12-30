@@ -1217,13 +1217,12 @@ Undoing it, in a build without the table, drops the published views first (`docs
 ## An urgent card's mark
 
 `cards` gains `priority_card`,
-1 on a card the first mate marked urgent, 2 on one its author marked High and empty on every other (FORK.md,
-"An urgent card" and "One level on every card"),
+1 on a card the first mate marked urgent, 2 on one its author marked High ([saved-data/high-card.md](saved-data/high-card.md)) and empty on every other (FORK.md,
+"An urgent card"),
 added by `openDatabase` after the migrations rather than by a migration of its own,
 so no migration number is taken (`src/core/storage/priorityCardColumn.ts`).
 In the same transaction that adds the column, a card saved at the sort number 1,000,000, where an earlier build of this fork kept the mark, moves to the column at the first mate's ordinary number: 30 with buttons, 15 without; nothing asks the person for a step.
 An older build of this fork opens the profile and leaves the column unread, so it draws a marked card at its ordinary number, unpinned and without its chip.
-A build of this fork from before the High mark reads only the 1, so a card marked High is an unmarked one there, and comes back High here unless that build wrote it.
 An urgent card that older build saves keeps its 1,000,000 here,
 so it sorts above every unmarked card but shows no mark,
 and a card it revises keeps the column's last mark,
