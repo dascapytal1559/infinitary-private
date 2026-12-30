@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "leftover-check-lists-contents",
+      "reason": "A test run that fails on a leftover temp folder now lists what the folder holds and why a removal gave up; only the tests' own helpers change."
+    }
+  ]
+}

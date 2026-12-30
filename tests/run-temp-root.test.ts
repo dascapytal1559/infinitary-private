@@ -222,6 +222,32 @@ describe("the run's private temp root", () => {
     expect(readdirSync(shared)).toEqual([]);
   }, 120_000);
 
+  // A Linux run whose tests all passed failed on one leftover folder, and its bare name
+  // could not say which writer left it.
+  it("lists the first 20 paths inside a leftover folder, without following a link out of it", () => {
+    const shared = scratchDir("infinitary-shared-tmp-");
+    const outside = scratchDir("infinitary-listed-outside-");
+    writeFileSync(join(outside, "elsewhere"), "");
+
+    const run = runFixture(shared, {
+      INFINITARY_FIXTURE_LEAK: "infinitary-fixture-stray-",
+      INFINITARY_FIXTURE_LINK: outside,
+    });
+
+    const listed = [...run.output.matchAll(/^ {4}infinitary-fixture-stray-\w{6}\/(.+?)\r?$/gm)];
+    expect(
+      listed.map((line) => line[1]),
+      run.output,
+    ).toEqual([
+      "link",
+      "worktrees",
+      join("worktrees", "t-late"),
+      join("worktrees", "t-late", ".git"),
+      ..."00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15".split(" ").map((n) => `z${n}`),
+    ]);
+    expect(run.status).toBe(1);
+  }, 120_000);
+
   // Approved cleanup plan: a run ends its leftover programs and fails by name,
   // including detached children holding paths scratch cleanup already removed.
   it.each(["file", "cwd", "kill", "socket", "multiple"])(
