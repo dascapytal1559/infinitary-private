@@ -603,7 +603,7 @@ struct PhoneCards<Content: View>: View {
                     let count = PhoneUnreadCount(fresh)
                     HStack(spacing: PhoneTheme.space2) {
                         ForEach(count.parts, id: \.kind) { part in
-                            HStack(spacing: PhoneTheme.space1) {
+                            HStack(spacing: 4) {
                                 PhoneUnreadMark(kind: part.kind)
                                 Text(PhoneCardLinks.number(part.count)).lineLimit(1)
                             }
