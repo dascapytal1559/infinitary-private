@@ -38,6 +38,27 @@ final class PhoneQuestionHoldTests: XCTestCase {
         ]), [false, true, true, true, false])
     }
 
+    /// An iPhone's readings at Accessibility XL, as a new card took the row from a question opened after reading down the
+    /// card: 3 ms after the card reached its end it stood where it was before, and the question stayed cut off. The ask is
+    /// the swipe journey's, an open question "keeps its buttons in view while the card changes".
+    func testAScrollUndoneAsItLandsIsAskedForAgainOnce() {
+        let end = Reading(offset: 869, room: 445.3, content: 1314.3), undone = Reading(offset: 738, room: 445.3, content: 1314.3)
+        XCTAssertEqual(answers([
+            Reading(offset: 738, room: 576.3, content: 1314.3),
+            Reading(offset: 738, room: 508.3, content: 1314.3),
+            Reading(offset: 738, room: 510.7, content: 1314.3),
+            undone, end, undone, end, undone,
+        ]), [false, true, true, true, false, true, false, false])
+
+        // Asked for in the update that undid it, the scroll never came, so the pane has to know which answer this is.
+        var hold = PhoneQuestionHold()
+        let told = [Reading(offset: 738, room: 576.3, content: 1314.3), undone, end, undone, end, undone].map { reading in
+            _ = hold.follows(reading, slack: 12, moves: false)
+            return hold.undone
+        }
+        XCTAssertEqual(told, [false, false, false, true, false, false])
+    }
+
     /// The same run's readings as the top bar and the bottom row came back over an open question, whose scrolls to the
     /// end landed the end zone's 104 points past it.
     func testBarsComingBackLeaveNoBlankUnderTheQuestion() {

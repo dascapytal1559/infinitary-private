@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-open-question-stays-in-view",
+      "kind": "fix",
+      "title": "An open question stays in view as a card arrives",
+      "body": "On the iPhone at a large text size, Cancel and Discard no longer sometimes slip below the card's edge when a new card arrives while the question is open.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

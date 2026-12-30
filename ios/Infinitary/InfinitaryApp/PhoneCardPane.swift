@@ -601,7 +601,9 @@ struct PhoneCardPane: View {
             reading, slack: PhoneTheme.space3,
             moves: messageContext.readerScrolls || messageContext.keyboardUp || replyFocus != nil || noteFocus,
             settles: tucked && messageContext.chromeEndRoom && !messageContext.chromeHidden)
-        if follows, shown, !showsBack, discardOffer != nil || carefulOffer != nil { questionMoves += 1 }
+        guard follows, shown, !showsBack, discardOffer != nil || carefulOffer != nil else { return }
+        // SwiftUI runs an `onChange` once an update, and the scroll just undone took this one's.
+        if questionHold.hold.undone { DispatchQueue.main.async { questionMoves += 1 } } else { questionMoves += 1 }
     }
 
     /// A card's scroller closes the keyboard as a person starts to scroll it, never as the scroller follows the caret.
