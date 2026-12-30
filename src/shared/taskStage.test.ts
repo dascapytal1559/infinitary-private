@@ -98,13 +98,12 @@ describe("who a task is with, which colors its mark", () => {
 // with more than one card: the ring is the asking card's own, in whichever order they stand and
 // whatever else goes on. A name with "-" is put aside, one with "?" waits for its author's reply.
 const checks = { workPosture: { state: "active", reason: "checks" } } as const;
-const step = (state: "ready" | "blocked") =>
-  ({
-    ...checks,
-    waitingCardId: null,
-    blockedBy: [],
-    requiredAction: { cardId: "decision", state },
-  }) as Partial<TaskView>;
+const step = (state: "ready" | "blocked"): Partial<TaskView> => ({
+  ...checks,
+  waitingCardId: null,
+  blockedBy: [],
+  requiredAction: { cardId: "decision", state, result: "" },
+});
 it.each<[string, string[], string, Partial<TaskView>?, string?]>([
   ["its note, then its decision, both put aside", ["-note", "-decision"], "aside"],
   ["its decision, then its note, both put aside", ["-decision", "-note"], "aside"],
