@@ -95,30 +95,60 @@ describe("who a task is with, which colors its mark", () => {
 });
 
 // The captain's answer on the approved plan, "Blue without the ring: still yours", for a task
-// with more than one card: the ring is the asking card's own, in whichever order they stand.
-it.each<[string, string[], string]>([
+// with more than one card: the ring is the asking card's own, in whichever order they stand and
+// whatever else goes on. A name with "-" is put aside, one with "?" waits for its author's reply.
+const checks = { workPosture: { state: "active", reason: "checks" } } as const;
+const step = (state: "ready" | "blocked") =>
+  ({
+    ...checks,
+    waitingCardId: null,
+    blockedBy: [],
+    requiredAction: { cardId: "decision", state },
+  }) as Partial<TaskView>;
+it.each<[string, string[], string, Partial<TaskView>?, string?]>([
   ["its note, then its decision, both put aside", ["-note", "-decision"], "aside"],
   ["its decision, then its note, both put aside", ["-decision", "-note"], "aside"],
   ["its note put aside before a decision still up", ["-note", "decision"], "you"],
   ["its note put aside after a decision still up", ["decision", "-note"], "you"],
   ["its note up and its decision put aside", ["note", "-decision"], "aside"],
   ["another decision than the one the board named put aside", ["-note", "-sibling"], "aside"],
-])("rings a task by the card it asks with: %s", (_, stack, who) => {
-  const cards = stack.map((name) => {
-    const id = name.replace("-", "");
-    return {
-      id,
-      taskId: "t",
-      status: "ready",
-      body: "<p>Two would do.</p>",
-      actions: id === "note" ? [] : [{ id: "first", label: "The first" }],
-      ...(name.startsWith("-") ? { minimized: true } : {}),
-    } as unknown as Card;
-  });
-  const task = { ...base, id: "t", waitingCardId: "decision" } as unknown as TaskView;
-  const shown = taskStatusOf(presentTask(task, cards));
-  expect([shown.word, shown.who]).toEqual(["Waiting on you", who]);
-});
+  ["its decision put aside while checks run", ["-note", "-decision"], "aside", checks],
+  ["its decision up while checks run", ["-note", "decision"], "you", checks],
+  [
+    "its decision put aside while guidance waits",
+    ["-decision"],
+    "aside",
+    { workPosture: { state: "active", reason: "guidance" } },
+  ],
+  ["its decision put aside while a note is owed a reply", ["note?", "-decision"], "aside"],
+  ["its step's card put aside while checks run", ["-decision"], "aside", step("ready")],
+  [
+    "its held step's card put aside while checks run",
+    ["-decision"],
+    "rest",
+    step("blocked"),
+    "Waiting to start",
+  ],
+])(
+  "rings a task by the card it asks with: %s",
+  (_, stack, who, row = {}, word = "Waiting on you") => {
+    const cards = stack.map((name) => {
+      const id = name.replace(/[-?]/g, "");
+      return {
+        id,
+        taskId: "t",
+        status: "ready",
+        body: "<p>Two would do.</p>",
+        actions: id === "note" ? [] : [{ id: "first", label: "The first" }],
+        ...(name.startsWith("-") ? { minimized: true } : {}),
+        ...(name.endsWith("?") ? { awaiting: "answer" } : {}),
+      } as unknown as Card;
+    });
+    const task = { ...base, id: "t", waitingCardId: "decision", ...row } as unknown as TaskView;
+    const shown = taskStatusOf(presentTask(task, cards));
+    expect([shown.word, shown.who]).toEqual([word, who]);
+  },
+);
 
 it("a record's pill names the stage before the status, and one word once", () => {
   const words = (row: Partial<TaskStatusInput>) => taskPillWords(read(row));

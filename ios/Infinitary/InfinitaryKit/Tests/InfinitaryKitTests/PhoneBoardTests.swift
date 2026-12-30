@@ -75,16 +75,21 @@ struct PhoneBoardTests {
     }
 
     /// The captain's answer on INF-1395's approved plan, "Blue without the ring: still yours", for a task with more than
-    /// one card: the ring is the asking card's own, in whichever order they stand, on the pill and on the Crewmate line.
+    /// one card: the ring is the asking card's own, in whichever order they stand and whatever else goes on, on the pill
+    /// and on the Crewmate line. A name with "-" is put aside, one with "?" waits for its author's reply.
     @Test(arguments: [
-        (["-c-note", "-c-ask"], "aside"), (["-c-ask", "-c-note"], "aside"),
-        (["-c-note", "c-ask"], "you"), (["c-ask", "-c-note"], "you"), (["c-note", "-c-ask"], "aside"),
-    ]) func aTaskIsRingedByTheCardItAsksWith(stack: [String], who: String) throws {
+        (["-c-note", "-c-ask"], nil, "aside"), (["-c-ask", "-c-note"], nil, "aside"),
+        (["-c-note", "c-ask"], nil, "you"), (["c-ask", "-c-note"], nil, "you"), (["c-note", "-c-ask"], nil, "aside"),
+        (["-c-note", "-c-ask"], "checks", "aside"), (["-c-note", "c-ask"], "checks", "you"),
+        (["-c-ask"], "guidance", "aside"), (["c-note?", "-c-ask"], nil, "aside"),
+    ] as [([String], String?, String)]) func aTaskIsRingedByTheCardItAsksWith(stack: [String], work: String?, who: String) throws {
         var row = task("t-chart", key: "INF-12", title: "Chart the northern entrance", status: "active", activity: "idle")
         row["waitingCardId"] = "c-ask"
         row["workStage"] = "check"
+        if let work { row["workPosture"] = ["state": "active", "reason": work] }
         let cards = try stack.map { name in
-            try card(name.replacingOccurrences(of: "-c-", with: "c-"), title: "The chart", task: "t-chart", minimized: name.hasPrefix("-"))
+            try card(name.trimmingCharacters(in: ["-", "?"]), title: "The chart", task: "t-chart", minimized: name.hasPrefix("-"),
+                     awaiting: name.hasSuffix("?") ? "answer" : nil)
         }
         let shown = try #require(try board([row]).presenting(cards).tasks.first)
         let pill = PhoneTaskFacts.status(shown)

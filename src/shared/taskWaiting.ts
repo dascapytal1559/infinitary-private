@@ -1,5 +1,6 @@
 import { isReadyDecision, mergeHeldOn } from "./cardStanding";
 import type { Card } from "./cards";
+import { stepOffYou } from "./heldStep";
 import { currentLanguage } from "./i18n/current";
 import { wordSaid } from "./i18n/said";
 import { waitsOnCaptain } from "./stepWaits";
@@ -49,18 +50,19 @@ export function withPutAsideCard<T extends TaskView>(
   // INF-1293: putting a card aside does not give the captain the turn while
   // its author works or owes a reply. This masks only the placement shortcut:
   // openTask still restores the actual minimized cards, and ready decisions
-  // and required captain actions keep their independent waiting associations.
+  // and required captain actions keep their independent waiting associations,
+  // so the card the task asks with is named even then: it draws no ring.
   const authorWorking =
     task.status === "active" &&
     (task.workPosture?.state === "active" ||
       (!task.workPosture && task.activity === "running") ||
       cards.some((card) => associated(card) && card.awaiting === "answer"));
   // A merge card whose Merge is held asks nothing even put aside (`mergeHeldOn`).
-  const aside = authorWorking
-    ? []
-    : cards.filter((card) => card.minimized && associated(card) && !mergeHeldOn(card));
-  const asking = askingCardOf({ ...task, waitingCardId });
-  const minimized = aside.find((card) => card.id === asking) ?? aside[0];
+  const aside = cards.filter((card) => card.minimized && associated(card) && !mergeHeldOn(card));
+  const asks = { ...task, waitingCardId, minimizedCardId: undefined };
+  const asking = authorWorking && stepOffYou(asks) ? null : askingCardOf(asks);
+  const minimized =
+    aside.find((card) => card.id === asking) ?? (authorWorking ? undefined : aside[0]);
   if (task.minimizedCardId === minimized?.id) return task;
   const { minimizedCardId: _old, ...raw } = task;
   return { ...raw, ...(minimized ? { minimizedCardId: minimized.id } : {}) } as T;

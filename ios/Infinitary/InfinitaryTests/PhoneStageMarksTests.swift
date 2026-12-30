@@ -38,10 +38,8 @@ import XCTest
         ]
         for each in colors {
             let mark = try Picture(PhoneTaskMark(status: status(each.stage, each.who), size: Self.size))
-            XCTAssertGreaterThan(mark.ring(6.25, in: each.ink), 0.35, "\(each.who) at \(each.stage) is drawn in its color")
-            // One point off the shape's edge, half of the line's own 1.25 points further.
-            let outside = 7 + 1.625 * 16 / Double(Self.size)
-            XCTAssertEqual(mark.ring(outside) > 0.97, each.ringed, "\(each.who)'s ring")
+            XCTAssertGreaterThan(mark.ring(6.25, in: Ink(each.ink)), 0.35, "\(each.who) at \(each.stage) is drawn in its color")
+            XCTAssertEqual(mark.ring(mark.outside) > 0.97, each.ringed, "\(each.who)'s ring")
         }
     }
 
@@ -57,9 +55,10 @@ import XCTest
         defer { session.stop() }
         try await until("the board and its cards") { session.contact == "in-reach" && session.board?.tasks.count == Rows.looks.count && session.cards.count == 2 }
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
-        /// The marks a screen draws and its words, once a mark stands at `stage` or twenty seconds have passed.
-        func drawn(_ view: some View, at stage: String? = nil, size: CGFloat = 12,
-                   in context: PhoneMessageContext = PhoneMessageContext()) async throws -> (marks: [String], words: String) {
+        /// The marks of `size` points a screen draws and its words, once a mark stands at `stage` or twenty seconds have
+        /// passed. A record is asked for its `tab` once it lists it, since a row that has not begun lists no Crewmate.
+        func drawn(_ view: some View, at stage: String? = nil, size: CGFloat = 12, tab: String? = nil) async throws -> (marks: [String], words: String) {
+            let context = PhoneMessageContext()
             let window = UIWindow(windowScene: scene)
             window.overrideUserInterfaceStyle = .dark
             window.rootViewController = UIHostingController(rootView: view.font(PhoneFont.body).environment(context))
@@ -69,11 +68,18 @@ import XCTest
             while true {
                 let frames = await DisplaySample(ticks: 2).complete(within: 20)
                 XCTAssertEqual(frames, .completed)
+                if let tab, let record = context.recordShown, record.tab != tab, record.tabs.contains(tab) {
+                    context.voiceTab = .init(task: record.task, tab: tab)
+                }
                 window.layoutIfNeeded()
                 let image = try XCTUnwrap(window.picture().image.cgImage)
-                let marks = try Picture(image, unit: size / 16 * window.screen.scale).marks(within: 160 * window.screen.scale)
+                let marks = try Picture(image, size: size, scale: window.screen.scale).marks(within: 160)
                 let stands = stage.map { stage in marks.contains { $0.hasPrefix("\(stage) ") } } ?? true
-                if stands || deadline.expired() { return (marks, try words(in: image)) }
+                let shows = tab.map { context.recordShown?.tab == $0 } ?? true
+                if stands && shows || deadline.expired() {
+                    XCTAssertTrue(shows, "The record never showed its \(tab ?? "") tab")
+                    return (marks, try words(in: image))
+                }
                 try await Task.sleep(for: .seconds(PhoneWaitDeadline.tick))
             }
         }
@@ -91,9 +97,7 @@ import XCTest
                 if let named { XCTAssertTrue(seen.words.contains(named), "\(id)'s \(screen) says \(seen.words)") }
             }
             // The Crewmate line under the transcript draws the same mark, at 10 points.
-            let context = PhoneMessageContext()
-            context.voiceTab = .init(task: id, tab: "crewmate")
-            let line = try await drawn(PhoneTaskRecord(session: session, initial: task, leave: {}), at: stage, size: 10, in: context)
+            let line = try await drawn(PhoneTaskRecord(session: session, initial: task, leave: {}), at: stage, size: 10, tab: "crewmate")
             XCTAssertEqual(line.marks, [look], "\(id)'s Crewmate line")
         }
     }
@@ -121,31 +125,47 @@ import XCTest
         .init(mark: "idle", word: "Idle", reason: "", stage: stage, who: who, outOfReach: false, wait: nil, since: nil, waitsOn: nil)
     }
 
+    /// A color as a picture's bytes hold it, worked out once: a screen is read a million times over.
+    private struct Ink {
+        let red: Int, green: Int, blue: Int
+        init(_ color: UIColor) {
+            var (red, green, blue) = (CGFloat(0), CGFloat(0), CGFloat(0))
+            color.getRed(&red, green: &green, blue: &blue, alpha: nil)
+            (self.red, self.green, self.blue) = (Int((red * 255).rounded()), Int((green * 255).rounded()), Int((blue * 255).rounded()))
+        }
+    }
+
     /// A drawing with a mark in it, read in the mark's own 16-unit box around a point, which is its middle until `marks`
     /// looks for more.
     private struct Picture {
-        private let bytes: [UInt8], width: Int, height: Int, unit: Double
+        private let bytes: [UInt8], width: Int, height: Int, unit: Double, density: Double
+        /// One point off the shape's edge, half of the line's own 1.25 points further, for a mark of `size` points.
+        let outside: Double
+        /// Half a point off the shape's edge, which is ground whether or not the ring is there, and a larger mark's own line.
+        let gap: Double
 
         @MainActor init(_ mark: some View) throws {
             let renderer = ImageRenderer(content: mark.padding(margin).background(Color(PhonePalette.dark.background)).environment(\.colorScheme, .dark))
             renderer.scale = scale
-            try self.init(XCTUnwrap(renderer.cgImage), unit: size * scale / 16)
+            try self.init(XCTUnwrap(renderer.cgImage), size: size, scale: scale)
         }
 
-        init(_ image: CGImage, unit: CGFloat) throws {
+        init(_ image: CGImage, size: CGFloat, scale: CGFloat) throws {
             let (width, height) = (image.width, image.height)
             var drawn = [UInt8](repeating: 0, count: width * height * 4)
             let context = try XCTUnwrap(CGContext(data: &drawn, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
                                                   space: try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB)),
                                                   bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
             context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-            (bytes, self.width, self.height, self.unit) = (drawn, width, height, Double(unit))
+            (bytes, self.width, self.height, unit, density) = (drawn, width, height, Double(size * scale / 16), Double(scale))
+            outside = 7 + 1.625 * 16 / Double(size)
+            gap = 7 + 0.5 * 16 / Double(size)
         }
 
-        func inked(x: Double, y: Double) -> Bool { !near(x, y, PhonePalette.dark.background, within: 40) }
+        func inked(x: Double, y: Double) -> Bool { !near(x, y, Ink(PhonePalette.dark.background), within: 40) }
 
         /// The share of the circle of radius `r` that is drawn, in `ink` where one is named.
-        func ring(_ r: Double, in ink: UIColor? = nil, around center: (x: Int, y: Int)? = nil, step: Double = 2) -> Double {
+        func ring(_ r: Double, in ink: Ink? = nil, around center: (x: Int, y: Int)? = nil, step: Double = 2) -> Double {
             let turns = stride(from: 0.0, to: 360, by: step)
             let drawn = turns.filter { turn in
                 let (x, y) = (r * cos(turn * .pi / 180), r * sin(turn * .pi / 180))
@@ -154,23 +174,26 @@ import XCTest
             return Double(drawn.count) * step / 360
         }
 
-        /// Every mark drawn at the size `unit` was given for in the picture's first `columns`, from the top down, as its stage and who it is
+        /// Every mark drawn at the picture's `size` in its first `columns` points, from the top down, as its stage and who it is
         /// with. The backlog's dashed ring is not looked for.
-        func marks(within columns: CGFloat) -> [String] {
+        func marks(within columns: Double) -> [String] {
             let palette = PhonePalette.dark
-            let inks = [("accent", palette.accent), ("warning", palette.warning), ("secondary", palette.secondary)]
+            let inks = [("accent", Ink(palette.accent)), ("warning", Ink(palette.warning)), ("secondary", Ink(palette.secondary))]
             let stages = ["plan", "start", "build", "check", "shipped"]
             let edge = Int(10 * unit)
+            // Most of a screen is ground, which holds no line: passing it by its red alone keeps a look well under a second.
+            let top = Int((-6.25 * unit).rounded(.down)), least = inks.map(\.1.red).min()! - 24
             var found: [(x: Int, y: Int, look: String)] = []
             for y in edge..<height - edge {
-                for x in edge..<min(Int(columns), width - edge) {
-                    guard let (name, ink) = inks.first(where: { near(0, -6.25, $0.1, within: 24, around: (x, y)) }),
+                for x in edge..<min(Int(columns * density), width - edge) {
+                    guard Int(bytes[((y + top) * width + x) * 4]) >= least, let (name, ink) = inks.first(where: { near(0, -6.25, $0.1, within: 24, around: (x, y)) }),
                           !found.contains(where: { abs($0.x - x) < edge && abs($0.y - y) < edge }),
-                          ring(6.25, in: ink, around: (x, y), step: 45) == 1, ring(6.25, in: ink, around: (x, y), step: 10) > 0.95 else { continue }
+                          ring(6.25, in: ink, around: (x, y), step: 45) == 1, ring(6.25, in: ink, around: (x, y), step: 10) > 0.95,
+                          ring(gap, in: ink, around: (x, y), step: 10) < 0.2 else { continue }
                     let filled = [(3.0, -3.0), (3, 3), (-3, 3), (-3, -3)].map { near($0.0, $0.1, ink, within: 24, around: (x, y)) }
                     let count = filled.prefix { $0 }.count
                     guard count == filled.filter({ $0 }).count else { continue }
-                    let ringed = ring(7 + 1.625 / 0.75, in: ink, around: (x, y), step: 10) > 0.9
+                    let ringed = ring(outside, in: ink, around: (x, y), step: 10) > 0.9
                     let who = switch name { case "accent": ringed ? "you" : "aside"; case "warning": "crew"; default: "rest" }
                     found.append((x, y, "\(stages[count]) \(who)"))
                 }
@@ -178,12 +201,12 @@ import XCTest
             return found.map(\.look)
         }
 
-        private func near(_ x: Double, _ y: Double, _ ink: UIColor, within: Int, around center: (x: Int, y: Int)? = nil) -> Bool {
+        private func near(_ x: Double, _ y: Double, _ ink: Ink, within: Int, around center: (x: Int, y: Int)? = nil) -> Bool {
+            // A mark's middle is the corner four pixels share, so a point is in the pixel its distance rounds down to: rounded
+            // to the nearest, it leaves a 10-point mark's line.
             let (middle, line) = center ?? (width / 2, height / 2)
-            let at = ((line + Int((y * unit).rounded())) * width + middle + Int((x * unit).rounded())) * 4
-            var red = CGFloat(0), green = red, blue = red
-            ink.getRed(&red, green: &green, blue: &blue, alpha: nil)
-            return zip(bytes[at..<at + 3], [red, green, blue]).allSatisfy { abs(Int($0) - Int(($1 * 255).rounded())) <= within }
+            let at = ((line + Int((y * unit).rounded(.down))) * width + middle + Int((x * unit).rounded(.down))) * 4
+            return abs(Int(bytes[at]) - ink.red) <= within && abs(Int(bytes[at + 1]) - ink.green) <= within && abs(Int(bytes[at + 2]) - ink.blue) <= within
         }
     }
 

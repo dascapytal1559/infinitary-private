@@ -1919,7 +1919,9 @@ When several of a task's cards are put aside,
 `minimizedCardId` names the one the task asks with (`askingCardOf`),
 so the ring is always the asking card's own.
 `nowGroupOf` puts that task’s own row under waiting on you without an added word, even for a note on a finished task.
-On active tasks, `presentTask` masks that shortcut while work continues or an associated card’s typed `answer` hold says its author owes a reply.
+On active tasks, `presentTask` masks that shortcut while work continues or an associated card’s typed `answer` hold says its author owes a reply,
+except for the card the task asks with,
+which stays without its ring.
 A ready decision, or a required captain action whose card is up, still puts the row under waiting on you; a paused author keeps its honest status mark.
 A merge card whose Merge the host holds behind its change sets no `minimizedCardId` (`mergeHeldOn`), since it asks nothing until Merge returns.
 Masking changes only placement and its counts, not the card’s minimized state: clicking the Working row still restores its cards.

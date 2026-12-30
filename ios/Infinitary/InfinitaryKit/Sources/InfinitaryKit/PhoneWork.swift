@@ -331,15 +331,19 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     /// The Mac's `withPutAsideCard` rule (src/shared/taskWaiting.ts, docs/task-record.md "Minimized cards in Tasks"): the
     /// card of this task put aside, which lists it under Waiting on you, unless the task is active and its author still
     /// works or owes the card an answer, or the card is a merge card whose Merge is held (`PhoneCard.mergeHeld`).
-    /// Presentation only; the card stays minimized until a row brings it back. Of several, the one the task asks with.
+    /// Presentation only; the card stays minimized until a row brings it back. Of several, the one the task asks with,
+    /// which is named while the author works too: the task waits on the captain either way, and it draws no ring.
     func cardPutAside(_ cards: [PhoneCard]) -> String? {
         let associated = { (card: PhoneCard) in card.taskID == id || card.id == waitingCardId }
         guard cards.contains(where: associated) else { return nil }
         let authorWorking = status == "active" && (workPosture?.state == "active"
             || (workPosture == nil && activity == "running")
             || cards.contains { associated($0) && $0.awaiting == "answer" })
-        let aside = authorWorking ? [] : cards.filter { $0.minimized && associated($0) && !$0.mergeHeld }
-        return (aside.first { $0.id == askingCardId } ?? aside.first)?.id
+        let aside = cards.filter { $0.minimized && associated($0) && !$0.mergeHeld }
+        var asks = self
+        asks.minimizedCardId = nil
+        let asking = authorWorking && (asks.heldStep || asks.putOffStep) ? nil : askingCardId
+        return (aside.first { $0.id == asking } ?? (authorWorking ? nil : aside.first))?.id
     }
     /// The Mac's `askingCardOf` (src/shared/taskPresentation.ts): the card the task reads Waiting on you for.
     var askingCardId: String? { requiredAction?.cardId ?? answerNoteId ?? waitingCardId }
