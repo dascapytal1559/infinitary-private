@@ -24,7 +24,7 @@ import { useModelNames } from "../app/useModelNames";
 import { VoiceNotice } from "../app/VoiceNotice";
 import { crewmateDestination } from "../attachments/destinations";
 import { useFileIntake } from "../attachments/useFileIntake";
-import { IconButton, type ImageAttachment, KeyCap, StatusDot } from "../design";
+import { IconButton, type ImageAttachment, KeyCap, TaskStatusMark } from "../design";
 import { CARD_MAX_HEIGHT, cardFloor } from "../design/cards/ResponseCard";
 import { ComposerCount, ComposerField } from "../design/core/ComposerField";
 import { thisDesktop } from "../design/core/desktop";
@@ -41,7 +41,14 @@ import { AnnotationPopover, NO_NOTES, QueuedNotes } from "./AnnotationControls";
 import { collapseIcon, openIcon } from "./CardThread";
 import { CrewmateLines, forgetCrewReads } from "./CrewmateLines";
 import { sendCrewmateLine } from "./crewmateSend";
-import { type CrewState, crewStateOf, liveHidden, liveWords, runningCalls } from "./crewmateState";
+import {
+  type CrewState,
+  crewMarkOf,
+  crewStateOf,
+  liveHidden,
+  liveWords,
+  runningCalls,
+} from "./crewmateState";
 import { forgetMarked, markedPictureCount, markedPictures, pageQueue } from "./markedPictures";
 import { privateSitesNow } from "./privateSitesView";
 import { RecordPaneChrome } from "./RecordPaneChrome";
@@ -162,30 +169,13 @@ function StatusLine({
   onStop: () => void;
 }) {
   const elapsed = useElapsed(state === "working" ? since : null);
-  const words =
-    state === "working"
-      ? WORDS.working
-      : state === "paused"
-        ? WORDS.paused
-        : state === "waiting"
-          ? WORDS.waiting
-          : state === "idle"
-            ? WORDS.idle
-            : null;
-  if (!words) return null;
-  const tone =
-    state === "working"
-      ? "busy"
-      : state === "paused"
-        ? "captain"
-        : state === "waiting"
-          ? "warn"
-          : "idle";
+  const reading = crewMarkOf(state);
+  if (!reading) return null;
   return (
     <div className="fm-crew-status" data-crew-status={state} aria-live="polite">
       <span className="state">
-        <StatusDot tone={tone} label={words} />
-        {words}
+        <TaskStatusMark reading={reading} size={10} nativeTitle={false} />
+        {reading.word}
       </span>
       {state === "working" && (
         <>

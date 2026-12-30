@@ -9,9 +9,12 @@ import { type TaskStatusReading, taskStatusLabel } from "@shared/taskPresentatio
 export function TaskStatusMark({
   reading,
   nativeTitle = true,
+  size = 12,
 }: {
   reading: TaskStatusReading;
   nativeTitle?: boolean;
+  /** Its width and height in pixels; the shape scales whole. */
+  size?: number;
 }) {
   const { mark } = reading;
   // Working on a background wait, as the stage draws it (INF-676, INF-1777):
@@ -42,8 +45,8 @@ export function TaskStatusMark({
       data-task-mark={mark}
       data-task-out-of-reach={reading.outOfReach ? "" : undefined}
       data-task-wait={wait}
-      width="12"
-      height="12"
+      width={size}
+      height={size}
       viewBox="0 0 16 16"
       role="img"
       aria-label={taskStatusLabel(reading)}

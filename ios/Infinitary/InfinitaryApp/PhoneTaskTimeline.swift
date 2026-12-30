@@ -112,17 +112,30 @@ struct PhoneTaskTimelineView: View {
             .flipsForRightToLeftLayoutDirection(true)
     }
 
-    /// Each lane's mark, the Mac's colors: Working the accent, Merging outlined in it, Nothing recorded dashed.
+    /// Each lane's mark, the Mac's colors: a state takes the color `PhoneTaskMark` gives it, and Checks and Review take
+    /// Working's, hatched. Merging is outlined in the accent, Nothing recorded dashed.
     @ViewBuilder private func bar(_ lane: PhoneTaskTime.Lane) -> some View {
         switch lane {
-        case .working: Rectangle().fill(PhoneTheme.accent)
-        case .checks: Rectangle().fill(PhoneTheme.secondary)
-        case .review: Rectangle().fill(PhoneTheme.idle)
-        case .waitingOnYou: Rectangle().fill(PhoneTheme.warning)
+        case .working: Rectangle().fill(PhoneTheme.warning)
+        case .checks, .review: Hatch().stroke(PhoneTheme.warning, lineWidth: 2).clipped()
+        case .waitingOnYou: Rectangle().fill(PhoneTheme.accent)
         case .waitingOnWork, .waitingForStart, .waitingInLine: Rectangle().fill(PhoneTheme.muted)
         case .merging: Rectangle().fill(PhoneTheme.accentDim).overlay(Rectangle().strokeBorder(PhoneTheme.accent, lineWidth: 1))
         case .nothingRecorded: Rectangle().strokeBorder(PhoneTheme.lineStrong, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
         }
+    }
+}
+
+/// Slanted lines across a bar, as the Mac's hatched lanes draw them: 2 points of color, then 2 of the track.
+private struct Hatch: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        // Lines 4 points apart along their own normal stand 4√2 apart along the bar.
+        for x in stride(from: rect.minX - rect.height, through: rect.maxX, by: 4 * CGFloat(2).squareRoot()) {
+            // Past both edges, which clip it, so a line's square end never shows.
+            path.move(to: CGPoint(x: x - 2, y: rect.maxY + 2)); path.addLine(to: CGPoint(x: x + rect.height + 2, y: rect.minY - 2))
+        }
+        return path
     }
 }
 

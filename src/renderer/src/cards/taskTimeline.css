@@ -72,24 +72,26 @@
   min-width: 2px;
   box-sizing: border-box;
 }
+/* The color the task mark gives each state (TaskStatusMark), so the pill, the
+   Crewmate tab's line and the lane agree. A checks or review wait is still
+   Working to the reader, so it takes Working's color and the hatch alone
+   tells it apart. */
 .fm-task-timeline .bar[data-bar="working"] {
-  background: var(--accent);
+  background: var(--warn);
 }
-.fm-task-timeline .bar[data-bar="checks"] {
-  background: var(--fg-2);
-}
+.fm-task-timeline .bar[data-bar="checks"],
 .fm-task-timeline .bar[data-bar="review"] {
-  background: var(--idle);
+  background: repeating-linear-gradient(-45deg, var(--warn) 0 2px, transparent 2px 4px);
 }
 .fm-task-timeline .bar[data-bar="waiting-on-you"] {
-  background: var(--warn);
+  background: var(--accent);
 }
 .fm-task-timeline .bar[data-bar="waiting-on-work"],
 .fm-task-timeline .bar[data-bar="waiting-for-start"],
 .fm-task-timeline .bar[data-bar="waiting-in-line"] {
   background: var(--fg-3);
 }
-/* Outlined, so it stays apart from Working's solid accent in the same hue. */
+/* Outlined, so it stays apart from Waiting on you's solid accent in the same hue. */
 .fm-task-timeline .bar[data-bar="merging"] {
   background: var(--accent-dim);
   box-shadow: inset 0 0 0 1px var(--accent);

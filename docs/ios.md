@@ -1989,6 +1989,7 @@ the whole's length,
 the clock's two ends,
 then one row per lane in the Mac's order on one shared track with its total in mono,
 and the line saying lanes can overlap.
+Each lane's bar takes the Mac's color for it.
 Each lane is a button that reads its name and total; pressing it picks it and lists its stretches under the lanes, as resting the pointer on a lane does on the Mac.
 A home that sends neither,
 such as an older app's,
@@ -2007,7 +2008,8 @@ A start that could not begin says Could not start and its reason above the bar's
 The reason is the computer's own words, so where it says this computer the phone names the computer, as a window on another computer does (`docs/i18n.md`, "On the phone").
 Drop task asks once in the Mac's words before it drops, naming the tasks still waiting on the work and the ones already working, and says why instead when the record changed or a part is still open.
 Show the card asks the Mac to show it again, then takes the captain to Home with that card.
-The Crewmate tab reads the redacted session and live words from their Mac owners and ends with the Mac's status line: Working with how long the turn has run and Stop, Paused while the captain holds its browser, Waiting on you or Idle.
+The Crewmate tab reads the redacted session and live words from their Mac owners and ends with the Mac's status line, led by the Mac's mark for its state.
+That line reads Working with how long the turn has run and Stop, Paused while the captain holds its browser, Waiting on you or Idle.
 The message box sits under that line; a closed task shows its session as it ran, with no message box.
 With a computer whose welcome lists `crewmate-tab-files`, the box starts with Photos, as Home's message box does: the chosen photos wait as chips above it, go with the line in `inf:task:steer`'s third value, may go with no words, and come back in front of any added since when the computer refuses the line (`docs/task-card-tabs.md`, "Typing").
 As on the Mac, the tab opens at its end and follows it while the captain reads there, keeping the newest line in sight as the keyboard shortens it, and stays where the captain scrolled otherwise.

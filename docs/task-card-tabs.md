@@ -82,6 +82,7 @@ Waiting for Start,
 Waiting in line,
 Merging,
 Nothing recorded - each with its stretches as bars on one shared track and its total in mono.
+A lane takes the color the task mark gives its state, so the pill, the Crewmate tab's line and the lane agree: Working and Waiting on you solid, Checks and Review in Working's color, hatched.
 Lanes may overlap, so the totals can add up to more than the whole, and the tab says so under the lanes.
 Hovering or focusing a lane lists its stretches with their times under the clock.
 A task whose record holds no Activity line, or whose home sends no `time`, draws no Timeline tab.
@@ -210,6 +211,7 @@ The message box under it is drawn apart from the transcript, so a streamed word 
 A fold's whole result and a call's pictures are read when shown and let go when the tab closes, so an idle task keeps none of them in the window.
 
 The status line reads where the crewmate stands, from the task's typed state (`crewStateOf`, `src/renderer/src/cards/crewmateState.ts`): Working with the running turn's age, `⌃C to interrupt` and Stop; Paused while the captain holds its browser; Waiting on you while a card of its waits on the captain; Idle; or nothing on a closed task, which keeps its Crewmate tab as a read-only replay with no prompt.
+The task mark at 10px leads the state, drawn from that state and never from the pill's reading, so the mark always says what the words beside it say (`crewMarkOf`, in the same file).
 
 With no card docked in the Browser tab, its folded Crewmate line opens this same transcript and message box beside the page ([`docs/task-browser.md`](task-browser.md), "The crewmate beside the page").
 
