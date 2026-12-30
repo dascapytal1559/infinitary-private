@@ -67,7 +67,7 @@ export type AccountActions = {
   pin: (account: AccountView) => Promise<unknown>;
   keepGoing: (account: AccountView) => Promise<unknown>;
   remove: (account: AccountView) => Promise<unknown>;
-  savedReset: (account: AccountView) => void;
+  savedReset: (account: AccountView) => Promise<unknown> | void;
   savedResets: (account: AccountView) => void;
   /** Its Use on, saved on the computer the account is on (docs/subscriptions-tab.md, "Use on"). */
   offerUseOn: (account: AccountView) => UseOnOffer;

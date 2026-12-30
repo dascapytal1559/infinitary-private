@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-saved-codex-resets",
+      "kind": "improvement",
+      "title": "Saved Codex resets",
+      "body": "Settings → Intelligence shows when your saved Codex resets expire on your computer, iPhone and iPad, and you can open the list on your computer to review what one refills before using it.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

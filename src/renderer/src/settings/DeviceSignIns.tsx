@@ -201,7 +201,7 @@ export function ComputerAccountGroups({
     if (!device) return;
     useShellStore.getState().clearPendingUseSavedReset();
     // One that cannot start (an older or unreachable computer) ends under the row, saying why.
-    if (device.flows) applySavedReset(deviceId, pendingUse.slice(0, at));
+    if (device.flows) void applySavedReset(deviceId, pendingUse.slice(0, at));
   }, [pendingUse, groups]);
 
   // A run-out card's Use saved resets on their own lands here with that computer's account.
@@ -590,8 +590,8 @@ export function SignInNeedsUpdate() {
  * must; a refusal stays under the row as the flow's end, and the feed says
  * what it came to.
  */
-function applySavedReset(deviceId: string, accountId: string): void {
-  void window.infinitary.accounts
+function applySavedReset(deviceId: string, accountId: string) {
+  return window.infinitary.accounts
     .redeemSavedReset(accountId, { deviceId, signIn: true })
     .catch(() => {});
 }

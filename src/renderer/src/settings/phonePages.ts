@@ -281,7 +281,7 @@ function accountRow(
     spend && rowSaysMonth(account)
       ? spendParts(spend.find((entry) => entry.accountId === account.id)).join(" · ")
       : undefined;
-  const stateText = [view.stateText, month].filter(Boolean).join(" ");
+  const stateText = [view.stateText, month, view.savedResets].filter(Boolean).join(" ");
   const stale = view.kind === "stale";
   // The first-run sentence already says where to sign in; every other waiting row gets the line.
   const saysWhere = view.stateText === SUBSCRIPTIONS_WORDS.claudeFirstRun;

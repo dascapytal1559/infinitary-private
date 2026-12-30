@@ -115,7 +115,8 @@ When only narrower scopes exist, the row uses the lowest-headroom scope, giving 
 Each scope includes all its own bounds, excludes extra usage, and warns of projected exhaustion only before the limiting window's reset.
 A reading that says what the provider does past the allowance adds one line under the meters, such as "Extra usage on · 12% of your monthly limit used · change it on claude.ai" or "Credits: 15 left · change it on chatgpt.com" (`creditsLine`, `docs/quota.md` "Credits past the allowance").
 An unknown fact, a row that is not a reading and a provider Infinitary reads no credits for say nothing.
-A Codex reading that says the account holds saved resets adds one more line under the meters, such as "1 saved reset · use it on chatgpt.com" (`savedResetsLine`, `docs/quota.md` "Saved resets"); none held, or an unknown count, says nothing.
+A Codex account with saved resets has a fold under the meters, such as "2 saved resets · first expires Jan 14" or "1 saved reset · expires Jan 14" (`savedResetsLine`, `docs/quota.md` "Saved resets").
+With no date it says just the count, and with none held or an unknown count there is no line.
 A Claude,
 Codex or OpenCode Go row's menu holds "Keep going on credits",
 the account's switch (`docs/quota.md`,
@@ -130,10 +131,19 @@ and after a refusal what OpenCode said and where to change it,
 then to press Refresh while the switch is on, since only that press tries the account again.
 Its switch shows whether it is on, and while it is on the credits line ends "keeps going on credits" in place of where to change it, so the line stays one line.
 The item is reached like every menu item, by Tab to the row's menu and the arrows inside it; it is a setting chosen now and then, so it adds no command.
-While a saved reset applies now, a Codex row's menu also holds "Use a saved reset", with "Codex signs in and uses the one that expires first" under it (`savedResetItem`, `docs/codex-client.md`).
-Choosing it runs the use on the row: Codex's sign-in, when it needs one, shows its link and asks for the address the browser ended on under the row as a sign-in does; a refusal stays under the row, and the feed says what the use came to.
-On a computer that runs work's own account the item is dim, with a note to update Infinitary there first, until that computer lists the `use-saved-reset` change.
-It is reached the same way and is chosen rarely, so it adds no command either; a card's Use a saved reset opens this tab and starts it on the account's row.
+The fold and the Codex row menu's Use a saved reset open the same review under the account.
+The menu item is absent for an unknown count and dim with "None held now" at zero.
+The review lists the resets when available, says what refills and that use cannot be undone, and warns when ChatGPT says none would take effect yet.
+Tab reaches the fold, Enter or Space opens it with focus on Cancel, and Shift+Tab reaches Use a saved reset.
+Cancel and Escape close it without using one.
+Only confirming starts the use; the button stays busy until the answer.
+Codex's sign-in,
+when it needs one,
+shows its link and asks for the address the browser ended on under the row;
+a refusal stays under the row,
+and the feed says what the use came to (`docs/codex-client.md`).
+On another computer the menu item and confirmation are dim with the update note until that computer supports the use and sign-in flow.
+A run-out card's own Use a saved reset already asks for a use and skips this review.
 Every Codex row's menu also holds "Use saved resets on their own", the account's switch (`autoResetsItem`, `docs/quota.md` "Saved resets on their own"), with "Only when work waits and no account has room" under it.
 Turning it on while Codex is not signed in to the account shows Codex's sign-in under the row first, as Use a saved reset does, and uses nothing.
 On a computer that runs work's own account the item is dim, with a note to update Infinitary there first, until that computer lists the `auto-saved-resets` change; it is a setting chosen now and then, so it adds no command.

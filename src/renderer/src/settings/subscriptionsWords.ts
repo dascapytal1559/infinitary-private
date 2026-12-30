@@ -1,4 +1,4 @@
-import { formatNumber } from "@shared/i18n/format";
+import { formatDate, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { AccountView } from "../../../shared/accounts";
 import { API_KEY_LABEL } from "../../../shared/providers";
@@ -140,17 +140,17 @@ export function creditsLine(
   return `${fact} · ${after}`;
 }
 
-/**
- * The row's one line about saved resets (docs/quota.md, "Saved resets"):
- * how many the account holds and where they are used, since Infinitary
- * uses none. An unknown count, or none, says nothing.
- */
 export function savedResetsLine(provider: string, savedResets: QuotaSavedResetsView | undefined) {
-  const site = CREDITS_SITE[provider];
-  if (!SAVED_RESETS_PAGE[provider] || !site || !savedResets || savedResets.available < 1) {
-    return undefined;
-  }
-  return m.settingsSubscriptionsSavedResets({ count: savedResets.available, site });
+  if (!SAVED_RESETS_PAGE[provider] || !savedResets || savedResets.available < 1) return undefined;
+  const count = m.settingsSubscriptionsSavedResets({ count: savedResets.available });
+  const first = savedResets.details?.[0]?.expiresAtMs;
+  if (first == null) return count;
+  const date = formatDate(first, { month: "short", day: "numeric" });
+  const expiry =
+    savedResets.available === 1
+      ? m.settingsSubscriptionsResetExpires({ date })
+      : m.settingsSubscriptionsResetFirstExpires({ date });
+  return `${count} · ${expiry}`;
 }
 
 function creditsFact(provider: string, credits: QuotaCreditsView): string | undefined {

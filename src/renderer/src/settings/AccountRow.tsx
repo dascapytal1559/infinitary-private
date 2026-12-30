@@ -5,12 +5,7 @@ import { isCustomApiProvider } from "@shared/customApi";
 import { hereAs } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { CLAUDE_PROVIDER_ID, isOneActiveProvider } from "@shared/providers";
-import {
-  allowanceProviderOf,
-  learnsCredits,
-  type QuotaProviderView,
-  savedResetsNow,
-} from "@shared/quota";
+import { allowanceProviderOf, learnsCredits, type QuotaProviderView } from "@shared/quota";
 import type React from "react";
 import { useEffect, useState } from "react";
 import { SpendLine } from "../accounts/AccountSpend";
@@ -35,6 +30,7 @@ import type { ModelCheckLine } from "./modelChecks";
 import { OneActiveStop } from "./OneActiveStop";
 import { type OneActiveSeat, oneActiveCaption, railUnder, saysNotActive } from "./oneActiveGroup";
 import { ProgramUpdateButton } from "./ProgramUpdateButton";
+import { useSavedResetPanel } from "./SavedResetPanel";
 import { CREDITS_SITE, CREW_PREFERRED_MARK, SUBSCRIPTIONS_WORDS } from "./subscriptionsWords";
 
 /**
@@ -130,26 +126,6 @@ export function autoResetsItem(
     label: m.settingsSubscriptionsMenuUseResets(),
     checked: account.useSavedResets === true,
     detail: off ?? m.settingsSubscriptionsMenuUseResetsDetail(),
-    ...(off ? { disabled: true } : {}),
-    onSelect,
-  };
-}
-
-/**
- * The row's Use a saved reset item (docs/quota.md "Saved resets"): offered
- * while the account's reading says a saved reset would take effect now;
- * `off` dims it, saying why, while that computer cannot take it yet.
- */
-export function savedResetItem(
-  quotaRow: QuotaProviderView | undefined,
-  onSelect: () => void,
-  off?: string,
-): RowMenuItem | null {
-  if (savedResetsNow(quotaRow) === undefined) return null;
-  return {
-    id: "use-saved-reset",
-    label: m.settingsSubscriptionsMenuUseReset(),
-    detail: off ?? m.settingsSubscriptionsMenuUseResetDetail(),
     ...(off ? { disabled: true } : {}),
     onSelect,
   };
@@ -331,7 +307,7 @@ export function AccountRow({
   /** Turns its Keep going on credits switch (docs/quota.md); absent where the row offers none. */
   onKeepGoing?: () => void;
   /** Uses one of its saved resets through Codex (docs/codex-client.md); absent where the row offers none. */
-  onUseSavedReset?: () => void;
+  onUseSavedReset?: () => Promise<unknown> | void;
   /** Turns its Use saved resets on their own switch (docs/quota.md); absent where the row offers none. */
   onUseSavedResets?: () => void;
   onSetEnabled: (enabled: boolean) => void;
@@ -458,6 +434,7 @@ export function AccountRow({
       ? { provider: providerName, ...(seat?.active ? { active: seat.active } : {}) }
       : undefined,
   );
+  const resets = useSavedResetPanel(quotaRow, view.savedResets, onUseSavedReset, off.savedReset);
   const items: RowMenuItem[] = accountMenu(
     [
       oneAccount ? null : own.prefer,
@@ -469,7 +446,7 @@ export function AccountRow({
     [
       reader ? readerItem(account.id, off.reader) : null,
       budget ? budgetItem(account.id, account.budget) : null,
-      onUseSavedReset ? savedResetItem(quotaRow, onUseSavedReset, off.savedReset) : null,
+      resets.item,
       onSignInAnother
         ? {
             id: "sign-in-another",
@@ -666,11 +643,7 @@ export function AccountRow({
               {view.credits}
             </span>
           )}
-          {view.savedResets && (
-            <span className="fm-subs-credits" data-saved-resets="">
-              {view.savedResets}
-            </span>
-          )}
+          {resets.line}
           {view.stateText ? (
             <span
               className="fm-subs-state"
@@ -723,6 +696,7 @@ export function AccountRow({
           />
         </span>
       </div>
+      {resets.panel}
       {modelCheck && (
         <div
           className="fm-subs-model-check"

@@ -639,12 +639,16 @@ INF-5369 piece 6.
 ChatGPT can give a Codex account saved resets: each one, used on ChatGPT's own usage page, refills the allowance it covers before that allowance resets on its own.
 The Codex usage reading's `rate_limit_reset_credits` carries how many the account holds (`available_count`) and how many would apply now (`applicable_available_count`), and the row keeps them as `savedResets` (`quotaSavedResetsViewSchema` in `src/shared/quota.ts`, `codexSavedResets` in `src/core/quota/providers/codex.ts`).
 A reading without a count is unknown, never zero, and the row then carries no `savedResets`.
-OpenAI's own Codex client reads only the held count, so what decides whether a reset applies now is the provider's, read from the applicable count as sent: a reading may hold one that does not apply yet.
+ChatGPT decides whether a reset applies now; the held count alone cannot say so.
 It is a fact beside the windows, like credits: it never raises a window, and routing, the account pick and the first mate's pause read nothing from it.
 Infinitary uses one only when the captain chooses Use a saved reset, or on its own for an account whose Use saved resets on their own is on ("Saved resets on their own" below), and then through the Codex CLI the person installed, never by calling ChatGPT itself (`docs/codex-client.md`); the provider's own page (`SAVED_RESETS_PAGE`, `https://chatgpt.com/settings/usage` for Codex) stays the other way.
 
-- The Subscriptions row says the held count in one line under its meters, with the site where one is used (`savedResetsLine` in `src/renderer/src/settings/subscriptionsWords.ts`); none held, or an unknown count, says nothing.
-- While a saved reset applies now (`savedResetsNow`), the row's menu offers Use a saved reset (`savedResetItem` in `src/renderer/src/settings/SubscriptionsTab.tsx`), on this computer's accounts and on each computer that runs work's own (`docs/helper.md`, "Its own sign-ins").
+- With a positive count the Codex reader also asks `GET /backend-api/wham/rate-limit-reset-credits` on ChatGPT with the usage request's headers.
+  The optional `savedResets.details` holds only each available reset's type and expiry, soonest first, undated last.
+  An error, an unreadable expiry or a list that disagrees with the count leaves the usage reading intact without the list.
+- Settings → Intelligence shows the count and the first known expiry under the meters (`savedResetsLine`), on the desktop and phone, for the home's accounts and those on computers that run work.
+  A positive count offers review and use on the desktop even if none currently applies (`docs/subscriptions-tab.md`); a known zero shows only a dim menu item and an unknown count shows neither.
+  `savedResetsNow` still counts only resets known to apply now for run-out offers and automatic use.
 - When the first mate's account runs out and a saved reset applies now, the spent-allowance card (`card-fm-no-headroom`) says so in its body, naming the account as its row does, with a link to the provider's usage page beside the sentence (`savedResetsWords` in `src/core/orchestrator/hostCards.ts`, `Flagship.savedResetsNow`), and adds a Use a saved reset button after Keep going on credits (`redeemSavedResetAction`).
 - The crew's run-out card rises for an account with credits or with a saved reset that applies now (`creditsOffers`): it says the same sentence and adds the same button, first when the account has no credits to offer.
 - The button is the `use-saved-reset` host operation, carrying the account's key (`<accountId>@<deviceId>` for a computer that runs work).

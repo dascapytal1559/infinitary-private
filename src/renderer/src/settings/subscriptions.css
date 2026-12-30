@@ -86,7 +86,7 @@
   border-top: 1px solid var(--line-1);
 }
 
-/* While a panel is open under the row (its Use on, Reset model slots, its
+/* While a panel is open under the row (Use on, saved resets, Reset model slots, its
    allowance reader, a sign-in step or refusal), the row and panel read as
    one block: the --bg-2 tint and a 2px accent bar on the leading side run
    from the row through the panel's last button. */
@@ -241,6 +241,46 @@
   min-width: 0;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+button[data-saved-resets] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  color: var(--fg-2);
+  cursor: pointer;
+}
+button[data-saved-resets]:not([aria-disabled]):is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+button[data-saved-resets][aria-disabled] {
+  cursor: default;
+}
+[data-reset-panel] {
+  display: grid;
+  gap: var(--space-3);
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.fm-reset-list {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.fm-reset-list li,
+.fm-reset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
 }
 
 .fm-subs-state[data-tone="danger"] {

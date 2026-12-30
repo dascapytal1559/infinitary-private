@@ -128,7 +128,7 @@ export type RowView = {
   score?: ScoreView;
   /** Paying past the allowance, in one line, beside a reading's meters (`creditsLine`). */
   credits?: string;
-  /** Saved resets the account holds and where they are used, in one line (`savedResetsLine`). */
+  /** Saved resets the account holds and the first known expiry, in one line (`savedResetsLine`). */
   savedResets?: string;
   /** The one-line state for a row with no meter to show. */
   stateText?: string;
@@ -234,7 +234,10 @@ export function rowView(
   now: number,
   score?: AccountScore,
 ): RowView {
-  return withScore(ownFolderSignIn(readRow(account, row, now), account), row, score);
+  const view = withScore(ownFolderSignIn(readRow(account, row, now), account), row, score);
+  const savedResets = row ? savedResetsLine(row.provider, row.savedResets) : undefined;
+  if (savedResets) view.savedResets = savedResets;
+  return view;
 }
 
 /**
@@ -426,8 +429,6 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
     ? creditsLine(row.provider, row.credits, account.keepGoingOnCredits === true)
     : undefined;
   if (credits) view.credits = credits;
-  const savedResets = row ? savedResetsLine(row.provider, row.savedResets) : undefined;
-  if (savedResets) view.savedResets = savedResets;
   return withHold(view, account, now);
 }
 

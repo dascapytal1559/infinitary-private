@@ -136,7 +136,7 @@ test("a spent Codex seat's card says its saved reset and opens ChatGPT's usage p
     await page.getByRole("tab", { name: "Intelligence", exact: true }).click();
     await expect(
       page.locator(`[data-account-row="${CODEX_SEAT_ACCOUNT}"] [data-saved-resets]`),
-    ).toHaveText(m.settingsSubscriptionsSavedResets({ count: HELD, site: "chatgpt.com" }));
+    ).toHaveText(m.settingsSubscriptionsSavedResets({ count: HELD }));
   } finally {
     await launched?.close();
     await mock?.close();
