@@ -42,7 +42,6 @@ import {
   openBoardButton,
   pressInBoard,
 } from "./taskBoard";
-import { chooseTasksRows } from "./tasksRows";
 import { focusOn, pressKey } from "./windowKeys";
 
 const BLOCKER =
@@ -346,7 +345,6 @@ test("a queued premium ask held for premium allowance says in its record why it 
     if (!held) throw new Error("Missing the held premium ask");
     expect(held.flags.held).toBe(true);
     await expandDock(page, "now");
-    await chooseTasksRows(page, { queuedRows: "two" });
     await openGroup(page, "queued");
     await pressRow(page, held.key);
     await expect(recordCard(page)).toHaveAttribute("data-task-record", "premium");

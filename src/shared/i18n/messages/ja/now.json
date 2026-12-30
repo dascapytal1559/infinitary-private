@@ -1,8 +1,5 @@
 {
   "nowPanelAllTags": "すべてのタグ",
-  "nowPanelArrowsLeft": "矢印を左に表示",
-  "nowPanelArrowsOff": "矢印なし",
-  "nowPanelArrowsRight": "矢印を右に表示",
   "nowPanelBoardAllProjects": "すべてのプロジェクト",
   "nowPanelBoardAnotherTask": "別のタスク",
   "nowPanelBoardAskDone": "{total} 件中 {done} 件完了",
@@ -153,8 +150,6 @@
   "nowPanelGroupTasks": "タスクをグループ化",
   "nowPanelNoTag": "タグなし",
   "nowPanelNoTasks": "タスクはまだありません",
-  "nowPanelOrderNewest": "新しい順",
-  "nowPanelOrderOldest": "古い順",
   "nowPanelRowAway": "連絡がつきません",
   "nowPanelRowBatch": "一括",
   "nowPanelRowBlocked": "ブロック中",
@@ -182,8 +177,6 @@
   "nowPanelRowTryAgain": "もう一度試す",
   "nowPanelRowUpdating": "更新中",
   "nowPanelRowWaiting": "待機中",
-  "nowPanelShowAll": "すべて表示",
-  "nowPanelShowAllRest": "すべてのプロジェクトで脇に置いたカードをすべて戻し、リストを開く",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "other": "{count}件が開始できず"
@@ -203,6 +196,5 @@
   "nowPanelTags": "タグ",
   "nowPanelTagsChooseProject": "プロジェクトを選ぶとタグが表示されます",
   "nowPanelTagsNoProject": "タグのあるプロジェクトはまだありません",
-  "nowPanelTagsNoneYet": "{project} にはまだタグがありません",
-  "nowPanelWaitReasons": "待ちの理由を表示"
+  "nowPanelTagsNoneYet": "{project} にはまだタグがありません"
 }

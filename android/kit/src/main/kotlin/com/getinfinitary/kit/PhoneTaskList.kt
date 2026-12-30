@@ -6,8 +6,7 @@ import kotlin.math.min
  * INF-2928 piece 1, the captain's direction A: the phone's Tasks list is the Mac's Tasks panel (src/panels/now/rows.ts),
  * read from one board in one pass. Pinned tasks list first, each with its parts under it (INF-3127, INF-3512). Only
  * groups with rows show, each in the Mac's order: priority, then oldest first, Backlog's tasks that could not start
- * first (INF-8181), the top rows of Waiting on you, Working and Backlog newest filed first (INF-665), and Done newest
- * closed first, with a part under its parent in the same group. A search keeps the
+ * first (INF-8181), and Done newest closed first, with a part under its parent in the same group. A search keeps the
  * groups, narrows them by title or key as the Mac's does, and adds the computer's older matches as Earlier. A pressed tag
  * chip narrows every group the same way (the Mac's `tagChipsOf` and `carriesTag`, docs/task-tags.md). The phone's
  * project focus (`PhoneProjectFocus`) narrows every group, Pinned and Earlier to its project, as the Mac's
@@ -268,18 +267,6 @@ class PhoneTaskList(
                     if (parent != null && groupOf[parent] == group) children.getOrPut(parent) { mutableListOf() }.add(at)
                     else roots += at
                 }
-                // INF-665: the Mac's `NEWEST_FIRST`, its parts keeping the order above under their parent; Kotlin's sort
-                // is stable, so the board's position still breaks a tie.
-                if (group in newestFirst) {
-                    roots.sortWith { a, b ->
-                        val x = tasks[a]; val y = tasks[b]
-                        if (group == PhoneTaskGroup.backlog && (x.startNotice != null) != (y.startNotice != null)) {
-                            return@sortWith if (x.startNotice != null) -1 else 1
-                        }
-                        val p = x.priority ?: 0.0; val q = y.priority ?: 0.0
-                        if (p != q) p.compareTo(q) else y.createdAt.compareTo(x.createdAt)
-                    }
-                }
                 val placed = mutableSetOf<String>()
                 fun place(at: Int, depth: Int, rest: Rest? = null) {
                     val task = tasks[at]
@@ -353,8 +340,6 @@ class PhoneTaskList(
 
         const val maxDepth = 3
 
-        /** The groups whose top rows list newest filed first, as the Mac's `NEWEST_FIRST`; Queued keeps the start order. */
-        val newestFirst = setOf(PhoneTaskGroup.waiting, PhoneTaskGroup.working, PhoneTaskGroup.backlog)
         /**
          * The line under a found row, the Mac's `taskMatchLine` (src/shared/taskMatch.ts): where the typed words matched
          * and a snippet of them. Null for a match in the key or title, which the row shows, and for a place this app

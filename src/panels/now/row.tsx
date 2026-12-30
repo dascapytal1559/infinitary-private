@@ -23,15 +23,7 @@ import {
 } from "react";
 import * as m from "./messages.generated";
 import { barSegments, PartsBar, useBarRest } from "./partsBar";
-import {
-  isPinned,
-  type NowGroup,
-  type PanelGroup,
-  rowTrailing,
-  rowWaitLine,
-  startFailed,
-  wordOf,
-} from "./rows";
+import { isPinned, type NowGroup, type PanelGroup, rowTrailing, rowWaitLine, wordOf } from "./rows";
 import { foldLabel, partsCountWords, ROW_COLLAPSED_WORDS } from "./words";
 
 /**
@@ -75,7 +67,6 @@ export const Row = memo(function Row({
   shut = false,
   bar,
   onFold,
-  oneLine = false,
 }: {
   /** The actual rendered section, including open rows nested in Working. */
   group: PanelGroup;
@@ -115,8 +106,6 @@ export const Row = memo(function Row({
   /** A collapsed row's bar: each part's state and id, `state:id`, parted by spaces (`barWords`). */
   bar?: string | undefined;
   onFold?: ((ids: readonly string[], on: boolean) => void) | undefined;
-  /** A queued row leaves out what it waits for (Group tasks, "Show wait reasons" off). */
-  oneLine?: boolean;
 }) {
   painted.rows += 1;
   const segments = bar ? barSegments(bar) : [];
@@ -188,9 +177,7 @@ export const Row = memo(function Row({
           </span>
         )}
       </span>
-      {waitLine !== undefined && (!oneLine || startFailed(task)) && (
-        <span data-now-queue-wait="">{waitLine}</span>
-      )}
+      {waitLine !== undefined && <span data-now-queue-wait="">{waitLine}</span>}
       {match && (
         <span data-now-match="">
           {`${match.place} · `}

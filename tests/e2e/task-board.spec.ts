@@ -28,7 +28,6 @@ import {
   openBoardButton,
   pressInBoard,
 } from "./taskBoard";
-import { chooseTasksRows } from "./tasksRows";
 import {
   commandSearch,
   focusOn,
@@ -243,8 +242,6 @@ test("the task board opens from the Tasks header and ⌘B, and the keyboard driv
       expect(await laneKeys(page, "waiting")).toEqual(["FM3K-1"]);
       expect(await laneKeys(page, "dropped")).toEqual([]);
       await expandDock(page, "now");
-      // A queued row says when it starts only while Show wait reasons is on, and it is off by default.
-      await chooseTasksRows(page, { queuedRows: "two" });
       // Candidate 10, names shown whole: a row shows its short name, a title without one is
       // whole on two lines, and a queued row says when it starts.
       const titleOf = (key: string) => nowRow(page, key).locator("[data-now-title]");

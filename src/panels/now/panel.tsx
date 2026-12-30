@@ -33,7 +33,6 @@ import { barWords } from "./partsBar";
 import { reconcileBoard, reconcileRows } from "./reconcile";
 import { painted } from "./row";
 import {
-  arrowsOf,
   COLLAPSED_KEY,
   collapsedIdsOf,
   earlierRowsOf,
@@ -51,19 +50,15 @@ import {
   isPriorityGroup,
   isTagGroup,
   type ListGroup,
-  type ListOrder,
   leftOutDone,
-  listOrderOf,
   NO_TAG,
   type NowRow,
-  newestFirstGroupsOf,
   newestListedWrite,
   newFilingCount,
   noTagsWhy,
   OPEN_BY_DEFAULT,
   OPEN_PRIORITY_GROUPS_KEY,
   OPEN_TAG_GROUPS_KEY,
-  ORDER_KEY,
   onRail,
   openPriorityGroupsOf,
   openTagGroupsOf,
@@ -73,7 +68,6 @@ import {
   type PriorityGroupKey,
   priorityGroupsOf,
   projectChipsOf,
-  queuedLinesOf,
   rowsOf,
   summaryOf,
   type TagFilter,
@@ -84,13 +78,10 @@ import {
   tagProjectOf,
 } from "./rows";
 import {
-  ARROWS_KEY,
-  type Arrows,
   BOARD_TAGS_COMMAND,
   COLLAPSE_ALL_ASK,
   EXPAND_ALL_ASK,
   GROUP_ASK,
-  QUEUED_LINES_KEY,
   TAG_FILTER_ASK,
 } from "./words";
 
@@ -102,9 +93,8 @@ export { Group } from "./group";
  * "The app's own panels are ordinary folders"), compiled by the panel
  * compiler into the app's pinned library and drawn in its own page like a
  * panel added from elsewhere, on the API every panel gets. It reads the
- * live board (`tasks.board`) and paints rows for "waiting on you", then the
- * groups that fold to a count: working and queued open at first, backlog and
- * done folded (`NO_PLACE`).
+ * live board (`tasks.board`) and paints rows for "waiting on you" and
+ * "working", with the other groups collapsed to a count.
  *
  * Its own code says whether it shows and what it holds (`rail`): it is on
  * its rail once the board holds an ask's record or a row it lists, and
@@ -196,7 +186,6 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   // and the priority groups open now, kept in the panel's own store slice;
   // tag groups start folded, and urgent and high start open (`openPriorityGroupsOf`).
   const [grouping, setGrouping] = useState<Grouping>("status");
-  const [order, setOrder] = useState<ListOrder>("newest");
   const [openTagGroups, setOpenTagGroups] = useState<ReadonlySet<TagGroupKey>>(() => new Set());
   const [openPriorityGroups, setOpenPriorityGroups] = useState<ReadonlySet<PriorityGroupKey>>(
     () => new Set(PRIORITY_GROUPS_OPEN_FIRST),
@@ -215,10 +204,6 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   // The row the pointer or the keyboard rests on. Edges light up; the stage does not slow.
   const [restedId, setRestedId] = useState<string | null>(null);
   const [placed, setPlaced] = useState<ReadonlyMap<string, number>>(() => new Map());
-  // Where the blocked-by arrows go and how many lines a queued row takes,
-  // chosen in the Group tasks menu and kept in the store slice beside the grouping.
-  const [arrows, setArrows] = useState<Arrows>("right");
-  const [queuedLines, setQueuedLines] = useState<"one" | "two">("one");
   // The row the pointer or the keyboard rests on, where it was when the app
   // was told, and whether the keyboard's focus put it there.
   const peeked = useRef<{
@@ -226,7 +211,6 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     task: PanelTaskRow;
     box: string;
     keyboard: boolean;
-    partId?: string;
   } | null>(null);
   const peek = useCallback(
     (row: HTMLElement | null, task?: PanelTaskRow, keyboard = false, partId?: string) => {
@@ -241,17 +225,11 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
         return;
       }
       const { top, right, bottom, left } = row.getBoundingClientRect();
-      peeked.current = { row, task, box: boxKey(row), keyboard, partId };
+      peeked.current = { row, task, box: boxKey(row), keyboard };
       point.peekTask({ taskId: partId ?? task.id, box: { top, right, bottom, left } });
     },
     [point],
   );
-  // A group opens with a short slide, so a row rested on meanwhile was reported off its settled place.
-  const settlePeek = () => {
-    const at = peeked.current;
-    if (!at?.row.isConnected || boxKey(at.row) === at.box) return;
-    peek(at.row, at.task, at.keyboard, at.partId);
-  };
   const peekPart = useCallback(
     (row: HTMLElement, task: PanelTaskRow, partId: string) => peek(row, task, false, partId),
     [peek],
@@ -344,12 +322,9 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     const readers: Record<string, (value: unknown) => void> = {
       [COLLAPSED_KEY]: (value) => setCollapsed(new Set(collapsedIdsOf(value))),
       [GROUPING_KEY]: (value) => setGrouping(groupingOf(value)),
-      [ORDER_KEY]: (value) => setOrder(listOrderOf(value)),
       [OPEN_TAG_GROUPS_KEY]: (value) => setOpenTagGroups(new Set(openTagGroupsOf(value))),
       [OPEN_PRIORITY_GROUPS_KEY]: (value) =>
         setOpenPriorityGroups(new Set(openPriorityGroupsOf(value))),
-      [ARROWS_KEY]: (value) => setArrows(arrowsOf(value)),
-      [QUEUED_LINES_KEY]: (value) => setQueuedLines(queuedLinesOf(value)),
     };
     const load = (key: string) =>
       void store
@@ -394,27 +369,6 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     (next: Grouping) => {
       setGrouping(next);
       void store.set(GROUPING_KEY, next).catch(() => {});
-    },
-    [store],
-  );
-  const chooseOrder = useCallback(
-    (next: ListOrder) => {
-      setOrder(next);
-      void store.set(ORDER_KEY, next).catch(() => {});
-    },
-    [store],
-  );
-  const chooseArrows = useCallback(
-    (next: Arrows) => {
-      setArrows(next);
-      void store.set(ARROWS_KEY, next).catch(() => {});
-    },
-    [store],
-  );
-  const chooseQueuedLines = useCallback(
-    (next: "one" | "two") => {
-      setQueuedLines(next);
-      void store.set(QUEUED_LINES_KEY, next).catch(() => {});
     },
     [store],
   );
@@ -489,7 +443,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   const heldRows = useRef<ReadonlyMap<PanelGroup, NowRow[]>>(new Map());
   const rows = useMemo(() => {
     const next: Map<PanelGroup, NowRow[]> = board
-      ? rowsOf(board, { query, projectId: project, tag: pressedTag }, newestFirstGroupsOf(order))
+      ? rowsOf(board, { query, projectId: project, tag: pressedTag })
       : new Map();
     const earlier =
       board && found.query === typed
@@ -498,7 +452,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     if (earlier.length > 0) next.set("earlier", earlier);
     heldRows.current = reconcileRows(heldRows.current, next);
     return heldRows.current;
-  }, [board, query, project, pressedTag, found, typed, order]);
+  }, [board, query, project, pressedTag, found, typed]);
   // Grouped by tag while tags apply; the choice stays as picked while they do not.
   const byTag = grouping === "tag" && tagProject !== null;
   const byPriority = grouping === "priority";
@@ -565,7 +519,6 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
   const edgeEnds = useMemo(() => {
     const idByKey = new Map(listed.map((task) => [task.key, task.id]));
     const ends = new Set<string>();
-    if (arrows === "off") return ends;
     for (const task of listed) {
       for (const key of task.blockedBy) {
         const blocker = idByKey.get(key);
@@ -575,7 +528,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
       }
     }
     return ends;
-  }, [listed, arrows]);
+  }, [listed]);
 
   // Position and inspection have different lifetimes. Only a changed list
   // or its layout measures rows; hovering reuses those positions, including
@@ -616,10 +569,6 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
     };
   }, [edgeEnds, expanded, folded]);
   const inspectedId = restedId ?? view.litTaskId;
-  // The lane sits at the rows' start or end, which the page's direction turns
-  // into a side; a lane on the physical right draws its paths mirrored.
-  const laneAtEnd = arrows === "right";
-  const mirrored = laneAtEnd !== (document.documentElement.dir === "rtl");
   const edges = useMemo(
     () =>
       listEdges(listed, placed, inspectedId).flatMap((edge) => {
@@ -765,7 +714,6 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
       return next;
     });
   const openTask = useCallback((taskId: string) => void point.openTask(taskId), [point]);
-  const showAllCards = useCallback(() => void point.showAllCards().catch(() => false), [point]);
 
   // The groups as painted: typed words show every match, even in a group
   // the captain left collapsed.
@@ -1019,32 +967,6 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
       chosen: grouping === "priority",
       onSelect: () => chooseGrouping("priority"),
     },
-    { separator: true as const },
-    ...(["newest", "oldest"] as const).map((next) => ({
-      id: `order-${next}`,
-      label: next === "newest" ? m.nowPanelOrderNewest() : m.nowPanelOrderOldest(),
-      chosen: order === next,
-      onSelect: () => chooseOrder(next),
-    })),
-    { separator: true as const },
-    ...(["right", "left", "off"] as const).map((side) => ({
-      id: `arrows-${side}`,
-      label:
-        side === "right"
-          ? m.nowPanelArrowsRight()
-          : side === "left"
-            ? m.nowPanelArrowsLeft()
-            : m.nowPanelArrowsOff(),
-      chosen: arrows === side,
-      onSelect: () => chooseArrows(side),
-    })),
-    { separator: true as const },
-    {
-      id: "queued-lines",
-      label: m.nowPanelWaitReasons(),
-      checked: queuedLines === "two",
-      onSelect: () => chooseQueuedLines(queuedLines === "two" ? "one" : "two"),
-    },
   ];
 
   // Esc in the search, in its order: the summary lets go first (its own
@@ -1080,8 +1002,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
               const toList = pickedByKey.current;
               pickedByKey.current = false;
               item.onSelect?.();
-              // An on/off setting flips with the menu left open (design skill RowMenu, "Settings").
-              if (item.checked === undefined) closeMenu(toList);
+              closeMenu(toList);
             }}
           />
         )}
@@ -1099,8 +1020,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
               onChange={(event) => setQuery(event.currentTarget.value)}
               onKeyDown={(event) => {
                 if (event.key !== "ArrowDown" || event.nativeEvent.isComposing) return;
-                // A group's header is a stop too, above its first match.
-                const first = navItems.find((item) => item.kind === "row");
+                const first = navItems[0];
                 if (!first) return;
                 event.preventDefault();
                 focusStop(first.key);
@@ -1178,15 +1098,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
           data-now-edges={edges.length > 0 ? "" : undefined}
           ref={groupsRef}
           onKeyDown={onListKey}
-          onAnimationEnd={settlePeek}
-          style={
-            edges.length > 0
-              ? {
-                  [laneAtEnd ? "paddingInlineEnd" : "paddingInlineStart"]:
-                    DEPENDENCY_VISUAL.gutterPx,
-                }
-              : undefined
-          }
+          style={edges.length > 0 ? { paddingInlineStart: DEPENDENCY_VISUAL.gutterPx } : undefined}
         >
           {edges.length > 0 && (
             <svg
@@ -1194,7 +1106,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
               aria-hidden="true"
               style={{
                 position: "absolute",
-                [laneAtEnd ? "insetInlineEnd" : "insetInlineStart"]: 0,
+                left: 0,
                 top: 0,
                 width: DEPENDENCY_VISUAL.gutterPx,
                 height: "100%",
@@ -1212,7 +1124,7 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
                     data-now-edge-from={edge.fromId}
                     data-now-edge-to={edge.toId}
                     data-now-edge-lit={lit ? "" : undefined}
-                    d={edgePath(edge.fromY, edge.toY, edge.lane, mirrored)}
+                    d={edgePath(edge.fromY, edge.toY, edge.lane)}
                     fill="none"
                     stroke={lit ? "var(--accent)" : "var(--fg-3)"}
                     strokeWidth={lit ? 1.4 : 1}
@@ -1239,7 +1151,6 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
                   fold={statusGroup ? folded.get(statusGroup) : undefined}
                   collapsed={typed || gatheredGroup ? NONE : collapsed}
                   onFold={gatheredGroup ? undefined : setFolded}
-                  oneLine={queuedLines === "one"}
                   bar={
                     gatheredGroup && !isOpen
                       ? barWords(gatheredGroupBarOf(gatheredGroup))
@@ -1268,7 +1179,6 @@ export default function TasksPanel({ reads, point, view, asks, rail, tasks, stor
                   onStart={startTask}
                   onFocusStart={focusStart}
                   onPin={tasks ? pinTask : undefined}
-                  onShowAll={group === "waiting" ? showAllCards : undefined}
                 />
               );
             })}
@@ -1284,21 +1194,19 @@ function boxKey(row: HTMLElement): string {
 }
 
 /** A quiet path in the reserved gutter, arrow at the blocker. */
-function edgePath(fromY: number, toY: number, lane: number, mirrored: boolean): string {
-  // Distances are from the gutter's outer edge; the rows start at its full width.
-  const at = (x: number) => (mirrored ? DEPENDENCY_VISUAL.gutterPx - x : x);
+function edgePath(fromY: number, toY: number, lane: number): string {
   const x = 8 + lane * 10;
   const dir = toY >= fromY ? 1 : -1;
   const turn = 5;
   return [
-    `M ${at(DEPENDENCY_VISUAL.gutterPx)} ${fromY}`,
-    `H ${at(x + turn)}`,
-    `Q ${at(x)} ${fromY} ${at(x)} ${fromY + dir * turn}`,
+    `M ${DEPENDENCY_VISUAL.gutterPx} ${fromY}`,
+    `H ${x + turn}`,
+    `Q ${x} ${fromY} ${x} ${fromY + dir * turn}`,
     `V ${toY - dir * turn}`,
-    `Q ${at(x)} ${toY} ${at(x + turn)} ${toY}`,
-    `H ${at(DEPENDENCY_VISUAL.gutterPx - 4)}`,
-    `M ${at(DEPENDENCY_VISUAL.gutterPx - 8)} ${toY - 3}`,
-    `L ${at(DEPENDENCY_VISUAL.gutterPx - 3)} ${toY}`,
-    `L ${at(DEPENDENCY_VISUAL.gutterPx - 8)} ${toY + 3}`,
+    `Q ${x} ${toY} ${x + turn} ${toY}`,
+    `H ${DEPENDENCY_VISUAL.gutterPx - 4}`,
+    `M ${DEPENDENCY_VISUAL.gutterPx - 8} ${toY - 3}`,
+    `L ${DEPENDENCY_VISUAL.gutterPx - 3} ${toY}`,
+    `L ${DEPENDENCY_VISUAL.gutterPx - 8} ${toY + 3}`,
   ].join(" ");
 }

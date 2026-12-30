@@ -82,7 +82,7 @@ export function newCountWords(count: number): string {
   return ` · ${m.nowPanelRowNewCount({ count })}`;
 }
 
-/** What a group's header adds after its count: starts that failed. */
+/** What the Backlog header adds after its count: starts that failed. */
 export function failedCountWords(count: number): string {
   return ` · ${m.nowPanelRowFailedCount({ count })}`;
 }
@@ -116,16 +116,5 @@ export const EXPAND_ALL_ASK = "expand-parts";
 export const TAG_FILTER_ASK = "tag-filter";
 /** The header's Group tasks, pressed by a click or by the Group tasks command. */
 export const GROUP_ASK = "group";
-
-/** Where the blocked-by arrows go: at the rows' end, their start, or nowhere. */
-export type Arrows = "right" | "left" | "off";
-
-/**
- * The panel store's keys for the arrows and for whether queued rows say what
- * they wait for, chosen in the Group tasks menu beside the grouping (Kun's
- * design pass, row 48, which the captain chose).
- */
-export const ARROWS_KEY = "dependencyArrows";
-export const QUEUED_LINES_KEY = "queuedRows";
 /** Show tasks by tag: the command that opens the task board on its By tag view. */
 export const BOARD_TAGS_COMMAND = "board-tags";
