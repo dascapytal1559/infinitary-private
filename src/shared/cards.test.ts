@@ -150,11 +150,13 @@ describe("cardPresentation", () => {
 // The captain's plan for one level on every card: "a card reads Decision or
 // Note, and the chevron says how urgent".
 describe("cardLabel", () => {
+  const labelOf = (whole: Card) => cardLabel(whole);
+
   it("reads Decision with a button and Note without, whoever wrote the card", () => {
     for (const author of ["host", "firstmate", "crewmate"] as const) {
       const own = { ...card, id: "card-fm-auth", author };
-      expect([author, cardLabel(own)]).toEqual([author, "decision"]);
-      expect([author, cardLabel({ ...own, actions: [] })]).toEqual([author, "note"]);
+      expect([author, labelOf(own)]).toEqual([author, "decision"]);
+      expect([author, labelOf({ ...own, actions: [] })]).toEqual([author, "note"]);
     }
   });
 
@@ -167,7 +169,7 @@ describe("cardLabel", () => {
       "card-stall-t1",
       "card-secrets-use-t1-0",
     ]) {
-      expect([id, cardLabel({ ...app, id })]).toEqual([id, "decision"]);
+      expect([id, labelOf({ ...app, id })]).toEqual([id, "decision"]);
     }
   });
 
@@ -178,16 +180,16 @@ describe("cardLabel", () => {
       "card-device-update-mini",
       "card-app-update-0.8.21",
     ]) {
-      expect([id, cardLabel({ ...app, id })]).toEqual([id, "decision"]);
-      expect([id, cardLabel({ ...app, id, actions: [] })]).toEqual([id, "note"]);
+      expect([id, labelOf({ ...app, id })]).toEqual([id, "decision"]);
+      expect([id, labelOf({ ...app, id, actions: [] })]).toEqual([id, "note"]);
     }
-    expect(cardLabel({ ...app, id: "card-fm-refused", actions: [] })).toBe("note");
+    expect(labelOf({ ...app, id: "card-fm-refused", actions: [] })).toBe("note");
   });
 
   it("reads an agent's own card the same way when its id looks like the app's", () => {
     const id = "card-secrets-use-t1-0";
-    expect(cardLabel({ ...card, id })).toBe("decision");
-    expect(cardLabel({ ...card, id, author: "firstmate", actions: [] })).toBe("note");
+    expect(labelOf({ ...card, id })).toBe("decision");
+    expect(labelOf({ ...card, id, author: "firstmate", actions: [] })).toBe("note");
   });
 });
 
