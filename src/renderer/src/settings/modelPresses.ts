@@ -3,6 +3,7 @@ import type { DecisionModelId, DecisionsSettings, DecisionsView } from "@shared/
 import {
   type ModelSlotsView,
   offeringKey,
+  type ReasoningChoice,
   type ReasoningPick,
   type Slot,
   type SlotModelView,
@@ -39,11 +40,19 @@ export const MODEL_DRAWS = {
       }))(view);
       const placed = byName.filter((model) => model.slots.length > 0);
       return {
+        ...view,
         models: [...models, ...placed],
         byName: byName.filter((model) => model.slots.length === 0),
         usingDefaults: usingDefaults && !on,
       };
     },
+  /** Null returns the level to its built-in effort, which only the home can name. */
+  levelReasoning:
+    (slot: Slot, level: ReasoningChoice | null): SettingDraw<ModelSlotsView> =>
+    (view) =>
+      view.levelReasoning && level !== null
+        ? { ...view, levelReasoning: { ...view.levelReasoning, [slot]: level } }
+        : view,
   speed: (key: string, speed: CrewSpeed) => onRow(key, (model) => ({ ...model, speed })),
   /** What the model then reasons at is the home's to say, so that waits for its answer. */
   reasoning: (key: string, slot: Slot, pick: ReasoningPick | null) =>

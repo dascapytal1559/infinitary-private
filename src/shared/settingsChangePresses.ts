@@ -54,6 +54,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:repos:apply-file-settings": HOME_ASKS,
   "inf:repos:batch-answer": HOME_ASKS,
   "inf:projects:suggest-tags": HOME_ASKS,
+  "inf:projects:set-icon": CHECKED_FIRST,
   "inf:projects:tag-check": HOME_ASKS,
   "inf:repos:batch-control": CREW,
 
@@ -89,6 +90,8 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:standby:keep-home": HOME_MOVES,
   "inf:standby:other-home": APP_ITSELF,
   "inf:devices:push": PHONE,
+  "inf:devices:push-key:set": CHECKED_FIRST,
+  "inf:devices:push-key:remove": HOME_ASKS,
   "inf:devices:fold": APP_ITSELF,
   "inf:devices:work-setup": APP_ITSELF,
   "inf:devices:app-follow": APP_ITSELF,
@@ -190,6 +193,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:models:speed:set": SAVED_VIEW,
   "inf:models:reasoning:set": SAVED_VIEW,
   "inf:models:reasoning:persistent:set": SAVED_VIEW,
+  "inf:models:level-reasoning:set": SAVED_VIEW,
   "inf:models:slots:reset": working(
     "Which models a fresh start lists is the first mate's computer's to say",
   ),

@@ -950,7 +950,10 @@ export function SubscriptionsTab() {
                   )
                 }
                 onSetLevelReasoning={(slot, level) =>
-                  slotSave.save(() => window.infinitary.models.setLevelReasoning(slot, level))
+                  slotSave.save(
+                    () => window.infinitary.models.setLevelReasoning(slot, level),
+                    MODEL_DRAWS.levelReasoning(slot, level),
+                  )
                 }
                 onSetReasoning={(key, slot, level) =>
                   slotSave.save(
