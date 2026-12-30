@@ -2133,6 +2133,7 @@
     "other": "Alle {count} laufenden Automatisierungen pausieren?"
   },
   "settingsPhoneProjectsThere": "Um ein Projekt hinzuzufügen oder zu entfernen oder seinen Ordner zu ändern, öffne Einstellungen → Projekte auf {home}.",
+  "settingsPhoneResetSignIn": "Falls du dich bei Codex anmelden musst, melde dich auf {computer} an.",
   "settingsPhoneRunbooksLead": "Anleitungen, denen dein erster Offizier und deine Crew folgen. Schalte eine aus, um ohne sie zu arbeiten.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",

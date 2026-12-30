@@ -2182,6 +2182,7 @@
     "other": "Pausar todas as {count} automações em execução?"
   },
   "settingsPhoneProjectsThere": "Para adicionar ou remover um projeto, ou mudar a pasta dele, abra Ajustes → Projetos em {home}.",
+  "settingsPhoneResetSignIn": "Se precisar entrar no Codex, faça isso em {computer}.",
   "settingsPhoneRunbooksLead": "Orientações que seu imediato e a tripulação seguem. Desative uma para trabalhar sem ela.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",

@@ -1,69 +1,28 @@
-import { formatDateTime, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { QuotaProviderView } from "@shared/quota";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, type RowMenuItem } from "../design";
 import { PanelExpandChevron } from "../design/panel/PanelExpandChevron";
 import type { RowView } from "./accountRows";
+import { savedResetPreview } from "./subscriptionsWords";
 
 function preview(row: QuotaProviderView) {
-  // The usage parser falls back to a slot's name for unfamiliar durations. A longer
-  // allowance in the primary slot is not a five-hour allowance (for example, Go).
-  const weekly = row.windows.find(
-    (w) => w.id === "weekly" && (!w.windowSeconds || w.windowSeconds === 7 * 86400),
-  );
-  const session = row.windows.find(
-    (w) => w.id === "five_hour" && (!w.windowSeconds || w.windowSeconds === 5 * 3600),
-  );
-  const name = (type: string) => {
-    if (type !== "codex_rate_limits") return m.settingsSubscriptionsResetSaved();
-    if (weekly && !session) return m.settingsSubscriptionsResetWeekly();
-    if (session && !weekly) return m.settingsSubscriptionsResetSession();
-    return m.settingsSubscriptionsResetFull();
-  };
-  const percent = (value: number) => formatNumber(value / 100, { style: "percent" });
-  const full = percent(100);
-  const details = row.savedResets?.details;
-  const refill = [];
-  if (!details || details[0]?.type === "codex_rate_limits") {
-    for (const window of row.windows) {
-      if (window.id !== "weekly" && window.id !== "five_hour") continue;
-      if (window.percentRemaining === undefined || window.percentRemaining >= 100) continue;
-      const values = { left: percent(window.percentRemaining), full };
-      if (window === weekly) refill.push(m.settingsSubscriptionsResetRefillWeekly(values));
-      else if (window === session) refill.push(m.settingsSubscriptionsResetRefillSession(values));
-      else refill.push(m.settingsSubscriptionsResetRefillFrom(values));
-    }
-  }
+  const { items, warning, note } = savedResetPreview(row);
   return (
     <>
-      {details && (
+      {items.length > 0 && (
         <ul className="fm-reset-list">
-          {details.map(({ type, expiresAtMs }, index) => (
+          {items.map(({ name, expiry }, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: identical grants occupy distinct read-only rows and no reset id leaves the reader.
             <li key={index}>
-              <span>{name(type)}</span>
-              {expiresAtMs !== null && (
-                <span>
-                  {m.settingsSubscriptionsResetExpires({
-                    date: formatDateTime(expiresAtMs, {
-                      month: "short",
-                      day: "numeric",
-                      hour: "numeric",
-                      minute: "2-digit",
-                    }),
-                  })}
-                </span>
-              )}
+              <span>{name}</span>
+              {expiry && <span>{expiry}</span>}
             </li>
           ))}
         </ul>
       )}
-      <div>
-        {refill.join(" ") || m.settingsSubscriptionsResetRefill({ full })}{" "}
-        {m.settingsSubscriptionsResetWarning()}
-      </div>
-      {row.savedResets?.applicable === 0 && <div>{m.settingsSubscriptionsResetNotYet()}</div>}
+      <div>{warning}</div>
+      {note && <div>{note}</div>}
     </>
   );
 }

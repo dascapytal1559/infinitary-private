@@ -1,10 +1,11 @@
-import { formatDate, formatNumber } from "@shared/i18n/format";
+import { formatDate, formatDateTime, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { AccountView } from "../../../shared/accounts";
 import { API_KEY_LABEL } from "../../../shared/providers";
 import {
   learnsCredits,
   type QuotaCreditsView,
+  type QuotaProviderView,
   type QuotaSavedResetsView,
   SAVED_RESETS_PAGE,
 } from "../../../shared/quota";
@@ -151,6 +152,55 @@ export function savedResetsLine(provider: string, savedResets: QuotaSavedResetsV
       ? m.settingsSubscriptionsResetExpires({ date })
       : m.settingsSubscriptionsResetFirstExpires({ date });
   return `${count} · ${expiry}`;
+}
+
+export function savedResetPreview(row: QuotaProviderView) {
+  // The usage parser falls back to a slot's name for unfamiliar durations. A longer
+  // allowance in the primary slot is not a five-hour allowance (for example, Go).
+  const weekly = row.windows.find(
+    (w) => w.id === "weekly" && (!w.windowSeconds || w.windowSeconds === 7 * 86400),
+  );
+  const session = row.windows.find(
+    (w) => w.id === "five_hour" && (!w.windowSeconds || w.windowSeconds === 5 * 3600),
+  );
+  const name = (type: string) => {
+    if (type !== "codex_rate_limits") return m.settingsSubscriptionsResetSaved();
+    if (weekly && !session) return m.settingsSubscriptionsResetWeekly();
+    if (session && !weekly) return m.settingsSubscriptionsResetSession();
+    return m.settingsSubscriptionsResetFull();
+  };
+  const percent = (value: number) => formatNumber(value / 100, { style: "percent" });
+  const full = percent(100);
+  const details = row.savedResets?.details;
+  const refill = [];
+  if (!details || details[0]?.type === "codex_rate_limits") {
+    for (const window of row.windows) {
+      if (window.id !== "weekly" && window.id !== "five_hour") continue;
+      if (window.percentRemaining === undefined || window.percentRemaining >= 100) continue;
+      const values = { left: percent(window.percentRemaining), full };
+      if (window === weekly) refill.push(m.settingsSubscriptionsResetRefillWeekly(values));
+      else if (window === session) refill.push(m.settingsSubscriptionsResetRefillSession(values));
+      else refill.push(m.settingsSubscriptionsResetRefillFrom(values));
+    }
+  }
+  return {
+    items: (details ?? []).map(({ type, expiresAtMs }) => ({
+      name: name(type),
+      expiry:
+        expiresAtMs === null
+          ? undefined
+          : m.settingsSubscriptionsResetExpires({
+              date: formatDateTime(expiresAtMs, {
+                month: "short",
+                day: "numeric",
+                hour: "numeric",
+                minute: "2-digit",
+              }),
+            }),
+    })),
+    warning: `${refill.join(" ") || m.settingsSubscriptionsResetRefill({ full })} ${m.settingsSubscriptionsResetWarning()}`,
+    note: row.savedResets?.applicable === 0 ? m.settingsSubscriptionsResetNotYet() : undefined,
+  };
 }
 
 function creditsFact(provider: string, credits: QuotaCreditsView): string | undefined {

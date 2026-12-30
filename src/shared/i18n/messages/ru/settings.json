@@ -2231,6 +2231,7 @@
     "other": "Поставить на паузу все {count} действующие автоматизации?"
   },
   "settingsPhoneProjectsThere": "Чтобы добавить или удалить проект либо сменить его папку, откройте «Настройки → Проекты» на компьютере {home}.",
+  "settingsPhoneResetSignIn": "Если нужно войти в Codex, сделайте это на компьютере {computer}.",
   "settingsPhoneRunbooksLead": "Руководства, которым следуют ваш старпом и экипаж. Выключите любое из них, чтобы работать без него.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",

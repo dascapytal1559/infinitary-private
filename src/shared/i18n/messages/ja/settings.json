@@ -2084,6 +2084,7 @@
     "other": "稼働中の自動化（{count}件）をすべて一時停止しますか？"
   },
   "settingsPhoneProjectsThere": "プロジェクトの追加や削除、フォルダの変更をするには、{home} で「設定 → プロジェクト」を開いてください。",
+  "settingsPhoneResetSignIn": "Codex へのサインインが必要な場合は、{computer} で行ってください。",
   "settingsPhoneRunbooksLead": "一等航海士と乗組員が従う手引きです。オフにすると、その手引きなしで作業します。",
   "settingsPhoneRunbooksOff": {
     "plural": "count",

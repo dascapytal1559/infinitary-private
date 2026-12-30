@@ -39,10 +39,12 @@ It runs these steps:
 
 1. Check the CLI as above.
 2. Start the app-server and read the account (`account/read`, without refreshing its token).
-3. When Codex has no ChatGPT sign-in in that home, sign it in (below), or, for a use with no way to show a sign-in - the first mate's, or a card's click while Codex is not signed in - refuse in words that say to choose Use a saved reset on the account's row.
+3. When Codex has no ChatGPT sign-in in that home, desktop Settings offers to sign it in (below).
+   A request from a phone, card or the first mate instead says to choose Use a saved reset on the account's row on the computer.
 4. Read the allowance (`account/rateLimits/read`) and check that Codex is signed in to the same ChatGPT account as Infinitary's own sign-in: the answer's `accountId`, or the account id in Codex's own sign-in file when the answer leaves it out, against the `chatgpt_account_id` in the account's own token (`chatgptAccountId`).
    When Codex said it was signed in and refuses this read, its kept sign-in may have stopped working, or the read only failed, offline or in an outage.
-   Only a use from the account's row in Settings, where a sign-in is shown, signs Codex out and in again; a card's or the first mate's use keeps Codex's sign-in and is refused with Codex's reason, in words that say to choose Use a saved reset on the account's row if it keeps failing.
+   Only a use from the account's row in desktop Settings signs Codex out and in again.
+   A phone, card or the first mate keeps Codex's sign-in and gets Codex's reason, with advice to choose Use a saved reset on the account's row if it keeps failing.
    Either id missing is refused, saying Infinitary could not check the account; a different account signs Codex out (`account/logout`) and is refused, so nothing is used on an account the captain did not choose.
 5. With no attempt kept and none held, say none is left without asking.
 6. Pick the available reset that expires first (`earliestExpiring`; one without an expiry comes last), and keep the attempt - a new random key and that reset's id - on the account's registry row before sending (`AccountRecord.savedResetAttempt`).
@@ -70,6 +72,7 @@ The home shows that use under the account's row beside any sign-in there: neithe
 Cancel under the row asks that computer to stop and keeps the use until that computer says how it ended, and a reconnect while it runs ends it as not known whether a reset was used, since trying again asks about the same reset.
 A computer without the change, or out of reach, is offered no Use a saved reset on its run-out card, and a press that reaches its row anyway ends under the account's row saying why (`DeviceSignIns.redeemSavedReset`).
 The window asks with `inf:accounts:use-saved-reset` (`accounts.redeemSavedReset`), the first mate with the `account-use-reset` catalog line, and a card with the `use-saved-reset` host operation (`docs/quota.md`, "Saved resets").
+Settings on iPhone and iPad asks through that same window request without `signIn`: only a computer shows Codex's first sign-in.
 Infinitary asks on its own, for an account whose Use saved resets on their own is on, through the same `SavedResets.use` with no way to show a sign-in (`docs/quota.md`, "Saved resets on their own").
 Turning that switch on while Codex is not signed in to the account runs steps 1 to 4 and closes the app-server, using nothing (`signInForSavedResets`).
 
