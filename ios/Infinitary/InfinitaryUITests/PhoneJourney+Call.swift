@@ -521,6 +521,9 @@ extension PhoneJourney {
         XCTAssertTrue(settings.exists, "A refused move leaves Settings in front")
         try await voiceGoesTo(plan)
         XCTAssertTrue(settings.waitForAbsence(timeout: 10), "Settings is still in front of the plan\n\(app.debugDescription)")
+        // Settings can stand where the plan is no neighbour, so the row lets the plan's page go and loads it anew, which can
+        // take longer than the voice's section waits.
+        waitForShownBodyRevealed()
         try await storageFormatComesUp(rows)
         // The later steps count Home's cards, so Settings leaves the row.
         openSettingsList()
