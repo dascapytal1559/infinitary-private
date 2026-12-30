@@ -110,9 +110,14 @@ test("a bring from another tool keeps only the ticked secret, by keys alone", as
 
     const { row: reply, field: replyField, send } = cardReply(page);
     const addFiles = reply.getByRole("button", { name: "Add files to this reply", exact: true });
+    const threadToggle = reply.locator("[data-thread-open]");
     const dontBring = card.getByRole("button", { name: SECRET_BRING_CARD_WORDS.dontBring });
     await focusOn(dontBring);
     await pressKey(dontBring, "Shift+Tab");
+    // Nobody has written under this card, so its thread toggle ends the reply
+    // field's row (docs/card-threads.md, "An empty thread").
+    await expect(threadToggle).toBeFocused();
+    await pressKey(threadToggle, "Shift+Tab");
     // Send sits inside the field at its right end: off while the field is empty,
     // it stays a Tab stop (docs/keyboard.md, "Facts shown on rest").
     await expect(send).toBeFocused();
