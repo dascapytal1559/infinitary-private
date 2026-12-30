@@ -41,6 +41,11 @@ async function filledThread(): Promise<{
   const thread = (): CardThread => ({ cardId: CARD_ID, messages: [...messages] });
   const add = (who: CardMessage["who"], text: string) =>
     messages.push({ id: messages.length + 1, cardId: CARD_ID, who, text, at: Date.now() });
+  for (let count = 1; count <= 4; count++) {
+    add("captain", `fill the thread ${count}`);
+    add("firstmate", ANSWER);
+  }
+  bridge.answer("inf:cards:thread", thread);
   // The core records the captain's reply and answers with the thread; the
   // first mate's answer comes a push later.
   bridge.answer("inf:cards:reply", (_cardId, reply) => {
@@ -56,15 +61,9 @@ async function filledThread(): Promise<{
   await page.viewport(1280, 800);
   await openWindow(bridge);
   await expect.element(page.getByRole("region", { name: TITLE, exact: true })).toBeVisible();
-  for (let count = 1; count <= 4; count++) {
-    const field = inShown("[data-card-reply] textarea");
-    await userEvent.click(field);
-    await userEvent.fill(field, `fill the thread ${count}`);
-    await userEvent.click(page.getByRole("button", { name: "Chat", exact: true }));
-    await expect
-      .poll(() => list().querySelectorAll('[data-thread-message="firstmate"]').length)
-      .toBe(count);
-  }
+  await expect
+    .poll(() => list().querySelectorAll('[data-thread-message="firstmate"]').length)
+    .toBe(4);
   expect(list().scrollHeight > list().clientHeight, "the thread is past its height").toBe(true);
   await expect.poll(atFoot).toBe(true);
   return {
