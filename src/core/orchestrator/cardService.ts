@@ -947,7 +947,7 @@ export class CardService {
   ): string {
     const id = cardId.trim();
     if (!id) throw new Error("card_id is required.");
-    const card = this.cards.get(id) ?? this.ended.get(id);
+    const card = this.cards.get(id) ?? this.ended.told.get(id);
     if (!card) {
       if (this.alreadyClosed(id)) return alreadyClosedAnswer(id);
       const open = this.cards.values();
