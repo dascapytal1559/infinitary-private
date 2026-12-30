@@ -1,13 +1,19 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   drawCard,
+  drawSection,
   type Passage,
   parsePorcelain,
   pullRequestLines,
-  TEXT_LINES_MAX,
+  SECTION_MAX,
   TITLE,
 } from "../scripts/wording-change.mjs";
+import { filledSections } from "../src/core/orchestrator/storySections";
 import { storyPartRefusal } from "../src/core/pi/changePresentation";
+import { stagedCardSectionSchema } from "../src/shared/cardSections";
+import { withWordings } from "../src/shared/wordingMarks";
 
 // Part repo-rule of the approved plan for outside request #406: a change that
 // rewords a rule shows its old and new wording side by side, the marks read
@@ -235,30 +241,127 @@ describe("parsePorcelain where the sides differ in spaces and line breaks", () =
   });
 });
 
+/** The words a body shows, with its marks and escapes taken off. */
+const shown = (body: string) =>
+  body
+    .replace(/<[^>]+>/g, "")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&amp;", "&");
+
 describe("drawCard", () => {
-  it("strikes removed words on --danger-dim and marks added words on --ok-dim, escaped", () => {
+  it("strikes removed words and marks added words, escaped", () => {
     const body = drawCard(parsePorcelain(newFeatureRule, newFeatureLines));
-    expect(body).toMatch(
-      /<del style="[^"]*line-through[^"]*var\(--danger-dim\)[^"]*">rule about<\/del>/,
-    );
-    expect(body).toMatch(
-      /<ins style="[^"]*var\(--ok-dim\)[^"]*">new feature works in every setup, and<\/ins>/,
-    );
-    expect(body).toContain("&quot;A new feature&quot;");
+    expect(body).toContain("<del>rule about</del>");
+    expect(body).toContain("<ins>new feature works in every setup, and</ins>");
     expect(body).toContain("AGENTS.md line 24");
+    const tagged = (line: string) => line.replace("rule about", "<b> & rule about");
+    expect(drawCard(parsePorcelain(tagged(newFeatureRule), tagged(newFeatureLines)))).toContain(
+      "<del>&lt;b&gt; &amp; rule about</del>",
+    );
   });
 
   it("leaves the space beside a struck word run outside its mark", () => {
     const body = drawCard(parsePorcelain(namingWords, namingLines));
-    expect(body).toMatch(
-      /lowercase words <del style="[^"]*">saying what the work does, such as inf\/fix-login-timeout,<\/del> and /,
+    expect(body).toContain(
+      "lowercase words <del>saying what the work does, such as inf/fix-login-timeout,</del> and ",
     );
+  });
+
+  // The app's stylesheet draws the figure by these elements and attributes, so
+  // the body carries the ones the app itself writes around two plain quotes.
+  it("is the figure the app draws from plain quotes, and stays as written when drawn", () => {
+    const body = drawCard(parsePorcelain(newFeatureRule, newFeatureLines));
+    const app = withWordings(
+      `<figure data-inf-wording><figcaption class="inf-mono">AGENTS.md line 24</figcaption><blockquote data-inf-before>${newFeatureBefore}</blockquote><blockquote data-inf-after>${newFeatureAfter}</blockquote></figure>`,
+    );
+    const frame = (html: string) =>
+      (html.replace(/ data-inf-(?:before|after)(?=>)/g, "").match(/<[^>]+>/g) ?? []).filter(
+        (tag) => !/^<\/?(?:del|ins)>$/.test(tag),
+      );
+    expect(frame(app)).toContain('<div data-inf-wording-side="before">');
+    expect(frame(body)).toEqual(frame(app));
+    expect(withWordings(body)).toBe(body);
   });
 
   it("passes the merge card's own check on a story part", () => {
     expect(
       storyPartRefusal(drawCard(parsePorcelain(restoredRules, restoredLines)), TITLE),
     ).toBeUndefined();
+  });
+});
+
+// This repository's "chore(fork): merge changes locally and sweep main each
+// night": 20 passages over four rule pages, 30,182 characters of old and new
+// wording, paragraphs of up to 2,029 characters and table rows among them. The
+// story check refused its section for its lines and for its whole size.
+const kept = (name: string) =>
+  readFileSync(resolve(__dirname, `fixtures/wording-change/local-merges.${name}.txt`), "utf8");
+const localMerges = parsePorcelain(kept("words"), kept("lines"));
+/** Passages as one: what a page moved or added whole prints. */
+const asOne = (passages: Passage[]): Passage => ({
+  path: "FORK.md",
+  oldStart: 1,
+  newStart: 1,
+  before: passages.flatMap((each) => each.before),
+  after: passages.flatMap((each) => each.after),
+});
+const oneLine = (passage: Passage): Passage => ({
+  ...passage,
+  before: [passage.before.flat()],
+  after: [passage.after.flat()],
+});
+const times = (count: number) => Array.from({ length: count }, () => localMerges).flat();
+
+describe("drawSection, for a change of any size", () => {
+  /** The section as the home saves it in the story, through the story check's own schema. */
+  const saved = (passages: Passage[]) => {
+    const { body, text: lines } = drawSection(passages);
+    expect(storyPartRefusal(body, TITLE)).toBeUndefined();
+    const staged = stagedCardSectionSchema.parse({
+      title: TITLE,
+      place: "before-after",
+      card: body,
+      text: lines,
+    });
+    return filledSections([staged], () => undefined)[0];
+  };
+
+  it.each([
+    ["the measured change", localMerges],
+    ["ten times it", times(10)],
+    ["one passage of many lines", [asOne(times(10))]],
+    ["one passage of one line", [oneLine(asOne(times(10)))]],
+    ["a page only added", [{ ...asOne(times(10)), before: [] }]],
+    ["a page only removed", [{ ...asOne(times(10)), after: [] }]],
+  ])("the story check takes %s, with room left for the story's own words", (_, passages) => {
+    // 200 for the section's own fields and title, beside the body and the lines.
+    expect(JSON.stringify(saved(passages)).length).toBeLessThanOrEqual(SECTION_MAX + 200);
+    expect(SECTION_MAX).toBeLessThanOrEqual(45_000);
+  });
+
+  it("quotes every word of the measured change on the card", () => {
+    const words = shown(drawSection(localMerges).body);
+    for (const line of localMerges.flatMap((each) => [...each.before, ...each.after]))
+      expect(words).toContain(text(line));
+  });
+
+  it("shortens unchanged stretches before it leaves a passage out, and keeps each changed word", () => {
+    // Four of its passages again: past the room whole, within it shortened.
+    const { body } = drawSection([...localMerges, ...localMerges.slice(3, 7)]);
+    expect(body).toContain("… stands for wording that did not change.");
+    expect(body).not.toContain("too large to quote whole");
+    const marked = localMerges.flatMap((each) => [...each.before, ...each.after]).flatMap(changed);
+    for (const words of marked) expect(shown(body)).toContain(words);
+  });
+
+  it("quotes the passages that fit and counts the ones it cut or left out", () => {
+    const { body } = drawSection(times(10));
+    const whole = body.split("</figure>").slice(0, -1);
+    const [, cut] = /(\d+) passages are cut or left out/.exec(body) ?? [];
+    // The last figure is the passage cut to fit, so it counts among the cut.
+    expect(whole.length - 1 + Number(cut)).toBe(200);
+    expect(whole.at(-1)).toContain(" …</blockquote>");
   });
 });
 
@@ -283,10 +386,20 @@ describe("pullRequestLines", () => {
     ]);
   });
 
+  it("breaks a paragraph over 1,000 characters between words, each part with its sign", () => {
+    const long = localMerges.find((each) => each.newStart === 344);
+    if (!long) throw new Error("the kept change lost its passage at FORK.md line 344");
+    const paragraph = { ...long, before: [], after: [long.before.flat()] };
+    const lines = pullRequestLines([paragraph]).slice(2, -1);
+    expect(lines).toHaveLength(2);
+    expect(lines.every((line) => line.startsWith("+") && line.length <= 1000)).toBe(true);
+    expect(lines.map((line) => line.slice(1)).join(" ")).toBe(text(long.before.flat()));
+  });
+
   it("stays within the story's line bound and says how many lines it left out", () => {
     const many = parsePorcelain(restoredRules.repeat(5), restoredLines.repeat(5));
-    const lines = pullRequestLines(many);
-    expect(lines).toHaveLength(TEXT_LINES_MAX);
+    const lines = pullRequestLines(many, SECTION_MAX);
+    expect(lines).toHaveLength(20);
     // Five copies of two passages: 5 × (1 + 2) + 5 × (1 + 1 + 1) = 30 lines, 17 kept.
     expect(lines.at(-1)).toBe("13 more lines of reworded passages are in this change's file diff.");
     expect(lines.at(-2)).toBe("```");

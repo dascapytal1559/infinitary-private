@@ -107,7 +107,7 @@ describe("the command", () => {
       "```",
     ]);
     const card = readFileSync(body, "utf8");
-    expect(card).toMatch(/a few <del style="[^"]*">hyphenated<\/del> lowercase/);
-    expect(card).toContain(`>${sentence}</p>`);
+    expect(card).toContain("a few <del>hyphenated</del> lowercase");
+    expect(card).toContain(`<blockquote>${sentence}</blockquote>`);
   });
 });

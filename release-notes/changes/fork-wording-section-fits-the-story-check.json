@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-wording-section-fits-the-story-check",
+      "reason": "Repo rule tooling: the script that shows this repository's reworded rules on its own plan and merge cards now writes a section the story check takes for a change of any size; nothing in the app changes."
+    }
+  ]
+}
