@@ -1,12 +1,25 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { StandbyOrderChannel, StandbyView } from "@shared/standby";
+import { STANDBY_HELLO_ORDER, type StandbyOrderChannel, type StandbyView } from "@shared/standby";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { openDatabase } from "../storage/db";
 import { keptJobsAt, readKeptJobs } from "../tasks/keptJobs";
 import { STANDBY_COPY, STANDBY_DIR, StandbyKeeper } from "./keeper";
 import { StandbyStream } from "./stream";
+
+/**
+ * A watch may name a write a second or more late, and that word wakes a copy
+ * whose lost wake a test is to catch. So no watch here names anything: each
+ * change reaches a copy through `rescan` and `flush`.
+ */
+vi.mock("node:fs", async (load) => {
+  const { EventEmitter } = await import("node:events");
+  return {
+    ...(await load<typeof import("node:fs")>()),
+    watch: () => Object.assign(new EventEmitter(), { close: () => {}, unref: () => {} }),
+  };
+});
 
 /**
  * Kept running lists every kept job under the computer it runs on, after a
@@ -44,6 +57,8 @@ function homeWithCopy(speaksKeptJobs: () => boolean) {
   const keeper = new StandbyKeeper({ workDir, log: () => {} });
   let views: StandbyView[] = [];
   let inReach = true;
+  let hellos = 0;
+  let answersHeld = Promise.resolve();
   const reach: ((deviceId: string) => void)[] = [];
   const stream = new StandbyStream({
     userData,
@@ -51,12 +66,15 @@ function homeWithCopy(speaksKeptJobs: () => boolean) {
     stagingDir: join(scratchDir("infinitary-kept-copy-staging-"), "standby-stream"),
     pagesDatabases: () => [{ path: "firstmate.db", connection: () => db }],
     // As over the connection: the order and its answer cross as JSON.
-    ask: async (_deviceId, channel, args) =>
-      JSON.parse(
-        JSON.stringify(
-          await keeper.answer(channel as StandbyOrderChannel, JSON.parse(JSON.stringify(args))),
-        ),
-      ),
+    ask: async (_deviceId, channel, args) => {
+      if (channel === STANDBY_HELLO_ORDER) hellos += 1;
+      const answer = await keeper.answer(
+        channel as StandbyOrderChannel,
+        JSON.parse(JSON.stringify(args)),
+      );
+      await answersHeld;
+      return JSON.parse(JSON.stringify(answer));
+    },
     inReach: () => inReach,
     speaksCopy: () => true,
     speaksPacks: () => true,
@@ -80,16 +98,35 @@ function homeWithCopy(speaksKeptJobs: () => boolean) {
       : [];
   const inSync = () =>
     vi.waitFor(() => expect(views[0]?.state).toBe("in-sync"), { timeout: 8_000 });
+  const setReach = (now: boolean) => {
+    inReach = now;
+    for (const listener of reach) listener("mac-mini");
+  };
   /** The computer goes out of reach and comes back, so its copy says hello again. */
   const comesBack = async () => {
-    inReach = false;
-    for (const listener of reach) listener("mac-mini");
+    setReach(false);
     await vi.waitFor(() => expect(views[0]?.state).not.toBe("in-sync"), { timeout: 8_000 });
-    inReach = true;
-    for (const listener of reach) listener("mac-mini");
+    setReach(true);
     await inSync();
   };
-  return { stream, task, keep, holds, copiedLabels, inSync, comesBack };
+  return {
+    stream,
+    task,
+    keep,
+    holds,
+    copiedLabels,
+    inSync,
+    comesBack,
+    setReach,
+    state: () => views[0]?.state,
+    hellos: () => hellos,
+    /** The computer takes each order from now on, and its answers wait until the returned release. */
+    holdAnswers: () => {
+      const held = Promise.withResolvers<void>();
+      answersHeld = held.promise;
+      return held.resolve;
+    },
+  };
 }
 
 it("carries the record of kept jobs in a copy, in its full copy and as it changes", async () => {
@@ -137,3 +174,39 @@ it("keeps the record of kept jobs off a copy on a computer from before, until it
     timeout: 8_000,
   });
 }, 30_000);
+
+// Intent: the fix of a copy that went on reading in sync when its computer left while the home waited for its last answer.
+it.each([
+  { when: "is still away once the answer lands", backBeforeAnswer: false },
+  { when: "is back before the answer lands", backBeforeAnswer: true },
+])(
+  "says hello again to a copy whose computer left mid-answer and $when",
+  async ({ backBeforeAnswer }) => {
+    const { stream, task, holds, inSync, setReach, state, hellos, holdAnswers } = homeWithCopy(
+      () => true,
+    );
+    stream.start();
+    stream.name("mac-mini", true);
+    await inSync();
+    expect(hellos()).toBe(1);
+
+    const release = holdAnswers();
+    writeFileSync(join(task, "card.html"), "<p>the last change</p>");
+    await stream.rescan();
+    stream.flush();
+    await vi.waitFor(() => expect(holds("crewmates", "t1", "card.html")).toBe(true), {
+      timeout: 8_000,
+    });
+    setReach(false);
+    if (backBeforeAnswer) setReach(true);
+    release();
+    if (!backBeforeAnswer) {
+      await vi.waitFor(() => expect(state()).toBe("away"), { timeout: 8_000 });
+      expect(hellos()).toBe(1);
+      setReach(true);
+    }
+    await vi.waitFor(() => expect(hellos()).toBe(2), { timeout: 8_000 });
+    await inSync();
+  },
+  30_000,
+);

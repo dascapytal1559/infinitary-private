@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-copy-away-mid-answer",
+      "kind": "fix",
+      "title": "A copy reads out of reach when its computer leaves mid-answer",
+      "body": "When a computer that keeps a copy of your first mate goes out of reach while the copy is still answering, its row in Devices now says it is out of reach instead of still saying the copy is in sync.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

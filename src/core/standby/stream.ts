@@ -157,7 +157,7 @@ type Follower = {
   sent: Map<string, Known>;
   /** How long to wait after the next failure: it doubles each time, and a copy in sync starts it over. */
   retryMs: number;
-  /** Set when the computer comes into reach or goes out of it: the one thing that ends a wait after a failure early. */
+  /** The computer came into reach or went out since `run` last looked, kept because a change heard mid-order finds no sleep to wake. It alone ends a retry wait early, and a copy in sync says hello again for it. */
   reachChanged: boolean;
   stopped: boolean;
   wake: (() => void) | null;
@@ -1262,8 +1262,8 @@ export class StandbyStream {
         this.emit();
         await this.tellHome(follower);
         if (follower.ack !== null && follower.ack < this.seq) continue;
-        await this.sleep(follower, null);
-        if (!this.host.inReach(follower.deviceId)) {
+        if (!follower.reachChanged) await this.sleep(follower, null);
+        if (follower.reachChanged) {
           follower.ack = null;
           return;
         }
