@@ -123,6 +123,10 @@ export const CHANGE_PRESSES: { [C in ViewInvokeChannel]?: PressClass<C> } = {
     shows: "working",
     why: "The first mate's computer says whether the confirmed commit still stands and the restart started",
   },
+  "inf:settings:advocate-guess:set": {
+    shows: "working",
+    why: "The guesses it shows or takes away are only on the first mate's computer",
+  },
 };
 
 /**

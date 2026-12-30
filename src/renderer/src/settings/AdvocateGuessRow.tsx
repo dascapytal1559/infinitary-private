@@ -11,6 +11,7 @@ import { SettingRow } from "./settingRows";
 export function AdvocateGuessRow() {
   const view = useAdvocateGuess();
   const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
   return (
     <SettingRow
       id="advocate-guess"
@@ -22,10 +23,15 @@ export function AdvocateGuessRow() {
           checked={view?.on ?? false}
           // Unread, or a first mate's computer older than the switch.
           disabled={view === null}
+          // Off rather than disabled, which would take the keyboard's focus from the switch it just pressed.
+          off={saving}
           aria-label={m.settingsAppearanceAdvocateGuess()}
           onChange={(on) => {
             setFailed(false);
-            void setAdvocateGuess(on).catch(() => setFailed(true));
+            setSaving(true);
+            void setAdvocateGuess(on)
+              .catch(() => setFailed(true))
+              .finally(() => setSaving(false));
           }}
         />
       }

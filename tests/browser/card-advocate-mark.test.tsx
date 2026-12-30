@@ -294,3 +294,27 @@ test("an answered card's marks are Tab stops that say their words, since its cho
   await expect.poll(windowLabel).toBe("Your advocate's guess");
   expect(button.getAttribute("aria-disabled")).toBe("true");
 });
+
+// primitives/predicted-changes.md, "Classing a change": a change only the first mate's computer can
+// answer makes its control read as working. From another computer that answer takes a while.
+test("the switch reads as working until its answer, keeps the focus and sends one press once", async () => {
+  const sent: boolean[] = [];
+  let answer: () => void = () => {};
+  bridge.answer("inf:settings:advocate-guess:set", (on) => {
+    sent.push(on);
+    return new Promise((resolve) => {
+      answer = () => resolve({ on, marks: [] });
+    });
+  });
+  await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
+  await userEvent.click(page.getByRole("tab", { name: "Appearance", exact: true }));
+  const toggle = page.getByRole("switch", { name: "Advocate's guess", exact: true });
+  await userEvent.click(toggle);
+  await expect.element(toggle).toHaveAttribute("aria-disabled", "true");
+  await userEvent.keyboard(" ");
+  expect(sent).toEqual([false]);
+  expect(document.activeElement).toBe(toggle.element());
+  answer();
+  await expect.element(toggle).not.toHaveAttribute("aria-disabled");
+  await expect.element(toggle).not.toBeChecked();
+});
