@@ -51,7 +51,9 @@ export default function seed(
       taskId: WORKING_TASK,
       meta: "Bigger preview",
       model: "Mock Model",
-      priority: 40,
+      // Above the app's own sign-in card (40, High), which this home raises a few
+      // seconds after boot and a slow read finds: a tie would put that one in front.
+      priority: 50,
       title,
       body: "<p>Draw the preview at 1280 px so its words read at their real size.</p>",
       status: "ready",
