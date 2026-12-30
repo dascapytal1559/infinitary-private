@@ -730,9 +730,11 @@ describe("a closed task's working files kept longer", () => {
     provisionTaskTemp(folder);
     const handover = join(folder, TEMP_DIR_NAME, HANDOVER_IN_DIR_NAME);
     mkdirSync(handover);
-    writeFileSync(join(handover, "sheet.csv"), "from outside");
+    // Its kept name, the only kind the ledger takes for a hand-over file (HANDOVER_FILE_NAME).
+    const sheet = "24a6db78f123b402-sheet.csv";
+    writeFileSync(join(handover, sheet), "from outside");
     writeFileSync(join(handover, "mine.txt"), "m".repeat(2048));
-    reads.saved("moved", "sheet.csv", "Google Sheets", now());
+    reads.saved("moved", sheet, "Google Sheets", now());
     let inReach = false;
     const outside: (string[] | undefined)[] = [];
     const temps = new TaskTempFiles({
@@ -759,7 +761,7 @@ describe("a closed task's working files kept longer", () => {
     expect(
       readdirSync(join(keptDir(paths, task.key), TEMP_DIR_NAME, HANDOVER_IN_DIR_NAME)),
     ).toEqual(["mine.txt"]);
-    expect(outside).toEqual([["sheet.csv"]]);
+    expect(outside).toEqual([[sheet]]);
     expect(reads.filesOf("moved")).toEqual([]);
     expect(
       tasks
