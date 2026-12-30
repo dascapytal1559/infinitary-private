@@ -160,6 +160,40 @@ describe("ModelsSection - slot taglines", () => {
   });
 });
 
+describe("ModelsSection - a level's default reasoning", () => {
+  // The captain's ask, "what if we just removed default reasoning in these tiers?":
+  // each level says its fixed default in words, and only a model's chip has a menu.
+  it("names each level's fixed default on a plain line, with the only menu inside the model's chip", () => {
+    // A home at an earlier version still sends each level's saved default.
+    const fromEarlierHome: ModelSlotsView & { levelReasoning: Record<string, string> } = {
+      levelReasoning: { premium: "xhigh", high: "max", medium: "high", low: "low" },
+      models: [
+        {
+          provider: "anthropic",
+          providerLabel: "Claude",
+          id: "claude-opus-5-6",
+          label: "Claude Opus 5.6",
+          slots: ["medium"],
+          reasoningCapabilities: { levels: ["low", "medium", "high", "xhigh"] },
+          reasoning: { medium: { chosen: "high", effective: { level: "high" } } },
+        },
+      ],
+      byName: [],
+      usingDefaults: false,
+    };
+    const html = render(fromEarlierHome);
+    const lane = (slot: string) =>
+      html.match(new RegExp(`data-slot-group="${slot}"[\\s\\S]*?data-slot-group="`))?.[0] ?? "";
+    expect(lane("premium")).toContain("Default reasoning · Extra high");
+    expect(lane("high")).toContain("Default reasoning · Extra high");
+    expect(lane("medium")).toContain("Default reasoning · Medium");
+    expect(lane("low")).toContain("Default reasoning · Medium");
+    const menus = (slot: string) => lane(slot).match(/<select/g)?.length ?? 0;
+    expect(["premium", "high", "medium", "low"].map(menus)).toEqual([0, 0, 1, 0]);
+    expect(lane("medium")).toContain('<option value="high" selected="">High</option>');
+  });
+});
+
 describe("ModelsSection - lean listing (docs/model-lists.md)", () => {
   it("never renders a by-name model as a row or in the summary's off count", () => {
     const html = render({

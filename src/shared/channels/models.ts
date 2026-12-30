@@ -141,13 +141,6 @@ export const modelChannels = {
     request: z.tuple([z.string(), crewSpeedSchema]),
     response: modelSlotsViewSchema,
   },
-  "inf:models:level-reasoning:set": {
-    effect: "change",
-    surface: "core",
-    reach: "views",
-    request: z.tuple([slotSchema, reasoningChoiceSchema.nullable()]),
-    response: modelSlotsViewSchema,
-  },
   "inf:models:reasoning:set": {
     effect: "change",
     surface: "core",

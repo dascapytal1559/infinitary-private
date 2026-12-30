@@ -16,10 +16,7 @@ Where a control sits says how far it reaches (captain's pick from the three-way 
   "Add model" adds one here.
   Each used model sits in a row of its own, and its pill holds its reasoning menu between the name and the ×, "Claude Opus 5.6 | Auto | ×" (`components/core/ChipSegment.prompt.md`).
   In a narrow column the pill's name wraps, never clipping the menu, and under a finger the pill is 44px tall.
-  Under each work hint, Default reasoning pairs a native menu with a Fork badge.
-  Its five choices run from Low to Max, with a final option to restore the built-in value.
-  The label wraps above the menu and badge when space is tight.
-  Auto follows this level; Persistent stays in the individual model’s menu.
+  Each lane names its default reasoning under its unchanged work hint.
   The menu includes Use level default and only the backend's supported choices from Low through Extra high.
   A GPT model whose ChatGPT list offers Persistent adds Persistent after Max, saved per level as Max plus a Persistent mark so an older version reads Max; a saved Persistent the list stopped offering stays visible beside its effective Max.
   Beside it, muted mono words name the effective level and whether it is inherited or chosen, including Quick care.

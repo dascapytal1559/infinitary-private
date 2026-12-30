@@ -22,7 +22,6 @@
   "panelChangeCostLimit": "Когда задача спрашивает, прежде чем потратить больше",
   "panelChangeCrewGrouping": "Как анимация группирует экипаж",
   "panelChangeCrewLabels": "Что показывают подписи экипажа",
-  "panelChangeCrewLevelReasoning": "Рассуждения по умолчанию для каждого уровня экипажа",
   "panelChangeCrewModelNames": "Показывать подписи экипажа",
   "panelChangeCrewMotion": "Размер, скорость и размер колец орбит в анимации экипажа и то, насколько растягивается кольцо проектов",
   "panelChangeCrewReasoning": "Глубина рассуждений экипажа",

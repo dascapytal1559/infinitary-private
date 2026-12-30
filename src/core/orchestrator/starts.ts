@@ -15,6 +15,7 @@ import {
   isFolderRepair,
   isFolderWork,
   isPullRepair,
+  levelDefaultReasoning,
   type WorkShape,
 } from "@shared/routingPolicy";
 import { CUT_OFF_REFUSED, CUT_OFF_SIGNED_OUT } from "../accounts/credentialHealth";
@@ -59,7 +60,6 @@ import { namedModelDiffers, namedModelServed } from "./namedModel";
 import { heldForPremium, PremiumUnasked, stopUnaskedPremium } from "./premiumHold";
 import { heldForGo, keepAskedGo } from "./readyGo";
 import { ReasoningHolds } from "./reasoningHolds";
-import { crewEffort } from "./reopenedOn";
 import { RequestedStarts } from "./requestedStarts";
 import { readsVersion } from "./reviewCopy";
 import { RoomRetries } from "./roomRetries";
@@ -756,15 +756,10 @@ export class CrewStarts {
       // Settings choice, which outranks the level's default. Read as the
       // record stands now, as the requested speed is, never from the copy
       // taken before the working copy was prepared.
-      const effort = routedModel
-        ? crewEffort(
-            this.core.options.router,
-            routedModel,
-            servedLevel,
-            this.core.options.tasks.get(taskId)?.shape,
-            rigor === "quick",
-          )
-        : { quick: rigor === "quick" || undefined };
+      const chosenReasoning = routedModel
+        ? (this.core.options.tasks.get(taskId)?.shape?.override_reasoning ??
+          this.core.options.router?.reasoningChoice?.(routedModel, servedLevel))
+        : undefined;
       // A task with no project elsewhere merges into this Mac's default workspace.
       const workspaceRepoDir =
         task.workspace?.repoDir ??
@@ -778,9 +773,14 @@ export class CrewStarts {
         {
           taskId,
           machineId: machine,
-          ...effort,
+          ...(rigor === "quick" && !chosenReasoning ? { quick: true } : {}),
           cwd,
           ...(routedModel ? { model: routedModel } : accountless ? { model: accountless } : {}),
+          ...(routedModel
+            ? {
+                thinkingLevel: chosenReasoning ?? levelDefaultReasoning(servedLevel),
+              }
+            : {}),
           ...this.core.toolHooks.crewmateHooks(task, personal),
         },
         accountId,

@@ -2,6 +2,7 @@ import { isCustomApiProvider } from "@shared/customApi";
 import { englishOf, type Said, said } from "@shared/i18n/said";
 import { offeringKey } from "@shared/modelSlots";
 import type { PlacementWait } from "@shared/placement";
+import { levelDefaultReasoning } from "@shared/routingPolicy";
 import type { ComputerPool, ServedPool } from "../routing/computerPool";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -9,7 +10,7 @@ import { briefCarriesPictures } from "./crewBrief";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { moveAccount } from "./moveAccount";
-import { crewEffort, keptOn } from "./reopenedOn";
+import { keptOn } from "./reopenedOn";
 import { reviewAvoids } from "./reviewAvoids";
 import type { TaskMovesHost } from "./taskMoves";
 import { limitWaitFor } from "./useOnHold";
@@ -464,11 +465,14 @@ export class ModelReroutes {
             return "committed";
           });
         const level = now.preview.result.servedBucket ?? now.preview.result.bucket;
+        const chosen =
+          record.shape?.override_reasoning ?? router.reasoningChoice(to, level) ?? undefined;
         return {
           model: to,
           ...(accountId ? { accountId } : {}),
           ...(binding ? { binding } : {}),
-          ...crewEffort(router, to, level, record.shape),
+          thinkingLevel: chosen ?? levelDefaultReasoning(level),
+          ...(record.shape?.rigor === "quick" && !chosen ? { quick: true as const } : {}),
           providerName: this.host.providerName(to.provider),
           commit,
           passOver: () => passOver(pool ? binding === undefined : accountId === undefined),

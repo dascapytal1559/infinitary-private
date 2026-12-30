@@ -505,3 +505,8 @@ d5b08f3ad3	phone-lines-on-the-mac-mini-and-zm4	chore(phone): rest the laptop's p
 5d62075f98	upstream	test: give a scripted crewmate's card its own wait
 e017db35e9	a-card-read-as-its-page-closes-is-not-pushed	test(push): give the home notifier test the settle step it now takes
 81fb5fc749	choices-wait-for-the-checks-on-the-phone	docs(ios): break the frame-drawn sentence by its clauses
+d122d17420	withdrawn	feat(settings): choose default reasoning for each intelligence level
+b5a7367ea3	withdrawn	refactor(settings): keep the reasoning setter in the fork window API
+b046955d12	withdrawn	fix(settings): name the level reasoning grant and refresh bundled settings
+f34e6b5f4d	withdrawn	fix(settings): publish the four required level reasoning properties
+c43af93b93	withdrawn	chore(settings): rebuild the generated files on the newer main

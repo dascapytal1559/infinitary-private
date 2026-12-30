@@ -138,7 +138,6 @@ export const NOT_YET_MOVED: ReadonlySet<ViewInvokeChannel> = new Set<ViewInvokeC
   "inf:cards:bring-back",
   "inf:cards:step-password",
   "inf:cards:thread-read",
-  "inf:models:level-reasoning:set",
   "inf:program-updates:update",
   "inf:call:hold",
   "inf:projects:set-icon",

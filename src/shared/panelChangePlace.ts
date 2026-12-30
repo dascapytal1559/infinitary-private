@@ -42,7 +42,6 @@ const PLACES: Readonly<Record<PanelChangeName, PanelChangePlace>> = {
   "crew-slots": "shared",
   "crew-speed": "shared",
   "crew-reasoning": "shared",
-  "crew-level-reasoning": "shared",
   "crew-slots-reset": "shared",
   "model-pins": "shared",
   "decision-model": "shared",

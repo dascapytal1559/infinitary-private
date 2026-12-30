@@ -6,7 +6,7 @@ import { resetWhen } from "@shared/modelWhy";
 import { PROVIDER_CATALOG } from "@shared/providers";
 import { servedModelKey, servedProviderOf } from "@shared/quota";
 import { moveOutOfReach } from "@shared/recordBar";
-import type { WorkShape } from "@shared/routingPolicy";
+import { levelDefaultReasoning, type WorkShape } from "@shared/routingPolicy";
 import type { StayActor } from "@shared/stayDoors";
 import type { MoveOptions, TaskView } from "@shared/tasks";
 import { computerBehind } from "../connection/contractChanges";
@@ -20,12 +20,12 @@ import { type ComputerMoveEligibility, moveHoldsLane } from "./computerMoveEligi
 import { type AppMoveCheck, ComputerMoves, type ReadMoveOptions } from "./computerMoves";
 import { briefCarriesPictures } from "./crewBrief";
 import type { MoveAsk, MoveTarget, TaskRuntime } from "./crewRuntime";
+import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { EffortSwitches } from "./effortSwitches";
 import { ModelReroutes, type ModelWaitCause } from "./modelReroutes";
 import { moveAccount } from "./moveAccount";
 import { ModelWaitError, NotAcceptedError, notAccepted, OpenedNothingError } from "./moveErrors";
-import { crewEffort } from "./reopenedOn";
 import { repairShape } from "./repairLane";
 import { reviewAvoids } from "./reviewAvoids";
 import { describeStatus } from "./settleService";
@@ -247,6 +247,23 @@ export class TaskMoves {
     return this.computers.operations();
   }
 
+  /**
+   * The effort a move or a reopen asks for on `model` at `level`: the
+   * captain's word on the task, else the model's Settings choice, else the
+   * level's default.
+   */
+  private effortFor(
+    record: TaskRecord,
+    model: { provider: string; id: string },
+    level: Slot,
+  ): NonNullable<CrewmateSpec["thinkingLevel"]> {
+    return (
+      record.shape?.override_reasoning ??
+      this.options.router?.reasoningChoice(model, level) ??
+      levelDefaultReasoning(level)
+    );
+  }
+
   /** A provider as the captain names it, for words outside the move. */
   providerLabel(provider: string): string {
     return this.providerName(provider);
@@ -383,7 +400,7 @@ export class TaskMoves {
       return {
         model,
         ...(accountId ? { accountId } : {}),
-        ...crewEffort(router, model, level, current.shape),
+        thinkingLevel: this.effortFor(current, model, level),
         providerName: this.providerName(model.provider),
         fresh: true as const,
       };
@@ -1026,7 +1043,7 @@ export class TaskMoves {
         return {
           model: choice,
           ...(accountId ? { accountId } : {}),
-          ...crewEffort(this.options.router, choice, level, current.shape),
+          thinkingLevel: this.effortFor(record, choice, level),
           providerName: toName,
         };
       };
@@ -1071,6 +1088,7 @@ export class TaskMoves {
 
   switchAccount(...move: SwitchMove): ReturnType<typeof switchTaskAccount> {
     const { options, host, moving } = this;
+    const effortFor = this.effortFor.bind(this);
     const providerName = this.providerName.bind(this);
     const servedThere = this.servedThere.bind(this);
     const moveToProvider = this.runMove.bind(this);
@@ -1078,6 +1096,7 @@ export class TaskMoves {
       options,
       host,
       moving,
+      effortFor,
       providerName,
       servedThere,
       moveToProvider,

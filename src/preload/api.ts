@@ -849,10 +849,6 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         ),
       setSpeed: (key, speed) =>
         readableRequest("inf:models:speed:set", () => invoke("inf:models:speed:set", key, speed)),
-      setLevelReasoning: (slot, level) =>
-        readableRequest("inf:models:level-reasoning:set", () =>
-          invoke("inf:models:level-reasoning:set", slot, level),
-        ),
       setReasoning: (key, slot, level) =>
         readableRequest("inf:models:reasoning:set", () =>
           invoke("inf:models:reasoning:set", key, slot, level),

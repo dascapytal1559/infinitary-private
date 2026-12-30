@@ -1025,6 +1025,47 @@ describe("per-offering, served-level reasoning choices", () => {
     ).toBe("low");
     db.close();
   });
+  // The captain's ask, "what if we just removed default reasoning in these tiers?":
+  // an earlier build saved High for Normal, and Auto must not keep following it.
+  it("opens a file that still holds a level's saved default, follows the built-in one and drops it at the next save", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const sol = "openai-codex/gpt-6.1-sol";
+    const terra = "openai-codex/gpt-6.1-terra";
+    settings.set("model-slots", {
+      version: 1,
+      assignments: { [sol]: ["high", "medium"], [terra]: ["medium"] },
+      seen: codex.models.map((model) => offeringKey(model)),
+      reasoning: { [sol]: { medium: "high" } },
+      levelReasoning: { medium: "high", low: "low" },
+    });
+    const slots = new ModelSlots({
+      settings,
+      accounts: () => [codex],
+      quotaModels: () => undefined,
+      reasoningCapabilities: () => ({ levels: ["low", "medium", "high", "xhigh"] }),
+    });
+    slots.reconcile();
+    const reasoning = (id: string) => slots.view().models.find((row) => row.id === id)?.reasoning;
+    expect(reasoning("gpt-6.1-terra")).toEqual({
+      premium: { effective: { level: "xhigh" } },
+      high: { effective: { level: "xhigh" } },
+      medium: { effective: { level: "medium" } },
+      low: { effective: { level: "medium" } },
+    });
+    expect(reasoning("gpt-6.1-sol")?.medium).toEqual({
+      chosen: "high",
+      effective: { level: "high" },
+    });
+    slots.setReasoning(terra, "medium", "low");
+    expect(settings.get("model-slots")).toEqual({
+      version: 1,
+      assignments: { [sol]: ["high", "medium"], [terra]: ["medium"] },
+      seen: codex.models.map((model) => offeringKey(model)),
+      reasoning: { [sol]: { medium: "high" }, [terra]: { medium: "low" } },
+    });
+    db.close();
+  });
   it("preserves unsupported saved choices, explains the cap and refuses invalid writes", () => {
     const db = openInMemoryDatabase();
     const settings = new SettingsStore(db);

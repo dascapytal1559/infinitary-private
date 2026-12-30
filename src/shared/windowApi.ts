@@ -1257,7 +1257,7 @@ export type FirstmateApi = SignInsApi & {
     answerSharingAsk: (answer: SharingAskAnswer) => Promise<SharingView>;
     onSharing: (listener: (view: SharingView) => void) => () => void;
   };
-  models: import("./forkWindowApi").ForkModelsApi & {
+  models: {
     /** Re-read model/use/readiness state after any confirmed model mutation. */
     onChanged: (listener: () => void) => () => void;
     available: () => Promise<PiModelRefView[]>;

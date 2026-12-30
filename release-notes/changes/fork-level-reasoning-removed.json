@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-level-reasoning-removed",
+      "kind": "removal",
+      "title": "Default reasoning by level is gone",
+      "body": "In Settings → Intelligence → Models, each level names its fixed default reasoning again, and you set reasoning on each model's own menu. A default you had saved for a level no longer applies.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

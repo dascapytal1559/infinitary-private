@@ -278,17 +278,12 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
    When the tier's models read text only and the task carries pictures, the route says that instead (`picturesUnread`, "Pictures" above), and the wake says it ends once a model that reads pictures is placed there.
    An Automatic task is held the same way, with the same gate and one wake, when no computer serves its tier (`floorHold`; `docs/helper.md`, "Automatic starts").
    The task's record says why it waits and what ends the wait (`docs/task-record.md`, "A held task says why").
-- Reasoning effort: a routed crewmate on Auto inherits the default of the level that actually serves it, not the level requested.
-  The home’s `ModelSlots` keeps one default per level, with Extra high built in for On demand and Hard and Medium for Normal and Simple (`levelDefaultReasoning`).
-  In Settings → Intelligence → Models, choose Low through Max under the work hint, or restore the built-in value.
-  The first mate can do the same when asked (`crew-level-reasoning`).
-  A paired window saves to the same home.
-  The board previews that default against each model’s capabilities, and `crewEffort` reads it at starts, moves, reroutes and ordinary reopens, including work on another computer.
-  The setting neither changes which model serves a task nor interrupts an open conversation.
+- Reasoning effort: a fresh crewmate with a routed model inherits the served slot's table level (`src/shared/routingPolicy.ts`: premium/high xhigh, medium/low medium).
   Pi clamps to the nearest offered level at or below it (or the lowest offered); Claude sends the level explicitly on its opening query for supported models and omits it for legacy Haiku.
-  At the built-in Simple default, Haiku 5.5 receives medium for ordinary work and low for Quick; saved slot choices remain untouched.
-  The per-model menu offers Max only where Pi lists it.
-  The Claude client caps Max to Extra high, and a computer that runs work without the `reasoning-max` contract change is asked for Extra high instead.
+  Haiku 5.5 receives medium for ordinary low-slot work and low for Quick; saved slot choices remain untouched.
+  Max is offered only where Pi lists it for the model;
+  the Claude client caps a Max request to Extra high,
+  and a computer that runs work without the `reasoning-max` contract change is asked for Extra high instead.
   Settings → Intelligence → Models offers a reasoning menu beside each model in each used level.
   An explicit provider/model/served-level choice overrides that default, after routing, and keeps its chosen level under Quick care, bounded by the executing backend's capabilities.
   A reasoning effort the captain named for the task (`override_reasoning` on its shape) outranks that choice for this task alone and is treated the same way; the Settings choice is unchanged.
@@ -301,11 +296,11 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   An inherited choice whose derived rigor is Quick moves one offered rung below that clamped level, if possible.
   Standard and reviewed rigor, answers, reviewers and the personal workspace do not step down.
   A named model or premium ask with inherited reasoning still takes the adjustment; an escalation raises the slot first.
-  Auto clears only that model’s choice in that level.
-  Removing and adding the same model keeps its overrides, even ones equal to the default; a new model starts on Auto.
-  A kept builder or repair conversation retains its opening effort unless the task names one (`repairLane.ts`).
-  An ordinary reopen checks the task's own effort, the model choice and the level default again.
-  A change to a started task's own effort reopens its conversation at the end of the running turn (`docs/task-record.md`, "Changing a started task's effort").
+  Every reopen of a conversation works the level out again from the task's own effort,
+  the Settings choice and the level's default,
+  so a resumed conversation opens at the level that holds when it reopens;
+  a change of a started task's effort reopens its conversation at the end of the running turn (`docs/task-record.md`,
+  "Changing a started task's effort").
   The session says what it opened at (`ModelSession.reasoning()`, FI3-439: the level after the cap and the Quick step, why it is lower - `quick` or `capped` - `off` for a model the runtime marks as not reasoning, `default` where the app sends no level and the model keeps its own: Claude where it sends none, and a custom connection's model with no reasoning profile), the supervisor records it on the `dispatched` timeline row beside the model, and on the line of a reopen that carried out a change of effort, and `TaskDetail.reasoning` carries the newest one while the record still names that model; the crewmate summary shows it.
 - Same-tier routing order:
   spend priority first (the scope whose paid allowance is most urgent to use before it expires,
