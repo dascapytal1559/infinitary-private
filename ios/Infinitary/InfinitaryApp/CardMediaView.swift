@@ -42,7 +42,7 @@ struct CardMediaView: View {
                             Text(PhoneMessages.phoneMediaRecordingFinished()).font(PhoneFont.caption).accessibilityIdentifier("recording-finished")
                             Button(PhoneMessages.phoneMediaPlayAgain()) {
                                 recordingFinished = false
-                                Task { await recording.player.seek(to: .zero); recording.player.play() }
+                                Task { await recording.player.seek(to: .zero); recording.start() }
                             }
                         }
                         if playbackFailed { Text(PhoneMessages.phoneMediaRecordingFailed()).foregroundStyle(PhoneTheme.warning) }
@@ -360,6 +360,7 @@ private final class FittingWebView: WKWebView {
     private let onCall: @MainActor () -> Bool
     private let ready: @MainActor (_ sounding: Bool) async -> Void
     private let end: @MainActor () -> Void
+    private let away: @MainActor () -> Bool
     private var watch: NSKeyValueObservation?
     lazy var player: AVPlayer = {
         let asset = AVURLAsset(url: URL(string: "infinitary-recording://local/clip.mp4")!, options: [
@@ -370,12 +371,16 @@ private final class FittingWebView: WKWebView {
         player.allowsExternalPlayback = false
         return player
     }()
-    /// `ready` and `end` reach the phone's sound session, which a test keeps count of instead.
+    /// `ready` and `end` reach the phone's sound session, which a test keeps count of instead; `away` is read as the
+    /// recording would start.
     init(bytes: Data, onCall: @escaping @MainActor () -> Bool,
          ready: @escaping @MainActor (_ sounding: Bool) async -> Void = CardSound.Output.ready(sounding:),
-         end: @escaping @MainActor () -> Void = CardSound.Output.endSession) {
-        self.bytes = bytes; self.onCall = onCall; self.ready = ready; self.end = end
+         end: @escaping @MainActor () -> Void = CardSound.Output.endSession,
+         away: @escaping @MainActor () -> Bool = { UIApplication.shared.applicationState == .background }) {
+        self.bytes = bytes; self.onCall = onCall; self.ready = ready; self.end = end; self.away = away
     }
+    /// A call keeps the app running out of sight, where a recording that finished loading would be heard.
+    func start() { if !away() { player.play() } }
     /// Runs before the player shows, so whatever starts it, its own button included, is heard from the first word with the
     /// silent switch on. The system player takes the sound as it plays; only its pause, at the end or a close too, is
     /// watched to let the sound go. A call owns the sound session while it is on, so the recording leaves it as it is.
@@ -421,7 +426,7 @@ struct CardRecordingPlayer: UIViewControllerRepresentable {
         controller.player = recording.player
         controller.allowsPictureInPicturePlayback = false
         controller.view.accessibilityIdentifier = "card-recording"
-        if play { recording.player.play() }
+        if play { recording.start() }
         return controller
     }
     func updateUIViewController(_ controller: AVPlayerViewController, context: Context) {}

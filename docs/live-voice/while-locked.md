@@ -16,7 +16,7 @@ A change of network checks the connection then too, as it does in front.
 While the app is out of sight the phone tells the home that no card is in front, and `PhoneCall` refuses each move with that reason, one that would open another tab's card too.
 So the voice talks and takes messages, and moves and presses no card.
 The home presses a card's buttons itself, so when it cannot be told that no card is in front, the call ends.
-A move asked for out of sight is refused even when its turn comes after the app is back, and one that waits for its card as the app leaves stops there.
+A move asked for out of sight is refused even when its turn comes after the app is back, and one that waits for its card as the app leaves stops there, even when the call ends meanwhile.
 A move that finishes as the app leaves answers with no card, since its answer names the card in front as well.
 Coming back tells the home the card in front again.
 

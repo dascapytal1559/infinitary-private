@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { VoiceStandIn } from "@core/call/voiceStandIn";
 import { contractChange } from "@core/connection/contractChanges";
@@ -275,10 +275,14 @@ function phoneCallControls(
       case "POST call-speech":
         mkdirSync(speech, { recursive: true });
         return { folder: speech };
-      case "POST call-speaks":
+      case "POST call-speaks": {
         said += 1;
-        writeFileSync(join(speech, `say-${said}.pcm`), stretch(said));
+        const file = join(speech, `say-${said}.pcm`);
+        // The phone takes the file as soon as its name is there, so it gets that name whole.
+        writeFileSync(`${file}.part`, stretch(said));
+        renameSync(`${file}.part`, file);
         return state();
+      }
     }
   };
 }

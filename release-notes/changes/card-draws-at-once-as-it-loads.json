@@ -3,8 +3,8 @@
     {
       "id": "card-draws-at-once-as-it-loads",
       "kind": "fix",
-      "title": "A card you bring up while it loads no longer stays blank",
-      "body": "On the iPhone and iPad a card you swiped to, or your first mate brought up in a call, could stay blank for up to half a minute when it was still loading. It now draws at once.",
+      "title": "A card brought up while it loads draws at once",
+      "body": "On the iPhone and iPad, a card that you or your first mate bring up while it is still loading now draws at once instead of staying blank for up to half a minute.",
       "area": "fork",
       "noPicture": "The build's note shows no pictures.",
       "noDocsSite": "The fork publishes no help site.",

@@ -991,7 +991,7 @@ That holds whether the body's Play, Play again or the player's own button starts
 The session ends when the recording pauses, ends or closes (`CardRecordingSoundTests`).
 A recording with a sound track stops a sound clip still playing, as on the desktop.
 One without mixes with other apps' sound, so it never stops the person's music.
-While a call is on, a recording leaves the call's sound session alone.
+While a call is on, a recording leaves the call's sound session alone, and one that finishes loading out of sight waits for a press.
 A simulator has no silent switch, so only an iPhone or iPad shows that the sound is heard.
 A card that can still be answered draws its sound clips' Listen buttons, as the Mac's shown card does (`docs/card-authoring.md`, "Sound clips"); a past card and a part's cover draw the caption alone.
 A press plays the clip in a native strip under the body (`CardSoundStrip`): the micro label and the caption, then Play, Pause or Replay, a seek slider and the time, at normal speed.
@@ -1000,7 +1000,8 @@ One sound plays in the whole app (`CardSound`), so a new press replaces the one 
 The press sets the sound session for playback, so the clip plays with the silent switch on, and the session ends when the clip pauses, ends or stops.
 While a call with the first mate is on, the call holds the session as play and record with its microphone, so the clip leaves it as it is and plays through it (`CardSoundCallTests`).
 The player and the session are used only on a queue of their own, never the main thread, because starting the sound can wait on the system's sound service (a test simulator held it for minutes); the strip's button stays held until the sound is playing.
-Leaving the app pauses the clip, and the strip goes, stopping it, when its card leaves the front: another card shows, it is answered, or it goes.
+Leaving the app pauses the clip, one still loading too, so a call that keeps the app running never plays it out of sight.
+The strip goes, stopping it, when its card leaves the front: another card shows, it is answered, or it goes.
 Assets and drafts are memory-only and are cleared when their owner goes away; a draft is never written to the phone's saved connection file.
 The one exception is a card's file the captain opens, whose copy waits on disk only while its viewer shows it ("Files on a card" below).
 An out-of-reach session refuses changes, except a card's draft, which waits in memory and goes on return ("Unsent picks on the phone" below); a lost reply has an unknown result and is never retried or queued across reconnection.

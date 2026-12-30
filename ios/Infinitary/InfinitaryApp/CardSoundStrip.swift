@@ -83,6 +83,7 @@ import SwiftUI
         self.clip = clip
         length = clip.durationMs / 1000
         state = .loading
+        let turn = turn
         loading = Task {
             do {
                 let (bytes, type) = try await load(url)
@@ -94,7 +95,7 @@ import SwiftUI
                 output.player.delegate = self
                 self.player = output
                 if output.duration > 0 { length = output.duration }
-                start()
+                if turn == self.turn { start() } else { state = .paused }
             } catch {
                 if !Task.isCancelled, self.clip == clip { state = .failed; letGo() }
             }
@@ -120,8 +121,10 @@ import SwiftUI
     }
 
     func pause() {
-        guard let player, state == .playing || state == .loading else { return }
+        guard state == .playing || state == .loading else { return }
         turn += 1
+        // A clip still on its way has nothing to stop; its bytes come in to a paused strip.
+        guard let player else { return }
         clock?.cancel()
         state = .paused
         player.pause(onCall: onCall()) { [weak self] now in self?.time = now }
@@ -146,6 +149,7 @@ import SwiftUI
         state = .loading
         clock?.cancel()
         clock = Task {
+            guard !Task.isCancelled else { return }
             let playing = await player.start(onCall: onCall())
             guard turn == self.turn, player === self.player else { return }
             guard playing else { state = .failed; letGo(); return }
@@ -228,8 +232,9 @@ import SwiftUI
         }
 
         /// With a call on, the call's play-and-record session is already active, and setting playback would turn its
-        /// microphone off, so the clip plays through the session as the call left it.
-        func start(onCall: Bool) async -> Bool {
+        /// microphone off, so the clip plays through the session as the call left it. On the main actor, where a pause is
+        /// queued too, so none can slip in between the caller's last look and this start and leave the clip playing.
+        @MainActor func start(onCall: Bool) async -> Bool {
             await withCheckedContinuation { done in
                 Self.queue.async {
                     if !onCall { self.session.take() }

@@ -35,7 +35,11 @@ extension PhoneCards {
             messageContext.clearHome()
             return scroll(move.move == "message.scroll-card-down" ? 1 : -1) ? .ran(card: front) : .refused(No.scrollsNoFurther)
         case "cards.show-section":
-            let refusal: @MainActor () -> String? = { PhoneVoiceMoves.sectionRefusal(move, front: voiceFront == nil ? nil : card) }
+            // A call that ends out of sight is no longer away, so the section stays this call's only by its id.
+            let call = session.call.id
+            let refusal: @MainActor () -> String? = {
+                PhoneVoiceMoves.sectionRefusal(move, front: session.call.id == call && voiceFront != nil ? card : nil)
+            }
             if let why = refusal() { return .refused(why) }
             guard let front = voiceFront, voiceHooks.card == front, let show = voiceHooks.showSection else { return .refused(No.noCard) }
             messageContext.clearHome()
