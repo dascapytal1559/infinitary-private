@@ -24,7 +24,11 @@ describe("buildCrewmateSystemPrompt working branch", () => {
       "staging",
     );
     expect(set).toContain("git rebase onto `staging`, this project's working branch");
-    expect(set).toContain("push to `staging`, this project's working branch");
+    // The rule on what reaches a default branch (FORK.md, "A push to a main branch on your
+    // yes") holds a working branch the same way.
+    expect(set).toContain(
+      "Nothing reaches `staging`, this project's working branch, or a default branch by your own choice or your goal's",
+    );
     expect(set).not.toContain("git rebase onto the default branch");
   });
 
