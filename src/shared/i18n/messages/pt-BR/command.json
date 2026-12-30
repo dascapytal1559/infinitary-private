@@ -251,7 +251,7 @@
   "commandPanelNowExpandPartsWords": "abrir, subtarefas, filhas, mostrar",
   "commandPanelNowFind": "Buscar uma tarefa",
   "commandPanelNowGroup": "Agrupar tarefas",
-  "commandPanelNowGroupWords": "ordenar, etiquetas, ordem, setas, na fila",
+  "commandPanelNowGroupWords": "ordenar, etiquetas, ordem",
   "commandPanelNowTagFilter": "Filtrar tarefas por etiqueta",
   "commandPanelNowTagFilterWords": "etiquetas, tags",
   "commandPrivateToggle": "Mostrar ou ocultar dados pessoais",

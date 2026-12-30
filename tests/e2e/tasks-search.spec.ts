@@ -55,21 +55,6 @@ function repo(dir: string): string {
   return dir;
 }
 
-/** Five working tasks, filed a minute apart in this order. */
-const SEEDS: [string, string, string][] = [
-  ["release", "Tidy the release checklist", "repo-fm"],
-  ["voice", "Fix the voice hint under the input", "repo-fm"],
-  ["icon", "Round the legacy app icon", "repo-fm"],
-  ["care", "Read a task's care from its record", "repo-fm"],
-  ["site", "Refresh the website's front page", "repo-web"],
-];
-
-/**
- * Working lists newest filed first (the fork's tasks-newest-first, INF-665),
- * so the panel lists the seeds last filed first.
- */
-const LISTED_IDS = SEEDS.map(([id]) => id).reverse();
-
 /** Two projects, so the search has project chips, and five working tasks. */
 function seedTasks(userDataDir: string): void {
   const db = openDatabase(userDataDir);
@@ -100,7 +85,14 @@ function seedTasks(userDataDir: string): void {
   });
   seedHostedOrigins(db, userDataDir);
   const tasks = new TaskService({ db, strict: true, now: () => clock });
-  for (const [id, title, repoId] of SEEDS) {
+  const seeds: [string, string, string][] = [
+    ["release", "Tidy the release checklist", "repo-fm"],
+    ["voice", "Fix the voice hint under the input", "repo-fm"],
+    ["icon", "Round the legacy app icon", "repo-fm"],
+    ["care", "Read a task's care from its record", "repo-fm"],
+    ["site", "Refresh the website's front page", "repo-web"],
+  ];
+  for (const [id, title, repoId] of seeds) {
     clock += 60_000;
     const worktreeDir = join(userDataDir, "worktrees", id);
     mkdirSync(worktreeDir, { recursive: true });
@@ -126,9 +118,8 @@ test("the Tasks search closes by its close, by Esc and by Search tasks, and ever
   try {
     const board = () => page.evaluate(() => window.infinitary.tasks.board());
     await expect.poll(async () => (await board()).tasks.length).toBe(5);
-    const keyOf = new Map((await board()).tasks.map((task) => [task.id, task.key]));
-    const keys = LISTED_IDS.map((id) => keyOf.get(id));
-    const iconKey = keyOf.get("icon");
+    const keys = (await board()).tasks.map((task) => task.key);
+    const iconKey = (await board()).tasks.find((task) => task.id === "icon")?.key;
 
     await expandDock(page, "now");
     const frame = nowFrame(page);

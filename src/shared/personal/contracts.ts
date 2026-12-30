@@ -1049,11 +1049,10 @@ export type PanelPoint = {
    */
   focusProject: (projectId: string | null) => Promise<boolean>;
   /**
-   * Brings back every card put aside, in every project whatever the window's
-   * project focus, and opens the card list: what the Tasks panel's Show all
-   * does. Once; putting cards aside works as before afterwards. Counts only
-   * from their own click or key in this panel or card; answers false where
-   * the host has no card list, as on a phone.
+   * Brings back every card put aside that the window's project focus lets
+   * through, leaving the saved Stack or List choice as it is. Once; putting
+   * cards aside works as before afterwards. Counts only from their own click
+   * or key in this panel or card.
    */
   showAllCards: () => Promise<boolean>;
 };

@@ -251,7 +251,7 @@
   "commandPanelNowExpandPartsWords": "développer, sous-tâches, enfants, afficher",
   "commandPanelNowFind": "Rechercher une tâche",
   "commandPanelNowGroup": "Grouper les tâches",
-  "commandPanelNowGroupWords": "trier, étiquettes, ordre, flèches, en file",
+  "commandPanelNowGroupWords": "trier, étiquettes, ordre",
   "commandPanelNowTagFilter": "Filtrer les tâches par étiquette",
   "commandPanelNowTagFilterWords": "étiquettes, tags",
   "commandPrivateToggle": "Afficher ou masquer les données personnelles",

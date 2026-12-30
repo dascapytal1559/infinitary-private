@@ -276,7 +276,7 @@ export type StackSlice = {
    */
   goHome: () => void;
   /**
-   * Show all on the Tasks panel's Waiting on you heading, and Show every card:
+   * Show every card, as the command and `point.showAllCards` run it:
    * the window goes home, leaves the conversation, and runs the one bring-back,
    * which the project focus limits as it limits the shortcut. The saved Stack
    * or List choice stays.

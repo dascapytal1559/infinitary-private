@@ -1,8 +1,5 @@
 {
   "nowPanelAllTags": "Toutes les étiquettes",
-  "nowPanelArrowsLeft": "Flèches à gauche",
-  "nowPanelArrowsOff": "Sans flèches",
-  "nowPanelArrowsRight": "Flèches à droite",
   "nowPanelBoardAllProjects": "Tous les projets",
   "nowPanelBoardAnotherTask": "une autre tâche",
   "nowPanelBoardAskDone": "{done} sur {total} terminées",
@@ -164,8 +161,6 @@
   "nowPanelGroupTasks": "Grouper les tâches",
   "nowPanelNoTag": "Sans étiquette",
   "nowPanelNoTasks": "Aucune tâche pour l’instant",
-  "nowPanelOrderNewest": "Plus récentes d’abord",
-  "nowPanelOrderOldest": "Plus anciennes d’abord",
   "nowPanelRowAway": "hors de portée",
   "nowPanelRowBatch": "groupe",
   "nowPanelRowBlocked": "bloquée",
@@ -197,8 +192,6 @@
   "nowPanelRowTryAgain": "Réessayer",
   "nowPanelRowUpdating": "mise à jour",
   "nowPanelRowWaiting": "en attente",
-  "nowPanelShowAll": "Tout afficher",
-  "nowPanelShowAllRest": "Ramener toutes les cartes mises de côté, dans tous les projets, et ouvrir la liste",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "one": "{count} démarrage échoué",
@@ -226,6 +219,5 @@
   "nowPanelTags": "Étiquettes",
   "nowPanelTagsChooseProject": "Choisissez un projet pour voir ses étiquettes",
   "nowPanelTagsNoProject": "Aucun projet n’a encore d’étiquettes",
-  "nowPanelTagsNoneYet": "{project} n’a pas encore d’étiquettes",
-  "nowPanelWaitReasons": "Afficher les raisons d’attente"
+  "nowPanelTagsNoneYet": "{project} n’a pas encore d’étiquettes"
 }

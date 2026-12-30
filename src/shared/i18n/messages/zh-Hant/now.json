@@ -1,8 +1,5 @@
 {
   "nowPanelAllTags": "所有標籤",
-  "nowPanelArrowsLeft": "箭頭在左側",
-  "nowPanelArrowsOff": "不顯示箭頭",
-  "nowPanelArrowsRight": "箭頭在右側",
   "nowPanelBoardAllProjects": "所有專案",
   "nowPanelBoardAnotherTask": "另一項任務",
   "nowPanelBoardAskDone": "已完成 {done}/{total}",
@@ -152,8 +149,6 @@
   "nowPanelGroupTasks": "任務分組",
   "nowPanelNoTag": "無標籤",
   "nowPanelNoTasks": "還沒有任務",
-  "nowPanelOrderNewest": "最新優先",
-  "nowPanelOrderOldest": "最早優先",
   "nowPanelRowAway": "連絡不上",
   "nowPanelRowBatch": "批次",
   "nowPanelRowBlocked": "受阻",
@@ -181,8 +176,6 @@
   "nowPanelRowTryAgain": "再試一次",
   "nowPanelRowUpdating": "正在更新",
   "nowPanelRowWaiting": "等待中",
-  "nowPanelShowAll": "全部顯示",
-  "nowPanelShowAllRest": "拿回所有專案中放到一旁的卡片，並打開列表",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "other": "{count} 項無法開始"
@@ -202,6 +195,5 @@
   "nowPanelTags": "標籤",
   "nowPanelTagsChooseProject": "選擇一個專案以查看它的標籤",
   "nowPanelTagsNoProject": "還沒有專案有標籤",
-  "nowPanelTagsNoneYet": "{project} 還沒有標籤",
-  "nowPanelWaitReasons": "顯示等待原因"
+  "nowPanelTagsNoneYet": "{project} 還沒有標籤"
 }

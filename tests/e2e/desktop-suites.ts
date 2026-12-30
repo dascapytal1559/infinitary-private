@@ -239,7 +239,6 @@ export const DESKTOP_SUITES = [
   "now-changes.spec.ts",
   "now-collapse.spec.ts",
   "now-hover.spec.ts",
-  "now-order.spec.ts",
   "now-panel.spec.ts",
   "now-pin.spec.ts",
   "now-row-start.spec.ts",

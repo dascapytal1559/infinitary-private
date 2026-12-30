@@ -176,9 +176,7 @@ test("tags filter and group Tasks and the board by keys", async () => {
       await runFromSearch(app, page, panelCommandId("now", GROUP_ASK));
       const menu = list().locator('[role="menu"]');
       const choices = menu.locator('[role="menuitemradio"]');
-      // Group tasks' three choices lead; the Order's two and the arrows' three
-      // follow, each after a separator.
-      await expect(choices).toHaveCount(8);
+      await expect(choices).toHaveCount(3);
       await expect(choices.nth(2)).not.toHaveAttribute("aria-disabled", "true");
       await expect(choices.nth(1)).toHaveAttribute("aria-checked", "true");
       await page.keyboard.press("ArrowDown");

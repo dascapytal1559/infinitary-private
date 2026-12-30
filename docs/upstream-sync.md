@@ -75,6 +75,11 @@ Resolve on your own when one side is clearly right:
 - **Fork departure untouched by upstream**: keep the fork's departure per `FORK.md` and take upstream's surrounding changes.
 - **Upstream refactor or fix touching a fork file**: take upstream's refactor or fix and re-apply the fork's departure cleanly on top.
 - **Duplicate fix**: when both sides fixed the same defect the same way, take upstream's version and move any departure row that no longer differs to `FORK.md`'s "Superseded by upstream" table.
+- **The Tasks panel** (`src/panels/now`): this fork stopped carrying changes to it, so take upstream's side.
+  Keep only the refusal that stops a held or put-off step being moved (`boardMoves.ts` and `boardMoves.test.ts`),
+  the Start a put-off step's row leaves out,
+  which the iPhone and iPad lists leave out too (`rowStartOf` in `rows.ts` and its case in `rows.test.ts`),
+  and the In backlog word `boardTiles.test.ts` expects.
 - **Database migration slot collisions** (`src/core/storage/migrations.ts` and `src/core/storage/knowledgeStore.ts`): never move or renumber a migration already applied to the captain's live database (`firstmate.db` slot 175 for `project_icons`, slot 182 for `schedules.start_task` and slot 183 for the unread `cards.waits_for_json`).
   The knowledge store takes no fork number:
   its `direction_words` and `direction_model` tables are made outside `MIGRATIONS`,

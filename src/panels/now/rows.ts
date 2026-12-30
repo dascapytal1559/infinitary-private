@@ -24,7 +24,7 @@ import {
 } from "@infinitary/ui";
 import * as m from "./messages.generated";
 import type { NavGroup } from "./nav";
-import { type Arrows, foundOnWords, ROW_CATCHING_UP, ROW_REACH_WORDS, ROW_WORDS } from "./words";
+import { foundOnWords, ROW_CATCHING_UP, ROW_REACH_WORDS, ROW_WORDS } from "./words";
 
 /**
  * What the Tasks panel lists, and how each row reads (task-system design
@@ -71,11 +71,13 @@ export const PANEL_GROUP_LABELS: Readonly<Record<PanelGroup, string>> = {
   },
 };
 
-/**
- * The groups that never fold, Waiting on you among them, so no fold hides
- * what needs the captain. Working and Queued fold but start open (`NO_PLACE`).
- */
-export const OPEN_BY_DEFAULT: ReadonlySet<PanelGroup> = new Set(["pinned", "waiting", "earlier"]);
+export const OPEN_BY_DEFAULT: ReadonlySet<PanelGroup> = new Set([
+  "pinned",
+  "waiting",
+  "working",
+  "queued",
+  "earlier",
+]);
 
 /** How deep a child row indents at most. */
 export const MAX_DEPTH = 3;
@@ -143,52 +145,6 @@ export function backlogOrder(a: PanelTaskRow, b: PanelTaskRow): number {
     a.priority - b.priority ||
     a.createdAt - b.createdAt
   );
-}
-
-/**
- * The Tasks panel's order, the Order choice in Group tasks (INF-839, the
- * captain's pick "An Order choice in the Group tasks menu: one choice for
- * every list"): Waiting on you, Working, Queued and Backlog list their top
- * rows newest or oldest filed first within a priority. Newest first is the
- * starting order (INF-665). Filing time, never last activity, so a row holds
- * its place while the crew writes.
- */
-export type ListOrder = "newest" | "oldest";
-
-/** The panel store's key for the Order choice; missing means newest first. */
-export const ORDER_KEY = "listOrder";
-
-export function listOrderOf(value: unknown): ListOrder {
-  return value === "oldest" ? "oldest" : "newest";
-}
-
-/** The groups whose top rows list newest filed first under an order. */
-export function newestFirstGroupsOf(order: ListOrder): ReadonlySet<NowGroup> {
-  return order === "newest" ? NEWEST_FIRST : NONE_NEWEST_FIRST;
-}
-
-const NEWEST_FIRST: ReadonlySet<NowGroup> = new Set<NowGroup>([
-  "working",
-  "waiting",
-  "queued",
-  "backlog",
-]);
-const NONE_NEWEST_FIRST: ReadonlySet<NowGroup> = new Set<NowGroup>();
-
-/**
- * The phones' task lists keep INF-665's order, with no Order choice: Queued
- * oldest first, the other three newest first. The phone scene records the
- * Mac's rows in it for the phones' tests.
- */
-export const PHONE_NEWEST_FIRST: ReadonlySet<NowGroup> = new Set<NowGroup>([
-  "working",
-  "waiting",
-  "backlog",
-]);
-
-/** A newest-first group's top rows: by priority, then newest filed first. */
-function newestFirstOrder(a: PanelTaskRow, b: PanelTaskRow): number {
-  return a.priority - b.priority || b.createdAt - a.createdAt;
 }
 
 /**
@@ -393,19 +349,13 @@ export function rowControlsOf(
 /**
  * Rows per group: sorted by priority then age (landed newest first, and
  * Backlog's failed starts first, `backlogOrder`), a child placed under its
- * parent when both are in the same group. The groups in `newestFirst`
- * (`newestFirstGroupsOf`, newest first by default) list their top rows newest
- * filed first within a priority; their parts keep the age order under their
- * parent. A pinned task lists in Pinned, whatever its state or age, by
- * priority, then in the order it was pinned, newest last (INF-3127,
- * INF-11097's question 2), and its parts move there with it, under it
- * (INF-3512, `pinnedRowsOf`); each task lists once.
+ * parent when both are in the same group. A pinned
+ * task lists in Pinned, whatever its state or age, by priority, then in the
+ * order it was pinned, newest last (INF-3127, INF-11097's question 2), and
+ * its parts move there with it, under it (INF-3512, `pinnedRowsOf`); each
+ * task lists once.
  */
-export function rowsOf(
-  board: PanelTaskBoard,
-  filter: NowFilter,
-  newestFirst: ReadonlySet<NowGroup> = NEWEST_FIRST,
-): Map<PanelGroup, NowRow[]> {
+export function rowsOf(board: PanelTaskBoard, filter: NowFilter): Map<PanelGroup, NowRow[]> {
   const taskGroups = groupsOf(board);
   const pinned = pinnedRowsOf(board, taskGroups, filter);
   const byGroup = new Map<NowGroup, PanelTaskRow[]>();
@@ -440,12 +390,6 @@ export function rowsOf(
         roots.push(task);
       }
     }
-    if (newestFirst.has(group))
-      roots.sort((a, b) =>
-        group === "backlog"
-          ? Number(startFailed(b)) - Number(startFailed(a)) || newestFirstOrder(a, b)
-          : newestFirstOrder(a, b),
-      );
     const ordered: NowRow[] = [];
     const place = (task: PanelTaskRow, depth: number, rest?: WorkingRest) => {
       ordered.push({ task, group, depth: Math.min(depth, MAX_DEPTH), ...(rest ? { rest } : {}) });
@@ -705,16 +649,6 @@ export function groupingOf(value: unknown): Grouping {
   return value === "tag" || value === "priority" ? value : "status";
 }
 
-/** Where the blocked-by arrows go (`ARROWS_KEY`); missing means right. */
-export function arrowsOf(value: unknown): Arrows {
-  return value === "left" || value === "off" ? value : "right";
-}
-
-/** How many lines a queued row takes (`QUEUED_LINES_KEY`); missing means one. */
-export function queuedLinesOf(value: unknown): "one" | "two" {
-  return value === "two" ? "two" : "one";
-}
-
 /** The panel store's key for the tag groups a press opened; every one starts folded. */
 export const OPEN_TAG_GROUPS_KEY = "openTagGroups";
 
@@ -850,14 +784,11 @@ export function foldedGatheredRowsOf(rows: readonly NowRow[]): NowRow[] {
  * you (`foldedGatheredRowsOf`), and Backlog's tasks whose start failed
  * (INF-8181's plan, the captain's answer "First in Backlog: the board's
  * column and list, and the panel's group even while folded"), so the count
- * the collapsed header says is a row the panel shows. Working does the same
- * for a failed start it lists beside the working task it is part of.
+ * the collapsed header says is a row the panel shows.
  */
 export function foldedRowsOf(group: ListGroup, rows: readonly NowRow[]): NowRow[] {
   if (isGatheredGroup(group)) return foldedGatheredRowsOf(rows);
-  return group === "backlog" || group === "working"
-    ? rows.filter((row) => startFailed(row.task))
-    : [];
+  return group === "backlog" ? rows.filter((row) => startFailed(row.task)) : [];
 }
 
 /**

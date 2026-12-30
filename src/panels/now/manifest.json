@@ -82,7 +82,7 @@
       "id": "group",
       "label": "Group tasks",
       "presses": "group",
-      "words": ["sort", "tags", "order", "arrows", "queued"]
+      "words": ["sort", "tags", "order"]
     },
     {
       "id": "board-tags",

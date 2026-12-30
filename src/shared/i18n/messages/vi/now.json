@@ -1,8 +1,5 @@
 {
   "nowPanelAllTags": "Tất cả nhãn",
-  "nowPanelArrowsLeft": "Mũi tên bên trái",
-  "nowPanelArrowsOff": "Không có mũi tên",
-  "nowPanelArrowsRight": "Mũi tên bên phải",
   "nowPanelBoardAllProjects": "Tất cả dự án",
   "nowPanelBoardAnotherTask": "tác vụ khác",
   "nowPanelBoardAskDone": "Xong {done}/{total}",
@@ -152,8 +149,6 @@
   "nowPanelGroupTasks": "Nhóm tác vụ",
   "nowPanelNoTag": "Chưa gắn nhãn",
   "nowPanelNoTasks": "Chưa có tác vụ nào",
-  "nowPanelOrderNewest": "Mới nhất trước",
-  "nowPanelOrderOldest": "Cũ nhất trước",
   "nowPanelRowAway": "ngoài tầm với",
   "nowPanelRowBatch": "lô",
   "nowPanelRowBlocked": "bị chặn",
@@ -181,8 +176,6 @@
   "nowPanelRowTryAgain": "Thử lại",
   "nowPanelRowUpdating": "đang cập nhật",
   "nowPanelRowWaiting": "đang chờ",
-  "nowPanelShowAll": "Hiện tất cả",
-  "nowPanelShowAllRest": "Đưa mọi thẻ đã đặt sang một bên, ở mọi dự án, trở lại và mở danh sách",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "other": "{count} không khởi chạy được"
@@ -202,6 +195,5 @@
   "nowPanelTags": "Nhãn",
   "nowPanelTagsChooseProject": "Chọn một dự án để xem nhãn",
   "nowPanelTagsNoProject": "Chưa có dự án nào có nhãn",
-  "nowPanelTagsNoneYet": "{project} chưa có nhãn nào",
-  "nowPanelWaitReasons": "Hiện lý do chờ"
+  "nowPanelTagsNoneYet": "{project} chưa có nhãn nào"
 }

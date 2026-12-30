@@ -1,8 +1,5 @@
 {
   "nowPanelAllTags": "All tags",
-  "nowPanelArrowsLeft": "Arrows on the left",
-  "nowPanelArrowsOff": "No arrows",
-  "nowPanelArrowsRight": "Arrows on the right",
   "nowPanelBoardAllProjects": "All projects",
   "nowPanelBoardAnotherTask": "another task",
   "nowPanelBoardAskDone": "{done} of {total} done",
@@ -158,8 +155,6 @@
   "nowPanelGroupTasks": "Group tasks",
   "nowPanelNoTag": "No tag",
   "nowPanelNoTasks": "There are no tasks yet",
-  "nowPanelOrderNewest": "Newest first",
-  "nowPanelOrderOldest": "Oldest first",
   "nowPanelRowAway": "out of reach",
   "nowPanelRowBatch": "batch",
   "nowPanelRowBlocked": "blocked",
@@ -189,8 +184,6 @@
   "nowPanelRowTryAgain": "Try again",
   "nowPanelRowUpdating": "updating",
   "nowPanelRowWaiting": "waiting",
-  "nowPanelShowAll": "Show all",
-  "nowPanelShowAllRest": "Bring back every card put aside, in every project, and open the list",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "one": "{count} could not start",
@@ -214,6 +207,5 @@
   "nowPanelTags": "Tags",
   "nowPanelTagsChooseProject": "Choose a project to see its tags",
   "nowPanelTagsNoProject": "No project has tags yet",
-  "nowPanelTagsNoneYet": "{project} has no tags yet",
-  "nowPanelWaitReasons": "Show wait reasons"
+  "nowPanelTagsNoneYet": "{project} has no tags yet"
 }

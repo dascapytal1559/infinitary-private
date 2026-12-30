@@ -1977,15 +1977,12 @@ Each part launches its own home and app; the middle Start fixture includes the f
 The scroll view corrects a viewport beyond the remaining content after a size reduction only when its offset is past the resting top, without following content growth or changing its initial position.
 Pull-to-search independently observes threshold crossings, so unrelated geometry changes do not reopen a search the person closed.
 Pinned comes first, never folds, and holds every task the captain pinned, whatever its state or age, by priority, then in the order it was pinned, newest last, as on the Mac (INF-3127, INF-11097); a pinned task's parts list under it there and nowhere else, each still unpinned (INF-3512), except a finished part not pinned itself, which stays in Done.
-Waiting on you always shows its rows,
+Waiting on you, Working and Queued always show their rows,
 under a micro uppercase label with no count;
-Working,
-Queued,
-Backlog and Done fold and show their count,
-Working and Queued open at first and Backlog and Done folded,
+Backlog and Done fold, start folded and show their count,
+and Backlog adds "· N could not start" and "· N new".
 Queued's header reads Waiting to start and Backlog's In backlog,
-as on the Mac,
-and a count adds "· N could not start" and "· N new" where its group holds such tasks.
+as on the Mac.
 On a home on major 16 or later,
 or one that lists `board-without-closed`,
 the phone's first board read leaves out the week's closed rows (`docs/task-retention.md`,

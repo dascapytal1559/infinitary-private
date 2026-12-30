@@ -421,11 +421,7 @@ so the header is never rebuilt),
 Group tasks while it is open (By status,
 By tag or By priority,
 `docs/task-tags.md`),
-rows for Waiting on you,
-which never folds,
-and four groups that fold to a count:
-Working and Queued start open,
-Backlog and Done folded.
+rows for the two open groups, the other three collapsed to a count.
 Typed text opens every group that holds a match, so a key or title the search finds is always a row in view.
 Close search beside the field, Esc once its words are empty, and Search tasks close the search, and closing lets go of its words, project and tag, so every task is listed again.
 A row is a status dot, the task key in dim mono at the start of the title, and the project name in dim mono (ellipsized so the title is not crushed), with at most one dim word (`blocked`, `held`, `checks`, `waiting`); a child indents under its parent when both are in the same group.
@@ -434,7 +430,6 @@ The task key also stays on hover, search, and the row locator; project chips kee
 **A row's gestures are pointing.**
 The panel points with the calls every panel that reads the board gets ("Pointing and the view" below), which the host checks like any input from across the frame boundary.
 A click on a row is `point.openTask`: put-aside cards return first, then the waiting decision, deferred required action or newest showable card comes forward; only with none does the task's record open.
-Show all, at the end of Waiting on you's heading and its own Tab stop, is `point.showAllCards`: every card put aside that the project focus lets through comes back, and the card view stays as set.
 Resting on a row is `point.peekTask` with the row's box in the panel's page, or `null`; the host adds the frame's rect and opens the crew summary beside that row (FI3-565 piece 3, `docs/crew-orbits.md` "From a Tasks row").
 A panel that reads `feed.recent` may also send `point.peekLine` with the line exactly as read and its box, or `null` to let go.
 The host checks the line against the feed it presented, the app's own or a panel's with its accounts named, and opens its full recorded words and time in the same window-wide summary layer, with the task title and project when known.
@@ -855,8 +850,8 @@ A panel that reads `tasks.board` gets `PanelProps.point` (`src/renderer/src/plug
   It counts only from the captain's own click or key; the Tasks panel's and the board's project chips use it.
 - `showAllCards()` brings back every card put aside that the window's project focus lets through, as ⌥⇧⌘M does, leaving the saved Stack or List choice as it is, as the window command Show every card does (`showEveryCard`, `src/renderer/src/app/stackActions.ts`).
   It acts once: putting cards aside works as before afterwards.
-  It counts only from the captain's own click or key; the Tasks panel's Show all, at the end of Waiting on you's heading, uses it.
-  The phone brings every card put aside back from the Tasks panel's Show all the same way, on the iPhone and Android, and has no card list to open.
+  It counts only from the captain's own click or key.
+  The phone brings every card put aside back the same way, on the iPhone and Android, and has no card list to open.
 
 The host checks every id against the board it presented (`boardOnScreen`): a task or a card the board does not list does nothing - except a closed task the panel's own `tasks.search` found, which it may open and point at, so a board's Find reaches done and dropped work.
 Opening, bringing forward, aiming, focusing a project, showing every card and drafting move the captain's focus or the captain's words, so they count only from the captain's own click or key in that page - the window's own gesture for a panel of the captain's own (`windowGesture`), the frame holding the window's focus for one from elsewhere - and answer false otherwise; resting, and letting go of an aim with `aim(null)`, need no click.
@@ -1195,8 +1190,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   id `now`;
   an ordinary panel folder in the frame realm,
   "The app's own panels are ordinary folders" above) over `tasks.board` - minimal by default (counts,
-  "waiting on you" rows,
-  the other groups folding to a count with "working" and "queued" open at first,
+  "waiting on you" and "working" rows,
+  the other groups collapsed to a count,
   filters behind the header),
   visible once its `onRail` (`src/panels/now/rows.ts`,
   on the one grouping rule in `src/shared/nowPanel.ts`;

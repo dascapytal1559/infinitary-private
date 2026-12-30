@@ -251,7 +251,7 @@
   "commandPanelNowExpandPartsWords": "развернуть, подзадачи, дочерние, показать",
   "commandPanelNowFind": "Найти задачу",
   "commandPanelNowGroup": "Группировать задачи",
-  "commandPanelNowGroupWords": "сортировка, метки, порядок, стрелки, в очереди",
+  "commandPanelNowGroupWords": "сортировка, метки, порядок",
   "commandPanelNowTagFilter": "Отфильтровать задачи по метке",
   "commandPanelNowTagFilterWords": "метки, ярлык",
   "commandPrivateToggle": "Показать или скрыть личные данные",

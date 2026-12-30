@@ -251,7 +251,7 @@
   "commandPanelNowExpandPartsWords": "unfold, subtasks, children, show",
   "commandPanelNowFind": "Find a task",
   "commandPanelNowGroup": "Group tasks",
-  "commandPanelNowGroupWords": "sort, tags, order, arrows, queued",
+  "commandPanelNowGroupWords": "sort, tags, order",
   "commandPanelNowTagFilter": "Filter tasks by tag",
   "commandPanelNowTagFilterWords": "tags, label",
   "commandPrivateToggle": "Show or hide personal details",

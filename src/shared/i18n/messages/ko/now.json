@@ -1,8 +1,5 @@
 {
   "nowPanelAllTags": "모든 태그",
-  "nowPanelArrowsLeft": "화살표를 왼쪽에",
-  "nowPanelArrowsOff": "화살표 없음",
-  "nowPanelArrowsRight": "화살표를 오른쪽에",
   "nowPanelBoardAllProjects": "모든 프로젝트",
   "nowPanelBoardAnotherTask": "다른 작업",
   "nowPanelBoardAskDone": "{total}개 중 {done}개 완료",
@@ -152,8 +149,6 @@
   "nowPanelGroupTasks": "작업 묶기",
   "nowPanelNoTag": "태그 없음",
   "nowPanelNoTasks": "아직 작업이 없어요",
-  "nowPanelOrderNewest": "최신순",
-  "nowPanelOrderOldest": "오래된순",
   "nowPanelRowAway": "연락 닿지 않음",
   "nowPanelRowBatch": "일괄",
   "nowPanelRowBlocked": "막힘",
@@ -181,8 +176,6 @@
   "nowPanelRowTryAgain": "다시 시도",
   "nowPanelRowUpdating": "업데이트 중",
   "nowPanelRowWaiting": "대기",
-  "nowPanelShowAll": "모두 보기",
-  "nowPanelShowAllRest": "모든 프로젝트에서 치워 둔 카드를 모두 다시 꺼내고 목록 열기",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "other": "{count}개 시작 못 함"
@@ -202,6 +195,5 @@
   "nowPanelTags": "태그",
   "nowPanelTagsChooseProject": "프로젝트를 선택하면 태그가 표시됩니다",
   "nowPanelTagsNoProject": "태그가 있는 프로젝트가 아직 없습니다",
-  "nowPanelTagsNoneYet": "{project}에는 아직 태그가 없습니다",
-  "nowPanelWaitReasons": "대기 이유 표시"
+  "nowPanelTagsNoneYet": "{project}에는 아직 태그가 없습니다"
 }

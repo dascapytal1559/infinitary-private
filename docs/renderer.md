@@ -572,7 +572,14 @@ An unchanged view leaves an open card alone, and the card overlay always keeps t
 The list (`stage/CardList.tsx`) draws a fixed 48 px head ("Open cards" and a top-right Put every card aside minus that runs `putEveryCardAside` with `cards.minimize-all`'s key hint and reminder),
 then `listLines`: the entries `stackOf` returns, in its order (scrolling under the head), then the cards put aside (`cardsPutAside`) folded at its foot, newest first,
 scrolling past four rows when open.
-Show every card (`cards.show-all`, no default key) and the Tasks panel's Show all on Waiting on you (`point.showAllCards`) run `showEveryCard`: the window goes home and the one bring-back (`bringBackEveryCard`, as ⌥⇧⌘M runs it) brings back every card put aside that the project focus lets through, on the first mate's computer, once, leaving the saved Stack or List choice as it is; the focus still holds other projects' cards back from this window.
+Show every card (`cards.show-all`,
+no default key) and the panel call `point.showAllCards` run `showEveryCard`:
+the window goes home and the one bring-back (`bringBackEveryCard`,
+as ⌥⇧⌘M runs it) brings back every card put aside that the project focus lets through,
+on the first mate's computer,
+once,
+leaving the saved Stack or List choice as it is;
+the focus still holds other projects' cards back from this window.
 On a surface too short for all of them,
 the waiting rows keep one row and the open fold its line and one row,
 each scrolling the rest,

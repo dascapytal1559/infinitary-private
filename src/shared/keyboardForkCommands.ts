@@ -20,8 +20,8 @@ function chosenByName(label: () => string, words: () => string, risk: CommandRis
 }
 
 export const SHOW_ALL_COMMAND = {
-  // Show all on the Tasks panel's Waiting on you heading, by name: every card
-  // put aside comes back, in every project, and the list opens.
+  // Every card put aside comes back that the project focus lets through, and
+  // the card view stays as set.
   "cards.show-all": {
     get label() {
       return m.commandCardsShowAll();

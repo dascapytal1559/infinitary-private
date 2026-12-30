@@ -153,15 +153,6 @@ class PhoneScreensTest : PhoneScreenFixture() {
 
     private fun keys(reading: JsonElement) = reading["sections"].list.flatMap { section -> section["rows"].list.map { it["key"].text!! } }
 
-    /**
-     * Presses a task's row in Tasks wherever the list places it. Working and Backlog list the newest filed first, so a row
-     * can sit past the window's end, where the lazy list composes no node to press; a finger scrolls to it first.
-     */
-    private fun pressRow(id: String) {
-        compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag("task-$id"))
-        compose.onNodeWithTag("task-$id").performClick()
-    }
-
     @Test fun tasksListsTheBoardsRowsUnderTheirSections() {
         val several = reading("several projects")
         inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to several["board"]!!)))
@@ -223,7 +214,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
         val task = board["tasks"].list.first { it["waitingCardId"].text == null && it["parentId"].text == null }
         inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)))
         compose.onNodeWithTag("tab-tasks").performClick()
-        pressRow(task["id"].text!!)
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
         compose.onNodeWithTag("task-record").assertIsDisplayed()
         compose.onNodeWithTag("task-record-title").assertIsDisplayed()
         compose.onNodeWithTag("task-record-title").assertTextEquals(task["title"].text!!)
@@ -263,7 +254,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
         val task = board["tasks"].list.first { it["waitingCardId"].text == null && it["parentId"].text == null }
         inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)))
         compose.onNodeWithTag("tab-tasks").performClick()
-        pressRow(task["id"].text!!)
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
         compose.onNodeWithTag("task-record-title").assertIsDisplayed()
         picture(name)
         assertEquals(way, compose.onNodeWithTag("back-chevron", useUnmergedTree = true).pointing())
@@ -283,7 +274,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
         val board = JsonObject(reading("one project")["board"]!!.jsonObject + ("tasks" to JsonArray(listOf(task))))
         inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)))
         compose.onNodeWithTag("tab-tasks").performClick()
-        pressRow(task["id"].text!!)
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
         compose.onNodeWithTag("task-record").assertIsDisplayed()
         picture("task-record-facts")
         for ((tag, words) in listOf(
@@ -357,7 +348,8 @@ class PhoneScreensTest : PhoneScreenFixture() {
             .first { it["waitingCardId"].text == null }
         inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)))
         compose.onNodeWithTag("tab-tasks").performClick()
-        pressRow(task["id"].text!!)
+        compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag("task-${task["id"].text}"))
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
         compose.onNodeWithTag("task-record-title").assertIsDisplayed()
         picture("task-record-priority")
         val inRecord = hasAnyAncestor(hasTestTag("task-record"))
@@ -384,7 +376,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
         val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to detail))
         inReach(computer)
         compose.onNodeWithTag("tab-tasks").performClick()
-        pressRow(row["id"].text!!)
+        compose.onNodeWithTag("task-${row["id"].text}").performClick()
         // The board's row has no time; the tab comes with the detail read's answer.
         until { computer.answer(); compose.onAllNodesWithTag("record-tab-timeline").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("record-tab-timeline").performScrollTo().assertIsDisplayed().performClick()
@@ -408,7 +400,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
         val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task))
         inReach(computer)
         compose.onNodeWithTag("tab-tasks").performClick()
-        pressRow(task["id"].text!!)
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
         compose.onNodeWithTag("record-tab-crewmate").performClick()
         compose.waitForIdle()
         compose.onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.C) } }
@@ -425,7 +417,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
         val task = board["tasks"].list.first { it["activity"].text == "running" && it["waitingCardId"].text == null }
         inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)))
         compose.onNodeWithTag("tab-tasks").performClick()
-        pressRow(task["id"].text!!)
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
         compose.waitForIdle()
         val crewmate = compose.onNodeWithTag("record-tab-crewmate")
         fun focused() = crewmate.fetchSemanticsNode().config.getOrNull(SemanticsProperties.Focused) == true
@@ -447,7 +439,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
         val task = board["tasks"].list.first { it["activity"].text == "running" && it["waitingCardId"].text == null }
         inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)))
         compose.onNodeWithTag("tab-tasks").performClick()
-        pressRow(task["id"].text!!)
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
         compose.onNodeWithTag("task-record").assertIsDisplayed()
         val window = (compose as androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>).activity.window.decorView
         compose.runOnUiThread {
@@ -469,7 +461,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
         val task = board["tasks"].list.first { it["activity"].text == "running" && it["waitingCardId"].text == null }
         inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)))
         compose.onNodeWithTag("tab-tasks").performClick()
-        pressRow(task["id"].text!!)
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
         compose.onNodeWithTag("task-record").assertIsDisplayed()
         val activity = (compose as androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>).activity
         val window = activity.window.decorView
@@ -500,7 +492,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
         val task = board["tasks"].list.first { it["activity"].text == "running" && it["waitingCardId"].text == null }
         inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)))
         compose.onNodeWithTag("tab-tasks").performClick()
-        pressRow(task["id"].text!!)
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
         compose.onNodeWithTag("task-record").assertIsDisplayed()
         compose.onNodeWithTag("tab-home").performClick()
         compose.waitForIdle()
@@ -615,7 +607,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
         val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task))
         val session = inReach(computer)
         compose.onNodeWithTag("tab-tasks").performClick()
-        pressRow(task["id"].text!!)
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
         compose.onNodeWithTag("record-tab-crewmate").performClick()
         compose.onNodeWithTag("steer-photos").assertIsEnabled()
         computer.cancel(1001)
@@ -641,7 +633,8 @@ class PhoneScreensTest : PhoneScreenFixture() {
         val computer = StandInComputer(served)
         inReach(computer)
         compose.onNodeWithTag("tab-tasks").performClick()
-        pressRow(id)
+        compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag("task-$id"))
+        compose.onNodeWithTag("task-$id").performClick()
         compose.onNodeWithTag("record-tab-crewmate").performClick()
         until { computer.answer(); compose.onAllNodesWithTag("crew-line-said").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("steer-box").performTextInput(steer)
@@ -790,7 +783,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
         ))
         val session = inReach(computer, cards = JsonArray(read))
         compose.onNodeWithTag("tab-tasks").performClick()
-        pressRow(task["id"].text!!)
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
         compose.onNodeWithTag("task-record").assertIsDisplayed()
 
         computer.frame("t" to "push", "seq" to 1, "channel" to "inf:cards", "payload" to JsonArray(read + arrived))
@@ -1127,7 +1120,8 @@ class PhoneScreensTest : PhoneScreenFixture() {
         ))
         inReach(computer)
         compose.onNodeWithTag("tab-tasks").performClick()
-        pressRow(id)
+        compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag("task-$id"))
+        compose.onNodeWithTag("task-$id").performClick()
         compose.onNodeWithTag("record-tab-crewmate").performClick()
         until { computer.answer(); compose.onAllNodesWithTag("steer-box").fetchSemanticsNodes().isNotEmpty() }
         copyAScreenshot()
@@ -1171,7 +1165,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
             compose.onNodeWithTag("record-tab-$tab").performScrollTo().performClick()
         }
         compose.onNodeWithTag("tab-tasks").performClick()
-        pressRow(task["id"].text!!)
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
         recordTab("cards")
         compose.onNodeWithTag("record-card-c-chart").performScrollTo().assertIsEnabled()
         picture("task-record-cards")
@@ -1493,7 +1487,8 @@ class PhoneScreensTest : PhoneScreenFixture() {
         val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board))
         inReach(computer)
         openSide("tab-tasks")
-        pressRow(task["id"].text!!)
+        compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag("task-${task["id"].text}"))
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
         compose.onNodeWithTag("task-record-title").assertTextEquals(task["title"].text!!)
         return Triple(computer, board, task)
     }

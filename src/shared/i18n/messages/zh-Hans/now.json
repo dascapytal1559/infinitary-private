@@ -1,8 +1,5 @@
 {
   "nowPanelAllTags": "所有标签",
-  "nowPanelArrowsLeft": "箭头在左侧",
-  "nowPanelArrowsOff": "不显示箭头",
-  "nowPanelArrowsRight": "箭头在右侧",
   "nowPanelBoardAllProjects": "所有项目",
   "nowPanelBoardAnotherTask": "另一个任务",
   "nowPanelBoardAskDone": "已完成 {done}/{total}",
@@ -152,8 +149,6 @@
   "nowPanelGroupTasks": "任务分组",
   "nowPanelNoTag": "无标签",
   "nowPanelNoTasks": "还没有任务",
-  "nowPanelOrderNewest": "最新优先",
-  "nowPanelOrderOldest": "最早优先",
   "nowPanelRowAway": "无法联系",
   "nowPanelRowBatch": "批量",
   "nowPanelRowBlocked": "受阻",
@@ -181,8 +176,6 @@
   "nowPanelRowTryAgain": "重试",
   "nowPanelRowUpdating": "正在更新",
   "nowPanelRowWaiting": "等待中",
-  "nowPanelShowAll": "全部显示",
-  "nowPanelShowAllRest": "拿回所有项目中放到一边的卡片，并打开列表",
   "nowPanelSummaryFailed": {
     "plural": "count",
     "other": "{count} 个无法开始"
@@ -202,6 +195,5 @@
   "nowPanelTags": "标签",
   "nowPanelTagsChooseProject": "选择一个项目以查看它的标签",
   "nowPanelTagsNoProject": "还没有项目有标签",
-  "nowPanelTagsNoneYet": "{project} 还没有标签",
-  "nowPanelWaitReasons": "显示等待原因"
+  "nowPanelTagsNoneYet": "{project} 还没有标签"
 }
