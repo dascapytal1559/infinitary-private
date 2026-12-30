@@ -34,7 +34,7 @@ describe("ResponseCard chrome", () => {
     // The meta line, then the place in its own element that keeps its
     // width, so the meta line is the one that gives way; then the model chip.
     const head = html.match(
-      /<span data-card-meta="" style="[^"]*">([^<]*)<\/span><span data-card-place="" style="([^"]*)">([^<]*)<\/span><\/span><span data-model-chip=""/,
+      /<span data-card-meta="" [^>]*>([^<]*)<\/span><span data-card-place="" style="([^"]*)">([^<]*)<\/span><\/span><span data-model-chip=""/,
     );
     expect(head?.[1]).toBe(title);
     expect(head?.[2]).toContain("flex-shrink:0");
@@ -61,7 +61,7 @@ describe("ResponseCard chrome", () => {
     // The key first, whole, then the separator, then the meta line as its own
     // words, so what reads the meta line still reads the title alone.
     const head = keyed.match(
-      /<span data-card-key="" style="([^"]*)"><span data-task-key="SCR-7">SCR-7<\/span><\/span><span aria-hidden="true">·<\/span><span data-card-meta="" style="[^"]*">([^<]*)<\/span>/,
+      /<span data-card-key="" style="([^"]*)"><span data-task-key="SCR-7">SCR-7<\/span><\/span><span aria-hidden="true">·<\/span><span data-card-meta="" [^>]*>([^<]*)<\/span>/,
     );
     expect(head?.[1]).toContain("flex-shrink:0");
     expect(head?.[2]).toBe(title);

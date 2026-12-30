@@ -791,7 +791,7 @@ The task record's body is a page of its own, which the window's label cannot rea
 - Settings -> Projects: the projects folder's path while it is cut; a custom API's model rows' dots in its form.
 - Settings -> Integrations: another computer's own GitHub row's status dot.
 - The task record: the ages of Now, Progress and each finished item, each named by the short age and the exact time, and the checks' words, named by their words, when they started and when they were last read; the crew summary, which takes neither pointer nor keyboard, names them for assistive technology alone.
-- The record's key and a past card's strip while they are cut.
+- The record's key, a past card's strip and a card's meta line while they are cut.
 - The task record's body: every age, on an Activity or ask line, a closed task's line and a card's line, named by the short age and the exact time; an Activity line that opens is itself the stop, and its age's name reads in the line's.
 - A card's buttons on a computer that controls another (`docs/view.md`): while changes are off each is marked off with the reason as its description, and on rest too unless the notice under the top bar already shows that sentence whole; a button done only on the other computer says so on rest.
 - Settings -> Intelligence, a custom API connection: Resume while its models are unchecked, and a model's First mate choice while it cannot be used, each with why.

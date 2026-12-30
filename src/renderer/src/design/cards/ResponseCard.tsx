@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Badge, type BadgeTone } from "../core/Badge";
 import { ICON_BUTTON_SIZE } from "../core/IconButton";
 import { ModelChip } from "../core/ModelChip";
+import { useCutWords } from "../core/overflowTitle";
 import { useRestLabel } from "../core/restLabel";
 import { useCardFindField } from "./CardFind";
 import { CardCorner } from "./CardSize";
@@ -330,6 +331,7 @@ export function ResponseCard({
   bodyRef,
 }: ResponseCardProps) {
   const meta = typeof metadata === "object" ? metadata.author : metadata;
+  const metaCut = useCutWords(meta);
   const k = cardKinds[kind] || cardKinds.note;
   // While the find field is open it stands where the meta line, the task's
   // key and the model chip were, so nothing under the head moves.
@@ -482,6 +484,7 @@ export function ResponseCard({
                           {meta && (
                             <span
                               data-card-meta=""
+                              {...metaCut}
                               style={{
                                 width: typeof metadata === "object" ? "max-content" : 0,
                                 flexGrow: 1,

@@ -77,7 +77,16 @@ export function inspectScreen(root: Element, authored: ReadonlySet<string> = new
     const wholeOnceOpened = el.matches(
       "[data-revision-more][aria-expanded=false] > [data-revision-line]",
     );
-    if (el.clientWidth && el.scrollWidth > el.clientWidth && !wholeOnRest && !wholeOnceOpened)
+    // A card's meta line gives way first in its head (ResponseCard.prompt.md, the model chip). While
+    // it is cut it is a Tab stop whose rest shows it whole (`useCutWords`).
+    const stopWhileCut = el.matches("[data-card-meta][tabindex='0']");
+    if (
+      el.clientWidth &&
+      el.scrollWidth > el.clientWidth &&
+      !wholeOnRest &&
+      !wholeOnceOpened &&
+      !stopWhileCut
+    )
       failures.push(`${key} horizontal overflow`);
     if (
       el.clientHeight &&

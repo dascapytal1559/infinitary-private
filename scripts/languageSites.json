@@ -701,7 +701,6 @@
           "data-card-envelope vertical overflow",
           "data-card-files-count-line horizontal overflow",
           "data-card-layer vertical overflow",
-          "data-card-meta horizontal overflow",
           "data-card-title vertical overflow",
           "data-last-turn horizontal overflow",
           "data-last-turn vertical overflow",
@@ -833,7 +832,6 @@
           "data-card-envelope vertical overflow",
           "data-card-layer horizontal overflow",
           "data-card-layer vertical overflow",
-          "data-card-meta horizontal overflow",
           "data-card-slot horizontal overflow",
           "data-card-title vertical overflow",
           "div horizontal overflow",
@@ -1262,7 +1260,6 @@
           "data-card-files-count-line horizontal overflow",
           "data-card-files-count-line text: 7 KB",
           "data-card-layer vertical overflow",
-          "data-card-meta horizontal overflow",
           "data-card-title vertical overflow",
           "data-last-turn horizontal overflow",
           "data-last-turn vertical overflow",
@@ -1408,7 +1405,6 @@
           "data-card-envelope vertical overflow",
           "data-card-layer horizontal overflow",
           "data-card-layer vertical overflow",
-          "data-card-meta horizontal overflow",
           "data-card-slot horizontal overflow",
           "data-card-title vertical overflow",
           "data-task-key-part text: SCR",
@@ -1502,7 +1498,6 @@
           "data-card-envelope vertical overflow",
           "data-card-layer horizontal overflow",
           "data-card-layer vertical overflow",
-          "data-card-meta horizontal overflow",
           "data-card-place text: · on Mac mini",
           "data-card-slot horizontal overflow",
           "data-card-title vertical overflow",
@@ -1823,15 +1818,6 @@
           "data-round vertical overflow",
           "div horizontal overflow",
           "textarea vertical overflow"
-        ]
-      },
-      {
-        "platform": "linux",
-        "on": [
-          "ar-XB home/card-head-narrow"
-        ],
-        "issues": [
-          "data-card-meta horizontal overflow"
         ]
       },
       {
