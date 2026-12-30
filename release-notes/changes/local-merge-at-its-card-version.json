@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-local-merge-at-its-card-version",
+      "kind": "fix",
+      "title": "Local merges past an earlier version's checks",
+      "body": "A task that merges on your computer now merges at the version its card offers, even when its record still held an older version or failed checks from before. The merge was refused each time, and the card showed those old checks.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

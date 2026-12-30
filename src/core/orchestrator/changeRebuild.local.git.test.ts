@@ -1,8 +1,11 @@
 import type { Card } from "@shared/cards";
+import type { CheckSnapshot } from "@shared/checkSnapshot";
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewTimersEachTest, tick } from "../../../tests/helpers/crewHarness";
 import { closedCopiesParked } from "../../../tests/helpers/crewHarnessGit";
 import { type LocalTask, localTask, TITLE } from "../../../tests/helpers/localMergeTask";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { DecisionStore } from "../storage/decisionStore";
 import { LOCAL_BRANCH_WORDS } from "./changePublication";
 import { REBUILD_WORDS } from "./changeRebuild";
 
@@ -226,5 +229,101 @@ describe("local merge conflict repair", () => {
       await lab.showMergeCard("merge-meter", await lab.stage(lab.start, lab.oldHead)),
     ).toContain("meter.ts");
     expect(lab.at.cards().some((card) => card.title === TITLE)).toBe(false);
+  });
+});
+
+// Intent: INF-1435's goal: "a local-only task merges at the version its card offers, by the
+// project's setting, whatever older version or checks its record still holds", in the two cases
+// it names. Such a task reads no checks again, so what an earlier reading left never moves on.
+describe("a local merge of a task whose record holds an earlier version's checks", () => {
+  /** The merge question on, with no direction recorded: the project's setting decides. */
+  const noDirections: Parameters<typeof localTask>[3] = (db) => ({
+    models: {
+      allowsUse: () => true,
+      switchMark: () => 0,
+      decide: async () => {
+        throw new Error("With no directions the merge question asks no model.");
+      },
+    },
+    ledger: new DecisionStore(db),
+    words: () => "Fix the meter reading",
+    directions: () => [],
+  });
+  /** What the branch check of `headSha` left on the record, red. */
+  const redChecks = (headSha: string, prNumber?: number) => ({
+    headSha,
+    checks: {
+      headSha,
+      ...(prNumber === undefined ? {} : { prNumber }),
+      items: [
+        { name: "Branch push · Code checks (Linux)", state: "success" },
+        { name: "Branch push · Tests the change reaches (Linux)", state: "failure" },
+      ],
+      absenceDeclared: false,
+    } satisfies CheckSnapshot,
+    ci: "red" as const,
+    ciAt: Date.parse("2026-12-28T18:00:00Z"),
+  });
+  /** The task, its first version checked on GitHub and a newer one committed since. */
+  async function checkedEarlier(automatic: boolean, record: "pull request" | "branch check") {
+    const lab = await localTask(automatic, "quick", undefined, noDirections);
+    const { at, taskId, oldHead, worktree } = lab;
+    if (record === "pull request") {
+      at.tasks.updateFields(taskId, { policies: { delivery: "direct-pr" } }, "firstmate");
+      seedDelivery(at.tasks, taskId, {
+        mode: "direct-pr",
+        prNumber: 42,
+        prUrl: "https://github.com/x/meter/pull/42",
+        ...redChecks(oldHead, 42),
+      });
+      at.tasks.updateFields(taskId, { policies: { delivery: "local-only" } }, "firstmate");
+    } else seedDelivery(at.tasks, taskId, redChecks(oldHead));
+    const offered = lab.commit(
+      worktree,
+      "meter.ts",
+      "export const meter = 2;\n",
+      "fix(meter): read true at zero",
+    );
+    expect(await lab.prepare(lab.start, offered)).toContain("Prepared presentation 1");
+    expect(await lab.showMergeCard("merge-meter")).toContain("Showed the merge card");
+    await tick();
+    return { ...lab, offered };
+  }
+
+  for (const record of ["pull request", "branch check"] as const)
+    it(`merges by the project's setting at the version its card offers, past an earlier ${record}'s`, async () => {
+      const lab = await checkedEarlier(true, record);
+      const { at, taskId, dir, git, offered } = lab;
+      const shown = at.cards().find((entry) => entry.title === TITLE) as Card;
+      lab.crewmate.finishPrompt();
+      await tick();
+      await vi.waitFor(() => expect(at.tasks.get(taskId)?.closedReason).toBe("landed"), {
+        timeout: 4000,
+      });
+      expect(git(dir, "rev-parse", "main")).toBe(offered);
+      // The failed checks were the earlier version's, so the card said nothing of them.
+      expect(shown.body).not.toContain('data-fact="checks"');
+      await parked(lab);
+    });
+
+  it("merges on the captain's click past an earlier pull request's version", async () => {
+    const lab = await checkedEarlier(false, "pull request");
+    const { at, taskId, dir, git, offered } = lab;
+    lab.crewmate.finishPrompt();
+    await tick();
+    const card = at.cards().find((entry) => entry.title === TITLE) as Card;
+    at.supervisor.cardActions.act(card.id, "merge");
+    await vi.waitFor(() => expect(at.tasks.get(taskId)?.closedReason).toBe("landed"), {
+      timeout: 4000,
+    });
+    expect(git(dir, "rev-parse", "main")).toBe(offered);
+    // The change record still says how the earlier version's checks ended.
+    expect(at.tasks.changeFor(taskId)?.versions).toContainEqual(
+      expect.objectContaining({
+        head: lab.oldHead,
+        checks: expect.objectContaining({ state: "red" }),
+      }),
+    );
+    await parked(lab);
   });
 });
