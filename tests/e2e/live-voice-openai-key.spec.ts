@@ -6,6 +6,7 @@ import { OPENAI_CONNECTION_KEY, seedOpenAiConnection } from "../helpers/openAiCo
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountRegistry } from "./accountFixtures";
 import { customApiForm } from "./customApi";
+import { leaveSettings } from "./handoverCards";
 import type { LaunchedApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { heroShot, regionShot, themed } from "./pictures";
@@ -184,7 +185,7 @@ test("a call moves to the saved connection when OpenAI stops taking the key, and
   await expect(row).not.toContainText(m.settingsLiveVoiceOpenaiKeyStoodIn());
 
   openAi.takesKey = OPENAI_CONNECTION_KEY;
-  await pressKey(page.locator("body"), "Escape");
+  await leaveSettings(page);
   await pressWindowKey(app, "C", ["meta", "alt"]);
   await expect.poll(signIns).toEqual([`Bearer ${KEY}`, `Bearer ${OPENAI_CONNECTION_KEY}`]);
   await pressWindowKey(app, "C", ["meta", "alt"]);
