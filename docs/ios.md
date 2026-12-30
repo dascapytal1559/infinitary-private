@@ -767,7 +767,7 @@ a latest line at the face's foot,
 above the field,
 says who wrote last in their color and the newest words on one line,
 then `working` with a spinner while the author is at work,
-how many lines are new with a dot on its chevron,
+how many messages are new with a dot on its chevron,
 or how many messages there are.
 Before a card has a message,
 a crewmate's card whose crewmate's turn starts or runs shows a working row where that latest line would sit:
@@ -783,7 +783,7 @@ and the row's room goes when the turn ends (INF-16612;
 The bar's speech bubble (`card-thread`) opens that same thread from the top of a card of any length.
 It stands on every card that has a message or takes a reply, so a chat starts without scrolling to the field: with no message yet the back opens with the cursor in its field.
 A card that takes no reply and has no message has no icon, and the icon never opens the conversation of the card's task.
-A plain accent dot on the icon, and the count on the latest line, say the thread holds a line the captain neither wrote nor read, the app's own lines included.
+A plain accent dot on the icon, and the count on the latest line, say the thread holds a message the captain neither wrote nor read, the app's own lines included.
 What is new is the first mate's computer's to say,
 from the newest line read on any device (`docs/card-threads.md`,
 "Read on every device"):
@@ -791,7 +791,7 @@ the thread at rest on its back with the app in front marks it read,
 seeing the front does not,
 and a read made out of reach goes once the computer answers again.
 With a computer from before that mark, the count is of replies since the back last showed on this phone.
-VoiceOver reads the icon as the thread with how many lines are new, or how many messages there are.
+VoiceOver reads the icon as the thread with how many messages are new, or how many messages there are.
 A tap on the icon or the line,
 or Command-backslash,
 turns the card over about its upright axis in `--dur-med` (`PhoneTheme.surfaceMove`),

@@ -951,7 +951,7 @@ struct PhoneCardPane: View {
     }
 
     /// INF-1919, the Mac's collapsed-thread row at the face's foot: who wrote last in their color and the newest words
-    /// on one line, then working while the author is at work, how many lines are new (`unread`), with a dot on the
+    /// on one line, then working while the author is at work, how many messages are new (`unread`), with a dot on the
     /// chevron, or how many messages there are. A tap turns the card over, as the bar's thread button does.
     var latestLine: some View {
         let last = messages.last
