@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-card-preview-script",
+      "reason": "A development script that draws a card body outside the app, for agents working on this fork; no app behavior changes."
+    }
+  ]
+}
