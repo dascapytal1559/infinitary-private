@@ -406,11 +406,15 @@ describe("a closed task's conversations", () => {
   });
 
   // Review of INF-1547: a thread started after the stop ended the last one would outlive it.
-  it("start no thread for a file whose words were being looked at when they stopped", async () => {
-    let stopped: Promise<void> | undefined;
+  it("start no thread for a file whose words were being looked at when they stopped, and stop only after that look", async () => {
+    let stopped: Promise<unknown> | undefined;
+    const ended: string[] = [];
     const { conversations, pass, task } = setup({
       holdsOutsideWords: async () => {
-        stopped = conversations.stop();
+        stopped = conversations.stop().then(() => ended.push("stop"));
+        // A stop that waits for nothing settles before the event loop's next turn.
+        await new Promise((turn) => setImmediate(turn));
+        ended.push("look");
         return false;
       },
     });
@@ -418,6 +422,7 @@ describe("a closed task's conversations", () => {
     pass(2);
     expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
     await stopped;
+    expect(ended).toEqual(["look", "stop"]);
     expect(boundary.threads).toBe(0);
     expect(readdirSync(dir)).toEqual([NAME]);
   });
