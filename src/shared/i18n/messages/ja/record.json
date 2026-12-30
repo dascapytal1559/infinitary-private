@@ -465,6 +465,7 @@
   },
   "recordNoteCrewRequestLimited": "{waited} の間進展がなかったため、乗組員に代わって {tool} に応答しました。最後のステップ：{step}",
   "recordNoteCrewRestartedAfterCrashes": "ターンの実行中にアプリが2回続けて予期せず停止したため、一等航海士が新しい会話で再開しました。以前の会話は残っています",
+  "recordNoteCrewRestartedAfterErrors": "ターンが同じエラーで終わり続けたため、一等航海士が新しい会話で再開しました。以前の会話は残っています",
   "recordNoteCrewRestartedAfterRefusals": "以前の会話でもう一度試してもおそらくまた拒否されるため、一等航海士が新しい会話で再開しました。以前の会話は残っています",
   "recordNoteCrewRuleNotesDropped": "このタスクが担っていた自動化が削除されたため、報告されたメモは保存されませんでした",
   "recordNoteCrewRuleNotesSaved": "自動化「{rule}」のメモを保存しました（バージョン {version}）",

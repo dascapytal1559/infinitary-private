@@ -7,6 +7,7 @@ import { placedTaskFolders } from "@shared/work";
 import { expect, it } from "vitest";
 import {
   endTurn,
+  failAfterMerge,
   fakeCrewmate,
   fakeCrewTimersEachTest,
   reboot,
@@ -714,8 +715,8 @@ async function goingOnWhereItLanded(w: ReturnType<typeof world>) {
   return landed;
 }
 
-// A failure closes the record itself, with no close asked first (docs/helper/stay-holder.md).
-it("a turn that fails where the task landed closes it only once the copy it left is gone", async () => {
+// A failure after the change merged closes the record itself, with no close asked first (docs/helper/stay-holder.md).
+it("a turn that fails on merged work where the task landed closes it only once the copy it left is gone", async () => {
   const w = world();
   try {
     w.holdRemoval();
@@ -733,7 +734,7 @@ it("a turn that fails where the task landed closes it only once the copy it left
       retryConverse: () => {},
     });
     const finished = () => w.h.events.filter(({ type }) => type === "task_finished");
-    landed.failPrompt("the model client stopped answering");
+    failAfterMerge(landed, w.h.tasks, TASK);
     await tick();
     expect(w.record().status).toBe("active");
     expect(told).toEqual([]);
@@ -742,8 +743,8 @@ it("a turn that fails where the task landed closes it only once the copy it left
     await w.drain();
     await tick();
     expect(w.removals).toEqual([{ computer: SOURCE, owner: DESTINATION, verified: true }]);
-    expect(w.record()).toMatchObject({ status: "dropped", closedReason: "failed" });
-    expect(told).toEqual([{ kind: "task-failed", record: "dropped" }]);
+    expect(w.record()).toMatchObject({ status: "done", closedReason: "merged" });
+    expect(told).toEqual([{ kind: "task-failed", record: "done" }]);
     expect(finished()).toHaveLength(1);
     expect(w.live()).toEqual([]);
   } finally {

@@ -144,7 +144,14 @@ export type TypedFailure = {
   startShortage?: true;
   /** The app itself refused a custom connection's reply, by the rule it names (`turn_failed`'s `replyRefused`). */
   replyRefused?: ReplyRefused;
+  /** The app, its client or a tool failed the turn, not the provider, and nobody decided it (docs/inbox.md, "An app error"). */
+  appError?: true;
 };
+
+/** Whether a recorded failure was on this side of the provider, so no words may lay it at the provider. */
+export function besideProvider(typed: TypedFailure | undefined): boolean {
+  return typed?.appError === true || typed?.startShortage === true;
+}
 
 const PROVIDER_REFUSED_LINE = "the provider refused the crewmate's request";
 const SIGN_IN_LINE = "the provider did not accept your sign-in - sign in again";
@@ -240,9 +247,9 @@ const GIT_RULES: readonly WordedRule[] = [
 
 /**
  * The review refresh's own refusals (`WorkspaceService.createTaskWorktree`),
- * keyed on the sentences it throws. Each ends the review's turn, which closes
- * the task and tells the first mate (`CrewSessions.finish`), so none asks the
- * person to try again.
+ * keyed on the sentences it throws. Each ends the review's turn as an app
+ * error, which keeps the task open and tells the first mate
+ * (`CrewTurns.runTurn`), so none asks the person to try again.
  */
 const REVIEW_COPY_RULES: readonly Rule[] = [
   {
@@ -398,20 +405,8 @@ const LOCAL_RULES: readonly WordedRule[] = [
 
 const SETTLE_RULES: readonly WordedRule[] = [...MERGE_HOLD_RULES, ...GIT_RULES, ...LOCAL_RULES];
 
-const RULES: readonly Rule[] = [
-  ...MERGE_HOLD_RULES,
-  ...GIT_RULES,
-  ...REVIEW_COPY_RULES,
-  {
-    test: (error) => isAuthFailureMessage(error) || error.includes("No signed-in model"),
-    line: SIGN_IN_LINE,
-    readsClass: true,
-  },
-  {
-    test: (error) => commandWaitedOn(error) !== undefined,
-    line: (error) =>
-      saidPart("feedFirstmateWaitedOnCommand", { command: commandWaitedOn(error) ?? "" }),
-  },
+/** What the provider answered, or that it could not be reached. */
+const PROVIDER_RULES: readonly Rule[] = [
   { test: isRunawayProviderError, line: "the model ran out of time on its answer - try again" },
   {
     // Checked before the rate limit: a 429 that says the allowance is spent
@@ -441,11 +436,28 @@ const RULES: readonly Rule[] = [
   { test: isConnectionFailure, line: "could not reach the provider - try again" },
   {
     test: (error) =>
-      /^\s*5\d\d\b|\(5\d\d\)|\b(?:status(?:\s+code)?|code|upstream)["']?\s*[:=]?\s*["']?5\d\d\b|\boverloaded\b|\binternal server error\b|\bservice unavailable\b|\bbad gateway\b/i.test(
+      /^\s*5\d\d\b|\(5\d\d\)|\b(?:status(?:\s+code)?|code|upstream)["']?\s*[:=]?\s*["']?5\d\d\b|\boverloaded(?:_error)?\b|\binternal server error\b|\bservice unavailable\b|\bbad gateway\b/i.test(
         error,
       ),
     line: "the provider had a problem on its side - try again",
   },
+];
+
+const RULES: readonly Rule[] = [
+  ...MERGE_HOLD_RULES,
+  ...GIT_RULES,
+  ...REVIEW_COPY_RULES,
+  {
+    test: (error) => isAuthFailureMessage(error) || error.includes("No signed-in model"),
+    line: SIGN_IN_LINE,
+    readsClass: true,
+  },
+  {
+    test: (error) => commandWaitedOn(error) !== undefined,
+    line: (error) =>
+      saidPart("feedFirstmateWaitedOnCommand", { command: commandWaitedOn(error) ?? "" }),
+  },
+  ...PROVIDER_RULES,
   ...LOCAL_RULES,
 ];
 
@@ -485,19 +497,24 @@ function withoutTryAgain(line: string): string {
 /**
  * The feed line of a failure the honest retry takes (`data.retry`): what
  * happened, that the app tries again itself - never asking the person to -
- * and how many tries failed since when; or, once the same refusal stopped
- * the retry, that the task is stuck at its provider and its first mate is
- * choosing what to do (docs/inbox.md, "Stuck at its provider").
+ * and how many tries failed since when; or, once the same failure stopped
+ * the retry, that its first mate is choosing what to do (docs/inbox.md,
+ * "Stuck at its provider"). `beside` is a failure that was not the
+ * provider's, whose line never names the provider ("An app error").
  */
 export function retriedProblemLine(
   problem: string,
   retry: { failures: number; since: number; stuck?: boolean },
+  beside: boolean,
 ): string {
   const what = withoutTryAgain(problem);
   const tries = `${retry.failures} ${retry.failures === 1 ? "try" : "tries"}`;
-  return retry.stuck
-    ? `Stuck at its provider: ${what}, ${tries} in a row since ${feedClock(retry.since)} - the app stopped retrying, and your first mate is choosing what to do`
-    : `Problem: ${what} - the app tries again on its own (${tries} failed since ${feedClock(retry.since)})`;
+  if (!retry.stuck)
+    return `Problem: ${what} - the app tries again on its own (${tries} failed since ${feedClock(retry.since)})`;
+  const stopped = `${what}, ${tries} in a row since ${feedClock(retry.since)} - the app stopped retrying, and your first mate is choosing what to do`;
+  return beside
+    ? englishOf(saidPart("feedProblem", { problem: stopped }))
+    : `${englishOf(saidPart("taskPostureProviderStuck"))}: ${stopped}`;
 }
 
 /** The feed line when the crewmate answers again after an outage, as a fact. */
@@ -703,10 +720,11 @@ export function failureProblemSaid(
 }
 
 /**
- * Whether a crewmate's provider failure is a refusal, the one failure the
- * stuck count reads (INF-3714: "stop the retry after three identical
- * refusals"); an outage, such as an overloaded provider, keeps the honest
- * retry however often it repeats.
+ * Whether a crewmate's provider failure is a refusal, the one provider
+ * failure the stuck count reads, beside an app error (`appErrorWords`;
+ * INF-3714: "stop the retry after three identical refusals"); an outage,
+ * such as an overloaded provider, keeps the honest retry however often it
+ * repeats.
  */
 export function isProviderRefusal(error: string | undefined): boolean {
   return crewProblem(error) === PROVIDER_REFUSED_LINE;
@@ -735,6 +753,24 @@ export function refusalWords(error: string, serverReason?: string): string {
   return words
     .replace(/"request_id"\s*:\s*"[^"]*"/g, '"request_id":""')
     .replace(/\breq_[A-Za-z0-9]+/g, "req_");
+}
+
+/**
+ * Whether a session's thrown error says in words that the provider failed it:
+ * it could not be reached, had a problem of its own, or refused the request.
+ * Any other thrown error is the app's, its client's or a tool's.
+ */
+export function namesProvider(error: string): boolean {
+  return PROVIDER_RULES.some((rule) => rule.test(error)) || isProviderRefusal(error);
+}
+
+/**
+ * An app error's words as the stuck count compares them: without their
+ * numbers, since a stopped client's last words can carry a time and a
+ * process number that differ on every try.
+ */
+export function appErrorWords(error: string): string {
+  return `app-error:${error.replace(/\d+/g, "0")}`;
 }
 
 /**
@@ -790,6 +826,7 @@ export function typedFailureOf(
     // The full conversation's resume token, which `TaskTurns.conversationFull` compares.
     ...(typeof data.conversationSpent === "string" ? { conversationSpent: true as const } : {}),
     ...(data.startShortage === true ? { startShortage: true as const } : {}),
+    ...(data.appError === true ? { appError: true as const } : {}),
   };
 }
 

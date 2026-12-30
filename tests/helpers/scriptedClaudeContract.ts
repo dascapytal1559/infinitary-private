@@ -608,6 +608,13 @@ export async function scriptedClaudeWorld(
     },
   });
   const clock = manualClock();
+  const endClient = (error?: Error) => {
+    const attachment = attachments.at(-1);
+    if (!attachment) throw new Error("No client is attached.");
+    clientOf(attachment).turn = undefined;
+    if (error) attachment.fail(error);
+    else attachment.end();
+  };
   return {
     clientDir: root,
     factory: new BoundsWatcher(clock).factory(
@@ -713,13 +720,8 @@ export async function scriptedClaudeWorld(
         void request(client);
       }
     },
-    endClient: (error) => {
-      const attachment = attachments.at(-1);
-      if (!attachment) throw new Error("No client is attached.");
-      clientOf(attachment).turn = undefined;
-      if (error) attachment.fail(error);
-      else attachment.end();
-    },
+    endClient,
+    stopClient: () => endClient(new Error("Claude Code process exited with code 143")),
     advance: clock.advance,
     binding: { backend: "claude", accountId: "acct_claude" },
     foreignBinding: { backend: "pi", runtime: {} as unknown as ModelRuntime },

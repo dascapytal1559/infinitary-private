@@ -136,31 +136,33 @@ describe("CrewSupervisor", () => {
     },
   );
 
-  // A behind work computer's next turn failed and closed its task, and the
-  // close took the task's open pull request with it (INF-5442 behavior 2): a
-  // failure closes the task but leaves its pull request open where the
-  // project lives, for the captain to merge, close or carry on.
-  it("keeps a failed direct-pr task's PR open where the project lives", async () => {
+  // A behind work computer's next turn failed and took the task's open pull
+  // request with it (INF-5442 behavior 2): a failure leaves it open where the
+  // project lives, and now leaves its task open too (INF-1325).
+  it("keeps a direct-pr task and its PR open where the project lives when a turn fails", async () => {
     const { tasks, workspace, crewmate, forge, closePullRequest, taskId } =
       await withOpenPullRequest();
     crewmate.failPrompt("The client exited.");
     await tick();
-    expect(tasks.get(taskId)).toMatchObject({ status: "dropped", closedReason: "failed" });
+    expect(tasks.get(taskId)?.status).toBe("active");
     expect(closePullRequest).not.toHaveBeenCalled();
     expect(forge.close).not.toHaveBeenCalled();
-    expect(tasks.timeline(taskId).map((event) => event.text)).not.toContain(
-      "Closed PR #9 on GitHub.",
-    );
-    expect(workspace.removeTaskWorktree).toHaveBeenCalledWith(expect.objectContaining({ taskId }));
+    expect(workspace.removeTaskWorktree).not.toHaveBeenCalled();
   });
+
+  /** Closed as failed, as a turn's thrown error closed a task before INF-1325: such records stay. */
+  async function closedAsFailed() {
+    const at = await withOpenPullRequest();
+    at.crewmate.finishPrompt();
+    await tick();
+    at.tasks.close(at.taskId, { status: "dropped", reason: "failed", actor: "host" });
+    return at;
+  }
 
   // The captain, on INF-5443's review: "retry should keep it open, but it's the
   // new crewmate's decision for whether to build on top or overwrite it".
   it("keeps a failed task's PR open for its stronger-model retry and tells the retry's crewmate its number and branch", async () => {
-    const { supervisor, tasks, crewmate, forge, closePullRequest, taskId } =
-      await withOpenPullRequest();
-    crewmate.failPrompt("The client exited.");
-    await tick();
+    const { supervisor, tasks, crewmate, forge, closePullRequest, taskId } = await closedAsFailed();
     const branch = tasks.get(taskId)?.branch;
     expect(branch).toBeTruthy();
     await supervisor.intake.commission({
@@ -178,10 +180,7 @@ describe("CrewSupervisor", () => {
 
   // The captain, on INF-5443's review: "discarding the task should close the PR".
   it("closes a failed task's PR where the project lives when the failed task is discarded", async () => {
-    const { supervisor, tasks, crewmate, forge, closePullRequest, taskId } =
-      await withOpenPullRequest();
-    crewmate.failPrompt("The client exited.");
-    await tick();
+    const { supervisor, tasks, crewmate, forge, closePullRequest, taskId } = await closedAsFailed();
     expect(closePullRequest).not.toHaveBeenCalled();
     expect(await supervisor.settling.settle.settleTask(taskId, "discard")).toBe(
       "Discarded. Closed PR #9 on GitHub.",
@@ -194,10 +193,7 @@ describe("CrewSupervisor", () => {
 
   // The captain left building on the failed attempt's PR to the retry's crewmate.
   it("leaves a failed task's PR open on discard while its retry delivers through it", async () => {
-    const { supervisor, tasks, crewmate, forge, closePullRequest, taskId } =
-      await withOpenPullRequest();
-    crewmate.failPrompt("The client exited.");
-    await tick();
+    const { supervisor, tasks, crewmate, forge, closePullRequest, taskId } = await closedAsFailed();
     const retry = await supervisor.intake.commission({
       title: "Fresh attempt",
       intent: intentOf("try a stronger model"),

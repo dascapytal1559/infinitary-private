@@ -506,13 +506,13 @@ export const RESTART_REPLAY_NOTE =
 
 /**
  * What a crewmate's retry says in place of the words its conversation
- * already holds from the turn its provider failed (docs/inbox.md, "The
+ * already holds from the turn that failed (docs/inbox.md, "The
  * honest retry", `HeldWords`): sending them again would only add a second
  * copy to the conversation on every retry.
  */
 // i18n-exempt: served to the crewmate's model
 export const PROVIDER_FAILED_RETRY_LINE =
-  "Your provider failed an earlier turn before it finished, so the app is sending its message again. That message is already above in this conversation and is not repeated here: carry on from it. Before you repeat a step, check what already took effect.";
+  "An earlier turn failed before it finished, so the app is sending its message again. That message is already above in this conversation and is not repeated here: carry on from it. Before you repeat a step, check what already took effect.";
 
 /**
  * How a crewmate's turn opens when its last turn called report and then

@@ -800,7 +800,8 @@ describe("a review bound to the version it read (INF-3141)", () => {
       await env.supervisor.steer.steerCrewmate(reviewId, "The builder fixed the finding.");
       await vi.waitFor(() =>
         expect(
-          reviewer.promptCalls.length === 2 || env.tasks.get(reviewId)?.status === "dropped",
+          reviewer.promptCalls.length === 2 ||
+            env.tasks.timeline(reviewId).some((event) => event.kind === "failed"),
         ).toBe(true),
       );
       return fixed;
@@ -827,7 +828,8 @@ describe("a review bound to the version it read (INF-3141)", () => {
   });
 
   // The captain's ask on INF-12281's Activity line: a review that truly cannot move says what failed
-  // and what happens next, never "something went wrong - try again" (INF-14703).
+  // and what happens next, never "something went wrong - try again" (INF-14703). The refusal is an
+  // app error nobody decided, so the review stays open and its words go again (INF-1325).
   it.each([
     [
       "edits not committed",
@@ -835,7 +837,7 @@ describe("a review bound to the version it read (INF-3141)", () => {
         writeFileSync(join(h.kept, "notes.md"), "The drain is missing.\n");
         return () => expect(h.git(h.kept, "status", "--porcelain")).toBe("?? notes.md");
       },
-      "Failed: its working copy has edits not committed yet, so it could not move to the builder's newer version - your first mate is told",
+      "Problem: its working copy has edits not committed yet, so it could not move to the builder's newer version - your first mate is told",
       "The working copy has edits; nothing was replaced.",
     ],
     [
@@ -844,7 +846,7 @@ describe("a review bound to the version it read (INF-3141)", () => {
         const own = h.commit(h.kept, "test: pin the drain", { "drain.test.ts": "drain();\n" });
         return () => expect(h.git(h.kept, "rev-parse", "HEAD")).toBe(own);
       },
-      "Failed: its working copy has commits of its own, so it could not move to the builder's newer version - your first mate is told",
+      "Problem: its working copy has commits of its own, so it could not move to the builder's newer version - your first mate is told",
       "The working copy has other commits; nothing was replaced.",
     ],
     [
@@ -854,7 +856,7 @@ describe("a review bound to the version it read (INF-3141)", () => {
         h.git(h.repo.dir, "worktree", "remove", h.kept);
         return () => expect(h.git(h.repo.dir, "rev-parse", branch)).toBe(h.first);
       },
-      "Failed: its branch holds another commit, so it could not move to the builder's newer version - your first mate is told",
+      "Problem: its branch holds another commit, so it could not move to the builder's newer version - your first mate is told",
       "The task's branch holds another commit; nothing was replaced.",
     ],
   ])(
@@ -867,16 +869,16 @@ describe("a review bound to the version it read (INF-3141)", () => {
         stillThere();
         const failed = h.tasks.timeline(h.reviewId).find((event) => event.kind === "failed");
         const record = h.tasks.get(h.reviewId);
-        if (!failed || !record) throw new Error("The review did not end failed.");
-        expect(taskFeedLine(record, failed)?.text).toBe(line);
-        // The line's "your first mate is told" holds: the close sends the first mate the refusal.
-        expect(
-          h.opWakes.flatMap(({ wake }) =>
-            wake.facts.kind === "task-failed" && wake.facts.task.id === h.reviewId
-              ? [wake.facts.error]
-              : [],
-          ),
-        ).toEqual([refusal]);
+        if (!failed || !record) throw new Error("The review's turn did not fail.");
+        expect(record.status).toBe("active");
+        const said = taskFeedLine(record, failed)?.text ?? "";
+        expect(said.slice(0, said.indexOf(" (1 try failed since "))).toBe(
+          `${line} - the app tries again on its own`,
+        );
+        // The line's "your first mate is told" holds: the turn's end sends the first mate the refusal.
+        const told = h.ops.filter((op) => op.includes(refusal));
+        expect(told).toHaveLength(1);
+        expect(told[0]).toContain("The task stays open");
       } finally {
         h.repo.dispose();
       }

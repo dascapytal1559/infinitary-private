@@ -1002,7 +1002,12 @@ and saves its commits and edits on the task's kept ref,
 as every close does ("After the close answers").
 A copy that stays on disk is removed by dropping the closed task again, and that drop waits for the removal it asks for.
 While the copy is still being saved and removed, a drop of the closed task is refused, since nobody can yet choose to throw away what it holds; a failed task's then closes its pull request alone.
-A failed task's pull request stays open when it fails; discarding the failed task closes it, unless an open task, such as its stronger-model retry, now delivers through it, which the discard's answer names.
+The pull request of a task an earlier version closed as failed stays open;
+discarding that task closes it,
+unless an open task,
+such as its stronger-model retry,
+now delivers through it,
+which the discard's answer names.
 Open parts stay planned, and a part that started keeps working.
 The captain's own drop, by Drop task or Discard, passes every hold.
 Like Drop task, Discard beside Merge asks once on the card before sending the choice: the task ends without merging and its work stays saved.
@@ -1690,7 +1695,14 @@ Its `move-task` effect names the task, the provider it moves off and the model o
 `update_task override_model_id` on started work is the first mate's, on the captain's words: the router pins the named model as R0 does, and a model that cannot serve is refused as text.
 The captain's words may name the model or describe it, such as a stronger one, a cheaper one or another provider's; for a described one the first mate picks from its context's models by level.
 A rejected result is not such a switch: it gets a fresh try on a stronger model (`escalate_from`, `docs/delivery-rigor.md`).
-`update_task unstick move` is the first mate's own answer to a task stuck at its provider, or held after the app stopped under its turn twice (`docs/inbox.md`, "Stuck at its provider" and "A turn the app stops under twice"): the app's pick with the refusing provider left out, as the sign-in card's Move, never a model the first mate names.
+`update_task unstick move` is the first mate's own answer to a task stuck at its provider,
+held after the same app error three times in a row,
+or held after the app stopped under its turn twice (`docs/inbox.md`,
+"Stuck at its provider",
+"An app error" and "A turn the app stops under twice"):
+the app's pick with the refusing provider left out,
+as the sign-in card's Move,
+never a model the first mate names.
 On a task whose lane a spent allowance holds, it is a carry-on move instead ("Carrying on at the same level" below).
 With `refusal`, the provider's words the first mate read in the task's report, `unstick move` takes any started task, stuck or not, and first holds the refusing account, so no new crew work starts there and crew work already on it waits, except the account the first mate runs on (`docs/inbox.md`, "A refusal in a crewmate's report").
 A crewmate mid-turn moves once that turn ends; a turn is never cut short ("Switching a started task to another model" below).

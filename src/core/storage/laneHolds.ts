@@ -4,7 +4,7 @@ import { presentationRead } from "./presentationReads";
 import { prepared } from "./statements";
 
 /**
- * The honest retry's backoff after the nth provider failure of a row (the
+ * The honest retry's backoff after the nth provider failure or app error of a row (the
  * captain's Q1): 90 s, 3 min, 5 min, 10 min, then every 15 min, forever.
  */
 export const INBOX_BACKOFF_MS: readonly number[] = [
@@ -45,14 +45,15 @@ export class LaneHolds {
   ) {}
 
   /**
-   * The turn failed at the provider (the honest retry): back to pending
+   * The turn failed at the provider or on an app error (the honest retry): back to pending
    * WITHOUT spending the attempt, one more failure counted, and due after
    * the backoff for that count - or at `notBefore` when that is later: a
    * spent allowance is not asked again before it resets (the cut-off
-   * contract). `refusal`, the words of a request the provider refused,
-   * counts the refusals in a row that met the same words (`refusals`); a
-   * failure in other words, or no refusal, starts that count again. Returns the highest failure count among the
-   * rows, after this one, and the highest same-words count.
+   * contract). `refusal`, the words of a request the provider refused or of
+   * an app error, counts the failures in a row that met the same words
+   * (`refusals`); a failure in other words, or in none, starts that count
+   * again. Returns the highest failure count among the rows, after this
+   * one, and the highest same-words count.
    */
   releaseAfterProviderFailure(
     ids: number[],
@@ -101,8 +102,8 @@ export class LaneHolds {
   }
 
   /**
-   * The lane is stuck at its provider (docs/inbox.md, "Stuck at its
-   * provider"): every row still waiting on it stops being attempted and is
+   * The lane is stuck (docs/inbox.md, "Stuck at its provider" and "An app
+   * error"): every row still waiting on it stops being attempted and is
    * kept, until an answer - a steer, a fresh conversation or another model
    * - unsticks it (`unstick`, `movedProvider`), or a turn goes through
    * (`endOutage`). `crashes`, for a lane held after the app stopped under
@@ -121,7 +122,7 @@ export class LaneHolds {
   }
 
   /**
-   * Whether the lane is stuck at its provider, and since when and after how
+   * Whether the lane is stuck on one failure, and since when and after how
    * many same-words failures - or, with `crashes`, held after that many
    * unexpected ends of the app under its turn; undefined while it is neither.
    */

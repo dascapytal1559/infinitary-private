@@ -10,6 +10,7 @@ import type { TaskRuntime } from "./crewRuntime";
 import { CONTEXT_CONTINUE_TEXT } from "./noticeWakes";
 import { crashHeldWake, type SpentMove, stuckWake } from "./outageWakes";
 import { crewRefusedCard } from "./refusedAccounts";
+import { registeredStops } from "./registeredStops";
 import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMoves";
 
 export { CONTEXT_CONTINUE_TEXT };
@@ -20,7 +21,7 @@ export { CONTEXT_CONTINUE_TEXT };
  */
 function unstickElse(): string {
   // i18n-exempt: a tool answer served to the agent, not shown to a person
-  return `unstick restart takes only a task stuck at its provider or whose conversation is full; ${seatTool("steer_crewmate")} reaches this one, and starts its next turn if it is stopped; on the captain's words, override_model_id moves it to the model they name.`;
+  return `unstick restart takes a task whose wake offers it; ${seatTool("steer_crewmate")} reaches this one, and starts its next turn if it is stopped; on the captain's words, override_model_id moves it to the model they name.`;
 }
 
 /** The task's timeline line when a new conversation replaces one over the model's context limit. */
@@ -48,7 +49,11 @@ export class CrewRenewals {
     error: string,
     since: number,
     refusals: number,
-    typed: { serverReason?: string | undefined; replyRefused?: ReplyRefused | undefined } = {},
+    typed: {
+      serverReason?: string | undefined;
+      replyRefused?: ReplyRefused | undefined;
+      appError?: boolean;
+    } = {},
   ): Promise<void> {
     const move = await this.plannedMove(task.id);
     const record = this.core.options.tasks.get(task.id);
@@ -64,6 +69,7 @@ export class CrewRenewals {
           ...(typed.replyRefused ? { replyRefused: typed.replyRefused } : {}),
           since,
           refusals,
+          ...(typed.appError ? { beside: registeredStops(this.core, task) } : {}),
           ...move,
         },
       ),
@@ -128,8 +134,9 @@ export class CrewRenewals {
    * its own level where it runs; a lane its provider kept refusing moves off
    * that provider, or to another model of it when no other can take the
    * task; and a lane a crash holds, a policy that stops every model of its
-   * client alike, or a conversation its connection's rules refuse on every
-   * model alike, only off its provider. Undefined while nothing `unstick`
+   * client alike, a conversation its connection's rules refuse on every
+   * model alike, or an app error, which another model on the same client
+   * would meet too, only off its provider. Undefined while nothing `unstick`
    * answers holds the lane.
    */
   private unstickMove(taskId: string): "off-provider" | "off-refused" | "carry-on" | undefined {
@@ -139,7 +146,10 @@ export class CrewRenewals {
     const stuck = inbox.holds.stuck(taskId);
     if (!stuck) return undefined;
     const met = tasks.turns.lastFailure(taskId)?.typed;
-    return stuck.crashes !== undefined || met?.bypassWithheld || met?.replyRefused?.conversation
+    return stuck.crashes !== undefined ||
+      met?.bypassWithheld ||
+      met?.replyRefused?.conversation ||
+      met?.appError
       ? "off-provider"
       : "off-refused";
   }
@@ -215,7 +225,7 @@ export class CrewRenewals {
   }
 
   /**
-   * The first mate's answer to a task stuck at its provider (update_task
+   * The first mate's answer to a task the host stopped retrying (update_task
    * unstick): `restart` lets the conversation go and opens a fresh one told
    * why, which serves its brief and the kept guidance; `move` moves it to
    * the app's pick off the provider that refused it, or with no other to
@@ -250,7 +260,7 @@ export class CrewRenewals {
         return {
           ok: false,
           // i18n-exempt: a tool answer served to the agent, not shown to a person
-          text: `${handle} is not stuck at its provider, so nothing changed. unstick move also takes a started task that is crash-held or held by a spent allowance, which this one is not, and any started task with refusal, its provider's words refusing the account; on the captain's words, override_model_id moves it to the model they name.`,
+          text: `${handle} is not stuck at its provider, so nothing changed. unstick move takes a task whose wake offers it, and any started task with refusal, its provider's words refusing the account; on the captain's words, override_model_id moves it to the model they name.`,
         };
       return this.core.moves.requestMove(taskId, {
         by: "firstmate",
@@ -276,6 +286,10 @@ export class CrewRenewals {
         text: `${handle} has no earlier conversation on its record to restart from.`,
       };
     const crashed = !full && this.core.options.inbox.holds.stuck(taskId)?.crashes !== undefined;
+    const errored =
+      !full &&
+      !crashed &&
+      this.core.options.tasks.turns.lastFailure(taskId)?.typed?.appError === true;
     this.core.options.inbox.holds.unstick(taskId);
     this.core.options.tasks.note(
       taskId,
@@ -283,7 +297,9 @@ export class CrewRenewals {
         ? CONTEXT_RENEWED_NOTE
         : crashed
           ? said("recordNoteCrewRestartedAfterCrashes")
-          : said("recordNoteCrewRestartedAfterRefusals"),
+          : errored
+            ? said("recordNoteCrewRestartedAfterErrors")
+            : said("recordNoteCrewRestartedAfterRefusals"),
       { news: false },
     );
     if (task) {
@@ -293,7 +309,7 @@ export class CrewRenewals {
     try {
       const resumed = await this.core.sessions.resumeTask(taskId, "renewal", undefined, {
         from,
-        changed: full ? "context" : crashed ? "crashed" : "refused",
+        changed: full ? "context" : crashed ? "crashed" : errored ? "errored" : "refused",
       });
       // The full conversation's last words were acknowledged as it failed,
       // so with nothing waiting the new one still takes its turn, on the

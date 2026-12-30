@@ -499,6 +499,7 @@
   },
   "recordNoteCrewRequestLimited": "respondió a {tool} en nombre del tripulante tras {waited} sin avances; su último paso: {step}",
   "recordNoteCrewRestartedAfterCrashes": "el primer oficial la reinició en una conversación nueva, porque la app se cerró de forma inesperada dos veces seguidas mientras se ejecutaba su turno; la anterior se conserva",
+  "recordNoteCrewRestartedAfterErrors": "el primer oficial la reinició en una conversación nueva, porque sus turnos seguían terminando con el mismo error; la anterior se conserva",
   "recordNoteCrewRestartedAfterRefusals": "el primer oficial la reinició en una conversación nueva, porque otro intento en la anterior probablemente volvería a ser rechazado; la anterior se conserva",
   "recordNoteCrewRuleNotesDropped": "Se eliminó la automatización a la que servía esta tarea, así que no se conservaron las notas que informó",
   "recordNoteCrewRuleNotesSaved": "Se guardaron las notas de la automatización «{rule}» (versión {version})",

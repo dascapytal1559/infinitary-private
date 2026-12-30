@@ -1017,6 +1017,24 @@ export async function endTurn(
 }
 
 /**
+ * Fails a turn after its task's change merged, the one thrown error that
+ * still closes a task (docs/inbox.md, "An app error").
+ */
+export function failAfterMerge(
+  crewmate: Pick<FakeCrewmate, "failPrompt">,
+  tasks: TaskService,
+  taskId: string,
+): void {
+  tasks.delivery.recordChangeEvidence(taskId, {
+    prNumber: 9,
+    headSha: "76482e16",
+    ci: "merged",
+    ciAt: Date.now(),
+  });
+  crewmate.failPrompt("Claude Code process exited with code 143");
+}
+
+/**
  * The reviewer's typed review record for the head and evidence revision
  * assigned to its review (INF-1875): the verdict is this record, never a
  * line of the report. Its live-proof judgment defaults to the no-surface

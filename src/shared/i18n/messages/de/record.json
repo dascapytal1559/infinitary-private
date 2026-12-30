@@ -482,6 +482,7 @@
   },
   "recordNoteCrewRequestLimited": "{tool} für das Crewmitglied nach {waited} ohne Fortschritt beantwortet; letzter Schritt: {step}",
   "recordNoteCrewRestartedAfterCrashes": "der erste Offizier hat sie in einer neuen Unterhaltung neu gestartet, weil die App zweimal hintereinander unerwartet beendet wurde, während ihr Durchgang lief; die frühere bleibt erhalten",
+  "recordNoteCrewRestartedAfterErrors": "der erste Offizier hat sie in einer neuen Unterhaltung neu gestartet, weil ihre Durchgänge immer wieder mit demselben Fehler endeten; die frühere bleibt erhalten",
   "recordNoteCrewRestartedAfterRefusals": "der erste Offizier hat sie in einer neuen Unterhaltung neu gestartet, weil ein weiterer Versuch in der früheren wahrscheinlich wieder abgelehnt würde; die frühere bleibt erhalten",
   "recordNoteCrewRuleNotesDropped": "Die Automatisierung, für die diese Aufgabe lief, wurde gelöscht, deshalb wurden die berichteten Notizen nicht aufbewahrt",
   "recordNoteCrewRuleNotesSaved": "Notizen der Automatisierung „{rule}“ gespeichert (Version {version})",

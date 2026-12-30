@@ -17,6 +17,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   askedOn,
   completionBody,
+  failAfterMerge,
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
@@ -281,12 +282,12 @@ describe("CrewSupervisor", () => {
 });
 
 describe("a crewmate's own completion card clears the standing CI gate first", () => {
-  it.each(["cancelled", "failed"] as const)(
-    "does not publish a late checked card after the task is %s",
+  it.each(["is cancelled", "fails after its change merged"] as const)(
+    "does not publish a late checked card once the task %s",
     async (reason) => {
       const check = deferred<"green">();
       const crewmate = fakeCrewmate();
-      const { supervisor, specs, cards, cardStore } = setup(crewmate, {
+      const { supervisor, specs, cards, cardStore, tasks } = setup(crewmate, {
         checkCi: () => check.promise,
       });
       const { taskId } = await supervisor.intake.commission({
@@ -302,8 +303,12 @@ describe("a crewmate's own completion card clears the standing CI gate first", (
         body: completionBody("<p>The change is ready.</p>"),
         actions: [{ id: "merge", label: "Merge", default: true, effect: SETTLE_MERGE }],
       });
-      if (reason === "cancelled") await supervisor.sessions.interruptCrewmate(taskId, "cancel");
-      crewmate.failPrompt(reason === "cancelled" ? "aborted" : "The client exited.");
+      if (reason === "is cancelled") {
+        await supervisor.sessions.interruptCrewmate(taskId, "cancel");
+        crewmate.failPrompt("aborted");
+      } else {
+        failAfterMerge(crewmate, tasks, taskId);
+      }
       await tick();
       check.resolve("green");
       await expect(result).rejects.toThrow("this task has closed");

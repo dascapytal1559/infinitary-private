@@ -15,6 +15,7 @@ import { describeSessionContract } from "../../../tests/helpers/sessionContract"
 describeSessionContract({
   name: "Claude, scripted",
   backend: "claude",
+  clientProcess: true,
   world: scriptedClaudeWorld,
   cleanup: scriptedClaudeCleanup,
 });

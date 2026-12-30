@@ -46,7 +46,7 @@ export class StayHolder {
     // A landed move still reopens the task and retires the copy it left: a
     // close before that would leave the copy there. The move's own context
     // does not pass: the turn and the conversation it starts there keep that
-    // context, and their failure closes the task. So no step of a move may
+    // context, and a failure of theirs can close the task. So no step of a move may
     // await a close of its task, which would wait for that step.
     if (actor === "close" && hold.state === "open" && this.runs.has(taskId))
       return atDoor(taskId, { ...hold, state: "ending", taker: "move" }, actor);

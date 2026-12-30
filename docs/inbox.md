@@ -60,7 +60,9 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   Marked guidance the lane sets aside after its attempts leaves the kept merge approval standing and holds its merge on each such row (`KeptApproval.strandGuidance`, in the transaction of `CrewWatch.escalateTaskGuidance` that sets the rows aside and queues the first mate's wake): later messages go on, and no later mark the crewmate declares lifts that hold - the first mate's next message to the task puts those rows back on the lane, ahead of it, under new marks the crewmate then reads and declares; that message goes through the lane with them, and each row put back names that message's row (`leads`), so that message waits until the rows it put back go - also when they go over several deliveries, wait out a retry or are set aside again until a later message puts them back, when a waiting message that carries a mark takes a new one after theirs - while other rows go their own way, and a prompt lists none of those messages' tracked requests as pending meanwhile, nor the request of any row still unread, on its way or set aside, which arrives with its own row (`docs/delivery-rigor.md`, "Kept merge approval").
 - A crewmate's retry never adds words its conversation already holds (`HeldWords`, `src/core/orchestrator/heldWords.ts`).
   A conversation keeps a failed turn's input - Pi drops only the failed reply when it next sends - so the rows of a provider-failed turn whose input the session read (`input_read`) stay held for that conversation, by its session id.
-  The retry leaves their words out and opens with one short line saying the provider failed an earlier turn (`PROVIDER_FAILED_RETRY_LINE`); rows that arrived since go as usual, and a row the session never read goes whole.
+  The retry leaves their words out and opens with one short line saying an earlier turn failed before it finished (`PROVIDER_FAILED_RETRY_LINE`);
+  rows that arrived since go as usual,
+  and a row the session never read goes whole.
   A row stays held while its own backoff keeps it off a newer row's turn, even when that turn fails too.
   A held row waits for the next turn rather than being steered into a running one, a renewed conversation holds none of them, and any other end of the turn that carried a row lets it go.
   Held rows live in memory only, so after a restart of this app each goes once more, whole.
@@ -123,7 +125,15 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   Each failure is still its own line on the task's timeline, and identical repeats keep deduping as they always have.
 - The feed says what happened and that the app tries again on its own, never asking anyone to try again: each failure the retry takes records its outage on its timeline row (`data.retry`: how many tries failed and since when), and the outage's rows share one fold (`providerOutageFold`, by when it began), so Activity shows one line per outage, updated by each failure and by the crewmate answering again (`answeringAgainLine`).
   A crewmate's turn the provider refused, its 400, reads "the provider refused the crewmate's request" (`crewProblem`); the first mate's own failure and a forge's answer keep `plainProblem`'s words.
-  A failure the retry does not take tells the first mate instead, so its line never asks anyone to try again either: a task that fails closes, or closes as its merge when its change already merged, and its crewmate's failure is sent to the first mate (`CrewSessions.finish`); a failed turn on a task that lives on, such as a report set aside, a lost sign-in or a turn too long for its model, wakes it with that failure (`CrewTurns.turnComplete`), and a cut-off's account wake tells it once for every crewmate on that account.
+  A failure the retry does not take tells the first mate instead,
+  so its line never asks anyone to try again either:
+  a task whose change already merged closes as that merge,
+  and its crewmate's failure is sent to the first mate (`CrewSessions.finish`);
+  a failed turn on a task that lives on,
+  such as a report set aside,
+  a lost sign-in or a turn too long for its model,
+  wakes it with that failure (`CrewTurns.turnComplete`),
+  and a cut-off's account wake tells it once for every crewmate on that account.
   A turn that failed on the model's context limit says instead that the crewmate goes on in a new conversation,
   or,
   once its fresh conversation filled too,
@@ -133,11 +143,18 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   A named line that would ask to try again, such as "could not reach the provider", ends "your first mate is told" instead, and a program's task keeps only what happened.
   The task's record and its stall card read the same choice as its newest Activity line (`failureProblem`): a failure the retry took says the app tries again on its own, or that it stopped and the first mate is choosing what to do.
   A Problem line keeps naming the first mate after its task goes back to the queue and loses its assignee, since only a crewmate's turn or merge leaves a failure on a task that lives on.
-  While a task lane retries between turns its status reads "Retrying at its provider" (`workPosture.atProvider` `retrying`), on the desktop and the phone alike.
+  While a task lane retries between turns its status reads "Retrying at its provider" (`workPosture.atProvider` `retrying`),
+  on the desktop and the phone alike,
+  unless its newest failure was an app error or a client start the computer had no room for (`besideProvider`),
+  which no status lays at the provider.
 - Boot's `resetInFlight` already re-delivers, so a quit during an outage heals on its own.
 - The Claude crewmate's provider error (a `result` the client marks as an error) is a `turn_failed` too: the session settles the turn the way Pi does and stays steerable, so its lane rows take the same retry instead of the task closing as failed.
-  A transport that throws - the client process ending - still closes the task as failed.
-  A task whose change has already merged closes as that merge instead, merged or landed, with the failure on its timeline as a problem (#574): a client that cannot launch on the turn that hears the merge never turns delivered work into a failed task (`TaskClosing.closeRecord`), and the first mate's `task-failed` wake says it closed as merged.
+  A session that throws, such as a client process that ended, ends only its turn too ("An app error" below).
+  A task whose change has already merged closes as that merge,
+  merged or landed,
+  with the failure on its timeline as a problem (#574):
+  a client that cannot launch on the turn that hears the merge never turns delivered work into a failed task (`TaskClosing.closeRecord`),
+  and the first mate's `task-failed` wake says it closed as merged.
 - The first mate's lane takes the same retry (W1 S9): a seat turn that failed at the provider releases its batch through `releaseAfterProviderFailure` instead of spending an attempt, and a clean turn ends the lane's outage.
   A spent allowance's rows are never due before its reset (`notBefore`, the cut-off's `resetsAt`).
   The spent-start and spent-allowance cut-off wakes name known reset times in the captain’s local zone; the stored `resetsAt` remains an absolute instant.
@@ -232,6 +249,55 @@ While a lane holds guidance a turn would serve, due or last tried within the las
 A notice alone, or a row the sweep left past that bound, does not count: it would hide idle work for as long as it stayed.
 The inbox sweep keeps an unfinished task's lane when its saved conversation is absent or its recorded activity is not yet resumable; neither fact makes the task gone.
 A newly due wake, including an observed prerequisite merge, cannot send that task's older escalated guidance to orphan cleanup.
+
+## An app error
+
+An error of the app,
+its client or a tool is nobody's decision about a task,
+so it ends the turn and never the task:
+a close would run the task's registered stops and remove its temporary folder and working copy under work still going on.
+
+- **What counts as one.**
+  A session that throws,
+  or a turn that ends with an event saying no provider failed it (`clientFailed` on `turn_failed`):
+  Antigravity's program stopping or moving to a model the app does not run,
+  or a turn whose end never arrived from the computer that ran it,
+  with words that do not name the provider (`namesProvider`,
+  `src/shared/plainProblem.ts`).
+  A thrown error that names the provider - one that could not be reached,
+  had a problem of its own or refused the request - stays a provider failure,
+  with that failure's words,
+  retry and count,
+  and a lost sign-in,
+  a typed cut-off,
+  a full conversation,
+  a session still working and a client the computer had no room to start keep their own paths.
+  The recorded failure keeps the fact (`TypedFailure.appError`).
+- **What stays.**
+  The task stays open with its registered stops, temporary folder and working copy, and its rows take the honest retry.
+  The next turn opens a new client on the same conversation where the backend runs one: Claude's and Antigravity's, here and on a computer that runs work; Pi runs in the app and has none to reopen.
+  A task whose change has already merged closes as that merge instead, and a cancel, a discard, a finish, a merge and an answer close and clean up as they always do (`docs/leftover-programs.md`).
+- **What the first mate hears.**
+  The same wakes as an outage (`outage-failed`,
+  `outage-still-down`,
+  `outage-recovered`) say it was an error of the app,
+  its client or a tool,
+  not of the provider,
+  and that the task stays open,
+  and name its registered stops by label,
+  which have not run (`registeredStops`,
+  `src/core/orchestrator/registeredStops.ts`).
+  A computer that runs work tells the labels with its conversation's state (`stops`), and the wake names a computer too old to tell them instead.
+- **Three in a row stop the retry.**
+  The same error is counted as a repeated refusal is, compared without its numbers, since a client's last words can carry a time and a process number (`appErrorWords`).
+  At `STUCK_REFUSAL_LIMIT` the lane is held and the first mate is told once (`provider-stuck`), in the same words about where the error was, with the same ways to answer.
+  A refused `unstick` sends the first mate back to the wake for which tasks it takes, so its words hold for this one too.
+  Its feed line opens "Problem:" and says the app stopped retrying, never that the task is stuck at its provider.
+  A restart tells the crewmate that its turns ended on that error (`CrewmateRestart` `errored`),
+  and a move is offered to another provider only,
+  since another model on the same client would meet it too.
+
+Checked by `crewTurns.appError.test.ts` and, for each backend's next turn, by the session contract (`tests/helpers/sessionContract.ts`) and `piSession.contract.test.ts`.
 
 ## The same refusal on one account
 
@@ -513,7 +579,7 @@ Nothing routes on the kept copy: it wakes nobody, closes nothing and is not the 
   A runtime names each kept report once (`keptReportTold`), so a restart names it again, as does the turn after a prompt that named it and came back unread.
 - **Nothing is replayed for it.**
   The host never treats the kept report as the turn's result and never repeats an effect the failed turn may have had; the crewmate checks, then reports.
-  A task the Claude client's own exit closes as failed keeps the copy on its record and is closed as before.
+  A client that exits under the turn keeps the task open, so its next turn names the kept report in the same way ("An app error" above).
 
 ## A report that comes after its turn
 
@@ -707,9 +773,9 @@ The cut-off contract on crew lanes (W1 S8; `docs/quota.md`, "Typed cut-offs"): a
   No length of wait is written in code: how long is too long depends on the work, so it is the first mate's judgment (`docs/principles.md`, "Build the agent's reach, never its verdicts").
 - **`unstick move` takes a lane a spent allowance holds**,
   on its whole account or on its one model there,
-  held after a crash or by its provider's refusals too or not (`CrewRenewals.unstickMove`,
+  held for another reason too or not (`CrewRenewals.unstickMove`,
   the one rule the answer and every wake read).
-  The spent allowance is read first, since a move off the provider keeps no level; a lane its provider kept refusing, or a crash holds, with no spent allowance on it moves off that provider.
+  The spent allowance is read first, since a move off the provider keeps no level.
   A started task nothing holds is refused in words that name what passes, and `unstick restart` on a spent allowance is refused naming the move, since a new conversation would meet the same allowance.
   The one move the host makes by itself keeps the model: a task on a spent Claude account moves to another Claude account whose Use on allows its project (`ClaudeRunoutMoves`).
 

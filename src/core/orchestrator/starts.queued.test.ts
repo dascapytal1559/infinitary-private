@@ -317,7 +317,8 @@ describe("the task graph (R1)", () => {
       intent: intentOf("needs doomed"),
       startAfter: { afterTask: first.taskId },
     });
-    crewmate.failPrompt("crashed hard");
+    await supervisor.sessions.interruptCrewmate(first.taskId, "cancel");
+    crewmate.failPrompt("aborted");
     await tick();
 
     expect(cards()).toEqual([]);

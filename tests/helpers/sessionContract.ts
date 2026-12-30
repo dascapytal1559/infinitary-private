@@ -136,6 +136,8 @@ export type ContractWorld = {
   stamps: () => Promise<RecordedStamp[]>;
   /** The backend holds nothing any more: no request open, no client, no store. */
   released: () => boolean;
+  /** Stops the client process under a running turn, as a signal does; absent where the backend runs in process. */
+  stopClient?: () => void;
 };
 
 /** The roles' presets the suite opens, and the fourth preset no role has. */
@@ -169,6 +171,8 @@ export type SessionContractHarness = {
    * (`ModelSession.steerFirst`); Claude's client queues it as a steer.
    */
   steersFirst?: boolean;
+  /** The backend runs its model through a client process, which its world can stop (`stopClient`). */
+  clientProcess?: boolean;
   /** Whether this world can advance the clock that bounds its turns. */
   advancesSessionClock?: boolean;
   /** Called after every case. */
@@ -1150,6 +1154,40 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           expect(world.served().at(-1)?.said).toContain("And now?");
           expect(failures(events)).toEqual([]);
         });
+
+        // INF-1325's goal, point 5: a stopped client process reopens on the
+        // next turn, so its task has no reason to close (docs/inbox.md, "An app error").
+        (harness.clientProcess ? it : it.skip)(
+          "carries its conversation on in a new client after its client stopped under a turn",
+          async () => {
+            world.answer({ text: "left" });
+            const session = await open(crewmateOn(world));
+            await session.prompt("Remember the word cobalt.");
+            const conversation = session.resume();
+            const before = world.served().length;
+            world.answer("hang");
+            const during = recorder(session);
+            // The turn fails as a rejection or as an event, by backend.
+            const cut = session.prompt(QUESTION).then(
+              () => failures(during),
+              (error: unknown) => [error],
+            );
+            await vi.waitFor(() => expect(world.served().length).toBeGreaterThan(before));
+            world.stopClient?.();
+            expect(await cut).toHaveLength(1);
+            expect(session.isStreaming()).toBe(false);
+
+            world.answer({ text: "right" });
+            const events = recorder(session);
+            await session.prompt("And now?");
+            expect(failures(events)).toEqual([]);
+            expect(closingWords(events)).toBe("right");
+            expect(session.resume()).toEqual(conversation);
+            const said = world.served().at(-1)?.said;
+            expect(said).toContain("cobalt");
+            expect(said).toContain("And now?");
+          },
+        );
 
         (harness.advancesSessionClock === false ? it.skip : it)(
           "holds a crewmate to no time bound: its turns are long by design",

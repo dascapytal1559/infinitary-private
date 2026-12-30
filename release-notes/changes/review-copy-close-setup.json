@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "review-copy-close-setup",
+      "reason": "Repo rule, tests only: a test keeps its passed review open by leaving a live check to be read, since a review whose report asks for something now closes once it passes. The apps are unchanged."
+    }
+  ]
+}

@@ -807,16 +807,18 @@ describe("CrewSupervisor", () => {
     // The client exited, in words a prose classifier would read as a sign-in.
     crewmate.failPrompt("Claude Code process exited with code 1: 401 Unauthorized");
     await tick();
-    expect(tasks.get(taskId)).toMatchObject({ status: "dropped", closedReason: "failed" });
+    // INF-1325: nobody decided the task's end, so only the turn ended.
+    expect(tasks.get(taskId)?.status).toBe("active");
     expect(cards().find((card) => card.id === `card-auth-${taskId}`)).toBeUndefined();
-    const closed = tasks.timeline(taskId).find((event) => event.data?.reason === "failed");
-    expect(closed?.data).toMatchObject({
-      reason: "failed",
-      error: "Claude Code process exited with code 1: 401 Unauthorized",
-      failureSignals: "typed",
-    });
-    expect(taskFeedLine(tasks.get(taskId) as TaskRecord, closed as TaskEvent)?.text).toBe(
-      "Failed: something went wrong - your first mate is told",
+    const failed = tasks.timeline(taskId).filter((event) => event.kind === "failed");
+    expect(failed.map((event) => event.data)).toEqual([
+      expect.objectContaining({
+        error: "Claude Code process exited with code 1: 401 Unauthorized",
+        failureSignals: "typed",
+      }),
+    ]);
+    expect(taskFeedLine(tasks.get(taskId) as TaskRecord, failed[0] as TaskEvent)?.text).toMatch(
+      /^Problem: something went wrong - /,
     );
   });
 });

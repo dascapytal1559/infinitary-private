@@ -91,6 +91,10 @@ async function asked(seen = true) {
   return { ...h, crewmate, taskId, key, cardId: `card-${taskId}`, stack: h.supervisor.cards };
 }
 
+/** The host closes the task as failed; an error under its turn alone leaves it open. */
+const failed = (h: Pick<Awaited<ReturnType<typeof asked>>, "supervisor" | "taskId">) =>
+  h.supervisor.settling.closing.closeRecord(h.taskId, "failed", "the change was lost", "host");
+
 const marked = (cardId: string, line: string) => ({
   id: cardId,
   line,
@@ -102,9 +106,7 @@ const marked = (cardId: string, line: string) => ({
 describe("a question the captain had seen, when its task ends", () => {
   it("stays through a failure, and one Close takes it down and tells nobody", async () => {
     const h = await asked();
-    await h.supervisor.steer.steerCrewmate(h.taskId, "Check the charts once more.");
-    await tick();
-    h.crewmate.failPrompt("the model's connection ended");
+    failed(h);
     await tick();
 
     expect(drawn(h.stack, h.taskId)).toEqual([
@@ -216,9 +218,7 @@ describe("a question the captain had seen, when its task ends", () => {
     for (const id of ["card-berths", "card-unseen"])
       h.stack.put(cardOn(h.taskId, { id, title: `${id}?`, createdAt: Date.now() + 5 }));
     see(h.stack, "card-berths");
-    await h.supervisor.steer.steerCrewmate(h.taskId, "Check the charts once more.");
-    await tick();
-    h.crewmate.failPrompt("the model's connection ended");
+    failed(h);
     await tick();
 
     const up = () => h.stack.ended.stack().map((card) => card.id);

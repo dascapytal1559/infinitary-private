@@ -92,7 +92,11 @@ export function isStandingNotice(row: InboxRow): boolean {
  */
 export function waitsForItsOpen({ changed }: Pick<CrewmateRestart, "changed">): boolean {
   return (
-    changed === "context" || changed === "refused" || changed === "crashed" || changed === "repair"
+    changed === "context" ||
+    changed === "refused" ||
+    changed === "errored" ||
+    changed === "crashed" ||
+    changed === "repair"
   );
 }
 

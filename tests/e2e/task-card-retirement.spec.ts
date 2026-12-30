@@ -18,7 +18,6 @@ import { sdkBundledClaudeClient } from "./mockClaudeClient";
 import { CANCEL_PROMPT_MARKER, MOCK_CLOSING_SENTENCES, SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
 import { expandDock, taskLine } from "./rails";
-import { readSavedData } from "./savedData";
 import { expectCardSeen, shownCard } from "./stack";
 
 /** A private wrapper records only its own client's pid, so the test can end that session outright. */
@@ -50,10 +49,9 @@ async function send(app: LaunchedApp, text: string): Promise<void> {
   await input.press("Enter");
 }
 
-async function closedWithoutChoices(
+async function cancelledWithoutChoices(
   app: LaunchedApp,
   taskId: string,
-  reason: "cancelled" | "failed",
   title: string,
 ): Promise<void> {
   const { page } = app;
@@ -63,7 +61,7 @@ async function closedWithoutChoices(
     })
     .toMatchObject({
       status: "dropped",
-      closedReason: reason,
+      closedReason: "cancelled",
       waitingCardId: null,
       flags: { needsYou: false },
     });
@@ -72,24 +70,7 @@ async function closedWithoutChoices(
   // front of the captain who had seen it, marked ended with what ended it and
   // no choices, in the closing note's place (an outside report of a card that
   // vanished with its task; the captain's pick on its plan: "The card stays,
-  // marked ended, until you close it"). After a failure
-  // the captain's message its work ended without answering goes to the
-  // first mate step, whose stand-in reacts, so the message ends answered
-  // with no notice (INF-1610 piece 2, docs/task-capture.md "How a message
-  // ends"). The stack is read once the message has ended.
-  if (reason === "failed") {
-    await expect
-      .poll(
-        () =>
-          readSavedData(app.userDataDir, (db) =>
-            db
-              .prepare("SELECT answered_at IS NOT NULL AS answered, delivery FROM captain_asks")
-              .all(),
-          ),
-        { timeout: 30_000 },
-      )
-      .toEqual([{ answered: 1, delivery: "covered" }]);
-  }
+  // marked ended, until you close it").
   const left = (cards: Card[]) =>
     cards.map((card) => ({
       author: card.author,
@@ -97,10 +78,7 @@ async function closedWithoutChoices(
       actions: card.actions.map((action) => action.id),
       line: card.ended?.line,
     }));
-  const { line } =
-    reason === "cancelled"
-      ? taskEndedLineOf(detail.key, { kind: "dropped" }, MOCK_CLOSING_SENTENCES.cancel)
-      : taskEndedLineOf(detail.key, { kind: "failed" });
+  const { line } = taskEndedLineOf(detail.key, { kind: "dropped" }, MOCK_CLOSING_SENTENCES.cancel);
   await expect
     .poll(async () => left(await page.evaluate(() => window.infinitary.cards.list())), {
       timeout: 30_000,
@@ -108,7 +86,7 @@ async function closedWithoutChoices(
     .toEqual([{ author: "crewmate", title, actions: [], line }]);
   await expect(page.locator("[data-card-layer]")).toHaveCount(1);
   writeFileSync(
-    test.info().outputPath(`${reason}-state.json`),
+    test.info().outputPath("cancelled-state.json"),
     JSON.stringify(
       { detail, cards: await page.evaluate(() => window.infinitary.cards.list()) },
       null,
@@ -116,11 +94,30 @@ async function closedWithoutChoices(
     ),
   );
   await expandDock(page, "activity");
-  await expect(taskLine(page, detail.key, reason === "failed" ? "failed" : "status")).toBeVisible();
+  await expect(taskLine(page, detail.key, "status")).toBeVisible();
 }
 
-for (const reason of ["cancelled", "failed"] as const) {
-  test(`a ${reason} running crewmate ends its shown decision in front of the captain and keeps it ended after restart`, async () => {
+/** The task whose client stopped is told as a problem, stays open and keeps its decision (INF-1325). */
+async function keptWithItsChoice(app: LaunchedApp, taskId: string, cardId: string): Promise<void> {
+  const { page } = app;
+  const read = () => page.evaluate((id) => window.infinitary.tasks.detail(id), taskId);
+  const { key } = await read();
+  await expandDock(page, "activity");
+  await expect(taskLine(page, key, "failed")).toBeVisible({ timeout: 30_000 });
+  expect(await read()).toMatchObject({
+    status: "active",
+    closedReason: null,
+    waitingCardId: cardId,
+  });
+  await expect(shownCard(page, MOCK_CLAUDE_CARD_TITLE)).toBeVisible();
+}
+
+for (const reason of ["cancelled", "client-stopped"] as const) {
+  const outcome =
+    reason === "cancelled"
+      ? "a cancelled running crewmate ends its shown decision in front of the captain and keeps it ended after restart"
+      : "a running crewmate whose client stops keeps its task and its shown decision, also after restart";
+  test(outcome, async () => {
     const wrapper = recordedClient(scratchDir("infinitary-ended-client-"));
     let app = await launchClaudeCrew({ claudeTurns: { client: wrapper.client } });
     const title = `inspect hatches ${CLAUDE_CREW_PROMPT_MARKER} ${CLAUDE_CARD_RETIRE_MARKER}`;
@@ -152,12 +149,16 @@ for (const reason of ["cancelled", "failed"] as const) {
         expect(Number.isSafeInteger(pid) && pid > 0).toBe(true);
         process.kill(pid, "SIGKILL");
       }
-      await closedWithoutChoices(app, taskId, reason, MOCK_CLAUDE_CARD_TITLE);
+      const settled = () =>
+        reason === "cancelled"
+          ? cancelledWithoutChoices(app, taskId, MOCK_CLAUDE_CARD_TITLE)
+          : keptWithItsChoice(app, taskId, card?.id as string);
+      await settled();
       await app.page.screenshot({ path: test.info().outputPath(`${reason}-after.png`) });
       const { userDataDir, homeDir } = app;
       await app.close();
       app = await launchClaudeCrew({ userDataDir, homeDir });
-      await closedWithoutChoices(app, taskId, reason, MOCK_CLAUDE_CARD_TITLE);
+      await settled();
       await app.page.screenshot({ path: test.info().outputPath(`${reason}-restart.png`) });
     } finally {
       await app.close();
@@ -181,7 +182,7 @@ test("cancelling a saved idle task ends its restored decision without reopening 
     await expect(shownCard(app.page, THREAD_CARD_TITLE)).toBeVisible({ timeout: 30_000 });
     await expectCardSeen(app.page, THREAD_CARD_TITLE);
     await send(app, `${CANCEL_PROMPT_MARKER}${THREAD_PROMPT_MARKER}`);
-    await closedWithoutChoices(app, taskId, "cancelled", THREAD_CARD_TITLE);
+    await cancelledWithoutChoices(app, taskId, THREAD_CARD_TITLE);
     await app.page.screenshot({ path: test.info().outputPath("saved-idle-cancelled.png") });
     expect(await app.page.evaluate(() => window.infinitary.crew.counts())).toEqual({
       working: 0,

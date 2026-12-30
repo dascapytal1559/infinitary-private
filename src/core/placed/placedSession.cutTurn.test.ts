@@ -2,7 +2,8 @@
  * INF-8661's disagreement 19, settled by INF-8738: a turn the stop or crash
  * of the computer running it cut reaches the home's crew as a cut turn,
  * which gives its messages their attempt back as the home's own quit does;
- * a turn whose end never arrived stays an ordinary failed turn.
+ * a turn whose end never arrived stays a failed turn, laid at no provider
+ * (INF-1325's goal, point 3).
  */
 
 import { describe, expect, it } from "vitest";
@@ -91,7 +92,7 @@ describe("a turn held on a computer that runs work, cut there", () => {
     await placed.endedThere();
     await answered;
     expect(events.filter((event) => event.type === "turn_failed")).toEqual([
-      { type: "turn_failed", taskId: "t-1", error: UNHEARD },
+      { type: "turn_failed", taskId: "t-1", error: UNHEARD, clientFailed: true },
     ]);
   });
 });

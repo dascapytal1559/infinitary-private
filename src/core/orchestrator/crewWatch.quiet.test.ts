@@ -685,7 +685,7 @@ describe("the served text of every remaining wake (the typed envelope, P3)", () 
     ]);
   });
 
-  it("a task that failed, and the queued task whose wait it ended", async () => {
+  it("the queued task whose wait a cancelled task ended", async () => {
     const crewmate = fakeCrewmate();
     const { supervisor, ops, tasks } = setup(crewmate);
     const first = await supervisor.intake.commission({
@@ -698,13 +698,13 @@ describe("the served text of every remaining wake (the typed envelope, P3)", () 
       intent: intentOf("needs"),
       startAfter: { afterTask: first.taskId },
     });
-    crewmate.failPrompt("crashed hard");
+    await supervisor.sessions.interruptCrewmate(first.taskId, "cancel");
+    crewmate.failPrompt("aborted");
     await tick();
     const firstKey = tasks.get(first.taskId)?.key;
     const secondKey = tasks.get(second.taskId)?.key;
     expect(ops).toEqual([
-      `[fm-op] task ${first.taskId} "Doomed" failed: crashed hard`,
-      `[fm-op] queued task ${second.taskId} ${secondKey} "Dependent" waits on ${firstKey} "Doomed", which was failed, so its wait can never end; the dead edge is blocks ${firstKey} -> ${secondKey}.`,
+      `[fm-op] queued task ${second.taskId} ${secondKey} "Dependent" waits on ${firstKey} "Doomed", which was cancelled, so its wait can never end; the dead edge is blocks ${firstKey} -> ${secondKey}.`,
     ]);
   });
 
@@ -1008,7 +1008,8 @@ describe("the served text of every remaining wake (the typed envelope, P3)", () 
       intent: intentOf("needs"),
       startAfter: { afterTask: first.taskId },
     });
-    crewmate.failPrompt("crashed hard");
+    await supervisor.sessions.interruptCrewmate(first.taskId, "cancel");
+    crewmate.failPrompt("aborted");
     await tick();
     await supervisor.intake.commission({ title: "Marathon", intent: intentOf("long") });
     await tick();
@@ -1021,7 +1022,6 @@ describe("the served text of every remaining wake (the typed envelope, P3)", () 
         .all(FIRSTMATE_RECIPIENT) as { payload: string }[]
     ).map((row) => JSON.parse(row.payload) as { v: number; facts?: { kind: string } });
     expect(payloads.map((payload) => payload.facts?.kind)).toEqual([
-      "task-failed",
       "dead-gate",
       "quiet",
       "long-turn",
@@ -1029,7 +1029,7 @@ describe("the served text of every remaining wake (the typed envelope, P3)", () 
     expect(payloads.every((payload) => !("text" in payload))).toBe(true);
     // The dead wait built again, as the tick builds it, is not new information.
     await supervisor.watch.sweepGates(Date.now());
-    expect(inbox.allFor(FIRSTMATE_RECIPIENT)).toHaveLength(4);
+    expect(inbox.allFor(FIRSTMATE_RECIPIENT)).toHaveLength(3);
   });
 
   it("a crewmate's lane holds the host's steers as typed facts until its turn ends", async () => {

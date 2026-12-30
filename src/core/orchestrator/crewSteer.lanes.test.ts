@@ -11,6 +11,7 @@ import type { FmEvent } from "@shared/events";
 import { CREWMATE_TAB_VIA } from "@shared/provenance";
 import { describe, expect, it, vi } from "vitest";
 import {
+  failAfterMerge,
   fakeCrewmate,
   fakeCrewTimersEachTest,
   fakeQueuedSteerCrewmate,
@@ -102,7 +103,8 @@ describe("steering a crewmate whose backend cannot take it mid-turn", () => {
     await tick();
 
     await supervisor.steer.steerCrewmate(taskId, "one more thing");
-    crewmate.failPrompt("the crewmate crashed");
+    await supervisor.sessions.interruptCrewmate(taskId, "cancel");
+    crewmate.failPrompt("aborted");
     await tick();
 
     // Never silently dropped: the task's own timeline keeps the guidance and
@@ -200,7 +202,7 @@ describe("a steer that lands after the run's last look at its queue", () => {
 
     crewmate.holdSteers();
     await supervisor.steer.steerCrewmate(taskId, "one more thing");
-    crewmate.failPrompt("the crewmate crashed");
+    failAfterMerge(crewmate, tasks, taskId);
     await tick();
 
     const note = tasks.timeline(taskId).find((event) => event.text.includes("never delivered"));

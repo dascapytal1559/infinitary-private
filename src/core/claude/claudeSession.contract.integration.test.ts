@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, vi } from "vitest";
 import { writeMockClaudeClient } from "../../../tests/e2e/mockClaudeClient";
 import type { StubApi } from "../../../tests/helpers/anthropicDialect";
+import { boxedClaudeClientPid } from "../../../tests/helpers/boxedClaudeClient";
 import { clientRecords, enqueued } from "../../../tests/helpers/claudeSeatHarness";
 import { manualClock } from "../../../tests/helpers/manualClock";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -78,6 +79,7 @@ const stores: SessionRecordStore[] = [];
 describeSessionContract({
   name: "Claude, the real client, boxed against a stub API",
   backend: "claude",
+  clientProcess: true,
   shell: "Bash",
   world: async () => {
     const home = scratchDir("infinitary-claude-contract-home-");
@@ -133,6 +135,7 @@ describeSessionContract({
         return sidecarStamps(claudeDir);
       },
       released: () => !hasActiveSession(configDir) && api.openRequests() === 0,
+      stopClient: () => process.kill(boxedClaudeClientPid(), "SIGTERM"),
     };
   },
   cleanup: async () => {

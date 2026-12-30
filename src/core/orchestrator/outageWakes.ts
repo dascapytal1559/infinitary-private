@@ -11,8 +11,10 @@ import type { CutOffClass } from "@shared/authFailure";
 import type { ReplyRefused } from "@shared/customReplyRules";
 import { formatDurationShort } from "@shared/durationWords";
 import type { Slot } from "@shared/modelSlots";
+import { besideProvider, type TypedFailure } from "@shared/plainProblem";
 import { seatTool } from "../axi/appToolWords";
 import { formatServedLocalTime } from "../prompts/timeZone";
+import type { RegisteredStops } from "./registeredStops";
 import type { KindWords, TypedWake, WakeFacts, WakeTask } from "./wakes";
 
 /** What a spent allowance's wake says of one task it pauses (`CrewRenewals.spentMove`). */
@@ -54,6 +56,12 @@ export type OutageFacts =
       spentAllowance?: true;
       /** For a lost connection: the computer and its other open tasks (`sameComputerWords`). */
       sameComputer?: SameComputer;
+      /**
+       * The failure was the app's, its client's or a tool's, not the
+       * provider's, with the stops the open task keeps; `counted` when the
+       * same error in a row stops the retry.
+       */
+      beside?: RegisteredStops & { counted: boolean };
     }
   | {
       /** The honest retry: the lane is still failing fifteen minutes into its outage. */
@@ -67,6 +75,8 @@ export type OutageFacts =
       since: number;
       downMs: number;
       failures: number;
+      /** The newest failure was the app's, its client's or a tool's, not the provider's. */
+      beside?: true;
     }
   | {
       /**
@@ -92,6 +102,8 @@ export type OutageFacts =
       moveTo?: string;
       /** The provider that refused it, as the captain names it. */
       provider?: string;
+      /** The same app error, not a provider's refusal, stopped the retry: the stops the open task keeps. */
+      beside?: RegisteredStops;
     }
   | {
       /**
@@ -122,6 +134,8 @@ export type OutageFacts =
       task: WakeTask;
       crewmate: string;
       failures: number;
+      /** The last failure was the app's, its client's or a tool's, not the provider's. */
+      beside?: true;
     }
   | {
       /**
@@ -200,7 +214,11 @@ export function outageFailedWake(
   keptReport?: string,
   sameAccount?: readonly WakeTask[],
   serverReason?: string,
-  options: { spentAllowance?: boolean; sameComputer?: SameComputer } = {},
+  options: {
+    spentAllowance?: boolean;
+    sameComputer?: SameComputer;
+    beside?: RegisteredStops & { counted: boolean };
+  } = {},
 ): TypedWake {
   return {
     facts: {
@@ -213,6 +231,7 @@ export function outageFailedWake(
       ...(sameAccount ? { sameAccount: sameAccount.map(({ id, title }) => ({ id, title })) } : {}),
       ...(options.spentAllowance ? { spentAllowance: true as const } : {}),
       ...(options.sameComputer ? { sameComputer: options.sameComputer } : {}),
+      ...(options.beside ? { beside: options.beside } : {}),
     },
   };
 }
@@ -299,6 +318,25 @@ export function keptReportWords(keptReport: string | undefined): string {
     : "";
 }
 
+/** What failed a turn that no provider failed, as every wake about one names it. */
+// i18n-exempt: served to the first mate, never shown to a person
+const BESIDE_PROVIDER = "an error of the app, its client or a tool, not of its provider";
+
+/**
+ * What an app error left standing (docs/inbox.md, "An app error"): the task
+ * is open, so its registered stops have not run, and only a close runs them.
+ */
+function keptOpenWords({ stops, unreadOn }: RegisteredStops): string {
+  // i18n-exempt: served to the first mate, never shown to a person
+  const named = unreadOn
+    ? `Any stops it registered are on ${unreadOn}, which has not told their names, and have not run.`
+    : stops.length > 0
+      ? `Its registered stops have not run: ${stops.map((label) => `"${label}"`).join(", ")}.`
+      : "It registered no stops.";
+  // i18n-exempt: served to the first mate, never shown to a person
+  return ` The task stays open with its working copy and temporary folder. ${named}`;
+}
+
 /** The name the still-down wake goes out once for: the outage, by when it began. */
 export function stillDownOnce(since: number): string {
   return `outage-still-down:${since}`;
@@ -306,7 +344,7 @@ export function stillDownOnce(since: number): string {
 
 export function stillDownWake(
   task: WakeTask & { key: string; crewmate?: string },
-  outage: { since: number; failures: number },
+  outage: { since: number; failures: number; typed?: TypedFailure | undefined },
   now: number,
 ): TypedWake {
   return {
@@ -318,6 +356,7 @@ export function stillDownWake(
       since: outage.since,
       downMs: now - outage.since,
       failures: outage.failures,
+      ...(besideProvider(outage.typed) ? { beside: true as const } : {}),
     },
     once: stillDownOnce(outage.since),
   };
@@ -333,6 +372,7 @@ export function stuckWake(
     refusals: number;
     moveTo?: string;
     provider?: string;
+    beside?: RegisteredStops;
   },
 ): TypedWake {
   return {
@@ -348,6 +388,7 @@ export function stuckWake(
       refusals: stuck.refusals,
       ...(stuck.moveTo ? { moveTo: stuck.moveTo } : {}),
       ...(stuck.provider ? { provider: stuck.provider } : {}),
+      ...(stuck.beside ? { beside: stuck.beside } : {}),
     },
   };
 }
@@ -384,13 +425,18 @@ export function crashHeldWake(
   };
 }
 
-export function recoveredWake(task: WakeTask & { crewmate: string }, failures: number): TypedWake {
+export function recoveredWake(
+  task: WakeTask & { crewmate: string },
+  failures: number,
+  typed?: TypedFailure | undefined,
+): TypedWake {
   return {
     facts: {
       kind: "outage-recovered",
       task: { id: task.id, title: task.title },
       crewmate: task.crewmate,
       failures,
+      ...(besideProvider(typed) ? { beside: true as const } : {}),
     },
   };
 }
@@ -601,7 +647,11 @@ function cutOffWayBack(facts: CutOffFacts, timeZone?: string): string {
   }
 }
 
-/** Who refused a stuck lane's turn, how often and in which words. A custom reply's words name the app's own rule, so they never blame the provider. */
+/**
+ * What stopped a stuck lane's turn, how often and in which words. A custom
+ * reply's words name the app's own rule, and an app error's name the app, its
+ * client or a tool, so neither blames the provider.
+ */
 function stuckCause(facts: Extract<OutageFacts, { kind: "provider-stuck" }>): string {
   const since = new Date(facts.since).toISOString();
   if (facts.replyRefused?.conversation)
@@ -614,6 +664,9 @@ function stuckCause(facts: Extract<OutageFacts, { kind: "provider-stuck" }>): st
     // i18n-exempt: served to the first mate, never shown to a person
     return `on its custom connection: the app itself refused its model's reply by one rule, ${often}: ${facts.error}`;
   }
+  if (facts.beside)
+    // i18n-exempt: served to the first mate, never shown to a person
+    return `on ${BESIDE_PROVIDER}: its turn ended the same way ${facts.refusals} times in a row since ${since}: ${facts.error}.${keptOpenWords(facts.beside)}`;
   // i18n-exempt: served to the first mate, never shown to a person
   return `at its provider: the provider refused its request the same way ${facts.refusals} times in a row since ${since}: ${facts.error}.${serverReasonWords(facts.serverReason)}`;
 }
@@ -630,17 +683,23 @@ export const OUTAGE_WORDS: KindWords<OutageFacts> = {
       : ""),
   // i18n-exempt: served to the first mate, never shown to a person
   "outage-failed": (facts) =>
-    `[fm-op] ${facts.crewmate}'s turn on task ${facts.task.id} "${facts.task.title}" failed at the provider: ${facts.error}.${serverReasonWords(facts.serverReason)}${keptReportWords(facts.keptReport)}${sameAccountWords(facts.sameAccount)}${sameComputerWords(facts.sameComputer)} Nothing was set aside: the host keeps its guidance and retries it on its own, backing off to every 15 minutes, so do not resend it. ${facts.spentAllowance ? "Its plan's allowance ran out and comes back when it resets, so you will hear when it answers again, not while it waits." : "You will hear when it answers again, and if it is still failing in 15 minutes."} You can still steer or interrupt it.`,
+    facts.beside
+      ? `[fm-op] ${facts.crewmate}'s turn on task ${facts.task.id} "${facts.task.title}" ended on ${BESIDE_PROVIDER}: ${facts.error}.${keptReportWords(facts.keptReport)}${keptOpenWords(facts.beside)} The host keeps its guidance and sends it again on its own, backing off to every 15 minutes, so do not resend it. If it fails again, you will hear when it goes through, and if it is still failing in 15 minutes.${facts.beside.counted ? " The same error three times in a row stops the retry and asks you for the next step." : ""} You can still steer or interrupt it.`
+      : `[fm-op] ${facts.crewmate}'s turn on task ${facts.task.id} "${facts.task.title}" failed at the provider: ${facts.error}.${serverReasonWords(facts.serverReason)}${keptReportWords(facts.keptReport)}${sameAccountWords(facts.sameAccount)}${sameComputerWords(facts.sameComputer)} Nothing was set aside: the host keeps its guidance and retries it on its own, backing off to every 15 minutes, so do not resend it. ${facts.spentAllowance ? "Its plan's allowance ran out and comes back when it resets, so you will hear when it answers again, not while it waits." : "You will hear when it answers again, and if it is still failing in 15 minutes."} You can still steer or interrupt it.`,
+  // i18n-exempt: served to the first mate, never shown to a person
   "outage-still-down": (facts) =>
-    `[fm-op] ${facts.crewmate ?? `the crewmate on ${facts.key}`} on task ${facts.task.id} "${facts.task.title}" is still failing at the provider after ${Math.round(facts.downMs / 60_000)} minutes and ${facts.failures} tries. Its guidance is kept and retried every 15 minutes until the provider answers; nothing is lost. You can steer or interrupt it, or wait.`,
+    facts.beside
+      ? `[fm-op] ${facts.crewmate ?? `the crewmate on ${facts.key}`} on task ${facts.task.id} "${facts.task.title}" is still failing after ${Math.round(facts.downMs / 60_000)} minutes and ${facts.failures} tries, last on ${BESIDE_PROVIDER}. Its guidance is kept and retried every 15 minutes; nothing is lost. You can steer or interrupt it, or wait.`
+      : `[fm-op] ${facts.crewmate ?? `the crewmate on ${facts.key}`} on task ${facts.task.id} "${facts.task.title}" is still failing at the provider after ${Math.round(facts.downMs / 60_000)} minutes and ${facts.failures} tries. Its guidance is kept and retried every 15 minutes until the provider answers; nothing is lost. You can steer or interrupt it, or wait.`,
   // i18n-exempt: served to the first mate, never shown to a person
   "provider-stuck": (facts) =>
-    `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" is stuck ${stuckCause(facts)} The host stopped retrying and keeps its guidance; nothing is lost. Answer it one way: ${facts.replyRefused?.conversation ? "" : `${seatTool("steer_crewmate")} with new words; `}${seatTool("update_task")} task ${facts.key} unstick restart, to continue in a fresh conversation from its brief and record${facts.moveTo ? `; or ${seatTool("update_task")} task ${facts.key} unstick move, to move it to ${facts.moveTo}${facts.provider ? ` off ${facts.provider}` : ""}` : ""}. If the answer meets the same refusal, you hear at once. Until you answer it counts as idle.`,
+    `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" is stuck ${stuckCause(facts)} The host stopped retrying and keeps its guidance; nothing is lost. Answer it one way: ${facts.replyRefused?.conversation ? "" : `${seatTool("steer_crewmate")} with new words; `}${seatTool("update_task")} task ${facts.key} unstick restart, to continue in a fresh conversation from its brief and record${facts.moveTo ? `; or ${seatTool("update_task")} task ${facts.key} unstick move, to move it to ${facts.moveTo}${facts.provider ? ` off ${facts.provider}` : ""}` : ""}. If the answer meets the same ${facts.beside ? "error" : "refusal"}, you hear at once. Until you answer it counts as idle.`,
   // i18n-exempt: served to the first mate, never shown to a person
   "crash-held": (facts) =>
     `[fm-op] ${facts.crewmate ?? `The crewmate on ${facts.key}`} on task ${facts.task.id} "${facts.task.title}" is held: ${facts.computer ?? "the app"} ${CRASH_HELD_WORDS}, so its turn may be what takes it down, such as a build or test that uses up the computer's memory. The host stopped running that turn and keeps its guidance; nothing is lost, and the other crewmates carry on. Answer it one way: ${seatTool("steer_crewmate")} with new words that avoid what brought it down; ${seatTool("update_task")} task ${facts.key} unstick restart, to continue in a fresh conversation from its brief and record${facts.moveTo ? `; or ${seatTool("update_task")} task ${facts.key} unstick move, to move it to ${facts.moveTo}${facts.provider ? ` off ${facts.provider}` : ""}` : ""}. If ${facts.computer ?? "the app"} stops under its turn again before a turn ends, you hear again. Until you answer it counts as idle.`,
+  // i18n-exempt: served to the first mate, never shown to a person
   "outage-recovered": (facts) =>
-    `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" is answering again after ${facts.failures} failed tries at the provider; its guidance went through.`,
+    `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" is answering again after ${facts.failures} failed tries${facts.beside ? "" : " at the provider"}; its guidance went through.`,
   // i18n-exempt: served to the first mate, never shown to a person
   "connection-back": (facts) =>
     `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" reached the provider again from ${computerWords(facts.computer)}, so its lost connection is over.${

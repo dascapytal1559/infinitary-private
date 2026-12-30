@@ -1119,11 +1119,10 @@ export class IdleLadder {
       runtime.answeredAt > Math.max(runtime.failedAt ?? 0, outage.since)
     )
       return;
-    const crewmate = runtime?.crewmate;
     this.host.notifyOp(
       stillDownWake(
-        { ...record, ...(crewmate ? { crewmate } : {}) },
-        { since: outage.since, failures: outage.failures },
+        { ...record, ...(runtime?.crewmate ? { crewmate: runtime.crewmate } : {}) },
+        { since: outage.since, failures: outage.failures, typed: failure?.typed },
         now,
       ),
       "agent",
@@ -1151,7 +1150,8 @@ export class IdleLadder {
         data: { feedLine: true, feedOnce: providerOutageFold(since) },
       });
     if (failures < 2 || spokenFor) return;
-    this.host.notifyOp(recoveredWake(task, failures), "agent", task.id);
+    const typed = this.host.tasks.turns.lastFailure(task.id)?.typed;
+    this.host.notifyOp(recoveredWake(task, failures, typed), "agent", task.id);
   }
 
   /**

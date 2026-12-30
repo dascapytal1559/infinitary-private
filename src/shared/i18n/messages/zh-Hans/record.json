@@ -465,6 +465,7 @@
   },
   "recordNoteCrewRequestLimited": "已代船员答复 {tool}：{waited} 内没有进展；它的最后一步：{step}",
   "recordNoteCrewRestartedAfterCrashes": "大副在新对话中重新开始了它，因为在它的这一轮运行时应用连续两次意外停止；之前的对话已保留",
+  "recordNoteCrewRestartedAfterErrors": "大副在新对话中重新开始了它，因为它的轮次一直以同样的错误结束；之前的对话已保留",
   "recordNoteCrewRestartedAfterRefusals": "大副在新对话中重新开始了它，因为在之前的对话中再试一次很可能还会被拒绝；之前的对话已保留",
   "recordNoteCrewRuleNotesDropped": "此任务所服务的自动化已被删除，因此它汇报的笔记没有保留",
   "recordNoteCrewRuleNotesSaved": "已保存自动化“{rule}”的笔记（版本 {version}）",

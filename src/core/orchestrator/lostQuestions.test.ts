@@ -13,6 +13,7 @@ import { dropReviewKeys } from "@shared/recordDrop";
 import { type IntegrationAsk, WRITE_ASK_CAP } from "@shared/writeAsk";
 import { describe, expect, it } from "vitest";
 import {
+  failAfterMerge,
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
@@ -85,15 +86,15 @@ async function asking() {
 }
 
 describe("a close that takes an unanswered question down", () => {
-  it("names it in the first mate's notice of a failed task", async () => {
+  it("names it in the first mate's notice of an error after the task's change merged", async () => {
     const h = await asking();
     await h.supervisor.steer.steerCrewmate(h.taskId, "Check the charts once more.");
     await tick();
-    h.crewmate.failPrompt("the model's connection ended");
+    failAfterMerge(h.crewmate, h.tasks, h.taskId);
     await tick();
 
-    expect(h.tasks.get(h.taskId)).toMatchObject({ status: "dropped", closedReason: "failed" });
-    const notice = h.ops.filter((line) => line.includes("failed: the model's connection ended"));
+    expect(h.tasks.get(h.taskId)).toMatchObject({ status: "done", closedReason: "merged" });
+    const notice = h.ops.filter((line) => line.includes("failed after its change merged"));
     expect(notice).toHaveLength(1);
     expect(notice[0]).toContain(told(h.cardId));
     expect(activity(h.tasks, h.taskId)).toEqual([LINE]);

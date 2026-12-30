@@ -12,6 +12,7 @@ import {
 } from "@shared/i18n/said";
 import { slotSchema } from "@shared/modelSlots";
 import {
+  besideProvider,
   crewProblemSaid,
   failureRetryOf,
   retriedProblemLine,
@@ -152,7 +153,7 @@ export function taskFeedLine(record: FeedSubject, event: TaskEvent): FeedLine | 
       // A fact fills a blank one level deep, so the line it closes holds words.
       const reason = text(data.serverReason);
       if (retry) {
-        const line = retriedProblemLine(words, retry);
+        const line = retriedProblemLine(words, retry, besideProvider(typed));
         if (reason) fact = said("feedServerReason", { line, reason });
         else written = line;
       } else if (reason) {

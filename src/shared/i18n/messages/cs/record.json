@@ -516,6 +516,7 @@
   },
   "recordNoteCrewRequestLimited": "za člena posádky odpověděl na {tool} po {waited} bez postupu; jeho poslední krok: {step}",
   "recordNoteCrewRestartedAfterCrashes": "první důstojník ho restartoval v nové konverzaci, protože se aplikace během jeho kola dvakrát po sobě neočekávaně ukončila; ta dřívější zůstává uložena",
+  "recordNoteCrewRestartedAfterErrors": "první důstojník ho restartoval v nové konverzaci, protože jeho kola opakovaně končila stejnou chybou; ta dřívější zůstává uložena",
   "recordNoteCrewRestartedAfterRefusals": "první důstojník ho restartoval v nové konverzaci, protože další pokus v té dřívější by byl nejspíš znovu odmítnut; ta dřívější zůstává uložena",
   "recordNoteCrewRuleNotesDropped": "Automatizace, které tento úkol sloužil, byla smazána, takže poznámky, které úkol ohlásil, nebyly zachovány",
   "recordNoteCrewRuleNotesSaved": "Uloženy poznámky automatizace „{rule}“ (verze {version})",

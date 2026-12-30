@@ -237,6 +237,8 @@ export const placedStateSchema = z.object({
   personal: personalVersionSchema.optional(),
   /** What the conversation opened without of the working copy's own files (`project-files-skipped.md`). */
   skippedProjectFiles: z.array(skippedProjectFileSchema).optional(),
+  /** The labels of the task's registered stops there, oldest first (`registered-stops.md`). */
+  stops: z.array(z.string()).optional(),
 });
 export type PlacedState = z.infer<typeof placedStateSchema>;
 
@@ -509,6 +511,11 @@ export const placedEventSchema = z.union([
        * task's project out of its Use on, so its home lets it go (`account-use-on.md`).
        */
       leftOut: z.literal(true).optional(),
+      /**
+       * A failed turn whose client the computer had no room to start
+       * (`ClientStartShortage`), by the system's code (`start-shortage.md`).
+       */
+      startShortage: z.string().optional(),
       undelivered: z.array(z.string()),
       promptUnread: z.literal(true).optional(),
       orderId: workOrderIdSchema.optional(),

@@ -516,6 +516,7 @@
   },
   "recordNoteCrewRequestLimited": "na wywołanie {tool} odpowiedziano członkowi załogi po {waited} bez postępu; ostatni krok: {step}",
   "recordNoteCrewRestartedAfterCrashes": "pierwszy oficer uruchomił je ponownie w nowej rozmowie, bo aplikacja dwukrotnie z rzędu nieoczekiwanie zatrzymała się w trakcie jego tury; wcześniejsza rozmowa zostaje zachowana",
+  "recordNoteCrewRestartedAfterErrors": "pierwszy oficer uruchomił je ponownie w nowej rozmowie, bo jego tury wciąż kończyły się tym samym błędem; wcześniejsza rozmowa zostaje zachowana",
   "recordNoteCrewRestartedAfterRefusals": "pierwszy oficer uruchomił je ponownie w nowej rozmowie, bo kolejna próba we wcześniejszej prawdopodobnie znów zostałaby odrzucona; wcześniejsza rozmowa zostaje zachowana",
   "recordNoteCrewRuleNotesDropped": "Automatyzację, której służyło to zadanie, usunięto, więc zgłoszonych przez nie notatek nie zachowano",
   "recordNoteCrewRuleNotesSaved": "Zapisano notatki automatyzacji „{rule}” (wersja {version})",

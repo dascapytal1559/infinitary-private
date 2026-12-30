@@ -1,11 +1,12 @@
 import { join } from "node:path";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import type { StubApi } from "../../../tests/helpers/anthropicDialect";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { piContractModels, piContractWorld } from "../../../tests/helpers/piContractWorld";
 import {
+  CONTRACT_INSTRUCTION,
   CONTRACT_TOOL,
   CONTRACT_TOOL_RESULT,
   describeSessionContract,
@@ -31,14 +32,17 @@ afterAll(async () => {
   await api.close();
 });
 
-async function world() {
+async function runtimeOnStub() {
   const modelsPath = piContractModels(api);
-  const runtime = await ModelRuntime.create({
+  return ModelRuntime.create({
     authPath: join(modelsPath, "..", "auth.json"),
     modelsPath,
     allowModelNetwork: false,
   });
-  return piContractWorld(api, runtime);
+}
+
+async function world() {
+  return piContractWorld(api, await runtimeOnStub());
 }
 
 describeSessionContract({
@@ -123,5 +127,41 @@ it("keeps a callback's late result in the saved conversation after close", async
   } finally {
     reopened.dispose();
     await reopened.closed();
+  }
+});
+
+// INF-1325's goal, point 5: Pi runs in the app, so it has no client to stop;
+// an error of the app's own under a turn leaves the session taking the next.
+it("carries its conversation on after the app's own error ended a turn", async () => {
+  const runtime = await runtimeOnStub();
+  const fixture = await piContractWorld(api, runtime);
+  fixture.answer({ text: "left" });
+  const session = await fixture.factory.open(
+    codingSpec({
+      binding: fixture.binding,
+      cwd: fixture.homeDir,
+      owner: "app-error",
+      instructions: CONTRACT_INSTRUCTION,
+      recordDir: fixture.paths.firstmateSessionsDir,
+      model: fixture.model,
+      tools: [],
+    }),
+  );
+  try {
+    await session.prompt("Remember the word cobalt.");
+    const conversation = session.resume();
+    const auth = vi.spyOn(runtime, "hasConfiguredAuth").mockImplementationOnce(() => {
+      throw new Error("Kept transcripts exceed 1 MB in this report.");
+    });
+    await expect(session.prompt("Which way?")).rejects.toThrow("Kept transcripts exceed 1 MB");
+    auth.mockRestore();
+    expect(session.isStreaming()).toBe(false);
+    await session.prompt("And now?");
+    expect(session.resume()).toEqual(conversation);
+    expect(fixture.served().at(-1)?.said).toContain("cobalt");
+    expect(fixture.served().at(-1)?.said).toContain("And now?");
+  } finally {
+    session.dispose();
+    await session.closed();
   }
 });

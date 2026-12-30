@@ -71,6 +71,7 @@ function oneComputer(options: { takesRepoless?: boolean } = {}) {
     served: async () => undefined,
     accountOf: () => undefined,
     cutOffOf: () => undefined,
+    folders: () => undefined,
   } as unknown as CrewMachines;
   return { machines, reach };
 }
@@ -302,6 +303,7 @@ describe("where a task runs", () => {
     crewmate.finishPrompt();
     await tick();
     expect(running()).toBe(false);
+    expect(tasks.get(taskId)?.status).toBe("active");
   });
 
   it("refuses a task's own Runs on for closed work, a project the record lacks, and Automatic without a project", () => {

@@ -1,7 +1,7 @@
 /**
- * #1112: an independent review that passed but stays open, here because its
- * passing report asked the first mate something, is closed or discarded by
- * the first mate; its working copy started on the builder's commit, which is
+ * #1112: an independent review that passed but stays open, here to read the
+ * live proof its builder still owes, is closed or discarded by the first
+ * mate; its working copy started on the builder's commit, which is
  * the builder's work. Each case goes through the real CrewSupervisor on real
  * git, with the workspace wired as the app wires it; the rule over every
  * combination of commits and computers is reviewCopy.bounded.test.ts's.
@@ -22,6 +22,8 @@ import {
   typedReview,
 } from "../../../tests/helpers/crewHarness";
 import { closedCopiesParked, gitRepo } from "../../../tests/helpers/crewHarnessGit";
+import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -49,7 +51,7 @@ function commitFile(dir: string, file: string, text: string, message: string) {
   git(dir, "commit", "-q", "-m", message);
 }
 
-/** A builder with one commit and its review, which passed and asked the first mate something. */
+/** A builder with one commit and planned live proof, and its review, which passed and waits to read that proof. */
 async function passedReview(repo: { dir: string; name: string }, ownCommit: boolean) {
   const [builder, reviewer] = [fakeCrewmate(), fakeCrewmate()];
   const h = setup(builder, { realWorkspace: true, crewmates: [reviewer] });
@@ -66,6 +68,8 @@ async function passedReview(repo: { dir: string; name: string }, ownCommit: bool
   if (!builderCopy) throw new Error(`${taskId} has no working copy yet.`);
   commitFile(builderCopy, "meter.ts", 'export const unit = "kWh";\n', "fix: read the unit");
   await reportTurn(builder, taskId, "Intent: fix the unit. What changed: meter.ts. Risk: low.");
+  const planned = noSurfaceProof(git(builderCopy, "rev-parse", "HEAD"));
+  seedDelivery(h.tasks, taskId, { liveValidation: { ...planned, runs: [], reviews: [] } });
   const { taskId: reviewId } = await h.supervisor.intake.commission({
     title: "Review",
     intent: intentOf("Fix the meter's unit."),
@@ -81,8 +85,9 @@ async function passedReview(repo: { dir: string; name: string }, ownCommit: bool
     validation: typedReview(h.tasks, reviewId, {
       code: "clear",
       risk: { level: "low", why: "one line." },
+      verdict: "inconclusive",
+      reason: "Proof runs after the code passes.",
     }),
-    needsFirstmate: "The pass is in; please also look at the header.",
   });
   await endTurn(reviewer, reviewId, "The code is clean.");
   await vi.waitFor(() => expect(h.supervisor.sessions.conversationBusy(reviewId)).toBe(false));

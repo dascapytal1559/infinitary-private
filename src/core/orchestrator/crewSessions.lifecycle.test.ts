@@ -30,105 +30,96 @@ import { renderWake } from "./wakes";
 fakeCrewTimersEachTest();
 
 describe("CrewSupervisor", () => {
-  it.each(["cancelled", "failed"] as const)(
-    "retires every open card on a %s task without presenting deferred work",
-    async (reason) => {
-      const crewmate = fakeCrewmate();
-      const { supervisor, cards, specs, tasks, cardStore, repos, workspace } = setup(crewmate);
-      const { taskId } = await supervisor.intake.commission({
-        title: "Retire the choices",
-        intent: intentOf("do the work"),
-      });
-      await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
-      const decision = {
-        title: "Choose a course",
-        body: "<p>Inspect the port hatch first.</p><p>It is closest; starboard takes longer.</p>",
-        actions: [
-          { id: "port", label: "Port", default: true },
-          { id: "starboard", label: "Starboard" },
-        ],
-      };
-      const emit = (id: string, extra = {}) => specs[0]?.onCard?.({ ...decision, id, ...extra });
-      await emit("ready");
-      await emit("answer");
-      await emit("note", { actions: [] });
-      specs[0]?.onReport?.("The choices are ready; the inspection continues.");
+  it("retires every open card on a cancelled task without presenting deferred work", async () => {
+    const crewmate = fakeCrewmate();
+    const { supervisor, cards, specs, tasks, cardStore, repos, workspace } = setup(crewmate);
+    const { taskId } = await supervisor.intake.commission({
+      title: "Retire the choices",
+      intent: intentOf("do the work"),
+    });
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
+    const decision = {
+      title: "Choose a course",
+      body: "<p>Inspect the port hatch first.</p><p>It is closest; starboard takes longer.</p>",
+      actions: [
+        { id: "port", label: "Port", default: true },
+        { id: "starboard", label: "Starboard" },
+      ],
+    };
+    const emit = (id: string, extra = {}) => specs[0]?.onCard?.({ ...decision, id, ...extra });
+    await emit("ready");
+    await emit("answer");
+    await emit("note", { actions: [] });
+    specs[0]?.onReport?.("The choices are ready; the inspection continues.");
+    await tick();
+    const ids = ["ready", "answer", "note"].map((id) => `card-${taskId}-${id}`);
+    await supervisor.cardActions.replyToCard(ids[1] as string, "Check the hinge first.");
+    // An unreleased revision keeps the previous offer on the stage.
+    await emit("ready", {
+      body: "<p>Inspect the port hatch first.</p><p>Its hinge needs checking.</p>",
+    });
+    await emit("hidden");
+    ids.push(`card-${taskId}-hidden`);
+    ids.push(supervisor.addFirstmateCard({ ...decision, taskId }));
+    supervisor.cards.hostCards.addAuthDecisionCard("task-sign-in", "crewmate 1", "Sign in again.", {
+      taskId,
+    });
+    ids.push("task-sign-in");
+    const other = supervisor.addFirstmateCard({ ...decision, title: "Another task's choice" });
+    await tick();
+    expect(supervisor.cards.snapshot().find((card) => card.id === ids[1])?.awaiting).toBe("answer");
+    expect(supervisor.cards.snapshot().find((card) => card.id === ids[3])?.awaiting).toBe(
+      "close-out",
+    );
+    expect(cardStore.history(ids[0] as string)).toHaveLength(1);
+    const raisedBefore = tasks.timeline(taskId).filter((event) => event.kind === "card_raised");
+    const protocol = new TaskProtocol({
+      tasks,
+      repos,
+      cards: {
+        listOpen: () => cardStore.listOpen(),
+        snapshot: () => supervisor.cards.snapshot(),
+      },
+      broadcastEvent: () => {},
+      emit: () => {},
+    });
+    try {
+      expect(protocol.detail(taskId).waitingCardId).not.toBeNull();
+      await supervisor.sessions.interruptCrewmate(taskId, "cancel");
+      crewmate.failPrompt("aborted");
       await tick();
-      const ids = ["ready", "answer", "note"].map((id) => `card-${taskId}-${id}`);
-      await supervisor.cardActions.replyToCard(ids[1] as string, "Check the hinge first.");
-      // An unreleased revision keeps the previous offer on the stage.
-      await emit("ready", {
-        body: "<p>Inspect the port hatch first.</p><p>Its hinge needs checking.</p>",
+      expect(tasks.get(taskId)).toMatchObject({
+        status: "dropped",
+        closedReason: "cancelled",
+        gate: null,
       });
-      await emit("hidden");
-      ids.push(`card-${taskId}-hidden`);
-      ids.push(supervisor.addFirstmateCard({ ...decision, taskId }));
-      supervisor.cards.hostCards.addAuthDecisionCard(
-        "task-sign-in",
-        "crewmate 1",
-        "Sign in again.",
-        {
-          taskId,
-        },
-      );
-      ids.push("task-sign-in");
-      const other = supervisor.addFirstmateCard({ ...decision, title: "Another task's choice" });
-      await tick();
-      expect(supervisor.cards.snapshot().find((card) => card.id === ids[1])?.awaiting).toBe(
-        "answer",
-      );
-      expect(supervisor.cards.snapshot().find((card) => card.id === ids[3])?.awaiting).toBe(
-        "close-out",
-      );
-      expect(cardStore.history(ids[0] as string)).toHaveLength(1);
-      const raisedBefore = tasks.timeline(taskId).filter((event) => event.kind === "card_raised");
-      const protocol = new TaskProtocol({
-        tasks,
-        repos,
-        cards: {
-          listOpen: () => cardStore.listOpen(),
-          snapshot: () => supervisor.cards.snapshot(),
-        },
-        broadcastEvent: () => {},
-        emit: () => {},
+      expect(protocol.detail(taskId)).toMatchObject({
+        waitingCardId: null,
+        flags: { needsYou: false },
       });
-      try {
-        expect(protocol.detail(taskId).waitingCardId).not.toBeNull();
-        if (reason === "cancelled") await supervisor.sessions.interruptCrewmate(taskId, "cancel");
-        crewmate.failPrompt(reason === "cancelled" ? "aborted" : "The client exited.");
-        await tick();
-        expect(tasks.get(taskId)).toMatchObject({
-          status: "dropped",
-          closedReason: reason,
-          gate: null,
-        });
-        expect(protocol.detail(taskId)).toMatchObject({
-          waitingCardId: null,
-          flags: { needsYou: false },
-        });
-        expect(cards().map((card) => card.id)).toEqual([other]);
-        expect(cardStore.listOpen().map((card) => card.id)).toEqual([other]);
-        for (const id of ids) {
-          expect(cardStore.get(id)).toBeDefined();
-          expect(cardStore.chosenAction(id)).toBe(reason);
-          expect(cardStore.observations(id).filter((entry) => entry.kind === "exit")).toMatchObject(
-            [{ actor: "host", payload: { reason: "task-retired", note: reason } }],
-          );
-          expect(supervisor.cardActions.act(id, "port")).toEqual({});
-        }
-        expect(cardStore.history(ids[0] as string)).toHaveLength(1);
-        expect(cardStore.messages(ids[1] as string).at(-1)?.text).toBe("Check the hinge first.");
-        expect(tasks.timeline(taskId).filter((event) => event.kind === "card_raised")).toEqual(
-          raisedBefore,
-        );
-        expect(workspace.removeTaskWorktree).toHaveBeenCalled();
-      } finally {
-        protocol.dispose();
+      expect(cards().map((card) => card.id)).toEqual([other]);
+      expect(cardStore.listOpen().map((card) => card.id)).toEqual([other]);
+      for (const id of ids) {
+        expect(cardStore.get(id)).toBeDefined();
+        expect(cardStore.chosenAction(id)).toBe("cancelled");
+        expect(cardStore.observations(id).filter((entry) => entry.kind === "exit")).toMatchObject([
+          { actor: "host", payload: { reason: "task-retired", note: "cancelled" } },
+        ]);
+        expect(supervisor.cardActions.act(id, "port")).toEqual({});
       }
-    },
-  );
+      expect(cardStore.history(ids[0] as string)).toHaveLength(1);
+      expect(cardStore.messages(ids[1] as string).at(-1)?.text).toBe("Check the hinge first.");
+      expect(tasks.timeline(taskId).filter((event) => event.kind === "card_raised")).toEqual(
+        raisedBefore,
+      );
+      expect(workspace.removeTaskWorktree).toHaveBeenCalled();
+    } finally {
+      protocol.dispose();
+    }
+  });
 
-  it.each(["provider failure", "interruption"] as const)(
+  // An app error keeps the task open (INF-1325), so its cards stay too.
+  it.each(["provider failure", "app error", "interruption"] as const)(
     "keeps cards on a resumable %s rather than treating it as terminal",
     async (boundary) => {
       const crewmate = fakeCrewmate();
@@ -150,6 +141,8 @@ describe("CrewSupervisor", () => {
       if (boundary === "interruption") {
         await supervisor.sessions.interruptCrewmate(taskId, "interrupt");
         crewmate.failPrompt("aborted");
+      } else if (boundary === "app error") {
+        crewmate.failPrompt("The client exited.");
       } else {
         crewmate.emit({ type: "turn_failed", taskId, error: "Provider unavailable." });
         crewmate.finishPrompt();

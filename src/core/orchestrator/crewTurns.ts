@@ -5,9 +5,11 @@ import type { TurnImage } from "@shared/cards";
 import { reportSummary } from "@shared/feed";
 import { englishOf, said, saidLine } from "@shared/i18n/said";
 import {
+  appErrorWords,
   isConnectionFailure,
   isProviderRefusal,
   isSpentAllowance,
+  namesProvider,
   refusalWords,
   type TypedFailure,
   turnRefusalWords,
@@ -65,9 +67,11 @@ import {
 } from "./promptContext";
 import { closingWords } from "./readerData";
 import { refusalsToStop } from "./refusalsToStop";
+import { registeredStops } from "./registeredStops";
 import { implausibleReport } from "./reportPlausibility";
 import type { ReportSortResult } from "./reportSort";
 import { filedFacts, ReportSorting } from "./reportSorting";
+import { mergedClose } from "./taskClose";
 import { refusedUnread, type ToldPrompt, tellAgain } from "./unreadPrompt";
 import { approvalLeftOut, boundLeftOut, endTurnLeftOut, releaseLeftOut } from "./useOnHold";
 import {
@@ -492,10 +496,28 @@ export class CrewTurns {
         // as one reported mid-turn. Neither closes the task or its working copy.
         task.lastTurnError ??= message;
         this.turnComplete(task);
-      } else {
+      } else if (this.closesOnFailure(task)) {
         this.core.sessions.finish(task, "failed", message);
+      } else {
+        // The app, its client or a tool failed and nobody decided the task's
+        // end, so only the turn ends: a close would run its stops and remove
+        // its temporary folder and working copy under live work.
+        if (task.lastTurnError === undefined) {
+          task.lastTurnError = message;
+          task.lastTurnThrown = true;
+        }
+        this.turnComplete(task);
       }
     }
+  }
+
+  /**
+   * Whether a turn's thrown error ends its task: its change has merged, so it
+   * closes as that merge (#574), or another close already ended the record.
+   */
+  private closesOnFailure(task: TaskRuntime): boolean {
+    const record = this.core.options.tasks.get(task.id);
+    return !record || TaskService.isClosed(record) || mergedClose(record) !== undefined;
   }
 
   /** Reset every per-turn buffer before either host- or provider-initiated work. */
@@ -512,6 +534,7 @@ export class CrewTurns {
     task.lastTurnContextOverflow = undefined;
     task.lastTurnTooLong = undefined;
     task.lastTurnStartShortage = undefined;
+    task.lastTurnThrown = undefined;
     task.lastTurnRefused = undefined;
     task.lastTurnServerReason = undefined;
     task.lastTurnReplyRefused = undefined;
@@ -819,6 +842,7 @@ export class CrewTurns {
     promptUnread?: boolean,
     leftOut?: boolean,
     cut?: { unexpected: boolean },
+    startShortage?: true,
   ): void {
     if (task.turn.stage !== "continuation" || this.core.tasks.get(task.id) !== task) return;
     // A stop or crash of the computer that ran it cut it, as the home's own
@@ -839,6 +863,9 @@ export class CrewTurns {
     if (error && !task.lastTurnError) {
       task.lastTurnError = error;
       task.lastTurnCutOff = cutOff;
+      // No `turn_failed` told it, so its session or client stopped it.
+      if (startShortage) task.lastTurnStartShortage = true;
+      else if (!cutOff) task.lastTurnThrown = true;
     }
     if (unheard) this.core.options.tasks.note(task.id, UNHEARD_END_SAID, { news: true });
     const interrupted = task.turn.takeStop() || unheard === true;
@@ -938,7 +965,7 @@ export class CrewTurns {
     // failing in this one again (`contextSpent`).
     const overflowed = providerError !== undefined && task.lastTurnContextOverflow === true;
     const tooLong = providerError !== undefined ? task.lastTurnTooLong : undefined;
-    // The words the stuck count compares a refusal by: the backend's typed
+    // The words the stuck count compares: an app error's own, the backend's typed
     // refusal of the conversation, whose words name a fresh message each
     // time, else a request refused as malformed, read from its words.
     const modelRefused = providerError !== undefined ? task.lastTurnRefused : undefined;
@@ -946,20 +973,31 @@ export class CrewTurns {
     const serverReason = providerError !== undefined ? task.lastTurnServerReason : undefined;
     const startShortage = providerError !== undefined ? task.lastTurnStartShortage : undefined;
     const replyRefused = providerError !== undefined ? task.lastTurnReplyRefused : undefined;
+    const appError =
+      providerError !== undefined &&
+      task.lastTurnThrown === true &&
+      !startShortage &&
+      !disconnecting &&
+      !tooLong &&
+      !namesProvider(providerError) &&
+      !isSignInFailure(task.session?.controlProfile, providerError);
     const refusal =
       providerError === undefined || disconnecting || startShortage
         ? undefined
-        : turnRefusalWords(providerError, {
-            refused: modelRefused,
-            bypassWithheld,
-            serverReason,
-            replyRefused,
-          });
+        : appError
+          ? appErrorWords(providerError)
+          : turnRefusalWords(providerError, {
+              refused: modelRefused,
+              bypassWithheld,
+              serverReason,
+              replyRefused,
+            });
     task.lastTurnError = undefined;
     task.lastTurnCutOff = undefined;
     task.lastTurnContextOverflow = undefined;
     task.lastTurnTooLong = undefined;
     task.lastTurnStartShortage = undefined;
+    task.lastTurnThrown = undefined;
     task.lastTurnRefused = undefined;
     task.lastTurnServerReason = undefined;
     task.lastTurnReplyRefused = undefined;
@@ -1101,10 +1139,10 @@ export class CrewTurns {
       return;
     }
     const consumed = inFlight.filter((id) => !unread.has(id));
-    // The same provider refusal three times in a row makes the lane stuck
-    // at its provider (docs/inbox.md, "Stuck at its provider"): only a plain
-    // provider failure counts, never a sign-in, a cut-off or a full
-    // conversation, each of which has its own way back.
+    // The same provider refusal or app error three times in a row stops the
+    // lane's retry (docs/inbox.md, "Stuck at its provider" and "An app
+    // error"): never a sign-in, a cut-off, a full conversation or a start
+    // the computer had no room for, each of which has its own way back.
     let released: { failures: number; refusals: number } | undefined;
     // Only the honest retry below keeps a row held; every other end lets it go.
     if (recoverContext || overflowed || !providerError || signInFailure || tooLong)
@@ -1231,6 +1269,7 @@ export class CrewTurns {
       const on = account ?? ran.provider;
       if (
         refusal !== undefined &&
+        !appError &&
         !modelRefused &&
         !bypassWithheld &&
         !replyRefused?.conversation &&
@@ -1297,6 +1336,7 @@ export class CrewTurns {
         if (overflowed) typed = { ...typed, contextOverflow: true };
         // So is a client the system had no room to start, whatever words the client library used.
         if (startShortage) typed = { ...typed, startShortage: true };
+        if (appError) typed = { ...typed, appError: true };
         tasks.turns.recordTurnFailure(
           task.id,
           turnError,
@@ -1455,6 +1495,9 @@ export class CrewTurns {
             spentAllowance:
               recorded !== undefined && isSpentAllowance(recorded.error, recorded.typed),
             ...(sameComputer ? { sameComputer } : {}),
+            ...(appError || startShortage
+              ? { beside: { ...registeredStops(this.core, task), counted: appError } }
+              : {}),
           })
         : {
             facts: {
@@ -1494,7 +1537,7 @@ export class CrewTurns {
           error,
           retry?.since ?? this.core.now(),
           released?.refusals ?? 0,
-          { serverReason, replyRefused },
+          { serverReason, replyRefused, appError },
         );
       } else if (
         (computerOutage ? computerOutage.first : firstFailure) &&
