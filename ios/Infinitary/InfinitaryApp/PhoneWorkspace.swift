@@ -108,6 +108,21 @@ extension EnvironmentValues {
     /// Home shows a card, the computer's or a panel's own, which a maximized card needs; with none the split shows.
     var cardShown = false
     var cardWidth: String?
+    /// Do not disturb: the one card being read, alone with the message box (docs/ios.md, "Do not disturb"). `PhoneCards`
+    /// begins it, since it knows the row, each time `quietAsks` counts a press.
+    var doNotDisturb: PhoneDoNotDisturb? {
+        didSet { if (oldValue == nil) != (doNotDisturb == nil) { quietTurned = CACurrentMediaTime() } }
+    }
+    private(set) var quietAsks = 0
+    func toggleDoNotDisturb() { if doNotDisturb == nil { quietAsks += 1 } else { leaveDoNotDisturb() } }
+    func leaveDoNotDisturb() {
+        guard doNotDisturb != nil else { return }
+        doNotDisturb = nil
+        // Everything the reading stepped aside comes back in the same step.
+        chrome { $0.show() }
+    }
+    /// The top bar goes and comes back at once with do not disturb: the card keeps its offset, not its words' place.
+    @ObservationIgnored private var quietTurned: CFTimeInterval = 0
     /// INF-10660: a held Swipe to decide throw's reason, which the top bar shows in the tab strip's place.
     var swipeReason: PhoneSwipeReasonShown?
     /// How far that reason's pill has faded in; only the pill and the tab strip's fade read it.
@@ -301,7 +316,7 @@ extension EnvironmentValues {
     func homeTopChanged(_ top: CGFloat, windowTop: CGFloat) {
         // A turn or a new window moves the window's own top too: that is a new layout, not the bar moving, and the card
         // keeps its offset.
-        if let old = homeTop, old != top, besideRow, self.windowTop == windowTop {
+        if let old = homeTop, old != top, besideRow, self.windowTop == windowTop, CACurrentMediaTime() - quietTurned > 0.5 {
             topShift = PhoneTopShift(count: topShift.count + 1, by: top - old)
         }
         homeTop = top; self.windowTop = windowTop
@@ -508,8 +523,11 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
     private var composerUnderPanel: Bool { PhoneLayout.composerUnderPanel(pages, width: viewport.width, folds: folds) }
     /// The captain's Maximize card: the shown card takes Home's room while the panel and the message box step aside.
     private var maximized: Bool {
-        PhoneLayout.maximized(pages, chosen: appearance?.cardMaximized ?? false, cardShown: messageContext.cardShown)
+        !quiet && PhoneLayout.maximized(pages, chosen: appearance?.cardMaximized ?? false, cardShown: messageContext.cardShown)
     }
+    /// Do not disturb shows: the shown card and the message box are all there is, the bar, the lines under it and the side
+    /// panel out of sight and still running.
+    private var quiet: Bool { messageContext.doNotDisturb != nil && shown == .home }
     /// Only the flat split poses get the Duo default. A half-folded device keeps its two pages.
     private var openDuo: Bool {
         guard window.active.isEmpty else { return false }
@@ -521,6 +539,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
     }
     private var panelsFolded: Bool {
         guard messageContext.cardShown else { return false }
+        if quiet { return true }
         if openDuo {
             // Showing panels is a lasting choice. Only the automatic fold waits for the panel keyboard.
             return appearance?.duoPanelsShown != true && !(messageContext.keyboardUp && messageContext.panelFieldFocused)
@@ -549,7 +568,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
     }
     /// The top bar steps aside: on Home while a card is read, on Panels while a panel is read.
     private var barStepsAside: Bool {
-        (shown == .home && messageContext.chromeBarHidden) || (shown == .panels && messageContext.panelsBarHidden)
+        quiet || (shown == .home && messageContext.chromeBarHidden) || (shown == .panels && messageContext.panelsBarHidden)
     }
     /// INF-13746, INF-6926: on an iPhone on its side the keyboard and WebKit's form bar above it leave about 23 points
     /// under the bar; keeping 8 of them under the card left a text box in its body, or in a panel's own card, less room
@@ -571,7 +590,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         shown != .home || maximized || pages.homeWaits || (messageContext.composerAside && !phoneOnItsSide(verticalSize))
     }
     private var offersPanelToggle: Bool {
-        shown == .home && openDuo && messageContext.cardShown && !messageContext.keyboardUp && !maximized
+        shown == .home && openDuo && messageContext.cardShown && !messageContext.keyboardUp && !maximized && !quiet
     }
     private var canTakeWorkspaceKeys: Bool {
         scenePhase == .active && messageContext.taskID == nil
@@ -762,7 +781,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
                                        canChange: session.canChange))
         .onChange(of: session.projectFocus, initial: true) { _, focus in messageContext.projectFocus = focus; panels.focus = focus }
         // The message box is Home's alone, so a keyboard typing into it closes with the tab it leaves.
-        .onChange(of: shown) { _, tab in if tab != .home { dismissPhoneKeyboard() } }
+        .onChange(of: shown) { _, tab in if tab != .home { dismissPhoneKeyboard(); messageContext.leaveDoNotDisturb() } }
         .onPhoneKeyboard { up in messageContext.keyboardUp = up }
         .modifier(PhoneChromeSignals(session: session, context: messageContext, shown: shown, besideRow: besideRow,
                                      barStepsAside: barStepsAside,
@@ -869,6 +888,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
     /// A card's task key or a panel's pointing opens the record in the sidebar, so a maximized card gives the split back
     /// for the record to show, as the Mac restores a card for the main message.
     private func restoreCard() {
+        messageContext.leaveDoNotDisturb()
         if maximized { appearance?.cardMaximized = false }
         if openDuo && panelsFolded { appearance?.duoPanelsShown = true }
     }
@@ -903,9 +923,11 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
                             PhoneOtherCallChip(other: other, session: session).padding(.bottom, PhoneTheme.space2)
                         }
                     }
-                    reachLine(tab)
-                    // INF-2820 piece 2: the focused project's row, under the reach line, across the sidebar and the stage.
-                    PhoneFocusRow(session: session).background(tab == .home ? .clear : PhoneTheme.background)
+                    if !(quiet && tab == .home) {
+                        reachLine(tab)
+                        // INF-2820 piece 2: the focused project's row, under the reach line, across the sidebar and the stage.
+                        PhoneFocusRow(session: session).background(tab == .home ? .clear : PhoneTheme.background)
+                    }
                 } }
             }
             // INF-1208's direction C: the tab controller asks the shown tab about the bar, so each tab asks for one row.
@@ -930,7 +952,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         // off the fold by arithmetic as it places them.
         PhonePagesLayout(pages: pages, composerUnderPanel: composerUnderPanel, composerOnTop: composerOnTop, maximized: maximized,
                          folds: heeded(room).folds, panelsFolded: panelsFolded, openDuo: openDuo,
-                         cardWidth: openDuo && !wide ? nil : PhoneLayout.readingWidth(messageContext.cardWidth),
+                         cardWidth: quiet || (openDuo && !wide) ? nil : PhoneLayout.readingWidth(messageContext.cardWidth),
                          besideRow: besideRow && !messageContext.composerFocused, call: session.call.onAnywhere,
                          chromeHidden: besideRow && messageContext.chromeHidden, chromeRide: messageContext.chromeRide,
                          chromeSpan: messageContext.chromeSpan, slides: !reduceMotion) {
@@ -1115,7 +1137,7 @@ private struct PhoneNoticed: ViewModifier {
                     .task(id: change.id) { session.noticeShown(change) }
                     .padding(.top, PhoneTheme.space2).padding(.horizontal, PhoneTheme.space4)
                     .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
-                } else if let notice = session.notice, !phoneOnItsSide(verticalSize), !(home && !notice.reply),
+                } else if messageContext.doNotDisturb == nil, let notice = session.notice, !phoneOnItsSide(verticalSize), !(home && !notice.reply),
                    !(messageContext.cardsVisible && messageContext.card == .current(notice.cardID)) {
                     PhoneNoticePill(notice: notice, open: {
                         goHome(); session.showCardID = notice.cardID; session.notice = nil

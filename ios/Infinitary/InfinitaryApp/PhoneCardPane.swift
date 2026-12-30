@@ -198,7 +198,7 @@ struct PhoneCardPane: View {
         // The draft is read only to make a body, so a pick on it never draws the view that makes this pane.
         let made = { Self.bodyHost(card, session, card.isPast ? card.value["answers"] : session.cardDrafts.fill(card.id)) }
         _host = State(initialValue: bodies?.body(card, make: made) ?? made())
-        if let place = desk.place, place.offer != card.faceID, place.read.fromTop > 0 {
+        if let place = desk.place, desk.comesBack || place.offer != card.faceID, place.read.fromTop > 0 {
             _placeToKeep = State(initialValue: place.read)
         }
         // A pane built again while its back shows starts on the back, with no turn.
@@ -436,7 +436,7 @@ struct PhoneCardPane: View {
         }
         // INF-3460: a body the row kept loaded beside the shown card has drawn already, so a card opened from the count's
         // menu shows drawn and its first drawing never comes to mark it read.
-        .onAppear { PhoneDraws.drew("made"); connectHost(); if let facts = host.facts { showFacts(facts) }; markSeen() }
+        .onAppear { if placeToKeep == nil { desk.comesBack = false }; PhoneDraws.drew("made"); connectHost(); if let facts = host.facts { showFacts(facts) }; markSeen() }
         .onChange(of: host.facts) { _, facts in if let facts { showFacts(facts) } }
         .task(id: card.id) { await session.follow { await readThread() } }
         .onChange(of: session.contact) { _, contact in if contact == "in-reach" { markSeen() } }
@@ -617,7 +617,7 @@ struct PhoneCardPane: View {
         if bounces != bouncesUntilRest { bouncesUntilRest = bounces }
         // INF-2568, the captain: "scrolling a card should dismiss the keyboard if keyboard is up".
         if phase == .interacting && messageContext.keyboardUp { dismissPhoneKeyboard() }
-        if phase == .interacting { placeToKeep = nil }
+        if phase == .interacting { placeToKeep = nil; desk.comesBack = false }
         // A phrase the voice lit in a section goes with the captain's own scroll.
         if phase == .interacting { host.unlight() }
         if shown {
@@ -631,7 +631,7 @@ struct PhoneCardPane: View {
     func keepPlace(_ at: PhoneVoiceScroll) {
         guard let wordsTop else { return }
         guard let kept = placeToKeep else {
-            if !card.isPast { desk.place = (offer, PhoneReadPlace(fromTop: at.offset - at.top, wordsTop: wordsTop)) }
+            if !card.isPast && !desk.comesBack { desk.place = (offer, PhoneReadPlace(fromTop: at.offset - at.top, wordsTop: wordsTop)) }
             return
         }
         // A revision that asks for the camera or microphone as it loads keeps its ask in view, not the place read before it.
@@ -639,6 +639,7 @@ struct PhoneCardPane: View {
         let place = kept.scroll(wordsTop: wordsTop)
         guard at.end - at.top >= place else { return }
         placeToKeep = nil
+        desk.comesBack = false
         voicePosition.scrollTo(y: place + at.top)
     }
 

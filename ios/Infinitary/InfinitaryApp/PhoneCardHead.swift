@@ -12,7 +12,8 @@ extension PhoneCardPane {
         // The place gives it the room, and so do a kind or key that would not fit whole beside it; all come back with the pill.
         // Nothing here may ask for more than the card's width: the row's least width widens the whole card, whose body then
         // wraps in fewer lines, and words read at a large text size stopped 178 points short of their end.
-        let count = tucked && messageContext.chromeHidden ? messageContext.pagerCount : nil
+        // Do not disturb counts no cards.
+        let count = tucked && messageContext.chromeHidden && messageContext.doNotDisturb == nil ? messageContext.pagerCount : nil
         return HStack(alignment: .center, spacing: PhoneTheme.space2) {
             ViewThatFits(in: .horizontal) {
                 kind.fixedSize()
@@ -49,6 +50,7 @@ extension PhoneCardPane {
             PhoneCardShareControls(card: card, session: session, menuTextSize: typeSize)
             threadButton
             PhoneCardSizeButton()
+            if !card.isPast { PhoneCardQuietButton(keys: shown && !showsBack) }
             putAsideButton(.face)
         }
         .frame(minHeight: 44)

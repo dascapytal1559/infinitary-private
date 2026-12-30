@@ -35,6 +35,8 @@ struct PhoneCardSide: Equatable {
     /// Where the face was being read, and what it drew (`PhoneCard.faceID`): a revision builds the pane again, whose face
     /// goes back to this place once its body is as tall (`PhoneCardPane.keepPlace`). Unobserved: nothing draws from it.
     @ObservationIgnored var place: (offer: String, read: PhoneReadPlace)?
+    /// A priority card came in front of the card while do not disturb was on, so its next pane goes back to `place` too.
+    @ObservationIgnored var comesBack = false
     /// INF-5608 piece 2: the field's photos, kept here past the pane, so a refused press brings them back to it.
     var photos: [PhonePhoto] = []
     /// How much of the pane is built. The card underneath the deck builds one part at a turn of the run loop, so no turn

@@ -5,9 +5,9 @@ import SwiftUI
 /// arrival never draws the cards a second time.
 @MainActor private final class PhoneCardsKnown {
     var previous: [String] = []
-    /// The cards the project focus held off the row at its last change: one it brings back returns to its place and is
-    /// no arrival, so a held `holdsPlace` card never jumps forward on All projects (INF-2820 piece 3, the Mac's
-    /// `reconcileStack`).
+    /// The cards the project focus or do not disturb held off the row at its last change: one that comes back returns to
+    /// its place and is no arrival, so a held `holdsPlace` card never jumps forward on All projects (INF-2820 piece 3, the
+    /// Mac's `reconcileStack`).
     var held: Set<String> = []
 }
 
@@ -69,10 +69,21 @@ struct PhoneCards<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     /// Home's row: the computer's cards, then the cards the panels put up on this phone, as the Mac's stack holds both,
     /// then Settings while it is up.
-    var stack: [PhoneCard] {
+    var whole: [PhoneCard] {
         let own = (panels?.stackCards ?? [])
             + (settingsCard?.state.up == true ? [PhoneCard.settingsCard(title: PhoneMessages.phoneCommonSettings())] : [])
         return own.isEmpty ? session.stack : session.stack + own
+    }
+    /// Home's row as it draws: with do not disturb on, the shown card alone (`PhoneDoNotDisturb`).
+    var stack: [PhoneCard] {
+        let whole = whole
+        guard let quiet = messageContext.doNotDisturb, quiet.stands(in: onStage(whole)) else { return whole }
+        return quiet.shown(in: whole)
+    }
+    /// A card whose choice went to be sent has left the row for the person who made it, so do not disturb ends there.
+    private func onStage(_ row: [PhoneCard]) -> [PhoneCard] {
+        let hidden = deck.hold.hidden
+        return hidden.isEmpty ? row : row.filter { !hidden.contains($0.id) }
     }
     func hasSeen(_ card: PhoneCard) -> Bool {
         if card.isSettingsCard { return true }
@@ -82,7 +93,7 @@ struct PhoneCards<Content: View>: View {
     var card: PhoneCard? { past ?? visibleStack.first(where: { $0.id == selected }) ?? visibleStack.first }
 
     private var hasPager: Bool {
-        (!visibleStack.isEmpty || deck.heldEntry != nil) && !messageContext.composerAside && !(messageContext.keyboardUp && phoneOnItsSide(verticalSize))
+        messageContext.doNotDisturb == nil && (!visibleStack.isEmpty || deck.heldEntry != nil) && !messageContext.composerAside && !(messageContext.keyboardUp && phoneOnItsSide(verticalSize))
             // The captain's full-screen cards: the message box takes the whole row while it holds the keyboard.
             && !(messageContext.besideRow && messageContext.composerFocused)
     }
@@ -125,6 +136,9 @@ struct PhoneCards<Content: View>: View {
         let _ = PhoneDraws.drew("cards")
         layout(AnyView(stage), AnyView(Group { if hasPager { if messageContext.besideRow { pagerPill } else { pager } } }))
         .onChange(of: hasPager, initial: true) { _, shown in messageContext.pagerShown = shown }
+        .background { if messageContext.doNotDisturb != nil { quietKeys } }
+        .onChange(of: messageContext.quietAsks) { _, _ in beginDoNotDisturb() }
+        .onChange(of: quietSigns) { _, _ in noteDoNotDisturb() }
         // INF-3462: no fill of its own, so the crew scene Home draws under the stage shows past the stage's edges.
         // INF-589 item 12: a soft tap once the computer accepts an answer or a reply; never on a page turn.
         .sensoryFeedback(.phone, trigger: sent)
@@ -210,26 +224,26 @@ struct PhoneCards<Content: View>: View {
                 selected = PhoneCardDeparture.comesUp(after: selected, previous: known.previous, ids: ids, unread: unread.contains)
             }
             showRestored(ids)
-            known.previous = ids
-            known.held = Set(session.openStack.map(\.id)).subtracting(ids)
+            noteKnown()
             if decks && !ids.isEmpty { keepDeckBodies() }
             else if !moving && swipedFrom == nil { bodies.keep(only: ids.isEmpty ? [] : keptCards); bodies.setAside(except: card) }
-            desks.turnBack(except: Set(ids + [past?.id].compactMap { $0 }))
+            desks.turnBack(except: Set(whole.map(\.id) + [past?.id].compactMap { $0 }))
             if let past, ids.contains(past.id) { self.past = nil }
             reconcileDeckStack()
         }
         // A card that arrives while the focus holds it stirs nothing here, and is kept among the held ones.
-        .onChange(of: session.openStack.map(\.id)) { _, open in known.held = Set(open).subtracting(stack.map(\.id)) }
+        .onChange(of: session.openStack.map(\.id)) { _, _ in if messageContext.doNotDisturb == nil { noteHeld() } }
         .onChange(of: messageContext.restoring) { _, id in
             // A Tasks row, a record's Cards row or a Conversation tile points at its card, which a project focus then lets
             // through.
-            if let id { session.pointAt(id) }
+            if let id { session.pointAt(id); leaveDoNotDisturb(toShow: id) }
             showRestored(stack.map(\.id))
         }
         // INF-3830 piece 3: a card a panel brought forward from the captain's tap, or a header button's card.
         .onChange(of: messageContext.showOnHome, initial: true) { _, id in
             guard let id else { return }
             session.pointAt(id)
+            leaveDoNotDisturb(toShow: id)
             guard stack.contains(where: { $0.id == id }) else { return }
             messageContext.showOnHome = nil
             if !deckWaits(toShow: id) { selected = id; past = nil }
@@ -253,6 +267,7 @@ struct PhoneCards<Content: View>: View {
             guard let id else { return }
             // A notification's or the notice's tap and the first mate showing a card point at it.
             session.pointAt(id)
+            leaveDoNotDisturb(toShow: id)
             if stack.contains(where: { $0.id == id }) { if !deckWaits(toShow: id) { selected = id; past = nil } }
             else { past = session.pastCards.first { $0.id == id } }
             session.showCardID = nil
@@ -275,6 +290,7 @@ struct PhoneCards<Content: View>: View {
     /// (INF-11143), which are the cards a throw brings up, with the card held for Undo, which Undo brings back, and the
     /// cards after and before the shown one, which the chevrons bring up.
     var keptCards: [PhoneCard] {
+        if let quiet = messageContext.doNotDisturb { return stack + whole.filter { $0.id == quiet.cardID && $0.id != card?.id } }
         guard swipeToDecide && past == nil else { return rowCards.map(\.card) }
         let slots = deckSlots
         var cards = slots.map(\.card)
@@ -456,7 +472,7 @@ struct PhoneCards<Content: View>: View {
     }
 
     /// Typing a reply keeps the card where it is until the keyboard closes (the captain's pick); a past card stays put.
-    private var swipeAllowed: Bool { past == nil && !stack.isEmpty && !messageContext.keyboardUp && !deck.inFlight }
+    private var swipeAllowed: Bool { past == nil && !stack.isEmpty && messageContext.doNotDisturb == nil && !messageContext.keyboardUp && !deck.inFlight }
 
     /// How far the row has moved with the finger: the first points decide the swipe and move nothing, and with no card
     /// that way the row gives a third of the finger's travel.
@@ -509,7 +525,7 @@ struct PhoneCards<Content: View>: View {
         row.grabbed = nil
         if swipedFrom == nil {
             built = []
-            bodies.keep(only: rowCards.map(\.card))
+            bodies.keep(only: keptCards)
             bodies.setAside(except: card)
             if let card { PhoneCardRowProbe.shared?.rested(on: card.id) }
         }
@@ -681,6 +697,55 @@ struct PhoneCards<Content: View>: View {
         // says: a refusal makes it new again under the same key.
         newRead.formIntersection(stack.map(Self.newKey)); newReturned.formIntersection(still)
         if !deckWaits(toShow: next.id) { selected = next.id; past = nil }
+    }
+    // MARK: Do not disturb (docs/ios.md, "Do not disturb")
+
+    /// The moon on the shown card's head: the row becomes that card alone, every other card held back.
+    private func beginDoNotDisturb() {
+        guard messageContext.doNotDisturb == nil, past == nil, let card, !card.isPhoneOwn else { return }
+        flushHeld()
+        if deck.holdsDeck { releaseDeck() }
+        messageContext.doNotDisturb = PhoneDoNotDisturb(reading: card, row: onStage(whole))
+    }
+    /// Ends it for a card another ask points at; the shown card itself keeps it.
+    private func leaveDoNotDisturb(toShow id: String) {
+        if messageContext.doNotDisturb != nil && id != card?.id { messageContext.leaveDoNotDisturb() }
+    }
+    /// What do not disturb reads again at: the row, its marks of priority, and typing in the shown card, which holds a
+    /// priority card off until it ends. An iPad's own keyboard types with none on the screen, so the field's focus says it.
+    private var quietSigns: [String] {
+        guard messageContext.doNotDisturb != nil else { return [] }
+        return onStage(whole).map { ($0.isPriority ? "!" : "") + $0.id } + [String(typesInCard)]
+    }
+    private var typesInCard: Bool { messageContext.replyFocused || messageContext.panelCardTyping }
+    private func noteDoNotDisturb() {
+        guard let quiet = messageContext.doNotDisturb else { return }
+        guard let next = quiet.noting(onStage(whole), typing: typesInCard) else {
+            // The row's own change picks the next card, from the row as it stood while the read card was on it.
+            messageContext.leaveDoNotDisturb()
+            return
+        }
+        if card?.id == quiet.cardID && next.shown(in: whole).first?.id != quiet.cardID { desks.desk(quiet.cardID, session).comesBack = true }
+        if next != quiet { messageContext.doNotDisturb = next }
+        noteKnown()
+    }
+    private func noteKnown() { known.previous = whole.map(\.id); noteHeld() }
+    private func noteHeld() {
+        known.held = Set(session.openStack.map(\.id)).union(whole.map(\.id)).subtracting(stack.map(\.id))
+    }
+    /// With the pager away its keys still move to another card, which ends the quiet, as on the Mac.
+    private var quietKeys: some View {
+        PhonePagerKeys(previous: { pageFromQuiet(-1) }, next: { pageFromQuiet(1) }, fresh: {
+            guard newCardWaits else { return }
+            messageContext.leaveDoNotDisturb()
+            showNew()
+        }, undo: nil).frame(width: 0, height: 0)
+    }
+    var newCardWaits: Bool { whole.contains { $0.id != card?.id && !hasSeen($0) } }
+    private func pageFromQuiet(_ delta: Int) {
+        guard whole.count > 1 else { return }
+        messageContext.leaveDoNotDisturb()
+        page(delta)
     }
     /// A card a Tasks row brought back shows once its return reaches the stack, whichever arrives first.
     private func showRestored(_ ids: [String]) {

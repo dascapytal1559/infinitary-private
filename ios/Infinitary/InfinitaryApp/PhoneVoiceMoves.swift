@@ -16,7 +16,8 @@ extension PhoneCards {
         typealias No = PhoneVoiceMoveRefusal
         switch move.move {
         case "cards.next", "cards.previous":
-            guard visibleStack.count > 1 else { return .refused(No.noOtherCard) }
+            guard messageContext.doNotDisturb == nil ? visibleStack.count > 1 : whole.count > 1 else { return .refused(No.noOtherCard) }
+            messageContext.leaveDoNotDisturb()
             let delta = move.move == "cards.next" ? 1 : -1
             let next = visibleStack[PhoneCardRing.index(visibleIndex + delta, count: visibleStack.count)].id
             messageContext.clearHome(forCard: true)
@@ -24,6 +25,7 @@ extension PhoneCards {
             // Read off the row, since `voiceFront` never names a panel's card or Settings, which the row pages to as well.
             return await landed { messageContext.cardsVisible && card?.id == next }
         case "cards.next-new":
+            if newCardWaits { messageContext.leaveDoNotDisturb() }
             guard let next = unshown.first?.id else { return .refused(No.noNewCard) }
             messageContext.clearHome(forCard: true)
             showNew(); messageContext.showOnHome = next
@@ -46,6 +48,10 @@ extension PhoneCards {
             return await show(move, refusal)
         case "cards.maximize":
             guard let front = voiceFront else { return .refused(No.noCard) }
+            if messageContext.doNotDisturb != nil {
+                messageContext.leaveDoNotDisturb()
+                return .ran(card: front)
+            }
             guard messageContext.cardSizeOffered, let appearance else { return .refused(No.fullSize) }
             messageContext.clearHome()
             appearance.cardMaximized.toggle()
@@ -110,7 +116,7 @@ extension PhoneCards {
             return .refused(No.notOnThisScreen(move.card ?? move.cardID ?? ""))
         }
         if target.awaiting != nil && target.sentBackAt == nil { return .refused(No.waitsOnItsAuthor(target.title)) }
-        let from = target.minimized ? "aside" : stack.contains(where: { $0.id == id }) ? nil : "held-back"
+        let from = target.minimized ? "aside" : whole.contains(where: { $0.id == id }) ? nil : "held-back"
         messageContext.clearHome(forCard: true)
         messageContext.openCard(id, in: session)
         let ran = await landed { voiceFront == id }

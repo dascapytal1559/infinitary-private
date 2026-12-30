@@ -1378,6 +1378,11 @@ Wherever the sidebar shares the window, an open Duo in either pose or an iPad on
 Maximized, the card takes the window less 16-point gutters, from the top bar to its pager, the sidebar and the message box wait hidden with their state kept, and the control reads Restore card with inward arrows (`PhoneLayout.maximized`).
 The choice is saved on the device beside Theme (`PhoneCardMaximized`), so it holds from card to card, through a turn or a fold and after a relaunch; opening a task's record in the panel's place restores the card so the record shows.
 It shows only while a card shows, and never on an iPhone, a closed Duo or an upright iPad, which have no sidebar beside the card.
+**Do not disturb.** On every iPhone and iPad an open card's head carries a moon just before the minus (`PhoneCardQuietButton`), as the Mac's card does ("Do not disturb", `docs/renderer.md`); Shift-Command-D presses it from a keyboard.
+It leaves the card and the message box alone on the screen: the top bar with the lines under it, the pager, the sidebar and Maximize card go, and the moon stays lit in the head; the system's own status bar stays, and so does a running call's control.
+The row is then the read card alone (`PhoneDoNotDisturb` in InfinitaryKit, `PhoneCards.stack`): a card that arrives waits as new with no dot, count or notice, and only one marked priority comes in front, after any typing in the card ends; once it leaves, the read card is back at the place it was read.
+It ends on the moon, the key, Escape, Shift-Command-[ or ], the read card leaving, and anything that shows another card, tab or the sidebar; the pager, the counts and the saved size come back in that step.
+It belongs to one visit on one device and nothing saves it.
 On a foldable's pages a task's record opens in the Tasks panel's place, with a "Tasks" way back that Command-[ also presses, since the card beside it keeps Shift-Command-M for its minus, instead of as a sheet; another task's key in it opens that record there too, and an iPad keeps its sheet.
 A card's task key, a panel's pointing and the crew scene's Open task reach it through the sidebar's Tasks list, which then answers them alone: the Tasks tab kept away does not (`phoneTasksTakesPoints`).
 A crewmate's summary's Open task opens the record there as well, through the same path as a panel's press (`pointTask`).
