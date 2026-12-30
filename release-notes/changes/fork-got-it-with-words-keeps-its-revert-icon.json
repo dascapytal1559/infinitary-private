@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-got-it-with-words-keeps-its-revert-icon",
+      "kind": "fix",
+      "title": "Bring back a note closed with Got it",
+      "body": "When you send words with Got it while another card is on screen, the revert icon now shows on their row above the message box, so the note can come back from there too.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

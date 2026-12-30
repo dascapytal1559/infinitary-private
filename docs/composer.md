@@ -233,6 +233,12 @@ A round is one thing the captain did and what came back: a message and the reply
   A press of Got it keeps a revert icon beside it for one minute (INF-1283's plan; `NOTE_UNDO_WINDOW_MS`), the same `undo-2` icon button as a message's, labeled Bring back this note.
   It is always drawn, in `--fg-2`, since the note it returns is already out of sight.
   Each press keeps its own minute, so the icon stays on an older press when a newer round follows, and every Got it in the Conversation shows it for that press's minute.
+  Words sent with Got it are a round of their own after the press,
+  so while a card is up,
+  when only that newest round shows,
+  their row carries the press's icon for the press's minute,
+  just after the note's name.
+  On the first mate's own note those words are also a message, whose own revert icon stays beside its bubble.
   Pressing it returns the same note to the front of the stack with its thread, files and reply field.
   The press then reads Reverted before its bubble, which drops to 4% with its words struck, as a message taken back does.
   Revert your last Got it (`cards.bring-back-note`, `docs/keyboard.md`) does the same from command search for the newest press inside its minute.

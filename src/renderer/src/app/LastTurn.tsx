@@ -24,7 +24,7 @@ import { SpokenMark } from "../design/voice/CallControls";
 import { changesOff } from "../devices/viewWords";
 import { revertGotIt } from "./bringBackNote";
 import { useConversationReads } from "./conversationVisit";
-import { noteToRevert, useRevertEnds } from "./gotItMinute";
+import { noteOnRow, useRevertEnds } from "./gotItMinute";
 import { useCommandKeys } from "./keyHints";
 import {
   fadeKey,
@@ -599,7 +599,7 @@ export function LastTurnRound({
   opens?: ConversationEntry | null;
   /** The newest message may still be taken back: the revert control stands beside it. */
   onRevert?: () => void;
-  /** The note this press of Got it closed, while its revert icon stands beside it. */
+  /** The note the round's Got it closed, while its revert icon stands beside the note's name. */
   bringBack?: string | undefined;
 }) {
   const writing = useShellStore((s) => s.firstmateWriting);
@@ -665,10 +665,10 @@ export function LastTurnRound({
             {...(act && opens ? { opens } : {})}
           />
         ) : null}
-        {onRevert && !act && !older && !leaving ? <RevertControl onRevert={onRevert} /> : null}
         {bringBack && !leaving && !fading ? (
           <BringBackControl cardId={bringBack} className="bring-back" />
         ) : null}
+        {onRevert && !act && !older && !leaving ? <RevertControl onRevert={onRevert} /> : null}
         {round.takenBack ? (
           <span className="reverted" data-last-turn-reverted="">
             {m.shellLastTurnReverted()}
@@ -845,6 +845,7 @@ function StripRoundView({
       <LastTurnRound
         round={strip.round}
         busy={busy}
+        bringBack={bringBack}
         {...common}
         {...(onRevert ? { onRevert } : {})}
       />
@@ -1082,9 +1083,9 @@ export function LastTurn() {
                 ? { onRevert: () => void takeBackLast() }
                 : {})}
               bringBack={
-                shown.strip.kind === "turn" || changesOff(thisMac)
+                changesOff(thisMac)
                   ? undefined
-                  : noteToRevert(shown.strip, Date.now())
+                  : noteOnRow(shown.strip, cardUp ? fullStrip.at(-2) : undefined, Date.now())
               }
             />
           </div>
