@@ -600,13 +600,21 @@ struct PhoneCards<Content: View>: View {
             // INF-4541: in the desktop's badge look, a press showing the first new card in the stack's order.
             if !undoInPill, !notSentInPill, !unshown.isEmpty {
                 Button { showNew() } label: {
-                    let words = PhoneMessages.uiCardStackNew(count: fresh.count)
-                    Text(words).textCase(.uppercase).font(PhoneFont.micro).fontWeight(.medium).tracking(PhoneFont.labelTracking)
+                    let count = PhoneUnreadCount(fresh)
+                    HStack(spacing: PhoneTheme.space2) {
+                        ForEach(count.parts, id: \.kind) { part in
+                            HStack(spacing: PhoneTheme.space1) {
+                                PhoneUnreadMark(kind: part.kind)
+                                Text(PhoneCardLinks.number(part.count)).lineLimit(1)
+                            }
+                        }
+                    }
+                        .font(PhoneFont.micro).fontWeight(.medium)
                         .foregroundStyle(PhoneTheme.accent)
                         .padding(.horizontal, PhoneTheme.space2).padding(.vertical, 3)
                         .background(PhoneTheme.accentDim, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                         .frame(minHeight: 44).contentShape(Rectangle())
-                        .accessibilityLabel(words)
+                        .accessibilityElement(children: .ignore).accessibilityLabel(count.words)
                 }.accessibilityIdentifier("card-new")
                     .padding(.leading, -newShift).padding(.trailing, newShift)
             }
@@ -627,7 +635,7 @@ struct PhoneCards<Content: View>: View {
     }
     /// Beside the arrow's own top corner: at the corner of its 44-point touch area the dot stood by itself on the pill's rim.
     private var newDot: some View {
-        Circle().fill(PhoneTheme.accent).frame(width: 6, height: 6).padding(10).accessibilityHidden(true)
+        PhoneUnreadMark(kind: .new).padding(10).accessibilityHidden(true)
     }
     /// The captain's "Short Undo with arrows": beside the message box Undo leaves out the choice's name, and "N new" waits.
     /// With both, the pill outgrew the row, so the pager moved under the card and the card shrank as each choice landed,

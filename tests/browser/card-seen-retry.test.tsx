@@ -20,10 +20,7 @@ function listedCard(home: Awaited<ReturnType<typeof seededHome>>): Card {
   return listed[0] as Card;
 }
 
-const newMark = () =>
-  [...document.querySelectorAll('[role="status"]')].find((el) =>
-    /^\d+ new$/.test(el.textContent ?? ""),
-  );
+const newMark = () => document.querySelector("[data-card-unread]");
 
 test("a refused sighting of the shown card goes again, and the card then reads as seen", async () => {
   const home = await seededHome({ title: TITLE });
@@ -48,11 +45,11 @@ test("a refused sighting of the shown card goes again, and the card then reads a
     const sighting = [card.id, card.lifecycleId, card.currentUpdateId];
     await expect.poll(() => bridge.requests("inf:cards:seen-update")).toEqual([sighting]);
     // Refused, the card is new again until the sighting goes again.
-    await expect.poll(() => newMark()?.textContent).toBe("1 new");
+    await expect.poll(() => newMark()?.getAttribute("aria-label")).toBe("1 new");
     await expect
       .poll(() => bridge.requests("inf:cards:seen-update"), { timeout: 10_000 })
       .toEqual([sighting, sighting]);
-    await expect.poll(() => newMark()).toBeUndefined();
+    await expect.poll(() => newMark()).toBeNull();
   } finally {
     Reflect.deleteProperty(document, "hasFocus");
   }

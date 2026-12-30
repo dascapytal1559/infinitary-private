@@ -57,9 +57,15 @@
     "one": "{count} neu",
     "other": "{count} neu"
   },
+  "uiCardStackNewAndUpdated": "{fresh}, {updated}",
   "uiCardStackNext": "Nächste Karte",
   "uiCardStackPrevious": "Vorherige Karte",
   "uiCardStackShowNew": "Nächste neue Karte anzeigen",
+  "uiCardStackUpdated": {
+    "plural": "count",
+    "one": "{count} aktualisiert",
+    "other": "{count} aktualisiert"
+  },
   "uiCardTaskRecord": "Aufgabenprotokoll",
   "uiCardViews": "Ansichten",
   "uiChecksCancelledHeading": "Abgebrochen, bevor sie fertig waren",

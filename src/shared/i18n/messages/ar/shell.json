@@ -26,6 +26,7 @@
   "shellCardSearchShown": "معروضة",
   "shellCardSearchUpdateHere": "حدّث Infinitary على هذا الكمبيوتر لإجراء تغييرات",
   "shellCardSearchUpdateThere": "حدّث Infinitary على {mac} لإجراء تغييرات",
+  "shellCardSearchUpdated": "محدّثة",
   "shellCardSearchWaitForComputer": "التغييرات معطلة حتى يعود {mac}",
   "shellCardSearchWaiting": "قيد الانتظار",
   "shellCardSearchWaitsForAnswer": "تعود عندما يجيب كاتبها",

@@ -25,13 +25,13 @@ enum PhoneLayout {
 
     /// The least width the message box's capsule keeps beside the pager's pill on Home's bottom row: Send and a few
     /// letters of the short hint, or during a call the call's row of End, the time and its words. Where the pill leaves
-    /// less, as at a large text size or with a count such as 12 new on a narrow phone, the pager stays under the card
+    /// less, as at a large text size or with counts of two digits on a narrow phone, the pager stays under the card
     /// above a whole-width box. Android keeps the same widths (`BOX_LEAST`, `CALL_BOX_LEAST`).
     static let besideBoxLeast: CGFloat = 104
     static let besideCallBoxLeast: CGFloat = 200
     /// The pager's pill's own padding at each end, in points.
     static let pillPadding: CGFloat = 4
-    /// How far "N new" moves in the pill toward the next chevron, in points. The arrow is drawn in the middle of a
+    /// How far the unread count moves in the pill toward the next chevron, in points. The arrow is drawn in the middle of a
     /// 44-point touch area, so unmoved the badge has 25 empty points before it and `pillPadding` alone after it; moved,
     /// it has the 14 or so it has above and below. The move leaves the pager as wide as it is under the card, which
     /// `besideRowFits` needs: a width that changed with the place would flip the pager between the two.
@@ -453,6 +453,30 @@ struct PhoneRadio: View {
         Circle().strokeBorder(on ? PhoneTheme.accent : PhoneTheme.lineStrong, lineWidth: 1.5)
             .overlay { if on { Circle().fill(PhoneTheme.accent).padding(4.5) } }
             .frame(width: 20, height: 20).accessibilityHidden(true)
+    }
+}
+
+/// An unread card's mark beside a number or on a chevron: the 6-point dot for a new card, and the right half of an
+/// 8-point circle, which weighs the same, for a change to one already seen (the design skill's CardStack).
+struct PhoneUnreadMark: View {
+    let kind: PhoneUnreadKind
+    var body: some View {
+        switch kind {
+        case .new: Circle().fill(PhoneTheme.accent).frame(width: 6, height: 6)
+        case .updated: HalfCircle().fill(PhoneTheme.accent).frame(width: 4, height: 8)
+        }
+    }
+
+    private struct HalfCircle: Shape {
+        // A shape is mirrored right to left unless it says otherwise, and the flat side is the left in every language.
+        var layoutDirectionBehavior: LayoutDirectionBehavior { .fixed }
+        func path(in rect: CGRect) -> Path {
+            Path { path in
+                path.addArc(center: CGPoint(x: rect.minX, y: rect.midY), radius: rect.width,
+                            startAngle: .degrees(-90), endAngle: .degrees(90), clockwise: false)
+                path.closeSubpath()
+            }
+        }
     }
 }
 

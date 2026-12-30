@@ -17,6 +17,7 @@ import { crewOrbit } from "../character/crew/crewSignal";
 import { Input, KeyCap } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
+import { UnreadMark } from "../design/core/UnreadMark";
 import { usePopoverPresence } from "../design/motion";
 import { showFirstMate } from "../devices/FirstMateSwitcher";
 import { sectionWaitsForUpdate, showsSection } from "../devices/viewWords";
@@ -525,7 +526,21 @@ function SearchPanel({
                         overflowWrap: "anywhere",
                       }}
                     >
-                      {context}
+                      {card?.unread ? (
+                        <>
+                          {context.slice(0, -card.unread.word.length)}
+                          <span style={{ whiteSpace: "nowrap" }}>
+                            <UnreadMark
+                              kind={card.unread.kind}
+                              inText
+                              style={{ marginInlineEnd: "var(--space-1)" }}
+                            />
+                            {card.unread.word}
+                          </span>
+                        </>
+                      ) : (
+                        context
+                      )}
                     </span>
                   )}
                   {refusal !== null && (

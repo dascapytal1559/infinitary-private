@@ -54,9 +54,14 @@
     "plural": "count",
     "other": "{count}件の新着"
   },
+  "uiCardStackNewAndUpdated": "{fresh}、{updated}",
   "uiCardStackNext": "次のカード",
   "uiCardStackPrevious": "前のカード",
   "uiCardStackShowNew": "次の新着カードを表示",
+  "uiCardStackUpdated": {
+    "plural": "count",
+    "other": "{count}件の更新"
+  },
   "uiCardTaskRecord": "タスクの記録",
   "uiCardViews": "表示",
   "uiChecksCancelledHeading": "完了前にキャンセルされたチェック",

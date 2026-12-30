@@ -26,6 +26,7 @@
   "shellCardSearchShown": "表示中",
   "shellCardSearchUpdateHere": "変更するにはこのコンピューターの Infinitary を更新してください",
   "shellCardSearchUpdateThere": "変更するには {mac} の Infinitary を更新してください",
+  "shellCardSearchUpdated": "更新あり",
   "shellCardSearchWaitForComputer": "{mac} が戻るまで変更できません",
   "shellCardSearchWaiting": "待機中",
   "shellCardSearchWaitsForAnswer": "作成者が答えると戻ります",

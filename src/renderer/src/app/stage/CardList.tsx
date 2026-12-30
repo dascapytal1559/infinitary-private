@@ -5,6 +5,7 @@ import {
   cardPresentation,
   firstmateOwnCard,
   isPriorityCard,
+  unreadKind,
 } from "@shared/cards";
 import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -18,6 +19,7 @@ import { IconButton } from "../../design/core/IconButton";
 import { useRestLabel } from "../../design/core/restLabel";
 import { StatusDot } from "../../design/core/StatusDot";
 import { TaskPriorityMark } from "../../design/core/TaskPriorityMark";
+import { UnreadMark } from "../../design/core/UnreadMark";
 import { TaskKeyText } from "../../design/panel/TaskKey";
 import type { CommandKeys } from "../keyHints";
 import { isHeldEntry, pagedIndex, panelCardTitle, type StackEntry } from "../stack";
@@ -128,13 +130,23 @@ export function rowMark(working: boolean, unread: boolean): RowMark {
   return "none";
 }
 
-function WorkingDot({ id }: { id: string }) {
-  const label = m.uiCardListWorking();
+/** A row's mark with a name of its own: on the pointer's rest, and as the row's description through `id`. */
+function NamedDot({
+  id,
+  mark,
+  label,
+  children,
+}: {
+  id: string;
+  mark: "working" | "updated";
+  label: string;
+  children: React.ReactNode;
+}) {
   const rest = useRestLabel(label, { fact: true });
   return (
     <span
       id={id}
-      data-list-row-dot="working"
+      data-list-row-dot={mark}
       {...rest}
       style={{
         ...DOT_CELL,
@@ -145,8 +157,28 @@ function WorkingDot({ id }: { id: string }) {
         height: 6,
       }}
     >
-      <StatusDot tone="busy" label={label} nativeTitle={false} />
+      {children}
     </span>
+  );
+}
+
+function WorkingDot({ id }: { id: string }) {
+  const label = m.uiCardListWorking();
+  return (
+    <NamedDot id={id} mark="working" label={label}>
+      <StatusDot tone="busy" label={label} nativeTitle={false} />
+    </NamedDot>
+  );
+}
+
+function UpdatedDot({ id }: { id: string }) {
+  const label = m.shellCardSearchUpdated();
+  return (
+    <NamedDot id={id} mark="updated" label={label}>
+      <span role="img" aria-label={label} style={{ display: "inline-flex" }}>
+        <UnreadMark kind="updated" />
+      </span>
+    </NamedDot>
   );
 }
 
@@ -593,7 +625,8 @@ function ListRow({
   const facts = heading ?? card;
   const newCard = fresh && !held;
   const mark = rowMark(working, newCard);
-  const workingId = `${id}-working`;
+  const updated = mark === "unread" && unreadKind(entry) === "updated";
+  const markId = `${id}-mark`;
   // The row's minus is the entry's own corner: a held view's Hide, a card's
   // corner words as its head draws them (an ended card's minus closes it).
   const leave = held
@@ -609,7 +642,7 @@ function ListRow({
       role="option"
       tabIndex={-1}
       aria-selected={lit}
-      aria-describedby={mark === "working" ? workingId : undefined}
+      aria-describedby={mark === "working" || updated ? markId : undefined}
       data-list-index={index}
       data-list-row-id={entry.id}
       data-list-row-new={newCard ? "" : undefined}
@@ -619,19 +652,17 @@ function ListRow({
       style={rowGrid}
     >
       {mark === "working" ? (
-        <WorkingDot id={workingId} />
+        <WorkingDot id={markId} />
+      ) : updated ? (
+        <UpdatedDot id={markId} />
       ) : (
         <span
           aria-hidden="true"
           data-list-row-dot={mark === "unread" ? "unread" : undefined}
-          style={{
-            ...DOT_CELL,
-            width: 6,
-            height: 6,
-            borderRadius: "50%",
-            background: mark === "unread" ? "var(--accent)" : "transparent",
-          }}
-        />
+          style={{ ...DOT_CELL, display: "inline-flex" }}
+        >
+          {mark === "unread" && <UnreadMark kind="new" />}
+        </span>
       )}
       <span style={{ display: "inline-flex" }}>
         {!held && (

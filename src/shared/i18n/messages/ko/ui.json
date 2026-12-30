@@ -54,9 +54,14 @@
     "plural": "count",
     "other": "새 카드 {count}개"
   },
+  "uiCardStackNewAndUpdated": "{fresh}, {updated}",
   "uiCardStackNext": "다음 카드",
   "uiCardStackPrevious": "이전 카드",
   "uiCardStackShowNew": "다음 새 카드 보기",
+  "uiCardStackUpdated": {
+    "plural": "count",
+    "other": "업데이트된 카드 {count}개"
+  },
   "uiCardTaskRecord": "작업 기록",
   "uiCardViews": "보기",
   "uiChecksCancelledHeading": "끝나기 전에 취소된 검사",

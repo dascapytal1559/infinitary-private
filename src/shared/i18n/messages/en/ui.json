@@ -57,9 +57,15 @@
     "one": "{count} new",
     "other": "{count} new"
   },
+  "uiCardStackNewAndUpdated": "{fresh}, {updated}",
   "uiCardStackNext": "Next card",
   "uiCardStackPrevious": "Previous card",
   "uiCardStackShowNew": "Show the next new card",
+  "uiCardStackUpdated": {
+    "plural": "count",
+    "one": "{count} updated",
+    "other": "{count} updated"
+  },
   "uiCardTaskRecord": "Task record",
   "uiCardViews": "Views",
   "uiChecksCancelledHeading": "Cancelled before they finished",

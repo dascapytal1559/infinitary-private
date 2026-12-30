@@ -63,9 +63,17 @@
     "many": "{count} новых",
     "other": "{count} новые"
   },
+  "uiCardStackNewAndUpdated": "{fresh}, {updated}",
   "uiCardStackNext": "Следующая карточка",
   "uiCardStackPrevious": "Предыдущая карточка",
   "uiCardStackShowNew": "Показать следующую новую карточку",
+  "uiCardStackUpdated": {
+    "plural": "count",
+    "one": "{count} обновлённая",
+    "few": "{count} обновлённые",
+    "many": "{count} обновлённых",
+    "other": "{count} обновлённые"
+  },
   "uiCardTaskRecord": "Журнал задачи",
   "uiCardViews": "Виды",
   "uiChecksCancelledHeading": "Отменены до завершения",

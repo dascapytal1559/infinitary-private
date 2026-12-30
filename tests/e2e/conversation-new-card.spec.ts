@@ -5,7 +5,7 @@ import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { conversation } from "./lastTurn";
 import { launchApp } from "./launch";
-import { expectUpdateSeen, shownCard, stageAtRest } from "./stack";
+import { expectUpdateSeen, shownCard, stageAtRest, unreadBadge } from "./stack";
 import { focusOn, pressKey, runFromSearch } from "./windowKeys";
 
 const shown = {
@@ -74,8 +74,9 @@ for (const { input, selectedUnread } of cases) {
       await stageAtRest(page);
       const badgeWords = m.uiCardStackNew({ count: 1 });
       if (input === "click") {
-        // The same pointer click reaches the plain count on an unfixed build.
-        await pager.getByRole("status").getByText(badgeWords, { exact: true }).click();
+        // The locator takes a plain count too, so a build that lost the press fails on the card, not on the button.
+        await expect(unreadBadge(page)).toHaveAccessibleName(badgeWords);
+        await unreadBadge(page).click();
       } else if (input === "Enter") {
         const button = pager.getByRole("button", { name: badgeWords, exact: true });
         await focusOn(conversationView);

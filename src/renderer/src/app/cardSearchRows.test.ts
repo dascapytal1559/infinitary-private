@@ -71,6 +71,25 @@ it("lists stack cards before put-aside and held cards, with one state each", () 
   ]);
 });
 
+// The captain's approved plan for new and updated cards (INF-1395): search marks an
+// unread card it was already seen as Updated, and CommandSearch draws the mark before
+// the word, which it takes off the context's end.
+it("says Updated for an unread card the captain has seen before, and New for one never seen", () => {
+  const cards = shell.cards.map((card) => ({ ...card, seen: card.id !== "new" }));
+  const read = decision("read", "Review the release notes", 6, { seen: true });
+  const revised = decision("revised", "Review the signing steps", 7, { seen: true });
+  const rows = cardSearchRows(
+    { ...shell, cards: [...cards, read, revised], unreadCardIds: ["new", "revised"] },
+    "",
+    (card) => (card.id === "revised" ? { key: "APP-9" } : {}),
+  );
+  expect(rows.slice(1, 4).map(({ cardId, context, unread }) => [cardId, context, unread])).toEqual([
+    ["new", "New", { kind: "new", word: "New" }],
+    ["read", "Shown", undefined],
+    ["revised", "APP-9 · Updated", { kind: "updated", word: "Updated" }],
+  ]);
+});
+
 // INF-7877 part 3: a view with changes off may read a put-aside row, not restore it.
 it("explains why a put-aside card cannot return in a read-only view", () => {
   const remote: CardSearchState = {
@@ -128,6 +147,7 @@ it("lists a row inside an automation card after it, bringing the automation card
       cardId: "export-send",
       label: "Send this week's reach export?",
       context: "New",
+      unread: { kind: "new", word: "New" },
       refusal: null,
       brings: "new",
       release: false,

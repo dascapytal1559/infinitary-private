@@ -36,6 +36,7 @@ import {
   shownCard,
   shownCardFrame,
   shownEntry,
+  unreadBadge,
 } from "./stack";
 
 function seededCard(
@@ -76,9 +77,7 @@ async function receiveUnreadCard(page: Page): Promise<void> {
   const input = promptInput(page);
   await input.fill(ANSWER_PROMPT_MARKER);
   await input.press("Enter");
-  await expect(page.getByRole("status").filter({ hasText: "1 new" })).toBeVisible({
-    timeout: 30_000,
-  });
+  await expect(unreadBadge(page)).toHaveAccessibleName("1 new", { timeout: 30_000 });
 }
 
 const surface = (page: Page) => shownEntry(page);
@@ -276,7 +275,7 @@ test("closing a card brings up the first unread card, not the first card, and a 
         )
         .toBe("answered");
       await expectUpdateSeen(page, "replying");
-      await expect(page.getByRole("status").filter({ hasText: "1 new" })).toBeVisible();
+      await expect(unreadBadge(page)).toHaveAccessibleName("1 new");
       // The reply field keeps the focus for the next reply (FI3-722).
       await expect(cardReply(page).field).toBeFocused();
     });
@@ -408,7 +407,7 @@ for (const held of ["record", "past"] as const) {
       const preparedTitle = await warm.getAttribute("title");
       await shownEntry(page).getByRole("button", { name: "Hide", exact: true }).click();
       await expect(shownCard(page, READ_NOTE)).toBeVisible();
-      await expect(page.getByRole("status").filter({ hasText: "1 new" })).toBeVisible();
+      await expect(unreadBadge(page)).toHaveAccessibleName("1 new");
       await expect(cardBody(page, READ_NOTE).locator("html")).toHaveAttribute(
         "data-hide-prepared",
         "same-document",
@@ -429,7 +428,7 @@ for (const held of ["record", "past"] as const) {
               documentMarker: await cardBody(page, READ_NOTE)
                 .locator("html")
                 .getAttribute("data-hide-prepared"),
-              unread: await page.getByRole("status").filter({ hasText: "1 new" }).textContent(),
+              unread: await unreadBadge(page).getAttribute("aria-label"),
             },
             null,
             2,

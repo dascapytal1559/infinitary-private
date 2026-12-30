@@ -1,5 +1,5 @@
 import type { CardPlaces, CardWait } from "@shared/cardPlace";
-import { type Card, firstmateOwnCard, onStage } from "@shared/cards";
+import { type Card, firstmateOwnCard, onStage, type UnreadKind, unreadKind } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { changesOff, changesOffWords, isView } from "../devices/viewWords";
 import { shownEntry, visibleCards } from "./stack";
@@ -14,6 +14,8 @@ export type CardSearchRow = {
   cardId: string;
   label: string;
   context: string;
+  /** An unread card's mark and the word it stands before, which `context` ends with. */
+  unread?: { kind: UnreadKind; word: string };
   refusal: string | null;
   /**
    * The card choosing the row brings forward: the row's own, or for a row
@@ -38,7 +40,7 @@ export type CardSearchFacts = {
   away?: boolean;
 };
 
-type State = "shown" | "new" | "aside" | "held" | "waiting" | "away";
+type State = "shown" | UnreadKind | "aside" | "held" | "waiting" | "away";
 
 export function searchableCard(card: Card): boolean {
   return !card.ended && (card.minimized === true || onStage(card));
@@ -141,6 +143,7 @@ export function cardSearchRows(
   const states: Record<State, string> = {
     shown: m.shellCardSearchShown(),
     new: m.shellCardSearchNew(),
+    updated: m.shellCardSearchUpdated(),
     aside: m.shellCardSearchAside(),
     held: m.shellCardSearchHeld(),
     waiting: m.shellCardSearchWaiting(),
@@ -179,6 +182,9 @@ export function cardSearchRows(
         ]
           .filter(Boolean)
           .join(" · "),
+        ...(state === "new" || state === "updated"
+          ? { unread: { kind: state, word: states[state] } }
+          : {}),
         refusal:
           state === "waiting"
             ? waitRefusal(holder, wait, thisMac)
@@ -197,7 +203,7 @@ export function cardSearchRows(
       for (const row of inside.get(card.id) ?? []) add(row, card, state);
     }
   };
-  group(onStack, (card) => (card.id !== shown && unread.has(card.id) ? "new" : "shown"));
+  group(onStack, (card) => (card.id !== shown && unread.has(card.id) ? unreadKind(card) : "shown"));
   group(aside, () => "aside");
   group(other, () => "held");
   group(waiting, (card) => (facts(card).away === true ? "away" : "waiting"));

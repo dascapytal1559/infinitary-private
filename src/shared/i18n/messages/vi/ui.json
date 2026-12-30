@@ -54,9 +54,14 @@
     "plural": "count",
     "other": "{count} mới"
   },
+  "uiCardStackNewAndUpdated": "{fresh}, {updated}",
   "uiCardStackNext": "Thẻ tiếp theo",
   "uiCardStackPrevious": "Thẻ trước",
   "uiCardStackShowNew": "Hiện thẻ mới tiếp theo",
+  "uiCardStackUpdated": {
+    "plural": "count",
+    "other": "{count} đã cập nhật"
+  },
   "uiCardTaskRecord": "Hồ sơ tác vụ",
   "uiCardViews": "Chế độ xem",
   "uiChecksCancelledHeading": "Bị hủy trước khi xong",

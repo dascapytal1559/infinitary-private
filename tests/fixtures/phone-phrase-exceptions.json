@@ -61,6 +61,10 @@
       "phrases": ["uiCardKindPriority"]
     },
     {
+      "reason": "The fork's count of new and updated cards beside the pager is built for the iPhone and iPad only (FORK.md, New and updated cards told apart); the fork leaves upstream's Android app as upstream has it, with one count.",
+      "phrases": ["uiCardStackNewAndUpdated", "uiCardStackUpdated"]
+    },
+    {
       "reason": "iOS and iPadOS name Apple Pencil, iPad, Control Center and the App Store in their own settings and help.",
       "phrases": [
         "phoneSettingsAppStore",

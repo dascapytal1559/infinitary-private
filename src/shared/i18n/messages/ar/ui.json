@@ -69,9 +69,19 @@
     "many": "{count} جديدة",
     "other": "{count} جديدة"
   },
+  "uiCardStackNewAndUpdated": "{fresh}، {updated}",
   "uiCardStackNext": "البطاقة التالية",
   "uiCardStackPrevious": "البطاقة السابقة",
   "uiCardStackShowNew": "عرض البطاقة الجديدة التالية",
+  "uiCardStackUpdated": {
+    "plural": "count",
+    "zero": "{count} محدّثة",
+    "one": "{count} محدّثة",
+    "two": "{count} محدّثتان",
+    "few": "{count} محدّثة",
+    "many": "{count} محدّثة",
+    "other": "{count} محدّثة"
+  },
   "uiCardTaskRecord": "سجل المهمة",
   "uiCardViews": "طرق العرض",
   "uiChecksCancelledHeading": "أُلغيت قبل أن تنتهي",

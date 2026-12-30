@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Badge } from "../core/Badge";
 import { IconButton } from "../core/IconButton";
 import { useRestLabel } from "../core/restLabel";
+import { UnreadCount, type UnreadCounts, unreadWords } from "../core/UnreadMark";
 import { motionEase, motionToken } from "../motion";
 
 const csIcoS = {
@@ -203,16 +204,18 @@ export type CardStackProps = {
   unreadAfter?: number;
   /** The shown update is still unseen until the owner confirms its drawn reading. */
   unreadCurrent?: boolean;
+  /** How many of the unseen cards above are updates of a card already seen; the rest are new. */
+  unreadUpdated?: number;
   onPrev?: () => void;
   onNext?: () => void;
-  /** A press on "N new": shows the next new card besides the shown one (INF-4541). */
+  /** A press on the count: shows the next new card besides the shown one (INF-4541). */
   onNew?: () => void;
   /**
-   * A press on "1 new" when the shown card is the only new one: sends that
+   * A press on the count when the shown card is the only unread one: sends that
    * card's sighting at once, the press itself being someone there (INF-13019).
    */
   onSeeShown?: (() => void) | undefined;
-  /** A new card besides the shown one that "N new" has not yet shown (`newCardIndex`). */
+  /** An unread card besides the shown one that the count's press has not yet shown (`newCardIndex`). */
   newLeft?: boolean;
   /**
    * How the destination was selected, for the page number's slide: 1 or -1 an
@@ -245,6 +248,7 @@ export function CardStack({
   unreadBefore = 0,
   unreadAfter = 0,
   unreadCurrent = false,
+  unreadUpdated = 0,
   onPrev,
   onNext,
   onNew,
@@ -264,7 +268,8 @@ export function CardStack({
 }: CardStackProps) {
   const showCardCount = pagerView !== "stack";
   const unread = unreadBefore + unreadAfter + Number(unreadCurrent);
-  // Once "N new" has shown each new card besides the shown one it goes away,
+  const counts: UnreadCounts = { new: unread - unreadUpdated, updated: unreadUpdated };
+  // Once the count's press has shown each unread card besides the shown one it goes away,
   // as on the phone, rather than going round (INF-7399); the arrows' dots
   // still mark the cards that stay new.
   const badge = unread > 0 && (newLeft || unreadBefore + unreadAfter === 0);
@@ -378,27 +383,25 @@ export function CardStack({
                   whiteSpace: "nowrap",
                 }}
               >
-                {/* A new card besides the shown one: a press shows it. The shown
+                {/* An unread card besides the shown one: a press shows it. The shown
                     card alone, its sighting not yet confirmed, is marked read by
                     a press; the resting list's count is only counted. */}
                 {unreadBefore + unreadAfter > 0 && pagerView !== "list" ? (
-                  <NewBadgeButton
-                    count={unread}
+                  <UnreadBadgeButton
+                    counts={counts}
                     onPress={onNew}
                     keys={newKeys}
                     description={m.uiCardStackShowNew()}
                   />
                 ) : onSeeShown && pagerView === "stack" ? (
-                  <NewBadgeButton
-                    count={unread}
+                  <UnreadBadgeButton
+                    counts={counts}
                     onPress={onSeeShown}
                     keys={undefined}
                     description={m.uiCardStackMarkShownRead()}
                   />
                 ) : (
-                  <Badge tone="accent" mono>
-                    {m.uiCardStackNew({ count: unread })}
-                  </Badge>
+                  <UnreadBadge counts={counts} />
                 )}
               </span>
             )}
@@ -462,26 +465,50 @@ function PagerArrows({
   );
 }
 
-/** "N new" as a button: the badge's own look, with the pager arrows' hover and focus. */
-function NewBadgeButton({
-  count,
+/** The count where a press does nothing, as over the list: a fact shown on rest (docs/keyboard.md). */
+function UnreadBadge({ counts }: { counts: UnreadCounts }) {
+  const words = unreadWords(counts);
+  const restLabel = useRestLabel(words, { fact: true });
+  return (
+    <span
+      {...restLabel}
+      role="img"
+      data-card-unread=""
+      aria-label={words}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: a fact shown on rest is a Tab stop of its own.
+      tabIndex={0}
+      style={{ display: "inline-flex", borderRadius: "var(--radius-s)" }}
+    >
+      <Badge tone="accent" mono>
+        <UnreadCount counts={counts} />
+      </Badge>
+    </span>
+  );
+}
+
+/** The count as a button: the badge's own look, with the pager arrows' hover and focus. */
+function UnreadBadgeButton({
+  counts,
   onPress,
   keys,
   description,
 }: {
-  count: number;
+  counts: UnreadCounts;
   onPress: (() => void) | undefined;
   keys: CommandKeyHint | undefined;
-  /** What a press does, read on rest and by a screen reader. */
+  /** What a press does, read by a screen reader after the count. */
   description: string;
 }) {
   const [hover, setHover] = useState(false);
-  const restLabel = useRestLabel(description, { keys: keys?.keys });
+  const words = unreadWords(counts);
+  const restLabel = useRestLabel(words, { keys: keys?.keys });
   return (
     <button
       {...restLabel}
       type="button"
+      data-card-unread=""
       data-card-new=""
+      aria-label={words}
       aria-keyshortcuts={keys?.["aria-keyshortcuts"]}
       aria-description={description}
       onClick={onPress}
@@ -504,7 +531,7 @@ function NewBadgeButton({
           transition: "box-shadow var(--dur-fast) var(--ease-out)",
         }}
       >
-        {m.uiCardStackNew({ count })}
+        <UnreadCount counts={counts} />
       </Badge>
     </button>
   );

@@ -74,6 +74,12 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   document.documentElement.setAttribute(PLATFORM_ATTRIBUTE, "darwin");
   document.documentElement.setAttribute(IN_BROWSER_ATTRIBUTE, "");
   const home = subscribed(await seededHome({ titles: TITLES }));
+  const listed = home["inf:cards:list"];
+  if (!Array.isArray(listed)) throw new Error("The seeded home read no cards");
+  // The captain saw Bravo before its latest revision; Charlie they never saw.
+  home["inf:cards:list"] = listed.map((card) =>
+    card.title === TITLES[1] ? { ...card, seen: true } : card,
+  );
   const bridge = fakeBridge(home);
   answerStack(bridge, home);
   bridge.answer("inf:devices:this-mac", PAIRED);
@@ -96,6 +102,22 @@ test("a phone's browser draws the iPhone app's screens, and the desktop layout f
   expect(card?.left).toBeGreaterThanOrEqual(0);
   expect(card?.right).toBeLessThanOrEqual(PHONE.width);
   expect(document.activeElement).not.toBe(messageBox());
+
+  // Section: the count beside the pager tells the new card from the updated one, each mark with its number
+  // (the captain, on INF-1395's plan: "new as a full circle still, and update it as a half circle").
+  await expect.element(button("1 new, 1 updated")).toBeVisible();
+  const chip = one("[data-phone-new]");
+  expect(chip.textContent).toBe("11");
+  expect(
+    [...chip.querySelectorAll<HTMLElement>("[data-unread-mark]")].map((mark) => [
+      mark.dataset.unreadMark,
+      mark.offsetWidth,
+      mark.offsetHeight,
+    ]),
+  ).toEqual([
+    ["new", 6, 6],
+    ["updated", 4, 8],
+  ]);
 
   // Section: a slow swipe turns the card only past a third of it, and the arrow turns it back.
   swipe(-60, 1000);
