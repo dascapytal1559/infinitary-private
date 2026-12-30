@@ -958,12 +958,12 @@
   },
   "recordPartsCountQueued": {
     "plural": "count",
-    "zero": "{count} في قائمة الانتظار",
-    "one": "{count} في قائمة الانتظار",
-    "two": "{count} في قائمة الانتظار",
-    "few": "{count} في قائمة الانتظار",
-    "many": "{count} في قائمة الانتظار",
-    "other": "{count} في قائمة الانتظار"
+    "zero": "{count} بانتظار البدء",
+    "one": "{count} بانتظار البدء",
+    "two": "{count} بانتظار البدء",
+    "few": "{count} بانتظار البدء",
+    "many": "{count} بانتظار البدء",
+    "other": "{count} بانتظار البدء"
   },
   "recordPartsCountStarting": {
     "plural": "count",
@@ -997,7 +997,7 @@
   "recordPartsLastBacklogGuidance": "{key} في المهام المؤجلة لديك. تُغلق هذه المهمة من تلقاء نفسها عند إغلاق أجزائها.",
   "recordPartsLastIdle": "{key} خامل. تُغلق هذه المهمة من تلقاء نفسها عند إغلاق أجزائها.",
   "recordPartsLastInterrupted": "توقف {key}. تُغلق هذه المهمة من تلقاء نفسها عند إغلاق أجزائها.",
-  "recordPartsLastQueued": "{key} في قائمة الانتظار. تُغلق هذه المهمة من تلقاء نفسها عند إغلاق أجزائها.",
+  "recordPartsLastQueued": "{key} بانتظار البدء. تُغلق هذه المهمة من تلقاء نفسها عند إغلاق أجزائها.",
   "recordPartsLastStarting": "{key} قيد البدء. تُغلق هذه المهمة من تلقاء نفسها عند إغلاق أجزائها.",
   "recordPartsLastWaiting": "جزؤها الأخير ينتظرك",
   "recordPartsLastWaitingGuidance": "لدى {key} بطاقة لك. تُغلق هذه المهمة من تلقاء نفسها عند إغلاق أجزائها.",

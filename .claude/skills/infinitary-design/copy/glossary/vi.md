@@ -154,6 +154,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | How to get it (an ask for a secret) | Cách lấy | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (a company's own service Claude Code access goes through) | hub | |
 | idle (a count under Working) | đang nghỉ | The tasks under Working whose row mark is not the ember working mark. |
+| In backlog (a task's status) | Trong kho chờ | |
 | Infinitary | Infinitary | Never translated. |
 | intake round (a docs site guide) | lượt tiếp nhận | A scheduled task that reads new issues and pull requests and drafts replies. |
 | Integrations | Tích hợp | The Settings section. |
@@ -350,6 +351,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | video generation, video (Settings > Intelligence list) | tạo video, video | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
 | vote (on a shared card's options) | phiếu, bình chọn | A vote is "phiếu"; voting is "bình chọn". |
 | waiting on others (sub-line under Working) | đang chờ người khác | |
+| Waiting to start (a task's status) | Đang chờ khởi chạy | Never the words of "Waiting for Start", which waits for the person's press. |
 | warm working copy | bản sao làm việc đã chuẩn bị sẵn |  |
 | watch (on a crewmate's change while its checks run) | theo dõi | "Việc theo dõi kết thúc". |
 | web search (Settings > Intelligence list) | tìm kiếm trên web | Exa Free keeps its own name. |

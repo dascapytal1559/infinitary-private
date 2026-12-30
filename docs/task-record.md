@@ -1168,7 +1168,17 @@ The task's direction comes first ("A task's direction"), under only the attentio
    A task whose start failed leaves the sentence to the bar's Could not start notice, which says why and, for a want of room, that it starts again by itself: neither its wait line nor its Waiting for Start shows there or beside the pill (`recordAttentionWaits`, `taskWaitStatus`), as its board tile hides them.
    A backlog parent with open parts, one that waits for your Start and runs no program of its own, neither blocked nor waiting on a dropped task, says what its parts wait on: its last part by name (`Its last part waits for your Start`, `Its last part is waiting on you`, `Waiting for its last part`), or how many are open with each status counted, most pressing first, and that the parent closes by itself once its parts close; the status pill shows no reason beside it.
    The open work under its finished parts, the record's `partsUnderFinished` (down each line from a finished part, the nearest open task), is counted the same way after the open parts (`Under its finished parts: 1 working`), and alone under `Waiting for the work under its finished parts` when no part of its own is open, so the sentence names the work its pill reads (INF-13436).
-   Its pill's word follows those parts: the most pressing among them, so it reads Working while a part works and Waiting on you while a part's card waits, from the row's `partsStatus` (`settlePartsStatus`, INF-6805), which reads a part's own open parts too, so a parent of a parent follows its deepest work, and reads a finished part as the open work under it (INF-13436); a blocked parent keeps Backlog, and its bar stays its own, so it never offers a part's Show the card or Continue.
+   Its pill's word follows those parts:
+   the most pressing among them,
+   so it reads Working while a part works and Waiting on you while a part's card waits,
+   from the row's `partsStatus` (`settlePartsStatus`,
+   INF-6805),
+   which reads a part's own open parts too,
+   so a parent of a parent follows its deepest work,
+   and reads a finished part as the open work under it (INF-13436);
+   a blocked parent keeps In backlog,
+   and its bar stays its own,
+   so it never offers a part's Show the card or Continue.
    A plan closed as answered with its parts filed under it reads them the same way while any is open, its reason still Answered, so its mark in Tasks and its pill show the work left rather than a tick (INF-13436's rule for a finished plan inside a parent); its own record keeps its run facts and closed line.
    A queued parent, which starts by itself when nothing holds it, and a program say their queue line, `Waiting for its parts · since <date>` (`queueWaitOf`, `src/core/tasks/queueWait.ts`).
 2. On a task closed as done, the Delivered row: each delivery fact the close read, with how it is known (`RecordDelivered`).

@@ -1,7 +1,7 @@
 # A task's status
 
 `taskStatusOf` (`src/shared/taskPresentation.ts`) words a task's status,
-such as Backlog or Waiting on you,
+such as In backlog or Waiting on you,
 and the reason beside it from the catalog,
 in the language the process speaks:
 the `taskStatusWord*` messages,

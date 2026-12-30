@@ -519,7 +519,7 @@ describe("the head above the goal", () => {
     expect(rows).toEqual(["DEMO-51", "DEMO-52", "DEMO-53"]);
     expect(textOf(find(html, "data-record-fact"))).toBe("2 of 3 closed");
     expect(html).toMatch(/Plan the import.*DEMO-51.*Merged/);
-    expect(html).toMatch(/Bring secrets.*DEMO-52.*Backlog/);
+    expect(html).toMatch(/Bring secrets.*DEMO-52.*In backlog/);
     expect(html).toMatch(/Ask about vaults.*DEMO-53.*Answered/);
     expect(find(html, "data-record-parts")?.attribs?.open).toBeDefined();
     expect(find(parts([merged, open], false), "data-record-parts")?.attribs?.open).toBeUndefined();

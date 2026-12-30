@@ -154,6 +154,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | How to get it (an ask for a secret) | كيف تحصل عليه | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (a company's own service Claude Code access goes through) | مركز وسيط | |
 | idle (a count under Working) | خامل | The tasks under Working whose row mark is not the ember working mark, such as one waiting for its checks. |
+| In backlog (a task's status) | في المهام المؤجلة | |
 | Infinitary | Infinitary | Never translated, written in Latin letters inside the Arabic sentence. |
 | inspector | التفاصيل | The side pane that shows one entry. |
 | intake round (a docs site guide) | جولة الاستقبال | A scheduled task that reads new issues and pull requests and drafts replies; الاستقبال as a desk receives what arrives. |
@@ -343,6 +344,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | vote (on a shared card's options) | صوت، التصويت | A vote is "صوت" (plural أصوات); voting is "التصويت". |
 | waiting on others (sub-line under Working) | بانتظار الآخرين | |
 | Waiting on you (board lane) | بانتظارك | |
+| Waiting to start (a task's status) | بانتظار البدء | Never the words of "Waiting for Start", which waits for the person's press. |
 | watch (on a crewmate's change while its checks run) | المراقبة | "يُراقَب تغيير فرد الطاقم"; "تنتهي المراقبة". |
 | web search (Settings > Intelligence list) | البحث على الويب | Exa Free keeps its own name. |
 | where the project lives | حيث يُستضاف المشروع | "مستضيف المشروع" for "the project's host". |

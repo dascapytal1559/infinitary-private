@@ -108,9 +108,11 @@
     "other": "{count} min"
   },
   "settleDurationUnderMinute": "poniżej 1 min",
+  "settleFollowupBacklog": "w backlogu",
   "settleFollowupDeferred": "po scaleniu tej zmiany czeka na twoje „Uruchom”",
   "settleFollowupDeferredSentence": "Czeka na scalenie tej zmiany, a potem na twoje „Uruchom”. Nie blokuje tego scalenia.",
   "settleFollowupFilingVerdict": "Werdykt twojego pierwszego oficera: {verdict}",
+  "settleFollowupQueued": "czeka na uruchomienie",
   "settleHoldAllowance": "czeka, aż odnowi się limit twojego planu – poczekaj albo scal ją sam",
   "settleHoldAlreadyMerged": "jest już scalona",
   "settleHoldAnswerTask": "jej wynikiem jest odpowiedź, a nie zmiana, więc nie ma czego scalać",

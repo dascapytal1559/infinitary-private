@@ -1093,7 +1093,7 @@ describe("the task protocol (task-system P3)", () => {
     expect(row()?.partsStatus).toBe("queued");
     expect(taskStatusOf(row() as NonNullable<ReturnType<typeof row>>)).toMatchObject({
       mark: "queued",
-      word: "Queued",
+      word: "Waiting to start",
       reason: "Answered",
     });
     expect(f.protocol.detail("plan").partsStatus).toBe("queued");

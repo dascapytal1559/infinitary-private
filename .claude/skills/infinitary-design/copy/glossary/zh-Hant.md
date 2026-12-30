@@ -147,6 +147,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | How to get it (an ask for a secret) | 取得方法 | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (a company's own service Claude Code access goes through) | 中轉服務 | |
 | idle (a count under Working) | 閒置 | The tasks under Working whose row mark is not the ember working mark, such as one waiting for its checks. |
+| In backlog (a task's status) | 在待辦清單中 | |
 | Infinitary | Infinitary | Never translated. |
 | inspector | 檢閱器 | The Knowledge pane that reads one entry, as Apple's Taiwan apps say. |
 | intake round (a docs site guide) | 受理輪次 | A scheduled task that reads new issues and pull requests and drafts replies; 受理 as an office takes in what arrives. |
@@ -344,6 +345,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | video generation, video (Settings > Intelligence list) | 影片生成，影片 | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
 | vote (on a shared card's options) | 投票、票 | A count takes 票: 「{count} 票」. |
 | waiting on others (sub-line under Working) | 等待他人 | |
+| Waiting to start (a task's status) | 等待啟動 | Never the words of "Waiting for Start", which waits for the person's press. |
 | warm working copy | 預先準備好的工作副本 |  |
 | watch (on a crewmate's change while its checks run) | 關注 | 「結束關注」. |
 | web search (Settings > Intelligence list) | 網頁搜尋 | Exa Free keeps its own name. |

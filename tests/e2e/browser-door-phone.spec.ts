@@ -93,7 +93,7 @@ test("a paired phone shows the iPhone app's screens, and a finger on a card's bo
     const board = tab.locator('[data-side-panel="now"]');
     const tasks = panelBody(tab, "now");
     // e2e-frame-actions: native -- the tab is a real browser with a touch screen, and a finger reaching the panel is what this checks.
-    await tasks.getByRole("button", { name: /^backlog/i }).tap();
+    await tasks.getByRole("button", { name: /^in backlog/i }).tap();
     // The panel's own box can clip its frame to nothing, which only the viewport's reading sees.
     await expect(tasks.getByText(TASK, { exact: true })).toBeInViewport({ ratio: 1 });
     await expect(board.locator("header").getByRole("button")).toHaveCount(1);

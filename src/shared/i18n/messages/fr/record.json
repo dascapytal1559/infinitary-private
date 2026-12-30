@@ -871,9 +871,9 @@
   },
   "recordPartsCountQueued": {
     "plural": "count",
-    "one": "{count} en file d’attente",
-    "many": "{count} en file d’attente",
-    "other": "{count} en file d’attente"
+    "one": "{count} en attente de démarrage",
+    "many": "{count} en attente de démarrage",
+    "other": "{count} en attente de démarrage"
   },
   "recordPartsCountStarting": {
     "plural": "count",
@@ -898,7 +898,7 @@
   "recordPartsLastBacklogGuidance": "{key} est dans votre réserve. Cette tâche se ferme d’elle-même une fois ses parties closes.",
   "recordPartsLastIdle": "{key} est inactive. Cette tâche se ferme d’elle-même une fois ses parties closes.",
   "recordPartsLastInterrupted": "{key} a été interrompue. Cette tâche se ferme d’elle-même une fois ses parties closes.",
-  "recordPartsLastQueued": "{key} est en file d’attente. Cette tâche se ferme d’elle-même une fois ses parties closes.",
+  "recordPartsLastQueued": "{key} est en attente de démarrage. Cette tâche se ferme d’elle-même une fois ses parties closes.",
   "recordPartsLastStarting": "{key} est en train de démarrer. Cette tâche se ferme d’elle-même une fois ses parties closes.",
   "recordPartsLastWaiting": "Sa dernière partie vous attend",
   "recordPartsLastWaitingGuidance": "{key} a une carte pour vous. Cette tâche se ferme d’elle-même une fois ses parties closes.",

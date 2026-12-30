@@ -77,7 +77,7 @@ struct PhoneTaskFactsTests {
         #expect(handed.group == .working)
         #expect(PhoneTaskList.word(handed) == "first mate")
         let assigned = try #require(cases.first { $0.name == "assigned to the first mate" }).row
-        #expect(assigned.state == "Backlog")
+        #expect(assigned.state == "In backlog")
         #expect(assigned.group == .backlog)
         #expect(PhoneTaskList.word(assigned) == "first mate")
     }

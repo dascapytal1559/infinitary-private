@@ -900,10 +900,10 @@
   },
   "recordPartsCountQueued": {
     "plural": "count",
-    "one": "{count} ve frontě",
-    "few": "{count} ve frontě",
-    "many": "{count} ve frontě",
-    "other": "{count} ve frontě"
+    "one": "{count} čeká na spuštění",
+    "few": "{count} čekají na spuštění",
+    "many": "{count} čeká na spuštění",
+    "other": "{count} čeká na spuštění"
   },
   "recordPartsCountStarting": {
     "plural": "count",
@@ -931,7 +931,7 @@
   "recordPartsLastBacklogGuidance": "Úkol {key} je ve vašem backlogu. Tento úkol se uzavře sám, jakmile se uzavřou jeho části.",
   "recordPartsLastIdle": "Úkol {key} je nečinný. Tento úkol se uzavře sám, jakmile se uzavřou jeho části.",
   "recordPartsLastInterrupted": "Úkol {key} byl přerušen. Tento úkol se uzavře sám, jakmile se uzavřou jeho části.",
-  "recordPartsLastQueued": "Úkol {key} je ve frontě. Tento úkol se uzavře sám, jakmile se uzavřou jeho části.",
+  "recordPartsLastQueued": "Úkol {key} čeká na spuštění. Tento úkol se uzavře sám, jakmile se uzavřou jeho části.",
   "recordPartsLastStarting": "Úkol {key} se spouští. Tento úkol se uzavře sám, jakmile se uzavřou jeho části.",
   "recordPartsLastWaiting": "Jeho poslední část čeká na vás",
   "recordPartsLastWaitingGuidance": "Úkol {key} pro vás má kartu. Tento úkol se uzavře sám, jakmile se uzavřou jeho části.",

@@ -148,6 +148,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | How to get it (an ask for a secret) | Comment l’obtenir | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (a company's own service Claude Code access goes through) | hub | |
 | idle (a count under Working) | au repos | The tasks under Working whose row mark is not the ember working mark, such as one waiting for its checks. |
+| In backlog (a task's status) | En réserve | |
 | Infinitary | Infinitary | Never translated; "d’Infinitary" with elision. |
 | intake round (a docs site guide) | tournée de réception | A scheduled task that reads new issues and pull requests and drafts replies; "tournée" reads as a regular pass, feminine. |
 | Integrations | Intégrations | The Settings section. |
@@ -331,6 +332,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | video generation, video (Settings > Intelligence list) | génération de vidéos, vidéo | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
 | vote (on a shared card's options) | vote, voter | "Le vote est clos". |
 | waiting on others (sub-line under Working) | en attente d'autres personnes | |
+| Waiting to start (a task's status) | En attente de démarrage | Never the words of "Waiting for Start", which waits for the person's press. |
 | warm working copy | copie de travail déjà prête |  |
 | watch (on a crewmate's change while its checks run) | suivi, suivre | "Le changement est suivi", "le suivi prend fin". |
 | web search (Settings > Intelligence list) | recherche web | Exa Free keeps its own name. |

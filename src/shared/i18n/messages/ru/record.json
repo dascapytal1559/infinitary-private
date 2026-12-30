@@ -900,10 +900,10 @@
   },
   "recordPartsCountQueued": {
     "plural": "count",
-    "one": "{count} в очереди",
-    "few": "{count} в очереди",
-    "many": "{count} в очереди",
-    "other": "{count} в очереди"
+    "one": "{count} ждёт запуска",
+    "few": "{count} ждут запуска",
+    "many": "{count} ждут запуска",
+    "other": "{count} ждут запуска"
   },
   "recordPartsCountStarting": {
     "plural": "count",
@@ -931,7 +931,7 @@
   "recordPartsLastBacklogGuidance": "Задача {key} в вашем бэклоге. Эта задача закроется сама, когда закроются её части.",
   "recordPartsLastIdle": "Задача {key} простаивает. Эта задача закроется сама, когда закроются её части.",
   "recordPartsLastInterrupted": "Задача {key} прервана. Эта задача закроется сама, когда закроются её части.",
-  "recordPartsLastQueued": "Задача {key} в очереди. Эта задача закроется сама, когда закроются её части.",
+  "recordPartsLastQueued": "Задача {key} ждёт запуска. Эта задача закроется сама, когда закроются её части.",
   "recordPartsLastStarting": "Задача {key} запускается. Эта задача закроется сама, когда закроются её части.",
   "recordPartsLastWaiting": "Последняя часть ждёт вас",
   "recordPartsLastWaitingGuidance": "У задачи {key} есть карточка для вас. Эта задача закроется сама, когда закроются её части.",

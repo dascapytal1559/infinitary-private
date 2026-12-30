@@ -871,9 +871,9 @@
   },
   "recordPartsCountQueued": {
     "plural": "count",
-    "one": "{count} na fila",
-    "many": "{count} na fila",
-    "other": "{count} na fila"
+    "one": "{count} aguardando início",
+    "many": "{count} aguardando início",
+    "other": "{count} aguardando início"
   },
   "recordPartsCountStarting": {
     "plural": "count",
@@ -898,7 +898,7 @@
   "recordPartsLastBacklogGuidance": "{key} está no seu backlog. Esta tarefa se encerra sozinha quando as partes dela se encerrarem.",
   "recordPartsLastIdle": "{key} está ociosa. Esta tarefa se encerra sozinha quando as partes dela se encerrarem.",
   "recordPartsLastInterrupted": "{key} foi interrompida. Esta tarefa se encerra sozinha quando as partes dela se encerrarem.",
-  "recordPartsLastQueued": "{key} está na fila. Esta tarefa se encerra sozinha quando as partes dela se encerrarem.",
+  "recordPartsLastQueued": "{key} está aguardando início. Esta tarefa se encerra sozinha quando as partes dela se encerrarem.",
   "recordPartsLastStarting": "{key} está iniciando. Esta tarefa se encerra sozinha quando as partes dela se encerrarem.",
   "recordPartsLastWaiting": "A última parte dela está aguardando você",
   "recordPartsLastWaitingGuidance": "{key} tem um cartão para você. Esta tarefa se encerra sozinha quando as partes dela se encerrarem.",

@@ -542,8 +542,10 @@ describe("nowGroupsOf", () => {
 
 describe("taskStatusWord", () => {
   it("delegates to the shared lifecycle reading", () => {
-    expect(taskStatusWord(task({ status: "open", startPolicy: "on-request" }))).toBe("Backlog");
-    expect(taskStatusWord(task({ status: "open", startPolicy: "when-ready" }))).toBe("Queued");
+    expect(taskStatusWord(task({ status: "open", startPolicy: "on-request" }))).toBe("In backlog");
+    expect(taskStatusWord(task({ status: "open", startPolicy: "when-ready" }))).toBe(
+      "Waiting to start",
+    );
     expect(taskStatusWord(task({ status: "active", activity: "running" }))).toBe("Working");
     expect(taskStatusWord(task({ status: "done", closedReason: "answered" }))).toBe("Done");
     expect(taskStatusWord(task({ status: "dropped", closedReason: "failed" }))).toBe("Dropped");

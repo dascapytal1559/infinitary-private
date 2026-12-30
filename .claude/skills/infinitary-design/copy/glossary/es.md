@@ -145,6 +145,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | How to get it (an ask for a secret) | Cómo conseguirlo | The heading over the steps a crewmate lays out for making or finding a secret. |
 | hub (a company's own service Claude Code access goes through) | hub | |
 | idle (a count under Working) | en reposo | The tasks under Working whose row mark is not the ember working mark, such as one waiting for its checks. |
+| In backlog (a task's status) | En pendientes | |
 | Infinitary | Infinitary | Never translated. |
 | intake round (a docs site guide) | ronda de recepción | A scheduled task that reads new issues and pull requests and drafts replies. |
 | Integrations, an integration | Integraciones, una integración | A Settings tab and each connection in it. |
@@ -326,6 +327,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | video generation, video (Settings > Intelligence list) | generación de vídeos, vídeo | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
 | vote (on a shared card's options) | voto, votar | Voting is "la votación". |
 | waiting on others (sub-line under Working) | esperando a otros | |
+| Waiting to start (a task's status) | Esperando para iniciarse | Never the words of "Waiting for Start", which waits for the person's press. |
 | warm working copy | copia de trabajo ya preparada |  |
 | watch (on a crewmate's change while its checks run) | vigilancia, vigilar | "El cambio se vigila", "la vigilancia termina". |
 | web search (Settings > Intelligence list) | búsqueda web | Exa Free keeps its own name. |

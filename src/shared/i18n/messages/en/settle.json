@@ -92,9 +92,11 @@
     "other": "{count}m"
   },
   "settleDurationUnderMinute": "under 1m",
+  "settleFollowupBacklog": "in backlog",
   "settleFollowupDeferred": "after this merges, waits for your Start",
   "settleFollowupDeferredSentence": "It waits for this to merge, then for your Start. It does not hold this merge up.",
   "settleFollowupFilingVerdict": "Your first mate’s verdict: {verdict}",
+  "settleFollowupQueued": "waiting to start",
   "settleHoldAllowance": "it is waiting for your plan's allowance to come back - wait for it, or press Merge yourself",
   "settleHoldAlreadyMerged": "it is already merged",
   "settleHoldAnswerTask": "it delivers an answer, not a change, so there is nothing to merge",

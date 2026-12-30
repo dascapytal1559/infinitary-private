@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-tasks-read-waiting-to-start-and-in-backlog",
+      "kind": "fix",
+      "title": "Tasks read Waiting to start and In backlog",
+      "body": "A task that starts by itself now reads Waiting to start instead of Queued, and one that waits for your word reads In backlog instead of Backlog, on your computer, iPhone and iPad.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

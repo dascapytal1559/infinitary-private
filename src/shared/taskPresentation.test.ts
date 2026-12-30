@@ -81,11 +81,11 @@ describe("one task status", () => {
       }),
     ).not.toBe(m.taskWaitOn({ on: "INF-5278" }));
   });
-  // INF-2062: started work back in the backlog reads as Backlog, marked started, since it went.
-  it("reads started work in the backlog as Backlog, marked started, with its wait", () => {
+  // INF-2062: started work back in the backlog reads In backlog, marked started, since it went.
+  it("reads started work in the backlog as In backlog, marked started, with its wait", () => {
     const parked = read({ status: "active", activity: "idle", backlogSince: 9 });
-    expect(parked).toMatchObject({ mark: "backlog", word: "Backlog", since: 9 });
-    expect(taskStatusLabel(parked)).toBe("Backlog · Started · its work waits for your Start");
+    expect(parked).toMatchObject({ mark: "backlog", word: "In backlog", since: 9 });
+    expect(taskStatusLabel(parked)).toBe("In backlog · Started · its work waits for your Start");
   });
   // #357: a stop the crew declared names who stopped it and why on the tile.
   it("reads a crew stop as Backlog with who stopped it and why", () => {
@@ -106,8 +106,8 @@ describe("one task status", () => {
     expect(review.reason).toBe(`Stopped by its review INF-12 · ${why}`);
   });
   it.each([
-    [{}, "backlog", "Backlog"],
-    [{ startPolicy: "when-ready" }, "queued", "Queued"],
+    [{}, "backlog", "In backlog"],
+    [{ startPolicy: "when-ready" }, "queued", "Waiting to start"],
     [{ status: "active", activity: "running" }, "working", "Working"],
     [{ status: "active", activity: "idle" }, "idle", "Idle"],
     [{ status: "active", activity: "interrupted" }, "interrupted", "Interrupted"],
@@ -124,7 +124,7 @@ describe("one task status", () => {
   it("reads a task handed to the first mate as Working with it, and one not yet handed as its Start", () => {
     expect(taskStatusLabel(read({ firstmate: "handed" }))).toBe("Working · With your first mate");
     expect(taskStatusLabel(read({ firstmate: "assigned" }))).toBe(
-      "Backlog · Your first mate does it when you press Start",
+      "In backlog · Your first mate does it when you press Start",
     );
   });
   // The task's goal (INF-11647, part waiting-model-move): "while it runs,
@@ -242,13 +242,17 @@ describe("one task status", () => {
   it("reads open work by its start policy, with a blocker or hold as the reason", () => {
     expect(
       read({ startPolicy: "when-ready", flags: { ...base.flags, blocked: true } }),
-    ).toMatchObject({ mark: "queued", word: "Queued", reason: "Blocked by another task" });
+    ).toMatchObject({
+      mark: "queued",
+      word: "Waiting to start",
+      reason: "Blocked by another task",
+    });
     expect(read({ startPolicy: "when-ready", flags: { ...base.flags, held: true } })).toMatchObject(
-      { mark: "queued", word: "Queued", reason: "Held" },
+      { mark: "queued", word: "Waiting to start", reason: "Held" },
     );
     expect(read({ flags: { ...base.flags, blocked: true } })).toMatchObject({
       mark: "backlog",
-      word: "Backlog",
+      word: "In backlog",
       reason: "Blocked by another task",
     });
     expect(read({})).toMatchObject({ reason: "Starts when you press Start" });
@@ -258,11 +262,11 @@ describe("one task status", () => {
   });
   it("says a parent's parts do the work, after a blocker or hold", () => {
     expect(taskStatusLabel(read({ children: { total: 3, closed: 1 } }))).toBe(
-      "Backlog · Its 3 parts do the work",
+      "In backlog · Its 3 parts do the work",
     );
     expect(
       taskStatusLabel(read({ startPolicy: "when-ready", children: { total: 1, closed: 0 } })),
-    ).toBe("Queued · Its 1 part does the work");
+    ).toBe("Waiting to start · Its 1 part does the work");
     expect(
       read({ children: { total: 2, closed: 0 }, flags: { ...base.flags, held: true } }).reason,
     ).toBe("Held");
@@ -429,10 +433,10 @@ describe("a task's status, in the reader's language", () => {
 
   it("reads every word and reason in German, Japanese and Arabic", () => {
     expect(inLanguage("de", readings)).toEqual([
-      "Backlog · Startet, wenn du auf „Starten“ drückst",
-      "Eingereiht · Startet von selbst, sobald sie bereit ist",
-      "Backlog · Zurückgehalten",
-      "Backlog · Ihre 3 Teile erledigen die Arbeit",
+      "Im Backlog · Startet, wenn du auf „Starten“ drückst",
+      "Wartet auf den Start · Startet von selbst, sobald sie bereit ist",
+      "Im Backlog · Zurückgehalten",
+      "Im Backlog · Ihre 3 Teile erledigen die Arbeit",
       "Arbeitet",
       "Unterbrochen · Die Arbeit wurde unterbrochen",
       "Frei · Wartet auf 2 Aufgaben",
@@ -442,10 +446,10 @@ describe("a task's status, in the reader's language", () => {
       "Aufgegeben · Fehlgeschlagen",
     ]);
     expect(inLanguage("ja", readings)).toEqual([
-      "バックログ · 「開始」を押すと開始",
-      "待機中 · 準備ができると自動で開始",
-      "バックログ · 保留中",
-      "バックログ · 3件のパートが作業を行います",
+      "バックログ内 · 「開始」を押すと開始",
+      "開始を待機中 · 準備ができると自動で開始",
+      "バックログ内 · 保留中",
+      "バックログ内 · 3件のパートが作業を行います",
       "作業中",
       "中断 · 作業が中断されました",
       "アイドル · 2件のタスク待ち",
@@ -455,10 +459,10 @@ describe("a task's status, in the reader's language", () => {
       "取りやめ · 失敗",
     ]);
     expect(inLanguage("ar", readings)).toEqual([
-      "المهام المؤجلة · تبدأ عندما تضغط «بدء»",
-      "في قائمة الانتظار · تبدأ تلقائيًا عندما تجهز",
-      "المهام المؤجلة · معلّقة",
-      "المهام المؤجلة · يؤدي العمل 3 أجزاء تابعة لها",
+      "في المهام المؤجلة · تبدأ عندما تضغط «بدء»",
+      "بانتظار البدء · تبدأ تلقائيًا عندما تجهز",
+      "في المهام المؤجلة · معلّقة",
+      "في المهام المؤجلة · يؤدي العمل 3 أجزاء تابعة لها",
       "يعمل",
       "منقطعة · انقطع العمل",
       "خامل · بانتظار 2 مهمتين",
@@ -471,10 +475,10 @@ describe("a task's status, in the reader's language", () => {
 
   it("keeps the English words in English", () => {
     expect(inLanguage("en", readings)).toEqual([
-      "Backlog · Starts when you press Start",
-      "Queued · Starts by itself when ready",
-      "Backlog · Held",
-      "Backlog · Its 3 parts do the work",
+      "In backlog · Starts when you press Start",
+      "Waiting to start · Starts by itself when ready",
+      "In backlog · Held",
+      "In backlog · Its 3 parts do the work",
       "Working",
       "Interrupted · Work was interrupted",
       "Idle · Waiting on 2 tasks",
@@ -574,15 +578,15 @@ it("reads a step held by other work as Queued until the captain can act on it", 
         ...changes,
       }),
     );
-  expect(step("blocked", { blockedBy: ["INF-110"] })).toBe("Queued · Waiting on INF-110");
+  expect(step("blocked", { blockedBy: ["INF-110"] })).toBe("Waiting to start · Waiting on INF-110");
   expect(step("blocked", { blockedBy: ["INF-110", "INF-111"] })).toBe(
-    "Queued · Waiting on 2 tasks",
+    "Waiting to start · Waiting on 2 tasks",
   );
   // A tag wait or a dropped prerequisite holds it with no open task to name.
-  expect(step("blocked")).toBe("Queued · Waiting for prerequisites");
+  expect(step("blocked")).toBe("Waiting to start · Waiting for prerequisites");
   expect(step("ready")).toBe("Waiting on you");
   // The captain put off steps to Backlog: "backlog as like you know back of mine".
-  expect(step("deferred")).toBe("Backlog");
+  expect(step("deferred")).toBe("In backlog");
   expect(
     step("deferred", {
       requiredAction: {
@@ -592,7 +596,7 @@ it("reads a step held by other work as Queued until the captain can act on it", 
         wayBack: { kind: "none" },
       },
     }),
-  ).toBe("Backlog · Put off · nothing is set to bring its card back");
+  ).toBe("In backlog · Put off · nothing is set to bring its card back");
   expect(step("deferred", { waitingCardId: "card-1" })).toBe("Waiting on you");
   // A run from its card still out is no Not now: the row names where it runs.
   const running = (opened: { password?: true }) =>

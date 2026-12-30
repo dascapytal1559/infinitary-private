@@ -842,8 +842,8 @@
   },
   "recordPartsCountQueued": {
     "plural": "count",
-    "one": "{count} in der Warteschlange",
-    "other": "{count} in der Warteschlange"
+    "one": "{count} wartet auf den Start",
+    "other": "{count} warten auf den Start"
   },
   "recordPartsCountStarting": {
     "plural": "count",
@@ -865,7 +865,7 @@
   "recordPartsLastBacklogGuidance": "{key} liegt in deinem Backlog. Diese Aufgabe schließt sich von selbst, sobald ihre Teile geschlossen sind.",
   "recordPartsLastIdle": "{key} ist untätig. Diese Aufgabe schließt sich von selbst, sobald ihre Teile geschlossen sind.",
   "recordPartsLastInterrupted": "{key} wurde unterbrochen. Diese Aufgabe schließt sich von selbst, sobald ihre Teile geschlossen sind.",
-  "recordPartsLastQueued": "{key} steht in der Warteschlange. Diese Aufgabe schließt sich von selbst, sobald ihre Teile geschlossen sind.",
+  "recordPartsLastQueued": "{key} wartet auf den Start. Diese Aufgabe schließt sich von selbst, sobald ihre Teile geschlossen sind.",
   "recordPartsLastStarting": "{key} startet gerade. Diese Aufgabe schließt sich von selbst, sobald ihre Teile geschlossen sind.",
   "recordPartsLastWaiting": "Ihr letzter Teil wartet auf dich",
   "recordPartsLastWaitingGuidance": "{key} hat eine Karte für dich. Diese Aufgabe schließt sich von selbst, sobald ihre Teile geschlossen sind.",

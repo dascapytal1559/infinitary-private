@@ -268,7 +268,7 @@ describe("the record's attention sentence", () => {
     expect(of([plan, backlog], [build, review, queued])).toMatchObject({
       title: "Waiting for 1 of its 2 parts",
       guidance:
-        "1 in your backlog. Under its finished parts: 1 waiting on you, 1 working and 1 queued. This task closes by itself once its parts close.",
+        "1 in your backlog. Under its finished parts: 1 waiting on you, 1 working and 1 waiting to start. This task closes by itself once its parts close.",
     });
     expect(of([plan], [build])).toMatchObject({
       title: "Waiting for the work under its finished parts",

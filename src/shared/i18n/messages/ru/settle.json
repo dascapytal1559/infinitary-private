@@ -108,9 +108,11 @@
     "other": "{count} мин"
   },
   "settleDurationUnderMinute": "меньше 1 мин",
+  "settleFollowupBacklog": "в бэклоге",
   "settleFollowupDeferred": "после слияния ждёт, пока вы нажмёте «Запустить»",
   "settleFollowupDeferredSentence": "Она ждёт, пока это изменение будет слито, а затем — пока вы нажмёте «Запустить». Это слияние она не задерживает.",
   "settleFollowupFilingVerdict": "Вердикт вашего старпома: {verdict}",
+  "settleFollowupQueued": "ждёт запуска",
   "settleHoldAllowance": "она ждёт, когда восстановится лимит вашего тарифа — подождите или выполните слияние сами",
   "settleHoldAlreadyMerged": "она уже слита",
   "settleHoldAnswerTask": "её результат — ответ, а не изменение, поэтому сливать нечего",

@@ -144,7 +144,8 @@ describe("a group that opens and closes", () => {
   // The captain's ask (FORK.md, "Working and Queued fold"): the same control
   // as Backlog's, and Waiting on you, which holds what needs them, has none.
   it.each(["working", "queued"] as const)("folds %s to its count, as it folds Backlog", (name) => {
-    const words = (html: string, from: string) => html.replaceAll(from, "GROUP");
+    const words = (html: string, from: string) =>
+      html.replaceAll(from, "GROUP").replace(/(data-now-group-label="">)[^<]+/, "$1LABEL");
     expect(words(group(name, false), name)).toBe(words(group("backlog", false), "backlog"));
     expect(group(name, false)).toContain(`data-now-count="${name}">1<`);
     expect(group(name, false)).not.toContain("data-now-row=");
