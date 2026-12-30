@@ -136,7 +136,7 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   "inf:conversation:take-back": ["not-a-setting", "Conversation, not an app setting"],
   "inf:calls:delete": [
     "destructive",
-    "Removes a call's kept words for good, on the person's own press in Conversation",
+    "Removes a call's kept words and sound for good, on the person's own press in Conversation",
   ],
   "inf:projects:suggest-tags": [
     "not-a-setting",
@@ -1011,6 +1011,14 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "Opens a card's file in the file viewer of the window the captain pressed View in",
   ],
   "inf:cards:view-close": ["window", "Closes the file viewer of the window the captain is at"],
+  "inf:calls:view-sound": [
+    "window",
+    "Opens a call's sound in the file viewer of the window whose Conversation the captain pressed Play in",
+  ],
+  "inf:calls:save-sound": [
+    "window",
+    "Saves a call's sound into Downloads on the computer whose window asked",
+  ],
   "inf:plugins:view-kept-file": [
     "window",
     "Opens a file a panel kept in the file viewer of the window whose panel the captain pressed",

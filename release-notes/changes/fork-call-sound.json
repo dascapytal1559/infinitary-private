@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-call-sound",
+      "kind": "feature",
+      "title": "Call sound",
+      "body": "Your calls can keep their sound: turn on Keep the sound of calls under Live voice in Settings, and play a call from its line in Conversation for 30 days.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

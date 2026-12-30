@@ -130,6 +130,10 @@ export const CHANGE_PRESSES: { [C in ViewInvokeChannel]?: PressClass<C> } = {
     shows: "working",
     why: "The guesses it shows or takes away are only on the first mate's computer",
   },
+  "inf:settings:live-voice:sound:set": {
+    shows: "working",
+    why: "Off drawn before the first mate's computer has it would say no call is kept while one still is",
+  },
   ...SETTINGS_CHANGE_PRESSES,
 };
 

@@ -12,6 +12,7 @@ import type { SessionBinding } from "../session/session";
 import type { StandIns } from "../standIns";
 import type { AppDatabase } from "../storage/db";
 import type { SettingsStore } from "../storage/settingsStore";
+import { CallSounds } from "./callSounds";
 import { type CallFirstMate, Calls, type CallsOptions } from "./calls";
 import { buildCallTraces, pruneCallTraces } from "./callTrace";
 import { CallWords } from "./callWords";
@@ -66,7 +67,13 @@ export function openHomeCalls(input: {
     | "bedrockUrl"
     | "liveVoiceQuietMs"
   >;
-}): { liveVoice: LiveVoiceModels; voiceSamples: VoiceSamples; calls: Calls; callWords: CallWords } {
+}): {
+  liveVoice: LiveVoiceModels;
+  voiceSamples: VoiceSamples;
+  calls: Calls;
+  callWords: CallWords;
+  callSounds: CallSounds;
+} {
   const stand = input.standIns;
   const geminiUrl = stand.liveVoiceGeminiUrl ?? GEMINI_API_URL;
   const openAiKey = openAiVoiceKey({
@@ -142,7 +149,11 @@ export function openHomeCalls(input: {
       return (await speech)?.detector();
     },
   });
-  const { callTracesDir: tracesDir, voiceSamplesDir } = appPathsFor(input.build.userDataDir);
+  const {
+    callTracesDir: tracesDir,
+    voiceSamplesDir,
+    callsDir,
+  } = appPathsFor(input.build.userDataDir);
   const voiceSamples = new VoiceSamples({
     voices: liveVoice,
     dir: voiceSamplesDir,
@@ -150,6 +161,13 @@ export function openHomeCalls(input: {
   });
   void pruneCallTraces(tracesDir);
   const callWords = new CallWords(input.db, input.callsChanged);
+  const callSounds = new CallSounds({
+    db: input.db,
+    dir: callsDir,
+    on: () => input.settings.keepsCallSound(),
+    changed: input.callsChanged,
+  });
+  callSounds.start();
   const calls = new Calls({
     voices: liveVoice,
     firstMate: {
@@ -165,6 +183,7 @@ export function openHomeCalls(input: {
     words: callWords,
     deviceName: input.deviceName,
     tellViews: input.tellViews,
+    sounds: callSounds,
   });
-  return { liveVoice, voiceSamples, calls, callWords };
+  return { liveVoice, voiceSamples, calls, callWords, callSounds };
 }

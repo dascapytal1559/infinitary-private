@@ -57,6 +57,7 @@ import {
   servedUntil,
 } from "./knowledge";
 import { levelName } from "./levelWords";
+import { liveVoiceSoundLines } from "./liveVoiceSoundActions";
 import { liveVoiceStyleLines } from "./liveVoiceStyleActions";
 import { type ModelSlotsView, reasoningChoiceSchema, slotSchema } from "./modelSlots";
 import { type NotificationsSetting, notifyCardsSchema } from "./notificationsSetting";
@@ -1621,6 +1622,7 @@ const actionLines = {
   ...crewActionsLines,
   ...liveVoiceStyleLines,
   ...callLines,
+  ...liveVoiceSoundLines,
   ...keptFilesLines,
   ...settingsActs,
 } as const satisfies Record<string, ActionLine>;

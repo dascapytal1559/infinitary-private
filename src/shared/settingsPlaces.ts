@@ -353,6 +353,13 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
   },
   { section: "subscriptions", item: "usage-connection", title: m.settingsUsageConnectionTitle },
   { section: "subscriptions", item: "summary-point", title: m.settingsSummaryPointTitle },
+  // Drawn only where the first mate's computer offers calls and answers whether it keeps their sound.
+  {
+    section: "subscriptions",
+    item: "live-voice-sound",
+    title: m.settingsLiveVoiceSound,
+    drawnOn: "state",
+  },
   { section: "runbooks", item: "runbooks-folder", title: m.settingsRunbooksFolder },
   // The Infinitary command's box, which Settings titles so and the served words call the inbox.
   {

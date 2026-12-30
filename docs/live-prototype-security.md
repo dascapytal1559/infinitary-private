@@ -705,10 +705,20 @@ The file draws in a frame of its own, never in a card's or a panel's, and every 
   Its parser runs in the frame's own thread: its worker module is imported, never started as a Worker, whose source the policy refuses.
 - What the host serves: the view's document at its root, and its file at `file`, a byte range at a time, typed by what the bytes said and never sniffed, to `GET` alone; any other path, a query, a closed or unminted view, or a PDF's `file` is a 404.
   Each range is answered to its own end, an open-ended one to the file's end: Chromium's player reads no `Content-Range` outside `http` and `https`, so on this scheme it takes an answer's length as the rest of the file, and an answer cut short ends the recording there.
-  The answer streams, and each piece is read through `inf:cards:file` only as the player takes its bytes, as Save reads it, from the home or the computer that keeps the copy, and checked against the size and SHA-256 the view opened with, so a copy replaced under an open view serves nothing more.
+  The answer streams,
+  and each piece is read only as the player takes its bytes,
+  as Save reads it:
+  a card's file through `inf:cards:file`,
+  from the home or the computer that keeps the copy,
+  and a call's sound or a panel's file through its own read (below).
+  Each piece is checked against the size and SHA-256 the view opened with, so a copy replaced under an open view serves nothing more.
 - A PDF has no address at all: the window reads its pieces (`inf:cards:view-piece`) and hands them to the frame over `postMessage`, one at a time.
 - Bridge: the window accepts messages only from that frame's own `contentWindow` and parses each against `fileViewFromFrameSchema` (ready, pages, media state, a picture's size, failed, a key from a closed list); the frame accepts messages only from its parent and only in the shapes of `src/shared/fileViewerBridge.ts`.
 - Playback: a recording or a sound plays only on the captain's own press of Play or Space, one pass, never looping; it pauses when the window hides, stops a card's playing clip, and the ambient music steps aside while it sounds.
+
+**A call's kept sound.**
+Play on a call's line in Conversation shows that call's sound (`docs/live-voice/kept-sound.md`) in the same viewer, through `FileViews.openCall`.
+The window sends the call's id alone, and the viewer reads pieces through `inf:calls:sound`, which the core answers only for a call whose sound it keeps, so no request names a path.
 
 **A panel's kept files.**
 A page of the captain's own panel with a `server.ts` shows a file that server kept (`docs/personal-panels.md`, "Files a panel shows") in the same viewer, through `FileViews.openKept`.

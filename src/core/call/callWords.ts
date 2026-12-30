@@ -11,7 +11,7 @@ import {
   removeEveryCall,
 } from "../storage/callWordsTable";
 import type { AppDatabase } from "../storage/db";
-import { type CallTurnEvent, type CallTurns, PIECE } from "./callTurns";
+import { type CallTurnEvent, type CallTurns, PIECE, QUIET_TURN_MS } from "./callTurns";
 
 /**
  * Keeps both sides' words of every call (docs/live-voice/kept-words.md),
@@ -28,6 +28,52 @@ export type CallRecorder = {
 };
 
 export const NO_RECORDER: CallRecorder = { take: () => {}, close: () => {} };
+
+/**
+ * When the captain began the words a provider writes out only later, from the
+ * speech detector's starts and stops, so a piece's time is where it plays in
+ * the call's sound.
+ */
+class SpeechStarts {
+  /** The starts whose words have not come yet, oldest first. */
+  private starts: number[] = [];
+  private readonly items = new Map<string, number>();
+  private hearing = false;
+  private holding = false;
+  private quietAt = 0;
+
+  take(event: CallTurnEvent): void {
+    if (event.kind === "speech") {
+      this.hearing = event.on;
+      if (!event.on) this.quietAt = event.at;
+      else {
+        // No words came of what was heard before so long a quiet, such as a cough.
+        if (!this.holding && event.at - this.quietAt >= QUIET_TURN_MS) this.starts = [];
+        this.starts.push(event.at);
+      }
+    } else if (event.kind === "hold") this.holding = event.on;
+    else if (event.kind === "taken") {
+      const start = this.starts[0];
+      if (start !== undefined) this.items.set(event.item, start);
+      this.used();
+    }
+  }
+
+  /** When the words of `item`, or the next to come where it was never taken, began. */
+  of(item: string): number | undefined {
+    return this.items.get(item) ?? this.starts[0];
+  }
+
+  /** The words of `item` settled: what is said from now on is another's. */
+  settled(item: string): void {
+    if (!this.items.has(item)) this.used();
+  }
+
+  /** A start past the first, still being heard, belongs to the words after these. */
+  private used(): void {
+    this.starts = this.hearing && this.starts.length > 1 ? this.starts.slice(-1) : [];
+  }
+}
 
 export class CallWords {
   /** The calls going on, each with what stops it keeping words. */
@@ -78,6 +124,7 @@ export class CallWords {
     // the person says anew after a reply began is kept as a piece after it.
     // Text that only trails that reply's start stays with its sentence.
     const parts = new Map<string, { key: string; from: number; to: number }[]>();
+    const spoken = new SpeechStarts();
     let voiceAt = 0;
     let spokeAt = 0;
     let stopped = false;
@@ -126,6 +173,7 @@ export class CallWords {
     return {
       take: (event, turns, changed) => {
         if (stopped) return;
+        spoken.take(event);
         const touched = new Set<string>();
         if (event.kind === "speech" && event.on) {
           spokeAt = ++seq;
@@ -146,13 +194,14 @@ export class CallWords {
           const turn = turns.keptTurn(key);
           if (!turn) continue;
           for (const word of turn.words) {
+            const began = spoken.of(word.id) ?? event.at;
             let own = parts.get(word.id);
             if (!own) {
               own = [{ key: word.id, from: 0, to: 0 }];
               parts.set(word.id, own);
             }
             let last = own[own.length - 1] as (typeof own)[number];
-            const before = piece(last.key, "captain", event.at).seq;
+            const before = piece(last.key, "captain", began).seq;
             if (
               word.id.startsWith(PIECE) &&
               word.text.length > last.to &&
@@ -162,15 +211,16 @@ export class CallWords {
             ) {
               last = { key: `${word.id}+${own.length}`, from: last.to, to: last.to };
               own.push(last);
-              piece(last.key, "captain", event.at);
+              piece(last.key, "captain", began);
             }
             // Words still being written out may change: they wait to settle.
             if (word.settled) {
+              if (word.text.length > last.to) spoken.settled(word.id);
               last.to = word.text.length;
-              piece(last.key, "captain", event.at).words = word.text.slice(last.from);
+              piece(last.key, "captain", began).words = word.text.slice(last.from);
             }
             for (const part of own) {
-              piece(part.key, "captain", event.at).callTurn = key;
+              piece(part.key, "captain", began).callTurn = key;
               touched.add(part.key);
             }
           }

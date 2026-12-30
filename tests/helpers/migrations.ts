@@ -161,9 +161,9 @@ const REVERSE_PROJECT_ICONS = "DROP TABLE IF EXISTS project_icons;\n";
 /** The fork's own card columns (`addForkCardColumns`), added after every migration, undone: how far a card's thread was read, the writer's model id and the priority mark. */
 export const REVERSE_FORK_CARD_COLUMNS =
   "ALTER TABLE cards DROP COLUMN thread_read_through;\nALTER TABLE cards DROP COLUMN model_id;\nALTER TABLE cards DROP COLUMN priority_card;\n";
-/** The fork's own tables (`computerReadingsTable.ts`, `callWordsTable.ts`), made after every migration rather than by one, undone. */
+/** The fork's own tables (`computerReadingsTable.ts`, `callWordsTable.ts`, `callSoundsTable.ts`), made after every migration rather than by one, undone. */
 const REVERSE_FORK_TABLES =
-  "DROP TABLE IF EXISTS computer_readings; DROP TABLE IF EXISTS call_words;\n";
+  "DROP TABLE IF EXISTS computer_readings; DROP TABLE IF EXISTS call_words; DROP TABLE IF EXISTS call_sounds;\n";
 /** The unread column of a card's old wait for work (docs/saved-data-compatibility.md, "A card's old wait for work"; the newest column), undone with the fork's tables: its one column. */
 const REVERSE_CARD_WAITS = `${REVERSE_FORK_TABLES}ALTER TABLE cards DROP COLUMN waits_for_json;\n`;
 /** The switch Preview in posts and chats (docs/saved-data/card-link-preview.md; the newest table), undone: its one table. */

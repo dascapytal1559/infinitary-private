@@ -1,6 +1,7 @@
 import type { QuotaSnapshotView } from "@shared/quota";
 import { AdvocateGuess } from "./advocate/advocateGuess";
 import { ApnsClient } from "./apnsClient";
+import type { CallSounds } from "./call/callSounds";
 import type { AccountScores } from "./computers/accountScores";
 import { startHomeAccountScores } from "./computers/homeAccountScores";
 import type { CoreEventSink } from "./events";
@@ -108,9 +109,10 @@ export function startForkHomeServices({
         projectGroups: projects.projectGroups,
       };
     },
-    stop(updates: { dispose?: () => void }): void {
+    stop(updates: { dispose?: () => void }, callSounds: Pick<CallSounds, "stop">): void {
       // A build of the fork stops any build it is making.
       updates.dispose?.();
+      callSounds.stop();
       // The minute under way is kept as far as it went.
       computerReadings.dispose();
       accountScores?.dispose();

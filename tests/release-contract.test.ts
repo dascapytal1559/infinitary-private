@@ -632,7 +632,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
   it("asks for the microphone in our own words, naming dictation, calls and cards, in the release and the local app", () => {
     const release = loadYamlFile("electron-builder.yml").mac as Record<string, unknown>;
     expect((release.extendInfo as Record<string, unknown>).NSMicrophoneUsageDescription).toBe(
-      "Infinitary hears you only while you dictate, are on a call with your first mate, or let a card use the microphone. Dictation turns what you say into text on this computer, a call sends it to the live voice model you picked, and a card sends what it hears only when you press something in it. Infinitary never keeps the sound.",
+      "Infinitary hears you only while you dictate, are on a call with your first mate, or let a card use the microphone. Dictation turns what you say into text on this computer, a call sends it to the live voice model you picked, and a card sends what it hears only when you press something in it. Infinitary keeps a call's sound only while Keep the sound of calls is on, and never any other sound.",
     );
     expect(dev.extends).toBe("./electron-builder.yml");
     expect(mac.extendInfo as Record<string, unknown>).not.toHaveProperty(

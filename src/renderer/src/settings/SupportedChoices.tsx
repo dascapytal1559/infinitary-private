@@ -230,11 +230,14 @@ export function ChoiceSection({
   heading,
   intro,
   children,
+  below,
 }: {
   group: string;
   heading: string;
   intro: string;
   children: ReactNode;
+  /** The section's other settings, under the list's box. */
+  below?: ReactNode;
 }) {
   return (
     <section data-slot-group={group} aria-label={heading}>
@@ -250,6 +253,7 @@ export function ChoiceSection({
         {intro}
       </p>
       <div className="fm-choices-box">{children}</div>
+      {below}
     </section>
   );
 }

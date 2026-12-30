@@ -23,10 +23,11 @@ import { mediaResponse } from "./mediaResponse";
 /**
  * The window's side of the app's own file viewer (docs/live-prototype-security.md,
  * "The file viewer's frame"): a press of View on a card file's row, or of a
- * panel page's Show on a file its server kept, opens one view - a host of its
- * own under the frame scheme, `app-frame://view-<id>/` - and Close forgets it.
- * Every byte comes through the core a piece at a time, as a Save reads it -
- * `inf:cards:file` for a card's file, `inf:plugins:kept-file` for a panel's -
+ * panel page's Show on a file its server kept, or of Play on a call's line,
+ * opens one view - a host of its own under the frame scheme,
+ * `app-frame://view-<id>/` - and Close forgets it. Every byte comes through the
+ * core a piece at a time, as a Save reads it - `inf:cards:file` for a card's
+ * file, `inf:plugins:kept-file` for a panel's, `inf:calls:sound` for a call's -
  * whether the kept copy is on this computer or another; nothing here reads a
  * path.
  *
@@ -49,6 +50,9 @@ export type ReadKeptFilePiece = (
   fileId: string,
   offset: number,
 ) => Promise<CardFilePiece>;
+
+/** Reads one piece of a call's sound, as `inf:calls:sound` answers it. */
+export type ReadCallSoundPiece = (callId: string, offset: number) => Promise<CardFilePiece>;
 
 /** At most this many views are open at once; the window shows one, and the oldest goes first. */
 const MAX_VIEWS = 4;
@@ -114,6 +118,7 @@ export function windowFileViews(
       channel: "inf:cards:file" | "inf:plugins:kept-file",
       args: [string, string, number],
     ): Promise<CardFilePiece>;
+    dispatch(channel: "inf:calls:sound", args: [string, number]): Promise<CardFilePiece>;
   },
   pins: FrameLibPins | undefined,
 ): FileViews {
@@ -122,6 +127,7 @@ export function windowFileViews(
     () => pins,
     undefined,
     (panelId, fileId, offset) => core.dispatch("inf:plugins:kept-file", [panelId, fileId, offset]),
+    (callId, offset) => core.dispatch("inf:calls:sound", [callId, offset]),
   );
 }
 
@@ -133,6 +139,7 @@ export class FileViews {
     private readonly pins: () => FrameLibPins | undefined,
     private readonly mint: () => string = () => randomBytes(16).toString("hex"),
     private readonly readKept?: ReadKeptFilePiece,
+    private readonly readCall?: ReadCallSoundPiece,
   ) {}
 
   /**
@@ -151,6 +158,13 @@ export class FileViews {
     const readKept = this.readKept;
     if (!readKept) return Promise.resolve({ refused: "unreadable" });
     return this.openFrom((offset) => readKept(panelId, fileId, offset));
+  }
+
+  /** Opens a view of a call's sound, judged the same way. */
+  openCall(callId: string): Promise<FileViewAnswer> {
+    const readCall = this.readCall;
+    if (!readCall) return Promise.resolve({ refused: "unreadable" });
+    return this.openFrom((offset) => readCall(callId, offset));
   }
 
   private async openFrom(

@@ -59,6 +59,23 @@ describe("the record a move carries", () => {
 });
 
 /**
+ * INF-1126's approved plan: a call's sound stays on the first mate's own
+ * computer, beside its words, which cross in the record's database. What a
+ * copy holds is `keptJobsCopy.test.ts`'s.
+ */
+describe("the sound of the person's calls in the record", () => {
+  it("crosses in a move", () => {
+    const userData = scratchDir("infinitary-record-calls-");
+    const sound = "calls/0b7e6a52-3c1d-4f7e-9a80-5d2f1c9e4b36.wav";
+    mkdirSync(join(userData, "calls"));
+    writeFileSync(join(userData, sound), "RIFF");
+    writeFileSync(join(userData, "private-sites.json"), "[]");
+    const moved = listRecord(userData, null, { kinds: false }).map(({ path }) => path);
+    expect(moved.filter(crossesInMove).sort()).toEqual([sound, "private-sites.json"]);
+  });
+});
+
+/**
  * Outside request #2057: after a first mate's move, Kept running lists every
  * recorded kept job under the computer it runs on, each kept folder stays at
  * its path, and each task's stops and keeps run on the computer that holds

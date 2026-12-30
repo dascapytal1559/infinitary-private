@@ -111,6 +111,7 @@ function homeWithCopy(speaksKeptJobs: () => boolean) {
   };
   return {
     stream,
+    userData,
     task,
     keep,
     holds,
@@ -176,6 +177,28 @@ it("keeps the record of kept jobs off a copy on a computer from before, until it
     timeout: 8_000,
   });
 }, 30_000);
+
+// Intent: INF-1126's approved plan keeps a call's sound on the first mate's own computer.
+it("keeps the sound of the person's calls off a copy, in its full copy and as calls go on", async () => {
+  const { stream, userData, task, holds, inSync } = homeWithCopy(() => true);
+  const calls = join(userData, "calls");
+  mkdirSync(calls);
+  writeFileSync(join(calls, "0b7e6a52-3c1d-4f7e-9a80-5d2f1c9e4b36.wav"), "RIFF");
+  stream.start();
+  stream.name("mac-mini", true);
+  await inSync();
+  expect(holds("crewmates", "t1", "transcript.jsonl")).toBe(true);
+  expect(holds("calls")).toBe(false);
+
+  writeFileSync(join(calls, "5c1f0d1e-8a43-4b7b-9f0e-2f1f6f0f7a10.wav"), "RIFF");
+  writeFileSync(join(task, "card.html"), "<p>after the call</p>");
+  await stream.rescan();
+  stream.flush();
+  await vi.waitFor(() => expect(holds("crewmates", "t1", "card.html")).toBe(true), {
+    timeout: 8_000,
+  });
+  expect(holds("calls")).toBe(false);
+}, 20_000);
 
 // Intent: the fix of a copy that went on reading in sync when its computer left while the home waited for its last answer.
 it.each([

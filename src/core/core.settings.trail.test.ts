@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ACTIONS } from "@shared/actions";
 import type { DeviceView } from "@shared/devices";
@@ -16,6 +16,7 @@ import { type Core, startCore } from "./index";
 import { actionValue, createAppTools } from "./pi/appTools";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
 import { removeUnlocking } from "./removePastRefusals";
+import { keepCallWord } from "./storage/callWordsTable";
 import { KeptFilesStore } from "./tasks/keptFilesStore";
 
 // This file is not about the utility-QoS clamp, so what the product spawns
@@ -157,6 +158,53 @@ describe("the trail a change leaves, driven through the core with no Electron in
     await press("eve");
     expect(await feed()).toEqual(heard);
     core.services.settings.setLiveVoice({ version: 1, pick: null, approvals: {} });
+  });
+
+  // INF-1126's plan, part keep-sound: "Add a switch ..., off when it ships, with a catalog line so
+  // the first mate can set it".
+  it("lets the first mate switch the sound of calls on, as one named change", async () => {
+    const change = createAppTools({
+      dispatch: core.dispatch,
+      actor: () => ({ kind: "firstmate", wake: "captain" }),
+    }).find((tool) => tool.name === "app_change");
+    if (!change) throw new Error("Missing app_change");
+    const operations = () => core.services.tasks.list().filter((task) => task.kind === "operation");
+    const before = operations().length;
+    const evidence = "The captain approved keeping both voices of each call.";
+    expect(await core.dispatch("inf:settings:live-voice:sound", [])).toEqual({ on: false });
+    await change.run({ action: "live-voice-sound", value: { on: true }, evidence });
+    expect(await core.dispatch("inf:settings:live-voice:sound", [])).toEqual({ on: true });
+    await change.run({ action: "live-voice-sound", value: { on: true }, evidence });
+    expect(
+      operations()
+        .slice(before)
+        .map((task) => task.title),
+    ).toEqual(["keep the sound of calls"]);
+
+    // The approval screen: sound "is kept only while Keep the sound of calls is on", so off
+    // reaches a call going on. Close would write what was heard.
+    const callId = "0b7e6a52-3c1d-4f7e-9a80-5d2f1c9e4b36";
+    const startedAt = Date.now() - 1_000;
+    const { callSounds, recordDatabase } = core.services;
+    keepCallWord(recordDatabase, {
+      callId,
+      piece: `${callId}.1`,
+      startedAt,
+      lengthMs: 1_000,
+      atMs: 200,
+      seq: 1,
+      who: "captain",
+      callTurn: `${callId}.1`,
+      words: "How many rivets hold row 12?",
+      cut: false,
+    });
+    const call = callSounds.record(callId, startedAt);
+    const pcm = Buffer.alloc(6_400, 1);
+    call.heard(pcm);
+    call.sent(pcm);
+    await change.run({ action: "live-voice-sound", value: { on: false }, evidence });
+    await call.close();
+    expect(existsSync(join(userDataDir, "calls", `${callId}.wav`))).toBe(false);
   });
 
   it("records overlapping Settings writes once per actual change, as one settled run", async () => {

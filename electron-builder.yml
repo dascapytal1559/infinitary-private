@@ -231,7 +231,7 @@ mac:
   # electron-builder.dev.yml's own extendInfo merges over this one, so the
   # local app carries it too, as it does the local network's below.
   extendInfo:
-    NSMicrophoneUsageDescription: Infinitary hears you only while you dictate, are on a call with your first mate, or let a card use the microphone. Dictation turns what you say into text on this computer, a call sends it to the live voice model you picked, and a card sends what it hears only when you press something in it. Infinitary never keeps the sound.
+    NSMicrophoneUsageDescription: Infinitary hears you only while you dictate, are on a call with your first mate, or let a card use the microphone. Dictation turns what you say into text on this computer, a call sends it to the live voice model you picked, and a card sends what it hears only when you press something in it. Infinitary keeps a call's sound only while Keep the sound of calls is on, and never any other sound.
     # The sentence macOS shows when it asks for the camera, once: at the first
     # Allow on a card that wants it, or as a site a person allowed in the crew's
     # browser opens it (docs/live-prototype-security.md,

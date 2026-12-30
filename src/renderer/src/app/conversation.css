@@ -394,3 +394,6 @@
   color: var(--fg-2);
   font-size: var(--text-sm);
 }
+.conversation-call-incomplete {
+  margin-inline-end: auto;
+}

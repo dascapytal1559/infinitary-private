@@ -91,4 +91,13 @@ export abstract class ForkSettingsRows {
     if (on) this.set("advocate-guess", true);
     else this.remove("advocate-guess");
   }
+
+  /** Whether each call's sound is kept (docs/live-voice/kept-sound.md): off until switched on, and off when the row cannot be read. */
+  keepsCallSound(): boolean {
+    return this.get("live-voice-sound") === true;
+  }
+
+  setKeepsCallSound(on: boolean): void {
+    this.set("live-voice-sound", on);
+  }
 }

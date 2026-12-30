@@ -49,6 +49,7 @@
   "panelChangeIntegrationSettings": "整合的設定",
   "panelChangeKeptJobCheck": "檢查保留的作業",
   "panelChangeLanguage": "語言",
+  "panelChangeLiveVoiceSound": "保存通話聲音",
   "panelChangeLiveVoiceStyle": "通話的聲音效果",
   "panelChangeModelPins": "每類任務使用的模型",
   "panelChangeModelsCheck": "檢查新模型",

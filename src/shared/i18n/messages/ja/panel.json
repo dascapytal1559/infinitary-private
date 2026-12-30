@@ -49,6 +49,7 @@
   "panelChangeIntegrationSettings": "連携の設定",
   "panelChangeKeptJobCheck": "保持中のジョブを確認",
   "panelChangeLanguage": "言語",
+  "panelChangeLiveVoiceSound": "通話の音声を保存",
   "panelChangeLiveVoiceStyle": "通話の声と話し方",
   "panelChangeModelPins": "タスクの種類ごとのモデル",
   "panelChangeModelsCheck": "新しいモデルを確認",

@@ -35,7 +35,9 @@ Oldest at the top, the newest at the foot, the body scrolled to the foot on open
   A press of a card's button follows as the captain's bubble, "Chose “Approve and build”"; a line typed under it follows as their bubble, then the author's first answer: the first mate beside its mark, a crewmate after a mono "Crewmate" label.
 - **A call's line.**
   One row where the call ended, in a 1 px `--line-1` border, `--radius-m`, `--bg-2` fill: a chevron that turns as it opens, the voice mark, "Call", and at the far end its start time and length in mono `--text-xs` `--fg-3`.
-  Opened, both sides in order, each a row of its time in the call (mono, `--fg-3`), "You" or "Voice" (mono, `--fg-3`) and the words (`--text-sm`, `--fg-1`), a cut reply marked "Cut off" after its words; then a ghost Delete at the far end, which turns into its question with a danger Delete and a secondary Keep, the keyboard on Keep.
+  Opened, both sides in order, each a row of its time in the call (mono, `--fg-3`), "You" or "Voice" (mono, `--fg-3`) and the words (`--text-sm`, `--fg-1`), a cut reply marked "Cut off" after its words; then, at the far end, a secondary Play where its sound is kept, which opens it in the file viewer, and a ghost Delete, which turns into its question with a danger Delete and a secondary Keep, the keyboard on Keep.
+  Play dims in place once opening takes longer than 100 ms, and a failure says so beside it; a sound with some of the call missing says "This call’s sound is incomplete." at the near end, at `--text-sm` in `--fg-2`.
+  The question names the sound while there is one.
   The row under a call's line says its time again.
 - Rounds are `--space-5` apart; the parts of a round `--space-2`.
 

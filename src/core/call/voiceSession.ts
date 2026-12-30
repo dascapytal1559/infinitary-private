@@ -85,6 +85,12 @@ export type VoiceEvents = {
    * piece, whether or not a session is open.
    */
   speaking?(on: boolean): void;
+  /**
+   * A piece of the person's audio, as the call was given it, went to the
+   * provider, all but its first `leftOut` bytes. A quiet call never sends some,
+   * sends some late, and sends some again to its next session.
+   */
+  sent?(pcm: Buffer, leftOut?: number): void;
   /** A quiet call opened a new session, whose audio starts at `fromAudioMs` of the call's. */
   reopened?(why: Reopened, fromAudioMs: number): void;
 };

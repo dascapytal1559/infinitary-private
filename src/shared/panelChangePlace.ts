@@ -46,6 +46,7 @@ const PLACES: Readonly<Record<PanelChangeName, PanelChangePlace>> = {
   "crew-slots-reset": "shared",
   "model-pins": "shared",
   "decision-model": "shared",
+  "live-voice-sound": "shared",
   "live-voice-style": "shared",
   "refresh-usage": "shared",
   "account-rename": "shared",

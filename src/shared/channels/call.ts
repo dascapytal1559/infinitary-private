@@ -14,6 +14,8 @@ import { liveVoiceSampleSchema } from "../liveVoiceSample";
 import { liveVoiceStyleSetSchema } from "../liveVoiceStyle";
 import { type ChannelDeclaration, okSchema } from "./common";
 
+const liveVoiceSoundSchema = z.object({ on: z.boolean() });
+
 const callIdSchema = z.string().min(1).max(64);
 
 /**
@@ -50,6 +52,21 @@ export const callChannels = {
     reach: "views",
     request: z.tuple([liveVoiceStyleSetSchema]),
     response: liveVoiceViewSchema,
+  },
+  /** This fork's own (FORK.md, "Call sound"): whether each call's sound is kept, from the next call. */
+  "inf:settings:live-voice:sound": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: liveVoiceSoundSchema,
+  },
+  "inf:settings:live-voice:sound:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([liveVoiceSoundSchema]),
+    response: liveVoiceSoundSchema,
   },
   /**
    * Hear it: the voice reading the app's own line at the voice and pace saved
@@ -122,7 +139,7 @@ export const callChannels = {
     response: callStartedSchema,
   },
   /**
-   * A piece of the captain's speech, 16 kHz 16-bit mono as base64; never kept. `heardAt` is when the home heard it, in
+   * A piece of the captain's speech, 16 kHz 16-bit mono as base64, kept only in the call's own sound file while the person keeps one (`inf:settings:live-voice:sound`). `heardAt` is when the home heard it, in
    * ms on the home's own clock, so only the time between two answers means anything (`call-speech-heard-at.md`).
    */
   "inf:call:audio": {

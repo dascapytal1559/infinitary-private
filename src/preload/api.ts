@@ -215,6 +215,8 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       takeBack: (askId) => invoke("inf:conversation:take-back", { askId }),
       calls: (since) => invoke("inf:calls:list", since),
       callWords: (callId) => invoke("inf:calls:words", callId),
+      viewCallSound: (callId) => invoke("inf:calls:view-sound", callId),
+      saveCallSound: (callId) => invoke("inf:calls:save-sound", callId),
       deleteCall: (callId) => invoke("inf:calls:delete", callId),
       onCalls: (listener) => subscribe("inf:calls:changed", listener),
       onTurn: (listener) => subscribe("inf:firstmate:turn", ({ turn }) => listener(turn)),
@@ -940,6 +942,8 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         readableRequest("inf:settings:live-voice:style", () =>
           invoke("inf:settings:live-voice:style", sent),
         ),
+      liveVoiceSound: () => invoke("inf:settings:live-voice:sound"),
+      setLiveVoiceSound: (on) => invoke("inf:settings:live-voice:sound:set", { on }),
       hearLiveVoice: (pick) => invoke("inf:live-voice:sample", pick),
       setLiveVoiceKey: (key) => invoke("inf:live-voice:key:set", key),
       removeLiveVoiceKey: () =>

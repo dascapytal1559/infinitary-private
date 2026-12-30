@@ -46,7 +46,8 @@ export const KEPT_JOBS_RECORD = "kept/jobs.json";
  * crew's conversations, cards, evidence and kept answers, integrations'
  * settings, plugins, the personal workspace and the files its panels kept
  * (a panel's store names them), the first mate's and the
- * supervision's conversations, attachments, the record of kept jobs - and
+ * supervision's conversations, attachments, the record of kept jobs, the
+ * sound of the person's calls - and
  * the home's identity and device list, so every device trusts the new home
  * with no new link.
  *
@@ -98,6 +99,7 @@ export const RECORD_ROOTS = [
   "sign-in-again.json",
   KEPT_JOBS_RECORD,
   "kept/left-out.json",
+  "calls",
 ] as const;
 
 /**
@@ -106,6 +108,18 @@ export const RECORD_ROOTS = [
  * no takeover.
  */
 export const COPY_ONLY_ROOTS: readonly string[] = ["devices/take-over.json"];
+
+/**
+ * The sound of the person's calls (docs/live-voice/kept-sound.md), kept on
+ * the first mate's computer alone: a move carries it, and a copy on another
+ * computer holds none of it.
+ */
+export const MOVE_ONLY_ROOTS: readonly string[] = ["calls"];
+
+/** What a copy on another computer holds of the record. */
+export const COPIED_ROOTS: readonly string[] = RECORD_ROOTS.filter(
+  (root) => !MOVE_ONLY_ROOTS.includes(root),
+);
 
 /**
  * A task's files that belong to the computer its record is on, with the
@@ -244,9 +258,13 @@ export function listRecord(
  */
 export const WALK_SLICE_MS = 8;
 
-/** How the walk is paced: `sliceMs` is `WALK_SLICE_MS` unless a test stands in a shorter one. */
+/**
+ * What the walk reads, `RECORD_ROOTS` unless a copy names `COPIED_ROOTS`, and how it is paced:
+ * `sliceMs` is `WALK_SLICE_MS` unless a test stands in a shorter one.
+ */
 export type WalkOptions = {
   kinds?: boolean;
+  roots?: readonly string[];
   sliceMs?: number;
 };
 
@@ -288,7 +306,7 @@ export async function listRecordInTurns(
 function* recordEntries(
   userData: string,
   claudeDir: string | null,
-  { kinds = true }: { kinds?: boolean },
+  { kinds = true, roots = RECORD_ROOTS }: Omit<WalkOptions, "sliceMs">,
 ): Generator<RecordEntry> {
   function* add(abs: string, path: string): Generator<RecordEntry> {
     let facts: ReturnType<typeof lstatSync>;
@@ -329,7 +347,7 @@ function* recordEntries(
       yield* add(join(dir, entry.name), child);
     }
   }
-  for (const root of RECORD_ROOTS) yield* add(join(userData, ...root.split("/")), root);
+  for (const root of roots) yield* add(join(userData, ...root.split("/")), root);
   if (claudeDir)
     for (const [index, folder] of CLAUDE_FOLDERS.entries()) {
       const dir = join(claudeDir, "projects", encodeClaudeProjectDir(join(userData, folder)));

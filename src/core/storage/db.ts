@@ -7,6 +7,7 @@ import {
   repairMovedTaskFolders,
   repairMovedTaskFoldersOffThread,
 } from "../folderMove/taskFolders";
+import { createCallSoundsTable } from "./callSoundsTable";
 import { createCallWordsTable } from "./callWordsTable";
 import {
   addCardAfterMerge,
@@ -332,6 +333,7 @@ function migrate(db: AppDatabase, throughVersion?: number, deferQueryIndexes = f
     // are reconciled, since `v_computer_readings_v1` reads it once it exists.
     createComputerReadingsTable(db);
     createCallWordsTable(db);
+    createCallSoundsTable(db);
     addForkCardColumns(db);
   }
   // The one place the views are built, on every open: a quit between

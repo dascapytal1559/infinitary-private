@@ -46,6 +46,7 @@ import {
 import { CallBridge, type WorkResult } from "./callBridge";
 import { type CallCard, CallCardHandles, callCardsText, weighGoTo } from "./callCards";
 import { CallSectionHandles } from "./callSections";
+import { type CallSoundRecorder, type CallSounds, NO_SOUND } from "./callSounds";
 import { type CallTrace, type CallTraces, NO_TRACES } from "./callTrace";
 import { type CallTurnEvent, CallTurns, ReplyClock } from "./callTurns";
 import { type CallRecorder, type CallWords, NO_RECORDER } from "./callWords";
@@ -74,7 +75,8 @@ import {
  * message marked spoken, whose reply it speaks as its own. One call at a
  * time; it belongs to the window that started it, and ends when that window
  * goes. Every other window is told it is on and may end it. Its audio is
- * only ever in memory.
+ * only ever in memory, except in the call's own sound file while the person
+ * keeps one (`callSounds.ts`).
  */
 
 /** The usage purpose a call's voice tokens land under (docs/usage.md). */
@@ -186,6 +188,8 @@ export type CallsOptions = {
   deviceName?(device: string | undefined): string | undefined;
   /** Tells every window and phone which call is on, whole, at each start and end. */
   tellViews?(now: CallNow): void;
+  /** Keeps each call's sound (`callSounds.ts`); none when absent. */
+  sounds?: Pick<CallSounds, "record">;
 };
 
 /**
@@ -242,6 +246,7 @@ type Call = {
   replies: ReplyClock;
   /** Keeps the turns' words past the call. */
   words: CallRecorder;
+  sound: CallSoundRecorder;
   /** When the call started, which the turns' clock counts from. */
   startedAt: number;
   /** The wait for the next moment time alone changes a turn or ends a reply. */
@@ -351,6 +356,7 @@ export class Calls {
       replies: new ReplyClock(`${id}.`),
       startedAt,
       words: this.options.words?.record(id, startedAt) ?? NO_RECORDER,
+      sound: this.options.sounds?.record(id, startedAt) ?? NO_SOUND,
       ended: false,
       unsubscribe: () => {},
       tick: 0,
@@ -400,6 +406,7 @@ export class Calls {
     if (!call?.opened) return;
     const piece = Buffer.from(pcm, "base64");
     call.trace.piece(piece);
+    call.sound.heard(piece);
     call.opened.session.sendAudio(piece);
   }
 
@@ -485,6 +492,7 @@ export class Calls {
     const at = this.clock(call);
     this.turn(call, [...call.replies.flush(at), { at, kind: "end" }]);
     call.words.close(at);
+    void call.sound.close();
     clearTimeout(call.turnTimer);
     call.ended = true;
     // Named whole, `limited` included: `call-end-limited` came first, so every reader of `inf:call:now` knows it.
@@ -572,6 +580,7 @@ export class Calls {
     return {
       audio: (pcm) => {
         if (call.ended) return;
+        call.sound.said(pcm);
         this.turn(call, call.replies.audio(this.clock(call), pcm.length));
         const reply = call.listener.turns ? call.replies.reply : undefined;
         call.listener.hear({
@@ -583,6 +592,7 @@ export class Calls {
       },
       cut: () => {
         if (call.ended) return;
+        call.sound.cut();
         this.turn(call, call.replies.cut(this.clock(call)));
         call.listener.hear({ kind: "cut", callId: call.id });
       },
@@ -647,6 +657,7 @@ export class Calls {
       },
       provider: (event) => call.trace.provider(event),
       scored: (score) => call.trace.score(score),
+      sent: (pcm, leftOut) => call.sound.sent(pcm, leftOut),
       reopened: (why, fromAudioMs) => call.trace.session(why, fromAudioMs),
     };
   }

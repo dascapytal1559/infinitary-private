@@ -2719,6 +2719,21 @@
                   "type": "integer",
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
+                },
+                "sound": {
+                  "type": "object",
+                  "properties": {
+                    "plays": {
+                      "type": "boolean"
+                    },
+                    "incomplete": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "plays",
+                    "incomplete"
+                  ]
                 }
               },
               "required": [
@@ -2787,6 +2802,60 @@
         },
         "required": [
           "pieces"
+        ]
+      }
+    },
+    "inf:calls:sound": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "data": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "bytes",
+          "sha256",
+          "offset",
+          "data"
         ]
       }
     },
@@ -106476,6 +106545,60 @@
         ]
       }
     },
+    "inf:settings:live-voice:sound": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
+        ]
+      }
+    },
+    "inf:settings:live-voice:sound:set": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "on"
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
+        ]
+      }
+    },
     "inf:live-voice:sample": {
       "effect": "change",
       "reach": "views",
@@ -193965,6 +194088,7 @@
                       "crew-slots-reset",
                       "model-pins",
                       "decision-model",
+                      "live-voice-sound",
                       "live-voice-style",
                       "refresh-usage",
                       "account-rename",
@@ -194687,6 +194811,7 @@
                       "crew-slots-reset",
                       "model-pins",
                       "decision-model",
+                      "live-voice-sound",
                       "live-voice-style",
                       "refresh-usage",
                       "account-rename",
@@ -195625,6 +195750,7 @@
                       "crew-slots-reset",
                       "model-pins",
                       "decision-model",
+                      "live-voice-sound",
                       "live-voice-style",
                       "refresh-usage",
                       "account-rename",
@@ -234321,6 +234447,7 @@
                       "crew-slots-reset",
                       "model-pins",
                       "decision-model",
+                      "live-voice-sound",
                       "live-voice-style",
                       "refresh-usage",
                       "account-rename",
@@ -235043,6 +235170,7 @@
                       "crew-slots-reset",
                       "model-pins",
                       "decision-model",
+                      "live-voice-sound",
                       "live-voice-style",
                       "refresh-usage",
                       "account-rename",
@@ -235841,6 +235969,7 @@
                       "crew-slots-reset",
                       "model-pins",
                       "decision-model",
+                      "live-voice-sound",
                       "live-voice-style",
                       "refresh-usage",
                       "account-rename",

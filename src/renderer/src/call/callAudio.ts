@@ -14,7 +14,7 @@ import type { Played } from "./callTurns";
  * microphone is opened with the browser's echo canceller on, and the voice
  * plays in this same window, so the canceller hears what it must take out
  * of the microphone: without it the voice hears itself and cuts itself off.
- * Speech lives only in these buffers and is never kept.
+ * Speech lives only in these buffers: a window keeps none.
  */
 
 /** How much speech one piece sent to the first mate's computer holds. */

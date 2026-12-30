@@ -29,6 +29,7 @@ import { useShellStore } from "../app/store";
 import { RowMenu, type RowMenuItem, WorkingMark } from "../design";
 import { ConsentDialog } from "../design/core/ConsentDialog";
 import { arrivalOf } from "./accountArrival";
+import { CallSoundRow } from "./CallSoundRow";
 import {
   KEYED_VOICE_SOURCES,
   type KeyedVoiceSource,
@@ -327,6 +328,7 @@ export function LiveVoiceGroup({
       group="live-voice"
       heading={m.settingsLiveVoiceHeading()}
       intro={m.settingsLiveVoiceSubtitle()}
+      below={callsShown && <CallSoundRow />}
     >
       {children}
     </ChoiceSection>

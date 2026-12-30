@@ -361,6 +361,10 @@ describe("ipc contract", () => {
       "inf:call:ask",
       "inf:call:share",
       "inf:call:shared",
+      // A call's sound in the same viewer as a card's file, and its Save into that computer's
+      // Downloads (docs/live-voice/kept-sound.md).
+      "inf:calls:save-sound",
+      "inf:calls:view-sound",
       // INF-17658's approved plan: a card's camera and microphone, opened by the window
       // whose Allow was pressed (docs/live-prototype-security.md, "Camera and microphone").
       "inf:capture:begin",
@@ -643,6 +647,7 @@ describe("ipc contract", () => {
       "inf:call:start",
       "inf:calls:delete",
       "inf:calls:list",
+      "inf:calls:sound",
       "inf:calls:words",
       "inf:card-link-input:card",
       "inf:card-link-input:counts",
@@ -953,6 +958,8 @@ describe("ipc contract", () => {
       "inf:settings:listings:picture",
       "inf:settings:live-voice",
       "inf:settings:live-voice:set",
+      "inf:settings:live-voice:sound",
+      "inf:settings:live-voice:sound:set",
       "inf:settings:live-voice:style",
       "inf:settings:local-orchestrator:get",
       "inf:settings:local-orchestrator:set",
