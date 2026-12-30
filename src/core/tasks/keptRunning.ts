@@ -14,7 +14,7 @@ import { pathRulesOf } from "../folderMove/pathRules";
 import type { WorkDevices } from "../placed/workDevices";
 import { removeUnlocking } from "../removePastRefusals";
 import type { KeptJob, KeptJobs } from "./keptJobs";
-import { runKeptCommand, STOP_TIME_MS } from "./leftoverPrograms";
+import { runKeptCommand } from "./leftoverPrograms";
 import { keptRoot } from "./taskStops";
 
 /**
@@ -30,6 +30,12 @@ import { keptRoot } from "./taskStops";
 
 /** Asking a computer that runs work to run a kept job's command (`kept-job-orders.md`). */
 const KEPT_JOB_ORDERS = contractChange("kept-job-orders");
+
+/**
+ * How long a kept job's check or remove may run. Shorter than a close's stop
+ * (`STOP_TIME_MS`), since someone waits for the answer to the button they pressed.
+ */
+export const KEPT_COMMAND_TIME_MS = 60_000;
 
 export type KeptRunningOptions = {
   jobs: KeptJobs;
@@ -151,7 +157,7 @@ export class KeptRunning {
     action: "check" | "remove",
   ): Promise<{ outcome: Ran; exitCode?: number }> {
     const command = action === "check" ? job.check : job.remove;
-    const timeMs = this.options.stopTimeMs ?? STOP_TIME_MS;
+    const timeMs = this.options.stopTimeMs ?? KEPT_COMMAND_TIME_MS;
     if (job.computer === null) return runKeptCommand(job.label, command, job.folder, timeMs);
     const { work } = this.options;
     if (
@@ -206,7 +212,7 @@ export class KeptRunning {
 export async function runKeptJobHere(
   keptRootDirs: readonly string[],
   args: unknown,
-  timeMs: number = STOP_TIME_MS,
+  timeMs: number = KEPT_COMMAND_TIME_MS,
 ): Promise<{ outcome: StopOutcome["outcome"]; exitCode?: number }> {
   const [request] = keptJobOrders[KEPT_JOB_ORDER].request.parse(args);
   const folder = resolve(request.folder);

@@ -41,8 +41,13 @@ import { endWindowsTree } from "./windowsTree";
  * that runs work, inside its close order, and answers its report home.
  */
 
-/** How long one registered stop may run before it is ended and counted as not finished. */
-export const STOP_TIME_MS = 60_000;
+/**
+ * How long one registered stop may run before it is ended and counted as not
+ * finished. A teardown of rented computers takes minutes, and one cut off
+ * leaves them billing. A close answers before its stops run, so a long one
+ * holds only the removal of the task's own folders.
+ */
+export const STOP_TIME_MS = 10 * 60_000;
 
 /** How long a stop's git key outlives the stop's own time, for a push still being answered at the kill. */
 const KEY_MARGIN_MS = 10_000;
