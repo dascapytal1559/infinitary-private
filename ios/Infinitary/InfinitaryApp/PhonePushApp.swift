@@ -15,7 +15,11 @@ import UserNotifications
         // INF-7418: the Shortcuts actions reach the one model, so an action run in the background uses the app's session.
         let model = model
         AppDependencyManager.shared.add(dependency: model)
+        model.takeCallPresses()
+        model.callActivity.end()
     }
+
+    func applicationWillTerminate(_ application: UIApplication) { model.callActivity.endNow() }
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {

@@ -2,13 +2,16 @@ import InfinitaryKit
 import SwiftUI
 import WidgetKit
 
+@main struct InfinitaryWidgets: WidgetBundle {
+    var body: some Widget {
+        GlanceWidget()
+        CallActivityWidget()
+    }
+}
+
 /// INF-7417, piece 1 of INF-7404's approved plan (docs/ios.md, "The Home Screen widget"): Infinitary's Home Screen
 /// widget, a still of the app's Home in the small, medium and large sizes. It reads the record the app keeps in their
 /// shared keychain group (`PhoneGlanceStore`) and changes nothing: every tap opens the app.
-@main struct InfinitaryWidgets: WidgetBundle {
-    var body: some Widget { GlanceWidget() }
-}
-
 struct GlanceWidget: Widget {
     // i18n-exempt: the widget's kind, never shown
     static let kind = "com.getinfinitary.app.glance"

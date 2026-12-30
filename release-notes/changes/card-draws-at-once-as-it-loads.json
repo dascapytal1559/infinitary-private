@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "card-draws-at-once-as-it-loads",
+      "kind": "fix",
+      "title": "A card brought up while it loads draws at once",
+      "body": "On the iPhone and iPad, a card that you or your first mate bring up while it is still loading now draws at once instead of staying cut off after its first lines, with its buttons off, for around half a minute.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

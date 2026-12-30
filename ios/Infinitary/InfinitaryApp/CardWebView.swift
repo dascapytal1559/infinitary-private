@@ -89,6 +89,7 @@ import SwiftUI
         slots.removeAll { $0.slot == nil || $0.slot === slot }
         slots.append(WeakSlot(slot: slot))
     }
+    func isNewest(_ slot: CardWebSlot) -> Bool { slots.last { $0.slot != nil }?.slot === slot }
     /// The newest slot still standing once `slot` leaves.
     func unplaced(_ slot: CardWebSlot) -> CardWebSlot? {
         slots.removeAll { $0.slot == nil || $0.slot === slot }
@@ -861,16 +862,23 @@ final class CardBodyView: PhoneTypingWebView {
 /// that shows it, so the view sits in a slot of its own, which a slot going away lets go only while it still holds it.
 final class CardWebSlot: UIView {
     let host: CardWebHost
-    init(host: CardWebHost, view: WKWebView) {
+    init(host: CardWebHost) {
         self.host = host
         super.init(frame: .zero)
         host.placed(self)
-        take(view)
     }
     @available(*, unavailable) required init?(coder: NSCoder) { nil }
-    /// A body that drew before its view reached this place at its drawn height has no layout of its own left to reveal it.
-    override func layoutSubviews() { super.layoutSubviews(); host.revealIfShown() }
-    func take(_ view: WKWebView) {
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        takeWhenSized()
+        // A body that drew before its view reached this place at its drawn height has no layout of its own left to reveal it.
+        host.revealIfShown()
+    }
+    /// The view waits where it is until this slot has a size. WebKit gives a page's inner frame one drawing frame every 10
+    /// seconds while its view has nothing to show, and keeps doing so after the size comes back as it was, so a body still
+    /// loading as its view passed through an empty slot drew half a minute late.
+    func takeWhenSized() {
+        guard !bounds.isEmpty, host.isNewest(self), let view = host.placedView, view.superview !== self else { return }
         view.frame = bounds; view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         addSubview(view)
         setNeedsLayout()
@@ -886,8 +894,8 @@ struct CardWebView: UIViewRepresentable {
     @Environment(\.dynamicTypeSize) private var typeSize
     func makeUIView(context: Context) -> CardWebSlot {
         host.updateTextScale(PhoneTextSize.scale(for: typeSize))
-        return CardWebSlot(host: host, view: host.makeView(theme: scheme == .dark ? "dark" : "light",
-                                                           colorTheme: PhoneDrawnTheme.shown(colorTheme, dark: scheme == .dark)))
+        _ = host.makeView(theme: scheme == .dark ? "dark" : "light", colorTheme: PhoneDrawnTheme.shown(colorTheme, dark: scheme == .dark))
+        return CardWebSlot(host: host)
     }
     func updateUIView(_ slot: CardWebSlot, context: Context) {
         host.updateTheme(scheme == .dark ? "dark" : "light", colorTheme: PhoneDrawnTheme.shown(colorTheme, dark: scheme == .dark))
@@ -896,10 +904,8 @@ struct CardWebView: UIViewRepresentable {
         host.revealIfShown()
     }
     static func dismantleUIView(_ slot: CardWebSlot, coordinator: ()) {
-        let held = !slot.subviews.isEmpty
         for view in slot.subviews { view.removeFromSuperview() }
-        let heir = slot.host.unplaced(slot)
-        if held, let heir, let view = slot.host.placedView { heir.take(view) }
+        slot.host.unplaced(slot)?.takeWhenSized()
         if !slot.host.kept { slot.host.close() }
     }
 }

@@ -85,6 +85,7 @@
   "phoneCallLeft": "你离开 App 时，通话已结束。",
   "phoneCallLevel": "实时音量",
   "phoneCallLimited": "实时语音模型的账户已达到上限。请在 {computer} 的“设置”→“智能”中选择其他模型或检查账户。",
+  "phoneCallMayBeOver": "通话可能已结束。打开 Infinitary 查看。",
   "phoneCallMicrophoneOff": "Infinitary 无法使用麦克风。请在“设置”中允许 Infinitary 访问“麦克风”。",
   "phoneCallMute": "静音",
   "phoneCallMuted": "已静音",

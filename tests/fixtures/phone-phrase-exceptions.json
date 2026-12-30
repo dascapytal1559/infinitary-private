@@ -203,6 +203,10 @@
       "phrases": ["phoneCallHeldMuted", "phoneCallHold", "phoneCallHolding", "phoneCallRelease"]
     },
     {
+      "reason": "The Live Activity of a call is built for the iPhone and iPad only (FORK.md, Calls go on while the phone is locked); the fork leaves upstream's Android app as upstream has it.",
+      "phrases": ["phoneCallMayBeOver"]
+    },
+    {
       "reason": "An iPad's Command hold lists the key that opens the review button's model menu; Android reaches the menu's arrow by Tab and gives it no key.",
       "phrases": ["commandCardsReviewModel"]
     },

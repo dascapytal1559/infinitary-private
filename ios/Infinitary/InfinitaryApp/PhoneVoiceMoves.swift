@@ -6,8 +6,11 @@ import SwiftUI
 /// card in front once the move landed. A move this phone has no view for is refused in English words the voice hears.
 extension PhoneCards {
     /// The card in front, by the id the computer knows; a panel's own card and Settings are this phone's alone. With another tab
-    /// open none is, as the phone tells the computer (`PhoneMessageContext.cardInFront`), so no move acts on a card out of sight.
-    var voiceFront: String? { messageContext.cardsVisible ? card.flatMap { $0.isPhoneOwn ? nil : $0.id } : nil }
+    /// open none is, as the phone tells the computer (`PhoneMessageContext.cardInFront`), nor while the phone is locked or
+    /// another app is in front, so no move acts on a card out of sight, one that waited for its card meanwhile included.
+    var voiceFront: String? {
+        messageContext.cardsVisible && !session.call.outOfSight ? card.flatMap { $0.isPhoneOwn ? nil : $0.id } : nil
+    }
 
     func voiceMove(_ move: PhoneVoiceMove) async -> PhoneVoiceMoved {
         typealias No = PhoneVoiceMoveRefusal
@@ -32,7 +35,11 @@ extension PhoneCards {
             messageContext.clearHome()
             return scroll(move.move == "message.scroll-card-down" ? 1 : -1) ? .ran(card: front) : .refused(No.scrollsNoFurther)
         case "cards.show-section":
-            let refusal: @MainActor () -> String? = { PhoneVoiceMoves.sectionRefusal(move, front: voiceFront == nil ? nil : card) }
+            // A call that ends out of sight is no longer away, so the section stays this call's only by its id.
+            let call = session.call.id
+            let refusal: @MainActor () -> String? = {
+                PhoneVoiceMoves.sectionRefusal(move, front: session.call.id == call && voiceFront != nil ? card : nil)
+            }
             if let why = refusal() { return .refused(why) }
             guard let front = voiceFront, voiceHooks.card == front, let show = voiceHooks.showSection else { return .refused(No.noCard) }
             messageContext.clearHome()

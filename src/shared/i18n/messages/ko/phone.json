@@ -85,6 +85,7 @@
   "phoneCallLeft": "앱을 벗어나서 통화가 끝났어요.",
   "phoneCallLevel": "실시간 음성 크기",
   "phoneCallLimited": "실시간 음성 모델의 계정이 한도에 도달했어요. {computer}의 설정 → 지능에서 다른 모델을 고르거나 계정을 확인하세요.",
+  "phoneCallMayBeOver": "통화가 끝났을 수 있어요. Infinitary를 열어 확인하세요.",
   "phoneCallMicrophoneOff": "Infinitary가 마이크를 사용할 수 없어요. 설정에서 Infinitary의 마이크를 허용하세요.",
   "phoneCallMute": "음소거",
   "phoneCallMuted": "음소거됨",

@@ -380,6 +380,13 @@ struct PhoneSpeechOnItsWay {
     /// Runs a voice's move on Home's cards, as the captain's own controls would; given by Home once it first draws and
     /// kept until the workspace goes. Without it a move answers that no card is in front.
     @ObservationIgnored public var mover: (@MainActor (PhoneVoiceMove) async -> PhoneVoiceMoved)?
+    /// Runs at once as the call comes on, is muted or held, and ends, so the app acts on an end before iOS suspends it.
+    @ObservationIgnored public var changed: @MainActor () -> Void = {}
+    /// One stretch with the phone locked or another app in front (docs/live-voice/while-locked.md): no card is in front
+    /// until the app is back.
+    private final class Away {}
+    @ObservationIgnored private var away: Away?
+    public var outOfSight: Bool { away != nil }
     @ObservationIgnored weak var link: (any PhoneCallLink)?
     /// The newest moment on the record as the phone knows it, by the home's clock; given by the session.
     @ObservationIgnored var recorded: @MainActor () -> Double = { 0 }
@@ -498,13 +505,52 @@ struct PhoneSpeechOnItsWay {
         call.early = []
         follow(call)
         stage = .live; liveAt = Date()
+        changed()
     }
 
     /// End: the microphone and the voice stop here and now, and the home closes the voice.
     public func hangUp() { if let current { endAndFinish(current, nil) } }
 
-    /// The app leaves the screen: the call ends with it, and the line says so when the captain is back.
-    public func left() { if let current { endAndFinish(current, .left) } }
+    /// The home's id for the call, once it has given one. A control drawn outside the app names its call by it, since its
+    /// press can come once another call is on.
+    public var id: String? { current?.id }
+
+    /// End pressed for the call the home named `id`; false, and nothing done, when that call is not the one on.
+    public func hangUp(only id: String) -> Bool {
+        guard self.id == id else { return false }
+        hangUp()
+        return true
+    }
+
+    /// Mute, or open the microphone, asked for the call the home named `id`; false, and nothing done, when that call is
+    /// not the one on.
+    public func set(muted: Bool, only id: String) -> Bool {
+        guard self.id == id else { return false }
+        if self.muted != muted { toggleMute() }
+        return true
+    }
+
+    /// The app leaves the screen. A call that is on goes on with no card in front; one still connecting ends, since iOS
+    /// lets no app open the microphone out of sight, and the line says so when the captain is back.
+    public func left() {
+        guard let current else { return }
+        guard stage == .live else { endAndFinish(current, .left); return }
+        guard away == nil else { return }
+        let away = Away()
+        self.away = away
+        tellCard(current) { [weak self] in
+            // The home answers the card's buttons itself, so while it may still hold a card as in front the call cannot go
+            // on out of sight.
+            if let self, self.away === away { self.endAndFinish(current, .dropped) }
+        }
+    }
+
+    /// The app is on the screen again, with the card that is in front now.
+    public func back() {
+        guard away != nil else { return }
+        away = nil
+        if let current { tellCard(current) }
+    }
 
     /// The connection to the home ended, and the home ended the call with it.
     func dropped() {
@@ -518,6 +564,7 @@ struct PhoneSpeechOnItsWay {
     public func toggleHold() {
         guard stage == .live, canHold, let call = current, let id = call.id, let link = link as? any PhoneMessageHoldLink else { return }
         holding.toggle()
+        changed()
         Task { [holding] in
             guard !call.over else { return }
             do { try await link.holdMessage(id, on: holding) }
@@ -530,6 +577,7 @@ struct PhoneSpeechOnItsWay {
         guard on else { return }
         muted.toggle()
         gate.set(open: !muted)
+        changed()
     }
 
     /// The card in front changed, or none is.
@@ -537,7 +585,7 @@ struct PhoneSpeechOnItsWay {
         guard let current, current.card != card else { return }
         current.card = card
         // While the start is out, its answer sends the card that changed meanwhile.
-        if opening !== current { tellCard(current) }
+        if opening !== current, !outOfSight { tellCard(current) }
     }
 
     /// The last turn moved. On a home that sends no turns, a message that opened a round takes the place of the words.
@@ -667,14 +715,18 @@ struct PhoneSpeechOnItsWay {
     /// never looks like one that did.
     public func endElsewhere() { if let elsewhere { end(elsewhere.id) } }
 
-    /// Runs the voice's move after the one before it and answers what it came to, unless the call ended meanwhile.
+    /// Runs the voice's move after the one before it and answers what it came to, unless the call ended meanwhile. One
+    /// asked for out of sight moves nothing, even when its turn comes once the app is back.
     private func run(_ move: PhoneVoiceMove, on call: Attempt, _ callID: String) {
-        let before = call.moving
+        let before = call.moving, inSight = !outOfSight
         call.moving = Task { [weak self] in
             await before?.value
             guard let self, !call.over else { return }
-            let moved = await self.mover?(move) ?? .refused(PhoneVoiceMoveRefusal.noCard)
+            var moved = PhoneVoiceMoved.refused(PhoneVoiceMoveRefusal.noCard)
+            if inSight, !self.outOfSight, let mover = self.mover { moved = await mover(move) }
             guard !call.over else { return }
+            // The home takes the answer's card as the one in front, which none is once the app left meanwhile.
+            if self.outOfSight, case .ran(_, let from, let words) = moved { moved = .ran(card: nil, from: from, words: words) }
             try? await self.link?.answerMove(callID, move.id, moved)
         }
     }
@@ -696,10 +748,10 @@ struct PhoneSpeechOnItsWay {
 
     private func lost(_ call: Attempt) { if !call.over { endAndFinish(call, broken) } }
 
-    private func tellCard(_ call: Attempt) {
+    private func tellCard(_ call: Attempt, failed: @escaping @MainActor () -> Void = {}) {
         guard let id = call.id else { return }
-        let card = call.card
-        Task { [link] in try? await link?.showOnCall(id, card: card) }
+        let card = outOfSight ? nil : call.card
+        Task { [link] in do { try await link?.showOnCall(id, card: card) } catch { failed() } }
     }
 
     private func end(_ id: String) { Task { [link] in try? await link?.endCall(id) } }
@@ -719,9 +771,10 @@ struct PhoneSpeechOnItsWay {
         current = nil
         gate = PhoneSpeechGate()
         keepTurns()
-        canHold = false; holding = false
+        canHold = false; holding = false; away = nil
         stage = .idle; liveAt = nil; muted = false; working = false; armed = nil
         self.problem = problem
+        changed()
     }
 
     /// How long a call has run, as its timer reads: 0:07, 12:40, 1:02:09.

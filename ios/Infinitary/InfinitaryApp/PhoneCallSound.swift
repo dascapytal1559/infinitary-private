@@ -91,6 +91,9 @@ private final class CallEngine: PhoneCallSoundEngine {
             try? session.setActive(false, options: .notifyOthersOnDeactivation)
             throw error
         }
+        // Where iOS shows incoming calls as a banner, one that only rings then interrupts nothing. The app's other sound
+        // shares the session, so it is asked only once nothing before `halt`, which takes it back, can fail.
+        try? session.setPrefersNoInterruptionsFromSystemAlerts(true)
         voice = PhoneCallVoice(on: engine, format: Self.speech, later: later)
         voice.player.installTap(onBus: 0, bufferSize: 1024, format: Self.speech) { buffer, _ in
             guard let samples = buffer.floatChannelData?[0] else { return }
@@ -122,6 +125,7 @@ private final class CallEngine: PhoneCallSoundEngine {
         voice.player.removeTap(onBus: 0)
         engine.stop(); voice.cut()
         meter.level = 0
+        try? AVAudioSession.sharedInstance().setPrefersNoInterruptionsFromSystemAlerts(false)
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 

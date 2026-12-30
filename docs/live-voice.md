@@ -735,8 +735,8 @@ While muted the phone sends one second of silence, which the home withholds duri
 Nothing said while muted leaves the phone.
 
 **What ends it.**
-End, a lost connection, another app or a phone call taking the sound, though never a card (`docs/live-voice/a-card-during-a-call.md`), and leaving the app each end the call and close the microphone.
-Neither app holds a call in the background or behind the lock screen; while a call is on, the screen stays awake.
+End, a lost connection, and another app or a phone call taking the sound, though never a card (`docs/live-voice/a-card-during-a-call.md`), each end the call and close the microphone.
+Leaving the app or locking the phone ends it on Android, not on the iPhone and iPad (`docs/live-voice/while-locked.md`); while a call is on and in front, the screen stays awake.
 Showing another computer ends the call too.
 A call that ended without End, or could not start, leaves one line under the message box with what to do: Call again, Try again or Open Settings, and an × named Dismiss that takes the line away.
 
@@ -766,7 +766,8 @@ and answers on `inf:call:moved`,
 unless the call ended meanwhile;
 with no `mover`,
 which Home gives on iOS once it first draws and the workspace gives on Android,
-it answers that no card is in front.
+it answers that no card is in front,
+and so does an iPhone or iPad that is locked or shows another app (`docs/live-voice/while-locked.md`).
 Each app runs a move as the person's own chevron,
 New,
 minus,

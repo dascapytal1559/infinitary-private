@@ -79,6 +79,23 @@ import XCTest
         }
     }
 
+    /// While a call is on, a recording "that finishes loading out of sight waits for a press" (docs/ios.md): the call's open
+    /// sound keeps the app running with the phone locked, where the recording would be heard over it.
+    func testARecordingThatOpensOutOfSightWaitsForAPress() async throws {
+        let window = try await shownWindow()
+        defer { window.isHidden = true; window.rootViewController = nil; window.windowScene = nil }
+        var away = true
+        let recording = MemoryCardRecording(bytes: try bytes(sounding: true), onCall: { true }, ready: { _ in }, end: {}, away: { away })
+        recording.player.appliesMediaSelectionCriteriaAutomatically = false
+        await recording.readySound()
+        window.rootViewController = UIHostingController(rootView: CardRecordingPlayer(recording: recording, play: true))
+        try await wait("The recording was never ready to play") { recording.player.currentItem?.status == .readyToPlay }
+        XCTAssertEqual(recording.player.timeControlStatus, .paused)
+        away = false
+        recording.start()
+        try await wait("The recording never started") { recording.player.timeControlStatus == .playing }
+    }
+
     /// What the recording asked of the phone's sound, and whether a call is on.
     private final class Phone { var onCall = false; var asked: [String] = [] }
 
