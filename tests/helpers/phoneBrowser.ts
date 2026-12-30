@@ -16,6 +16,7 @@ import { HANGS_ONCE_DRAFT, hangsOnce, hangsOnceOn } from "../e2e/scenarios/inter
 import { buildAxiProcess } from "./axiProcessBuild";
 import { BEFORE_CALL_HOLD, BEFORE_CALLS, callAsks } from "./phoneCall";
 import { clearPhoneCards } from "./phoneCrewCards";
+import { phoneShortCardAnswer } from "./phoneTopBarCard";
 import { scratchDir } from "./scratchDirs";
 
 /**
@@ -368,10 +369,11 @@ export const olderHome = (command = ""): readonly string[] => {
   return without;
 };
 
-/** The scripted answers the browser, call and talk-compose parts ask for. */
+/** The scripted answers the browser, call, talk-compose and cards-revise parts ask for. */
 export const crewAsks = (options: { call?: boolean }) => [
   phoneBrowserCrew,
   hangsOnce,
   hangsOnceOn(HANGS_ONCE_DRAFT),
+  phoneShortCardAnswer,
   ...callAsks(options),
 ];

@@ -483,7 +483,7 @@ struct AddressJoin: Equatable {
                 return
             }
             kept = next
-            forgotPushes(pin)
+            forgot(pin)
             glance.forgot(computer: pin)
             lookAtOthers()
             return
@@ -493,7 +493,7 @@ struct AddressJoin: Equatable {
         do {
             try forget()
             close()
-            forgotPushes(pin)
+            forgot(pin)
             glance.none()
             removed = false; proposal = nil; problem = nil
             showKept()
@@ -527,9 +527,10 @@ struct AddressJoin: Equatable {
         openTapped()
     }
 
-    /// Lets go of a forgotten computer's pushes: its key and notifications, and the push address too once it was the
-    /// last computer kept.
-    private func forgotPushes(_ pin: String?) {
+    /// Lets go of what the phone keeps for a forgotten computer: its cards' sides, its pushes' key and notifications, and
+    /// the push address too once it was the last computer kept.
+    private func forgot(_ pin: String?) {
+        if let pin { PhoneCardSides.forget(computer: pin) }
         guard let pushes else { return }
         Task {
             await pushes.forgot(computer: pin)
@@ -669,9 +670,9 @@ struct AddressJoin: Equatable {
             }
             // INF-5265: while another computer is kept, it shows, and a line says this one removed the phone. The last
             // one lets go of its pushes now too, not only once the Removed screen's Forget is pressed.
-            guard kept.shown != nil else { removed = true; forgotPushes(pin); return }
+            guard kept.shown != nil else { removed = true; forgot(pin); return }
             Task { @MainActor in
-                self.forgotPushes(pin)
+                self.forgot(pin)
                 guard self.connection === session else { return }
                 self.showKept()
                 self.problem = PhoneMessages.phoneModelRemovedShowingNext(computer: session.mac.name)

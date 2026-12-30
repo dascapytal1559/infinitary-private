@@ -854,9 +854,17 @@ A revision never turns the card either (INF-2565, the captain: "i don't think we
 A new offer,
 or an author's own story joining or changing on someone else's merge card (`theirs.story`),
 builds the card's pane again to draw its new body (`PhoneCard.faceID`),
-so the stage keeps each card's side,
+so the session keeps each card's side,
 read count and the offer its face last showed (`PhoneCardSide`),
 and a pane built while its back shows starts on its back.
+A card comes back on the side it was left on (INF-1560, the captain: "so a conversation i was having with crew can return directly"),
+after it was put aside,
+when an answer in its thread brings it back,
+from a notification and after iOS closed the app;
+a card never opened starts on its face.
+`PhoneCardSides` saves the cards left on their thread in the phone's preferences for each computer,
+sends the computer nothing,
+and lets a card's side go once the computer's list no longer holds the card or holds it with a new opening.
 A revision that came while the back showed puts a dot on Card's chevron, with the value `updated`, until Card turns the card to its face.
 The thread shows each message as the Mac's does: who wrote it (you, crew, mate or app) in its color, its time, its words, and a captain's settings folded on one line, then a working line while its author is at work.
 The thread's words (the count, `1 new`, Card, `updated`) are the Mac's own, from `src/renderer/src/cards/threadWords.ts`.

@@ -77,8 +77,8 @@ struct PhoneCardPane: View {
     @State var factsHost: CardWebHost?
     @State var problem: String?
     /// INF-1919, the captain's pick: the thread lives on the card's back, and the card turns over to show it.
-    /// INF-2565: the side, the read count and the face's offer are the stage's, so a revision never turns the card.
-    var side: PhoneCardSide { get { desk.side } nonmutating set { desk.side = newValue } }
+    /// INF-2565: the side, the read count and the face's offer are the session's, so a revision never turns the card.
+    var side: PhoneCardSide { desk.side }
     /// INF-9611: bridges this pane with the deck controller when Swipe to decide is on.
     var deckBridge: PhoneDeckBridge? = nil
     /// The call's voice's reach into the shown card; nil on a card beside it.
@@ -299,7 +299,7 @@ struct PhoneCardPane: View {
 
     /// INF-2553, the captain's pick: an iPhone on its side has no room for the notice pill, so the words about a change
     /// taken back on this card stay on its own line until its next change, as a refused change's did before.
-    var line: String? { problem ?? side.refused ?? (phoneOnItsSide(verticalSize) ? session.takenBack[card.id] : nil) }
+    var line: String? { problem ?? desk.refused ?? (phoneOnItsSide(verticalSize) ? session.takenBack[card.id] : nil) }
 
     var hasFoot: Bool {
         !card.actions.isEmpty || line != nil || takesReply || factsHost != nil || !messages.isEmpty || mayBringBack

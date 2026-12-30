@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-phone-cards-come-back-on-their-side",
+      "kind": "improvement",
+      "title": "iPhone cards come back on the side you left",
+      "body": "On iPhone and iPad, a card you left on its thread now comes back on its thread, when you bring it back, when the crew answers or after the app was closed, and a card you left on its front comes back on its front.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
