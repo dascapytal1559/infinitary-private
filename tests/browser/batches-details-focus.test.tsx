@@ -232,8 +232,12 @@ test("Enter on a Last day row opens the details card on that batch, in view, mar
 
   close();
   const { host, keeps } = await mountCard(emitted[0]?.data, 1, null);
+  // The card first draws only its five newest finished batches; batch #16 joins
+  // them in a later render, once an effect marks it.
+  await expect
+    .poll(() => document.activeElement?.getAttribute("data-batches-finished-row"))
+    .toBe("16");
   const chosen = host.querySelector(`[data-batches-finished-row="16"]`);
-  await expect.poll(() => document.activeElement === chosen).toBe(true);
   expect(chosen?.getAttribute("aria-current")).toBe("true");
   expect(host.querySelectorAll('[aria-current="true"]')).toHaveLength(1);
   expect(inView(host, chosen)).toBe(true);
