@@ -325,7 +325,7 @@ private struct PhoneAccountRow: View {
                             .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain).foregroundStyle(PhoneTheme.secondary)
-                    .phoneStop("cancel-\(id)", ring)
+                    .phoneStop("cancel-\(id)", ring, outset: PhoneTheme.space2 / 2)
                     .accessibilityIdentifier("intelligence-reset-cancel")
                 }
                 .disabled(pending)
