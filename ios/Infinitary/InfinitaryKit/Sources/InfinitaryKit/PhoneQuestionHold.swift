@@ -21,6 +21,8 @@ public struct PhoneQuestionHold: Sendable {
     private var held = false
     /// Room was lost under a held question and its buttons do not show yet.
     private var owed = false
+    /// Where the card stood as it last lost room, until a scroll to its end was undone once.
+    private var left: Double?
     public init() {}
 
     /// Takes each reading in turn; true when the question should be brought to the card's end: the card lost room under
@@ -34,11 +36,21 @@ public struct PhoneQuestionHold: Sendable {
             held = true; owed = false
             return !moves && !settles && now.past > slack + 0.5
         }
-        guard held, !moves, let last, abs(now.content - last.content) < 0.5, now.offset >= last.offset - 0.5 else {
-            held = false; owed = false
+        guard held, !moves, let last, abs(now.content - last.content) < 0.5,
+              now.offset >= last.offset - 0.5 || undoes(now, last) else {
+            held = false; owed = false; left = nil
             return false
         }
-        if now.room < last.room { owed = true }
+        if now.room < last.room { owed = true; left = now.offset }
+        // Asked for again once, so a layout that kept undoing it could not keep the card moving.
+        else if now.offset < last.offset - 0.5 { owed = true; left = nil }
         return owed && !settles
+    }
+
+    /// SwiftUI can put the card back where it stood in the frame after it reached its end, as the pager's row finishes
+    /// moving. That is no scroll of the reader's, who would not land on that very place with the card's room unchanged.
+    private func undoes(_ now: Reading, _ last: Reading) -> Bool {
+        guard let left else { return false }
+        return abs(now.offset - left) < 0.5 && abs(now.room - last.room) < 0.5
     }
 }

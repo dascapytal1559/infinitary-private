@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "fork-swipe-check-pager-row",
-      "reason": "Internal: the iPhone's swipe check opens its Discard question at a larger text size, where the unread count still moves the card arrows to a row of their own. The app is unchanged."
-    }
-  ]
-}
