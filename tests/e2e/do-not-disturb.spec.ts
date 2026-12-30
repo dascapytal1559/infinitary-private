@@ -26,6 +26,7 @@ import {
   shownCard,
   shownEntry,
   stageAtRest,
+  unreadBadge,
 } from "./stack";
 import { pressKey, pressWindowKey, runFromSearch } from "./windowKeys";
 
@@ -84,7 +85,7 @@ async function expectQuiet(page: Page): Promise<void> {
   await expect(quiet(page)).toHaveCount(1);
   await expect(page.locator("[data-topbar]")).toBeHidden();
   await expect(page.locator("[data-card-pager]")).toBeHidden();
-  await expect(page.locator("[data-card-new]")).toBeHidden();
+  await expect(unreadBadge(page)).toBeHidden();
   for (const rail of await page.locator("[data-rail]").all()) await expect(rail).toBeHidden();
   await expect(promptInput(page)).toBeVisible();
 }
@@ -102,7 +103,7 @@ test("do not disturb keeps the read card alone while ordinary cards wait, and le
     const { app, page } = launched;
     await showCard(page, READ);
     await expect(pagerAt(page, 1, 2)).toBeVisible();
-    await expect(page.locator("[data-card-new]")).toHaveText("1 new");
+    await expect(unreadBadge(page)).toHaveAccessibleName("1 new");
     await clickInBody(cardBody(page, READ).getByLabel("One long wall"));
     const usual = await cardBox(page);
 
@@ -149,7 +150,7 @@ test("do not disturb keeps the read card alone while ordinary cards wait, and le
     await expect(shownCard(page, READ)).toBeVisible();
     await expect(page.locator("[data-topbar]")).toBeVisible();
     await expect(page.locator('[data-card-pager][data-pager-count="3"]')).toBeVisible();
-    await expect(page.locator("[data-card-new]")).toHaveText("2 new");
+    await expect(unreadBadge(page)).toHaveAccessibleName("2 new");
     await expect(
       shownEntry(page).getByRole("button", { name: MAXIMIZE_LABEL, exact: true }),
     ).toBeVisible();
