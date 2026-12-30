@@ -1,7 +1,9 @@
 import type { GateAction, GateVerdict } from "@shared/actionGate";
 import { gateVerdictSchema } from "@shared/actionGate";
 import type { CrewApproval } from "@shared/approvalMode";
+import type { TaskShell } from "../session/session";
 import { actionKey, runsUnder, verdictOf } from "./actionOrder";
+import { killRefusal } from "./killBySearch";
 
 /**
  * Asks the home's action gate about one call: this Mac's own, or the home's
@@ -22,15 +24,20 @@ export type ActionGateAsk = (
  * shortcuts: it asks the home, which records the stop and holds the
  * captain's yeses. Every other call asks the home, and a call nobody
  * answers - no home gate, a failed or cut-off ask, an answer that does not
- * parse - does not run.
+ * parse - does not run. Ahead of them all, the app's own rule refuses a
+ * `kill` fed by a search on a computer the crew shares (`killRefusal`), which
+ * no yes lifts, so its step is an administrator rule's.
  */
 export async function gateCall(
   approval: CrewApproval | undefined,
   ask: ActionGateAsk | undefined,
   action: GateAction,
   signal?: AbortSignal,
+  here?: { cwd: string; shell?: TaskShell },
 ): Promise<GateVerdict> {
   const key = actionKey(action);
+  const refused = here && (await killRefusal(action, here.cwd, here.shell));
+  if (refused) return { run: false, step: "admin", key, text: refused };
   const hook =
     action.hook && action.hook.answer !== "fail-result"
       ? { answer: action.hook.answer, words: action.hook.words }

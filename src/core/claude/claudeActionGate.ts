@@ -11,6 +11,7 @@ import {
 } from "../hooks/hookStep";
 import { claudePass, editedPaths, gateAction } from "../policy/actionKinds";
 import { type ActionGateAsk, gateCall } from "../policy/gateCall";
+import type { TaskShell } from "../session/session";
 import { CLAUDE_SEAT_TOOL_PREFIX } from "../storage/sessionReader";
 
 /**
@@ -39,6 +40,7 @@ import { CLAUDE_SEAT_TOOL_PREFIX } from "../storage/sessionReader";
 
 export type ClaudeActionGateInput = {
   cwd: string;
+  shell?: TaskShell;
   approval: () => CrewApproval | undefined;
   ask: ActionGateAsk | undefined;
   /**
@@ -87,7 +89,7 @@ export function claudeActionGate(input: ClaudeActionGateInput): {
         : {}),
     });
   const decide = (tool: string, toolInput: unknown, held: boolean, signal?: AbortSignal) =>
-    gateCall(input.approval(), input.ask, action(tool, toolInput, held), signal);
+    gateCall(input.approval(), input.ask, action(tool, toolInput, held), signal, input);
   const hook: HookCallback = async (hookInput, toolUseId, options) => {
     if (hookInput.hook_event_name !== "PreToolUse") return {};
     const hooks = await beforeCall(
@@ -107,6 +109,7 @@ export function claudeActionGate(input: ClaudeActionGateInput): {
             hook: hookAction(hooks.stop.answer, hooks.stop),
           },
           options.signal,
+          input,
         )
       : await decide(hookInput.tool_name, hookInput.tool_input, false, options.signal);
     const said = beforeWords(hooks.notes);

@@ -26,7 +26,10 @@ import { piToolsOf } from "./toolSpec";
  */
 export function gatePiCalls(
   session: Pick<AgentSession, "agent" | "sessionId"> | undefined,
-  spec: Pick<SessionSpec, "cwd" | "tools" | "approval" | "actionGate" | "hooks" | "edits">,
+  spec: Pick<
+    SessionSpec,
+    "cwd" | "shell" | "tools" | "approval" | "actionGate" | "hooks" | "edits"
+  >,
 ): void {
   const agent = session?.agent;
   if (!agent) return;
@@ -57,6 +60,7 @@ export function gatePiCalls(
           }
         : action,
       signal,
+      spec,
     );
     if (verdict.run) {
       if (ran.notes.length > 0) notes.set(context.toolCall.id, ran.notes);

@@ -219,7 +219,8 @@ describe("cancelling a task's own heavy run", () => {
     ]);
     try {
       await expect.poll(victim.output).toContain("ready");
-      await exec("pkill", ["-TERM", "-f", mark]);
+      // By full path: a crewmate's own search path refuses a pkill by pattern.
+      await exec("/usr/bin/pkill", ["-TERM", "-f", mark]);
       expect(await victim.ended).toBe(143);
       expect(victim.errors()).toContain(
         "ended: signal TERM from outside the program ended this run after its program started\n",

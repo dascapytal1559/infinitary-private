@@ -127,7 +127,7 @@ export class CrewGate {
     /** The session's spec, with the program's conversation id, which a person's hook reads as its session. */
     private readonly spec: () => Pick<
       SessionSpec,
-      "cwd" | "approval" | "actionGate" | "tools" | "hooks" | "edits"
+      "cwd" | "shell" | "approval" | "actionGate" | "tools" | "hooks" | "edits"
     > & {
       sessionId?: string;
     },
@@ -164,6 +164,8 @@ export class CrewGate {
             hook: hookAction(ran.stop.answer, ran.stop),
           }
         : action,
+      undefined,
+      spec,
     );
     // The protocol's answer carries no words, so a hook's words lead the next prompt.
     const said = beforeWords(ran.notes);

@@ -8,8 +8,10 @@ A crewmate on any model can therefore work under every mode, and routing leaves 
 
 One function decides every call from typed facts (`gateOrder`, `src/core/policy/actionOrder.ts`):
 
-1. An administrator's typed rule refuses the call, whatever a yes says.
-   The order holds this step (`OrderFacts.adminRefusal`) and its bounded check reads it, but no rule fills it yet, and the home's gate passes none.
+1. A typed rule refuses the call, whatever a yes says.
+   The app's own refuses a shell command whose `kill` takes its numbers from a `pgrep` or `ps` search ([the agent's reach](agents-reach.md), "Mac commands a crewmate's shell refuses").
+   `gateCall` reads it where the crewmate runs, ahead of the pass and Full access, and the home records nothing.
+   For an administrator's, the order holds this step (`OrderFacts.adminRefusal`) and its bounded check reads it, but no rule fills it yet, and the home's gate passes none.
    A runtime runs a Full access call before it asks the home (`gateCall`), so the administrator rules, when they arrive, are read on each computer ahead of that shortcut.
 2. A hook stops the call, which no yes lifts, or holds it for the captain's yes on this exact call ([hooks](hooks.md), `OrderFacts.hook`): the organization's hooks from the administrator policy first, whether or not Hooks is on, then those the person turned on.
    A hook only stops or asks: a call it lets through still meets the steps after it, and its ask is lifted by the one yes any later step would also need.

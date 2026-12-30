@@ -13,7 +13,7 @@
 // developer tools skips it with a note, and that checkout then runs the
 // system git (resolveBundledGit finds no launcher).
 //
-// Beside it go the stand-ins for two Mac commands (scripts/command-guard.c,
+// Beside it go the stand-ins for a few Mac commands (scripts/command-guard.c,
 // docs/agents-reach.md "Mac commands a crewmate's shell refuses").
 //
 // A folder whose stamp names the sources' hash is left alone, so a repeat
@@ -29,7 +29,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const GIT_LAUNCHER_SOURCE = join(root, "scripts", "git-launcher.c");
 const COMMAND_GUARD_SOURCE = join(root, "scripts", "command-guard.c");
 /** The Mac commands a crewmate's shell runs through a stand-in, by full path. */
-const GUARDED_COMMANDS = ["/bin/launchctl", "/usr/bin/sfltool"];
+const GUARDED_COMMANDS = ["/bin/launchctl", "/usr/bin/sfltool", "/usr/bin/pkill", "/usr/bin/killall"];
 /** The oldest macOS the app runs on, read from electron-builder.yml's `mac.minimumSystemVersion`. */
 function oldestMacOS(): string {
   const found = /^\s+minimumSystemVersion:\s*"([\d.]+)"/m.exec(

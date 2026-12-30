@@ -13,7 +13,7 @@ import { isExecutable } from "../userBin";
  * sends up a change. Every host git runs it (`git.ts`), and a crewmate's
  * shell finds it first on its search path through the directory `git-bin/`
  * (`hostEnv.ts`), whose `git` is the compiled launcher
- * `scripts/git-launcher.c`. The stand-ins for two Mac commands are beside
+ * `scripts/git-launcher.c`. The stand-ins for a few Mac commands are beside
  * it (`scripts/command-guard.c`).
  *
  * That git is built to be told where its parts are, so each run carries

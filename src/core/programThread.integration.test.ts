@@ -227,8 +227,9 @@ describe("two programs on the programs' thread", () => {
     const dir = scratchDir("infinitary-program-orders-");
     const gates = orders.map((_, at) => [join(dir, `${at}-0`), join(dir, `${at}-1`)] as const);
     execFileSync("mkfifo", gates.flat());
-    // A program outlives the thread that ran it, as a git does the app.
-    onTestFinished(() => void spawnSync("pkill", ["-f", dir]));
+    // A program outlives the thread that ran it, as a git does the app. By full
+    // path: a crewmate's own search path refuses a pkill by pattern.
+    onTestFinished(() => void spawnSync("/usr/bin/pkill", ["-f", dir]));
 
     const wrong: unknown[] = [];
     for (const [at, order] of orders.entries()) {
