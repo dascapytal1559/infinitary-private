@@ -90,11 +90,16 @@ and a scroll,
 section,
 turn,
 minus or full size of the card in front,
-also closes Settings,
+also closes Settings on Android,
 Filter,
 the Conversation or an Activity line's summary over it (`clearHome` on iOS,
 `home` on Android);
 a move to a record's tab closes none of these.
+On iPhone and iPad, Settings is a card of the phone's own ("Settings on Home", `docs/ios.md`), as a panel's card is.
+With either in front the computer hears that no card is,
+and every move on the card in front is refused;
+the voice goes to a card first,
+which leaves Settings in the row beside it.
 Every move on the card in front,
 such as a scroll,
 a turn,
@@ -130,4 +135,6 @@ as the one the voice read and the one in front,
 and check that only the same card at the same version is not refused.
 `CallScreensTest` (Android) asks for the moves from Tasks,
 and the call journeys on both phones ask for a minus there,
-then go to the card and show its section.
+then go to the card and show its section;
+the iPhone and iPad journey also goes there from Settings,
+once a turn of it is refused.

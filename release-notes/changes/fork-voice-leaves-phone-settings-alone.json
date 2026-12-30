@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-voice-leaves-phone-settings-alone",
+      "kind": "fix",
+      "title": "Settings as one card on the phone's Home",
+      "body": "On a call from the fork's iPhone and iPad app, the voice no longer acts on the Settings card as if it were a card from your computer: with Settings in front it says no card is, and goes to the card you ask for.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
