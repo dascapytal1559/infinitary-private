@@ -1022,7 +1022,6 @@ The host never infers a stop from a wait on the captain and keeps no round count
    A reviewer report with no review record while its own card is up records nothing.
    It stays silent when it declares nothing for the first mate and its assignment is still the head, evidence revision and state revision its last verdict read: that is the card's turn or an answer under it.
    A declared needs_firstmate reaches the first mate as the ordinary report wake, and a turn assigned newer facts that ends with no verdict wakes it as an unstated review.
-   Beside a review record, that ask holds nothing: the verdict takes its usual way at once, a pass or its fixes to the builder and an ask-user finding to the reviewer.
    While a review stays open past a findings or blocked verdict, the builder's crew line names that verdict and its version (`review open (<key>); last returned findings at <sha>`).
    A blocked review, a no-op finding that blocks and a failed handoff wake the first mate rather than losing the report.
    A report that declares `needs_firstmate` beside a findings or blocked verdict changes none of these handoffs (#2386).
