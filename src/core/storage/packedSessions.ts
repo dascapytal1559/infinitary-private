@@ -341,7 +341,10 @@ function unpack(path: string, was: Stats): void {
   const packed = packedPathOf(path);
   const part = partPathOf(path);
   try {
-    writeFileSync(part, savedBytes(packed), partOptions(was));
+    const bytes = savedBytes(packed);
+    writeFileSync(part, bytes, partOptions(was));
+    if (!readFileSync(part).equals(bytes))
+      throw new Error(`${part} does not read back as the conversation`);
     utimesSync(part, was.atime, was.mtime);
     if (!isUnchanged(packed, was)) throw new Error(`${packed} changed while it was read`);
     changeForm(part, factsAt(part), path, packed);

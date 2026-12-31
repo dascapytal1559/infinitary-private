@@ -22,6 +22,8 @@ import {
   partPathOf,
   UNPACKING,
 } from "../storage/packedSessions";
+import { markCompressed, marksCompressed } from "../storage/savedDataCompatibility";
+import { keptRecords } from "../update/forkRecordCopy";
 import { TaskService } from "./taskService";
 
 /**
@@ -65,7 +67,7 @@ export type ClosedConversationsPass = {
 };
 
 export type ClosedConversationsOptions = {
-  paths: Pick<AppPaths, "crewmatesDir">;
+  paths: Pick<AppPaths, "crewmatesDir" | "userData">;
   tasks: Pick<TaskService, "get" | "listClosedRetentionFields">;
   /** A conversation is open, or its task is on its way to another computer. */
   held: (taskId: string) => boolean;
@@ -151,6 +153,7 @@ export class ClosedConversations {
   private async pass(): Promise<ClosedConversationsPass> {
     const done = { files: 0, plainBytes: 0, packedBytes: 0, failed: 0 };
     const { tasks, now, paths } = this.options;
+    const marked = marksCompressed(paths.userData);
     const failed = (caught: unknown) => {
       if (this.stopped) return;
       if (done.failed === 0)
@@ -164,7 +167,13 @@ export class ClosedConversations {
         if ((await kindAt(dirname(dir))) !== "folder" || (await kindAt(dir)) !== "folder") continue;
         for (const { name, kind } of await entriesOf(dir)) {
           if (this.stopped) return done;
-          if (kind === "file") await this.take(id, join(dir, name), done).catch(failed);
+          if (kind !== "file") continue;
+          const file = join(dir, name);
+          if (!marked && (await this.due(id, file))) {
+            this.keepOlderBuildsOut();
+            return done;
+          }
+          await this.take(id, file, done).catch(failed);
         }
       } catch (caught) {
         failed(caught);
@@ -173,9 +182,21 @@ export class ClosedConversations {
     return done;
   }
 
+  /**
+   * Marks the record before its first conversation is compressed, and leaves
+   * that to the next pass: a copy of the record then has the mark before any
+   * compressed file, and an update that goes back to the older app by itself
+   * does so before either. The copies kept to go back to are marked first,
+   * since putting one back would otherwise let that app in.
+   */
+  private keepOlderBuildsOut(): void {
+    const { userData } = this.options.paths;
+    for (const dir of [...keptRecords(userData), userData]) markCompressed(dir, true);
+  }
+
   private async take(id: string, file: string, done: ClosedConversationsPass): Promise<void> {
     if (isPart(file)) return this.removeLeft(file);
-    if (!file.endsWith(".jsonl") || !(await this.due(id, file))) return;
+    if (!(await this.due(id, file))) return;
     await this.restUntilCalm();
     // Looked at again after the rest, and before its words are, so nothing written since is let go.
     const was = await this.due(id, file);
@@ -220,7 +241,7 @@ export class ClosedConversations {
 
   /** The file as it stands, when it may be compressed now. */
   private async due(id: string, file: string): Promise<Stats | undefined> {
-    const facts = await standing(file);
+    const facts = file.endsWith(".jsonl") ? await standing(file) : undefined;
     return facts?.isFile() &&
       facts.size >= SMALLEST_BYTES &&
       facts.size <= LONGEST_PACKABLE &&
@@ -237,6 +258,8 @@ export class ClosedConversations {
    */
   private put(id: string, file: string, was: Stats, packed: Packed): boolean {
     if (!this.mayPack(id, file) || !isUnchanged(file, was)) return false;
+    // The command that writes every conversation back takes the mark away, which may be meanwhile.
+    if (!marksCompressed(this.options.paths.userData)) return false;
     changeForm(packed.part, packed, packedPathOf(file), file);
     return true;
   }

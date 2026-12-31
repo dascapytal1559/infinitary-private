@@ -11,16 +11,18 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { unpackConversations } from "../scripts/unpack-conversations.ts";
+import { markCompressed, marksCompressed } from "../src/core/storage/savedDataCompatibility.ts";
 import { packSession } from "./helpers/packedSession";
 import { scratchDir } from "./helpers/scratchDirs";
 
 /**
  * A version of the app that reads only plain conversations is given every one
- * back, by a way that is itself checked.
+ * back, by a way that is itself checked, and opens the record only then: the
+ * captain's answer in this change's review.
  */
 const RECORDED = fileURLToPath(new URL("./fixtures/replay/sep14/crewmates", import.meta.url));
 
-it("writes every task's compressed conversations back word for word, and names one it cannot", () => {
+it("writes every task's compressed conversations back word for word, names one it cannot, and lets older versions in only after the last", () => {
   const userData = scratchDir("unpack-conversations-");
   const crewmates = join(userData, "crewmates");
   cpSync(RECORDED, crewmates, { recursive: true });
@@ -32,13 +34,20 @@ it("writes every task's compressed conversations back word for word, and names o
   const damaged = join(crewmates, files[0] ?? "");
   const kept = readFileSync(`${damaged}.zst`);
   writeFileSync(`${damaged}.zst`, kept.subarray(0, 40));
+  markCompressed(userData, true);
 
   expect(unpackConversations(userData)).toEqual({
     restored: files.length - 1,
     failed: [damaged],
   });
+  expect(marksCompressed(userData)).toBe(true);
   writeFileSync(`${damaged}.zst`, kept);
   expect(unpackConversations(userData)).toEqual({ restored: 1, failed: [] });
+  // Every build from before the compressed form opens exactly this marker.
+  expect(JSON.parse(readFileSync(join(userData, "saved-data-format.json"), "utf8"))).toEqual({
+    schemaVersion: 1,
+    revision: 1,
+  });
 
   const written = readdirSync(crewmates, { recursive: true, encoding: "utf8" });
   expect(written.filter((name) => name.includes(".jsonl")).sort()).toEqual(files);
@@ -99,6 +108,7 @@ it("never answers that all went well for a folder it cannot look in", () => {
   cpSync(RECORDED, crewmates, { recursive: true });
   // The Finder leaves one in any folder it shows.
   writeFileSync(join(crewmates, ".DS_Store"), "");
+  markCompressed(userData, true);
   const [first = ""] = readdirSync(crewmates).filter((name) => name !== ".DS_Store");
   const sessions = join(crewmates, first, "sessions");
   const shut = (folder: string, look: () => void) => {
@@ -114,5 +124,6 @@ it("never answers that all went well for a folder it cannot look in", () => {
   shut(sessions, () =>
     expect(unpackConversations(userData)).toEqual({ restored: 0, failed: [sessions] }),
   );
+  expect(marksCompressed(userData)).toBe(true);
   expect(() => unpackConversations(join(userData, "mistyped"))).toThrow("ENOENT");
 });

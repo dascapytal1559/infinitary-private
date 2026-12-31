@@ -47,8 +47,8 @@ vi.mock("node:zlib", async (load) => {
   return { ...actual, zstdDecompressSync };
 });
 
-/** The file whose every look fails, as a disk with a fault answers. */
-const faulty = vi.hoisted(() => ({ path: "" }));
+/** The file whose every look fails, and whether the next write lands as other bytes, as a disk with a fault answers. */
+const faulty = vi.hoisted(() => ({ path: "", write: false }));
 
 vi.mock("node:fs", async (load) => {
   const actual = await load<typeof import("node:fs")>();
@@ -58,8 +58,15 @@ vi.mock("node:fs", async (load) => {
         throw Object.assign(new Error("EIO: i/o error"), { code: "EIO" });
       return look(...asked);
     }) as typeof look;
+  const writeFileSync: typeof actual.writeFileSync = (path, bytes, options) => {
+    const landed = faulty.write && Buffer.isBuffer(bytes) ? Buffer.from(bytes) : bytes;
+    if (landed !== bytes) (landed as Buffer)[900] ^= 1;
+    faulty.write = false;
+    actual.writeFileSync(path, landed, options);
+  };
   return {
     ...actual,
+    writeFileSync,
     lstatSync: seen(actual.lstatSync),
     statSync: seen(actual.statSync),
   };
@@ -67,7 +74,7 @@ vi.mock("node:fs", async (load) => {
 
 beforeEach(() => {
   decompressed.bytes = 0;
-  faulty.path = "";
+  Object.assign(faulty, { path: "", write: false });
 });
 
 const RECORDED = join(
@@ -265,6 +272,19 @@ describe("a closed task's compressed conversation", () => {
     expect(existsSync(file)).toBe(false);
     expect(statSync(packed).size).toBe(size);
     expect(readdirSync(dir).filter((name) => name.endsWith(".part"))).toEqual([]);
+  });
+
+  // The captain's answer in this change's review: each conversation is checked as it is written back.
+  it("stays when its plain file lands on the disk as other bytes, and comes back the next time", () => {
+    const { dir, file } = closedSessions();
+    const packed = packSession(file);
+    const names = readdirSync(dir);
+    faulty.write = true;
+    expect(() => openable(file)).toThrow("does not read back");
+    expect(readdirSync(dir)).toEqual(names);
+    expect(openable(file)).toBe(true);
+    expect(readFileSync(file).equals(words)).toBe(true);
+    expect(existsSync(packed)).toBe(false);
   });
 
   it("stays on the disk, with no plain file beside it, when it cannot be read back", () => {

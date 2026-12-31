@@ -19,6 +19,11 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { appPathsFor, crewmateSessionsDir } from "../paths";
 import { openInMemoryDatabase } from "../storage/db";
 import { beginUnpacking, unpackSessionsAhead } from "../storage/packedSessions";
+import {
+  markCompressed,
+  marksCompressed,
+  recordPersistedFormat,
+} from "../storage/savedDataCompatibility";
 import { jsonlFilesIn } from "../storage/sessionReader";
 import {
   ClosedConversations,
@@ -116,8 +121,11 @@ afterEach(() => {
 
 const partsIn = (dir: string) => readdirSync(dir).filter((name) => name.endsWith(".part"));
 
+/** A record whose older builds are kept out already, as from its second pass on. */
 function setup(options: Partial<ClosedConversationsOptions> = {}) {
-  const paths = appPathsFor(scratchDir("closed-conversations-"));
+  const paths = appPathsFor(join(scratchDir("closed-conversations-"), "infinitary"));
+  mkdirSync(paths.userData);
+  markCompressed(paths.userData, true);
   let days = 0;
   const now = () => Date.now() + days * DAY;
   const tasks = new TaskService({ db: openInMemoryDatabase(), now, strict: true });
@@ -177,6 +185,40 @@ describe("a closed task's conversations", () => {
 
     expect(jsonlFilesIn(dir)).toEqual([file]);
     expect(readFileSync(file).equals(words)).toBe(true);
+  });
+
+  // The captain's answer in this change's review: an older app opens the record only once every
+  // conversation is written back, so it is kept out before the first is compressed.
+  it("are compressed only from the pass after the one that keeps older builds out, of a copy to go back to as well", async () => {
+    const { conversations, pass, task, paths } = setup();
+    const { userData } = paths;
+    markCompressed(userData, false);
+    // As an update leaves them: one copy with the marker of its day, and one from before the first marker.
+    const kept = [join(userData, "before-source-run"), `${userData}.before-go-live-1/record`];
+    for (const copy of kept) mkdirSync(copy, { recursive: true });
+    recordPersistedFormat(kept[0] as string);
+    const records = [userData, ...kept];
+    const { dir } = task("forecast");
+
+    expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
+    expect(records.map(marksCompressed)).toEqual([false, false, false]);
+
+    pass(1.01);
+    expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
+    expect(records.map(marksCompressed)).toEqual([true, true, true]);
+    expect(readdirSync(dir)).toEqual([NAME]);
+
+    expect(await conversations.sweep()).toMatchObject({ files: 1, failed: 0 });
+    expect(readdirSync(dir)).toEqual([`${NAME}.zst`]);
+  });
+
+  it("stay plain once older builds are let in, a file compressed whole at that moment included", async () => {
+    const { conversations, pass, task, paths } = setup();
+    const { dir } = task("forecast");
+    pass(2);
+    boundary.packed = () => markCompressed(paths.userData, false);
+    expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
+    expect(readdirSync(dir)).toEqual([NAME]);
   });
 
   it("stay plain for a day after a reader opened them again", async () => {

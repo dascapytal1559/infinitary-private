@@ -218,7 +218,7 @@ keep_copy() {
 - **Task:** infinitary-wave0 (fork/go-live.sh in the captain's infinitary-fork repository).
 - **Where else it exists:** nowhere.
 - **When it can go:** once the build it went live with has run for a week with no trouble. An update the app installs removes it once copies of $KEEP_COPIES newer builds exist. If it holds \`record/\`, only the app goes then, and the rest once it is a week old.
-- **Going back:** quit Infinitary and stop its background copy (\`launchctl bootout gui/$(id -u)/$RUN_LABEL\`) and move \`Infinitary.app\` from here into /Applications. If there is a record copy, also move the record's files it holds out of $DATA_DIR, with their \`-wal\` and \`-shm\` neighbors, and copy the kept ones in.
+- **Going back:** quit Infinitary and stop its background copy (\`launchctl bootout gui/$(id -u)/$RUN_LABEL\`) and move \`Infinitary.app\` from here into /Applications. If there is a record copy, also move the record's files it holds out of $DATA_DIR, with their \`-wal\` and \`-shm\` neighbors, and copy the kept ones in. Then, before opening the older app, run \`node scripts/unpack-conversations.ts --user-data '$DATA_DIR'\` from the repository's checkout: it writes the compressed conversations of closed tasks back, and an older app that cannot read them opens the record only once it ends with exit code 0.
 NOTE
 }
 

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { recordNewerMigration } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { assertSavedDataCompatible, openDatabase, openInMemoryDatabase } from "./db";
-import { UnsupportedSavedDataError } from "./savedDataCompatibility";
+import { markCompressed, UnsupportedSavedDataError } from "./savedDataCompatibility";
 
 function snapshot(dir: string): Record<string, string> {
   return Object.fromEntries(
@@ -63,6 +63,7 @@ describe("saved-data compatibility before writable initialization", () => {
     '{"schemaVersion":1,"revision":2}',
     '{"schemaVersion":2,"revision":1}',
     '{"schemaVersion":1,"revision":1,"unknown":true}',
+    '{"schemaVersion":1,"revision":1,"conversations":"sealed"}',
   ])("refuses unsupported format %s without writing", (format) => {
     const dir = scratchDir("fm-compat-format-");
     openDatabase(dir).close();
@@ -70,6 +71,19 @@ describe("saved-data compatibility before writable initialization", () => {
     const before = snapshot(dir);
     expect(() => openDatabase(dir)).toThrow(UnsupportedSavedDataError);
     expect(snapshot(dir)).toEqual(before);
+  });
+
+  it("opens a record whose conversations are compressed, and leaves it marked so", () => {
+    const dir = scratchDir("fm-compat-compressed-");
+    openDatabase(dir).close();
+    markCompressed(dir, true);
+    openDatabase(dir).close();
+    // The third key is what every build from before the compressed form refuses.
+    expect(JSON.parse(readFileSync(join(dir, "saved-data-format.json"), "utf8"))).toEqual({
+      schemaVersion: 1,
+      revision: 1,
+      conversations: "compressed",
+    });
   });
 
   it("does not guess a database with unknown tables or invalid migration history", () => {

@@ -577,7 +577,8 @@ Conversations repeat themselves, since each resume and fold carries earlier text
 **The form.**
 `<name>.jsonl` becomes `<name>.jsonl.zst` in the same folder: standard Zstandard, with a 128 MB window, of the same bytes, keeping the file's modification time and rights.
 `zstd -d --long=27 <file>` reads one with no Infinitary.
-`src/core/storage/packedSessions.ts` owns the form, and nothing else is written about it: no row, mark or list says which files are compressed.
+`src/core/storage/packedSessions.ts` owns the form, and no row, mark or list says which files are compressed.
+The record's format marker says only that some may be, which keeps out an earlier version of the app until every one is written back (`docs/saved-data/compressed-conversations.md`).
 Only regular `.jsonl` files directly in a real task's real `sessions/` folder are, never one reached through a link, and none under 4 KB.
 A reader writes none back through such a link either, or outside the task's own folder.
 Nor is one over 256 MB, since every reader holds a file whole; the longest of 9,639 conversations on one busy record held 164 MB.
@@ -597,7 +598,7 @@ The pass for crew status reports, the development observer, `pnpm measure:sessio
 
 **Words from outside.**
 A file that holds any, due yet or not, stays plain (`SavedOutsideData.holdsWords`), and is compressed once notes stand in their place.
-So the pass for those words (below) reads plain files alone, a piece at a time, and an earlier version of the app, which looks at no compressed file, misses none of them.
+So the pass for those words (below) reads plain files alone, a piece at a time.
 On one busy record 3 of 4,264 closed conversations held a mark of such words.
 A version that begins to keep a new kind of words writes the compressed files back before it cleans words read before that.
 

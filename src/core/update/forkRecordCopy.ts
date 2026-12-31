@@ -1,5 +1,5 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
 import {
   formatChangeDue,
   keepRecordBeforeSourceRun,
@@ -27,4 +27,17 @@ export function keepRecordBeforeForkBuild(
   const kept = keepRecordBeforeSourceRun(dataDir, copy);
   if (kept) writeFileSync(join(kept, KEPT_FOR_FILE), build.commit);
   return kept;
+}
+
+/**
+ * The record copies kept to go back to: the one in the data folder, and those
+ * `go-live.sh` moved beside it with the app each belongs to. Going back copies
+ * one's files over the record's, its format marker among them.
+ */
+export function keptRecords(dataDir: string): string[] {
+  const beside = dirname(dataDir);
+  const goLives = readdirSync(beside)
+    .filter((name) => name.startsWith(`${basename(dataDir)}.before-go-live-`))
+    .map((name) => join(beside, name, "record"));
+  return [join(dataDir, SOURCE_RUN_COPY_DIR), ...goLives].filter((dir) => existsSync(dir));
 }
