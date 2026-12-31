@@ -14,6 +14,7 @@ extension PhoneJourney {
     /// removed: closed it is one line, a tap shows all of it from its first line, and a tap on its caret closes it.
     /// Then the captain's ask that a card showing its thread still offers its minus: the thread's head carries the
     /// face's minus, with its words, and a press of it there puts the card aside, which the computer saves as minimized.
+    /// Then that card and others come back on the side they were left on (PhoneJourney+CardsReturn.swift).
     /// Then a card's thread from its bar, with the dot for a new line (PhoneJourney+CardsThread.swift).
     func testRevisionKeepsTheThreadShowing() async throws {
         try await launchJoined()
@@ -90,6 +91,7 @@ extension PhoneJourney {
         let listed = (aside["cards"] as? [[String: Any]] ?? []).first { $0["title"] as? String == title }
         XCTAssertEqual(listed?["minimized"] as? Bool, true, "The thread's minus did not minimize the card on the computer")
         picture("6-after-thread-minus")
+        try await returnsOnItsSide(title, reading: mate, offer: revised["offerId"] as? String)
         try await threadIconAndDot()
     }
 }

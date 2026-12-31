@@ -61,19 +61,21 @@ export function phoneFlipCard(core: Core) {
       settle();
       return { id, shown: { offerId: offerId(), title: TITLE, mate: HAND_OFF } };
     },
-    revise() {
+    /** A second revision names its own `added` words in `body`: one with the first's keeps the card's offer. */
+    revise(body: string) {
       const { supervisor } = core.services;
+      const { added = ADDED } = JSON.parse(body || "{}") as { added?: string };
       supervisor.addFirstmateCard({
         id,
         title: TITLE,
-        body: `${FIRST_WORDS}<p>${ADDED}</p>${sections ? SECTIONS.revised : ""}`,
+        body: `${FIRST_WORDS}<p>${added}</p>${sections ? SECTIONS.revised : ""}`,
         actions: ACTIONS,
         reply: ANSWER,
         answersMessage: question,
       });
       settle();
       return {
-        added: ADDED,
+        added,
         answer: ANSWER,
         offerId: offerId(),
         messages: supervisor.cards.thread(id),

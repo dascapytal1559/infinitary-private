@@ -12,17 +12,6 @@ struct PhoneReadPlace: Equatable {
     func scroll(wordsTop now: Double) -> Double { fromTop >= wordsTop ? fromTop + now - wordsTop : fromTop }
 }
 
-/// What a card's pane keeps across a revision that builds it again (INF-2565): the side it shows, how much of its thread
-/// the captain has read, and the offer the face last showed, so the back marks a revision that came while it showed.
-/// A Keep that could not finish raises its card again with new passes, which builds the pane again, so the words saying
-/// why are kept here too, until the card's next action.
-struct PhoneCardSide: Equatable {
-    var turned = false
-    var readCount: Int?
-    var faceOffer: String?
-    var refused: String?
-}
-
 /// What one card's pane reads and writes of its card besides the card itself, the same object for as long as Home shows
 /// (docs/ios.md, "What may run on the main thread"). A closure binding counts as changed at every redraw of the view that
 /// makes it, so four of them drew the whole card again whenever anything on Home did.
@@ -30,8 +19,12 @@ struct PhoneCardSide: Equatable {
     let id: String
     @ObservationIgnored private let session: ReadOnlySession
     /// INF-2565, the captain: "i don't think we should auto flip". A revision gives the card a new offer, so its pane is
-    /// built again to draw the new body; the side it shows and the thread it has read live here and outlast that.
-    var side = PhoneCardSide()
+    /// built again to draw the new body; the side it shows and the thread it has read are the session's and outlast that,
+    /// as they outlast the card's time off Home (INF-1560).
+    var side: PhoneCardSide { session.cardSides.side(id) }
+    /// A Keep that could not finish raises its card again with new passes, which builds the pane again, so the words
+    /// saying why are kept here, until the card's next action or until it leaves Home.
+    var refused: String?
     /// Where the face was being read, and what it drew (`PhoneCard.faceID`): a revision builds the pane again, whose face
     /// goes back to this place once its body is as tall (`PhoneCardPane.keepPlace`). Unobserved: nothing draws from it.
     @ObservationIgnored var place: (offer: String, read: PhoneReadPlace)?
@@ -137,9 +130,9 @@ struct PhoneVoiceScroll: Equatable {
         for desk in desks.values where desk.built != .whole { desk.built = .whole }
     }
 
-    /// A card off the stack comes back on its face.
-    func turnBack(except ids: Set<String>) {
-        for (id, desk) in desks where !ids.contains(id) { desk.side = PhoneCardSide(); desk.place = nil }
+    /// A card off the stack comes back on the side it was left on, its face read from the start.
+    func leave(except ids: Set<String>) {
+        for (id, desk) in desks where !ids.contains(id) { desk.refused = nil; desk.place = nil }
     }
 }
 

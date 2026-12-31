@@ -282,6 +282,55 @@ export const freezeLineSchema = z.object({
 });
 export type FreezeLine = z.infer<typeof freezeLineSchema>;
 
+/**
+ * The fastest speed probe recorded across a run's stalls, in nanoseconds.
+ * Each stall carries the fastest reading seen up to its own heartbeat, so an
+ * early stall that ran while the computer was throttled can still be weighed
+ * against the fastest speed the same computer reached later in that run.
+ */
+export function fastestSpeedProbeNs(
+  lines: readonly Pick<FreezeLine, "speed">[],
+): number | undefined {
+  let fastest: number | undefined;
+  for (const line of lines) {
+    const probe = line.speed?.fastestNs;
+    if (probe !== undefined && probe > 0) {
+      fastest = fastest === undefined ? probe : Math.min(fastest, probe);
+    }
+  }
+  return fastest;
+}
+
+/**
+ * A stall's main-thread processor time weighed against its speed probe, as
+ * the time the same work would take at this computer's fastest probe in the
+ * run (docs/freeze-recorder.md, "The record").
+ *
+ * Uses the faster of the two flanking heartbeats (`beforeNs` and `afterNs`),
+ * so a one-sided spike - such as an uncompiled probe on the first heartbeat
+ * or a single preempted beat - never discounts a real freeze; only when the
+ * processor ran slower on both sides of the stall does its time scale by
+ * `fastest / min(before, after)`. Without both readings, or when neither
+ * ran slower than `fastest`, returns `line.cpuMs` unchanged.
+ */
+export function cpuMsAtFastestSpeed(
+  line: Pick<FreezeLine, "cpuMs" | "speed">,
+  fastestNs?: number,
+): number {
+  const speed = line.speed;
+  if (!speed || speed.afterNs === undefined) return line.cpuMs;
+  const baseline =
+    fastestNs !== undefined && fastestNs > 0
+      ? speed.fastestNs > 0
+        ? Math.min(fastestNs, speed.fastestNs)
+        : fastestNs
+      : speed.fastestNs;
+  if (baseline <= 0) return line.cpuMs;
+  const around = Math.min(speed.beforeNs, speed.afterNs);
+  if (around <= baseline) return line.cpuMs;
+  return Math.round((line.cpuMs * baseline) / around);
+}
+
 /** An unfinished stall retains capture timing and a native sample, but has no measured end, processor time or JavaScript frames. */
 export const freezeIncidentSchema = z.union([
   freezeLineSchema,

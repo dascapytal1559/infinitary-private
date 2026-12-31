@@ -2,15 +2,44 @@ import type { Core } from "@core/index";
 import type { CardService } from "@core/orchestrator/cardService";
 import { seedTask } from "@core/tasks/seedTask";
 import type { CardMessage } from "@shared/cards";
+import type { MockProviderServer, Scenario } from "../e2e/mockProvider";
+import { answering } from "../e2e/providerRequest";
 import { clearPhoneCards } from "./phoneCrewCards";
+
+const SHORT_CARD_TITLE = "The tide table is up to date";
+/** The captain's reply on the short card, whose answer waits for `top-bar-short-answer`. */
+const SHORT_CARD_ASK = "Does it cover Sunday?";
+const SHORT_CARD_ANSWER = "Yes: Sunday's tides are on its last row.";
+
+/** The first mate's answer to the short card's reply, held so the journey sees Home while the reply waits (INF-1560). */
+export const phoneShortCardAnswer: Scenario = () => (request) => {
+  if (!request.isFirstmate || !request.wantsStream || request.hasToolResults) return undefined;
+  if (!request.latestUserTail.includes(SHORT_CARD_ASK)) return undefined;
+  const id = request.latestUserTail.match(/about: card (card-[\w-]+)/)?.[1];
+  if (!id) return undefined;
+  return {
+    threadHeld: [
+      {
+        name: "emit_card",
+        args: {
+          id,
+          title: SHORT_CARD_TITLE,
+          reply: SHORT_CARD_ANSWER,
+          ...answering(request.latestUserTail),
+        },
+      },
+    ],
+  };
+};
 
 /**
  * The computer's side of the top bar card: the long crewmate card the cards-revise and cards-top-bar parts read,
  * its revision, and its thread's lines and read mark.
  */
-export function phoneTopBarControls(core: Core) {
+export function phoneTopBarControls(core: Core, firstMate: MockProviderServer) {
   const cards = core.services.supervisor.cards;
   let cardId = "";
+  let raises = 0;
   // The card's task and story, which its revision reuses.
   let revision:
     | { taskId: string; story: (extra: string) => Parameters<CardService["emitCrewmateCard"]>[1] }
@@ -23,10 +52,11 @@ export function phoneTopBarControls(core: Core) {
         // and a thread; beside it a short first mate card, its neighbour in the row.
         case "POST top-bar-card": {
           await clearPhoneCards(core);
-          const shortTitle = "The tide table is up to date";
+          // The cards-revise part raises the pair twice in one home, and each pair starts unread and with its own threads.
+          raises += 1;
           core.services.supervisor.addFirstmateCard({
-            id: "phone-top-bar-short",
-            title: shortTitle,
+            id: `phone-top-bar-short-${raises}`,
+            title: SHORT_CARD_TITLE,
             body: "<p>The harbour office posted this week's tide table.</p>",
             actions: [
               { id: "later", label: "Not now" },
@@ -35,7 +65,7 @@ export function phoneTopBarControls(core: Core) {
           });
           cards.closeOut({ kind: "firstmate" }, "turn-end");
           const surveying = seedTask(core.services.tasks, {
-            id: "phone-top-bar",
+            id: `phone-top-bar-${raises}`,
             title: "Review what slowed the harbour survey",
             status: "idle",
           });
@@ -82,7 +112,12 @@ export function phoneTopBarControls(core: Core) {
           cards.closeOut({ kind: "crewmate", taskId: surveying.id }, "idle");
           cards.flushBroadcast();
           revision = { taskId: surveying.id, story };
-          return { title, shortTitle, key: core.services.tasks.get(surveying.id)?.key };
+          return {
+            title,
+            shortTitle: SHORT_CARD_TITLE,
+            shortAsk: SHORT_CARD_ASK,
+            key: core.services.tasks.get(surveying.id)?.key,
+          };
         }
         // The crewmate revises that card again while the captain reads its thread.
         case "POST top-bar-card-revise": {
@@ -101,6 +136,13 @@ export function phoneTopBarControls(core: Core) {
           cards.closeOut({ kind: "crewmate", taskId: revision.taskId }, "idle");
           cards.flushBroadcast();
           return { added };
+        }
+        case "GET top-bar-short-held":
+          return { held: firstMate.heldThreadAnswers() };
+        // The first mate answers the captain's reply on the short card.
+        case "POST top-bar-short-answer": {
+          firstMate.releaseThreadAnswer();
+          return { answer: SHORT_CARD_ANSWER };
         }
         // One more line in that card's thread, from its crewmate or from the captain on another device.
         case "POST top-bar-thread-line": {

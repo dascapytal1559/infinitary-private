@@ -227,7 +227,8 @@ struct PhoneCards<Content: View>: View {
             noteKnown()
             if decks && !ids.isEmpty { keepDeckBodies() }
             else if !moving && swipedFrom == nil { bodies.keep(only: ids.isEmpty ? [] : keptCards); bodies.setAside(except: card) }
-            desks.turnBack(except: Set(whole.map(\.id) + [past?.id].compactMap { $0 }))
+            let shown = Set(whole.map(\.id) + [past?.id].compactMap { $0 })
+            desks.leave(except: shown); session.cardSides.leave(except: shown)
             if let past, ids.contains(past.id) { self.past = nil }
             reconcileDeckStack()
         }

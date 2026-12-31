@@ -1,7 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
-import type { FreezeLine } from "../../src/core/freeze/freezeRecorder";
+import {
+  cpuMsAtFastestSpeed,
+  type FreezeLine,
+  fastestSpeedProbeNs,
+} from "../../src/core/freeze/freezeRecorder";
 import { appPathsFor } from "../../src/core/paths";
 import { openDatabase } from "../../src/core/storage/db";
 import { git } from "../../src/core/workspace/git";
@@ -82,12 +86,14 @@ async function say(page: Page, text: string): Promise<void> {
 type Step = { at: number; doing: string };
 
 /**
- * One stall in words: its processor time, what the journey was doing, its
- * call path, innermost first, when the watchdog read that path, and how fast
- * the computer ran.
+ * One stall in words: its processor time (and its speed-weighed time when
+ * slower on both sides), what the journey was doing, its call path, innermost
+ * first, when the watchdog read that path, and how fast the computer ran.
  */
-const described = (line: FreezeLine, steps: readonly Step[]) =>
-  `${line.cpuMs} ms of processor time in ${line.wallMs} ms, ${
+const described = (line: FreezeLine, steps: readonly Step[], fastestNs?: number) => {
+  const weighed = cpuMsAtFastestSpeed(line, fastestNs);
+  const atFastest = weighed === line.cpuMs ? "" : ` (${weighed} ms at fastest speed)`;
+  return `${line.cpuMs} ms of processor time${atFastest} in ${line.wallMs} ms, ${
     steps.findLast((step) => step.at <= Date.parse(line.at))?.doing ?? "before the launch"
   }${passStep(line)}: ${
     line.frames
@@ -95,6 +101,7 @@ const described = (line: FreezeLine, steps: readonly Step[]) =>
       .map((frame) => `${frame.name} (${frame.file}:${frame.line})`)
       .join(" <- ") || "no call path"
   }${readAt(line)}${speedAt(line)}`;
+};
 
 /**
  * How long the recorder's fixed speed probe took around the stall, so a reader
@@ -399,18 +406,22 @@ test("the main thread never spends 250 ms of its own processor time at once on a
       })
       .toEqual([]);
     const record = incidents.filter((line): line is FreezeLine => "cpuMs" in line);
+    const fastestNs = fastestSpeedProbeNs(record);
     // The busiest stall, printed on every run, so a change that brings the
     // app nearer the line shows before it crosses it.
     const busiest = record.reduce<FreezeLine | undefined>(
-      (most, line) => (most && most.cpuMs >= line.cpuMs ? most : line),
+      (most, line) =>
+        most && cpuMsAtFastestSpeed(most, fastestNs) >= cpuMsAtFastestSpeed(line, fastestNs)
+          ? most
+          : line,
       undefined,
     );
     test.info().annotations.push({
       type: "busiest main thread stall",
-      description: busiest ? described(busiest, steps) : "none recorded",
+      description: busiest ? described(busiest, steps, fastestNs) : "none recorded",
     });
     console.log(
-      `[freeze journey] ${record.length} stall(s); busiest: ${busiest ? described(busiest, steps) : "none"}`,
+      `[freeze journey] ${record.length} stall(s); busiest: ${busiest ? described(busiest, steps, fastestNs) : "none"}`,
     );
     // How many stalls have a call path, and how long each took to arrive once
     // asked for: the wait until the main thread next ran JavaScript, as well
@@ -454,9 +465,11 @@ test("the main thread never spends 250 ms of its own processor time at once on a
           .join("; ")}`,
       );
     }
-    const frozen = record.filter((line) => line.cpuMs >= FREEZE_LINE_CPU_MS);
+    const frozen = record.filter(
+      (line) => cpuMsAtFastestSpeed(line, fastestNs) >= FREEZE_LINE_CPU_MS,
+    );
     expect({
-      stalls: frozen.map((line) => described(line, steps)),
+      stalls: frozen.map((line) => described(line, steps, fastestNs)),
       atRest: places
         .filter((reading) => reading.cpuMs >= PLACE_LIMIT_CPU_MS[reading.place])
         .map(

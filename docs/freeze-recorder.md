@@ -704,9 +704,22 @@ It also starts a crewmate and waits for its first report, which comes after its 
 It then starts nine crewmates from one first mate turn while the window takes typing, and finds their nine tasks with one board read per try, so the journey's own reads stay out of the stalls it grades.
 It then merges a local-only change whose story declares a required action, with the captain's click on its merge card: on the captain's record that close's step that files the action's task read every task and held the main thread 491 ms (INF-4224).
 It reads the merged task's state and the action's task in the window and hands itself only what it checks: Chromium's DevTools layer parses whatever the journey reads from the window as JSON on the main thread, and a whole board of a long-running record held it about 270 ms on Linux, work the app never does for its window.
-It fails, naming the call path, on any recorded stall of 250 ms or more of the main thread's own processor time (`cpuMs`).
+It fails, naming the call path, on any recorded stall whose processor time weighed at the run's fastest speed probe (`cpuMsAtFastestSpeed`, `fastestSpeedProbeNs`) reaches 250 ms.
 It grades processor time, never wall time, so a busy test computer that stretches a stall does not fail it.
-A slower processor does spend more processor time on the same work: GitHub's three-processor Mac spent about twice the project Mac's, and reached the line on about one batch run in three with no app change, so the full Mac check runs this journey on the project's Mac, and an outside pull request's run, which reaches none of the project's Macs, leaves it to the batch its merge click puts it in (`PROJECT_MAC_JOURNEYS`, `docs/testing.md`, "E2E scheduling and launch diagnostics").
+When the processor ran slower on both sides of a stall (`beforeNs` and `afterNs` both above the run's fastest probe),
+`cpuMsAtFastestSpeed` scales `cpuMs` by `fastest / min(before, after)` so throttling or an efficiency core on a hosted Mac does not read as more work;
+a one-sided spike,
+such as an uncompiled probe on the first heartbeat,
+leaves `cpuMs` unchanged.
+A slower processor still spends more processor time at its own fastest speed:
+GitHub's three-processor Mac spent about twice the project Mac's,
+and reached the line on about one batch run in three with no app change,
+so upstream's full Mac check runs this journey on the project's Mac,
+and an outside pull request's run,
+which reaches none of the project's Macs,
+leaves it to the batch its merge click puts it in (`PROJECT_MAC_JOURNEYS`,
+`docs/testing.md`,
+"E2E scheduling and launch diagnostics").
 Every run prints and annotates its busiest stall, so a change that brings the app nearer the line shows before it crosses it.
 Its words, and a failure's, name the step the stall fell in, what set that step off and the speed probe around it, so a reader tells a slower test computer from more work.
 It also prints how many stalls the recorder named and how long their call paths took to arrive once asked for.
