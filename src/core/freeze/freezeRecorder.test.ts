@@ -5,8 +5,10 @@ import { knowledgeFreeze } from "../../../tests/fixtures/freeze-triage/incident"
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { renderWake } from "../orchestrator/wakes";
 import {
+  cpuMsAtFastestSpeed,
   type FreezeIncident,
   type FreezeLine,
+  fastestSpeedProbeNs,
   freezeIncidentSchema,
   freezeWake,
   infinitaryProject,
@@ -223,5 +225,71 @@ describe("the first mate's wake about a version's freezes", () => {
     expect(freezeWake(await summaryOf([OPEN_MESSAGES], "0.6.2-alpha.45"), own).once).not.toBe(
       one.once,
     );
+  });
+});
+
+describe("weighing a stall's processor time by its speed probe", () => {
+  it("scales processor time by fastest / min(before, after) when both flanking probes ran slowly", () => {
+    // Hosted Mac run 52994815993: 293 ms CPU while both probes ran ~1.6x slower than fastest.
+    expect(
+      cpuMsAtFastestSpeed({
+        cpuMs: 293,
+        speed: { beforeNs: 12_292, afterNs: 12_500, fastestNs: 7_750 },
+      }),
+    ).toBe(185);
+    // Still fails a genuine freeze that crosses the 250 ms line even at full speed.
+    expect(
+      cpuMsAtFastestSpeed({
+        cpuMs: 720,
+        speed: { beforeNs: 12_292, afterNs: 12_500, fastestNs: 7_750 },
+      }),
+    ).toBe(454);
+  });
+
+  it("never discounts a stall on a one-sided probe spike such as an uncompiled first beat", () => {
+    // Hosted Linux run 52994811489 startup: cold-JIT beforeNs is ~8x afterNs.
+    expect(
+      cpuMsAtFastestSpeed({
+        cpuMs: 300,
+        speed: { beforeNs: 377_462, afterNs: 47_685, fastestNs: 47_685 },
+      }),
+    ).toBe(300);
+    // One-sided afterNs spike only weighs by the faster (beforeNs) side.
+    expect(
+      cpuMsAtFastestSpeed({
+        cpuMs: 196,
+        speed: { beforeNs: 8_625, afterNs: 12_166, fastestNs: 8_042 },
+      }),
+    ).toBe(183);
+  });
+
+  it("weighs an early stall against the fastest probe reached later in the same run", () => {
+    const early = { cpuMs: 290, speed: { beforeNs: 12_200, afterNs: 12_400, fastestNs: 12_000 } };
+    const later = { cpuMs: 90, speed: { beforeNs: 7_800, afterNs: 7_900, fastestNs: 7_750 } };
+    const runFastest = fastestSpeedProbeNs([early, later]);
+    expect(runFastest).toBe(7_750);
+    expect(cpuMsAtFastestSpeed(early, runFastest)).toBe(184);
+    // A stale higher baseline never overrides a line's own faster probe.
+    expect(cpuMsAtFastestSpeed(later, 12_000)).toBe(89);
+  });
+
+  it("returns raw cpuMs when speed probes are missing, incomplete, zero, or at full speed", () => {
+    expect(cpuMsAtFastestSpeed({ cpuMs: 260 })).toBe(260);
+    expect(cpuMsAtFastestSpeed({ cpuMs: 260, speed: { beforeNs: 12_000, fastestNs: 6_000 } })).toBe(
+      260,
+    );
+    expect(
+      cpuMsAtFastestSpeed({
+        cpuMs: 260,
+        speed: { beforeNs: 12_000, afterNs: 12_000, fastestNs: 0 },
+      }),
+    ).toBe(260);
+    expect(
+      cpuMsAtFastestSpeed({
+        cpuMs: 260,
+        speed: { beforeNs: 7_750, afterNs: 7_800, fastestNs: 7_750 },
+      }),
+    ).toBe(260);
+    expect(fastestSpeedProbeNs([{}, { speed: { beforeNs: 5_000, fastestNs: 0 } }])).toBeUndefined();
   });
 });
