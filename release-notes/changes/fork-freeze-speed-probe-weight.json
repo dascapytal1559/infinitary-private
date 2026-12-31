@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-freeze-speed-probe-weight",
+      "reason": "Weighs a stall's processor time against the freeze recorder's flanking speed probes in the freeze journey check; nothing a person sees changes."
+    }
+  ]
+}
