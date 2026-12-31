@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "fork-sync-builds-phone-tests",
+      "reason": "Internal check work: the fork's local phone check and its upstream sync now compile the iPhone tests."
+    }
+  ]
+}

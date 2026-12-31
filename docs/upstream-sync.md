@@ -128,7 +128,8 @@ After every sync:
   whose `Unit tests (Mac)` runs the Mac-only tests on GitHub's Mac,
   and wait for both to pass;
   a red run keeps the sync out of `main`.
-  The sync merges on those two passes alone,
+  The sync merges on those two passes,
+  and on the local phone checks below when it touches phone inputs,
   and a sync that is waiting or red holds no other task's merge.
   The nightly iPhone check and its TestFlight build are a task of their own,
   which Goodnight starts on `origin`'s `main` before this sync,
@@ -142,6 +143,9 @@ After every sync:
   by day or at goodnight**:
   before merging to `main`,
   run `fork/release-phone.sh --check --ref <sync commit>`.
+  Also run `fork/check-phone-branch.sh` in a clean checkout of `<sync commit>` and stop on failure,
+  since neither an app build nor the archive compiles the iPhone tests,
+  and one upstream test that no longer compiles here stops every part of the iPhone check.
   A daytime sync also pushes a `tmp/` branch at `<sync commit>` to `origin`,
   requests `phone.yml` with `device` `iphone`,
   `affected: true` and `base` set to the pre-sync `main`,

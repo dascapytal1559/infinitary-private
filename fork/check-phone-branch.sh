@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Branch phone check for infinitary-fork (FORK.md, "Checks by day"):
-# builds the iPhone/iPad app unsigned for iOS Simulator and runs the
-# InfinitaryKit Swift package tests, with no simulator booted and no UI tests.
+# builds the iPhone/iPad app and its tests unsigned for iOS Simulator and runs
+# the InfinitaryKit Swift package tests, with no simulator booted and no app or UI test run.
 #
 #   fork/check-phone-branch.sh                      always run build + SwiftPM tests
 #   fork/check-phone-branch.sh --if-affected [--base <ref>]
@@ -59,8 +59,10 @@ swift test \
   --scratch-path "$build_root/swift-build" \
   --experimental-maximum-parallelization-width "$((processors > 1 ? processors / 2 : 1))"
 
-printf '== Build phone app for iOS Simulator (unsigned, no simulator booted)\n'
-xcodebuild build \
+printf '== Build phone app and its tests for iOS Simulator (unsigned, no simulator booted)\n'
+# build-for-testing, since a plain build compiles no test target and a test that no longer compiles stops every part of
+# the iPhone simulator checks.
+xcodebuild build-for-testing \
   -project "$repo/ios/Infinitary/Infinitary.xcodeproj" \
   -scheme Infinitary \
   -configuration Debug \
@@ -76,4 +78,4 @@ app_bundle="$build_root/DerivedData/Build/Products/Debug-iphonesimulator/Infinit
 printf '== Check app bundle @rpath loads\n'
 node "$(cd "$repo" && pwd -P)/scripts/phone-bundle-loads.ts" "$app_bundle"
 
-printf 'check-phone-branch: Swift package tests and unsigned phone app build passed.\n'
+printf 'check-phone-branch: Swift package tests and unsigned phone app and test build passed.\n'
