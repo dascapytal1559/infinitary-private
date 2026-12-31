@@ -34,6 +34,32 @@
   "updateForkBuildSigning": "{branch} の {commit} をビルドしています（アプリに署名中）。",
   "updateForkBuilding": "{branch} の {commit} をビルドしています。",
   "updateForkBuildingButton": "ビルド中…",
+  "updateForkChangesAdds": "ビルドで追加される内容",
+  "updateForkChangesBuild": "ビルドで届く内容",
+  "updateForkChangesBuilding": "このビルドで届く内容",
+  "updateForkChangesCount": "{commits}に{changes}。",
+  "updateForkChangesFailed": "変更を表示できませんでした。",
+  "updateForkChangesFromCommits": {
+    "plural": "count",
+    "other": "{count} 件のコミット"
+  },
+  "updateForkChangesInternal": {
+    "plural": "count",
+    "other": "内部の変更 {count} 件は表示していません。"
+  },
+  "updateForkChangesNoNotes": "これらのコミットには変更メモがありません。",
+  "updateForkChangesNotByBuild": "ビルドしてもこれらの変更は入りません。次にアップストリームと同期したときに入ります。",
+  "updateForkChangesOnlyInternal": {
+    "plural": "count",
+    "other": "表示する項目はありません。ここにある {count} 件の変更はすべて内部の変更です。"
+  },
+  "updateForkChangesRestart": "再起動で届く内容",
+  "updateForkChangesSome": {
+    "plural": "count",
+    "other": "{count} 件の変更"
+  },
+  "updateForkChangesSubjects": "コミットの件名を新しい順に、マージを除いて表示します。",
+  "updateForkChangesUnreadable": "変更メモを読み取れませんでした。",
   "updateForkChecked": "{time} に確認",
   "updateForkElsewhere": "このコピーは {path} から開かれていないため、自動で更新されません。そこにある Infinitary を開いてください。",
   "updateForkHeadlineBehind": {

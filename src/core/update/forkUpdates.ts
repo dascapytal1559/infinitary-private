@@ -981,6 +981,7 @@ export function createForkUpdateChecker(options: ForkUpdateOptions): ForkUpdateC
     const forkPart: ForkUpdate = {
       ...read.fork,
       building: runs,
+      ...(runs && building ? { buildingCommit: short(building.commit) } : {}),
       failed: read.mainAhead && failed(read.main),
     };
     // The window's notice names who asked, and offers Cancel restart while it can still stop.

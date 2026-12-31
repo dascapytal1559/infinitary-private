@@ -34,6 +34,52 @@
   "updateForkBuildSigning": "يجري بناء {commit} من {branch}: توقيع التطبيق.",
   "updateForkBuilding": "يجري بناء {commit} من {branch}.",
   "updateForkBuildingButton": "جارٍ البناء…",
+  "updateForkChangesAdds": "ما يضيفه البناء",
+  "updateForkChangesBuild": "ما يجلبه البناء",
+  "updateForkChangesBuilding": "ما يجلبه هذا البناء",
+  "updateForkChangesCount": "{changes} من {commits}.",
+  "updateForkChangesFailed": "تعذّر عرض التغييرات.",
+  "updateForkChangesFromCommits": {
+    "plural": "count",
+    "zero": "{count} إيداع",
+    "one": "إيداع واحد",
+    "two": "إيداعين",
+    "few": "{count} إيداعات",
+    "many": "{count} إيداعًا",
+    "other": "{count} إيداع"
+  },
+  "updateForkChangesInternal": {
+    "plural": "count",
+    "zero": "{count} تغيير داخلي غير مدرج.",
+    "one": "تغيير داخلي واحد غير مدرج.",
+    "two": "تغييران داخليان غير مدرجين.",
+    "few": "{count} تغييرات داخلية غير مدرجة.",
+    "many": "{count} تغييرًا داخليًا غير مدرج.",
+    "other": "{count} تغيير داخلي غير مدرج."
+  },
+  "updateForkChangesNoNotes": "لا تحمل هذه الإيداعات ملاحظات تغيير.",
+  "updateForkChangesNotByBuild": "لا يجلب البناء هذه التغييرات. ستصل مع المزامنة التالية مع المصدر الأصلي.",
+  "updateForkChangesOnlyInternal": {
+    "plural": "count",
+    "zero": "لا شيء لإدراجه: {count} تغيير هنا داخلي.",
+    "one": "لا شيء لإدراجه: التغيير الوحيد هنا داخلي.",
+    "two": "لا شيء لإدراجه: التغييران هنا داخليان.",
+    "few": "لا شيء لإدراجه: كل التغييرات هنا داخلية، وعددها {count}.",
+    "many": "لا شيء لإدراجه: كل التغييرات هنا داخلية، وعددها {count}.",
+    "other": "لا شيء لإدراجه: كل التغييرات هنا داخلية، وعددها {count}."
+  },
+  "updateForkChangesRestart": "ما تجلبه إعادة التشغيل",
+  "updateForkChangesSome": {
+    "plural": "count",
+    "zero": "{count} تغيير",
+    "one": "تغيير واحد",
+    "two": "تغييران",
+    "few": "{count} تغييرات",
+    "many": "{count} تغييرًا",
+    "other": "{count} تغيير"
+  },
+  "updateForkChangesSubjects": "هذه عناوين الإيداعات، الأحدث أولًا، بدون عمليات الدمج.",
+  "updateForkChangesUnreadable": "تعذّرت قراءة ملاحظات التغيير.",
   "updateForkChecked": "آخر تحقق {time}",
   "updateForkElsewhere": "لا تُحدِّث هذه النسخة نفسها لأنها لم تُفتح من {path}. افتح Infinitary من هناك.",
   "updateForkHeadlineBehind": {

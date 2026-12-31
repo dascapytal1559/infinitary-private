@@ -34,6 +34,40 @@
   "updateForkBuildSigning": "Compilation de {commit} depuis {branch} : signature de l’app.",
   "updateForkBuilding": "Compilation de {commit} depuis {branch}.",
   "updateForkBuildingButton": "Compilation…",
+  "updateForkChangesAdds": "Ce qu’ajoute Compiler",
+  "updateForkChangesBuild": "Ce qu’apporte Compiler",
+  "updateForkChangesBuilding": "Ce qu’apporte cette compilation",
+  "updateForkChangesCount": "{changes} dans {commits}.",
+  "updateForkChangesFailed": "Impossible d’afficher les changements.",
+  "updateForkChangesFromCommits": {
+    "plural": "count",
+    "one": "{count} commit",
+    "many": "{count} de commits",
+    "other": "{count} commits"
+  },
+  "updateForkChangesInternal": {
+    "plural": "count",
+    "one": "{count} changement interne n’est pas affiché.",
+    "many": "{count} de changements internes ne sont pas affichés.",
+    "other": "{count} changements internes ne sont pas affichés."
+  },
+  "updateForkChangesNoNotes": "Ces commits n’ont aucune note de changement.",
+  "updateForkChangesNotByBuild": "Compiler n’apporte pas ces changements. Ils arriveront avec la prochaine synchronisation de l’amont.",
+  "updateForkChangesOnlyInternal": {
+    "plural": "count",
+    "one": "Rien à afficher : le {count} changement ici est interne.",
+    "many": "Rien à afficher : les {count} de changements ici sont tous internes.",
+    "other": "Rien à afficher : les {count} changements ici sont tous internes."
+  },
+  "updateForkChangesRestart": "Ce qu’apporte le redémarrage",
+  "updateForkChangesSome": {
+    "plural": "count",
+    "one": "{count} changement",
+    "many": "{count} de changements",
+    "other": "{count} changements"
+  },
+  "updateForkChangesSubjects": "Voici les titres des commits, les plus récents d’abord, sans fusions.",
+  "updateForkChangesUnreadable": "Impossible de lire les notes de changement.",
   "updateForkChecked": "Vérifié à {time}",
   "updateForkElsewhere": "Cette copie ne se met pas à jour elle-même, car elle n’a pas été ouverte depuis {path}. Ouvrez Infinitary à cet emplacement.",
   "updateForkHeadlineBehind": {

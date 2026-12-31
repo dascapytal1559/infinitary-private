@@ -34,6 +34,36 @@
   "updateForkBuildSigning": "{commit} aus {branch} wird gebaut: Die App wird signiert.",
   "updateForkBuilding": "{commit} aus {branch} wird gebaut.",
   "updateForkBuildingButton": "Wird gebaut…",
+  "updateForkChangesAdds": "Was „Bauen“ hinzufügt",
+  "updateForkChangesBuild": "Was „Bauen“ bringt",
+  "updateForkChangesBuilding": "Was dieser Build bringt",
+  "updateForkChangesCount": "{changes} aus {commits}.",
+  "updateForkChangesFailed": "Die Änderungen konnten nicht angezeigt werden.",
+  "updateForkChangesFromCommits": {
+    "plural": "count",
+    "one": "{count} Commit",
+    "other": "{count} Commits"
+  },
+  "updateForkChangesInternal": {
+    "plural": "count",
+    "one": "{count} interne Änderung ist nicht aufgeführt.",
+    "other": "{count} interne Änderungen sind nicht aufgeführt."
+  },
+  "updateForkChangesNoNotes": "Zu diesen Commits gibt es keine Änderungsnotizen.",
+  "updateForkChangesNotByBuild": "„Bauen“ bringt diese Änderungen nicht. Sie kommen mit der nächsten Synchronisierung mit Upstream.",
+  "updateForkChangesOnlyInternal": {
+    "plural": "count",
+    "one": "Nichts aufzuführen: Die {count} Änderung hier ist intern.",
+    "other": "Nichts aufzuführen: Alle {count} Änderungen hier sind intern."
+  },
+  "updateForkChangesRestart": "Was der Neustart bringt",
+  "updateForkChangesSome": {
+    "plural": "count",
+    "one": "{count} Änderung",
+    "other": "{count} Änderungen"
+  },
+  "updateForkChangesSubjects": "Hier sind die Betreffzeilen der Commits, neueste zuerst, ohne Merges.",
+  "updateForkChangesUnreadable": "Die Änderungsnotizen konnten nicht gelesen werden.",
   "updateForkChecked": "Geprüft um {time}",
   "updateForkElsewhere": "Diese Kopie aktualisiert sich nicht selbst, weil sie nicht von {path} geöffnet wurde. Öffne Infinitary dort.",
   "updateForkHeadlineBehind": {

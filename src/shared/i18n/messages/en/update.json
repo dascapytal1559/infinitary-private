@@ -34,6 +34,36 @@
   "updateForkBuildSigning": "Building {commit} from {branch}: signing the app.",
   "updateForkBuilding": "Building {commit} from {branch}.",
   "updateForkBuildingButton": "Building…",
+  "updateForkChangesAdds": "What Build adds",
+  "updateForkChangesBuild": "What Build brings",
+  "updateForkChangesBuilding": "What this build brings",
+  "updateForkChangesCount": "{changes} from {commits}.",
+  "updateForkChangesFailed": "The changes could not be shown.",
+  "updateForkChangesFromCommits": {
+    "plural": "count",
+    "one": "{count} commit",
+    "other": "{count} commits"
+  },
+  "updateForkChangesInternal": {
+    "plural": "count",
+    "one": "{count} internal change is not listed.",
+    "other": "{count} internal changes are not listed."
+  },
+  "updateForkChangesNoNotes": "These commits carry no change notes.",
+  "updateForkChangesNotByBuild": "Build does not bring these. They come with the next upstream sync.",
+  "updateForkChangesOnlyInternal": {
+    "plural": "count",
+    "one": "Nothing to list: the {count} change here is internal.",
+    "other": "Nothing to list: all {count} changes here are internal."
+  },
+  "updateForkChangesRestart": "What Restart brings",
+  "updateForkChangesSome": {
+    "plural": "count",
+    "one": "{count} change",
+    "other": "{count} changes"
+  },
+  "updateForkChangesSubjects": "Here are the commit subjects, newest first, without merges.",
+  "updateForkChangesUnreadable": "The change notes could not be read.",
   "updateForkChecked": "Checked {time}",
   "updateForkElsewhere": "This copy does not update itself, because it was not opened from {path}. Open Infinitary there.",
   "updateForkHeadlineBehind": {

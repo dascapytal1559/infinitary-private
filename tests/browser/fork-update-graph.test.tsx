@@ -1,3 +1,4 @@
+import type { BuildChangesAsk } from "@shared/buildChanges";
 import type { ForkUpdate, UpdateStatus } from "@shared/update";
 import { useRef } from "react";
 import { flushSync } from "react-dom";
@@ -13,7 +14,7 @@ import { openSize } from "./window";
  * The fork's branching update graph (INF-154), drawn with the app's own
  * stylesheet at the notice's 380 px and the Version row's 520 px: the captain
  * asked for "+N badges as clamped hover/focus/click popups with Esc
- * dismissal", and for geometry "locked to the panel grid" with the stem flush
+ * dismissal", then for a press to bring the whole list up as a card instead, and for geometry "locked to the panel grid" with the stem flush
  * left with Checked and the right dots, Upstream caption and Build flush right.
  */
 
@@ -68,12 +69,25 @@ afterEach(() => {
   }
 });
 
-function draw(fork: ForkUpdate, width: number, over: Partial<UpdateStatus> = {}): HTMLElement {
+function draw(
+  fork: ForkUpdate,
+  width: number,
+  over: Partial<UpdateStatus> = {},
+  onShowChanges?: (ask: BuildChangesAsk) => Promise<void>,
+): HTMLElement {
   const host = document.createElement("div");
   host.style.cssText = `width:${width}px;box-sizing:border-box;padding:14px 16px;background:var(--bg-2);margin:40px`;
   document.body.append(host);
   const root = createRoot(host);
-  flushSync(() => root.render(<ForkUpdatePart status={status(fork, over)} now={NOW} />));
+  flushSync(() =>
+    root.render(
+      <ForkUpdatePart
+        status={status(fork, over)}
+        now={NOW}
+        {...(onShowChanges ? { onShowChanges } : {})}
+      />,
+    ),
+  );
   roots.push({ unmount: () => root.unmount(), host });
   return host;
 }
@@ -87,7 +101,7 @@ const badge = (host: HTMLElement, title: string) =>
   host.querySelector<HTMLButtonElement>(`[data-fork-span="${title}"] button`) as HTMLButtonElement;
 const popup = (host: HTMLElement) => host.querySelector<HTMLElement>("section[aria-label]");
 
-test("a +N badge opens its commits on hover, focus and a press, and Escape puts them away", async () => {
+test("a +N badge opens its commits on hover and focus, and Escape puts them away", async () => {
   const host = draw(FORK, 380);
   const up = badge(host, "On upstream, not in main");
   expect(popup(host), "closed until asked").toBeNull();
@@ -102,10 +116,73 @@ test("a +N badge opens its commits on hover, focus and a press, and Escape puts 
   await expect.poll(() => popup(host)?.textContent).toContain("9f73195");
   await userEvent.keyboard("{Escape}");
   await expect.poll(() => popup(host)).toBeNull();
+});
 
-  await userEvent.click(badge(host, "New on main"));
-  await userEvent.unhover(badge(host, "New on main"));
-  await expect.poll(() => popup(host)?.textContent).toContain("draw one point");
+// The captain's ask, "a hover quick view, + click bring it in as a card": the press puts the list
+// away, so it never covers the card, and the plan has the number show it is working meanwhile.
+test.each([380, 520])(
+  "a press at %s px puts the list away and asks for that stretch's card, once until it is answered",
+  async (width) => {
+    const asked: BuildChangesAsk[] = [];
+    let answer = () => {};
+    const onShowChanges = (ask: BuildChangesAsk) => {
+      asked.push(ask);
+      return new Promise<void>((resolve) => {
+        answer = resolve;
+      });
+    };
+    const host = draw(FORK, width, {}, onShowChanges);
+    const main = badge(host, "New on main");
+    await userEvent.hover(main);
+    await expect.poll(() => popup(host)?.textContent).toContain("draw one point");
+
+    await userEvent.click(main);
+    await expect.poll(() => main.getAttribute("aria-busy")).toBe("true");
+    expect(popup(host)).toBeNull();
+    await userEvent.click(main);
+    expect(asked).toEqual([{ stretch: "build", from: "5d45732", to: "9ad20ec" }]);
+    answer();
+    await expect.poll(() => main.getAttribute("aria-busy")).toBeNull();
+
+    badge(host, "On upstream, not in main").focus();
+    await userEvent.keyboard("{Enter}");
+    expect(asked.at(-1)).toEqual({ stretch: "upstream", from: "9ad20ec", to: "b17ed40" });
+    await expect.poll(() => popup(host)).toBeNull();
+  },
+);
+
+// The approved plan's titles follow the button: what Restart brings once main is built, what a
+// build under way brings, and what a new build adds to a kept one.
+test("each stretch asks for the commits it runs between", async () => {
+  const kept = { commit: "c0ffee1", at: NOW - 2_400_000 };
+  const cases: [ForkUpdate, string, BuildChangesAsk][] = [
+    [
+      { ...FORK, built: FORK.main, unbuilt: 0 },
+      "New on main",
+      { stretch: "restart", from: "5d45732", to: "9ad20ec" },
+    ],
+    [
+      { ...FORK, building: true, buildingCommit: "c0ffee1" },
+      "New on main",
+      { stretch: "building", from: "5d45732", to: "c0ffee1" },
+    ],
+    [
+      { ...FORK, built: kept, behind: 2, builtCommits: MAIN_COMMITS, unbuiltCommits: MAIN_COMMITS },
+      "Built, not running",
+      { stretch: "restart", from: "5d45732", to: "c0ffee1" },
+    ],
+    [
+      { ...FORK, built: kept, behind: 2, builtCommits: MAIN_COMMITS, unbuiltCommits: MAIN_COMMITS },
+      "Not built yet",
+      { stretch: "adds", from: "c0ffee1", to: "9ad20ec" },
+    ],
+  ];
+  for (const [fork, title, expected] of cases) {
+    const asked: BuildChangesAsk[] = [];
+    const host = draw(fork, 520, {}, async (ask) => void asked.push(ask));
+    await userEvent.click(badge(host, title));
+    expect(asked).toEqual([expected]);
+  }
 });
 
 test("Escape on an open popup is not heard by the window, so the notice stays open", async () => {

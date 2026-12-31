@@ -158,6 +158,7 @@ export const DESKTOP_SUITES = [
   "forge-blocked-organization.spec.ts",
   "forge-sign-in-secrets.spec.ts",
   "forge-two-accounts.spec.ts",
+  "fork-build-changes.spec.ts",
   "fork-contribution.spec.ts",
   "fork-pictures.capture.spec.ts",
   "fork-stars.spec.ts",

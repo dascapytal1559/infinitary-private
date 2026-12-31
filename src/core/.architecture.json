@@ -2022,7 +2022,12 @@
     {
       "from": "update",
       "to": "orchestrator",
-      "why": "reads the Pacific day for the active mark, keeps the host's clock and asks whether the first mate's turn runs before a restart asked from afar"
+      "why": "reads the Pacific day for the active mark, keeps the host's clock, asks whether the first mate's turn runs before a restart asked from afar and builds the card of what a build brings"
+    },
+    {
+      "from": "update",
+      "to": "releaseNotes",
+      "why": "reads and lays out the notes a build would bring"
     },
     {
       "from": "update",

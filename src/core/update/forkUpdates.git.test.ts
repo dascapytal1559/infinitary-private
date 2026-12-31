@@ -110,7 +110,8 @@ describe("the fork's updater", { timeout: 30_000 }, () => {
           phase: "checking",
           notice: m.updateForkBuildInstalling({ commit: short(next), branch: "main" }),
           percent: 25,
-          fork: { building: true },
+          // The count pressed while it builds lists what this build brings, not what main has by then.
+          fork: { building: true, buildingCommit: short(next) },
         }),
       { timeout: 5_000 },
     );

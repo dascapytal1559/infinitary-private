@@ -166,8 +166,8 @@ function changeItem(entry: NoteEntry): string {
   }</li>`;
 }
 
-function group(heading: string, entries: NoteEntry[]): string {
-  return `<details open><summary>${heading} <span class="inf-muted">· ${count(entries.length, "change", "changes")}</span></summary><ul>${entries
+function group(heading: string, entries: NoteEntry[], open: boolean): string {
+  return `<details${open ? " open" : ""}><summary>${heading} <span class="inf-muted">· ${count(entries.length, "change", "changes")}</span></summary><ul>${entries
     .map(changeItem)
     .join("")}</ul></details>`;
 }
@@ -178,16 +178,19 @@ const kindRank = (entry: NoteEntry) => ENTRY_KINDS.indexOf(entry.kind);
  * One disclosure per feature area, in the product's order, skipping empty
  * ones: features first inside each, then improvements, fixes, removals and
  * maintenance, newer releases first within a kind. An entry with no
- * declared area is under Other changes.
+ * declared area is under Other changes. `opens` says which areas start open.
  */
-function areaGroups(entries: NoteEntry[]): string {
+export function areaGroups(
+  entries: NoteEntry[],
+  opens: (area: NoteArea) => boolean = () => true,
+): string {
   const ordered = entries
     .map((entry, index) => ({ entry, index }))
     .sort((a, b) => kindRank(a.entry) - kindRank(b.entry) || a.index - b.index)
     .map(({ entry }) => entry);
   return NOTE_AREAS.map((area) => {
     const inArea = ordered.filter((entry) => (entry.area ?? "other") === area.id);
-    return inArea.length > 0 ? group(escapeHtml(area.label), inArea) : "";
+    return inArea.length > 0 ? group(escapeHtml(area.label), inArea, opens(area.id)) : "";
   }).join("");
 }
 

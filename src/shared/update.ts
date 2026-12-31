@@ -99,6 +99,8 @@ export const forkUpdateSchema = z.object({
   /** Commits `main` has beyond the kept build, 0 when `main` is built. */
   unbuilt: z.number().int().min(0),
   building: z.boolean(),
+  /** The commit the build under way takes, which `main` may have passed; absent from an older core. */
+  buildingCommit: z.string().optional(),
   /** The build of `main` failed and waits to be pressed again. */
   failed: z.boolean(),
   newOnMain: z.array(forkCommitSchema),

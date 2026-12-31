@@ -1,3 +1,4 @@
+import type { BuildChangesAsk } from "@shared/buildChanges";
 import * as m from "@shared/i18n/messages.generated";
 import type { ForkUpdate, UpdateStatus } from "@shared/update";
 import { UPDATE_WORDS, UPDATE_WORK_WORDS } from "@shared/updateWords";
@@ -15,6 +16,7 @@ import {
 } from "./forkGraph";
 import { type ForkStepAction, type ForkStepButton, forkMoment, forkStep } from "./forkStep";
 import { useCommandKeys } from "./keyHints";
+import { showBuildChanges } from "./showBuildChanges";
 import { runUpdateStep } from "./UpdateStepView";
 import { useUpdateState } from "./updateState";
 import type { UpdateStepPresses } from "./updateStep";
@@ -30,7 +32,8 @@ import type { UpdateStepPresses } from "./updateStep";
  * the graph, so the graph keeps its place as they come and go. Upstream's dotted line runs along the top; the
  * fork's solid track leaves it at the commit the two last shared and runs to
  * the right edge through the running build, the kept build and local main.
- * "+N" over a stretch opens the commits in it. The buttons follow the build
+ * Pointing at "+N" over a stretch lists the newest commits in it, and pressing it
+ * brings all its changes up as a card (./showBuildChanges.ts). The buttons follow the build
  * (./forkStep.ts), the geometry is ./forkGraph.ts.
  */
 
@@ -131,8 +134,9 @@ const POPUP_WIDTH = 288;
 
 /**
  * A "+N" over a stretch of the graph: it opens the commits in that stretch
- * on hover, on focus and on a press, and Escape puts it away. It stays inside
- * the part's width, which the popup may overhang by the part's own padding.
+ * on hover and on focus, and Escape puts them away. A press puts them away too
+ * and brings the stretch's changes up as a card. The popup stays inside
+ * the part's width, which it may overhang by the part's own padding.
  */
 function SpanBadge({
   x,
@@ -141,6 +145,7 @@ function SpanBadge({
   count,
   title,
   commits,
+  onPress,
 }: {
   x: number;
   y: number;
@@ -148,10 +153,11 @@ function SpanBadge({
   count: number;
   title: string;
   commits: ForkUpdate["newOnMain"] | undefined;
+  onPress: () => Promise<void>;
 }) {
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
-  const [pinned, setPinned] = useState(false);
+  const [working, setWorking] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const label = `+${count}`;
   const stat: CSSProperties = {
@@ -173,7 +179,7 @@ function SpanBadge({
         {label}
       </span>
     );
-  const open = !dismissed && (hover || focus || pinned);
+  const open = !dismissed && (hover || focus);
   const popWidth = Math.min(POPUP_WIDTH, width + 24);
   const popLeft = Math.max(-12, Math.min(x - popWidth / 2, width + 12 - popWidth));
   return (
@@ -193,23 +199,24 @@ function SpanBadge({
       onBlur={(event) => {
         if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
         setFocus(false);
-        setPinned(false);
       }}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || !open) return;
         // Puts only the popup away: the notice closes on the next Escape.
         event.stopPropagation();
         setDismissed(true);
-        setPinned(false);
       }}
     >
       <button
         type="button"
         aria-expanded={open}
         aria-label={`${label} ${title}`}
+        aria-busy={working || undefined}
         onClick={() => {
-          setDismissed(false);
-          setPinned((value) => !value);
+          if (working) return;
+          setDismissed(true);
+          setWorking(true);
+          void onPress().finally(() => setWorking(false));
         }}
         style={{
           all: "unset",
@@ -221,9 +228,9 @@ function SpanBadge({
           fontFamily: "var(--font-mono)",
           fontSize: "var(--text-xs)",
           lineHeight: 1,
-          color: open ? "var(--fg-1)" : "var(--fg-2)",
-          background: open ? "var(--bg-3)" : "var(--fork-cutout)",
-          border: `1px solid ${open ? "var(--accent)" : "var(--line-1)"}`,
+          color: open || working ? "var(--fg-1)" : "var(--fg-2)",
+          background: open || working ? "var(--bg-3)" : "var(--fork-cutout)",
+          border: `1px solid ${open || working ? "var(--accent)" : "var(--line-1)"}`,
           padding: "2px 6px",
           borderRadius: 999,
           whiteSpace: "nowrap",
@@ -306,6 +313,16 @@ function SpanBadge({
   );
 }
 
+/** What the one stretch from the running build to local main asks for: the button there names it. */
+function newOnMainAsk(fork: ForkUpdate): BuildChangesAsk {
+  const from = fork.running.commit;
+  if (fork.built?.commit === fork.main.commit)
+    return { stretch: "restart", from, to: fork.main.commit };
+  return fork.building
+    ? { stretch: "building", from, to: fork.buildingCommit ?? fork.main.commit }
+    : { stretch: "build", from, to: fork.main.commit };
+}
+
 type PointButton = { button: ForkStepButton; variant: "primary" | "secondary" };
 
 /** Where each of the step's buttons sits: Build at local main, Restart and Cancel restart at the kept build (else main). */
@@ -337,6 +354,7 @@ function Graph({
   step,
   cutout,
   onAction,
+  onShowChanges,
   checked,
 }: {
   fork: ForkUpdate;
@@ -345,6 +363,7 @@ function Graph({
   step: { primary?: ForkStepButton | undefined; secondary?: ForkStepButton | undefined };
   cutout: string;
   onAction: (action: ForkStepAction) => void;
+  onShowChanges: (ask: BuildChangesAsk) => Promise<void>;
   /** When main was last read and Check for updates, at the left of the buttons' row. */
   checked: React.ReactNode;
 }) {
@@ -397,6 +416,9 @@ function Graph({
         count={up.notInMain}
         title={m.updateForkListUpstream()}
         commits={up.commits}
+        onPress={() =>
+          onShowChanges({ stretch: "upstream", from: fork.main.commit, to: up.commit })
+        }
       />,
     );
   if (points.length === 2 && fork.behind > 0 && xLast - xFirst >= 50)
@@ -409,6 +431,7 @@ function Graph({
         count={fork.behind}
         title={m.updateForkListNew()}
         commits={fork.newOnMain}
+        onPress={() => onShowChanges(newOnMainAsk(fork))}
       />,
     );
   if (points.length === 3) {
@@ -424,6 +447,13 @@ function Graph({
           count={builtAhead}
           title={m.updateForkListBuilt()}
           commits={fork.builtCommits}
+          onPress={() =>
+            onShowChanges({
+              stretch: "restart",
+              from: fork.running.commit,
+              to: points[1]?.commit ?? fork.main.commit,
+            })
+          }
         />,
       );
     if (xLast - mid >= 40)
@@ -436,6 +466,13 @@ function Graph({
           count={fork.unbuilt}
           title={m.updateForkListUnbuilt()}
           commits={fork.unbuiltCommits}
+          onPress={() =>
+            onShowChanges({
+              stretch: "adds",
+              from: points[1]?.commit ?? fork.running.commit,
+              to: fork.main.commit,
+            })
+          }
         />,
       );
   }
@@ -761,12 +798,14 @@ export function ForkUpdatePart({
   presses = NOTHING_PRESSED,
   now: given,
   onAction = (action) => void runUpdateStep(action),
+  onShowChanges = showBuildChanges,
   cutout = "var(--bg-2)",
 }: {
   status: UpdateStatus;
   presses?: Omit<UpdateStepPresses, "now">;
   now?: number;
   onAction?: (action: ForkStepAction) => void;
+  onShowChanges?: (ask: BuildChangesAsk) => Promise<void>;
   /** The surface the part sits on, which the graph's dots cut their rings from. */
   cutout?: string;
 }) {
@@ -804,6 +843,7 @@ export function ForkUpdatePart({
         step={step}
         cutout={cutout}
         onAction={onAction}
+        onShowChanges={onShowChanges}
         checked={
           <div
             data-update-check-row=""

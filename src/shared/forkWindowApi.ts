@@ -1,4 +1,5 @@
 // The fork's own members of the window's API, which `windowApi.ts` joins to its namespaces.
+import type { BuildChangesAsk } from "./buildChanges";
 import type { SystemModeRead } from "./channels/shell";
 import type { ModelSlotsView, ReasoningChoice, Slot } from "./modelSlots";
 import type { PhonePushKeySet, PhonePushKeyView } from "./phonePushKey";
@@ -56,6 +57,8 @@ export type ForkProjectsApi = {
 };
 
 export type ForkUpdateApi = {
+  /** Puts the card listing a stretch of the update graph in front (FORK.md, "Updating itself"). */
+  showChanges: (ask: BuildChangesAsk) => Promise<{ cardId: string }>;
   /**
    * The programs the crew runs on every computer and their updates
    * (docs/devices.md, "Updating the programs the crew runs").

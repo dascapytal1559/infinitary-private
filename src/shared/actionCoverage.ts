@@ -468,6 +468,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "consent",
     "The captain's own Update of the programs the crew runs, which runs each installed copy's own updater on its computer; a model cannot grant it",
   ],
+  "inf:build-changes:show": [
+    "window",
+    "The captain's own press of +N in the update graph, which brings its list up as a card; nothing is set",
+  ],
   "inf:home-update:later": [
     "consent",
     "The captain's own Update later of the first mate's computer from a paired phone or Mac; a model cannot choose it",

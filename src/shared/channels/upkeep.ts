@@ -6,6 +6,7 @@ import {
   adminResultSchema,
   adminSourceSchema,
 } from "../adminStep";
+import { buildChangesAskSchema } from "../buildChanges";
 import { decisionModelIdSchema, decisionsSettingsSchema, decisionsViewSchema } from "../decisions";
 import { decisionUseRequestSchema } from "../decisionUses";
 import {
@@ -254,6 +255,17 @@ export const upkeepChannels = {
     reach: "views",
     request: z.tuple([programUpdateRequestSchema]),
     response: programUpdatesViewSchema,
+  },
+  // "+N" in the fork's update graph pressed (`build-changes-card.md`): puts the
+  // card listing that stretch's changes in front, one for a build and one for
+  // upstream, and answers its id. The card is the home's, so a window that
+  // controls another computer asks that computer.
+  "inf:build-changes:show": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([buildChangesAskSchema]),
+    response: z.object({ cardId: z.string() }),
   },
   // The release notes the app showed, newest first, with the version running
   // now (docs/release-notes.md "Reading a note again"): what Settings lists

@@ -1774,7 +1774,10 @@ async function buildServices(
     keptRunning,
     leftovers: leftoverPrograms,
     webSearchKeys,
-    ...fork.services({ homeName, devices: () => devices.list(), work: workDevices, own, standIns }),
+    ...fork.services({
+      ...{ homeName, devices: () => devices.list(), work: workDevices, own, standIns },
+      ...{ app: host.app, cards: supervisor.cards, ticker },
+    }),
     ...homeCalls,
     images,
     videos,

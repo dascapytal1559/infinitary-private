@@ -34,6 +34,32 @@
   "updateForkBuildSigning": "正在從 {branch} 建置 {commit}：正在為 App 簽署。",
   "updateForkBuilding": "正在從 {branch} 建置 {commit}。",
   "updateForkBuildingButton": "建置中…",
+  "updateForkChangesAdds": "建置會新增什麼",
+  "updateForkChangesBuild": "建置會帶來什麼",
+  "updateForkChangesBuilding": "這次建置會帶來什麼",
+  "updateForkChangesCount": "{changes}，來自 {commits}。",
+  "updateForkChangesFailed": "無法顯示這些變更。",
+  "updateForkChangesFromCommits": {
+    "plural": "count",
+    "other": "{count} 個提交"
+  },
+  "updateForkChangesInternal": {
+    "plural": "count",
+    "other": "有 {count} 項內部變更未列出。"
+  },
+  "updateForkChangesNoNotes": "這些提交沒有變更說明。",
+  "updateForkChangesNotByBuild": "建置不會帶來這些變更。它們會在下次與上游同步時到來。",
+  "updateForkChangesOnlyInternal": {
+    "plural": "count",
+    "other": "沒有可列出的內容：這裡的 {count} 項變更都是內部變更。"
+  },
+  "updateForkChangesRestart": "重新啟動會帶來什麼",
+  "updateForkChangesSome": {
+    "plural": "count",
+    "other": "{count} 項變更"
+  },
+  "updateForkChangesSubjects": "以下是提交標題，最新的在前，不含合併提交。",
+  "updateForkChangesUnreadable": "無法讀取變更說明。",
   "updateForkChecked": "檢查於 {time}",
   "updateForkElsewhere": "此副本不會自行更新，因為它不是從 {path} 開啟的。請開啟那裡的 Infinitary。",
   "updateForkHeadlineBehind": {

@@ -34,6 +34,44 @@
   "updateForkBuildSigning": "Sestavuje se {commit} z větve {branch}: aplikace se podepisuje.",
   "updateForkBuilding": "Sestavuje se {commit} z větve {branch}.",
   "updateForkBuildingButton": "Sestavuje se…",
+  "updateForkChangesAdds": "Co přidá Sestavit",
+  "updateForkChangesBuild": "Co přinese Sestavit",
+  "updateForkChangesBuilding": "Co přinese toto sestavení",
+  "updateForkChangesCount": "{changes}, {commits}.",
+  "updateForkChangesFailed": "Změny se nepodařilo zobrazit.",
+  "updateForkChangesFromCommits": {
+    "plural": "count",
+    "one": "{count} commit",
+    "few": "{count} commity",
+    "many": "{count} commitu",
+    "other": "{count} commitů"
+  },
+  "updateForkChangesInternal": {
+    "plural": "count",
+    "one": "{count} interní změna není uvedena.",
+    "few": "{count} interní změny nejsou uvedeny.",
+    "many": "{count} interní změny není uvedeno.",
+    "other": "{count} interních změn není uvedeno."
+  },
+  "updateForkChangesNoNotes": "Tyto commity nemají žádné poznámky o změnách.",
+  "updateForkChangesNotByBuild": "Sestavit tyto změny nepřinese. Přijdou s příští synchronizací s upstreamem.",
+  "updateForkChangesOnlyInternal": {
+    "plural": "count",
+    "one": "Není co vypsat: {count} zdejší změna je interní.",
+    "few": "Není co vypsat: všechny {count} zdejší změny jsou interní.",
+    "many": "Není co vypsat: všech {count} zdejší změny je interních.",
+    "other": "Není co vypsat: všech {count} zdejších změn je interních."
+  },
+  "updateForkChangesRestart": "Co přinese restart",
+  "updateForkChangesSome": {
+    "plural": "count",
+    "one": "{count} změna",
+    "few": "{count} změny",
+    "many": "{count} změny",
+    "other": "{count} změn"
+  },
+  "updateForkChangesSubjects": "Zde jsou názvy commitů, nejnovější první, bez merge commitů.",
+  "updateForkChangesUnreadable": "Poznámky o změnách se nepodařilo přečíst.",
   "updateForkChecked": "Zkontrolováno {time}",
   "updateForkElsewhere": "Tato kopie se sama neaktualizuje, protože nebyla otevřena z {path}. Otevřete Infinitary odtud.",
   "updateForkHeadlineBehind": {

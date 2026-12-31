@@ -99502,6 +99502,9 @@
               "building": {
                 "type": "boolean"
               },
+              "buildingCommit": {
+                "type": "string"
+              },
               "failed": {
                 "type": "boolean"
               },
@@ -99958,6 +99961,9 @@
               },
               "building": {
                 "type": "boolean"
+              },
+              "buildingCommit": {
+                "type": "string"
               },
               "failed": {
                 "type": "boolean"
@@ -100425,6 +100431,9 @@
               },
               "building": {
                 "type": "boolean"
+              },
+              "buildingCommit": {
+                "type": "string"
               },
               "failed": {
                 "type": "boolean"
@@ -100969,6 +100978,9 @@
               "building": {
                 "type": "boolean"
               },
+              "buildingCommit": {
+                "type": "string"
+              },
               "failed": {
                 "type": "boolean"
               },
@@ -101425,6 +101437,9 @@
               },
               "building": {
                 "type": "boolean"
+              },
+              "buildingCommit": {
+                "type": "string"
               },
               "failed": {
                 "type": "boolean"
@@ -103888,6 +103903,58 @@
         },
         "required": [
           "computers"
+        ]
+      }
+    },
+    "inf:build-changes:show": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "stretch": {
+                "type": "string",
+                "enum": [
+                  "build",
+                  "building",
+                  "restart",
+                  "adds",
+                  "upstream"
+                ]
+              },
+              "from": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{7,40}$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{7,40}$"
+              }
+            },
+            "required": [
+              "stretch",
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "cardId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cardId"
         ]
       }
     },
@@ -197250,6 +197317,9 @@
                           },
                           "building": {
                             "type": "boolean"
+                          },
+                          "buildingCommit": {
+                            "type": "string"
                           },
                           "failed": {
                             "type": "boolean"

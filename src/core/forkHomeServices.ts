@@ -7,6 +7,8 @@ import { startHomeAccountScores } from "./computers/homeAccountScores";
 import type { CoreEventSink } from "./events";
 import type { ForgeSignIns } from "./forge/signIns";
 import type { startHomeProjects } from "./homeProjects";
+import type { HostAppInfo } from "./host";
+import type { Ticker } from "./orchestrator/ticker";
 import type { AppPaths } from "./paths";
 import { type PhonePushKeys, type PhonePushKeysDeps, phonePushKeys } from "./phonePushKey";
 import { ComputerReadings } from "./placed/computerReadings";
@@ -14,6 +16,8 @@ import { programsListAt } from "./programs/programsList";
 import { homeProgramUpdates } from "./programUpdates/homeProgramUpdates";
 import type { AppDatabase } from "./storage/db";
 import type { SettingsStore } from "./storage/settingsStore";
+import { BuildChanges, type BuildChangesCards } from "./update/buildChanges";
+import { forkResourcesOf, readForkBuild } from "./update/forkUpdates";
 import type { ProjectGroups } from "./workspace/projectGroups";
 
 type ProjectsArgs = Parameters<typeof startHomeProjects>[0];
@@ -90,13 +94,27 @@ export function startForkHomeServices({
     /** The fork's own entries among the services the home hands out. */
     services({
       standIns,
+      app,
+      cards,
+      ticker,
       ...programs
     }: Omit<Parameters<typeof homeProgramUpdates>[0], "releasesOrigin"> & {
+      app: HostAppInfo;
+      cards: BuildChangesCards;
+      ticker: Pick<Ticker, "register">;
       standIns: { programReleasesUrl?: string };
     }) {
       if (!pushKeys || !projects || !accountScores)
         throw new Error("The fork's services are not started yet.");
+      const resources = forkResourcesOf(app, process.env);
+      const buildChanges = new BuildChanges({
+        build: resources ? readForkBuild(resources, app.userDataDir) : null,
+        cards,
+        now,
+      });
+      buildChanges.start(ticker);
       return {
+        buildChanges,
         accountScores,
         phonePushKeys: pushKeys,
         advocateGuess,

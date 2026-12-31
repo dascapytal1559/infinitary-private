@@ -118,6 +118,10 @@ export const CHANGE_PRESSES: { [C in ViewInvokeChannel]?: PressClass<C> } = {
     shows: "nothing",
     why: "An open: the task's browser says whether it takes the page",
   },
+  "inf:build-changes:show": {
+    shows: "working",
+    why: "The first mate's computer reads the change notes from its checkout before there is a card to show",
+  },
   "inf:home-update:restart-offer": {
     shows: "working",
     why: "The first mate's computer reads its main and its running work before there is a restart to confirm",

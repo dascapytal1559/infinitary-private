@@ -636,6 +636,9 @@ describe("ipc contract", () => {
       "inf:browsers:stop",
       "inf:browsers:tailscale-certificate",
       "inf:browsers:tailscale-permission",
+      // The captain's approved plan for the update graph's "+N" (FORK.md, "Updating itself"): the
+      // card is the first mate's, so a window that controls that computer asks it there.
+      "inf:build-changes:show",
       "inf:call:audio",
       "inf:call:card",
       "inf:call:end",

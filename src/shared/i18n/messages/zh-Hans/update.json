@@ -34,6 +34,32 @@
   "updateForkBuildSigning": "正在从 {branch} 构建 {commit}：正在为应用签名。",
   "updateForkBuilding": "正在从 {branch} 构建 {commit}。",
   "updateForkBuildingButton": "正在构建…",
+  "updateForkChangesAdds": "构建会新增什么",
+  "updateForkChangesBuild": "构建会带来什么",
+  "updateForkChangesBuilding": "这次构建会带来什么",
+  "updateForkChangesCount": "{changes}，来自 {commits}。",
+  "updateForkChangesFailed": "无法显示这些更改。",
+  "updateForkChangesFromCommits": {
+    "plural": "count",
+    "other": "{count} 个提交"
+  },
+  "updateForkChangesInternal": {
+    "plural": "count",
+    "other": "有 {count} 项内部更改未列出。"
+  },
+  "updateForkChangesNoNotes": "这些提交没有更改说明。",
+  "updateForkChangesNotByBuild": "构建不会带来这些更改。它们会在下次与上游同步时到来。",
+  "updateForkChangesOnlyInternal": {
+    "plural": "count",
+    "other": "没有可列出的内容：这里的 {count} 项更改都是内部更改。"
+  },
+  "updateForkChangesRestart": "重启会带来什么",
+  "updateForkChangesSome": {
+    "plural": "count",
+    "other": "{count} 项更改"
+  },
+  "updateForkChangesSubjects": "以下是提交标题，最新的在前，不含合并提交。",
+  "updateForkChangesUnreadable": "无法读取更改说明。",
   "updateForkChecked": "检查于 {time}",
   "updateForkElsewhere": "此副本不会自行更新，因为它不是从 {path} 打开的。请打开那里的 Infinitary。",
   "updateForkHeadlineBehind": {

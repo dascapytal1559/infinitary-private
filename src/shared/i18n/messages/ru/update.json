@@ -34,6 +34,44 @@
   "updateForkBuildSigning": "Идёт сборка {commit} из {branch}: подпись приложения.",
   "updateForkBuilding": "Идёт сборка {commit} из {branch}.",
   "updateForkBuildingButton": "Сборка…",
+  "updateForkChangesAdds": "Что добавит «Собрать»",
+  "updateForkChangesBuild": "Что даст «Собрать»",
+  "updateForkChangesBuilding": "Что даст эта сборка",
+  "updateForkChangesCount": "{changes}, {commits}.",
+  "updateForkChangesFailed": "Не удалось показать изменения.",
+  "updateForkChangesFromCommits": {
+    "plural": "count",
+    "one": "{count} коммит",
+    "few": "{count} коммита",
+    "many": "{count} коммитов",
+    "other": "{count} коммита"
+  },
+  "updateForkChangesInternal": {
+    "plural": "count",
+    "one": "{count} внутреннее изменение не показано.",
+    "few": "{count} внутренних изменения не показаны.",
+    "many": "{count} внутренних изменений не показаны.",
+    "other": "{count} внутреннего изменения не показано."
+  },
+  "updateForkChangesNoNotes": "У этих коммитов нет заметок об изменениях.",
+  "updateForkChangesNotByBuild": "«Собрать» не добавит эти изменения. Они придут со следующей синхронизацией с апстримом.",
+  "updateForkChangesOnlyInternal": {
+    "plural": "count",
+    "one": "Показывать нечего: здесь {count} изменение, и оно внутреннее.",
+    "few": "Показывать нечего: здесь {count} изменения, и все внутренние.",
+    "many": "Показывать нечего: здесь {count} изменений, и все внутренние.",
+    "other": "Показывать нечего: здесь {count} изменения, и все внутренние."
+  },
+  "updateForkChangesRestart": "Что даст перезапуск",
+  "updateForkChangesSome": {
+    "plural": "count",
+    "one": "{count} изменение",
+    "few": "{count} изменения",
+    "many": "{count} изменений",
+    "other": "{count} изменения"
+  },
+  "updateForkChangesSubjects": "Вот заголовки коммитов, сначала новые, без слияний.",
+  "updateForkChangesUnreadable": "Не удалось прочитать заметки об изменениях.",
   "updateForkChecked": "Проверено в {time}",
   "updateForkElsewhere": "Эта копия не обновляется сама, потому что открыта не из {path}. Откройте Infinitary оттуда.",
   "updateForkHeadlineBehind": {

@@ -34,6 +34,44 @@
   "updateForkBuildSigning": "Kompilowanie {commit} z gałęzi {branch}: podpisywanie aplikacji.",
   "updateForkBuilding": "Kompilowanie {commit} z gałęzi {branch}.",
   "updateForkBuildingButton": "Kompilowanie…",
+  "updateForkChangesAdds": "Co doda Kompilacja",
+  "updateForkChangesBuild": "Co przyniesie Kompilacja",
+  "updateForkChangesBuilding": "Co przyniesie ta kompilacja",
+  "updateForkChangesCount": "{changes}, {commits}.",
+  "updateForkChangesFailed": "Nie udało się pokazać zmian.",
+  "updateForkChangesFromCommits": {
+    "plural": "count",
+    "one": "{count} commit",
+    "few": "{count} commity",
+    "many": "{count} commitów",
+    "other": "{count} commita"
+  },
+  "updateForkChangesInternal": {
+    "plural": "count",
+    "one": "{count} zmiana wewnętrzna nie jest wymieniona.",
+    "few": "{count} zmiany wewnętrzne nie są wymienione.",
+    "many": "{count} zmian wewnętrznych nie jest wymienionych.",
+    "other": "{count} zmiany wewnętrznej nie wymieniono."
+  },
+  "updateForkChangesNoNotes": "Te commity nie mają notatek o zmianach.",
+  "updateForkChangesNotByBuild": "Kompilacja nie przyniesie tych zmian. Pojawią się przy następnej synchronizacji z upstreamem.",
+  "updateForkChangesOnlyInternal": {
+    "plural": "count",
+    "one": "Nie ma czego wymieniać: {count} zmiana tutaj jest wewnętrzna.",
+    "few": "Nie ma czego wymieniać: wszystkie {count} zmiany tutaj są wewnętrzne.",
+    "many": "Nie ma czego wymieniać: wszystkie {count} zmian tutaj to zmiany wewnętrzne.",
+    "other": "Nie ma czego wymieniać: {count} zmiany tutaj to zmiany wewnętrzne."
+  },
+  "updateForkChangesRestart": "Co przyniesie ponowne uruchomienie",
+  "updateForkChangesSome": {
+    "plural": "count",
+    "one": "{count} zmiana",
+    "few": "{count} zmiany",
+    "many": "{count} zmian",
+    "other": "{count} zmiany"
+  },
+  "updateForkChangesSubjects": "Oto tytuły commitów, od najnowszych, bez scaleń.",
+  "updateForkChangesUnreadable": "Nie udało się odczytać notatek o zmianach.",
   "updateForkChecked": "Sprawdzono {time}",
   "updateForkElsewhere": "Ta kopia nie aktualizuje się sama, ponieważ nie została otwarta z {path}. Otwórz Infinitary z tego miejsca.",
   "updateForkHeadlineBehind": {

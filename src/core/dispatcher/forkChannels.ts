@@ -1,3 +1,4 @@
+import type { InvokeRequest } from "@shared/ipc";
 import { advocateGuessChannels } from "../advocate/advocateGuess";
 import { keptCallChannels } from "../call/keptCallChannels";
 import type { CoreServices } from "../coreServices";
@@ -16,6 +17,8 @@ export function forkChannels(services: CoreServices) {
     ...phonePushKeyChannels(services),
     ...advocateGuessChannels(services),
     ...keptCallChannels(services),
+    "inf:build-changes:show": (ask: InvokeRequest<"inf:build-changes:show">[0]) =>
+      services.buildChanges.show(ask),
     "inf:cards:step-password": (
       input: Parameters<CoreServices["supervisor"]["hostOps"]["runStepPassword"]>[0],
     ) => services.supervisor.hostOps.runStepPassword(input),

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-build-changes-card",
+      "kind": "feature",
+      "title": "The fork's own updater",
+      "body": "Clicking the number of new commits in the update panel now brings up a card with everything a build would bring, and the number for upstream does the same for what is not in main yet.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

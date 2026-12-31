@@ -131,6 +131,7 @@ import type { TaskProtocol } from "./tasks/taskProtocol";
 import type { TaskService } from "./tasks/taskService";
 import type { TaskTimeline } from "./tasks/taskTimeline";
 import type { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
+import type { BuildChanges } from "./update/buildChanges";
 import type { HomeUpdateChecker } from "./update/homeUpdateChecker";
 import type { UnsentWords } from "./update/unsentWords";
 import type { HomeVideos } from "./video/homeVideos";
@@ -486,6 +487,8 @@ export type CoreServices = {
   /** The Apple push key behind direct phone pushes, kept in Secrets (docs/phone-push.md, "Direct pushes"). */
   phonePushKeys: PhonePushKeys;
   /** The Advocate's guess switch and the marks its program writes (docs/card-authoring.md, "The advocate's mark"). */
+  /** The cards "+N" in the fork's update graph brings up (`buildChanges.ts`). */
+  buildChanges: BuildChanges;
   advocateGuess: AdvocateGuess;
   /** Live voice models in Settings, and the one call with the first mate (docs/live-voice.md). */
   liveVoice: LiveVoiceModels;

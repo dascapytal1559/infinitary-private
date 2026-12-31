@@ -804,6 +804,7 @@
         "!src/core/update/rootUpdater.test.ts",
         "!src/core/update/rootUpdater.program.test.ts",
         "!src/core/update/forkUpdates.git.test.ts",
+        "!src/core/update/buildChanges.git.test.ts",
         "!src/core/update/movedHome.git.test.ts",
         "!src/core/update/restartToLatest.git.test.ts",
         "!src/core/update/restartWork.test.ts",

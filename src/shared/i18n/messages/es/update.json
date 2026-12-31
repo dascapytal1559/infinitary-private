@@ -34,6 +34,40 @@
   "updateForkBuildSigning": "Compilando {commit} de {branch}: firmando la app.",
   "updateForkBuilding": "Compilando {commit} de {branch}.",
   "updateForkBuildingButton": "Compilando…",
+  "updateForkChangesAdds": "Qué añade Compilar",
+  "updateForkChangesBuild": "Qué trae Compilar",
+  "updateForkChangesBuilding": "Qué trae esta compilación",
+  "updateForkChangesCount": "{changes} de {commits}.",
+  "updateForkChangesFailed": "No se pudieron mostrar los cambios.",
+  "updateForkChangesFromCommits": {
+    "plural": "count",
+    "one": "{count} confirmación",
+    "many": "{count} de confirmaciones",
+    "other": "{count} confirmaciones"
+  },
+  "updateForkChangesInternal": {
+    "plural": "count",
+    "one": "{count} cambio interno no aparece en la lista.",
+    "many": "{count} de cambios internos no aparecen en la lista.",
+    "other": "{count} cambios internos no aparecen en la lista."
+  },
+  "updateForkChangesNoNotes": "Estas confirmaciones no tienen notas de cambios.",
+  "updateForkChangesNotByBuild": "Compilar no trae estos cambios. Llegarán con la próxima sincronización de upstream.",
+  "updateForkChangesOnlyInternal": {
+    "plural": "count",
+    "one": "Nada que mostrar: el {count} cambio de aquí es interno.",
+    "many": "Nada que mostrar: los {count} de cambios de aquí son internos.",
+    "other": "Nada que mostrar: los {count} cambios de aquí son internos."
+  },
+  "updateForkChangesRestart": "Qué trae Reiniciar",
+  "updateForkChangesSome": {
+    "plural": "count",
+    "one": "{count} cambio",
+    "many": "{count} de cambios",
+    "other": "{count} cambios"
+  },
+  "updateForkChangesSubjects": "Estos son los asuntos de las confirmaciones, las más recientes primero, sin fusiones.",
+  "updateForkChangesUnreadable": "No se pudieron leer las notas de cambios.",
   "updateForkChecked": "Comprobado {time}",
   "updateForkElsewhere": "Esta copia no se actualiza sola porque no se abrió desde {path}. Abre Infinitary allí.",
   "updateForkHeadlineBehind": {

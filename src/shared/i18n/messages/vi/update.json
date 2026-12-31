@@ -34,6 +34,32 @@
   "updateForkBuildSigning": "Đang dựng {commit} từ {branch}: đang ký ứng dụng.",
   "updateForkBuilding": "Đang dựng {commit} từ {branch}.",
   "updateForkBuildingButton": "Đang dựng…",
+  "updateForkChangesAdds": "Build thêm những gì",
+  "updateForkChangesBuild": "Build mang lại những gì",
+  "updateForkChangesBuilding": "Bản build này mang lại những gì",
+  "updateForkChangesCount": "{changes} từ {commits}.",
+  "updateForkChangesFailed": "Không thể hiển thị các thay đổi.",
+  "updateForkChangesFromCommits": {
+    "plural": "count",
+    "other": "{count} commit"
+  },
+  "updateForkChangesInternal": {
+    "plural": "count",
+    "other": "{count} thay đổi nội bộ không được liệt kê."
+  },
+  "updateForkChangesNoNotes": "Các commit này không có ghi chú thay đổi.",
+  "updateForkChangesNotByBuild": "Build không mang lại những thay đổi này. Chúng sẽ đến trong lần đồng bộ upstream tiếp theo.",
+  "updateForkChangesOnlyInternal": {
+    "plural": "count",
+    "other": "Không có gì để liệt kê: cả {count} thay đổi ở đây đều là nội bộ."
+  },
+  "updateForkChangesRestart": "Khởi động lại mang lại những gì",
+  "updateForkChangesSome": {
+    "plural": "count",
+    "other": "{count} thay đổi"
+  },
+  "updateForkChangesSubjects": "Đây là tiêu đề các commit, mới nhất trước, không gồm merge.",
+  "updateForkChangesUnreadable": "Không thể đọc ghi chú thay đổi.",
   "updateForkChecked": "Đã kiểm tra lúc {time}",
   "updateForkElsewhere": "Bản sao này không tự cập nhật vì không được mở từ {path}. Hãy mở Infinitary ở đó.",
   "updateForkHeadlineBehind": {

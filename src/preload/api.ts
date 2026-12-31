@@ -982,6 +982,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
             invoke("inf:home-update:channel", channel),
           ),
       },
+      showChanges: (ask) => invoke("inf:build-changes:show", ask),
       programs: {
         status: () => invoke("inf:program-updates:status"),
         update: (request) => invoke("inf:program-updates:update", request),
