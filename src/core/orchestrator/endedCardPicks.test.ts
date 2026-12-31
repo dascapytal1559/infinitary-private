@@ -7,6 +7,7 @@
  * over every order of steps is endedDraft.bounded.test.ts.
  */
 import { OPENED_TEXT_ANSWER, withAnythingElse } from "@shared/cardAnswers";
+import { cardLevel } from "@shared/cardLevel";
 import { cardMoveLines } from "@shared/cardMoveActions";
 import type { FrameAnswer } from "@shared/plugins/bridge";
 import type { PutOffUntil } from "@shared/putOff";
@@ -230,6 +231,33 @@ describe("what the captain left on a card its crewmate withdrew", () => {
     cards.setMinimized(h.id, true);
     expect(h.drawn()?.minimized).toBeUndefined();
     expect(cards.places().places).toEqual([{ id: h.id, place: { place: "ended" } }]);
+  });
+
+  // The captain's plan for one level on every card: an ended card waits for nothing, so it asks at no level.
+  it("draws an Urgent card kept only for its unsent words as Normal once it ended, words and all", async () => {
+    const h = await surveyUp();
+    const { cards } = h.supervisor;
+    const id = cards.addFirstmateCard({
+      id: "shop-payments",
+      title: "The shop is not taking payments",
+      body: "<p>Pause payments until the bank answers?</p>",
+      actions: [{ id: "pause", label: "Pause payments", default: true }],
+      priority: true,
+    });
+    const card = cards.shown(id);
+    if (!card?.offerId || !card.lifecycleId) throw new Error("the card did not go up");
+    cards.seen(id, card.offerId);
+    h.cardDrafts.change(id, { since: 0, lifecycle: card.lifecycleId, words: WORDS });
+    // Out of front, so only the words keep it.
+    cards.setMinimized(id, true);
+    const drawn = () => {
+      const entry = cards.ended.stack().find((each) => each.id === id);
+      return entry && { ended: entry.ended !== undefined, level: cardLevel(entry) };
+    };
+    expect(drawn()).toEqual({ ended: false, level: "urgent" });
+    cards.close(id, { kind: "firstmate" });
+    expect(drawn()).toEqual({ ended: true, level: "normal" });
+    expect(h.cardDrafts.of(id).words).toBe(WORDS);
   });
 
   // The captain's own pick for the minus of such a card: "Put the card aside with its picks; Close stays below".
