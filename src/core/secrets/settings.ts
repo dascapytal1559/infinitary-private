@@ -35,6 +35,7 @@ import {
   secretsCrewOff,
   secretsRestartWords,
 } from "@shared/secrets";
+import type { SecretToForget } from "@shared/settingPress";
 import type {
   PlacedSecretAskAnswer,
   PlacedSecretAskInput,
