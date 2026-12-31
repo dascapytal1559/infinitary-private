@@ -57,7 +57,7 @@ extension PhoneCardPane {
         perform {
             pending = newVersionID(offer)
             defer { pending = nil }
-            side.refused = PhoneNewVersion.refusal(try await session.request(.share, args: [offer.ask(card: card.id)], as: PhoneJSON.self))
+            desk.refused = PhoneNewVersion.refusal(try await session.request(.share, args: [offer.ask(card: card.id)], as: PhoneJSON.self))
         }
     }
 }
