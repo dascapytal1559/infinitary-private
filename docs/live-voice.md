@@ -862,7 +862,9 @@ On the Live protocol it speaks only once audio reaches it, and answers that audi
 and `INFINITARY_BEDROCK_TEST_URL` points Nova's stream at one;
 the hermetic launcher closes them and the network fence refuses every other provider address,
 so no call in a journey reaches a provider.
-`INFINITARY_LIVE_VOICE_QUIET_MS` sets how long a call stays quiet before its session closes, which the launcher and the phone parts' test home (`tests/helpers/phoneCall.ts`) pin to an hour so no quiet close lands between a journey's steps; the stand-in says a note of an earlier request's result without asking for work.
+`INFINITARY_LIVE_VOICE_QUIET_MS` sets how long a call stays quiet before its session closes,
+which the launcher and the phone parts' test home (`tests/helpers/phoneCall.ts`) pin to an hour so no quiet close lands between a journey's steps;
+the stand-in says a note of an earlier request's result without asking for work.
 The turns of the Grok sign-in a call journey seeds stay on this computer too (the network fence, `docs/e2e-contracts.md`).
 A stand-in proves what the app sends and does, never what a real voice model says.
 
