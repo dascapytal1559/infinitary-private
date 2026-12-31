@@ -1,4 +1,5 @@
 import { type AdvocateMark, advocateMarkWords } from "@shared/advocateGuess";
+import { FACT_GAP } from "@shared/factGap";
 import { ADVOCATE_COLORS } from "@shared/plugins/frameAdvocateScript";
 import type { CSSProperties } from "react";
 
@@ -72,7 +73,7 @@ export function advocateNote(
 ): string | undefined {
   if (mark?.action !== actionId) return note;
   const words = advocateMarkWords(mark, counted(mark));
-  return note ? `${note} · ${words}` : words;
+  return note ? `${note}${FACT_GAP}${words}` : words;
 }
 
 /** What a marked button needs for the mark to sit on its own corner; it moves nothing in the button. */

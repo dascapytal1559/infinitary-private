@@ -1,3 +1,4 @@
+import { FACT_GAP } from "@shared/factGap";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
@@ -644,7 +645,7 @@ function Row({
   const ids = useId();
   const name = useOverflowTitle(entry.name);
   const whole = entry.line?.wordings[0];
-  const said = [whole, entry.description].filter(Boolean).join(" · ");
+  const said = [whole, entry.description].filter(Boolean).join(FACT_GAP);
   return (
     <li {...(listed ? entry.attributes : {})}>
       <button

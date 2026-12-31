@@ -157,7 +157,7 @@ export default function AutomationPanel({ reads, rail, asks, point }: PanelProps
               toneLabel={automationStateWords(rule)}
               trailing={automationNextShort(rule)}
               tabIndex={`rule:${rule.id}` === current ? 0 : -1}
-              ariaLabel={`${automationRuleTitle(rule)} · ${automationStateWords(rule)} · ${automationNextWords(rule)} · Open in Settings`}
+              ariaLabel={`${automationRuleTitle(rule)}, ${automationStateWords(rule)}, ${automationNextWords(rule)}, Open in Settings`}
               onFocus={() => setStop(`rule:${rule.id}`)}
               onKeyDown={onKey}
               onClick={() => void point.openSettings("automation", rule.id).catch(() => false)}

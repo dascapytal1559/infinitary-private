@@ -140,7 +140,12 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     await h.emitCard.run({
       ...STORAGE_QUESTION,
       actions: [
-        { id: "yes", label: "Turn it on", default: true },
+        {
+          id: "yes",
+          label: "Turn it on",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
         {
           id: "after-settings",
           label: `Not until ${h.settings.key} closes`,
@@ -238,7 +243,12 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     await h.emitCard.run({
       ...STORAGE_QUESTION,
       actions: [
-        { id: "yes", label: "Turn it on", default: true },
+        {
+          id: "yes",
+          label: "Turn it on",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
         { id: "later", label: "Not until later today", until: { kind: "date", at } },
       ],
     });
@@ -273,7 +283,12 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     await h.emitCard.run({
       ...STORAGE_QUESTION,
       actions: [
-        { id: "yes", label: "Turn it on", default: true },
+        {
+          id: "yes",
+          label: "Turn it on",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
         { id: "later", label: "Not until later today", until: { kind: "date", at } },
       ],
     });
@@ -304,7 +319,12 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     await h.emitCard.run({
       ...STORAGE_QUESTION,
       actions: [
-        { id: "yes", label: "Turn it on", default: true },
+        {
+          id: "yes",
+          label: "Turn it on",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
         { id: "ask-me", label: "Not until I say", until: { kind: "word" } },
       ],
     });
@@ -335,7 +355,12 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     await h.emitCard.run({
       ...STORAGE_QUESTION,
       actions: [
-        { id: "yes", label: "Turn it on", default: true },
+        {
+          id: "yes",
+          label: "Turn it on",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
         {
           id: "after-settings",
           label: "Not until the settings task closes",
@@ -377,7 +402,12 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     await h.emitCard.run({
       ...STORAGE_QUESTION,
       actions: [
-        { id: "yes", label: "Turn it on", default: true },
+        {
+          id: "yes",
+          label: "Turn it on",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
         {
           id: "after-settings",
           label: `Not until ${h.settings.key} closes`,
@@ -407,7 +437,12 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     await h.emitCard.run({
       ...STORAGE_QUESTION,
       actions: [
-        { id: "yes", label: "Turn it on", default: true },
+        {
+          id: "yes",
+          label: "Turn it on",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
         {
           id: "after-settings",
           label: `Not until ${h.settings.key} closes`,
@@ -455,8 +490,13 @@ describe("a put-off choice the app keeps (Not until…)", () => {
       id: card.id,
       body: updated,
       actions: [
-        { id: "yes", label: "Turn it on", default: true },
-        { id: "keep-off", label: "Leave it off" },
+        {
+          id: "yes",
+          label: "Turn it on",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
+        { id: "keep-off", label: "Leave it off", follows: "Protected storage stays off." },
       ],
     });
     expect(
@@ -473,7 +513,12 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     await h.emitCard.run({
       ...STORAGE_QUESTION,
       actions: [
-        { id: "yes", label: "Turn it on", default: true },
+        {
+          id: "yes",
+          label: "Turn it on",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
         {
           id: "after-settings",
           label: `Not until ${h.settings.key} closes`,
@@ -486,7 +531,12 @@ describe("a put-off choice the app keeps (Not until…)", () => {
       title: "Rotate the integration keys after the move?",
       body: "<p>Rotating them after the move takes ten minutes and logs every integration out once.</p>",
       actions: [
-        { id: "rotate", label: "Rotate them", default: true },
+        {
+          id: "rotate",
+          label: "Rotate them",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
         { id: "ask-me", label: "Not until I say", until: { kind: "word" } },
       ],
     });
@@ -528,7 +578,12 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     const id = h.supervisor.cards.addFirstmateCard({
       ...STORAGE_QUESTION,
       actions: [
-        { id: "yes", label: "Turn it on", default: true },
+        {
+          id: "yes",
+          label: "Turn it on",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
         { id: "later", label: "Not until later today", until: { kind: "date", at } },
       ],
     });
@@ -564,7 +619,12 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     const id = h.supervisor.cards.addFirstmateCard({
       ...STORAGE_QUESTION,
       actions: [
-        { id: "yes", label: "Turn it on", default: true },
+        {
+          id: "yes",
+          label: "Turn it on",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
         {
           id: "after-settings",
           label: `Not until ${h.settings.key} closes`,
@@ -592,7 +652,12 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     await h.emitCard.run({
       ...STORAGE_QUESTION,
       actions: [
-        { id: "yes", label: "Turn it on", default: true },
+        {
+          id: "yes",
+          label: "Turn it on",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
         { id: "ask-me", label: "Not until I say", until: { kind: "word" } },
       ],
     });
@@ -607,7 +672,12 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     await h.emitCard.run({
       ...STORAGE_QUESTION,
       actions: [
-        { id: "yes", label: "Turn it on", default: true },
+        {
+          id: "yes",
+          label: "Turn it on",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
         {
           id: "after-settings",
           label: `Not until ${h.settings.key} closes`,
@@ -644,7 +714,12 @@ describe("a put-off choice the app keeps (Not until…)", () => {
       meta: "host",
       body: STORAGE_QUESTION.body,
       actions: [
-        { id: "yes", label: "Turn it on", default: true },
+        {
+          id: "yes",
+          label: "Turn it on",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
         {
           id: "after-settings",
           label: `Not until ${h.settings.key} closes`,
@@ -683,7 +758,12 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     await h.emitCard.run({
       ...STORAGE_QUESTION,
       actions: [
-        { id: "yes", label: "Turn it on", default: true },
+        {
+          id: "yes",
+          label: "Turn it on",
+          follows: "Its author takes it from here.",
+          default: true,
+        },
         {
           id: "after-rotation",
           label: `Not until ${rotation.key} closes`,
@@ -728,7 +808,12 @@ describe("a put-off choice the app keeps (Not until…)", () => {
       h.emitCard.run({
         ...STORAGE_QUESTION,
         actions: [
-          { id: "yes", label: "Turn it on", default: true },
+          {
+            id: "yes",
+            label: "Turn it on",
+            follows: "Its author takes it from here.",
+            default: true,
+          },
           { id: "later", label: "Not until then", until },
         ],
       });

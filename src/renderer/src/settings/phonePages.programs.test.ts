@@ -38,7 +38,7 @@ const program = (id: string) =>
 describe("the phone's Programs page", () => {
   it("puts what there is to look at first, a computer that cannot be read among it, then each computer", () => {
     const { summary, find, groups, empty } = page();
-    expect(summary).toBe("16 · 3 to look at");
+    expect(summary).toBe("16\u20033 to look at");
     expect(find).toBe("Find in 16 programs");
     expect(empty).toBeUndefined();
     expect(groups.map(({ label, count, rows }) => [label, count, rows.length])).toEqual([
@@ -84,7 +84,7 @@ describe("the phone's Programs page", () => {
   it("says that nothing is listed, and that nothing was read yet", () => {
     const none = { programs: [], groups: [], computers: [], count: 0, to_look_at: 0 };
     expect(page({}, none)).toMatchObject({
-      summary: "0 · nothing to look at",
+      summary: "0\u2003nothing to look at",
       groups: [],
       empty: "No programs are listed.",
     });
@@ -103,7 +103,7 @@ describe("the phone's Programs page", () => {
     expect(page({ askFailedAt: READ_AT + 60_000 }).status).toMatch(
       new RegExp(`^Couldn't read the list at .+ ${AGE}$`),
     );
-    expect(page({ away: true, reading: true }).status).toBe(`Studio is out of reach · ${AGE}`);
+    expect(page({ away: true, reading: true }).status).toBe(`Studio is out of reach\u2003${AGE}`);
   });
 });
 
@@ -114,7 +114,7 @@ describe("one program's page", () => {
       title: "Public server updates",
       mark: "ring",
       state:
-        "Waiting for its next run · daily 06:00 and 18:00; daily 06:00; daily 04:30 · Public server",
+        "Waiting for its next run\u2003daily 06:00 and 18:00; daily 06:00; daily 04:30\u2003Public server",
       reasons: [],
       ask: { label: "Ask about this", draft: "About “Public server updates”: " },
     });

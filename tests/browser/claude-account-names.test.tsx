@@ -98,7 +98,9 @@ test("each Claude row names its account as the panels do, on a line under its em
   await userEvent.click(page.getByRole("tab", { name: "Intelligence", exact: true }));
 
   const flagship = await shown(`[data-account-row="${FLAGSHIP.id}"]`);
-  await expect.poll(() => linesOf(flagship)).toEqual(["firstmate", "sam@example.com", "account 1"]);
+  await expect
+    .poll(() => linesOf(flagship))
+    .toEqual(["first mate", "sam@example.com", "account 1"]);
   expect(linesOf(await shown(`[data-account-row="${SECOND.id}"]`))).toEqual([
     "sam@work.example.org",
     "account 2",

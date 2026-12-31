@@ -12,7 +12,7 @@ struct PhoneReach: View {
                 Text(session.reachWords).accessibilityIdentifier("contact")
             }
             if let time = session.reachTime { Text(PhoneMessages.phoneReachSince(time: time)) }
-        }.font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary)
+        }.font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
     }
 }
 

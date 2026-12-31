@@ -43,7 +43,7 @@ export function openHomeCalls(input: {
   vault: Pick<
     AccountVault,
     "list" | "connectedSync" | "openAiVoiceAccounts" | "openAiVoiceSocket" | "openAiVoiceMiss"
-  >;
+  > & { spendingLimits: Pick<AccountVault["spendingLimits"], "refused"> };
   bindAccount(accountId: string, providerId: string): Promise<SessionBinding>;
   /** Where every call's words are kept (`callWords.ts`), and who hears they changed. */
   db: AppDatabase;
@@ -131,6 +131,7 @@ export function openHomeCalls(input: {
       key: async (accountId) =>
         (await (await runtime(accountId, OPENROUTER_PROVIDER_ID)).getAuth(OPENROUTER_PROVIDER_ID))
           ?.auth.apiKey,
+      refused: (accountId, status) => input.vault.spendingLimits.refused(accountId, status),
     },
     ...(stand.liveVoiceGrokUrl ? { grokUrl: stand.liveVoiceGrokUrl } : {}),
     ...(stand.liveVoiceQuietMs

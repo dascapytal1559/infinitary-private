@@ -11,7 +11,7 @@
   "viewHomeRestartButton": "Перезапустить на последнюю",
   "viewHomeRestartCancelled": "Перезапуск отменён. На компьютере {name} ничего не изменилось.",
   "viewHomeRestartClosed": "Infinitary закрылся до перезапуска на {commit}, поэтому ничего не установлено.",
-  "viewHomeRestartCommits": "Запущено {running} · main {main}",
+  "viewHomeRestartCommits": "Запущено {running}\u2003main {main}",
   "viewHomeRestartConfirmAway": "Это устройство можно отложить. Если через {minutes} мин работа ещё идёт, ничего не установится, а причина появится здесь.",
   "viewHomeRestartConfirmBuilds": "Сначала компьютер {name} соберёт его. Это займёт несколько минут, работа тем временем продолжается.",
   "viewHomeRestartConfirmBuilt": "Он уже собран.",

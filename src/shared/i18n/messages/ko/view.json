@@ -11,7 +11,7 @@
   "viewHomeRestartButton": "최신으로 다시 시작",
   "viewHomeRestartCancelled": "다시 시작을 취소했어요. {name}에서 바뀐 것은 없어요.",
   "viewHomeRestartClosed": "{commit} 버전으로 다시 시작하기 전에 Infinitary가 닫혀 아무것도 설치하지 않았어요.",
-  "viewHomeRestartCommits": "실행 중 {running} · main {main}",
+  "viewHomeRestartCommits": "실행 중 {running}\u2003main {main}",
   "viewHomeRestartConfirmAway": "이 기기는 내려놓아도 돼요. {minutes}분이 지나도 작업이 실행 중이면 아무것도 설치하지 않고 이유를 여기에 표시해요.",
   "viewHomeRestartConfirmBuilds": "먼저 {name}에서 빌드해요. 몇 분 걸리고, 그동안 작업은 계속돼요.",
   "viewHomeRestartConfirmBuilt": "이미 빌드되어 있어요.",

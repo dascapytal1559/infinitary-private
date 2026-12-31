@@ -80,7 +80,7 @@ extension PhoneJourney {
 
     /// The Settings button's value and the computer's row in Settings both say `words`, or neither counts an update.
     private func programUpdatesNoticed(_ words: String?) {
-        let said = words.map { NSPredicate(format: "value ENDSWITH %@", " · Live, " + $0) } ?? NSPredicate(format: "value ENDSWITH %@", " · Live")
+        let said = words.map { NSPredicate(format: "value ENDSWITH %@", "\u{2003}Live, " + $0) } ?? NSPredicate(format: "value ENDSWITH %@", "\u{2003}Live")
         XCTAssertEqual(waitForPhonePredicate(said, object: settingsButton, timeout: 20), .completed, app.debugDescription)
         openSettingsList()
         showFirstMateSide()

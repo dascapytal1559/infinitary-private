@@ -22,6 +22,7 @@ import {
   automationZoneOf,
   automationZoneWords,
 } from "@shared/automationWords";
+import { FACT_GAP } from "@shared/factGap";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { runbookName } from "@shared/runbookWords";
@@ -627,7 +628,7 @@ export function automationRuleLine(
     const [first = reason] = reason.split(/(?<=[.!?。])\s+/u);
     return { wordings: fittings(reason, first), look: true };
   }
-  const led = (schedule: string) => `${automationStateWords(rule)} · ${schedule}`;
+  const led = (schedule: string) => `${automationStateWords(rule)}${FACT_GAP}${schedule}`;
   const spec = rule.spec;
   const first =
     !rule.stopped && (spec.kind === "daily" || spec.kind === "weekly") && spec.alsoAt?.length
@@ -798,7 +799,7 @@ export function reviewFacts(
       ? { term: m.settingsAutomationRuns(), value: cost ?? eventRunsWords(listened?.every) }
       : {
           term: spec.kind === "once" ? m.settingsAutomationRuns() : m.settingsAutomationNextRuns(),
-          value: next.length === 0 ? m.settingsAutomationPassed() : next.join(" · "),
+          value: next.length === 0 ? m.settingsAutomationPassed() : next.join(FACT_GAP),
           ...(next.length > 1 ? { lines: next } : {}),
         },
     ...(spec.kind !== "event" && cost ? [{ term: m.settingsAutomationCost(), value: cost }] : []),

@@ -66,6 +66,7 @@ export type AccountActions = {
   rename: (account: AccountView, label: string) => Promise<boolean>;
   setEnabled: (account: AccountView, enabled: boolean) => Promise<boolean>;
   pin: (account: AccountView) => Promise<boolean>;
+  tryAgain: (account: AccountView) => Promise<boolean>;
   keepGoing: (account: AccountView) => Promise<boolean>;
   remove: (account: AccountView) => Promise<boolean>;
   savedReset: (account: AccountView) => Promise<unknown> | void;
@@ -92,10 +93,8 @@ export type AccountActions = {
 };
 
 export const LABEL_STYLE = {
-  fontSize: "var(--text-xs)",
+  fontSize: "var(--text-sm)",
   fontWeight: 500,
-  letterSpacing: "var(--tracking-label)",
-  textTransform: "uppercase",
   color: "var(--fg-3)",
 } as const;
 
@@ -386,6 +385,7 @@ export function AccountGroup({
               onSetEnabled={(enabled) => void edit(actions.setEnabled(account, enabled))}
               onDisconnect={() => void edit(actions.remove(account))}
               onSignIn={() => signIn(account)}
+              onTryAgain={() => void edit(actions.tryAgain(account))}
               {...(account.providerId === ANTIGRAVITY_PROVIDER_ID && !oneAccount
                 ? { onSignInAnother: () => signIn(account, { another: true }) }
                 : {})}

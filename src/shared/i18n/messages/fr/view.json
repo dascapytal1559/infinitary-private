@@ -11,7 +11,7 @@
   "viewHomeRestartButton": "Redémarrer sur la dernière version",
   "viewHomeRestartCancelled": "Redémarrage annulé. Rien n’a changé sur {name}.",
   "viewHomeRestartClosed": "Infinitary s’est fermé avant de pouvoir redémarrer sur {commit}, rien n’a donc été installé.",
-  "viewHomeRestartCommits": "En cours {running} · main {main}",
+  "viewHomeRestartCommits": "En cours {running}\u2003main {main}",
   "viewHomeRestartConfirmAway": "Vous pouvez poser cet appareil. Si du travail est encore en cours après {minutes} minutes, rien n’est installé et la raison s’affiche ici.",
   "viewHomeRestartConfirmBuilds": "{name} le compile d’abord, ce qui prend plusieurs minutes, et continue de travailler pendant ce temps.",
   "viewHomeRestartConfirmBuilt": "Il est déjà compilé.",

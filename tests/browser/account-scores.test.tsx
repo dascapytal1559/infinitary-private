@@ -75,8 +75,10 @@ const heads = () =>
   );
 
 /**
- * How many pixels of line the header's picture holds at its foot, in its first column, midway from
- * the tabs to the score's head, under that head and in its last column, and the foot of the chosen tab.
+ * How many rows of line the header's picture holds at its foot, and whether the lowest is the gray
+ * hairline or the accent: in its first column, midway from the tabs to the score's head, under that
+ * head, in its last column and under the chosen tab. The runner draws its page scaled to fit, so a
+ * row can be a line blended with the background; its hue still tells which line it is.
  */
 async function headerLine() {
   const line = document.querySelector<HTMLElement>(".fm-computer-tabs-line");
@@ -98,9 +100,11 @@ async function headerLine() {
   const foot = (x: number) => {
     const column = Math.min(canvas.width - 1, Math.floor(x - box.left));
     const rows = context.getImageData(column, canvas.height - 6, 1, 6).data;
-    const colors = [0, 1, 2, 3, 4, 5].map((row) => rows.slice(row * 4, row * 4 + 3).join());
-    const drawn = colors.filter((color) => color !== colors[0]);
-    return { thick: drawn.length, colors: new Set(drawn).size };
+    const colors = [0, 1, 2, 3, 4, 5].map((row) => [...rows.slice(row * 4, row * 4 + 3)]);
+    const drawn = colors.filter((color) => color.join() !== colors[0]?.join());
+    const lowest = drawn.at(-1) ?? [0];
+    const hued = Math.max(...lowest) - Math.min(...lowest) > 64;
+    return { thick: drawn.length, lowest: hued ? "accent" : "gray" };
   };
   const middle = (element: Element) => {
     const { left, right } = element.getBoundingClientRect();
@@ -156,13 +160,13 @@ test("each computer's rows end with the home's scores under one head, next on on
 
   // The ask: "There seems to be a double line situation just before it hits score." One hairline runs
   // the header's whole width, and the chosen tab's 2px underline covers it, so no gray shows below.
-  const hairline = { thick: 1, colors: 1 };
+  const hairline = { thick: 1, lowest: "gray" };
   expect(await headerLine()).toEqual({
     start: hairline,
     beforeScore: hairline,
     underScore: hairline,
     end: hairline,
-    chosen: { thick: 2, colors: 1 },
+    chosen: { thick: 2, lowest: "accent" },
   });
 
   // The ask: "standardize the font size of the next row and put the next label ... above the number".

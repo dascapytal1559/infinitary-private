@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import type { PressedBuildSettings } from "@shared/buildSettings";
 import { withAppDecline } from "@shared/cardDecline";
 import {
   CARD_OBSERVATION_NOTE_MAX,
@@ -57,6 +58,8 @@ export type CardInteractionEvidence = {
   carried?: ChoiceCarriedRecord;
   /** The setting and repository behind an automatic choice (`source` `host`). */
   automatic?: CardObservationPayload<"action">["automatic"];
+  /** The settings the captain's own press set for the builds the approval files (`build-menu.md`). */
+  buildSettings?: PressedBuildSettings;
 };
 
 /** Why an offer came to exist, as its observation says. */
@@ -348,6 +351,7 @@ export class CardEvidence {
         ...(evidence?.carried ? { carried: evidence.carried } : {}),
         ...(evidence?.automatic ? { automatic: evidence.automatic } : {}),
         ...(input.gotIt ? { gotIt: input.gotIt } : {}),
+        ...(evidence?.buildSettings ? { buildSettings: evidence.buildSettings } : {}),
       },
     });
     return kept ? id : undefined;

@@ -1,3 +1,4 @@
+import { FACT_GAP } from "@shared/factGap";
 import { formatDate, formatDateTime, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { AccountView } from "../../../shared/accounts";
@@ -138,7 +139,7 @@ export function creditsLine(
           refresh: m.settingsSubscriptionsRefresh(),
         })
       : m.settingsSubscriptionsCreditsKeepsGoing();
-  return `${fact} · ${after}`;
+  return `${fact}${FACT_GAP}${after}`;
 }
 
 export function savedResetsLine(provider: string, savedResets: QuotaSavedResetsView | undefined) {
@@ -151,7 +152,7 @@ export function savedResetsLine(provider: string, savedResets: QuotaSavedResetsV
     savedResets.available === 1
       ? m.settingsSubscriptionsResetExpires({ date })
       : m.settingsSubscriptionsResetFirstExpires({ date });
-  return `${count} · ${expiry}`;
+  return `${count}${FACT_GAP}${expiry}`;
 }
 
 export function savedResetPreview(row: QuotaProviderView) {

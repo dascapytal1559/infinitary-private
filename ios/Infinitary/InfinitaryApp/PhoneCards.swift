@@ -587,7 +587,7 @@ struct PhoneCards<Content: View>: View {
                         .frame(maxWidth: undoInPill ? max(0, messageContext.pillRoom(call: session.call.onAnywhere) - 2 * (44 + PhoneTheme.space2)) : nil)
                 } else if let words = deck.notSent {
                     // INF-11143: a held choice that was not sent says why, in the count's place, for the length of a hold.
-                    Text(words).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(words).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted).lineLimit(1).minimumScaleFactor(0.8)
                         .frame(maxWidth: notSentInPill ? messageContext.pillRoom(call: session.call.onAnywhere) : nil)
                         .frame(minHeight: 44).accessibilityIdentifier("swipe-not-sent")
                 } else {
@@ -629,7 +629,8 @@ struct PhoneCards<Content: View>: View {
                             }
                         }
                     }
-                        .font(PhoneFont.micro).fontWeight(.medium)
+                        // Digits of one width: Space Grotesk's own differ, so the pill beside the message box would move as the count changes.
+                        .font(PhoneFont.caption.monospacedDigit()).fontWeight(.medium)
                         .foregroundStyle(PhoneTheme.accent)
                         .padding(.horizontal, PhoneTheme.space2).padding(.vertical, 3)
                         .background(PhoneTheme.accentDim, in: RoundedRectangle(cornerRadius: 6, style: .continuous))

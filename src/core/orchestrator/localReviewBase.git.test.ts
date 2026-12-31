@@ -191,7 +191,7 @@ async function read(crew: Awaited<ReturnType<typeof home>>, there?: PlacedCopies
 }
 
 const OWN = {
-  lines: "+2 added · −0 deleted",
+  lines: "+2 added\u2003−0 deleted",
   settingsNotice: false,
   reviewed: ["titles.ts"],
   reviewLines: { added: 2, deleted: 0 },
@@ -241,7 +241,7 @@ it("still counts a pull request's change from origin's main, which it merges int
   othersWork();
   taskWork("main");
   expect(await readings(dir, "direct-pr")).toMatchObject({
-    lines: "+6 added · −0 deleted",
+    lines: "+6 added\u2003−0 deleted",
     settingsNotice: true,
     reviewed: [".infinitary/settings.json", "readings.csv", "titles.ts"],
     asked: [[".infinitary/settings.json", "readings.csv", "titles.ts"]],
@@ -348,7 +348,7 @@ async function macMini(
 }
 
 const OWN_THERE = {
-  lines: "+3 added · −0 deleted",
+  lines: "+3 added\u2003−0 deleted",
   settingsNotice: false,
   reviewed: ["more.ts", "titles.ts"],
   reviewLines: { added: 3, deleted: 0 },
@@ -380,7 +380,7 @@ it("counts a change started on another computer from origin's main while the loc
   await mini.start();
   mini.goOn();
   expect(await mini.read()).toMatchObject({
-    lines: "+1 added · −0 deleted",
+    lines: "+1 added\u2003−0 deleted",
     settingsNotice: false,
     reviewed: ["more.ts"],
     asked: [["more.ts"]],
@@ -399,5 +399,8 @@ it("still reads a moved change on a computer whose version cannot take the local
     [...CONTRACT_CHANGES.names].filter((name) => name !== "local-review-base"),
   );
   await mini.move();
-  expect(await mini.read()).toMatchObject({ lines: "+6 added · −0 deleted", settingsNotice: true });
+  expect(await mini.read()).toMatchObject({
+    lines: "+6 added\u2003−0 deleted",
+    settingsNotice: true,
+  });
 });

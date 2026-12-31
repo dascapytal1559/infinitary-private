@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type TaskStatusInput, taskStatusOf } from "./taskPresentation";
 import {
   recordAttentionWaits,
+  recordRowWaits,
   recordWaitLines,
   type TaskWait,
   taskWaitStatus,
@@ -67,7 +68,7 @@ describe("recorded task wait presentation", () => {
   it("says when background work with no check-back started", () => {
     const started = Date.parse("2026-11-01T07:51:00Z");
     const job: TaskWait = { id: "job", kind: "job", label: "Background work", since: started };
-    expect(taskWaitText(job, now, true, "UTC")).toBe("Background work · running since 7:51 AM UTC");
+    expect(taskWaitText(job, now, true, "UTC")).toBe("Background work, running since 7:51 AM UTC");
     const owned: TaskWait = {
       ...job,
       next: { kind: "check-back", at: now + 60000 },
@@ -117,7 +118,7 @@ describe("recorded task wait presentation", () => {
     };
     expect(recordAttentionWaits(input)).toEqual([]);
     expect(taskWaitStatus(input, taskStatusOf(input), now).reason).toContain(
-      "Website build · check-back",
+      "Website build\u2003check-back",
     );
     const away = {
       ...taskStatusOf(input),
@@ -125,7 +126,7 @@ describe("recorded task wait presentation", () => {
       reason: "Mac mini is out of reach",
     };
     expect(taskWaitStatus(input, away, now).reason).toContain(away.reason);
-    expect(taskWaitStatus(input, away, now).reason).toContain("Website build · check-back");
+    expect(taskWaitStatus(input, away, now).reason).toContain("Website build\u2003check-back");
     const access = {
       ...input,
       workPosture: {
@@ -161,7 +162,7 @@ it("keeps each decision wait in its current owner without losing its recorded ti
   };
   expect(recordAttentionWaits(ready)).toEqual([]);
   expect(taskWaitStatus(ready, taskStatusOf(ready), now).reason).toContain(
-    "Waiting for your merge · wait recorded",
+    "Waiting for your merge\u2003wait recorded",
   );
   const paused = {
     ...task,
@@ -282,4 +283,31 @@ describe("the record's Waits on row", () => {
     };
     expect(recordAttentionWaits(started)).toEqual([dropped]);
   });
+});
+
+// The captain, 2026-12-29: a saved plan is reopened, not started. Its status says so once, and
+// what the plan itself waits on stays in the record's Waits on row.
+it("says a saved plan waits to be reopened in its status alone", () => {
+  const dependency: TaskWait = { id: "dependency:a", kind: "dependency", label: "WEB-41" };
+  const saved = {
+    ...task,
+    status: "active" as const,
+    activity: "idle" as const,
+    backlogSince: now - 60000,
+    savedPlan: true as const,
+    workPosture: { state: "idle" as const, reason: "dependency" as const },
+    blockedBy: ["WEB-41"],
+    waits: [
+      dependency,
+      { id: "backlog", kind: "backlog" as const, label: "Saved until you reopen the plan" },
+    ],
+  };
+  expect(recordRowWaits(saved)).toEqual([dependency]);
+  expect(recordAttentionWaits(saved)).toEqual([]);
+  expect(recordAttentionWaits({ ...saved, blockedBy: [], waits: saved.waits.slice(1) })).toEqual(
+    [],
+  );
+  expect(taskWaitStatus(saved, taskStatusOf(saved), now).reason).toBe(
+    "Saved until you reopen the plan",
+  );
 });

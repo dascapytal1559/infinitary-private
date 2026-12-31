@@ -57,9 +57,9 @@ import { onDevice, useDeviceSignInsSave } from "./useDeviceSignIns";
  */
 
 const LINE_STYLE = { fontSize: "var(--text-sm)", color: "var(--fg-2)" } as const;
-const MONO_NOTE_STYLE = {
-  fontFamily: "var(--font-mono)",
-  fontSize: "var(--text-xs)",
+const WAY_NOTE_STYLE = {
+  fontFamily: "var(--font-ui)",
+  fontSize: "var(--text-sm)",
   color: "var(--fg-3)",
 } as const;
 
@@ -69,7 +69,7 @@ export function OutOfReachNote({ device }: { device: DeviceSignIns }) {
   if (note === null) return null;
   return (
     <div
-      style={MONO_NOTE_STYLE}
+      style={WAY_NOTE_STYLE}
       data-device-out-of-reach={device.reach === "connecting" ? "connecting" : ""}
     >
       {note}
@@ -123,6 +123,12 @@ function computerEdits(deviceId: string, save: DevicesSave) {
         () => accounts.pin(providerId, pinned, deviceId),
         ACCOUNT_DRAWS.pin(providerId, pinned),
         rowAt(id, "pin"),
+      ),
+    tryAgain: (id: string) =>
+      edit(
+        () => accounts.tryAgain(id, deviceId),
+        ACCOUNT_DRAWS.tryAgain(id),
+        rowAt(id, "try-again"),
       ),
     keepGoing: (id: string, on: boolean) =>
       edit(
@@ -209,6 +215,7 @@ function computerActions(
     rename: (account, label) => edits.rename(account.id, label),
     setEnabled: (account, enabled) => edits.setEnabled(account.id, enabled),
     pin: (account) => edits.pin(account.providerId, account.id, account.pinned ? null : account.id),
+    tryAgain: (account) => edits.tryAgain(account.id),
     keepGoing: (account) => edits.keepGoing(account.id, !account.keepGoingOnCredits),
     remove: (account) => edits.remove(account.id),
     savedReset: (account) => applySavedReset(deviceId, account.id),

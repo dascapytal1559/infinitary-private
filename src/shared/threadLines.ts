@@ -4,6 +4,7 @@
  */
 
 import type { CardMessage, RevisionTarget } from "./cards.ts";
+import { FACT_GAP } from "./factGap";
 import { formatNumber, listSeparators } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { type Said, said, wordedLine } from "./i18n/said.ts";
@@ -110,7 +111,9 @@ export function revisionLineParts(line: RevisionLine, all = false): RevisionLine
   const [before = "", after = ""] = sentence.split(hole);
   const between = listSeparators(items.length);
   const gone =
-    revision.removed > 0 ? ` · ${m.cardRevisedPartsRemoved({ count: revision.removed })}` : "";
+    revision.removed > 0
+      ? `${FACT_GAP}${m.cardRevisedPartsRemoved({ count: revision.removed })}`
+      : "";
   const words = (text: string): RevisionLinePart[] => (text ? [{ kind: "words", text }] : []);
   return [
     ...words(before + (between[0] ?? "")),

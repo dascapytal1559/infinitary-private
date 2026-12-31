@@ -16,7 +16,7 @@ public struct PhoneRestartToLatest: Decodable, Equatable, Sendable {
         self.running = running; self.main = main; self.ahead = ahead; self.run = run
     }
 
-    /// "Running 52f3d14 · main 8e7c3ae", as the captain approved the row's second line.
+    /// "Running 52f3d14\u{2003}main 8e7c3ae", as the captain approved the row's second line.
     public var commits: String {
         PhoneMessages.viewHomeRestartCommits(main: Self.short(main ?? running), running: Self.short(running))
     }

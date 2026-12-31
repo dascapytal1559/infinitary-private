@@ -149,11 +149,11 @@ export function DirectionInspector({
               <summary>{m.knowledgePanelDetails()}</summary>
               <Block title={m.knowledgePanelAppliesTo()}>
                 <p>{directionScopeName(note)}</p>
-                <p className="fm-kb-count">{note.scope}</p>
+                <p className="fm-kb-id">{note.scope}</p>
               </Block>
               <Block title={m.knowledgePanelRecordedOrigin()}>
                 <p>{directionOrigin(note.origin)}</p>
-                <p className="fm-kb-count">{note.origin}</p>
+                <p className="fm-kb-id">{note.origin}</p>
               </Block>
               <Block title={m.knowledgePanelHeardTitle()}>
                 <p data-knowledge-direction-heard={note.heard?.from ?? "none"}>
@@ -175,7 +175,7 @@ export function DirectionInspector({
                 })}
               </p>
             </details>
-            <p className="fm-kb-count">{`d:${note.id}`}</p>
+            <p className="fm-kb-id">{`d:${note.id}`}</p>
           </>
         ) : (
           <>

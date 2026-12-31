@@ -25,7 +25,7 @@ struct PhoneRestartToLatestTests {
         let answer = try JSONDecoder().decode(PhoneRestartToLatest.OfferAnswer.self, from: Data(json.utf8))
         #expect(answer.offer?.asked == ["offer": "offer-1", "target": Self.main, "running": Self.running])
         #expect(answer.home.offersRestart)
-        #expect(answer.home.status(name: "Mac mini", checks: true, now: Self.now) == "Running 52f3d14 · main 8e7c3ae")
+        #expect(answer.home.status(name: "Mac mini", checks: true, now: Self.now) == "Running 52f3d14\u{2003}main 8e7c3ae")
     }
 
     /// Main at the running commit, or a restart under way, offers nothing to press; an install that is ready is never

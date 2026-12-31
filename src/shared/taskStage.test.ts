@@ -151,10 +151,10 @@ it.each<[string, string[], string, Partial<TaskView>?, string?]>([
 
 it("a record's pill names the stage before the status, and one word once", () => {
   const words = (row: Partial<TaskStatusInput>) => taskPillWords(read(row));
-  expect(words(running)).toBe("Build · Working");
-  expect(words({ workStage: "plan", waitingCardId: "c" })).toBe("Plan · Waiting on you");
-  expect(words({ workStage: "check" })).toBe("Check · Idle");
-  expect(words({ status: "done" })).toBe("Shipped · Done");
+  expect(words(running)).toBe("Build\u2003Working");
+  expect(words({ workStage: "plan", waitingCardId: "c" })).toBe("Plan\u2003Waiting on you");
+  expect(words({ workStage: "check" })).toBe("Check\u2003Idle");
+  expect(words({ status: "done" })).toBe("Shipped\u2003Done");
   expect(words(backlog)).toBe("In backlog");
   expect(words({ ...unstarted, workStage: "start" })).toBe("Waiting to start");
   expect(words({ status: "dropped" })).toBe("Dropped");

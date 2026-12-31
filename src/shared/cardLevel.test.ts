@@ -66,6 +66,8 @@ const HIGH_APP_CARDS = [
   "card-stall-t1",
   "card-next-move-t1",
   "card-last-part-t1",
+  "card-sandbox-t1",
+  "cloud-ask-tides",
   "card-secrets-use-t1-0",
   "card-secrets-ask-t1",
   "card-secrets-bring-t1",

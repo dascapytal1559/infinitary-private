@@ -45,7 +45,7 @@ it("lists cards holding any typed word, those holding more first, across title, 
   expect(cardSearchRows(shell, "app-37 OFFLINE client crewmate", facts)[0]).toEqual({
     cardId: "shown",
     label: "Review offline sync before release",
-    context: "Desktop client · APP-37 · Shown",
+    context: "Desktop client\u2003APP-37\u2003Shown",
     refusal: null,
     brings: "shown",
     release: false,
@@ -86,7 +86,7 @@ it("says Updated for an unread card the captain has seen before, and New for one
   expect(rows.slice(1, 4).map(({ cardId, context, unread }) => [cardId, context, unread])).toEqual([
     ["new", "New", { kind: "new", word: "New" }],
     ["read", "Shown", undefined],
-    ["revised", "APP-9 · Updated", { kind: "updated", word: "Updated" }],
+    ["revised", "APP-9\u2003Updated", { kind: "updated", word: "Updated" }],
   ]);
 });
 
@@ -224,7 +224,7 @@ it("lists a plan card away for its critique after the stack's cards, and no othe
     ["new-aside", "Put aside"],
     ["old-aside", "Put aside"],
     ["held", "Other project"],
-    ["plan", "Harbor · HAR-4 · Away for its critique"],
+    ["plan", "Harbor\u2003HAR-4\u2003Away for its critique"],
   ]);
   // Choosing it releases its hold through the bring forward request.
   expect(rows.at(-1)).toMatchObject({ refusal: null, brings: "plan", release: true });

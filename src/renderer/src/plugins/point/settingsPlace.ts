@@ -1,5 +1,6 @@
 import type { ThisMac } from "@shared/devices";
 import type { SettingsShow } from "@shared/settingsShow";
+import type { EntryFrom } from "../../app/stack";
 import { showsSection } from "../../devices/viewWords";
 import { landingOf } from "../../settings/settingsLanding";
 import { pluginHost } from "../host";
@@ -39,8 +40,10 @@ export function beginPointing(): () => boolean {
   return () => mine === latestPointing;
 }
 
-export function settingsPlaceState(place: SettingsShow) {
+/** The write that opens Settings at `place`; leaving it returns to `settingsFrom`'s entry while it is up. */
+export function settingsPlaceState(place: SettingsShow, settingsFrom?: EntryFrom) {
   return {
+    ...(settingsFrom ? { settingsFrom } : {}),
     view: "settings" as const,
     settingsSection: place.section,
     settingsItem: place.item === undefined ? null : { section: place.section, item: place.item },

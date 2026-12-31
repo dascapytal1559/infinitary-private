@@ -11,7 +11,7 @@
   "viewHomeRestartButton": "إعادة التشغيل إلى الأحدث",
   "viewHomeRestartCancelled": "أُلغيت إعادة التشغيل. لم يتغير شيء على {name}.",
   "viewHomeRestartClosed": "أُغلق Infinitary قبل أن يعيد التشغيل إلى {commit}، لذا لم يُثبَّت شيء.",
-  "viewHomeRestartCommits": "قيد التشغيل {running} · main {main}",
+  "viewHomeRestartCommits": "قيد التشغيل {running}\u2003main {main}",
   "viewHomeRestartConfirmAway": "يمكنك ترك هذا الجهاز جانبًا. إذا ظل هناك عمل جارٍ بعد {minutes} د، فلن يُثبَّت شيء وسيظهر السبب هنا.",
   "viewHomeRestartConfirmBuilds": "يبنيه {name} أولًا، ويستغرق ذلك عدة دقائق، ويواصل العمل في هذه الأثناء.",
   "viewHomeRestartConfirmBuilt": "بناؤه جاهز بالفعل.",

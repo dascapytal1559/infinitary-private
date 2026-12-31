@@ -57,8 +57,8 @@ it("draws a feature's before and after pictures with their captions, and nothing
   const shown = renderToStaticMarkup(
     <FeaturePictures id="project-suns" name="Project suns" pictures={pictures} />,
   );
-  expect(shown).toContain('src="/b.png" alt="Project suns · Before"');
-  expect(shown).toContain('src="/a.png" alt="Project suns · After"');
+  expect(shown).toContain('src="/b.png" alt="Project suns\u2003Before"');
+  expect(shown).toContain('src="/a.png" alt="Project suns\u2003After"');
   expect(
     renderToStaticMarkup(
       <FeaturePictures id="crew-motion" name="Crew motion" pictures={pictures} />,

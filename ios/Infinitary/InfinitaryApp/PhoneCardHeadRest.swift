@@ -21,7 +21,7 @@ extension PhoneCardPane {
             if let line = revised ?? (models.writer == nil ? nil : written) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     if let writer = models.writer {
-                        Text(writer).font(PhoneFont.micro).textCase(.uppercase)
+                        Text(writer).font(PhoneFont.caption)
                             .padding(.horizontal, 4)
                             .overlay { RoundedRectangle(cornerRadius: 4).strokeBorder(PhoneTheme.line) }
                             .accessibilityIdentifier("card-writer")

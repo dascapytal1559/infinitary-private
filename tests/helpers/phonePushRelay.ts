@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import type { PhonePushTarget } from "@shared/phonePush";
 import { letterBox } from "../../src/core/phoneLetters";
+import { claimedPort } from "./claimedPort.ts";
 
 /** The relay's own words on each card push (docs/phone-push.md), which a push the phone does not open keeps. */
 const RELAY_WORDS = "A card is ready";
@@ -153,8 +153,9 @@ export async function startPhonePushRelay(
       if (!response.headersSent) response.writeHead(400).end();
     }
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1/push`;
+  const port = await claimedPort();
+  await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
+  const url = `http://127.0.0.1:${port}/v1/push`;
   return {
     /** Where the home posts each sealed card; the phone asks for its grant beside it. */
     url,

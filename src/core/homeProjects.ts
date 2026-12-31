@@ -1,5 +1,6 @@
 import type { FmEvent } from "@shared/events";
 import { saidLine } from "@shared/i18n/said";
+import type { BatchNames } from "./batches/batchNames";
 import type { CoreEventSink } from "./events";
 import type { KnowledgeService } from "./knowledge/knowledgeService";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
@@ -42,6 +43,7 @@ export function startHomeProjects({
   store,
   signedInAs,
   started,
+  batchNames,
 }: {
   repos: RepoRegistry;
   tasks: TaskService;
@@ -71,6 +73,7 @@ export function startHomeProjects({
     projectGroups: ProjectGroups;
     ownersChanged: () => void;
   }) => void;
+  batchNames: Pick<BatchNames, "prepare">;
 }) {
   const projectContributions = new ProjectContributions({
     repos,
@@ -161,6 +164,7 @@ export function startHomeProjects({
   });
   const projectChanges = new ProjectChanges({
     repos,
+    batchNames,
     devices,
     joining: (move) =>
       moveImpact(move, {

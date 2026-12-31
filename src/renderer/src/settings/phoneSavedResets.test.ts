@@ -63,7 +63,7 @@ describe("saved Codex resets in phone Intelligence", () => {
       })),
     });
     expect(home?.resets).toMatchObject({
-      line: "2 saved resets · first expires Jan 14",
+      line: "2 saved resets\u2003first expires Jan 14",
       computer: "Studio",
       items: [
         { name: "Weekly reset", expiry: expect.stringContaining("Jan 14") },

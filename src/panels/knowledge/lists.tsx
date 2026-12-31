@@ -3,7 +3,7 @@ import type {
   PanelKnowledgeDirections,
   PanelKnowledgeFindings,
 } from "@infinitary/contracts";
-import { Button, focusWithRing } from "@infinitary/ui";
+import { Button, FACT_GAP, focusWithRing } from "@infinitary/ui";
 import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useRef } from "react";
 import * as m from "./messages.generated";
 import type { Filter, Selection } from "./place";
@@ -294,7 +294,9 @@ export function FindingList({
                 </span>
                 <span className="fm-kb-row-detail">
                   {m.knowledgePanelSourceCount({ count: row.sources })}
-                  {row.checks > 0 ? ` · ${m.knowledgePanelCheckCount({ count: row.checks })}` : ""}
+                  {row.checks > 0
+                    ? `${FACT_GAP}${m.knowledgePanelCheckCount({ count: row.checks })}`
+                    : ""}
                 </span>
               </span>
             </div>

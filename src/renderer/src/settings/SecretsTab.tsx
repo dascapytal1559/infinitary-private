@@ -1,4 +1,5 @@
 import { hereAs } from "@shared/deviceNames";
+import { FACT_GAP } from "@shared/factGap";
 import { formatDate, formatList, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { needsReference, secretName } from "@shared/secretNames";
@@ -55,8 +56,10 @@ import {
 import { NeverPasswordRow } from "./NeverPasswordRow";
 import { PolicyLockedLine, useManagedPolicy } from "./policyLock";
 import { alwaysAddRefusal, CrewUseChoice } from "./SecretCrewUse";
+import { ProjectYeses, projectYesesOf } from "./SecretProjectYeses";
 import { SecretQuestion, useKeptQuestion } from "./SecretQuestion";
 import { History, historySummary } from "./SecretsHistory";
+import { dayOf } from "./secretDays";
 import { startSecretsMove } from "./secretsMove";
 import {
   type Act,
@@ -67,7 +70,6 @@ import {
   answeringOf,
   CONFIRM,
   cannotConfirmNote,
-  dayOf,
   KEEP,
   notInViews,
   useThere,
@@ -602,7 +604,7 @@ function SecretsPage() {
           <div hidden={managing} className="fm-secrets-collection">
             <SectionLabel>
               {SECRETS_WORDS.protected}
-              {!problem && <> · {all.length}</>}
+              {!problem && <>{`${FACT_GAP}${all.length}`}</>}
             </SectionLabel>
             {!problem && (
               <p className="fm-secrets-muted">
@@ -844,10 +846,14 @@ function SecretRow({
         : entry.lastCopied
           ? lastCopyStatus(entry.lastRequest, latestCopy)
           : SECRETS_WORDS.used(dayOf(entry.lastRequest), entry.lastTask);
-  const status =
-    !view.alwaysOff && (view.alwaysAllowed ?? []).includes(entry.ref)
+  const projects = projectYesesOf(view, entry.ref).length;
+  const status = view.alwaysOff
+    ? usage
+    : (view.alwaysAllowed ?? []).includes(entry.ref)
       ? m.settingsSecretsAlwaysStatus({ status: usage })
-      : usage;
+      : projects > 0
+        ? m.settingsSecretsProjectsStatus({ count: projects, status: usage })
+        : usage;
   return (
     <li className="fm-secrets-key" data-secret-row={entry.ref}>
       <details
@@ -877,14 +883,17 @@ function SecretRow({
           ) : entry.kept && entry.consumer ? (
             <KeptForConnection consumer={entry.consumer} />
           ) : entry.kept ? (
-            <Kept
-              forProgram={entry.forProgram === true}
-              copy={
-                entry.forProgram ? (
-                  <CopyValue entry={entry} view={view} act={act} busy={asking.busy} />
-                ) : null
-              }
-            />
+            <>
+              <ProjectYeses entry={entry} asking={asking} act={act} />
+              <Kept
+                forProgram={entry.forProgram === true}
+                copy={
+                  entry.forProgram ? (
+                    <CopyValue entry={entry} view={view} act={act} busy={asking.busy} />
+                  ) : null
+                }
+              />
+            </>
           ) : (
             <OwnSecret
               entry={entry}
@@ -893,6 +902,7 @@ function SecretRow({
               entryNote={entryNote}
               onReplace={onReplace}
               rules={rules}
+              projects={<ProjectYeses entry={entry} asking={asking} act={act} />}
               copy={<CopyValue entry={entry} view={view} act={act} busy={asking.busy} />}
             />
           )}
@@ -946,6 +956,7 @@ function OwnSecret({
   entryNote,
   onReplace,
   rules,
+  projects,
   copy,
 }: {
   entry: Entry;
@@ -954,6 +965,7 @@ function OwnSecret({
   entryNote: string | undefined;
   onReplace: (trigger: HTMLButtonElement) => void;
   rules: SecretsView["rules"];
+  projects: React.ReactNode;
   copy: React.ReactNode;
 }) {
   const { view, busy } = asking;
@@ -975,6 +987,7 @@ function OwnSecret({
       ) : (
         !question && view.alwaysAllowed !== undefined && <CrewUse entry={entry} asking={asking} />
       )}
+      {projects}
       {question ? (
         <SecretQuestion question={question} {...answeringOf(asking)} onAnswer={asking.answer} />
       ) : (
@@ -1082,21 +1095,30 @@ function Kept({ forProgram, copy }: { forProgram: boolean; copy: React.ReactNode
   );
 }
 
-/** What each app service's kept entry says, and where in Settings → Intelligence it is managed. */
-const KEPT_FOR: Record<SecretConsumer, { note: () => string; open: () => void }> = {
+/** What each app service's kept entry says, and where in Settings it is managed. */
+const KEPT_FOR: Record<
+  SecretConsumer,
+  { note: () => string; open: () => void; where?: () => string }
+> = {
   "usage-report": { note: m.settingsSecretsKeptUsageReport, open: openUsageConnection },
   "web-search": { note: m.settingsSecretsKeptWebSearch, open: openWebSearchServices },
   "decision-models": { note: m.settingsSecretsKeptDecisionModels, open: openDecisionModels },
   "live-voice": { note: m.settingsSecretsKeptLiveVoice, open: openLiveVoiceKey },
   "phone-push": { note: m.settingsSecretsKeptPushKey, open: openPhonePushKey },
   "custom-api": { note: m.settingsSecretsKeptCustomApi, open: openCustomApis },
+  "cloud-sandboxes": {
+    note: m.settingsSecretsKeptCloud,
+    open: openIntegrations,
+    where: m.settingsSecretsManageInIntegrations,
+  },
 };
 
 /**
  * A reporting connection's header, a search service's key, a decision
- * model's key or a custom API's key given from Secrets (docs/secrets.md,
- * "App sign-ins"): saving the connection, adding the service, turning the
- * model on with its key in Settings → Intelligence or pressing Allow on the
+ * model's key, a custom API's key or a cloud provider's key given from Secrets
+ * (docs/secrets.md, "App sign-ins"): saving the connection, adding the
+ * service, turning the model on with its key in Settings → Intelligence,
+ * connecting the account in Settings → Integrations or pressing Allow on the
  * give's card was the consent, and it is changed or removed there.
  */
 function KeptForConnection({ consumer }: { consumer: SecretConsumer }) {
@@ -1106,7 +1128,7 @@ function KeptForConnection({ consumer }: { consumer: SecretConsumer }) {
       <p className="fm-secrets-kept-note">{kept.note()}</p>
       <div className="fm-secrets-actions">
         <Button variant="secondary" onClick={kept.open}>
-          {m.settingsSecretsManageInIntelligence()}
+          {(kept.where ?? m.settingsSecretsManageInIntelligence)()}
         </Button>
       </div>
     </div>

@@ -1,5 +1,5 @@
 export interface StatusDotProps {
-  /** Disc: ok, busy, captain. Ring: idle, ring. Hollow diamond: warn. Filled diamond: danger. ok = signed in with a reading · ring = signed in, nothing read · warn = stale · danger = sign in again · idle = paused · busy = work in flight on this row · captain = the captain's own hold on this row. */
+  /** Disc: ok, busy, captain. Ring: idle, ring. Hollow diamond: warn. Filled diamond: danger. ok = signed in with a reading ring = signed in, nothing read warn = stale danger = sign in again idle = paused busy = work in flight on this row captain = the captain's own hold on this row. */
   tone?: "ok" | "ring" | "warn" | "danger" | "idle" | "busy" | "captain";
   /** Accessible name and tooltip, e.g. "signed in". Always pass it - the dot carries no text. */
   label: string;

@@ -57,6 +57,9 @@ export const REVERSE_MIGRATION_102 =
 export const REVERSE_MIGRATION_68 = `${REVERSE_MIGRATION_102}ALTER TABLE captain_asks DROP COLUMN reply;\n`;
 /** INF-1288's conversation associations, removed before a pre-sessions schema comparison. */
 export const REVERSE_TASK_SESSIONS = "DROP TABLE task_sessions;\n";
+/** Cloud sandboxes' accounts, yeses and spending, undone: its three tables. */
+export const REVERSE_CLOUD_SANDBOXES =
+  "DROP TABLE cloud_connections; DROP TABLE cloud_yes; DROP TABLE cloud_spending;\n";
 /** INF-1296 piece 2's relationship rows, undone: each name back into its shape field. */
 export const REVERSE_TASK_REFERENCES = [
   ["basis", "basis"],
@@ -166,8 +169,10 @@ const REVERSE_FORK_TABLES =
   "DROP TABLE IF EXISTS computer_readings; DROP TABLE IF EXISTS call_words; DROP TABLE IF EXISTS call_sounds;\n";
 /** The unread column of a card's old wait for work (docs/saved-data-compatibility.md, "A card's old wait for work"; the newest column), undone with the fork's tables: its one column. */
 const REVERSE_CARD_WAITS = `${REVERSE_FORK_TABLES}ALTER TABLE cards DROP COLUMN waits_for_json;\n`;
-/** The switch Preview in posts and chats (docs/saved-data/card-link-preview.md; the newest table), undone: its one table. */
-const REVERSE_CARD_LINK_PREVIEW = "DROP TABLE IF EXISTS card_link_preview_switch;\n";
+/** The links to shared copies (docs/saved-data/shared-copies.md; the newest table), undone: its one table, with its index. */
+const REVERSE_SHARED_COPIES = "DROP TABLE IF EXISTS shared_copies;\n";
+/** The switch Preview in posts and chats (docs/saved-data/card-link-preview.md), undone with the newer table: its one table. */
+const REVERSE_CARD_LINK_PREVIEW = `${REVERSE_SHARED_COPIES}DROP TABLE IF EXISTS card_link_preview_switch;\n`;
 /** What came in from shared cards' links (docs/saved-data-compatibility.md, "Card links"), undone with the newer column and table: its three tables, with their indexes. */
 const REVERSE_CARD_LINK_INPUT =
   REVERSE_CARD_WAITS +
@@ -264,8 +269,10 @@ export const REVERSE_MIGRATION_66 = `${REVERSE_USAGE_REQUEST_FACTS}
 `;
 /** Migration 65's live attachment, undone: the `cards` column. */
 export const REVERSE_MIGRATION_65 = "ALTER TABLE cards DROP COLUMN attachment_json;\n";
-/** A project's batch branch name (docs/saved-data/project-batch-branch.md), the newest project column, undone first. */
-export const REVERSE_PROJECT_BATCH_BRANCH = "ALTER TABLE repos DROP COLUMN batch_branch;\n";
+/** A project's batch branch names on their way in and out (docs/saved-data/project-batch-names.md), the newest project column, undone first. */
+export const REVERSE_PROJECT_BATCH_NAMES = "ALTER TABLE repos DROP COLUMN batch_names_json;\n";
+/** A project's batch branch name (docs/saved-data/project-batch-branch.md), undone after the names that wait and leave. */
+export const REVERSE_PROJECT_BATCH_BRANCH = `${REVERSE_PROJECT_BATCH_NAMES}ALTER TABLE repos DROP COLUMN batch_branch;\n`;
 /** What a project's crew commands run in (docs/saved-data/project-runs-in.md), undone after the later batch branch name. */
 export const REVERSE_PROJECT_RUNS_IN = `${REVERSE_PROJECT_BATCH_BRANCH}ALTER TABLE repos DROP COLUMN runs_in;\n`;
 /** Whether a repository leaves merge notes (docs/card-authoring.md, "Merge notes turned off"), undone after the later Runs in. */

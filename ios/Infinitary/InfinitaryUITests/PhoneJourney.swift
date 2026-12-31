@@ -205,7 +205,7 @@ import XCTest
         chromeBackOnPhone(in: app)
         let settings = settingsButton
         XCTAssertTrue(settings.waitForPresence(timeout: 10), app.debugDescription)
-        let shown = (settings.value as? String)?.components(separatedBy: " · ").first ?? ""
+        let shown = (settings.value as? String)?.components(separatedBy: "\u{2003}").first ?? ""
         XCTAssertFalse(shown.isEmpty, "The Settings button names the computer shown: \(settings.value ?? "")")
         openSettingsList(repeatDiscarded: repeatDiscarded)
         showFirstMateSide()
@@ -247,7 +247,7 @@ import XCTest
                        .completed, message())
     }
 
-    /// INF-2820 piece 2: Settings at the bar's left says the computer shown and its reach, "<computer> · <reach>", since
+    /// INF-2820 piece 2: Settings at the bar's left says the computer shown and its reach, "<computer>  <reach>", since
     /// Filter took the computer button's place.
     var settingsButton: XCUIElement { app.buttons["phone-settings"] }
 
@@ -267,7 +267,7 @@ import XCTest
             return
         }
         // While a program the crew runs has an update, the value counts it after the reach.
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value ENDSWITH %@ OR value CONTAINS %@", " · " + words, " · " + words + ", "),
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value ENDSWITH %@ OR value CONTAINS %@", "\u{2003}" + words, "\u{2003}" + words + ", "),
                                              object: button, timeout: timeout), .completed, app.debugDescription)
         if words == "Live" { XCTAssertFalse(line.exists, "Live, no line under the bar repeats it") }
     }

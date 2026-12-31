@@ -1,7 +1,6 @@
 import type { HostBrowserBox } from "@core/host";
 import type { TaskBrowserField, TaskBrowserFieldKind } from "@shared/taskBrowser";
 import type { ProtocolPage, ProtocolState } from "./pageProtocol";
-import { endedBy } from "./pageStill";
 
 /**
  * The page's focused editable field (docs/task-browser.md, "Pictures for a
@@ -84,7 +83,16 @@ export async function focusedField(
 ): Promise<TaskBrowserField | null> {
   const stopped = "stopped on a dialog"; // i18n-exempt: a refusal the picture's sender drops unread
   if (state.dialogs.size > 0) throw new Error(stopped);
-  return endedBy(state.fieldReadings, stopped, () => readFocus(page, state, boxOf));
+  let end = (): void => undefined;
+  const dialogOpened = new Promise<never>((_resolve, reject) => {
+    end = () => reject(new Error(stopped));
+  });
+  state.fieldReadings.add(end);
+  try {
+    return await Promise.race([readFocus(page, state, boxOf), dialogOpened]);
+  } finally {
+    state.fieldReadings.delete(end);
+  }
 }
 
 async function readFocus(

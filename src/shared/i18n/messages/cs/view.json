@@ -11,7 +11,7 @@
   "viewHomeRestartButton": "Restartovat na nejnovější",
   "viewHomeRestartCancelled": "Restart zrušen. Na počítači {name} se nic nezměnilo.",
   "viewHomeRestartClosed": "Infinitary se zavřelo dřív, než se stihlo restartovat na {commit}, proto se nic nenainstalovalo.",
-  "viewHomeRestartCommits": "Běží {running} · main {main}",
+  "viewHomeRestartCommits": "Běží {running}\u2003main {main}",
   "viewHomeRestartConfirmAway": "Toto zařízení můžete odložit. Pokud práce poběží i po {minutes} min, nic se nenainstaluje a důvod se zobrazí zde.",
   "viewHomeRestartConfirmBuilds": "Počítač {name} jej nejdřív sestaví, což trvá několik minut, a přitom dál pracuje.",
   "viewHomeRestartConfirmBuilt": "Už je sestavený.",

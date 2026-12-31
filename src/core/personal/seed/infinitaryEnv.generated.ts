@@ -305,6 +305,8 @@ declare module "@infinitary/contracts" {
      * row, and on an older home.
      */
     toldToWaitSince?: number;
+    /** A plan the captain saved, in the backlog: \`start-task\` brings its card back and builds nothing. */
+    savedPlan?: true;
     /** On a backlog parent that runs no program and nothing blocks: its open parts' status. */
     partsStatus?: "waiting" | "interrupted" | "working" | "starting" | "idle" | "queued" | "backlog";
     /** Its project's tags it carries, alphabetical, with who set each; absent while none. */

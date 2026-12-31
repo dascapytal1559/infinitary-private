@@ -19,7 +19,7 @@ struct PhoneRunbooksView: View {
                 Text(book.name).font(PhoneFont.body).foregroundStyle(book.enabled ? PhoneTheme.text : PhoneTheme.muted)
                     .lineLimit(1)
                 Spacer(minLength: PhoneTheme.space2)
-                if let end = book.end { Text(end).font(PhoneFont.data).foregroundStyle(PhoneTheme.muted) }
+                if let end = book.end { Text(end).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted) }
             }
         } foot: { _ in
             VStack(alignment: .leading, spacing: PhoneTheme.space3) {

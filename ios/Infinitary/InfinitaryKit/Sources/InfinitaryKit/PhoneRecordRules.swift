@@ -13,13 +13,13 @@ public enum PhoneRecord {
     public enum End: String, Sendable { case dropTask = "drop-task", stopTask = "stop-task", dismissQuestion = "dismiss-question" }
     /// The next slot, at the bar's trailing edge.
     public enum Next: String, Sendable {
-        case start, tryAgain = "try-again", starting, startAgain = "start-again", startAnyway = "start-anyway", `continue`, showCard = "show-card"
+        case start, reopenPlan = "reopen-plan", tryAgain = "try-again", starting, startAgain = "start-again", startAnyway = "start-anyway", `continue`, showCard = "show-card"
         case answerDone = "answer-done"
         public var label: String { PhoneRecordWords.next[rawValue] ?? rawValue }
         /// The host's move the button runs; Starting runs none and Show the card is its own.
         public var move: String? {
             switch self {
-            case .start, .tryAgain: "start-task"
+            case .start, .reopenPlan, .tryAgain: "start-task"
             case .startAgain: "start-again"
             case .startAnyway: "start-anyway"
             case .continue: "continue-task"
@@ -81,7 +81,7 @@ public enum PhoneRecord {
             : task.awayCardId != nil ? .showCard
             : mark == "starting" ? .starting
             : !work ? nil
-            : startable ? (task.startNotice != nil ? .tryAgain : .start)
+            : startable ? (task.startNotice != nil ? .tryAgain : task.savedPlan == true ? .reopenPlan : .start)
             // Queued work that waits only for a computer with room starts there anyway, asked once (`startAnywayAsk`).
             : task.status == "open" && task.startPolicy == "when-ready" && !parent && task.queueWait?.startNow != nil ? .startAnyway
             // A held turn crashed the app twice: Continue would replay it, as the Mac's `recordBarOf` says.
@@ -151,7 +151,7 @@ public enum PhoneRecord {
         let reading = !waited.isEmpty && task.workPosture?.reason == "timed-wait" && !read.outOfReach
             ? read.with(reason: PhoneTaskFacts.dependencyWaitWords(waited)) : read
         let owned = Set((attentionWaits(task) + rows).map(\.id))
-        let remaining = waits.filter { !checksWait($0) && !owned.contains($0.id) && !noticeOwns($0, task) }
+        let remaining = waits.filter { !checksWait($0) && !owned.contains($0.id) && !saidElsewhere($0, task) }
         let reason = remaining.map { wait in
             let named = wait.kind == "decision" && reading.mark == "waiting" && !reading.reason.isEmpty
                 ? PhoneTask.Wait(id: wait.id, kind: wait.kind, label: reading.reason, since: wait.since, next: wait.next) : wait
@@ -164,16 +164,16 @@ public enum PhoneRecord {
             || (posture == "captain" && waits.contains { owned.contains($0.id) && $0.kind == "decision" })
             || (posture == "access" && task.workPosture?.hold?.class == "no_headroom")
             || (rows.isEmpty && (posture == "dependency" || posture == "timed-wait" || task.status == "open"))
-        let warning = reading.outOfReach || ["starting", "interrupted", "waiting"].contains(reading.mark) || task.startNotice != nil
+        let warning = reading.outOfReach || ["starting", "interrupted", "waiting"].contains(reading.mark) || task.startNotice != nil || task.savedPlan == true
         if !warning && represented { return reading.with(reason: reason) }
-        return reason.isEmpty ? reading : reading.with(reason: [reading.reason, reason].filter { !$0.isEmpty }.joined(separator: " · "))
+        return reason.isEmpty ? reading : reading.with(reason: [reading.reason, reason].filter { !$0.isEmpty }.joined(separator: PhoneWords.factGap))
     }
 
     static func checksWait(_ wait: PhoneTask.Wait) -> Bool { wait.kind == "checks" || wait.kind == "run" }
 
-    /// `noticeOwns`: a failed start's Could not start notice owns its Waiting for Start wait, as on the Mac.
-    static func noticeOwns(_ wait: PhoneTask.Wait, _ task: PhoneTask) -> Bool {
-        wait.kind == "backlog" && task.startNotice != nil
+    /// `saidElsewhere`: a failed start's Could not start notice says what its backlog wait would, and a saved plan's status does, as on the Mac.
+    static func saidElsewhere(_ wait: PhoneTask.Wait, _ task: PhoneTask) -> Bool {
+        wait.kind == "backlog" && (task.startNotice != nil || task.savedPlan == true)
     }
 
     // MARK: The Waits on row
@@ -266,7 +266,7 @@ public enum PhoneRecord {
     /// Waiting for Start, which its notice owns, once the box shows.
     public static func attentionWaits(_ task: PhoneTask) -> [PhoneTask.Wait] {
         let rows = Set(rowWaits(task).map(\.id))
-        let waits = (task.waits ?? []).filter { !rows.contains($0.id) && !checksWait($0) && !noticeOwns($0, task) && ($0.kind != "decision" || task.waitingCardId == nil) }
+        let waits = (task.waits ?? []).filter { !rows.contains($0.id) && !checksWait($0) && !saidElsewhere($0, task) && ($0.kind != "decision" || task.waitingCardId == nil) }
         let box = (task.hold != nil && !rowsHaveHold(task)) || task.queueWait != nil || (!task.blockedBy.isEmpty && !hasStarted(task)) || task.activity == "interrupted"
             || waits.contains { $0.kind != "job" }
         return box ? waits : []
@@ -626,7 +626,7 @@ public enum PhoneRecord {
         let mode = task.policies?.delivery.value ?? task.delivery?.mode
         let care = task.policies?.rigor.value ?? task.rigor
         return [mode.map { deliveryNames[$0] ?? $0 }, care.map { PhoneMessages.phoneRecordDeliveryRigor(care: PhoneRecordWords.care[$0] ?? $0) }]
-            .compactMap(\.self).joined(separator: " · ")
+            .compactMap(\.self).joined(separator: PhoneWords.factGap)
     }
 
     public struct Fact: Equatable, Sendable {
@@ -674,7 +674,7 @@ public enum PhoneRecord {
                  policies.autonomy.value ? PhoneRecordWords.policyMergesOn : PhoneRecordWords.policyMergesOff, policies.autonomy.source)
             fact("care", PhoneMessages.phoneRecordFactRigor(), PhoneRecordWords.care[policies.rigor.value] ?? policies.rigor.value,
                  policies.rigor.source)
-        } else if !lands.isEmpty { fact("delivery", PhoneMessages.phoneRecordFactDelivery(), lands.joined(separator: " · ")) }
+        } else if !lands.isEmpty { fact("delivery", PhoneMessages.phoneRecordFactDelivery(), lands.joined(separator: PhoneWords.factGap)) }
         if let runsOn = task.runsOn {
             fact("runs-on", PhoneMessages.phoneRecordFactRunsOn(), runsOn.label, runsOn.source)
             if let reason = runsOn.reason { fact("computer-choice", PhoneMessages.phoneRecordFactComputerChoice(), reason) }
@@ -690,7 +690,7 @@ public enum PhoneRecord {
         let preview = [task.repo?.branch.flatMap { $0.isEmpty ? nil : PhoneMessages.phoneRecordMorePreviewBranch() },
                        task.runsOn?.reason != nil ? PhoneMessages.phoneRecordMorePreviewComputerChoice() : nil,
                        task.policies != nil || !lands.isEmpty ? PhoneMessages.phoneRecordMorePreviewDelivery() : nil]
-            .compactMap(\.self).joined(separator: " · ")
+            .compactMap(\.self).joined(separator: PhoneWords.factGap)
         return More(facts: facts, helper: helper.joined(separator: " "), preview: preview)
     }
 

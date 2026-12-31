@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FACT_GAP } from "./factGap.ts";
 import { dateTimeFormat } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated";
 import {
@@ -194,9 +195,14 @@ export function waitStopsOf(task: {
  * A failed start's Could not start notice says what the task waits for, and
  * that it may start again by itself, so its Waiting for Start wait would
  * contradict it; the board's tile hides it the same way (`showsKanbanWait`).
+ * A saved plan's status says it waits to be reopened, so its wait would only
+ * say that again.
  */
-function noticeOwns(wait: TaskWait, task: { startNotice?: unknown }): boolean {
-  return wait.kind === "backlog" && Boolean(task.startNotice);
+function saidElsewhere(
+  wait: TaskWait,
+  task: { startNotice?: unknown; savedPlan?: boolean },
+): boolean {
+  return wait.kind === "backlog" && Boolean(task.startNotice || task.savedPlan);
 }
 
 type Started = {
@@ -291,8 +297,8 @@ export function recordWaitLines(
 
 /**
  * The record's existing attention box owns everything except checks, what its
- * Waits on row says, a lone job check-back and a failed start's Waiting for
- * Start, which its notice owns.
+ * Waits on row says, a lone job check-back and a backlog wait its notice or
+ * its status already says.
  */
 export function recordAttentionWaits(task: {
   status?: string;
@@ -304,6 +310,7 @@ export function recordAttentionWaits(task: {
   activity?: string | null;
   waitingCardId?: string | null;
   startNotice?: unknown;
+  savedPlan?: boolean;
 }): TaskWait[] {
   const rows = new Set(recordRowWaits(task));
   const waits =
@@ -312,7 +319,7 @@ export function recordAttentionWaits(task: {
         !rows.has(wait) &&
         wait.kind !== "checks" &&
         wait.kind !== "run" &&
-        !noticeOwns(wait, task) &&
+        !saidElsewhere(wait, task) &&
         (wait.kind !== "decision" || !task.waitingCardId),
     ) ?? [];
   const box = Boolean(
@@ -349,7 +356,7 @@ export function taskWaitStatus(
       : read;
   const owned = new Set([...recordAttentionWaits(task), ...rows].map((wait) => wait.id));
   const remaining = task.waits.filter(
-    (wait) => !checksWait(wait) && !owned.has(wait.id) && !noticeOwns(wait, task),
+    (wait) => !checksWait(wait) && !owned.has(wait.id) && !saidElsewhere(wait, task),
   );
   const reason = remaining
     .map((wait) =>
@@ -381,12 +388,13 @@ export function taskWaitStatus(
     reading.mark === "starting" ||
     reading.mark === "interrupted" ||
     reading.mark === "waiting" ||
-    task.startNotice;
+    task.startNotice ||
+    task.savedPlan;
   if (!warning && represented) return { ...reading, reason };
   return reason
     ? {
         ...reading,
-        reason: [reading.reason, reason].filter(Boolean).join(" · "),
+        reason: [reading.reason, reason].filter(Boolean).join(FACT_GAP),
       }
     : reading;
 }

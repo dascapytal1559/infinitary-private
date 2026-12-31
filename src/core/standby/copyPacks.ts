@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { constants, mkdirSync, rmSync } from "node:fs";
+import { constants, mkdirSync } from "node:fs";
 import { copyFile, open, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { HOME_MOVE_ORDERS_IN_FLIGHT } from "@shared/homeMove";
@@ -11,6 +11,7 @@ import {
   standbyOrders,
 } from "@shared/standby";
 import { Inflight, PACK_BYTES, packBytes } from "../homeMove/packs";
+import { removeTreeSync } from "../removeWhole";
 import { readStanding } from "../storage/packedSessions";
 import { type Known, knownFile, knownOf } from "./known";
 
@@ -83,7 +84,7 @@ export class CopySender {
   private async clone(file: CopyFile): Promise<{ abs: string | null; done?: () => void }> {
     const own = join(this.way.dir, "clones", randomUUID());
     mkdirSync(join(this.way.dir, "clones"), { recursive: true, mode: 0o700 });
-    const done = () => rmSync(own, { force: true });
+    const done = () => removeTreeSync(own);
     try {
       const copied = await readStanding(file, async (abs) => {
         // Avoid clonefile(2) on a watched record file: macOS reports a clone as a change on `file.abs`, seeding a loop.

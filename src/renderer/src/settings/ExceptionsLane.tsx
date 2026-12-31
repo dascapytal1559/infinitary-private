@@ -1,4 +1,5 @@
 import type { PanelKnowledgeDirectionRow } from "@infinitary/contracts";
+import { FACT_GAP } from "@shared/factGap";
 import { formatDateTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { DIRECTION_TITLE_MAX } from "@shared/knowledge";
@@ -121,7 +122,7 @@ function ExceptionRow({ row, models }: { row: Exception; models: readonly SlotMo
       >
         {models.map((each) => (
           <option key={offeringKey(each)} value={offeringKey(each)}>
-            {`${each.providerLabel} · ${chipDisplayParts(each).label}`}
+            {`${each.providerLabel}${FACT_GAP}${chipDisplayParts(each).label}`}
           </option>
         ))}
         {!model && <option value={row.model}>{row.model}</option>}

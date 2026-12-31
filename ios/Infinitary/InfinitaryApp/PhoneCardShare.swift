@@ -109,10 +109,11 @@ struct PhoneCardShareMenuList: View {
     }
 }
 
-/// What Share and From the link reach from the keyboard: the shown card's sheets.
+/// What Share, From the link and Share new version reach from the keyboard: the shown card's sheets and its own button.
 struct PhoneShareActions: Equatable {
     let share: Bool
     let linkInput: Bool
+    let newVersion: Bool
     let home: PhoneHomeMenus
 }
 
@@ -120,7 +121,7 @@ extension FocusedValues {
     @Entry var phoneShare: PhoneShareActions?
 }
 
-/// Share card as a link and From the link in the View menu that holding Command on an iPad lists, with no key of their
+/// Share card as a link, From the link and Share new version in the View menu that holding Command on an iPad lists, with no key of their
 /// own, as Report this card (docs/keyboard.md, "A new feature").
 struct PhoneShareCommands: Commands {
     @FocusedValue(\.phoneShare) private var share
@@ -129,6 +130,7 @@ struct PhoneShareCommands: Commands {
         CommandGroup(after: .sidebar) {
             Button(PhoneMessages.commandCardsShare()) { share?.home.share() }.disabled(share?.share != true)
             Button(PhoneMessages.commandCardsLinkInput()) { share?.home.linkInput() }.disabled(share?.linkInput != true)
+            Button(PhoneMessages.commandCardsShareVersion()) { share?.home.newVersion() }.disabled(share?.newVersion != true)
         }
     }
 }

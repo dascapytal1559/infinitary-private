@@ -54,6 +54,7 @@ import {
   meetsTarget,
   type Regression,
 } from "./interaction-metrics.ts";
+import { completeMigrationOrder } from "./migration-list.ts";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import { RECORDED_TABLE_NAMES, readRecordedTables, scrubRecording } from "./recorded-tables.ts";
 import type { ReplaySources, SessionReport } from "./replay/engine.ts";
@@ -253,6 +254,7 @@ export type Engine = {
 
 /** The engine through a module runner that stays open for the whole run. */
 export async function loadEngine(): Promise<Engine> {
+  completeMigrationOrder(REPO_ROOT);
   const runner = await openModuleRunner();
   const module = await runner.import<Engine>(ENGINE_PATH);
   return {

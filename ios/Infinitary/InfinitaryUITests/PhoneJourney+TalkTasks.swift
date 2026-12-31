@@ -374,7 +374,7 @@ extension PhoneJourney {
         _ = try await home("hold-card-action", body: #"{"channel":"inf:task:run"}"#)
         tapOnPhone(app.buttons["start-task"])
         _ = try await home("card-action-held")
-        XCTAssertTrue(recordReads("Waiting to start · Starting").waitForPresence(timeout: 10), "A start shows at the tap, before the computer answers")
+        XCTAssertTrue(recordReads("Waiting to start\u{2003}Starting").waitForPresence(timeout: 10), "A start shows at the tap, before the computer answers")
         picture("task-start-at-tap")
         _ = try await home("release-card-action")
         let started = try await home("talk-started")
@@ -407,7 +407,7 @@ extension PhoneJourney {
         // The record bar, with Continue, ends Info; the Crewmate tab ends with its status line and the message box.
         tapOnPhone(app.buttons["record-tab-info"])
         // The seeded task is read-only, so it delivers an answer and its stage is a plan.
-        XCTAssertTrue(recordReads("Plan · Interrupted").waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(recordReads("Plan\u{2003}Interrupted").waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertTrue(app.buttons["continue-task"].waitForPresence(timeout: 10))
         picture("task-interrupted")
         tapOnPhone(app.buttons["continue-task"])

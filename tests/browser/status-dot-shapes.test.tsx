@@ -126,7 +126,7 @@ test("a failing automation rule reads as failing in its panel, beside one that i
     const at = panel.querySelector(`[data-automation-rule="${id}"]`);
     return {
       tone: at?.querySelector("[data-tone]")?.getAttribute("data-tone"),
-      name: at?.querySelector("button")?.getAttribute("aria-label")?.split(" · ")[1],
+      name: at?.querySelector("button")?.getAttribute("aria-label")?.split(", ")[1],
     };
   };
   await expect

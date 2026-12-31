@@ -57,13 +57,9 @@ function fixture() {
   });
   const kept = new Map<string, IntegrationAsk>();
   const allowances = new Map<string, IntegrationAllowance[]>();
-  const timeline: string[] = [];
   const service = new IntegrationsService({
     bindings: [binding],
     store,
-    note: (taskId, text) => {
-      timeline.push(`${taskId}: ${text}`);
-    },
     asks: {
       keep: (_taskId, ask) => {
         kept.set(ask.id, ask);
@@ -122,7 +118,6 @@ function fixture() {
     writes,
     kept,
     allowances,
-    timeline,
     write,
     firstmate,
     panel,
@@ -182,9 +177,9 @@ describe("Always allow here (INF-7339 piece 2)", () => {
     ]);
   });
 
-  // INF-778: a write to an upstream repository ran at once while its rule read ask, and neither
-  // the crewmate nor the task's record could tell that Always allow here, kept on another card, sent it.
-  it("names the place that runs a task's write at once, before the call in show and after it on the task's timeline", async () => {
+  // INF-778: a write to an upstream repository ran at once while its rule read ask, and the
+  // crewmate could not tell that Always allow here, kept on another card, would send it.
+  it("names in show the place that runs a task's write at once", async () => {
     const f = fixture();
     await f.write("task-1", "PUT", "/repos/octo/meterlab/contents/a.csv");
     await f.service.sendAsk("task-1", f.latest().id, "always");
@@ -201,14 +196,6 @@ describe("Always allow here (INF-7339 piece 2)", () => {
         },
       ],
     );
-    // The click itself is on the task's own card, so it leaves no such line.
-    expect(f.timeline).toEqual([]);
-    await f.write("task-2", "POST", "/repos/octo/meterlab/issues");
-    await f.write("task-2", "DELETE", "/repos/octo/meterlab/contents/a.csv");
-    await f.firstmate("PATCH", "/repos/octo/meterlab/issues/1");
-    expect(f.timeline).toEqual([
-      "task-2: GitHub's write ran without a card: Always allow here covers adds and changes in octo/meterlab from any task, until the captain removes it in Settings → Integrations.",
-    ]);
   });
 
   it("asks for another project, a removal, the project itself and a path outside a project", async () => {

@@ -8,6 +8,7 @@ import {
   elapsedWords,
   CREWMATE_WORDS as WORDS,
 } from "@shared/crewTranscript";
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import { isSafeCardHref } from "@shared/linkify";
 import { browserDriverOf } from "@shared/taskBrowser";
@@ -102,6 +103,7 @@ const PROMPT_LINE_CAP = 6;
 const NO_PASTES: PastedText[] = [];
 const NO_FILES: AttachedFile[] = [];
 const NO_IMAGES: ImageAttachment[] = [];
+const NO_LINES: CrewTranscript["lines"] = [];
 
 /**
  * How tall the foot under the transcript may grow, in px: the card's cap
@@ -399,7 +401,8 @@ const Composer = memo(function Composer({
             </span>
           )}
           <span className="to" data-crew-sends="">
-            {notes.length > 0 ? sendNotesLabel(notes.length) : WORDS.sendsTo} ·{" "}
+            {notes.length > 0 ? sendNotesLabel(notes.length) : WORDS.sendsTo}
+            {FACT_GAP}
             <KeyCap>{thisDesktop().mac ? "↩" : "Enter"}</KeyCap>
           </span>
         </div>
@@ -466,7 +469,7 @@ export function CrewmateView({
   );
   const state: CrewState = detail ? crewStateOf(detail, live) : "idle";
   const working = state === "working";
-  const lines = transcript?.lines ?? [];
+  const lines = transcript?.lines ?? NO_LINES;
   const running = useMemo(() => runningCalls(lines, working), [lines, working]);
   const words = working || dock ? liveWords(transcript, live) : "";
   const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set());
