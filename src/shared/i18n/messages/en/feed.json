@@ -299,6 +299,7 @@
   "feedRunsOnFromHere": "{name} runs {where} now. Its next task starts there; the one running {here} finishes {here}.",
   "feedRunsOnHere": "{name} runs on {computer} now. Its next task starts {here}.",
   "feedRunsOnThere": "{name} runs {where} now. Its next task starts there; one already running finishes where it started.",
+  "feedSecretForgot": "forgot the {secret} secret",
   "feedServerReason": "{line} · The server said: {reason}",
   "feedServerRestarted": {
     "plural": "minutes",

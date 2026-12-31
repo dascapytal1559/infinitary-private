@@ -639,7 +639,9 @@ describe("action permissions and channel parity", () => {
   });
   it("refuses a new variant of a claimed union request until it has a line or a ground", () => {
     const channel = "inf:secrets:action";
-    const claimed = ACTIONS["secret-end-read"].fields ?? [];
+    const claimed = ACTION_NAMES.filter((name) => ACTIONS[name].change === channel).flatMap(
+      (name) => ACTIONS[name].fields ?? [],
+    );
     const exceptions = ACTION_FIELD_EXCEPTIONS[channel];
     const extended = z.discriminatedUnion("kind", [
       ...secretActionSchema.options,

@@ -10,7 +10,7 @@ import {
 import { lastSwitch } from "@shared/firstMateRoles";
 import { type Said, said } from "@shared/i18n/said";
 import type { KeptJobView } from "@shared/keptJobs";
-import type { SettingPressAction } from "@shared/settingPress";
+import type { SecretToForget, SettingPressAction } from "@shared/settingPress";
 import { runsForAnotherFirstmate } from "@shared/sshConnection";
 
 /**
@@ -223,6 +223,36 @@ function forgetOffer(facts: SettingFacts, value: Record<string, unknown>): Setti
   });
 }
 
+/** The question Settings asks on the secret's row, naming the first mate's computer since the card shows on every device. */
+function secretOffer(facts: SettingFacts, value: Record<string, unknown>): SettingOffer {
+  const ref = value.ref as string;
+  const secret = value.secret as SecretToForget;
+  const computer = facts.homeName();
+  switch (secret.state) {
+    case "closed":
+      return refuse(said("secretsForgetClosed", { computer }));
+    case "unread":
+      return refuse(said("secretsForgetUnread", { computer }));
+    case "gone":
+      return refuse(said("secretsForgetGone"));
+    case "app-kept":
+      return refuse(said("secretsForgetKept"));
+    case "here":
+      return offer(`app-secret-forget-${slug(ref)}`, [ref, secret.version, secret.revision], {
+        title: said("secretsForgetTitle", { secret: secret.name }),
+        paragraphs: [
+          said("settingsSecretsForgetRemovesThere", { mac: computer }),
+          said("secretsForgetStays"),
+          ...(secret.holders.length > 0
+            ? [said("secretsGiveForgetHolds", { connections: secret.holders.join(", ") })]
+            : []),
+        ],
+        label: said("secretsForgetPress"),
+        danger: true,
+      });
+  }
+}
+
 /**
  * A setting's card as the home's facts stand now, or `SettingRefused` where
  * Settings would refuse the change. The one owner of these cards' words,
@@ -243,5 +273,7 @@ export function settingOffer(
       return copyOffer(facts, value);
     case "kept-job-forget":
       return forgetOffer(facts, value);
+    case "secret-forget":
+      return secretOffer(facts, value);
   }
 }

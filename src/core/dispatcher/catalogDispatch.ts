@@ -75,7 +75,8 @@ export type CoreHandlers = {
  * captain"): the captain's own window, or the words the first mate cited,
  * which `heardDirection` checked before the actor carried them. The first
  * mate's own Start now also wakes it when it fails (docs/forge.md, "Batch
- * controls"); the captain's shows on the panel alone.
+ * controls"); the captain's shows on the panel alone. The secret a press on
+ * its own card forgets comes from the actor too, so no request can claim one.
  */
 export function heardFromActor<A extends readonly unknown[]>(
   channel: string,
@@ -84,6 +85,8 @@ export function heardFromActor<A extends readonly unknown[]>(
 ): A {
   if (channel === "inf:repos:batch-control" && actor.kind === "firstmate")
     return [...args, true] as unknown as A;
+  if (channel === "inf:secrets:action" && actor.kind === "captain" && actor.forgets)
+    return [...args, actor.forgets] as unknown as A;
   if (channel !== "inf:knowledge:direction:set") return args;
   const { heard: _claimed, ...change } = args[0] as KnowledgeDirectionChange;
   const heard: KnowledgeDirectionHeard | undefined =
@@ -294,11 +297,14 @@ export function createCatalogDispatch({
       // Several lines share one request, or a request holds the captain's
       // outbound consent: each line changes only its own fields. A window
       // applies only those fields over its own value, so its other fields,
-      // edited there since the read, are never compared here.
+      // edited there since the read, are never compared here. A line that owns one
+      // variant of a union (`kind=<its kind>`) sends a request, never the value
+      // read before it, so nothing compares; its `refuses` keeps the other variants out.
       const fields = ACTIONS[actor.action].fields;
       if (
         fields &&
         !window &&
+        !fields.some((field) => field.startsWith("kind=")) &&
         (channel === "inf:settings:decisions:set" ||
           ACTION_NAMES.filter((name) => ACTIONS[name].change === channel).length > 1)
       ) {

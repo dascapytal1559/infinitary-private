@@ -83,6 +83,7 @@ import {
 } from "./repos";
 import { type RunbookView, runbooksForFirstmate } from "./runbooks";
 import { savedResetLines } from "./savedResetActions";
+import type { CardSecret } from "./settingPress";
 import { settingsActs } from "./settingsActs";
 import { costLimitValue, enabledValue, fontsValue, panelsSwitchValue } from "./settingValues";
 import type { SharingView } from "./sharing";
@@ -1655,6 +1656,13 @@ export type ActionActor =
        * line (`SettingPressCards`); no request from outside the home carries it.
        */
       stillStands?: () => void;
+      /**
+       * The exact secret the captain's press on its card forgets, in place of
+       * the question Settings asks on its row (docs/secrets.md, "Forgetting a
+       * secret from a card"). Only that press sets it: a window that could
+       * send it would skip both questions.
+       */
+      forgets?: CardSecret;
       /**
        * A window's own setting a panel changed on the captain's press in
        * another computer's window (docs/ui-plugins.md, "Changing settings"):

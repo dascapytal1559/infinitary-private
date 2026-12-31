@@ -8,8 +8,19 @@ import { type DeviceView, deviceRunsWork, deviceWords } from "./devices";
 import { inLanguage } from "./i18n/current.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 import * as m from "./i18n/messages.generated.ts";
+import { englishOf, type SaidPart, saidPart } from "./i18n/said";
 import type { KeptJobsView } from "./keptJobs";
-import { SECRET_COPY_SECONDS, SECRET_ROW_ITEM, SECRETS_AREAS, SECRETS_WORDS } from "./secrets";
+import { secretName } from "./secretNames";
+import {
+  SECRET_COPY_SECONDS,
+  SECRET_ROW_ITEM,
+  SECRETS_AREAS,
+  SECRETS_WORDS,
+  type SecretAction,
+  type SecretsView,
+  secretRefSchema,
+} from "./secrets";
+import type { CardSecret } from "./settingPress";
 import { type DeviceSignIns, signInPlace } from "./signIns";
 import { runsForAnotherFirstmate } from "./sshConnection";
 import type { StandbyViews } from "./standby";
@@ -29,6 +40,10 @@ function slug(id: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+function secretForgot(v: Record<string, unknown>): SaidPart {
+  return saidPart("feedSecretForgot", { secret: String(v.name) });
 }
 
 const deviceIdSchema = z.strictObject({ deviceId: z.string().min(1).max(64) });
@@ -286,6 +301,42 @@ export const handoverLines = {
     // Forget writes its own Activity line, the one place still naming a job that may run.
     trailOf: () => null,
     done: () => "forgot a kept job",
+  },
+  "secret-forget": {
+    // One variant of Settings' secret request; the rest stay the captain's.
+    fields: ["kind=forget", "ref"],
+    area: "general",
+    tier: "hands",
+    proposes: "when-asked",
+    change: "inf:secrets:action",
+    current: "inf:secrets:view",
+    value: z.strictObject({ ref: secretRefSchema }),
+    // i18n-exempt: the line served to the first mate, never shown to a person
+    line: "Offer to forget one saved secret, by its reference from this action's current value, when the captain asks to remove or delete it: app_change puts up one card naming the secret, and only the captain's press on it removes the secret from Secrets. One secret per card. It does not turn the secret off where it was made. Never ask the captain to forget it in Settings instead.",
+    toRequest: (v) => [{ kind: "forget", ref: v.ref }],
+    readValue: (current) => {
+      const { availability, entries } = current as SecretsView;
+      return {
+        ...(availability === "available" ? {} : { availability }),
+        secrets: entries
+          .filter((entry) => !entry.kept)
+          .map(({ ref, label, environment }) => ({
+            ref,
+            name: label,
+            ...(environment ? { place: environment } : {}),
+          })),
+      };
+    },
+    // Settings' own Forget only asks on the row, so it leaves no line; the card's press answers
+    // only once the secret went, so no list read after it, which leaves out a damaged record, decides.
+    trailOf: (args, _result, before) => {
+      const [request, shown] = args as [SecretAction, CardSecret | undefined];
+      return request.kind === "forget" && shown
+        ? { name: secretName((before as SecretsView).entries, request.ref) }
+        : null;
+    },
+    done: (v) => englishOf(secretForgot(v)),
+    donePart: secretForgot,
   },
   "secrets-page": {
     area: "general",

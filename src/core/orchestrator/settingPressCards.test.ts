@@ -1,6 +1,7 @@
+import type { ActionActor } from "@shared/actions";
 import type { Card } from "@shared/cards";
 import type { DeviceView } from "@shared/devices";
-import type { SettingPressAction } from "@shared/settingPress";
+import type { CardSecret, SecretToForget, SettingPressAction } from "@shared/settingPress";
 import { describe, expect, it } from "vitest";
 import type { CoreDispatch } from "../dispatcher";
 import { SettingPressCards } from "./settingPressCards";
@@ -13,7 +14,7 @@ import type { SettingFacts } from "./settingPressWords";
  * refusals, read again at the press."
  */
 
-/** Everything about one computer, its line and a kept job that Settings reads before these changes. */
+/** Everything about one computer, its line, a kept job and a saved secret that Settings reads before these changes. */
 type State = {
   listed: boolean;
   name: string;
@@ -32,6 +33,14 @@ type State = {
   scheduler: boolean;
   waiting: number;
   removeFailed: boolean;
+  secret: SecretToForget;
+};
+const SECRET: Extract<SecretToForget, { state: "here" }> = {
+  state: "here",
+  name: "Fastmail app password",
+  version: 1,
+  revision: "4f".repeat(32),
+  holders: [],
 };
 const USUAL: State = {
   listed: true,
@@ -49,6 +58,7 @@ const USUAL: State = {
   scheduler: true,
   waiting: 0,
   removeFailed: true,
+  secret: SECRET,
 };
 
 const KIND = { both: "mac", controls: "view", works: "work" } as const;
@@ -109,7 +119,11 @@ function factsOf(now: () => State): Omit<SettingFacts, "copiesOpen"> {
   };
 }
 
-type Change = { channel: string; args: readonly unknown[] };
+type Change = {
+  channel: string;
+  args: readonly unknown[];
+  forgets?: Pick<CardSecret, "version" | "revision">;
+};
 
 function desk(first: State) {
   let state = first;
@@ -124,16 +138,24 @@ function desk(first: State) {
   });
   press.attachFirstmate((facts) => told.push(facts));
   press.bindDispatch(
-    (async (channel: string, args: readonly unknown[], actor: { stillStands?: () => void }) => {
+    (async (
+      channel: string,
+      args: readonly unknown[],
+      { stillStands, forgets }: Extract<ActionActor, { kind: "captain" }>,
+    ) => {
       // The change waited in line behind another, which moved the facts.
       if (beforeStep) state = beforeStep;
-      actor.stillStands?.();
+      stillStands?.();
+      // Secrets reads what it keeps in the write that forgets.
+      forgets?.stillStands(state.secret);
       if (fails) throw fails;
-      changes.push({ channel, args });
+      const named = forgets && { version: forgets.version, revision: forgets.revision };
+      changes.push({ channel, args, ...(named ? { forgets: named } : {}) });
       return { ok: true, text: "" };
     }) as unknown as CoreDispatch,
     () => state.copiesOpen,
   );
+  press.attachSecrets(async () => state.secret);
   const buttonOf = (id: string) => cards.get(id)?.actions.find((action) => action.default);
   return {
     press,
@@ -278,6 +300,35 @@ const CASES: Case[] = [
     said: (s) => s.name,
     change: () => ({ channel: "inf:automation:kept-forget", args: ["task-9-s1"] }),
   },
+  {
+    // The captain's ask that the first mate and the crew can remove a saved secret, and its plan:
+    // the card holds one exact secret, and a mismatch forgets nothing.
+    action: "secret-forget",
+    value: { ref: "fastmail-app" },
+    states: everyState({
+      secret: [
+        SECRET,
+        { ...SECRET, name: "Fastmail" },
+        { ...SECRET, version: 2, revision: "a7".repeat(32) },
+        // Forgotten and added again: the version starts over, and only the revision tells.
+        { ...SECRET, revision: "a7".repeat(32) },
+        { ...SECRET, holders: ["Notes"] },
+        { state: "closed" },
+        { state: "gone" },
+        { state: "unread" },
+        { state: "app-kept" },
+      ],
+    }),
+    settable: (s) => s.secret.state === "here",
+    said: (s) => s.secret,
+    change: ({ secret }) => ({
+      channel: "inf:secrets:action",
+      args: [{ kind: "forget", ref: "fastmail-app" }],
+      ...(secret.state === "here"
+        ? { forgets: { version: secret.version, revision: secret.revision } }
+        : {}),
+    }),
+  },
 ];
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -290,16 +341,16 @@ describe("a card whose press changes a setting", () => {
       const wrong: string[] = [];
       let pressed = 0;
       for (const asked of each.states) {
-        const offer = () => {
+        const offer = async () => {
           const at = desk(asked);
           try {
-            const { cardId } = at.press.propose(each.action, each.value);
+            const { cardId } = await at.press.propose(each.action, each.value);
             return { at, cardId, runs: at.buttonOf(cardId)?.effect?.kind === "host" };
           } catch {
             return { at, cardId: "", runs: false };
           }
         };
-        if (offer().runs !== each.settable(asked)) {
+        if ((await offer()).runs !== each.settable(asked)) {
           wrong.push(`offered against Settings: ${JSON.stringify(asked)}`);
           continue;
         }
@@ -307,7 +358,7 @@ describe("a card whose press changes a setting", () => {
         for (const later of each.states) {
           const holds = each.settable(later) && same(each.said(asked), each.said(later));
           for (const moment of ["before the press", "before the change's step"] as const) {
-            const { at, cardId } = offer();
+            const { at, cardId } = await offer();
             if (moment === "before the press") at.move(later);
             else at.moveBeforeStep(later);
             await at.click(cardId).catch(() => {});
@@ -323,9 +374,9 @@ describe("a card whose press changes a setting", () => {
 
   // The plan of #341: "A listed computer keeps at least one of control, take work or can run.
   // Turning off the last one asks to remove it."
-  it("asks to remove a computer in place of turning off its last switch, as Settings does", () => {
+  it("asks to remove a computer in place of turning off its last switch, as Settings does", async () => {
     const at = desk({ ...USUAL, work: false });
-    const { cardId } = at.press.propose("device-ability", {
+    const { cardId } = await at.press.propose("device-ability", {
       deviceId: "mini-7Q",
       ability: "control",
       on: false,
@@ -339,7 +390,10 @@ describe("a card whose press changes a setting", () => {
 
   it("puts the question back with what stands now when the facts moved before the press", async () => {
     const at = desk({ ...USUAL, waiting: 0 });
-    const { cardId } = at.press.propose("device-scheduler", { deviceId: "mini-7Q", on: false });
+    const { cardId } = await at.press.propose("device-scheduler", {
+      deviceId: "mini-7Q",
+      on: false,
+    });
     const shown = at.buttonOf(cardId);
     at.move({ ...USUAL, waiting: 2 });
     await expect(at.click(cardId, shown)).rejects.toThrow();
@@ -352,7 +406,7 @@ describe("a card whose press changes a setting", () => {
 
   it("keeps the question up and tells the first mate when the change could not be saved", async () => {
     const at = desk({ ...USUAL });
-    const { cardId } = at.press.propose("standby-keep", { deviceId: "mini-7Q" });
+    const { cardId } = await at.press.propose("standby-keep", { deviceId: "mini-7Q" });
     at.fail(new Error("ENOSPC: no space left on device, write"));
     await at.click(cardId);
     expect(at.buttonOf(cardId)?.effect?.kind).toBe("host");
@@ -360,9 +414,12 @@ describe("a card whose press changes a setting", () => {
     expect(at.told.map((each) => each.outcome)).toEqual(["failed"]);
   });
 
-  it("refuses a press carrying another card's change", () => {
+  it("refuses a press carrying another card's change", async () => {
     const at = desk({ ...USUAL });
-    const { cardId } = at.press.propose("device-scheduler", { deviceId: "mini-7Q", on: false });
+    const { cardId } = await at.press.propose("device-scheduler", {
+      deviceId: "mini-7Q",
+      on: false,
+    });
     const effect = at.buttonOf(cardId)?.effect;
     if (effect?.kind !== "host") throw new Error("The card has no button to press.");
     expect(() => at.press.check(effect.arg, "another-card")).toThrow();

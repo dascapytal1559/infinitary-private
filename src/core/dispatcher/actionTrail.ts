@@ -208,9 +208,9 @@ export function createActionTrail(
         actor: actor.kind,
         ...(actor.kind === "captain" ? panelNamed(actor) : {}),
       });
-    } else if (!(name === "secret-end-read" && fromAnotherWindow()))
-      // Secrets writes the one feed line for a read ended in another computer's
-      // window, naming that computer; the operation above stays on the record.
+    } else if (!((name === "secret-end-read" || name === "secret-forget") && fromAnotherWindow()))
+      // Secrets writes the one feed line for a read ended or a secret forgotten from another
+      // computer's window, naming that computer; the operation above stays on the record.
       services.broadcastEvent({
         type: "personalized",
         text,

@@ -319,6 +319,7 @@
   "feedRunsOnFromHere": "Projekt {name} działa teraz {where}. Jego następne zadanie uruchomi się tam; to, które działa {here}, zakończy się {here}.",
   "feedRunsOnHere": "Projekt {name} ma teraz ustawione „Działa na”: {computer}. Jego następne zadanie uruchomi się {here}.",
   "feedRunsOnThere": "Projekt {name} działa teraz {where}. Jego następne zadanie uruchomi się tam; to już uruchomione zakończy się tam, gdzie się zaczęło.",
+  "feedSecretForgot": "zapomniano sekret {secret}",
   "feedServerReason": "{line} · Odpowiedź serwera: {reason}",
   "feedServerRestarted": {
     "plural": "minutes",

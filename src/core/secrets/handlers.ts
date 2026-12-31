@@ -1,5 +1,6 @@
 import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
 import { recoveryAnswerSchema, recoveryOperation } from "@shared/recoveryWindow";
+import type { CardSecret } from "@shared/settingPress";
 import type { CoreServices } from "../coreServices";
 import type { ViewWindows } from "../viewWindows";
 import { fromAnotherWindow, SIGNED_SECRET_UPKEEP } from "./fromAWindow";
@@ -23,7 +24,8 @@ export function secretsHandlers(
     "inf:secrets:view": () => services.secrets.view(),
     "inf:secrets:entry": (input) => services.secrets.put(input),
     "inf:secrets:paired-copy": (input) => services.secrets.pairedCopy(input),
-    "inf:secrets:action": (input) => {
+    "inf:secrets:action": (input, shown?: CardSecret) => {
+      if (shown && input.kind === "forget") return services.secrets.forgetShown(input.ref, shown);
       if (!fromAnotherWindow() || !recoveryOperation(input.kind))
         return services.secrets.action(input);
       return services.secrets.action(input, async (deviceId, ask) => {

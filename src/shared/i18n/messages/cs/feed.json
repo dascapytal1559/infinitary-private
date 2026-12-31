@@ -319,6 +319,7 @@
   "feedRunsOnFromHere": "Projekt {name} teď běží {where}. Jeho další úkol se spustí tam; ten, který běží {here}, se dokončí {here}.",
   "feedRunsOnHere": "U projektu {name} je teď „Běží na“ nastaveno na {computer}. Jeho další úkol se spustí {here}.",
   "feedRunsOnThere": "Projekt {name} teď běží {where}. Jeho další úkol se spustí tam; už běžící úkol se dokončí tam, kde začal.",
+  "feedSecretForgot": "zapomenut tajný údaj {secret}",
   "feedServerReason": "{line} · Odpověď serveru: {reason}",
   "feedServerRestarted": {
     "plural": "minutes",

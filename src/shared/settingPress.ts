@@ -11,6 +11,7 @@ export const SETTING_PRESS_ACTIONS = [
   "device-scheduler",
   "standby-keep",
   "kept-job-forget",
+  "secret-forget",
 ] as const;
 export type SettingPressAction = (typeof SETTING_PRESS_ACTIONS)[number];
 
@@ -30,3 +31,33 @@ export const settingPressArgSchema = z.strictObject({
   stands: z.string().min(1).max(64),
 });
 export type SettingPressArg = z.infer<typeof settingPressArgSchema>;
+
+/**
+ * A saved secret as the card asking to forget it reads it: never its value. The
+ * press carries this reading, since the store answers later than a card's other
+ * facts, and the home reads it again where it forgets (`CardSecret`).
+ */
+export type SecretToForget =
+  /** Secrets cannot be read now: it is locked, or needs recovery. */
+  | { state: "closed" }
+  /** Its record is there, or may be, and cannot be read. */
+  | { state: "unread" }
+  | { state: "gone" }
+  /** Hidden from agents, so nothing that names it leaves the home. */
+  | { state: "app-kept" }
+  | {
+      state: "here";
+      name: string;
+      version: number;
+      revision: string;
+      /** The connections and services holding a copy, which keep working. */
+      holders: string[];
+    };
+
+/** The one saved record a card named, so another saved under the same reference since is never it. */
+export type CardSecret = {
+  version: number;
+  revision: string;
+  /** Throws unless the card says what this reading does; Secrets calls it with no other write in between. */
+  stillStands: (now: SecretToForget) => void;
+};

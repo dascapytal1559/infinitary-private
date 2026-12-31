@@ -1475,15 +1475,17 @@ export const SECRET_CHECKED_WORDS = {
 
 /** The words of the questions Settings asks on a row (`secretQuestionSchema`), and what each answer reports. */
 export const SECRET_QUESTION_WORDS = {
-  forgetTitle: (name: string) => `Forget the ${name} secret?`,
+  forgetTitle: (name: string) => m.secretsForgetTitle({ secret: name }),
   /** `home` names the first mate's computer when the question shows in a window on another one. */
   forgetLines: (home?: string) => [
     home
       ? m.settingsSecretsForgetRemovesThere({ mac: home })
       : "Infinitary removes it from this computer, and no task can use it after this.",
-    "This does not turn it off where it was made, and it cannot take back a copy a program already received.",
+    m.secretsForgetStays(),
   ],
-  forget: "Forget secret",
+  get forget() {
+    return m.secretsForgetPress();
+  },
   keepSecret: "Keep secret",
   forgotten: "Secret forgotten locally.",
   forgottenOn: (home: string) => m.settingsSecretsForgottenThere({ mac: home }),

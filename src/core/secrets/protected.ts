@@ -1171,6 +1171,11 @@ export class ProtectedSecrets implements SecretsBackend {
     }
   }
 
+  /** Whether this secret is certainly not kept, where `metadata` only leaves out one it cannot read. */
+  async lacks(ref: string): Promise<boolean> {
+    return (await this.ready?.vault.lacks(ref)) === true;
+  }
+
   /**
    * Whether a native authority write whose outcome is unknown retired this
    * owner (docs/secrets.md, "Protected rules"): unlocking cannot bring it
@@ -1472,9 +1477,12 @@ export class ProtectedSecrets implements SecretsBackend {
     ref: string,
     expectedVersion?: number,
     expectedRevision?: string,
+    /** Throws to keep it; read here, where no other write can come between. */
+    stillStands?: () => Promise<void>,
   ): Promise<boolean> {
     return this.change(async () => {
       if (!(await this.custodyCurrent())) return false;
+      await stillStands?.();
       const current = await this.ready?.vault.entry(ref);
       if (
         (expectedVersion !== undefined && current?.version !== expectedVersion) ||
