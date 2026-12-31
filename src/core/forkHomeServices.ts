@@ -29,7 +29,6 @@ type StartedProjects = Parameters<ProjectsArgs["started"]>[0];
 type ScoreArgs = Omit<Parameters<typeof startHomeAccountScores>[0], "emit" | "now">;
 type ConversationArgs = Pick<Parameters<typeof startClosedConversations>[0], "tasks"> & {
   supervisor: { sessions: Pick<CrewSessions, "conversationHeld"> };
-  savedOutsideData: Pick<SavedOutsideData, "holdsWords">;
 };
 
 /**
@@ -106,10 +105,10 @@ export function startForkHomeServices({
      * (docs/quota.md, "An account's score"), the card of what a build brings and the pass that
      * compresses closed tasks' conversations (docs/saved-data/compressed-conversations.md).
      */
-    crewStarted({
-      savedOutsideData,
-      ...parts
-    }: ScoreArgs & ConversationArgs & { supervisor: { cards: BuildChangesCards } }): void {
+    crewStarted(
+      parts: ScoreArgs & ConversationArgs & { supervisor: { cards: BuildChangesCards } },
+      savedOutsideData: Pick<SavedOutsideData, "holdsWords">,
+    ): void {
       const { tasks, supervisor } = parts;
       accountScores = startHomeAccountScores({ ...parts, emit, now });
       const resources = forkResourcesOf(app, process.env);
