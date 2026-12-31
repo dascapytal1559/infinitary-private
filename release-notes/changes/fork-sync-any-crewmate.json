@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-sync-any-crewmate",
+      "reason": "Checks and tooling of this fork: the upstream sync runbook no longer asks for a crewmate at normal priority, since every crewmate on a Mac starts at utility priority, with no change to the app."
+    }
+  ]
+}

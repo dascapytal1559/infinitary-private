@@ -11,8 +11,7 @@ Nothing in a sync pushes to `upstream` or installs `/Applications/Infinitary.app
    a task of its own,
    and requests the night's sweep of `main` (`FORK.md`,
    "Where the goodnight checks run"),
-   then runs this sync on a normal-priority crewmate,
-   before the review read.
+   then runs this sync before the review read.
 2. A daytime sync runs on a task branch when the captain asks, using the lighter day checks in `FORK.md`, "Checks by day".
 
 ## Steps
