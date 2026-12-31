@@ -84,6 +84,22 @@ vi.mock("node:fs", async (load) => {
   return { ...actual, watch, lstatSync, readdirSync, statSync, existsSync };
 });
 
+vi.mock("node:zlib", async (load) => {
+  const actual = await load<typeof import("node:zlib")>();
+  const zstdDecompress = ((...asked: Parameters<typeof actual.zstdDecompress>) => {
+    if (!memory.short) return actual.zstdDecompress(...asked);
+    // As Node.js answers when the decoder is given no memory.
+    const failed = Object.assign(new Error("Allocation error : not enough memory"), {
+      code: "ZSTD_error_memory_allocation",
+    });
+    setImmediate(() => asked[2](failed, Buffer.alloc(0)));
+  }) as typeof actual.zstdDecompress;
+  return { ...actual, zstdDecompress };
+});
+
+/** Whether the computer has too little memory to open a compressed file. */
+const memory = vi.hoisted(() => ({ short: false }));
+
 /** The home's disk: whether it fails every read and copy of a conversation, the one look it fails, which it read whole, and what runs once after its format marker was read. */
 const disk = vi.hoisted(() => {
   const at = {
@@ -149,6 +165,7 @@ const streams: StandbyStream[] = [];
 afterEach(() => {
   for (const each of streams.splice(0)) each.dispose();
   watches.told = [];
+  memory.short = false;
   Object.assign(disk, {
     failing: false,
     unseen: null,
@@ -749,15 +766,31 @@ describe("a home lost just after it sent a conversation compressed", () => {
     expect(log.join("\n")).toContain(`both forms of ${[...PLACE, NAME].join("/")}`);
   });
 
-  it("still gives the person their first mate where the compressed form is damaged, and keeps both", async () => {
-    const { workDir, copied } = await lost();
-    const packed = join(copied, `${NAME}.zst`);
-    const damaged = readFileSync(packed).subarray(0, 40);
-    writeFileSync(packed, damaged);
+  it.each([
+    ["cut short", (whole: Buffer) => whole.subarray(0, 40)],
+    ["changed in its last byte", (whole: Buffer) => whole.fill(~(whole.at(-1) ?? 0), -1)],
+    ["blank", (whole: Buffer) => whole.fill(0)],
+  ])(
+    "still gives the person their first mate where the compressed form is %s, and keeps both",
+    async (_, damage) => {
+      const { workDir, copied } = await lost();
+      const packed = join(copied, `${NAME}.zst`);
+      const damaged = damage(readFileSync(packed));
+      writeFileSync(packed, damaged);
+      const { record } = await takeOver(workDir);
+      const sessions = join(record, ...PLACE);
+      expect(readdirSync(sessions).sort()).toEqual([NAME, `${NAME}.zst`]);
+      expect(readFileSync(join(sessions, `${NAME}.zst`)).equals(damaged)).toBe(true);
+    },
+  );
+
+  it("starts no first mate while there is too little memory to compare the two forms, and one from the whole record after", async () => {
+    const { workDir } = await lost();
+    memory.short = true;
+    await expect(takeOver(workDir)).rejects.toThrow("not enough memory");
+    memory.short = false;
     const { record } = await takeOver(workDir);
-    const sessions = join(record, ...PLACE);
-    expect(readdirSync(sessions).sort()).toEqual([NAME, `${NAME}.zst`]);
-    expect(readFileSync(join(sessions, `${NAME}.zst`)).equals(damaged)).toBe(true);
+    expect(readdirSync(join(record, ...PLACE))).toEqual([`${NAME}.zst`]);
   });
 
   // An older app would open a record without its mark, and a list without the conversation loses it.

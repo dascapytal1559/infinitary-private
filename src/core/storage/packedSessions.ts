@@ -194,14 +194,31 @@ export async function savedBytesAhead(path: string): Promise<Buffer> {
 }
 
 /**
+ * What opening a compressed file answers when its own bytes are cut short or
+ * changed. The decoder names its other failures alike, a shortage of memory
+ * among them (`ZSTD_error_memory_allocation`), so each code stands here by name.
+ */
+const DAMAGE = new Set([
+  "Z_BUF_ERROR",
+  "ERR_BUFFER_TOO_LARGE",
+  "ZSTD_error_prefix_unknown",
+  "ZSTD_error_version_unsupported",
+  "ZSTD_error_frameParameter_unsupported",
+  "ZSTD_error_frameParameter_windowTooLarge",
+  "ZSTD_error_corruption_detected",
+  "ZSTD_error_checksum_wrong",
+  "ZSTD_error_dictionary_corrupted",
+  "ZSTD_error_dictionary_wrong",
+  "ZSTD_error_dstSize_tooSmall",
+  "ZSTD_error_srcSize_wrong",
+]);
+
+/**
  * Whether `savedBytesAhead` read the whole file and its bytes open as no
- * conversation, as they would on every try, unlike a read that failed.
+ * conversation, as they would on every try, unlike a failure that may pass.
  */
 export function isDamage(caught: unknown): boolean {
-  const code = String((caught as NodeJS.ErrnoException)?.code);
-  return (
-    code.startsWith("ZSTD_error_") || code === "Z_BUF_ERROR" || code === "ERR_BUFFER_TOO_LARGE"
-  );
+  return DAMAGE.has(String((caught as NodeJS.ErrnoException)?.code));
 }
 
 function refuseLonger(path: string, facts: Stats | undefined): void {

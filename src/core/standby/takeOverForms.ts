@@ -17,8 +17,9 @@ import {
  * since the arrival places what is listed and clears the rest away. Where
  * neither form holds the other, or the compressed one is damaged, both are
  * listed: one conversation keeps nobody from their first mate, and no word of
- * it is let go. A read that failed throws instead: another try may tell which
- * form is whole, and nothing asks again once the first mate has started.
+ * it is let go. Any other failure throws, such as a failed read or too little
+ * memory: another try may tell which form is whole, and nothing asks again once
+ * the first mate has started.
  */
 export async function takeOverForms(
   files: string,
