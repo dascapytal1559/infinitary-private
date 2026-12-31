@@ -719,7 +719,7 @@ describe("shared cards", () => {
       priority: "priority",
       asksAgain: "asks_again",
     };
-    const UNLEVELLED = FIELDS.filter((field) => field !== "high" && field !== "priority");
+    const UNLEVELLED: Field[] = FIELDS.filter((field) => field !== "high" && field !== "priority");
     const LEVELS: Field[][] = [["high"], ["priority"], ["high", "priority"]];
     const subsets = [
       ...UNLEVELLED.reduce<Field[][]>(
