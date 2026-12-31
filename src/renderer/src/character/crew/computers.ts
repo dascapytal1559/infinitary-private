@@ -251,6 +251,8 @@ export class ComputerOrbits extends CrewOrbit {
   private box: SeatBox | null = null;
   /** Set by the stage's first measure: the next frame seats every group where the box puts it. */
   private landing = false;
+  /** Whether the last frame was a settled one, as reduced motion paints. */
+  private still = false;
   /** The project groups of each page, for the groups, radii and box `pagesKey` names (`projectPages`). */
   private pagesOf: { key: string; pages: string[][] } = { key: "", pages: [[]] };
   /** The page's seating, for the seats and room `key` names: every frame asks for it. */
@@ -326,7 +328,10 @@ export class ComputerOrbits extends CrewOrbit {
     // the groups where it puts them instead of gliding them out for a second.
     if (!this.box) this.landing = true;
     this.box = box;
-    if (this.pages !== before) this.bump();
+    // The box is measured after the frame is laid out. A still stage has no
+    // next frame, so it asks for one: left alone, the next change of any kind,
+    // such as a computer going out of reach, would move every group.
+    if (this.still || this.pages !== before) this.bump();
   }
   /** Each crewmate's project for the crew web, at home and in every cluster. */
   override setProjectOf(projects: ReadonlyMap<string, string>): void {
@@ -1470,6 +1475,7 @@ export class ComputerOrbits extends CrewOrbit {
   ): OrbitFrame {
     const dt = Math.min(Math.max(0, now - this.clock) / 1000, 0.05);
     this.clock = now;
+    this.still = settled;
     // A crewmate arriving or gone can change the middle project, and with it others' groups.
     if (
       (this.grouping?.grouping === "project" || this.grouping?.grouping === "computer-project") &&

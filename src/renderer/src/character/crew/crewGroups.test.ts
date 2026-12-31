@@ -1359,7 +1359,7 @@ describe("the stage grouped by computer and then project", () => {
 
     it("takes its wing off the stage once it is removed and its crew have left", () => {
       const model = started({ inReach: false });
-      layout(model, 0);
+      expect(layout(model, 0).clusters.map((cluster) => cluster.id)).toContain("wing:studio");
       model.configure([]);
       for (const [id, computer] of ROSTER) if (computer === "studio") model.leave(id, "away", 0);
       for (let now = 16; now <= 3000; now += 16) model.update(now, false);
