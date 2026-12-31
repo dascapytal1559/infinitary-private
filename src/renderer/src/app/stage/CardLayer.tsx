@@ -104,6 +104,7 @@ import {
 } from "../stack";
 import { cardsPutAside } from "../stackActions";
 import { useShellStore } from "../store";
+import { typingInShownCard } from "../typingInCard";
 import { useAtRest } from "./atRest";
 import { CardEdges, FocusEdge, FoldedRailTabs } from "./CardEdges";
 import { CardList } from "./CardList";
@@ -1029,13 +1030,12 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     };
   }, [cardId]);
 
-  // The card pointed at takes focus once it appears (`focusCard`), unless
-  // the captain began a press since he pointed, which decides where focus
-  // goes (app/presses.ts): heard once every frame the pointing came from has
-  // answered, while the card stays the one shown for that request, and again
-  // from the frame the card takes focus from (`takeFocusFromFrame`). A
-  // request for a card that is no longer the one coming forward is let go,
-  // so it never fires on a later visit.
+  // The card pointed at takes focus once it appears (`focusCard`), unless a press begun since
+  // decides where focus goes (app/presses.ts): heard once every frame the pointing came from has
+  // answered, and again from the frame the card takes focus from (`takeFocusFromFrame`). A caret
+  // already in the card's own field stays, or the rest of a sentence under way reaches no field
+  // (INF-1605). A request for a card no longer coming forward is let go, so it never fires on a
+  // later visit.
   const focusedVisit = useRef(0);
   useLayoutEffect(() => {
     if (cardFocusTarget === null) return;
@@ -1051,7 +1051,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     oncePressesHeard(() => {
       if (useShellStore.getState().cardFocusRequest !== cardFocusRequest) return;
       if (!entry.isConnected || entry.inert || entry.dataset.stageEntry !== "shown") return;
-      if (pressesSoFar() === since)
+      if (pressesSoFar() === since && !typingInShownCard(true))
         takeFocusFromFrame(entry, (card) => focusWithRing(card, { preventScroll: true }));
     });
     useShellStore.setState({ cardFocusTarget: null });
