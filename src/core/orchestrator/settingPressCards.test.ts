@@ -1,6 +1,7 @@
+import type { ActionActor } from "@shared/actions";
 import type { Card } from "@shared/cards";
 import type { DeviceView } from "@shared/devices";
-import type { SecretToForget, SettingPressAction } from "@shared/settingPress";
+import type { CardSecret, SecretToForget, SettingPressAction } from "@shared/settingPress";
 import { describe, expect, it } from "vitest";
 import type { CoreDispatch } from "../dispatcher";
 import { SettingPressCards } from "./settingPressCards";
@@ -118,7 +119,7 @@ function factsOf(now: () => State): Omit<SettingFacts, "copiesOpen"> {
   };
 }
 
-type Change = { channel: string; args: readonly unknown[] };
+type Change = { channel: string; args: readonly unknown[]; forgets?: CardSecret };
 
 function desk(first: State) {
   let state = first;
@@ -133,13 +134,17 @@ function desk(first: State) {
   });
   press.attachFirstmate((facts) => told.push(facts));
   press.bindDispatch(
-    (async (channel: string, args: readonly unknown[], actor: { stillStands?: () => void }) => {
+    (async (
+      channel: string,
+      args: readonly unknown[],
+      { stillStands, forgets }: Extract<ActionActor, { kind: "captain" }>,
+    ) => {
       // The change waited in line behind another, which moved the facts.
       if (beforeStep) state = beforeStep;
-      actor.stillStands?.();
+      await stillStands?.();
       if (fails) throw fails;
-      changes.push({ channel, args });
-      return { ok: true, text: "", availability: "available", entries: [] };
+      changes.push({ channel, args, ...(forgets ? { forgets } : {}) });
+      return { ok: true, text: "" };
     }) as unknown as CoreDispatch,
     () => state.copiesOpen,
   );
@@ -188,8 +193,6 @@ type Case = {
   /** What the card says that Settings' own question would say differently. */
   said: (s: State) => unknown;
   change: (asked: State) => Change;
-  /** Secrets itself compares the version in the change's step, so only the press compares the rest. */
-  onlyAtPress?: true;
 };
 
 const PARTS = ["both", "controls", "works"] as const;
@@ -305,22 +308,19 @@ const CASES: Case[] = [
         { ...SECRET, holders: ["Notes"] },
         { state: "closed" },
         { state: "gone" },
-        { state: "app-kept", name: SECRET.name },
+        { state: "unread" },
+        { state: "app-kept" },
       ],
     }),
     settable: (s) => s.secret.state === "here",
     said: (s) => s.secret,
     change: ({ secret }) => ({
       channel: "inf:secrets:action",
-      args: [
-        {
-          kind: "forget",
-          ref: "fastmail-app",
-          asked: secret.state === "here" && { version: secret.version, revision: secret.revision },
-        },
-      ],
+      args: [{ kind: "forget", ref: "fastmail-app" }],
+      ...(secret.state === "here"
+        ? { forgets: { version: secret.version, revision: secret.revision } }
+        : {}),
     }),
-    onlyAtPress: true,
   },
 ];
 
@@ -351,7 +351,6 @@ describe("a card whose press changes a setting", () => {
         for (const later of each.states) {
           const holds = each.settable(later) && same(each.said(asked), each.said(later));
           for (const moment of ["before the press", "before the change's step"] as const) {
-            if (each.onlyAtPress && moment !== "before the press") continue;
             const { at, cardId } = await offer();
             if (moment === "before the press") at.move(later);
             else at.moveBeforeStep(later);

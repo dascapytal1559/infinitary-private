@@ -105,8 +105,8 @@ Five lines work this way: `device-ability` (Can control and Can take work),
   A press changes nothing when Settings would refuse it or ask something the card did not say; the card comes back with what stands now, or as a note saying why it cannot be changed.
 - A saved secret answers later than the other facts,
   so its reading rides in the press's value (`readNow`):
-  the home reads it again once the press has closed the card,
-  and Secrets compares the version and revision in the change's own step ([secrets.md](../docs/secrets.md), "Forgetting a secret from a card").
+  the change's own step waits for a new reading,
+  and Secrets forgets only the version and revision the card named ([secrets.md](../docs/secrets.md), "Forgetting a secret from a card").
 - The button is the host operation `change-setting`,
   which `HostOps.checkSettingPress` runs only on the app's own card and only for the captain's own press:
   a card's script,

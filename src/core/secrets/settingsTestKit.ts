@@ -125,6 +125,8 @@ export function fixture(
       return owner;
     },
     custody,
+    /** Where the sealed records are kept. */
+    dir,
     cards,
     up,
     put,

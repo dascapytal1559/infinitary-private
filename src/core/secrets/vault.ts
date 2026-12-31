@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import { readdir, readFile, rm } from "node:fs/promises";
+import { lstat, readdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { type SecretConsumer, secretConsumerSchema, secretRefSchema } from "@shared/secrets";
 import { canonical, type RootKeys, sha256, writePrivateFile } from "./custody";
@@ -154,6 +154,16 @@ export class SecretVault {
     if (!validRef(ref)) return undefined;
     const stored = await this.read(this.path(ref));
     return stored ? metadata(stored) : undefined;
+  }
+
+  /** Whether nothing is kept under this reference. A record or folder that cannot be read is no such proof. */
+  async lacks(ref: string): Promise<boolean> {
+    try {
+      await lstat(this.path(ref));
+      return false;
+    } catch (error) {
+      return (error as NodeJS.ErrnoException).code === "ENOENT";
+    }
   }
 
   /** Add or replace a value: trusted secure entry only, never an agent operation. */

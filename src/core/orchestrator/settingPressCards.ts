@@ -145,12 +145,8 @@ export class SettingPressCards {
         ...(reason ? { reason } : {}),
       });
     try {
-      let offer = this.stillStands(arg);
+      const offer = this.stillStands(arg);
       title = offer.title;
-      if (arg.action === "secret-forget") {
-        arg = await this.readNow(arg);
-        offer = this.stillStands(arg);
-      }
       applied(title, await this.change(arg, offer));
     } catch (error) {
       arg = await this.readNow(arg);
@@ -190,7 +186,11 @@ export class SettingPressCards {
     const actor = {
       kind: "captain" as const,
       ...askingViewActor(),
-      stillStands: () => void this.stillStands(arg),
+      // Every other setting is judged with no wait between the reading and the change.
+      stillStands:
+        arg.action === "secret-forget"
+          ? async () => void this.stillStands(await this.readNow(arg))
+          : () => void this.stillStands(arg),
     };
     const { value } = arg;
     switch (arg.action) {
@@ -222,17 +222,10 @@ export class SettingPressCards {
         return undefined;
       case "secret-forget": {
         const { version, revision } = value.secret as SecretHere;
-        const ref = value.ref as string;
-        const after = await dispatch(
-          "inf:secrets:action",
-          [{ kind: "forget", ref, asked: { version, revision } }],
-          actor,
-        );
-        const left = after.entries.find((entry) => entry.ref === ref);
-        if (left && left.revision !== revision) throw new SettingMoved();
-        if (left || after.availability !== "available")
-          // i18n-exempt: the card says why itself; nobody reads this message
-          throw new Error("The secret was not forgotten.");
+        await dispatch("inf:secrets:action", [{ kind: "forget", ref: value.ref as string }], {
+          ...actor,
+          forgets: { version, revision },
+        });
         return undefined;
       }
     }
@@ -284,7 +277,7 @@ export class SettingPressCards {
           id: `press-${offer.stands}`,
           label: englishOf(offer.label),
           default: true,
-          ...(offer.danger ? { danger: true } : {}),
+          ...(offer.danger ? { danger: true, variant: "danger" as const } : {}),
           effect: offer.remove
             ? { kind: "open", target: "devices", remove: offer.remove }
             : { kind: "host", op: CHANGE_SETTING_OP, arg: JSON.stringify(arg) },

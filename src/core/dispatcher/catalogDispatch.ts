@@ -75,7 +75,8 @@ export type CoreHandlers = {
  * captain"): the captain's own window, or the words the first mate cited,
  * which `heardDirection` checked before the actor carried them. The first
  * mate's own Start now also wakes it when it fails (docs/forge.md, "Batch
- * controls"); the captain's shows on the panel alone.
+ * controls"); the captain's shows on the panel alone. The secret a press on
+ * its own card forgets comes from the actor too, so no request can claim one.
  */
 export function heardFromActor<A extends readonly unknown[]>(
   channel: string,
@@ -84,6 +85,8 @@ export function heardFromActor<A extends readonly unknown[]>(
 ): A {
   if (channel === "inf:repos:batch-control" && actor.kind === "firstmate")
     return [...args, true] as unknown as A;
+  if (channel === "inf:secrets:action" && actor.kind === "captain" && actor.forgets)
+    return [...args, actor.forgets] as unknown as A;
   if (channel !== "inf:knowledge:direction:set") return args;
   const { heard: _claimed, ...change } = args[0] as KnowledgeDirectionChange;
   const heard: KnowledgeDirectionHeard | undefined =
@@ -220,15 +223,15 @@ export function createCatalogDispatch({
                 `handler:${asked}`,
                 () => {
                   // Judged on the rule as it stands, in the same step as the change.
-                  if (asked === channel) {
-                    if (actor.kind === "captain") actor.stillStands?.();
-                    keepSeveralTimes(channel, callArgs, actor, (id) =>
-                      services.scheduler.saved(id),
+                  const run = () =>
+                    (handlers[asked as keyof CoreHandlers] as (...a: unknown[]) => unknown)(
+                      ...callArgs,
                     );
-                  }
-                  return (handlers[asked as keyof CoreHandlers] as (...a: unknown[]) => unknown)(
-                    ...callArgs,
-                  );
+                  if (asked !== channel) return run();
+                  const stands = actor.kind === "captain" ? actor.stillStands?.() : undefined;
+                  keepSeveralTimes(channel, callArgs, actor, (id) => services.scheduler.saved(id));
+                  // Awaited only where the fact itself is, so every other change stays in one step.
+                  return stands ? stands.then(run) : run();
                 },
                 { tally: true },
               ),

@@ -2,6 +2,7 @@ import { chmodSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { fakeHost } from "../../tests/helpers/bootedCore";
+import { disposableCustody } from "../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { type Core, startCore } from "./index";
 import { keptRoot } from "./tasks/taskStops";
@@ -20,7 +21,13 @@ vi.mock("./utilityQos", async (importOriginal) =>
 
 let core: Core;
 beforeAll(async () => {
-  core = await startCore(fakeHost(scratchDir("setting-press-")).host);
+  core = await startCore({
+    ...fakeHost(scratchDir("setting-press-")).host,
+    secrets: {
+      custody: disposableCustody(),
+      authentication: { available: async () => true, confirm: async () => true },
+    },
+  });
   core.services.ticker.stop();
 }, 60_000);
 afterAll(() => core.dispose());
@@ -120,4 +127,60 @@ it("forgets a kept job by the captain's press", async () => {
   const button = card?.actions.find((action) => action.default);
   core.services.supervisor.cardActions.act(cardId, button?.id ?? "");
   await expect.poll(() => jobs.list()).toEqual([]);
+});
+
+/**
+ * The captain's ask that the first mate and the crew can remove a saved secret for them, whose
+ * settled plan leaves the forgetting to the press of its card alone, and the review that found a
+ * request could claim that press and a queued one could run on facts already untrue.
+ */
+it("forgets a secret at once only for its card's own press, never for what a request says", async () => {
+  const ref = "fastmail-app";
+  const secrets = () => core.dispatch("inf:secrets:view", []);
+  const refs = async () => (await secrets()).entries.map((entry) => entry.ref);
+  await core.dispatch("inf:secrets:entry", [
+    {
+      ref,
+      label: "Fastmail app password",
+      value: "invented-fastmail",
+      expectedVersion: 0,
+      expectedRevision: null,
+      environment: "",
+    },
+  ]);
+  const [entry] = (await secrets()).entries;
+  if (!entry) throw new Error("The secret was not kept.");
+  const { version, revision } = entry;
+  for (const actor of [{ kind: "captain" }, { kind: "captain", view: "air" }] as const)
+    await expect(
+      core.dispatch(
+        "inf:secrets:action",
+        [{ kind: "forget", ref, asked: { version, revision } } as never],
+        actor,
+      ),
+    ).rejects.toThrow("malformed request");
+  expect((await core.dispatch("inf:secrets:action", [{ kind: "forget", ref }])).question).toEqual(
+    expect.objectContaining({ about: { kind: "forget", ref } }),
+  );
+  await expect(
+    core.dispatch("inf:secrets:action", [{ kind: "forget", ref }], {
+      kind: "captain",
+      forgets: { version, revision },
+      stillStands: async () => {
+        throw new Error("Another connection holds a copy now.");
+      },
+    }),
+  ).rejects.toThrow("Another connection holds a copy now.");
+  expect(await refs()).toEqual([ref]);
+
+  const { cardId } = await core.services.settingPress.propose("secret-forget", { ref });
+  const card = core.services.supervisor.cards.snapshot().find((each) => each.id === cardId);
+  const button = card?.actions.find((action) => action.default);
+  core.services.supervisor.cardActions.act(cardId, button?.id ?? "");
+  await expect.poll(refs).toEqual([]);
+  const lines = async () =>
+    (await core.dispatch("inf:feed:recent", [])).filter((line) =>
+      line.text.includes("Fastmail app password"),
+    );
+  await expect.poll(async () => (await lines()).length).toBe(1);
 });

@@ -520,18 +520,7 @@ export const secretActionSchema = z.discriminatedUnion("kind", [
   // Never accept this Mac's password: on from any window; off only in this
   // Mac's own window, under Touch ID (docs/secrets.md, the section of that name).
   z.strictObject({ kind: z.literal("never-password"), on: z.boolean() }),
-  // `asked` is the exact secret a card already asked about (`secret-forget`): it is forgotten
-  // at once, or not at all when it changed since; absent, the row asks first.
-  z.strictObject({
-    kind: z.literal("forget"),
-    ref: secretRefSchema,
-    asked: z
-      .strictObject({
-        version: z.number().int().positive(),
-        revision: z.string().regex(/^[0-9a-f]{64}$/),
-      })
-      .optional(),
-  }),
+  z.strictObject({ kind: z.literal("forget"), ref: secretRefSchema }),
   z.strictObject({ kind: z.literal("delete-history") }),
   z.strictObject({ kind: z.literal("backup-recovery") }),
   z.strictObject({ kind: z.literal("restore-recovery") }),

@@ -35,7 +35,7 @@ import {
   secretsCrewOff,
   secretsRestartWords,
 } from "@shared/secrets";
-import type { SecretToForget } from "@shared/settingPress";
+import type { CardSecret, SecretToForget } from "@shared/settingPress";
 import type {
   PlacedSecretAskAnswer,
   PlacedSecretAskInput,
@@ -925,14 +925,48 @@ export class SecretsSettings {
     const status = await owner?.protected.status();
     if (status === "uninitialized") return { state: "gone" };
     // A store that does not open lists no entry, which must never read as a secret already gone.
-    if (!entries || status !== "available") return { state: "closed" };
-    const kept = entries.find((one) => one.ref === ref);
-    if (!kept) return { state: "gone" };
-    const name = nameOf(identitiesOf(entries), ref);
-    const entry = this.forgettable(entries, ref);
-    if (!entry) return { state: "app-kept", name };
+    if (!owner || !entries || status !== "available") return { state: "closed" };
+    const entry = entries.find((one) => one.ref === ref);
+    if (!entry) return { state: (await owner.protected.lacks(ref)) ? "gone" : "unread" };
+    if (!entry.discoverable) return { state: "app-kept" };
     const { version, revision } = entry;
-    return { state: "here", name, version, revision, holders: this.everyHolder(entries, entry) };
+    return {
+      state: "here",
+      name: nameOf(identitiesOf(entries), ref),
+      version,
+      revision,
+      holders: this.everyHolder(entries, entry),
+    };
+  }
+
+  /** Forgets the exact secret the captain's press on its card named, or throws with it still kept. */
+  async forgetShown(ref: string, shown: CardSecret): Promise<SecretsView> {
+    this.message = null;
+    this.offers.dropQuestion();
+    const owner = await this.ready();
+    const entries = (await owner?.protected.metadata()) ?? [];
+    const entry = entries.find((one) => one.ref === ref && one.discoverable);
+    if (!owner || !entry || !(await this.forget(owner, entries, { ref, ...shown })))
+      throw new Error(SECRET_QUESTION_WORDS.notForgotten);
+    return this.view();
+  }
+
+  /** The one way Settings and the card forget a secret; answers whether it went. */
+  private async forget(
+    owner: Owner,
+    entries: readonly VaultEntry[],
+    { ref, version, revision }: { ref: string } & CardSecret,
+  ): Promise<boolean> {
+    const forgotten = await owner.protected.forgetSecret(ref, version, revision);
+    // A window on another computer names the first mate's, where the secret was kept.
+    const there = fromAnotherWindow() ? (this.options.homeName?.() ?? HOME.the) : undefined;
+    this.message = !forgotten
+      ? SECRET_QUESTION_WORDS.notForgotten
+      : there
+        ? SECRET_QUESTION_WORDS.forgottenOn(there)
+        : SECRET_QUESTION_WORDS.forgotten;
+    if (forgotten) await this.changedHere("forgot", () => nameOf(identitiesOf(entries), ref));
+    return forgotten;
   }
 
   async action(
@@ -1064,23 +1098,6 @@ export class SecretsSettings {
         const name = nameOf(identitiesOf(entries), entry.ref);
         // A window on another computer names the first mate's, where the secret is kept.
         const there = fromAnotherWindow() ? (this.options.homeName?.() ?? HOME.the) : undefined;
-        const forget = async (shown: { version: number; revision: string }) => {
-          const forgotten = await owner.protected.forgetSecret(
-            entry.ref,
-            shown.version,
-            shown.revision,
-          );
-          this.message = !forgotten
-            ? SECRET_QUESTION_WORDS.notForgotten
-            : there
-              ? SECRET_QUESTION_WORDS.forgottenOn(there)
-              : SECRET_QUESTION_WORDS.forgotten;
-          if (forgotten) await this.changedHere("forgot", () => name);
-        };
-        if (action.asked) {
-          await forget(action.asked);
-          break;
-        }
         const holders = this.everyHolder(entries, entry);
         const holds = holders.length > 0 ? [SECRET_GIVE_WORDS.forgetHolds(holders)] : [];
         this.offers.askInPlace(
@@ -1089,7 +1106,12 @@ export class SecretsSettings {
           SECRET_QUESTION_WORDS.forgetTitle(name),
           [...SECRET_QUESTION_WORDS.forgetLines(there), ...holds],
           {
-            confirm: { label: SECRET_QUESTION_WORDS.forget, run: () => forget(entry) },
+            confirm: {
+              label: SECRET_QUESTION_WORDS.forget,
+              run: async () => {
+                await this.forget(owner, entries, entry);
+              },
+            },
             keep: SECRET_QUESTION_WORDS.keepSecret,
           },
         );

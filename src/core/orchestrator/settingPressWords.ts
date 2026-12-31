@@ -231,10 +231,12 @@ function secretOffer(facts: SettingFacts, value: Record<string, unknown>): Setti
   switch (secret.state) {
     case "closed":
       return refuse(said("secretsForgetClosed", { computer }));
+    case "unread":
+      return refuse(said("secretsForgetUnread", { computer }));
     case "gone":
       return refuse(said("secretsForgetGone"));
     case "app-kept":
-      return refuse(said("secretsForgetKept", { secret: secret.name }));
+      return refuse(said("secretsForgetKept"));
     case "here":
       return offer(`app-secret-forget-${slug(ref)}`, [ref, secret.version, secret.revision], {
         title: said("secretsForgetTitle", { secret: secret.name }),

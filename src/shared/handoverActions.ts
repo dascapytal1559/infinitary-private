@@ -20,6 +20,7 @@ import {
   type SecretsView,
   secretRefSchema,
 } from "./secrets";
+import type { CardSecret } from "./settingPress";
 import { type DeviceSignIns, signInPlace } from "./signIns";
 import { runsForAnotherFirstmate } from "./sshConnection";
 import type { StandbyViews } from "./standby";
@@ -302,8 +303,8 @@ export const handoverLines = {
     done: () => "forgot a kept job",
   },
   "secret-forget": {
-    // One variant of Settings' secret request, already asked on its card; the rest stay the captain's.
-    fields: ["kind=forget", "ref", "asked"],
+    // One variant of Settings' secret request; the rest stay the captain's.
+    fields: ["kind=forget", "ref"],
     area: "general",
     tier: "hands",
     proposes: "when-asked",
@@ -318,7 +319,7 @@ export const handoverLines = {
       return {
         ...(availability === "available" ? {} : { availability }),
         secrets: entries
-          .filter((entry) => !entry.kept || entry.unnamed)
+          .filter((entry) => !entry.kept)
           .map(({ ref, label, environment }) => ({
             ref,
             name: label,
@@ -326,17 +327,13 @@ export const handoverLines = {
           })),
       };
     },
-    // Settings' own Forget asks on the row and leaves no line; this one's request says it was asked.
-    trailOf: (args, result, before) => {
-      const [request] = args as [SecretAction];
-      if (request.kind !== "forget" || !request.asked) return null;
-      const { availability, entries } = result as SecretsView;
-      const was = (before as SecretsView).entries;
-      const gone =
-        availability === "available" &&
-        was.some((entry) => entry.ref === request.ref) &&
-        !entries.some((entry) => entry.ref === request.ref);
-      return gone ? { name: secretName(was, request.ref) } : null;
+    // Settings' own Forget only asks on the row, so it leaves no line; the card's press answers
+    // only once the secret went, so no list read after it, which leaves out a damaged record, decides.
+    trailOf: (args, _result, before) => {
+      const [request, shown] = args as [SecretAction, CardSecret | undefined];
+      return request.kind === "forget" && shown
+        ? { name: secretName((before as SecretsView).entries, request.ref) }
+        : null;
     },
     done: (v) => englishOf(secretForgot(v)),
     donePart: secretForgot,

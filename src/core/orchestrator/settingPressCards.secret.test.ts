@@ -1,3 +1,6 @@
+import { readdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { ACTIONS, type ActionActor } from "@shared/actions";
 import type { Card } from "@shared/cards";
 import type { SecretAction } from "@shared/secrets";
 import { expect, it } from "vitest";
@@ -36,10 +39,15 @@ async function home() {
     });
     press.attachFirstmate((facts) => told.push(facts));
     press.bindDispatch(
-      (async (_: string, [action]: [SecretAction], actor: { stillStands: () => void }) => {
+      (async (
+        _: string,
+        [{ ref }]: [Extract<SecretAction, { kind: "forget" }>],
+        { stillStands, forgets }: Extract<ActionActor, { kind: "captain" }>,
+      ) => {
         await beforeStep();
-        actor.stillStands();
-        return f.settings.action(action);
+        await stillStands?.();
+        if (!forgets) throw new Error("The press named no secret of its own.");
+        return f.settings.forgetShown(ref, forgets);
       }) as unknown as CoreDispatch,
       () => true,
     );
@@ -77,6 +85,18 @@ async function home() {
     inLineFirst: (change: () => Promise<void>) => {
       beforeStep = change;
     },
+    /** Its record on disk stops being readable, as a failing disk leaves it. */
+    damage: async (ref: string) => {
+      const folder = join(f.dir, "values");
+      for (const name of await readdir(folder)) {
+        const path = join(folder, name);
+        const text = await readFile(path, "utf8");
+        if (!text.includes(`"${ref}"`)) continue;
+        await writeFile(path, text.slice(0, text.length / 2));
+        return path;
+      }
+      throw new Error(`No record of ${ref}.`);
+    },
     kept: async () => (await f.entries()).map((entry) => entry.ref).sort(),
   };
 }
@@ -88,6 +108,8 @@ it("forgets only the secret its card names, on the press alone, and shows no val
   const card = at.cards.get(answer.cardId);
   expect(card?.title).toBe("Forget the fastmail-app secret?");
   expect(card?.body).toContain("Mac mini");
+  // The design rule for a card's footer: a destructive default is red.
+  expect(card?.actions.find((action) => action.default)?.variant).toBe("danger");
 
   await at.click(answer.cardId);
   expect(await at.kept()).toEqual([KEPT]);
@@ -133,13 +155,52 @@ it("counts a secret already forgotten in Settings as done", async () => {
   expect(at.told.map((each) => each.outcome)).toEqual(["applied"]);
 });
 
+// The review of the change: a record that cannot be read is left out of the list, and read as gone.
+it("never counts a secret it cannot read as forgotten", async () => {
+  const at = await home();
+  const { cardId } = await at.propose(OLD);
+  const record = await at.damage(OLD);
+  await at.click(cardId);
+  expect(at.told.map((each) => each.outcome)).toEqual(["failed"]);
+  expect(at.cards.get(cardId)?.actions).toEqual([]);
+  await expect(readFile(record)).resolves.toBeDefined();
+  await expect(at.propose(OLD)).rejects.toThrow("could not read that secret on Mac mini");
+});
+
+// The review of the change: the names of entries hidden from agents reached the first mate.
+it("lists none of the entries the app hides from agents, one left over included", async () => {
+  const at = await home();
+  at.f.settings.registerBroker({
+    id: "web-search",
+    keeps: { consumer: "web-search", named: () => [] },
+    prepare: async () => undefined,
+  });
+  for (const hidden of [
+    { label: "Google sign-in" },
+    { label: "Brave Search key", consumer: "web-search" as const },
+  ])
+    await at.f.settings.keepHidden({ ...hidden, value: Buffer.from("invented-hidden") });
+  const view = await at.f.settings.view();
+  expect(view.entries.map((entry) => entry.unnamed === true)).toContain(true);
+  expect(view.entries).toHaveLength(4);
+  expect(ACTIONS["secret-forget"].readValue(view)).toEqual({
+    secrets: [
+      { ref: KEPT, name: KEPT },
+      { ref: OLD, name: OLD },
+    ],
+  });
+});
+
 it("puts up no card for a sign-in the app keeps, an unknown secret or locked Secrets", async () => {
   const at = await home();
   const signIn = await at.f.settings.keepHidden({
     label: "Google sign-in",
     value: Buffer.from("1//invented-google-refresh"),
   });
-  await expect(at.propose(signIn ?? "")).rejects.toThrow("Google sign-in");
+  // Its name is hidden from agents, and the first mate reads what this refusal says.
+  await expect(at.propose(signIn ?? "")).rejects.toThrow(
+    "Infinitary keeps that secret for one of its own connections.",
+  );
   await expect(at.propose("no-such-key")).rejects.toThrow("no longer in Secrets");
   at.f.custody.state = "locked";
   await expect(at.propose(OLD)).rejects.toThrow("not open on Mac mini");
