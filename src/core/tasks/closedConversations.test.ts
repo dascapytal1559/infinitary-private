@@ -475,6 +475,7 @@ describe("a closed task's conversations", () => {
     const { paths, conversations, pass, task } = setup();
     markCompressed(paths.userData, false);
     task("forecast");
+    packSession(task("tides").file);
     const elsewhere = join(dirname(paths.userData), "another-record");
     renameSync(paths.crewmatesDir, elsewhere);
     symlinkSync(elsewhere, paths.crewmatesDir);
@@ -482,6 +483,7 @@ describe("a closed task's conversations", () => {
     for (const _ of ["mark", "compress"])
       expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
     expect(readdirSync(join(elsewhere, "forecast", "sessions"))).toEqual([NAME]);
+    expect(readdirSync(join(elsewhere, "tides", "sessions"))).toEqual([`${NAME}.zst`]);
     expect(marksCompressed(paths.userData)).toBe(false);
   });
 

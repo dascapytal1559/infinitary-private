@@ -30,6 +30,7 @@ export async function takeOverForms(
     try {
       const fuller = await fullerFormAhead(at, await savedBytesAhead(packedPathOf(at)));
       if (!fuller) {
+        // i18n-exempt: a developer log line.
         log(`took over with both forms of ${plain} as they are: each has words of its own`);
         continue;
       }
@@ -37,6 +38,7 @@ export async function takeOverForms(
       await rm(join(files, ...older.split("/")));
       left.delete(older);
     } catch (caught) {
+      // i18n-exempt: a developer log line.
       log(`took over with both forms of ${plain} as they are: ${String(caught)}`);
     }
   }
