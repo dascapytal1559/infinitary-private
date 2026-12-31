@@ -1297,7 +1297,7 @@
   "settingsGeneralModelDescription": "Mô hình mà thuyền phó trực tiếp dùng để trả lời. Tự động sẽ thử các mô hình của bạn cho tác vụ khó, rồi thường, theo yêu cầu, rồi đơn giản trên các gói đăng ký của bạn; thay đổi có hiệu lực ở lần nghỉ tiếp theo.",
   "settingsGeneralModelStranded": "{model} — không thể chạy thuyền phó của bạn",
   "settingsGeneralNotify": "Thông báo khi thuyền phó cần tôi",
-  "settingsGeneralNotifyDescription": "Trên máy tính của bạn, khi cửa sổ đang ở nền. Chỉ thẻ khẩn cấp phát âm thanh. Điện thoại và máy tính bảng theo cài đặt thông báo của riêng chúng.",
+  "settingsGeneralNotifyDescription": "Trên máy tính của bạn, khi cửa sổ đang ở nền. Chỉ thẻ khẩn cấp phát âm thanh. Trình duyệt đã ghép nối thông báo về cùng các thẻ đó. Điện thoại và máy tính bảng theo cài đặt thông báo của riêng chúng.",
   "settingsGeneralNotifyEvery": "Mọi thẻ",
   "settingsGeneralNotifyOff": "Tắt",
   "settingsGeneralNotifyPriority": "Chỉ thẻ khẩn cấp",

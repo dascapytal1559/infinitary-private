@@ -1297,7 +1297,7 @@
   "settingsGeneralModelDescription": "一等航海士自身が応答に使うモデルです。「自動」はサブスクリプション全体で、難しいタスク向け、普通、オンデマンド、簡単の順にモデルを試します。変更は次に手が空いたときに反映されます。",
   "settingsGeneralModelStranded": "{model} — 一等航海士を実行できません",
   "settingsGeneralNotify": "一等航海士が呼んでいるときに通知",
-  "settingsGeneralNotifyDescription": "ウインドウがバックグラウンドにあるとき、コンピューターに通知します。音が鳴るのは緊急カードだけです。スマートフォンとタブレットはそれぞれの通知設定に従います。",
+  "settingsGeneralNotifyDescription": "ウインドウがバックグラウンドにあるとき、コンピューターに通知します。音が鳴るのは緊急カードだけです。ペアリングしたブラウザにも同じカードを通知します。スマートフォンとタブレットはそれぞれの通知設定に従います。",
   "settingsGeneralNotifyEvery": "すべてのカード",
   "settingsGeneralNotifyOff": "オフ",
   "settingsGeneralNotifyPriority": "緊急カードのみ",

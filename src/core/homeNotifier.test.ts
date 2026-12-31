@@ -31,14 +31,19 @@ describe("which cards this computer notifies for", () => {
     title: "The trading engine stopped",
   };
 
-  /** One settings record and what its computer posts, as [card, whether it plays the sound]. */
+  /**
+   * One settings record, what its computer posts, as [card, whether it plays the sound], and what its
+   * paired browser is sent, with nobody at a computer.
+   */
   function computer() {
     const db = openInMemoryDatabase();
     const settings = new SettingsStore(db);
     const posted: [string | undefined, boolean][] = [];
     const show: HostNotifications["show"] = (notice) =>
       posted.push([notice.cardId, notice.priority === true]);
-    const { notifier } = startHomeNotifier({
+    const sent: { cardId: string; wanted: () => boolean }[] = [];
+    let shown: Card[] = [];
+    const { notifier: home } = startHomeNotifier({
       host: { notifications: { supported: () => true, focused: () => false, show } },
       settings,
       devices: {
@@ -53,7 +58,11 @@ describe("which cards this computer notifies for", () => {
       tasks: { get: () => undefined as never },
       repos: { get: () => undefined as never },
       cardStore: { messages: () => [] },
-      stack: () => [],
+      browsers: {
+        any: () => true,
+        send: ({ cardId }, wanted) => void sent.push({ cardId, wanted }),
+      },
+      stack: () => shown,
       board: () => {
         throw new Error("No phone reads the board.");
       },
@@ -61,12 +70,20 @@ describe("which cards this computer notifies for", () => {
       // No card broadcast waits in this window-only notifier.
       settle: () => {},
     });
+    // The stack holds what was last broadcast.
+    const notifier = {
+      observe: (cards: Card[]) => {
+        shown = cards;
+        home.observe(cards);
+      },
+    };
     notifier.observe([]);
     return {
       db,
       settings,
       notifier,
       posted,
+      sent,
       /** Both cards arrive, then the captain's reply under each is answered. */
       day: () => {
         posted.length = 0;
@@ -165,6 +182,37 @@ describe("which cards this computer notifies for", () => {
     expect(arrives()).toEqual([[approval.id, false]]);
     settings.setNotifications(false);
     expect(arrives()).toEqual([]);
+  });
+
+  // The task's goal: "A paired browser is notified only for the cards the captain's which-cards-notify choice covers."
+  it("sends a paired browser the cards the choice covers, a card that rises into it included", () => {
+    const { settings, notifier, sent } = computer();
+    const high: Card = { ...decision, id: "search", level: "high" };
+    const arrive = () => {
+      sent.length = 0;
+      notifier.observe([]);
+      notifier.observe([decision, high, incident]);
+      return sent.map(({ cardId }) => cardId).sort();
+    };
+    expect(arrive()).toEqual(["incident", "search"]);
+    // The browser was never sent the Normal card, so its rise to High is the first it hears of it.
+    sent.length = 0;
+    notifier.observe([{ ...decision, level: "high" }, high, incident]);
+    expect(sent.map(({ cardId }) => cardId)).toEqual(["decision"]);
+    settings.setNotifications(true, "every");
+    expect(arrive()).toEqual(["decision", "incident", "search"]);
+    settings.setNotifications(false);
+    expect(arrive()).toEqual([]);
+  });
+
+  // The same goal, for a push its service asked to send later (docs/browser-door.md, "Where a card is posted").
+  it("drops a paired browser's later try once the choice no longer covers the card", () => {
+    const { settings, notifier, sent } = computer();
+    settings.setNotifications(true, "every");
+    notifier.observe([decision]);
+    expect(sent.map(({ cardId, wanted }) => [cardId, wanted()])).toEqual([["decision", true]]);
+    settings.setNotifications(true, "priority");
+    expect(sent.map(({ wanted }) => wanted())).toEqual([false]);
   });
 
   it("keeps a switch turned off before the choice existed off, and posts again once one is picked", () => {

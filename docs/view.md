@@ -900,7 +900,12 @@ so it names the card by its own title and shows no project.
     an answered reply included.
   - Every card posts each new card and answered reply, silently unless the card is an urgent one.
   - Off posts nothing.
-- That choice covers the notifications computers post, the first mate's own computer's and each view's; a phone follows only its own notification setting (`docs/phone-push.md`, "When the computer sends").
+- That choice covers the notifications computers post,
+  the first mate's own computer's and each view's,
+  and those a paired browser is sent (`docs/browser-door.md`,
+  "Notifications");
+  a phone follows only its own notification setting (`docs/phone-push.md`,
+  "When the computer sends").
   A choice it could not ask about posts nothing.
 - A note Infinitary writes from its own copy, the startup note and the first crewmate's note, posts nothing when it arrives (`Card.appNote`, #656; `docs/release-notes.md`, "The startup note").
   An answer to a reply under it posts as under any card.

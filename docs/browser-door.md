@@ -413,11 +413,18 @@ The file viewer is the desktop program's still: a card file or a call's sound a 
 
 A paired browser can be notified of the first mate's cards while its page is closed.
 The computer sends them itself, straight to that browser's own push service by Web Push (RFC 8030), with no relay of ours.
-It sends the moments a phone hears, in the words a computer's notification shows, held by the same rule while someone is at a computer (`docs/phone-push.md`, "When the computer sends").
+It sends the moments Settings -> General's notification choice covers,
+the computers' own rule (`postsNotice`,
+`src/shared/notificationsSetting.ts`;
+`docs/view.md`,
+"Notifications"),
+a card that rises to High or Urgent among them,
+and none while the choice is Off.
+They go in the words a computer's notification shows, held as a phone's are while someone is at a computer (`docs/phone-push.md`, "When the computer sends").
 An open page counts as a computer: it says someone is there while it is in front and was touched in the last five minutes (`PagePresence`,
 `src/web/pagePresence.ts`).
 
-There is no switch of ours for it.
+No switch of ours is one browser's own.
 In the browser, Settings -> Devices, or on a phone's screen Settings -> This phone -> Notifications, offers Turn on notifications until the person has answered that browser's own question;
 after that the browser's setting for the page decides,
 and the line says so when it blocks them.
@@ -444,8 +451,10 @@ so the service reads the computer's public key,
 when a push came and about how long it is,
 never a word of it.
 A push the service cannot deliver is kept for a day, and a newer one about the same card takes its place.
-When a service asks for a pause or does not answer, `BrowserPushes` (`src/core/browsers/browserPushes.ts`) tries once more after it, unless the card was seen meanwhile.
-It asks that of the card stack as the try comes due.
+When a service asks for a pause or does not answer,
+`BrowserPushes` (`src/core/browsers/browserPushes.ts`) tries once more after it,
+unless the card was seen meanwhile or the notification choice no longer covers it.
+It asks both as the try comes due.
 A later answer can move a service's pause on; a card that comes due inside it waits for the rest, and that wait spends no try.
 
 `BrowserPushRecords` (`src/core/browsers/browserPushRecords.ts`) is the one writer of `userData/browsers/push.json`, kept 0600 and holding the computer's keys and each browser's address and keys.

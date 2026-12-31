@@ -1384,7 +1384,7 @@
   "settingsGeneralModelDescription": "Model, którym odpowiada sam pierwszy oficer. Tryb Auto próbuje twoich modeli do zadań trudnych, potem zwykłych, modeli na żądanie i na końcu prostych, we wszystkich twoich subskrypcjach; zmiana zaczyna działać w najbliższej bezczynnej chwili.",
   "settingsGeneralModelStranded": "{model} – nie może obsługiwać twojego pierwszego oficera",
   "settingsGeneralNotify": "Powiadamiaj mnie, gdy pierwszy oficer mnie potrzebuje",
-  "settingsGeneralNotifyDescription": "Na twoich komputerach, gdy okno jest w tle. Dźwięk odtwarza tylko pilna karta. Telefony i tablety korzystają z własnych ustawień powiadomień.",
+  "settingsGeneralNotifyDescription": "Na twoich komputerach, gdy okno jest w tle. Dźwięk odtwarza tylko pilna karta. Sparowane przeglądarki powiadamiają o tych samych kartach. Telefony i tablety korzystają z własnych ustawień powiadomień.",
   "settingsGeneralNotifyEvery": "Każda karta",
   "settingsGeneralNotifyOff": "Wyłączone",
   "settingsGeneralNotifyPriority": "Tylko pilne karty",

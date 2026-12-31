@@ -1355,7 +1355,7 @@
   "settingsGeneralModelDescription": "Le modèle avec lequel votre second répond lui-même. Auto essaie vos modèles pour les tâches difficiles, puis normales, à la demande, puis simples, parmi vos abonnements ; un changement s’applique au prochain moment de repos.",
   "settingsGeneralModelStranded": "{model} – ne peut pas faire fonctionner votre second",
   "settingsGeneralNotify": "M’avertir quand mon second a besoin de moi",
-  "settingsGeneralNotifyDescription": "Sur vos ordinateurs, quand la fenêtre est en arrière-plan. Seule une carte urgente émet un son. Les téléphones et les tablettes suivent leurs propres réglages de notifications.",
+  "settingsGeneralNotifyDescription": "Sur vos ordinateurs, quand la fenêtre est en arrière-plan. Seule une carte urgente émet un son. Les navigateurs associés vous avertissent des mêmes cartes. Les téléphones et les tablettes suivent leurs propres réglages de notifications.",
   "settingsGeneralNotifyEvery": "Toutes les cartes",
   "settingsGeneralNotifyOff": "Désactivé",
   "settingsGeneralNotifyPriority": "Cartes urgentes uniquement",

@@ -34,8 +34,8 @@ const GONE: ReadonlySet<number> = new Set([404, 410]);
 /** A title longer than this is cut, as a phone's is. */
 const TITLE_CUT = 200;
 
-/** One notice on its way, and whether its card still waits to be read, which each later try asks again. */
-type Sending = { notice: CardNotice; unread: () => boolean };
+/** One notice on its way, and whether it is still wanted, which each later try asks again. */
+type Sending = { notice: CardNotice; wanted: () => boolean };
 
 /**
  * Sends each card to the paired browsers that asked (docs/browser-door.md,
@@ -73,10 +73,13 @@ export class BrowserPushes {
     return this.options.records.targets().some(({ browserId }) => this.options.allowed(browserId));
   }
 
-  /** `unread` says whether the card still waits to be read, asked as a later try comes due: a card seen meanwhile notifies no one. */
-  send(notice: CardNotice, unread: () => boolean): void {
+  /**
+   * `wanted` is asked as a later try comes due: a card seen meanwhile, or one the notification
+   * choice no longer covers, notifies no one.
+   */
+  send(notice: CardNotice, wanted: () => boolean): void {
     for (const { browserId } of this.options.records.targets())
-      this.attempt(browserId, { notice, unread }, true);
+      this.attempt(browserId, { notice, wanted }, true);
   }
 
   /** Once every post under way has answered. */
@@ -166,7 +169,7 @@ export class BrowserPushes {
         setTimeout(run, after).unref?.();
       });
     later(() => {
-      if (sending.unread()) this.attempt(browserId, sending, again);
+      if (sending.wanted()) this.attempt(browserId, sending, again);
     }, ms);
   }
 

@@ -1326,7 +1326,7 @@
   "settingsGeneralModelDescription": "Das Modell, mit dem dein erster Offizier selbst antwortet. Automatisch versucht deine Modelle für schwere Aufgaben, dann normale, „Auf Abruf“ und dann einfache, über deine Abos hinweg; eine Änderung gilt ab dem nächsten ruhigen Moment.",
   "settingsGeneralModelStranded": "{model} – kann deinen ersten Offizier nicht ausführen",
   "settingsGeneralNotify": "Benachrichtigen, wenn mein erster Offizier mich braucht",
-  "settingsGeneralNotifyDescription": "Auf deinen Computern, während das Fenster im Hintergrund ist. Nur eine dringende Karte spielt einen Ton ab. Telefone und Tablets folgen ihren eigenen Mitteilungseinstellungen.",
+  "settingsGeneralNotifyDescription": "Auf deinen Computern, während das Fenster im Hintergrund ist. Nur eine dringende Karte spielt einen Ton ab. Gekoppelte Browser benachrichtigen dich über dieselben Karten. Telefone und Tablets folgen ihren eigenen Mitteilungseinstellungen.",
   "settingsGeneralNotifyEvery": "Jede Karte",
   "settingsGeneralNotifyOff": "Aus",
   "settingsGeneralNotifyPriority": "Nur dringende Karten",

@@ -29,7 +29,7 @@ import { pressKey } from "./windowKeys";
 /**
  * Card notifications in a paired browser (docs/browser-door.md,
  * "Notifications"), from the approved plan for them: a browser that turned
- * them on gets each new card and each answered reply while its page is closed,
+ * them on gets each new card and each answered reply, under Every card, while its page is closed,
  * in the words the computer's own notification shows (docs/phone-push.md),
  * sealed to it at its own push service and by nobody else's way; nothing goes while someone is at the
  * page; a press opens the card; Settings -> Devices says when one last showed;
@@ -63,6 +63,8 @@ test("a paired browser is notified of a card while its page is closed, opens it 
   let browser: Browser | undefined;
   try {
     const { page } = launched;
+    // Its cards are Normal ones, which the default choice posts nowhere (homeNotifier.test.ts).
+    await page.evaluate(() => window.infinitary.settings.setNotifications(true, "every"));
     browser = await chromium.launch();
     const context = await browser.newContext();
     const stood = service.browser();

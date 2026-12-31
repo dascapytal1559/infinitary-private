@@ -565,17 +565,17 @@ export class PhonePushes {
  * quiet while a window of this computer is in front, and beside it the
  * phone sender, which needs only a phone that asked, so a computer with no
  * window still sends (docs/phone-push.md). The Notifications choice covers
- * only the computer's own: a phone follows its own notification setting,
- * which hands no registration while it is off. The phone
- * sender holds each moment while someone is at a computer that shows this
- * first mate and sends it once nobody is (`PhoneHold`).
+ * the computer's own and the paired browsers': a phone follows its own
+ * notification setting, which hands no registration while it is off. The
+ * phone and browser senders each hold a moment while someone is at a computer
+ * that shows this first mate and send it once nobody is (`PhoneHold`).
  */
 export function cardNotifiers(options: {
   remoteAccessSignal?: () => AbortSignal;
   notifications: HostNotifications;
   /** Whether someone is at a computer that shows this first mate, and when the last word of it ends. */
   someoneHere: Pick<SomeoneHere, "any" | "readsOwn" | "onLeft">;
-  /** Whether Settings -> General's choice posts this notice, which only the computer's own notifications follow. */
+  /** Whether Settings -> General's choice posts this notice, which the computer's own notifications and the paired browsers follow. */
   switchedOn: (notice: CardNotice) => boolean;
   phones: Pick<
     DevicePairing,
@@ -589,7 +589,7 @@ export function cardNotifiers(options: {
   appleKey: { has: () => boolean; send: (request: ApnsRequest) => Promise<ApnsOutcome> };
   /**
    * The paired browsers (docs/browser-door.md, "Notifications"), sent the
-   * same moments as the phones, held by the same rule; absent, none.
+   * moments `switchedOn` posts, held by the phones' rule; absent, none.
    */
   browsers?: Pick<BrowserPushes, "any" | "send">;
   /**
@@ -696,43 +696,69 @@ export function cardNotifiers(options: {
     const name = homeName();
     return { ...notice, title: hereAs(notice.title, name), body: hereAs(notice.body, name) };
   };
-  const hold = new PhoneHold({
-    someoneHere: () => someoneHere.any(),
-    send: (notice) => {
-      const said = named(notice);
-      pushes.send(said);
-      browsers?.send(said, () => unread(said.cardId));
-    },
-    stack,
-    words: (card, kind) => noticeFor(card, kind, facts),
-    done: withdrawable,
-  });
+  /** One sender's own notifier and hold: a card it met below its choice can still rise into it. */
+  const heldWhileHere = (to: {
+    enabled: () => boolean;
+    raises?: CardNotifierOptions["raises"];
+    send: (notice: CardNotice) => void;
+  }) => {
+    const send = (notice: CardNotice) => to.send(named(notice));
+    const hold = new PhoneHold({
+      someoneHere: () => someoneHere.any(),
+      send,
+      stack,
+      words: (card, kind) => noticeFor(card, kind, facts),
+      done: withdrawable,
+    });
+    const notifier = new CardNotifier({
+      enabled: to.enabled,
+      // A program with no window of its own and none in another program to
+      // read it, as a core run alone, keeps the rule before presence: quiet
+      // while a window of this computer has the focus.
+      focused: () => !someoneHere.readsOwn() && notifications.focused(),
+      ...(to.raises ? { raises: to.raises } : {}),
+      show: (notice) => {
+        if (!goesAtOnce(notice)) return hold.offer(notice);
+        hold.forget(notice.cardId);
+        send(notice);
+      },
+      ...(facts ? { facts } : {}),
+    });
+    return {
+      observe: (cards: Card[]) => {
+        notifier.observe(cards);
+        hold.observe(cards);
+      },
+      left: () => hold.left(),
+    };
+  };
+  const away = [
+    heldWhileHere({
+      enabled: () => pushes.any(),
+      raises: (card) => (isPriorityCard(card) ? "urgent" : "normal"),
+      send: (notice) => pushes.send(notice),
+    }),
+  ];
+  if (browsers)
+    away.push(
+      heldWhileHere({
+        enabled: () => browsers.any(),
+        send: (notice) => {
+          // Asked again as a later try comes due: the choice can narrow while a push service waits.
+          const wanted = () => switchedOn(notice) && unread(notice.cardId);
+          if (switchedOn(notice)) browsers.send(notice, wanted);
+        },
+      }),
+    );
   someoneHere.onLeft(() => {
     options.settle?.();
-    hold.left();
-  });
-  const phone = new CardNotifier({
-    enabled: () => pushes.any() || (browsers?.any() ?? false),
-    // A program with no window of its own and none in another program to
-    // read it, as a core run alone, keeps the rule before presence: quiet
-    // while a window of this computer has the focus.
-    focused: () => !someoneHere.readsOwn() && notifications.focused(),
-    raises: (card) => (isPriorityCard(card) ? "urgent" : "normal"),
-    show: (notice) => {
-      if (!goesAtOnce(notice)) return hold.offer(notice);
-      hold.forget(notice.cardId);
-      const said = named(notice);
-      pushes.send(said);
-      browsers?.send(said, () => unread(said.cardId));
-    },
-    ...(facts ? { facts } : {}),
+    for (const sender of away) sender.left();
   });
   return {
     observe: (cards) => {
       latest = cards;
       mac.observe(cards);
-      phone.observe(cards);
-      hold.observe(cards);
+      for (const sender of away) sender.observe(cards);
       // Withdrawals go whether or not someone is at a computer: that is
       // where the captain sees the cards whose notifications the phone removes.
       pushes.observe(cards);
@@ -752,9 +778,9 @@ export function cardNotifiers(options: {
 }
 
 /**
- * Whether a moment goes to the phone even while someone is at a computer: a
- * priority card's, and to a phone that takes every card a secret approval's,
- * whose crewmate can do nothing until the captain answers.
+ * Whether a moment goes out even while someone is at a computer: a priority
+ * card's, and, to a paired browser and to a phone that takes every card, a
+ * secret approval's, whose crewmate can do nothing until the captain answers.
  */
 function goesAtOnce(notice: CardNotice): boolean {
   return notice.priority === true || notice.approval === true;

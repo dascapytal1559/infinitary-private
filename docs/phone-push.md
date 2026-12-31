@@ -67,17 +67,26 @@ A body revision, an ended card and the cards found at start are not news, but an
 Nor is a note Infinitary writes from its own copy: the startup note and the first crewmate's note (`Card.appNote`, #656).
 Such a note asks nothing of the person, so neither notifier shows its arrival.
 The first mate's answer to a reply under it is news as under any card.
-A paired browser that allows notifications is sent the same moments, held by the same rule, to its own push service instead of the relay (`docs/browser-door.md`, "Notifications").
+A paired browser that allows notifications has a notifier and a hold of its own beside the phones',
+by the same rule,
+and is sent what the computers' notification choice covers,
+to its own push service instead of the relay (`docs/browser-door.md`,
+"Notifications").
 The phone apps need no change for this: their alerts come from these pushes, and their in-app notice shows only inside the open app.
 A shown card that gains the urgent mark is news once, as a new urgent card:
 it goes at once and takes the place of any push held for it,
 and lowering and marking it again sends nothing more.
-One that becomes High is news to a computer alone, once:
+One that becomes High is news to a computer and a paired browser alone, once:
 a phone heard of the card when it arrived.
 Each phone hears the moments its own choice lets through ("Each phone's choice"): with Urgent cards only, new urgent cards alone.
 
 - It follows the phone's own settings alone: a phone whose notifications are off, in its system settings or by its own choice, hands no registration ("What the phone hands its computer"), so nothing goes to it.
-  The notification choice (Settings → General) covers only the notifications computers post, this one's and each view's (`docs/view.md`, "Notifications"), and no phone push or withdrawal reads it; each phone makes the same choice for itself.
+  The notification choice (Settings → General) covers the notifications computers post,
+  this one's and each view's (`docs/view.md`,
+  "Notifications"),
+  and those a paired browser is sent,
+  and no phone push or withdrawal reads it;
+  each phone makes the same choice for itself.
 - A new urgent card (`isPriorityCard`,
   `docs/card-threads.md`) is the exception:
   its push goes at once,

@@ -1384,7 +1384,7 @@
   "settingsGeneralModelDescription": "Model, kterým odpovídá sám váš první důstojník. Volba „Automaticky“ zkouší napříč vašimi předplatnými modely pro těžké úkoly, pak pro běžné, pak modely na vyžádání a nakonec pro jednoduché; změna se projeví v nejbližší chvíli nečinnosti.",
   "settingsGeneralModelStranded": "{model} – vašeho prvního důstojníka spustit nedokáže",
   "settingsGeneralNotify": "Upozornit mě, když mě první důstojník potřebuje",
-  "settingsGeneralNotifyDescription": "Na vašich počítačích, když je okno na pozadí. Zvuk přehraje jen naléhavá karta. Telefony a tablety se řídí vlastním nastavením oznámení.",
+  "settingsGeneralNotifyDescription": "Na vašich počítačích, když je okno na pozadí. Zvuk přehraje jen naléhavá karta. Spárované prohlížeče upozorňují na stejné karty. Telefony a tablety se řídí vlastním nastavením oznámení.",
   "settingsGeneralNotifyEvery": "Každá karta",
   "settingsGeneralNotifyOff": "Vypnuto",
   "settingsGeneralNotifyPriority": "Jen naléhavé karty",

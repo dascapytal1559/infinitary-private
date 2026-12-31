@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-paired-browsers-follow-which-cards-notify",
+      "kind": "fix",
+      "title": "Choose which cards notify",
+      "body": "A paired browser is now notified only for the cards you picked in Settings, General, and for none while that is Off. Before, it was notified for every card.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

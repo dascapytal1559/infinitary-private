@@ -1355,7 +1355,7 @@
   "settingsGeneralModelDescription": "El modelo con el que responde tu primer oficial. Automático prueba tus modelos para tareas difíciles, luego normales, bajo demanda y luego simples, en tus suscripciones; un cambio se aplica en el siguiente momento de reposo.",
   "settingsGeneralModelStranded": "{model} — no puede ejecutar a tu primer oficial",
   "settingsGeneralNotify": "Avisarme cuando mi primer oficial me necesite",
-  "settingsGeneralNotifyDescription": "En tus computadoras, mientras la ventana está en segundo plano. Solo una tarjeta urgente reproduce un sonido. Los teléfonos y las tabletas siguen su propia configuración de notificaciones.",
+  "settingsGeneralNotifyDescription": "En tus computadoras, mientras la ventana está en segundo plano. Solo una tarjeta urgente reproduce un sonido. Los navegadores vinculados te avisan de las mismas tarjetas. Los teléfonos y las tabletas siguen su propia configuración de notificaciones.",
   "settingsGeneralNotifyEvery": "Todas las tarjetas",
   "settingsGeneralNotifyOff": "Desactivado",
   "settingsGeneralNotifyPriority": "Solo tarjetas urgentes",
