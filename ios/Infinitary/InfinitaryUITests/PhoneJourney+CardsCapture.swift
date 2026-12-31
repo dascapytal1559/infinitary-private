@@ -66,7 +66,7 @@ extension PhoneJourney {
         XCTAssertEqual(waitForPhonePredicate(changed, object: nil, timeout: 10), .completed, "The other camera never came on: \(app.debugDescription)")
         captureOn("Camera and microphone on")
         tapOnPhone(app.buttons["capture-stop-button"])
-        captureIsOver()
+        captureIsOver(ended: 1)
 
         // Allowed once by iOS, the card still asks each time; another tab, a sheet, the app left and a revision each end it.
         captureAgain()
@@ -75,22 +75,26 @@ extension PhoneJourney {
         captureOn("Camera and microphone on")
         tab("Tasks")
         tab("Home")
-        captureIsOver()
+        captureIsOver(ended: 2)
         captureAgain()
         chromeBackOnPhone(in: app)
         tapOnPhone(app.buttons["phone-settings"])
         XCTAssertTrue(app.buttons["close-phone-settings"].waitForPresence(timeout: 10), app.debugDescription)
+        // In this fork Settings is a card on Home, and taking it off leaves the row's last card in front, not the one it
+        // opened over. Bringing that card back moves its body, which ends a capture by itself, so this one is over first.
+        XCTAssertTrue(chip.waitForAbsence(timeout: 10), "Something is still on behind Settings: \(app.debugDescription)")
         closeComputerDetails()
-        captureIsOver()
+        showCard(game)
+        captureIsOver(ended: 3)
         captureAgain()
         XCUIDevice.shared.press(.home)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in self.app.state != .runningForeground }, object: nil, timeout: 10), .completed)
         app.activate()
-        captureIsOver()
+        captureIsOver(ended: 4)
         captureAgain()
         _ = try await home("capture-revise-card")
         XCTAssertTrue(app.webViews.staticTexts["Second round."].firstMatch.waitForPresence(timeout: 15), app.debugDescription)
-        captureIsOver(told: false)
+        captureIsOver()
 
         // A call has the microphone while it lasts, and only a press gives it back.
         captureAgain()
@@ -99,7 +103,13 @@ extension PhoneJourney {
         tapOnPhone(app.buttons["call-start"])
         captureOn("Camera on. Microphone off: your call has it")
         picture("capture-call")
-        tapOnPhone(app.buttons["call-end"])
+        // The cards read above took "N new" off the pager's pill, and End stands in the room it left, where the pill once
+        // kept every press.
+        let end = app.buttons["call-end"], pill = app.descendants(matching: .any).matching(identifier: "card-pager").firstMatch
+        XCTAssertFalse(app.buttons["card-new"].exists, "A card is still new: \(app.debugDescription)")
+        XCTAssertEqual(end.frame.midY, pill.frame.midY, accuracy: 4, "End is not beside the pager: \(app.debugDescription)")
+        tapOnPhone(end)
+        XCTAssertTrue(end.waitForAbsence(timeout: 10), "A press on End beside the pager was lost: \(app.debugDescription)")
         captureOn("Camera on. Microphone off")
         tapOnPhone(app.buttons["capture-microphone"])
         captureOn("Camera and microphone on")
@@ -206,9 +216,15 @@ extension PhoneJourney {
                        "The row's words are out of sight: \(app.debugDescription)")
     }
 
-    private func captureIsOver(told: Bool = true) {
+    /// `ended` counts the times the card has been told its video ended: its page keeps every word it heard, so a missed
+    /// ending would read as the one before it. A revised card's new page has heard none.
+    private func captureIsOver(ended: Int? = nil) {
         XCTAssertTrue(app.buttons["capture-stop-button"].waitForAbsence(timeout: 10), "The row still says it is on: \(app.debugDescription)")
         XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "capture-chip").firstMatch.exists, app.debugDescription)
-        if told { captureSays("video ended") }
+        guard let ended else { return }
+        let said = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "video ended")).firstMatch
+        let told = NSPredicate { _, _ in said.exists && said.label.components(separatedBy: "video ended").count - 1 == ended }
+        XCTAssertEqual(waitForPhonePredicate(told, object: nil, timeout: 10), .completed,
+                       "The card was not told of ending \(ended): \(app.debugDescription)")
     }
 }

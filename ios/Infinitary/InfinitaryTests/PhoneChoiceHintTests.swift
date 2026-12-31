@@ -14,7 +14,7 @@ final class PhoneChoiceHintTests: XCTestCase {
         let window = UIWindow(windowScene: scene)
         window.rootViewController = UIHostingController(rootView: PhoneReviewSplit(
             id: "critique", label: "Critique", follows: line, kind: .secondary, armed: false, sending: false, keys: false,
-            pick: nil, read: { .null }, choose: { _ in }, press: {}
+            guessed: "", pick: nil, read: { .null }, choose: { _ in }, press: {}
         ))
         window.makeKeyAndVisible()
         defer { window.isHidden = true }

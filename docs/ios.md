@@ -1545,7 +1545,8 @@ takes the whole row and the pill stays level with the box;
 in the pill "N new" stands about 14 points from the next arrow as drawn,
 from the pill's end,
 and from its top and foot,
-by a move that leaves the pager as wide as it is under the card (`PhoneLayout.pillNewShift`);
+by a move that leaves the pager as wide as it is under the card (`PhoneLayout.pillNewShift`),
+and once it leaves, the room it gave up takes presses for the box, such as a call's End;
 a wide iPad window,
 an open Duo,
 a window with a fold,

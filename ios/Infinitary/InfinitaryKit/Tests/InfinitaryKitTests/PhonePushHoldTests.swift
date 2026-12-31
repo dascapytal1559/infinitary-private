@@ -134,7 +134,7 @@ import Testing
 
     /// Changed cards alone show as the whole list they make; ones that change a list this connection never brought end it,
     /// uncounted, and the catch-up's whole list shows.
-    @Test func changedCardsTheSessionCannotPlaceBringTheWholeListAgain() async throws {
+    @MainActor @Test func changedCardsTheSessionCannotPlaceBringTheWholeListAgain() async throws {
         let first = Computer(), second = Computer(replayFrom: 2)
         var dials = [first, second]
         let session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: String(repeating: "a", count: 43), deviceID: "phone-1", name: "Studio"),

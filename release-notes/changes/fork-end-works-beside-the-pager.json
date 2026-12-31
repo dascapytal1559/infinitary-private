@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-end-works-beside-the-pager",
+      "kind": "fix",
+      "title": "End works beside the pager once new cards are read",
+      "body": "On the fork's iPhone app, a call's End button now ends the call after you read the new cards the pager counted. The count's old place used to take the press.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
