@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-part-times-swipe-rest",
+      "reason": "Record what four phone check parts take now, so each job it is split into has enough room; only how the project is checked changes."
+    }
+  ]
+}

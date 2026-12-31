@@ -273,8 +273,8 @@
   },
   "rest": {
     "iphone": {
-      "reads": 2414,
-      "launches": 3
+      "reads": 5078,
+      "launches": 4
     },
     "ipad": {
       "reads": 1687,
@@ -511,8 +511,8 @@
   },
   "cards-swipe": {
     "iphone": {
-      "reads": 968,
-      "launches": 2
+      "reads": 1813,
+      "launches": 4
     },
     "ipad": {
       "reads": 988,
