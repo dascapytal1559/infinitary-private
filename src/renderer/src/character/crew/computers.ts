@@ -329,9 +329,12 @@ export class ComputerOrbits extends CrewOrbit {
     if (!this.box) this.landing = true;
     this.box = box;
     // The box is measured after the frame is laid out. A still stage has no
-    // next frame, so it asks for one: left alone, the next change of any kind,
-    // such as a computer going out of reach, would move every group.
-    if (this.still || this.pages !== before) this.bump();
+    // next frame, so while each computer holds a wing it asks for one: left
+    // alone, the next change of any kind, such as a computer going out of
+    // reach, would move every group. By project and with No grouping that
+    // change seats the crew anew anyway, and its frame takes the room.
+    const wings = !this.plan || this.split;
+    if ((this.still && wings) || this.pages !== before) this.bump();
   }
   /** Each crewmate's project for the crew web, at home and in every cluster. */
   override setProjectOf(projects: ReadonlyMap<string, string>): void {

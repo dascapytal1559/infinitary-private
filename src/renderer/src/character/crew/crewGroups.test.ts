@@ -1336,6 +1336,27 @@ describe("the stage grouped by computer and then project", () => {
       expect(layout(started({ inReach: false }), 0)).toEqual(layout(started({}), 0));
     });
 
+    // The stage measures its room after a frame, and reduced motion paints none
+    // of its own: a room taken only with the next change would move every ring
+    // when that change is a computer going out of reach.
+    it("moves nothing on a still stage whose room was measured before it went out of reach", () => {
+      const model = started({});
+      let frame = model.update(0, true);
+      model.subscribe(() => {
+        frame = model.update(0, true);
+      });
+      const places = () => ({
+        crew: Object.fromEntries(frame.crew.map(({ id, x, y }) => [id, { x, y }])),
+        suns: frame.suns,
+        rings: frame.computerRings,
+      });
+      model.setBox(1600, 800);
+      const online = places();
+      expect(online.suns).not.toHaveLength(0);
+      model.configure([device("studio", { inReach: false })]);
+      expect(places()).toEqual(online);
+    });
+
     // A built-in project's crewmate sits with the first mate wherever it runs,
     // so its own computer's reach, not its ring's, says what is known of it.
     it("shows what is last known of its crewmate on the first mate's ring, and the others there live", () => {

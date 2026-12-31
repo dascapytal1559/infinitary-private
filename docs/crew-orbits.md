@@ -165,10 +165,13 @@ A wing stands beyond the home formation's edge - its outer occupied orbit or gal
 A computer with no crew keeps no seat, so the others close up; its first crewmate seats it.
 A seat glides on a spring when the formations around it grow or shrink (each of home's first 24 crew moves both wings about 4.6 px out), a new seat appears in place, and reduced motion settles seats at once.
 The stage measures its room after a frame is laid out,
-so under reduced motion a room that changed asks for one more frame (`ComputerOrbits.setBox`):
+so under reduced motion a room that changed asks for one more frame while each computer holds a wing,
+By computer and By computer and project (`ComputerOrbits.setBox`):
 no later change,
 such as a computer going out of reach,
 moves the seats to catch up with it.
+By project and with No grouping,
+a still stage takes a room that changed with its next change.
 With one other computer seated on the page, its cluster stands where the room is shared evenly: the gap between its formation and the home formation is as wide as the room beyond each, past the scene's 24 px of clear air, and never narrower than its usual seat, and the scene keeps the middle of the two at the room's middle instead of the first mate (`ComputerOrbits.spread`, `OrbitFrame.scene.middle`; the captain on INF-747: "two computer orbits spread out on both sides to make max use of the stage").
 The iPhone, iPad and Android scenes keep the first mate in the middle and the usual seat.
 A computer's name stands in its cluster's middle under a small wireframe computer, 44 by 23 px, drawn in the name's quiet color with a dot of accent light (`ComputerPicture`), so its crew orbit something (the captain on INF-678: "It just feels odd that it circles nothing"); both follow the seat at every scene scale, and an away computer's picture dims.
