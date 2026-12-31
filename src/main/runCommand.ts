@@ -5,13 +5,9 @@ import { readFile, readlink } from "node:fs/promises";
 import { connect, createServer } from "node:net";
 import { basename, join, resolve } from "node:path";
 import { promisify } from "node:util";
+import { windowsLockHeld } from "@core/helper/lock";
 import { runIdentity } from "@core/helper/runAgent";
-import {
-  RUN_RECORD_FILE,
-  readJsonFile,
-  requestRunStop,
-  windowsLockHeld,
-} from "@core/helper/windowsTask";
+import { RUN_RECORD_FILE, readJsonFile, requestRunStop } from "@core/helper/windowsTask";
 import { captureLoginPath, hostEnv } from "@core/hostEnv";
 import { hostPlatform } from "@core/platform";
 import type { DataRefusal } from "@core/storage/dataFolderRefusal";

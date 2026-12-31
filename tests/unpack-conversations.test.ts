@@ -1,25 +1,46 @@
 import {
   chmodSync,
   cpSync,
+  existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { hostname } from "node:os";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { unpackConversations } from "../scripts/unpack-conversations.ts";
 import { markCompressed, marksCompressed } from "../src/core/storage/savedDataCompatibility.ts";
 import { packSession } from "./helpers/packedSession";
 import { scratchDir } from "./helpers/scratchDirs";
 
 /**
- * A version of the app that reads only plain conversations is given every one
- * back, by a way that is itself checked, and opens the record only then: the
- * captain's answer in this change's review.
+ * A version of the app that reads only plain conversations shows nothing of a
+ * compressed one, so it opens the record only once every one is written back
+ * and checked.
  */
+
+/** What runs as a folder is listed. */
+const listing = vi.hoisted(() => ({ of: (_folder: string) => {} }));
+
+vi.mock("node:fs", async (load) => {
+  const actual = await load<typeof import("node:fs")>();
+  const listed = actual.readdirSync as (...asked: unknown[]) => unknown;
+  const readdirSync = (...asked: unknown[]) => {
+    listing.of(String(asked[0]));
+    return listed(...asked);
+  };
+  return { ...actual, readdirSync };
+});
+
+afterEach(() => {
+  listing.of = () => {};
+});
+
 const RECORDED = fileURLToPath(new URL("./fixtures/replay/sep14/crewmates", import.meta.url));
 
 it("writes every task's compressed conversations back word for word, names one it cannot, and lets older versions in only after the last", () => {
@@ -55,6 +76,111 @@ it("writes every task's compressed conversations back word for word, names one i
     expect(readFileSync(join(crewmates, name), "utf8")).toBe(
       readFileSync(join(RECORDED, name), "utf8"),
     );
+});
+
+/** A record with one recorded conversation, compressed. */
+function oneCompressed() {
+  const userData = join(scratchDir("unpack-one-"), "infinitary");
+  const crewmates = join(userData, "crewmates");
+  cpSync(RECORDED, crewmates, { recursive: true });
+  const [name = ""] = readdirSync(crewmates, { recursive: true, encoding: "utf8" }).filter((each) =>
+    each.endsWith(".jsonl"),
+  );
+  const file = join(crewmates, name);
+  const words = readFileSync(file);
+  return { userData, crewmates, file, words, packed: packSession(file) };
+}
+
+it("keeps every version of the app out until its last look over the conversations is done", () => {
+  const { userData, crewmates } = oneCompressed();
+  const looks: { marked: boolean; locked: boolean }[] = [];
+  listing.of = (folder) => {
+    if (folder === crewmates)
+      looks.push({
+        marked: marksCompressed(userData),
+        locked: existsSync(`${userData}.move-lock`),
+      });
+  };
+  expect(unpackConversations(userData)).toEqual({ restored: 1, failed: [] });
+  expect(looks).toEqual([
+    { marked: true, locked: true },
+    { marked: true, locked: true },
+  ]);
+  expect(marksCompressed(userData)).toBe(false);
+  expect(existsSync(`${userData}.move-lock`)).toBe(false);
+});
+
+// The app's pass could compress another conversation, or an older version write to one, as they are looked over.
+it.each([
+  [
+    "the app is open",
+    (userData: string) =>
+      symlinkSync(`${hostname()}-${process.pid}`, join(userData, "SingletonLock")),
+    "the app is open",
+  ],
+  [
+    "its background work runs",
+    (userData: string) => {
+      mkdirSync(join(userData, "work"));
+      // The test runner that started this process: alive, and not this one.
+      writeFileSync(join(userData, "work", "running.lock"), `${process.ppid}\n`);
+    },
+    "already works from this folder",
+  ],
+])("changes nothing while %s", (_, hold, refusal) => {
+  const { userData, file, packed } = oneCompressed();
+  hold(userData);
+  expect(() => unpackConversations(userData)).toThrow(refusal);
+  expect(readdirSync(dirname(file)).map((name) => join(dirname(file), name))).toContain(packed);
+  expect(existsSync(file)).toBe(false);
+  expect(marksCompressed(userData)).toBe(true);
+  expect(existsSync(`${userData}.move-lock`)).toBe(false);
+});
+
+it("changes no standby copy while the background work that keeps it runs", () => {
+  const { userData, file } = oneCompressed();
+  const work = join(scratchDir("unpack-standby-"), "work");
+  const copy = join(work, "standby", "copy");
+  cpSync(userData, copy, { recursive: true });
+  const lock = join(work, "running.lock");
+  writeFileSync(lock, `${process.ppid}\n`);
+  expect(() => unpackConversations(copy)).toThrow("already works from this folder");
+  expect(marksCompressed(copy)).toBe(true);
+  rmSync(lock);
+  expect(unpackConversations(copy)).toEqual({ restored: 1, failed: [] });
+  expect(existsSync(join(copy, relative(userData, file)))).toBe(true);
+});
+
+it.each([
+  ["a folder", (file: string) => mkdirSync(join(file, "kept"), { recursive: true })],
+  [
+    "a link",
+    (file: string, outside: string) => {
+      writeFileSync(outside, "Rain by noon.\n");
+      symlinkSync(outside, file);
+    },
+  ],
+  ["a link to nothing", (file: string, outside: string) => symlinkSync(outside, file)],
+])("names a conversation whose plain name %s has, and keeps older versions out", (_, take) => {
+  const { userData, file, packed } = oneCompressed();
+  const outside = join(scratchDir("unpack-outside-"), "notes.md");
+  const bytes = readFileSync(packed);
+  take(file, outside);
+  const there = existsSync(outside);
+  expect(unpackConversations(userData)).toEqual({ restored: 0, failed: [file] });
+  expect(marksCompressed(userData)).toBe(true);
+  expect(readFileSync(packed).equals(bytes)).toBe(true);
+  expect(existsSync(outside)).toBe(there);
+  if (there) expect(readFileSync(outside, "utf8")).toBe("Rain by noon.\n");
+});
+
+it("keeps the plain file a reopened task went on in", () => {
+  const { userData, file, words } = oneCompressed();
+  const more = Buffer.concat([words, Buffer.from("{}\n")]);
+  writeFileSync(file, more);
+  expect(unpackConversations(userData)).toEqual({ restored: 0, failed: [] });
+  expect(marksCompressed(userData)).toBe(false);
+  expect(readFileSync(file).equals(more)).toBe(true);
 });
 
 it("writes nothing back through a link in a task's folder or in place of one, and names each", () => {

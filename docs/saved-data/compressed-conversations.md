@@ -16,28 +16,37 @@ It gets a third key, `"conversations": "compressed"`, and every earlier build re
 It is a key and not revision 2, so the next revision stays upstream's to define.
 
 The hourly pass adds the key when it finds the first conversation due, and compresses none until the next pass (`keepOlderBuildsOut` in `src/core/tasks/closedConversations.ts`).
-A move of the record and a standby copy send the marker before any task's files, so neither holds a compressed conversation without the key.
+It adds the key again to a record that has a compressed conversation and lost it.
+A list of the record made for a move or a full standby copy fails where a compressed conversation has no key listed before it,
+or the marker cannot be looked at (`recordEntries` in `src/core/homeMove/record.ts`).
 An update that goes back to the old app by itself does so within 3 minutes of its start, before anything is compressed.
 The record copies kept to go back to get the key first, so putting one back still keeps the older app out (`keptRecords` in `src/core/update/forkRecordCopy.ts`).
+While one of them cannot get it, nothing is compressed, and the next hourly pass tries again.
+
+An older version may take over from a standby copy at any moment, so the home keeps the copy safe for one in both directions (`marker` in `src/core/standby/stream.ts`).
+The key reaches a copy before its first compressed conversation does.
+A marker without the key reaches a copy that had it only in a full copy, which is put in place at once with every conversation as it stands.
 
 ## Going back to an older version
 
 Quit Infinitary, its background copy included, and put back the older app and any kept record copy.
-Then run this from a checkout that has the command, with room on the disk for the plain files, before the older app opens:
+Then run this from a checkout that has the command and its packages installed, with room on the disk for the plain files, before the older app opens:
 
 ```sh
 node scripts/unpack-conversations.ts
 ```
 
 `--user-data <dir>` names another data folder.
+It changes nothing while Infinitary or its background work runs on the folder, and holds their locks until it ends, so neither starts meanwhile.
 It writes each file back, and compares what the disk then holds before the compressed one goes.
-It names any it could not write back, a link and a task's folder it cannot list included (`tests/unpack-conversations.test.ts`).
-Only once every conversation is plain does it take the key away and end with exit code 0.
+It names any it could not write back (`tests/unpack-conversations.test.ts`): a link, a file whose plain name a folder or a link has, and a task's folder it cannot list are among them.
+A plain file that stands beside its compressed one is the newer of the two, and stays.
+Only once a second look finds every conversation plain does it take the key away and end with exit code 0.
 Otherwise it ends with exit code 1, older builds stay out, and it can be run again; so it does when it cannot list the data folder or its tasks.
 A build that reads the form compresses them again once they have stood plain for a day.
 
 A record that moved to another computer is written back there.
-A standby copy gets the marker before the conversations, so an older version takes over from one only after a check.
-Wait until the copy is up to date, run the command there on `standby/copy/` in the work folder, and see it end with exit code 0.
+A standby copy with the key keeps an older version from taking over until the command has run on it too.
+Quit Infinitary and its background work on that computer, run the command there on `standby/copy/` in the work folder, and see it end with exit code 0.
 
 Without a checkout, `zstd -d --long=27 --rm <file>` writes one file back; the key stays until the command has seen them all.

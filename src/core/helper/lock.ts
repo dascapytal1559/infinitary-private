@@ -5,6 +5,7 @@ import {
   mkdirSync,
   openSync,
   readFileSync,
+  readlinkSync,
   rmSync,
   writeSync,
 } from "node:fs";
@@ -31,8 +32,11 @@ const LOCK_FILE = "running.lock";
 const heldHere = new Set<string>();
 
 export class FolderBusyError extends Error {
-  constructor(readonly pid: number) {
+  // A field of its own: Node's type stripping, which loads this for an offline script, takes no parameter property.
+  readonly pid: number;
+  constructor(pid: number) {
     super(`Process ${pid} already works from this folder.`);
+    this.pid = pid;
     this.name = "FolderBusyError";
   }
 }
@@ -97,6 +101,46 @@ export function folderHolder(dir: string, alive = processAlive): number | null {
   const path = join(dir, LOCK_FILE);
   const pid = holderIn(path);
   return pid !== null && holderAlive(path, pid, alive) ? pid : null;
+}
+
+/**
+ * The process Chromium's single-instance lock in `dir` names, when it is a
+ * live process on this computer written since it last started; null
+ * otherwise (`holderAlive`).
+ */
+export function chromiumHolder(
+  dir: string,
+  hostname: string,
+  alive: (pid: number) => boolean = processAlive,
+): number | null {
+  const lock = join(dir, "SingletonLock");
+  let target: string;
+  try {
+    target = readlinkSync(lock);
+  } catch {
+    return null;
+  }
+  const match = /^(.*)-(\d+)$/.exec(target);
+  if (!match || match[1] !== hostname) return null;
+  const pid = Number(match[2]);
+  return holderAlive(lock, pid, alive) ? pid : null;
+}
+
+/**
+ * Whether a program holds Windows' lock file: Chromium opens it for writing
+ * and lets others only read it, so opening it for writing fails while it is
+ * held. A file no program holds is opened and closed again, changed in nothing.
+ */
+export function windowsLockHeld(file: string): boolean {
+  let fd: number;
+  try {
+    fd = openSync(file, "r+");
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    return code === "EBUSY" || code === "EPERM" || code === "EACCES";
+  }
+  closeSync(fd);
+  return false;
 }
 
 /**

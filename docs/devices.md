@@ -1871,6 +1871,7 @@ fails the full copy or the change instead (`readStanding`,
 the copy keeps what it has, the home logs why, and the order is asked again as any that fails.
 A closed task's conversation that was compressed or written back since it was listed crosses in the form it has now (`followForm`, `docs/task-retention.md`, "Closed conversations, compressed").
 A copy keeps the form that went until it has answered for the one that came, so a takeover at any moment opens the conversation, and a part file never crosses.
+A copy never holds a compressed one without the format marker that keeps out versions that cannot read it (`docs/saved-data/compressed-conversations.md`, "Older versions wait").
 Only a file directly in `crewmates/<task>/sessions` is followed or left out this way; one of the same name anywhere else is a file like any other.
 The computer keeps each file as a blob by its hash only once every file of the order matched its size and hash, and refuses the whole order otherwise.
 A blob that crosses in pieces is checked against its hash once its last piece is written, read in pieces, since Node reads no file over 2 GiB whole.
