@@ -11,8 +11,18 @@ import XCTest
     }
 }
 
-/// The most of the main thread's stack anything in this app has used since it opened, in bytes: a stack starts as zeros,
-/// so the lowest word that is not zero marks how far down it has been.
+/// Zeroes what the main thread's stack is not using, so `mainStackUsed` tells of what ran since and not of an earlier test.
+@MainActor func clearUnusedMainStack() {
+    var here: UInt = 0
+    withUnsafeMutablePointer(to: &here) {
+        let low = pthread_get_stackaddr_np(pthread_self()) - pthread_get_stacksize_np(pthread_self())
+        // The calls made from here stand on the stack below this frame, within these 16 KB.
+        memset(low, 0, UnsafeMutableRawPointer($0) - low - 16_384)
+    }
+}
+
+/// The most of the main thread's stack used since `clearUnusedMainStack`, in bytes: the lowest word that is not zero marks
+/// how far down it has been.
 @MainActor func mainStackUsed() -> Int {
     let size = pthread_get_stacksize_np(pthread_self())
     let words = UnsafeRawBufferPointer(start: pthread_get_stackaddr_np(pthread_self()) - size, count: size).bindMemory(to: UInt.self)

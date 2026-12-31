@@ -96,6 +96,7 @@ import XCTest
         let session = try await joined()
         defer { session.stop() }
         try await until("a card on the stack") { !session.stack.isEmpty }
+        clearUnusedMainStack()
         let window = try onScreen(session)
         defer { offScreen(window) }
         try await until("the shown card's body taking taps") { Self.shownBody(in: window)?.isUserInteractionEnabled == true }
@@ -170,7 +171,11 @@ import XCTest
         let window = try onScreen(session, appearance, reads: reads)
         defer { offScreen(window) }
         try await until("the deck") { PhoneDeckHand.taken?.shown() != nil }
-        try await check(XCTUnwrap(PhoneDeckHand.taken))
+        let hand = try XCTUnwrap(PhoneDeckHand.taken)
+        try await check(hand)
+        // A choice still held flies its card back four seconds on, which the next test's finger steps would count.
+        hand.undo()
+        try await until("no choice held") { hand.held() == nil && hand.rests() }
     }
 
     /// The deck rests with `next` built and drawn underneath, and the body of the right arrow's card loaded.
