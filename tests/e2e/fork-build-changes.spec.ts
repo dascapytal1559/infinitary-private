@@ -51,7 +51,9 @@ function forkBuild() {
   execFileSync("git", ["-C", repo, "add", "-A"]);
   execFileSync("git", ["-C", repo, "commit", "-q", "-m", SUBJECT]);
 
-  const userDataDir = scratchDir("infinitary-fork-build-changes-");
+  // Inside a scratch folder, so the builds folder beside the data goes with it.
+  const userDataDir = join(scratchDir("infinitary-fork-build-changes-"), "data");
+  mkdirSync(userDataDir);
   const db = openDatabase(userDataDir);
   new CardStore(db).upsert({
     id: "card-open-decision",
