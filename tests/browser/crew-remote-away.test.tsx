@@ -8,9 +8,9 @@ import { openSize, openWindow } from "./window";
  * The stage names a work computer that is being updated, or whose connection
  * is being made, with the word every other surface uses (`awayWord`), in the
  * quiet color of its name; only out of reach for no such reason warns
- * (docs/devices.md, "Updating"; docs/crew-orbits.md). The word hangs under the
- * name, so the picture and the name stand where they did: the ask was that a
- * computer going offline must not move anything on Home.
+ * (docs/devices.md, "Updating"; docs/crew-orbits.md). The picture and the name
+ * over the word stand where they did without it: the ask was that a computer
+ * going offline must not move anything on Home.
  */
 
 const MINI_BASE: DeviceView = {

@@ -39,15 +39,13 @@
 .fm-computer-name[data-computer-reachable="false"] .fm-computer-picture {
   opacity: 0.45;
 }
-/* Why the computer is away hangs under its name, outside the box its picture
-   and name are centred by, so neither moves as the word comes and goes. */
-.fm-computer-name > :is(.fm-computer-away, .fm-computer-unreachable) {
-  position: absolute;
-  top: 100%;
-  left: 50%; /* physical: centred with translateX(-50%), which mirrors to itself */
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 136px;
+/* The line under the name that says why the computer is away has a blank one
+   over the picture to match, so the pair stays centred on the seat and neither
+   moves as the line comes and goes. */
+.fm-computer-name[data-centered][data-computer-reachable="false"]::before {
+  content: "";
+  display: block;
+  height: 1lh;
 }
 .fm-computer-name .fm-computer-unreachable {
   color: var(--warn);

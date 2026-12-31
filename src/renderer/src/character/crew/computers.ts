@@ -227,7 +227,7 @@ export class ComputerOrbits extends CrewOrbit {
   private organizationSeats = new Map<string, OrganizationSeat>();
   private organizationTargets = new Map<string, OrganizationTarget>();
   /** The rings and wings the last frame held, whose names the view has been told to draw. */
-  private announcedRings = "";
+  private announcedRings = "[]";
   private clock: number;
   private pageIndex = 0;
   private positions = new Map<string, ComputerCluster>();
@@ -1480,9 +1480,12 @@ export class ComputerOrbits extends CrewOrbit {
     const landed = settled || this.landing;
     this.landing = false;
     this.settleSeats(dt, landed);
-    // A frame seats a new ring after the view has read the names for it, so a
-    // change to the set asks the view to read them again.
-    const rings = [...this.organizationSeats.keys()].join();
+    // A frame seats a new ring, or gives a wing its computer's new name or
+    // reach, after the view has read the names, so a change to any of them
+    // asks the view to read them again.
+    const rings = JSON.stringify(
+      [...this.organizationSeats].map(([id, { name, wing }]) => [id, name, wing]),
+    );
     if (rings !== this.announcedRings) {
       this.announcedRings = rings;
       this.bump();
