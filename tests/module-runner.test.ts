@@ -9,13 +9,13 @@ import { describe, expect, it, vi } from "vitest";
 import { REPO_ROOT } from "../scripts/moduleRunner.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 
-// Two real CLI launches: fastest measured case ~3 s, fivefold rounded
-// budget 15 s (docs/test-cohorts.md). Each child ends with that limit, through
-// the test's signal, so a runner that leaks a handle and never exits still
-// fails and is killed. The limit counts only the time the run got to run
-// ("Budgets" there); a wall-clock deadline of the child's own killed healthy
-// children on a loaded Linux check machine.
-vi.setConfig({ testTimeout: 15_000 });
+// Real CLI launches: the slower test's fastest measured run on GitHub's Linux
+// took 6.9 s, fivefold rounded budget 35 s (docs/test-cohorts.md). Each child
+// ends with that limit, through the test's signal, so a runner that leaks a
+// handle and never exits still fails and is killed. The limit counts only the
+// time the run got to run ("Budgets" there); a wall-clock deadline of the
+// child's own killed healthy children on a loaded Linux check machine.
+vi.setConfig({ testTimeout: 35_000 });
 const run = promisify(execFile);
 
 function offlineEnv(home: string): NodeJS.ProcessEnv {
