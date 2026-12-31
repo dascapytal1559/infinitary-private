@@ -170,7 +170,7 @@ export class ClosedConversations {
           if (kind !== "file") continue;
           const file = join(dir, name);
           if (!marked && (await this.due(id, file))) {
-            this.keepOlderBuildsOut();
+            await this.keepOlderBuildsOut();
             return done;
           }
           await this.take(id, file, done).catch(failed);
@@ -189,9 +189,11 @@ export class ClosedConversations {
    * does so before either. The copies kept to go back to are marked first,
    * since putting one back would otherwise let that app in.
    */
-  private keepOlderBuildsOut(): void {
+  private async keepOlderBuildsOut(): Promise<void> {
     const { userData } = this.options.paths;
-    for (const dir of [...keptRecords(userData), userData]) markCompressed(dir, true);
+    const kept = await keptRecords(userData);
+    if (this.stopped) return;
+    for (const dir of [...kept, userData]) markCompressed(dir, true);
   }
 
   private async take(id: string, file: string, done: ClosedConversationsPass): Promise<void> {

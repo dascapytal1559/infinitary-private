@@ -1,5 +1,7 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readdir } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
+import { kindAt } from "../files/noFollow";
 import {
   formatChangeDue,
   keepRecordBeforeSourceRun,
@@ -34,10 +36,13 @@ export function keepRecordBeforeForkBuild(
  * `go-live.sh` moved beside it with the app each belongs to. Going back copies
  * one's files over the record's, its format marker among them.
  */
-export function keptRecords(dataDir: string): string[] {
+export async function keptRecords(dataDir: string): Promise<string[]> {
   const beside = dirname(dataDir);
-  const goLives = readdirSync(beside)
+  const goLives = (await readdir(beside))
     .filter((name) => name.startsWith(`${basename(dataDir)}.before-go-live-`))
     .map((name) => join(beside, name, "record"));
-  return [join(dataDir, SOURCE_RUN_COPY_DIR), ...goLives].filter((dir) => existsSync(dir));
+  const kept: string[] = [];
+  for (const dir of [join(dataDir, SOURCE_RUN_COPY_DIR), ...goLives])
+    if ((await kindAt(dir)) === "folder") kept.push(dir);
+  return kept;
 }
