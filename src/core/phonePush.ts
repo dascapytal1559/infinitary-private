@@ -1,6 +1,7 @@
 import { createCipheriv, randomBytes } from "node:crypto";
 import { type Card, isPriorityCard, onStage } from "@shared/cards";
 import { hereAs } from "@shared/deviceNames";
+import type { NotifyCards } from "@shared/notificationsSetting";
 import {
   type PhonePushCard,
   type PhonePushGlance,
@@ -8,6 +9,7 @@ import {
   type PhonePushRelayRequest,
   type PhonePushTarget,
   type PhonePushWithdrawal,
+  phonePushCards,
   phoneTakesNotice,
   phoneWithdrawRelay,
 } from "@shared/phonePush";
@@ -124,8 +126,8 @@ const WITHDRAW_PAYLOAD_BYTES = Buffer.byteLength(
 /**
  * What the relay wraps around the sealed text for a card push, less the text
  * itself: the alert with its fallback words (its worker's push route), and
- * the interruption level only a direct push of a priority card adds, counted
- * for every card so one fitted notice fits either way.
+ * the longest interruption level a direct push adds, a priority card's,
+ * counted for every card so one fitted notice fits either way.
  */
 const CARD_PAYLOAD_BYTES = Buffer.byteLength(
   JSON.stringify({
@@ -221,8 +223,16 @@ export class PhonePushes {
       });
   }
 
-  any(): boolean {
-    return this.options.targets().length > 0;
+  /** Whether a phone asked for pushes: any, or one with this pick. */
+  any(pick?: NotifyCards): boolean {
+    return this.picked(pick).length > 0;
+  }
+
+  private picked(pick?: NotifyCards): PhonePushTarget[] {
+    const targets = this.options.targets();
+    return pick
+      ? targets.filter(({ registration }) => phonePushCards(registration) === pick)
+      : targets;
   }
 
   /**
@@ -236,12 +246,13 @@ export class PhonePushes {
 
   /**
    * Sends one card-worthy moment to every phone whose own choice lets it
-   * through (`phoneTakesNotice`); never waits for the relay. A phone the
+   * through (`phoneTakesNotice`), or of those only the phones with this
+   * `pick`; never waits for the relay. A phone the
    * relay asked to wait is skipped until the wait ends: Apple keeps only an
    * app's newest push, and the card stays on the stage for when the phone
    * opens.
    */
-  send(notice: CardNotice): void {
+  send(notice: CardNotice, pick?: NotifyCards): void {
     const now = this.now();
     if (now < this.relayWaitsUntil) return;
     const push = randomBytes(PUSH_NAME_BYTES).toString("base64url");
@@ -260,7 +271,7 @@ export class PhonePushes {
     );
     const card: PhonePushCard = glance ? { ...words, glance } : words;
     const posts: Promise<void>[] = [];
-    for (const target of this.options.targets()) {
+    for (const target of this.picked(pick)) {
       const { deviceId } = target;
       if (!phoneTakesNotice(target.registration, notice)) continue;
       if (now < (this.waiting.get(deviceId) ?? 0)) continue;
@@ -699,6 +710,7 @@ export function cardNotifiers(options: {
   /** One sender's own notifier and hold: a card it met below its choice can still rise into it. */
   const heldWhileHere = (to: {
     enabled: () => boolean;
+    atOnce: (notice: CardNotice) => boolean;
     raises?: CardNotifierOptions["raises"];
     send: (notice: CardNotice) => void;
   }) => {
@@ -718,7 +730,7 @@ export function cardNotifiers(options: {
       focused: () => !someoneHere.readsOwn() && notifications.focused(),
       ...(to.raises ? { raises: to.raises } : {}),
       show: (notice) => {
-        if (!goesAtOnce(notice)) return hold.offer(notice);
+        if (!to.atOnce(notice)) return hold.offer(notice);
         hold.forget(notice.cardId);
         send(notice);
       },
@@ -734,15 +746,24 @@ export function cardNotifiers(options: {
   };
   const away = [
     heldWhileHere({
-      enabled: () => pushes.any(),
+      enabled: () => pushes.any("every"),
+      atOnce: goesAtOnce,
+      // It heard the card as it arrived, so only a rise to Urgent is news again.
       raises: (card) => (isPriorityCard(card) ? "urgent" : "normal"),
-      send: (notice) => pushes.send(notice),
+      send: (notice) => pushes.send(notice, "every"),
+    }),
+    // A phone on the narrower choice was never sent a Normal card, so its rise to High is the first it hears of it.
+    heldWhileHere({
+      enabled: () => pushes.any("priority"),
+      atOnce: (notice) => notice.priority === true,
+      send: (notice) => pushes.send(notice, "priority"),
     }),
   ];
   if (browsers)
     away.push(
       heldWhileHere({
         enabled: () => browsers.any(),
+        atOnce: goesAtOnce,
         send: (notice) => {
           // Asked again as a later try comes due: the choice can narrow while a push service waits.
           const wanted = () => switchedOn(notice) && unread(notice.cardId);
@@ -778,9 +799,9 @@ export function cardNotifiers(options: {
 }
 
 /**
- * Whether a moment goes out even while someone is at a computer: a priority
- * card's, and, to a paired browser and to a phone that takes every card, a
- * secret approval's, whose crewmate can do nothing until the captain answers.
+ * Whether a moment goes out even while someone is at a computer, to a paired
+ * browser and to a phone that takes every card: a priority card's or a secret
+ * approval's, whose crewmate can do nothing until the captain answers.
  */
 function goesAtOnce(notice: CardNotice): boolean {
   return notice.priority === true || notice.approval === true;

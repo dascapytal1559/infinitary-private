@@ -106,16 +106,20 @@ export function phonePushCards(registration: PhonePushRegistration): NotifyCards
 }
 
 /**
- * Whether a phone is pushed this notice. Urgent cards alone means just that:
- * unlike a computer's own notifications (`postsNotice`), a secret approval
- * waits there until the phone is opened, as its owner chose
- * (docs/phone-push.md, "Each phone's choice").
+ * Whether a phone is pushed this notice. The narrower choice keeps new Urgent
+ * and High cards on an iPhone or iPad. An Android phone's reads Urgent cards
+ * only, since the fork leaves upstream's app as it is, so a High card is not
+ * pushed there (docs/phone-push.md, "Each phone's choice").
  */
 export function phoneTakesNotice(
   registration: PhonePushRegistration,
-  notice: { priority?: boolean },
+  notice: { priority?: boolean; high?: boolean },
 ): boolean {
-  return phonePushCards(registration) === "every" || notice.priority === true;
+  return (
+    phonePushCards(registration) === "every" ||
+    notice.priority === true ||
+    (notice.high === true && registration.service !== "fcm")
+  );
 }
 
 /** One phone the computer pushes to (`DevicePairing.pushTargets`), with its registration. */

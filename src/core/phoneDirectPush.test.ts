@@ -13,6 +13,7 @@ import {
   type IncomingHttpHeaders,
 } from "node:http2";
 import type { AddressInfo } from "node:net";
+import { cardLevelOf } from "@shared/cardLevel";
 import type { Card } from "@shared/cards";
 import { type PhonePushRegistration, phonePushWithdrawalSchema } from "@shared/phonePush";
 import { SECRETS_WORDS } from "@shared/secrets";
@@ -72,7 +73,7 @@ const NOTICE = {
   priority: true as const,
 };
 
-/** A secret approval's notice, which a direct phone is pushed only once it chose every card. */
+/** A secret approval's notice, without the High mark its card's level adds. */
 const APPROVAL = {
   kind: "card" as const,
   cardId: "card-secrets-use-one",
@@ -132,8 +133,8 @@ afterEach(async () => {
 
 /**
  * The fork's phone's registration, as its direct build hands it: an ordinary
- * one, with a grant it made itself in the relay's shape, and the Priority
- * cards only choice the build starts on.
+ * one, with a grant it made itself in the relay's shape, and the Urgent and
+ * High cards choice the build starts on.
  */
 function forkPhone(withdrawals = false): PhonePushRegistration {
   return {
@@ -311,8 +312,9 @@ describe("a direct card push", () => {
       expect(post?.body).not.toContain(word);
   });
 
-  // The captain's ask: the fork's phone is notified of priority cards alone, not of every decision.
-  it("goes only for a priority card, never an ordinary decision or reply", async () => {
+  // The captain's ask (INF-1486): "normals don't send me notifications, and then high sends me a notification but
+  // doesn't wake me up". Apple's "active" sounds as any app's does and passes no Focus, which "time-sensitive" may.
+  it("goes for an Urgent card and, as an ordinary notification, a High one, never an ordinary decision or reply", async () => {
     const phone = forkPhone();
     const { pushes, client } = sender(() => [phone]);
     pushes.send({
@@ -327,13 +329,27 @@ describe("a direct card push", () => {
       title: "Reply",
       body: "Pick the venue\nThe east hall holds 200.",
     });
+    pushes.send({
+      kind: "card",
+      cardId: "card-task-stalled",
+      title: "Decision",
+      body: "The venue search has stopped\nIts crewmate cannot go on.",
+      high: true,
+    });
     pushes.send(NOTICE);
     await pushes.settled();
     client.close();
 
-    expect(
-      received.map((post) => openAsThePhone(phone.key, JSON.parse(post.body).sealed).cardId),
-    ).toEqual([NOTICE.cardId]);
+    const sent = received.map((post) => {
+      const { aps, sealed } = JSON.parse(post.body);
+      const { cardId } = openAsThePhone(phone.key, sealed);
+      return { cardId, level: aps["interruption-level"], sound: aps.sound };
+    });
+    // Each push is its own request, so the two may arrive in either order.
+    expect(sent.sort((a, b) => a.cardId.localeCompare(b.cardId))).toEqual([
+      { cardId: NOTICE.cardId, level: "time-sensitive", sound: "default" },
+      { cardId: "card-task-stalled", level: "active", sound: "default" },
+    ]);
   });
 
   // Kun's design pass, row 19 (approved by the captain): each phone picks which cards it is pushed.
@@ -539,9 +555,15 @@ describe("a direct card push", () => {
     for (const post of relayPosts) expect(post.headers.get(PRIORITY_PUSH_HEADER)).toBeNull();
   });
 
-  it("is built to the relay's payload, so a phone opens either alike", () => {
+  // The level is the captain's ask (INF-1486): a High card notifies without waking.
+  it("is built to the relay's payload with an ordinary interruption level, so a phone opens either alike", () => {
     expect(JSON.parse(directPayload("S", false, false))).toEqual({
-      aps: { alert: { body: "A card is ready" }, sound: "default", "mutable-content": 1 },
+      aps: {
+        alert: { body: "A card is ready" },
+        sound: "default",
+        "mutable-content": 1,
+        "interruption-level": "active",
+      },
       sealed: "S",
     });
     expect(JSON.parse(directPayload("S", true, true))).toEqual({
@@ -789,6 +811,11 @@ describe("the home's notifiers", () => {
       },
     };
   }
+  /**
+   * Every post the notifiers have begun has reached the key: the stand-ins answer at once, so a post waits on
+   * promises alone and the event loop's next turn comes after them all.
+   */
+  const postsMade = () => new Promise<void>((resolve) => setImmediate(resolve));
   async function homeWith(keyKept: boolean) {
     const sent: ApnsRequest[] = [];
     const phone = forkPhone();
@@ -796,7 +823,7 @@ describe("the home's notifiers", () => {
     // The first broadcast is the stage as it stood; a card is new from the second.
     notifier.observe([]);
     notifier.observe([priorityCard]);
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await postsMade();
     return { sent: sent.map(({ token }) => token), phone };
   }
 
@@ -823,6 +850,9 @@ describe("the home's notifiers", () => {
     expect(heard).toEqual([priorityCard.id]);
   });
 
+  /** The rank of a task nobody raised, which leaves its cards' level to their marks and the app's own table. */
+  const NORMAL_TASK = 2;
+
   /** A home whose phone is `phone`, with someone at its computer, a crewmate's own decision and a real secret approval up. */
   async function homeWithApproval(phone: PhonePushRegistration) {
     const secrets = fixture();
@@ -834,16 +864,21 @@ describe("the home's notifiers", () => {
     const notifier = homeNotifiers(phone, sent, { someoneHere });
     const others: Card[] = [];
     const broadcast = () =>
-      notifier.observe([
-        ...others,
-        ...secrets.up().map((card) => ({
-          ...card,
-          author: "host" as const,
-          priority: 0,
-          status: "ready" as const,
-          createdAt: 1_000_000,
-        })),
-      ]);
+      notifier.observe(
+        [
+          ...others,
+          ...secrets.up().map((card) => ({
+            ...card,
+            author: "host" as const,
+            priority: 0,
+            status: "ready" as const,
+            createdAt: 1_000_000,
+          })),
+        ].map((card) => {
+          const level = cardLevelOf(card, NORMAL_TASK);
+          return level === "normal" ? card : { ...card, level };
+        }),
+      );
     broadcast();
 
     const use = await ask(secrets, script, "task-dns", "dns", ["/bin/sh", script.script]);
@@ -871,7 +906,7 @@ describe("the home's notifiers", () => {
     const opened = openAsThePhone(phone.key, alert.sealed);
     expect(sent[0]?.pushType).toBe("alert");
     // Not a priority card: a Focus the captain set still holds it.
-    expect(alert.aps).not.toHaveProperty("interruption-level");
+    expect(alert.aps["interruption-level"]).toBe("active");
     expect(opened.cardId).toBe(approval?.id);
     expect(JSON.stringify(opened)).toContain("release-key");
     expect(JSON.stringify(opened)).not.toContain("invented-release-key");
@@ -893,15 +928,48 @@ describe("the home's notifiers", () => {
     );
   });
 
-  // The captain's ask (INF-1051), changing the pick above for urgent cards only: "a task that needs a secret waits until you look."
-  it("send the fork's phone on urgent cards only no secret approval and no other decision, at the computer or away", async () => {
+  // The captain's ask (INF-1486) and the plan they approved for it: a request to allow a secret is High, High
+  // cards "raised while you are at a computer wait", and "normals don't send me notifications".
+  it("hold a secret approval from a phone on the narrower choice until the person leaves, send it as an ordinary notification, and never send the other decision", async () => {
     const phone = forkPhone(true);
     const { sent, someoneHere, approval, broadcast } = await homeWithApproval(phone);
-    expect(approval?.title).toContain("release-key");
+    await postsMade();
+    expect(sent).toEqual([]);
+
     someoneHere.own(false);
     broadcast();
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(sent).toEqual([]);
+    await postsMade();
+    const pushed = sent.map(({ body }) => {
+      const { aps, sealed } = JSON.parse(body);
+      return [openAsThePhone(phone.key, sealed).cardId, aps["interruption-level"]];
+    });
+    expect(pushed).toEqual([[approval?.id, "active"]]);
+  });
+
+  // The same ask: a Normal card sent that phone nothing, so its rise to High is the first the phone hears of it. A
+  // phone that chose Every card heard it when it arrived.
+  it("send a card that rises from Normal to High to a phone on the narrower choice, and not again to one on Every card", async () => {
+    const venue: Card = {
+      ...priorityCard,
+      priorityCard: undefined,
+      id: "card-pick-venue",
+      author: "crewmate",
+      title: "Pick the venue",
+      actions: [{ id: "east", label: "East hall", default: true }],
+    };
+    const pushedAfterEach = async (phone: PhonePushRegistration) => {
+      const sent: ApnsRequest[] = [];
+      const notifier = homeNotifiers(phone, sent);
+      const counts: number[] = [];
+      for (const stage of [[], [venue], [{ ...venue, level: "high" as const }]]) {
+        notifier.observe(stage);
+        await postsMade();
+        counts.push(sent.length);
+      }
+      return counts;
+    };
+    expect(await pushedAfterEach(forkPhone())).toEqual([0, 0, 1]);
+    expect(await pushedAfterEach(everyCardPhone())).toEqual([0, 1, 1]);
   });
 
   // Kun's design pass, row 28: with no key kept, the push goes to the relay as upstream's sender posts it.

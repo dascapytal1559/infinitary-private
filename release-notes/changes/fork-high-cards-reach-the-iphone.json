@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-high-cards-reach-the-iphone",
+      "kind": "improvement",
+      "title": "Choose which cards notify",
+      "body": "Your iPhone now gets High cards too once you leave your computer, as ordinary notifications that Sleep Focus and Do Not Disturb keep silent.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
