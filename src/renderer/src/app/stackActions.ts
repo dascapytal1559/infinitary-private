@@ -454,10 +454,11 @@ function toFront(
  * Settings at the front of the stack, shown: the stage entry every door that
  * opens Settings puts up (docs/renderer.md, "Settings on the stage"). An
  * entry already up moves to the front, so a later ask moves it in place.
+ * Hide returns to `from` while it is up; a later ask names its own.
  */
-export function settingsToFront(s: ShellState): Partial<ShellState> {
+export function settingsToFront(s: ShellState, from?: EntryFrom): Partial<ShellState> {
   return {
-    ...toFront(s, { settings: true }, isSettingsRecord),
+    ...toFront(s, { settings: true, ...(from ? { from } : {}) }, isSettingsRecord),
     unreadCardIds: s.unreadCardIds.filter((id) => id !== SETTINGS_ENTRY_ID),
   };
 }
@@ -476,7 +477,7 @@ function closeHeld(s: ShellState, match: (held: OpenRecord) => boolean): Partial
   const entry = stackEntry(s);
   const records = s.records.filter((record) => !closing.includes(record));
   const shown = stackOf({ ...s, records });
-  // A tab or a panel's card that a card opened returns to that card while it is up.
+  // A tab, a panel's card or Settings that a card opened returns to that card while it is up.
   const opener =
     "from" in first && first.from ? shown.findIndex((card) => card.id === first.from?.cardId) : -1;
   const cardIndex =

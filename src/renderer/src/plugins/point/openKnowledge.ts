@@ -1,5 +1,6 @@
 import { DIRECTION_ID_EXACT, KNOWLEDGE_ID_EXACT } from "@shared/knowledgeReadArgs";
 import { z } from "zod";
+import { type EntryFrom, shownEntry } from "../../app/stack";
 import { useShellStore } from "../../app/store";
 import type { SidePanelContribution } from "../contributions";
 import { pluginHost, useContributions } from "../host";
@@ -43,20 +44,29 @@ export const knowledgeOpenSchema = z.strictObject({
 });
 export type KnowledgeOpen = z.infer<typeof knowledgeOpenSchema>;
 
+/** The card, past card or task record a link was pressed in, which has the stage. */
+function entryShown(): EntryFrom | undefined {
+  const shown = shownEntry(useShellStore.getState());
+  return shown && { cardId: shown.id };
+}
+
 /** The Settings item that opens the inspector on an entry, at a revision when one is named. */
 export function knowledgeEntryItem(entry: Pick<KnowledgeOpen, "id" | "revision">): string {
   return `entry:${entry.id}${entry.revision === undefined ? "" : `@${entry.revision}`}`;
 }
 
 /**
- * Opens Settings → Knowledge with its inspector on `entry`. Answers whether
- * Knowledge was there to open.
+ * Opens Settings → Knowledge with its inspector on `entry`. Leaving Settings
+ * returns to the entry shown now. Answers whether Knowledge was there to open.
  */
 export function openKnowledgeEntry(entry: KnowledgeOpen): boolean {
   const parsed = knowledgeOpenSchema.safeParse(entry);
   if (!parsed.success || !knowledgeHere()) return false;
   useShellStore.setState(
-    settingsPlaceState({ section: "knowledge", item: knowledgeEntryItem(parsed.data) }),
+    settingsPlaceState(
+      { section: "knowledge", item: knowledgeEntryItem(parsed.data) },
+      entryShown(),
+    ),
   );
   return true;
 }
@@ -75,11 +85,13 @@ export function openKnowledgeDirections(scope: string): boolean {
 /**
  * Opens Settings → Knowledge on one direction, by its whole id without the
  * `d:`: a card's link to a standing direction (docs/knowledge.md, "Directions
- * a card names"). Leaving Settings returns to that card. Answers whether
+ * a card names"). Leaving Settings returns to the entry shown now. Answers whether
  * Knowledge was there to open.
  */
 export function openKnowledgeDirection(id: string): boolean {
   if (!DIRECTION_ID_EXACT.test(`d:${id}`) || !knowledgeHere()) return false;
-  useShellStore.setState(settingsPlaceState({ section: "knowledge", item: `d:${id}` }));
+  useShellStore.setState(
+    settingsPlaceState({ section: "knowledge", item: `d:${id}` }, entryShown()),
+  );
   return true;
 }

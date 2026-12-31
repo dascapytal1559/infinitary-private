@@ -103,10 +103,10 @@ export type OpenRecord =
   | { crewmateTaskId: string; from?: EntryFrom }
   | { restartLock: RestartLock }
   | { panelCard: PanelCardEntry; from?: EntryFrom }
-  | { settings: true };
+  | { settings: true; from?: EntryFrom };
 /**
- * The entry a panel's card was opened from by a link in it, a past card
- * included, or the card one of a task's tabs was opened from (docs/task-card-tabs.md,
+ * The entry a panel's card or Settings was opened from by a link in it, a past
+ * card included, or the card one of a task's tabs was opened from (docs/task-card-tabs.md,
  * "From a card"): the key in the card's head, Show Info, Show Crewmate or
  * Show Browser on it, or its live attachment. Hide or Esc on that tab
  * returns to the card while it is still shown, and the task's next tab

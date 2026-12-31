@@ -48,7 +48,7 @@ import { conversationFocus, projectFocus } from "./projectFocus";
 import { mirrorReviewModelPicks } from "./reviewModelPicks";
 import { mirrorCardAnswers } from "./savedCardAnswers";
 import { noteLink } from "./sentChanges";
-import { isSettingsRecord, shownEntry, withoutKey } from "./stack";
+import { type EntryFrom, isSettingsRecord, shownEntry, withoutKey } from "./stack";
 import {
   followDoNotDisturb,
   holdOf,
@@ -346,6 +346,9 @@ export type ShellState = ShellCore &
 export type ShellSet = StoreApi<ShellState>["setState"];
 export type ShellGet = StoreApi<ShellState>["getState"];
 
+/** The entry a link that opens Settings was pressed in: a part of the write, never of the state. */
+type SettingsFrom = { settingsFrom?: EntryFrom };
+
 /**
  * Turns a write of `view: "settings"` into Settings at the front of the
  * stack, with the view left at Home, before anyone hears the write: so no
@@ -357,10 +360,13 @@ function settingsDoor(creator: StateCreator<ShellState>): StateCreator<ShellStat
     const write = set as (partial: unknown, replace?: boolean) => void;
     const through = ((partial: unknown, replace?: boolean) =>
       write((s: ShellState) => {
-        const next = (typeof partial === "function" ? partial(s) : partial) as Partial<ShellState>;
+        const next = (typeof partial === "function" ? partial(s) : partial) as Partial<ShellState> &
+          SettingsFrom;
+        if (next.view !== "settings") return next;
+        const { settingsFrom, ...asked } = next;
         // The phone layout has its own Settings page (`PhoneShell`), with no stage for a card.
-        if (next.view !== "settings" || phoneLayoutNow()) return next;
-        return { ...next, ...settingsToFront({ ...s, ...next }), view: "home" };
+        if (phoneLayoutNow()) return asked;
+        return { ...asked, ...settingsToFront({ ...s, ...asked }, settingsFrom), view: "home" };
       }, replace)) as ShellSet;
     api.setState = through;
     return creator(through, get, api);
