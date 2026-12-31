@@ -1037,7 +1037,7 @@ export function toolContent(output: ToolOutput) {
  */
 export const FIRSTMATE_TOOLS: readonly { name: string; module: string }[] = [
   { name: "emit_card", module: "src/core/pi/cardTool.ts" },
-  { name: "close_card", module: "src/core/pi/cardTool.ts" },
+  { name: "close_card", module: "src/core/pi/closeCardTool.ts" },
   { name: "spawn_crewmate", module: "src/core/pi/crewTools.ts" },
   { name: "steer_crewmate", module: "src/core/pi/crewTools.ts" },
   { name: "interrupt_crewmate", module: "src/core/pi/crewTools.ts" },
