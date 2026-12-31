@@ -579,7 +579,7 @@ Conversations repeat themselves, since each resume and fold carries earlier text
 `zstd -d --long=27 <file>` reads one with no Infinitary.
 `src/core/storage/packedSessions.ts` owns the form, and no row, mark or list says which files are compressed.
 The record's format marker says only that some may be, which keeps out an earlier version of the app until every one is written back (`docs/saved-data/compressed-conversations.md`).
-Only regular `.jsonl` files directly in a real task's real `sessions/` folder are, never one reached through a link, and none under 4 KB.
+Only regular `.jsonl` files directly in a real task's real `sessions/` folder are, never one reached through a link, one in place of the `crewmates` folder included, and none under 4 KB.
 A reader writes none back through such a link either, or outside the task's own folder.
 Nor is one over 256 MB, since every reader holds a file whole; the longest of 9,639 conversations on one busy record held 164 MB.
 Every reader keeps to the same length, and refuses a compressed file that opens as more and leaves it where it stands.
@@ -592,8 +592,10 @@ A task page, its Crewmate tab, an agent's read of a task, a reopened task, a mov
 `unpackSessionsAhead` does it off the main thread, and readers that ask at once share one write.
 A file written back stays plain for a day and is then compressed again.
 Where both forms stand, as after a stop partway, readers take the plain one.
-A standby computer that takes over partway through a change can hold an older plain one beside the newer compressed one,
+A standby copy can hold an older plain one beside the newer compressed one for a moment,
 so neither goes until the other is seen to hold every word of it (`fullerForm`).
+A takeover leaves each conversation in the fuller of its forms before the first mate starts from the copy (`src/core/standby/takeOverForms.ts`).
+Where each form has words of its own, both stay and the takeover goes on, since one conversation should keep nobody from their first mate.
 A pass over many tasks never lists them that way, since it would write the whole record back.
 It names files with `plainPathsIn` or `standingSessionFilesIn`, reads them with `savedBytes` or `readSession`, and writes nothing.
 The pass for crew status reports, the development observer, `pnpm measure:sessions` and `pnpm replay:captain` read a compressed file as it stands.

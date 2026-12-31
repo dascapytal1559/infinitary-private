@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
 import {
+  appendFileSync,
   existsSync,
   mkdirSync,
   type PathLike,
@@ -18,10 +20,11 @@ import {
   type StandbyOrderChannel,
   type StandbyView,
 } from "@shared/standby";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { unpackConversations } from "../../../scripts/unpack-conversations.ts";
 import { packSession } from "../../../tests/helpers/packedSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { createKeyIdentity } from "../devices/identity";
 import { PACK_BYTES } from "../homeMove/packs";
 import { KEPT_JOBS_RECORD, listRecord, walkRecordInTurns } from "../homeMove/record";
 import {
@@ -36,8 +39,11 @@ import {
   marksCompressed,
   recordPersistedFormat,
 } from "../storage/savedDataCompatibility";
-import { REDO_FILE, STANDBY_COPY, STANDBY_DIR, StandbyKeeper } from "./keeper";
+import { jsonlFilesIn } from "../storage/sessionReader";
+import { REDO_FILE, readStandbyState, STANDBY_COPY, STANDBY_DIR, StandbyKeeper } from "./keeper";
+import { StandbyPeers } from "./peers";
 import { StandbyStream } from "./stream";
+import { readTakeOverAnswer, TakeOverHere, writeTakeOverAsk } from "./takeOver";
 
 /**
  * A computer that takes over at any moment opens every word of a
@@ -227,6 +233,7 @@ function home(packedAtFirst: boolean) {
     userData,
     sessions,
     file,
+    workDir,
     copy,
     copied,
     held,
@@ -563,6 +570,142 @@ describe("a copy restored on its own computer", () => {
     expect(readdirSync(copied)).toEqual([NAME]);
     expect(readFileSync(join(copied, NAME)).equals(words)).toBe(true);
     expect(marksCompressed(copy)).toBe(false);
+  });
+});
+
+/** What the home last told a copy that takes over, as far as these need it. */
+const HOME = {
+  name: "MacBook Pro",
+  from: { userData: "/old/userData", homeDir: "/Users/captain" },
+  projects: [],
+  signIns: { providers: [], forges: [] },
+  homeNumber: 1,
+  copies: [],
+};
+
+/** The computer that keeps `workDir` takes over, bringing in the newer copy `other` keeps when one is named; answers the record its first mate starts from. */
+async function takeOver(
+  workDir: string,
+  other?: string,
+): Promise<{ files: string; log: string[] }> {
+  const { stream, seq } = readStandbyState(workDir);
+  writeFileSync(
+    join(workDir, STANDBY_DIR, "home.json"),
+    JSON.stringify({ ...HOME, stream, seq, at: Date.now() }),
+  );
+  const identity = createKeyIdentity("Firstmate device");
+  const peers =
+    other &&
+    new StandbyPeers({
+      workDir: other,
+      own: { deviceId: "mac-studio", key: identity.key, cert: identity.cert },
+      hosts: () => [],
+      port: 0,
+      homeNumber: () => 1,
+      log: () => {},
+    });
+  if (peers) onTestFinished(() => peers.stop());
+  const laid = scratchDir("standby-form-taken-");
+  const log: string[] = [];
+  const id = randomUUID();
+  const files = join(laid, id, "files");
+  const here = new TakeOverHere({
+    workDir,
+    own: async () => ({ deviceId: "mac-mini", name: "Mac mini" }),
+    homeNumber: () => 1,
+    inReach: () => false,
+    firstMateHere: async () => false,
+    filesOf: () => files,
+    arrive: async () => ({ addresses: [] }),
+    started: () => {},
+    copies: peers
+      ? {
+          inReach: () => [{ deviceId: "mac-studio", name: "Mac Studio", gathers: true }],
+          ask: async (_deviceId, channel, args) =>
+            JSON.parse(
+              JSON.stringify(await peers.answerCopy(channel, JSON.parse(JSON.stringify(args)))),
+            ),
+        }
+      : undefined,
+    log: (line) => log.push(line),
+    lookMs: 20,
+  });
+  onTestFinished(() => here.dispose());
+  writeTakeOverAsk(workDir, { version: 1, id, at: Date.now() });
+  here.start();
+  await vi.waitFor(() => expect(readTakeOverAnswer(workDir)?.state).toMatch(/started|refused/), {
+    interval: 5,
+    timeout: 4000,
+  });
+  const answer = readTakeOverAnswer(workDir);
+  if (answer?.state === "refused") throw new Error(answer.text);
+  return { files, log };
+}
+
+// Its computer takes over with the conversation's later words compressed beside an older plain file.
+describe("a home lost just after it sent a conversation compressed", () => {
+  /** That copy, whose plain file is the first 900 bytes: too few for the pass that compresses ever to look at. */
+  async function lost() {
+    const at = home(false);
+    const { stream, userData, file, copied, inSync, name } = at;
+    writeFileSync(file, words.subarray(0, 900));
+    markCompressed(userData, true);
+    stream.start();
+    stream.name("one", true);
+    await inSync();
+    writeFileSync(file, words);
+    packSession(file);
+    const stopped = new Promise<void>((stop) => {
+      at.at.order = (channel, asked) => {
+        if (channel !== STANDBY_APPLY_ORDER || !JSON.stringify(asked).includes('"gone"')) return;
+        stream.suspend();
+        stop();
+        throw new Error("the home stopped");
+      };
+    });
+    name(NAME);
+    await stopped;
+    expect(readdirSync(copied).sort()).toEqual([NAME, `${NAME}.zst`]);
+    return at;
+  }
+
+  it.each(["its own copy", "a newer copy brought in from another computer"])(
+    "leaves a reopened task every word to go on from, taken over from %s",
+    async (from) => {
+      const { workDir, copied } = await lost();
+      let taking = workDir;
+      if (from !== "its own copy") {
+        taking = join(scratchDir("standby-form-older-"), "work");
+        mkdirSync(join(taking, STANDBY_DIR, STANDBY_COPY), { recursive: true });
+        const kept = JSON.parse(readFileSync(join(workDir, STANDBY_DIR, "state.json"), "utf8"));
+        writeFileSync(
+          join(taking, STANDBY_DIR, "state.json"),
+          JSON.stringify({ ...kept, seq: kept.seq - 1 }),
+        );
+      }
+      const { files } = await takeOver(taking, taking === workDir ? undefined : workDir);
+      const sessions = join(files, ...PLACE);
+      expect(jsonlFilesIn(sessions)).toEqual([join(sessions, NAME)]);
+      appendFileSync(join(sessions, NAME), "{}\n");
+      expect(readdirSync(sessions)).toEqual([NAME]);
+      expect(
+        readFileSync(join(sessions, NAME)).equals(Buffer.concat([words, Buffer.from("{}\n")])),
+      ).toBe(true);
+      // The copy it was taken from stays as it was.
+      expect(readdirSync(copied).sort()).toEqual([NAME, `${NAME}.zst`]);
+    },
+  );
+
+  it("still gives the person their first mate where each form has words of its own, and keeps both", async () => {
+    const { workDir, copied } = await lost();
+    const other = Buffer.concat([words.subarray(0, 900), Buffer.from("{}\n")]);
+    writeFileSync(join(copied, NAME), other);
+    const { files, log } = await takeOver(workDir);
+    const sessions = join(files, ...PLACE);
+    expect(readdirSync(sessions).sort()).toEqual([NAME, `${NAME}.zst`]);
+    expect(readFileSync(join(sessions, NAME)).equals(other)).toBe(true);
+    expect(savedBytes(join(sessions, `${NAME}.zst`)).equals(words)).toBe(true);
+    expect(log.join("\n")).toContain(`both forms of ${[...PLACE, NAME].join("/")}`);
   });
 });
 

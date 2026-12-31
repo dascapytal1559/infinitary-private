@@ -25,6 +25,7 @@ import { type FolderWatcher, watchFolder } from "../folderWatch";
 import { hashFile, KEPT_JOBS_RECORD } from "../homeMove/record";
 import { privateCopyApart } from "../storage/privateCopyApart";
 import { readStandbyHome, readStandbyState, STANDBY_COPY, STANDBY_DIR } from "./keeper";
+import { takeOverForms } from "./takeOverForms";
 import { takeOverKept } from "./takeOverKept";
 import { TAKE_OVER_WORDS } from "./words";
 
@@ -364,6 +365,7 @@ export class TakeOverHere {
           paths.push(KEPT_JOBS_RECORD);
         }
       }
+      paths = await takeOverForms(files, paths, this.options.log);
       // The new home keeps no copy of itself, and names the old one's way back a copy to keep.
       const wayBack = await wayBackOf(at(RETURNING_RECORD));
       keepCopiesBut(at(STANDBYS_RECORD), own.deviceId, wayBack);
