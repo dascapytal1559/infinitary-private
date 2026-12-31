@@ -12,6 +12,9 @@ import type { ForkBuild } from "./forkUpdates";
 /** In the record copy: the build it was kept before. */
 const KEPT_FOR_FILE = "fork-commit";
 
+/** What `go-live.sh` ends the name of each copy beside the data folder with: when it was made. */
+const GO_LIVE_STAMP = /^\.before-go-live-\d{8}T\d{6}Z$/;
+
 /**
  * Before a build of the fork first opens a record it would migrate, it keeps
  * upstream's copy of the record (`keepRecordBeforeSourceRun`), which is what
@@ -34,15 +37,21 @@ export function keepRecordBeforeForkBuild(
 /**
  * The record copies kept to go back to: the one in the data folder, and those
  * `go-live.sh` moved beside it with the app each belongs to. Going back copies
- * one's files over the record's, its format marker among them.
+ * one's files over the record's, its format marker among them. A link, or a
+ * folder of another name, is none of them: a mark there would be another
+ * record's.
  */
 export async function keptRecords(dataDir: string): Promise<string[]> {
   const beside = dirname(dataDir);
-  const goLives = (await readdir(beside))
-    .filter((name) => name.startsWith(`${basename(dataDir)}.before-go-live-`))
-    .map((name) => join(beside, name, "record"));
+  const own = basename(dataDir);
   const kept: string[] = [];
-  for (const dir of [join(dataDir, SOURCE_RUN_COPY_DIR), ...goLives])
-    if ((await kindAt(dir)) === "folder") kept.push(dir);
+  const inDataFolder = join(dataDir, SOURCE_RUN_COPY_DIR);
+  if ((await kindAt(inDataFolder)) === "folder") kept.push(inDataFolder);
+  for (const name of await readdir(beside)) {
+    if (!name.startsWith(own) || !GO_LIVE_STAMP.test(name.slice(own.length))) continue;
+    const record = join(beside, name, "record");
+    if ((await kindAt(dirname(record))) === "folder" && (await kindAt(record)) === "folder")
+      kept.push(record);
+  }
   return kept;
 }

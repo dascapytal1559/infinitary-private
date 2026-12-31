@@ -1,11 +1,16 @@
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import { describe, expect, it } from "vitest";
 import { recordNewerMigration } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { assertSavedDataCompatible, openDatabase, openInMemoryDatabase } from "./db";
-import { markCompressed, UnsupportedSavedDataError } from "./savedDataCompatibility";
+import {
+  markCompressed,
+  marksCompressed,
+  recordPersistedFormat,
+  UnsupportedSavedDataError,
+} from "./savedDataCompatibility";
 
 function snapshot(dir: string): Record<string, string> {
   return Object.fromEntries(
@@ -84,6 +89,32 @@ describe("saved-data compatibility before writable initialization", () => {
       revision: 1,
       conversations: "compressed",
     });
+  });
+
+  // A look that fails says nothing of what the marker says: taken for a missing one, it would let every build in.
+  it("refuses a record whose marker cannot be looked at, and writes none over it", () => {
+    const dir = scratchDir("fm-compat-unseen-");
+    openDatabase(dir).close();
+    const marker = join(dir, "saved-data-format.json");
+    rmSync(marker);
+    // A link that leads to itself answers every look with an error (ELOOP).
+    symlinkSync(marker, marker);
+    const names = readdirSync(dir);
+    expect(() => openDatabase(dir)).toThrow(UnsupportedSavedDataError);
+    expect(() => recordPersistedFormat(dir)).toThrow(UnsupportedSavedDataError);
+    expect(() => markCompressed(dir, true)).toThrow(UnsupportedSavedDataError);
+    expect(readdirSync(dir)).toEqual(names);
+    expect(() => readFileSync(marker)).toThrow("ELOOP");
+  });
+
+  it("writes its marker through no link left where it writes", () => {
+    const dir = scratchDir("fm-compat-linked-");
+    const outside = join(scratchDir("fm-compat-outside-"), "notes.md");
+    writeFileSync(outside, "Rain by noon.\n");
+    symlinkSync(outside, join(dir, "saved-data-format.json.tmp"));
+    markCompressed(dir, true);
+    expect(marksCompressed(dir)).toBe(true);
+    expect(readFileSync(outside, "utf8")).toBe("Rain by noon.\n");
   });
 
   it("does not guess a database with unknown tables or invalid migration history", () => {

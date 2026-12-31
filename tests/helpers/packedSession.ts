@@ -1,9 +1,16 @@
 import { readFileSync, statSync, unlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { zstdCompressSync } from "node:zlib";
 import { LONGEST_PACKABLE, PACKING, packedPathOf } from "../../src/core/storage/packedSessions";
+import { markCompressed } from "../../src/core/storage/savedDataCompatibility";
 
-/** Leaves a conversation's file as a closed task's is a day on: compressed beside where it was, and only there. */
+/** A task's sessions folder in a record, whose format marker says that conversations may stand compressed. */
+const IN_RECORD = /^(.+)[\\/]crewmates[\\/][^\\/]+[\\/]sessions$/;
+
+/** Leaves a conversation's file as a closed task's is a day on: compressed beside where it was, and only there, in a record marked for it. */
 export function packSession(file: string): string {
+  const [, userData] = IN_RECORD.exec(dirname(file)) ?? [];
+  if (userData) markCompressed(userData, true);
   const { atime, mtime, mode } = statSync(file);
   const packed = packedPathOf(file);
   writeFileSync(packed, zstdCompressSync(readFileSync(file), PACKING), { mode: mode & 0o777 });

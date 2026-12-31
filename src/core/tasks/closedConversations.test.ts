@@ -187,14 +187,16 @@ describe("a closed task's conversations", () => {
     expect(readFileSync(file).equals(words)).toBe(true);
   });
 
-  // The captain's answer in this change's review: an older app opens the record only once every
-  // conversation is written back, so it is kept out before the first is compressed.
+  // An older app shows none of a task's compressed words, so it is kept out before the first is compressed.
   it("are compressed only from the pass after the one that keeps older builds out, of a copy to go back to as well", async () => {
     const { conversations, pass, task, paths } = setup();
     const { userData } = paths;
     markCompressed(userData, false);
     // As an update leaves them: one copy with the marker of its day, and one from before the first marker.
-    const kept = [join(userData, "before-source-run"), `${userData}.before-go-live-1/record`];
+    const kept = [
+      join(userData, "before-source-run"),
+      `${userData}.before-go-live-20261230T231200Z/record`,
+    ];
     for (const copy of kept) mkdirSync(copy, { recursive: true });
     recordPersistedFormat(kept[0] as string);
     const records = [userData, ...kept];
@@ -210,6 +212,55 @@ describe("a closed task's conversations", () => {
 
     expect(await conversations.sweep()).toMatchObject({ files: 1, failed: 0 });
     expect(readdirSync(dir)).toEqual([`${NAME}.zst`]);
+  });
+
+  it("keep older builds out of no copy but the ones an update made", async () => {
+    const { conversations, pass, task, paths } = setup();
+    const { userData } = paths;
+    markCompressed(userData, false);
+    const others = [
+      join(dirname(userData), "another-record"),
+      `${userData}.before-go-live-notes/record`,
+      `${userData}-dev.before-go-live-20261230T231200Z/record`,
+    ];
+    for (const other of others) mkdirSync(other, { recursive: true });
+    const [linked = ""] = others;
+    symlinkSync(linked, join(userData, "before-source-run"));
+    mkdirSync(join(linked, "record"));
+    symlinkSync(linked, `${userData}.before-go-live-20261230T231200Z`);
+    task("forecast");
+    pass(2);
+    expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
+    expect(marksCompressed(userData)).toBe(true);
+    for (const other of [...others, join(linked, "record")])
+      expect(readdirSync(other)).not.toContain("saved-data-format.json");
+  });
+
+  it("stay plain while a copy to go back to cannot keep older builds out, tried once an hour however many are due", async () => {
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { conversations, pass, task, paths } = setup();
+    markCompressed(paths.userData, false);
+    const kept = join(paths.userData, "before-source-run");
+    mkdirSync(kept, { mode: 0o500 });
+    const places = [task("a-first"), task("b-second")];
+    pass(2);
+    expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 1 });
+    expect(marksCompressed(paths.userData)).toBe(false);
+    chmodSync(kept, 0o700);
+    expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
+    for (const { dir } of places) expect(readdirSync(dir)).toEqual([NAME]);
+    expect(await conversations.sweep()).toMatchObject({ files: 2, failed: 0 });
+    warned.mockRestore();
+  });
+
+  // No copy or move of the record takes a compressed conversation until it says that it has one.
+  it("keep older builds out again when the record's marker was lost", async () => {
+    const { conversations, pass, task, paths } = setup();
+    packSession(task("forecast").file);
+    markCompressed(paths.userData, false);
+    pass(2);
+    await conversations.sweep();
+    expect(marksCompressed(paths.userData)).toBe(true);
   });
 
   it("stay plain once older builds are let in, a file compressed whole at that moment included", async () => {

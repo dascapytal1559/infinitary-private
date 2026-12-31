@@ -14,6 +14,7 @@ import {
   endUnpacking,
   type FileFacts,
   isOwnSessions,
+  isPacked,
   isPart,
   isUnchanged,
   LONGEST_PACKABLE,
@@ -169,8 +170,10 @@ export class ClosedConversations {
           if (this.stopped) return done;
           if (kind !== "file") continue;
           const file = join(dir, name);
-          if (!marked && (await this.due(id, file))) {
-            await this.keepOlderBuildsOut();
+          // A compressed file with no mark is one whose marker was lost: no copy or move takes it until it is back.
+          if (!marked && (isPacked(file) || (await this.due(id, file)))) {
+            // Once a pass: every later file would meet the same failure.
+            await this.keepOlderBuildsOut().catch(failed);
             return done;
           }
           await this.take(id, file, done).catch(failed);

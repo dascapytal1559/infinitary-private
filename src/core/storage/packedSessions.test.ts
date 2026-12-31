@@ -48,7 +48,18 @@ vi.mock("node:zlib", async (load) => {
 });
 
 /** The file whose every look fails, and whether the next write lands as other bytes, as a disk with a fault answers. */
-const faulty = vi.hoisted(() => ({ path: "", write: false }));
+const faulty = vi.hoisted(() => {
+  const at = {
+    path: "",
+    write: false,
+    landed<Bytes>(bytes: Bytes) {
+      const other = at.write && Buffer.isBuffer(bytes);
+      at.write = false;
+      return other ? Buffer.from(bytes).fill("another", 900, 907) : bytes;
+    },
+  };
+  return at;
+});
 
 vi.mock("node:fs", async (load) => {
   const actual = await load<typeof import("node:fs")>();
@@ -58,18 +69,21 @@ vi.mock("node:fs", async (load) => {
         throw Object.assign(new Error("EIO: i/o error"), { code: "EIO" });
       return look(...asked);
     }) as typeof look;
-  const writeFileSync: typeof actual.writeFileSync = (path, bytes, options) => {
-    const landed =
-      faulty.write && Buffer.isBuffer(bytes) ? Buffer.from(bytes).fill("another", 900, 907) : bytes;
-    faulty.write = false;
-    actual.writeFileSync(path, landed, options);
-  };
+  const writeFileSync: typeof actual.writeFileSync = (path, bytes, options) =>
+    actual.writeFileSync(path, faulty.landed(bytes), options);
   return {
     ...actual,
     writeFileSync,
     lstatSync: seen(actual.lstatSync),
     statSync: seen(actual.statSync),
   };
+});
+
+vi.mock("node:fs/promises", async (load) => {
+  const actual = await load<typeof import("node:fs/promises")>();
+  const writeFile: typeof actual.writeFile = (path, bytes, options) =>
+    actual.writeFile(path, faulty.landed(bytes), options);
+  return { ...actual, writeFile };
 });
 
 beforeEach(() => {
@@ -274,18 +288,24 @@ describe("a closed task's compressed conversation", () => {
     expect(readdirSync(dir).filter((name) => name.endsWith(".part"))).toEqual([]);
   });
 
-  // The captain's answer in this change's review: each conversation is checked as it is written back.
-  it("stays when its plain file lands on the disk as other bytes, and comes back the next time", () => {
-    const { dir, file } = closedSessions();
-    const packed = packSession(file);
-    const names = readdirSync(dir);
-    faulty.write = true;
-    expect(() => openable(file)).toThrow("does not read back");
-    expect(readdirSync(dir)).toEqual(names);
-    expect(openable(file)).toBe(true);
-    expect(readFileSync(file).equals(words)).toBe(true);
-    expect(existsSync(packed)).toBe(false);
-  });
+  // The compressed one goes once the plain one has its name, so what the disk then holds is all there is.
+  it.each([
+    ["opened", async (_: string, file: string) => void openable(file)],
+    ["read ahead", unpackSessionsAhead],
+  ])(
+    "stays when it is %s and its plain file lands on the disk as other bytes, and comes back the next time",
+    async (_, read) => {
+      const { dir, file } = closedSessions();
+      const packed = packSession(file);
+      const names = readdirSync(dir);
+      faulty.write = true;
+      await expect(read(dir, file)).rejects.toThrow("does not read back");
+      expect(readdirSync(dir)).toEqual(names);
+      await read(dir, file);
+      expect(readFileSync(file).equals(words)).toBe(true);
+      expect(existsSync(packed)).toBe(false);
+    },
+  );
 
   it("stays on the disk, with no plain file beside it, when it cannot be read back", () => {
     const { dir, file } = closedSessions();

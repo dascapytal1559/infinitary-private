@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DATABASE_VERSION, readDatabaseSnapshot } from "./db";
 import { forkTitlesMoveDue, KNOWLEDGE_DB_FILE, KNOWLEDGE_SCHEMA_VERSION } from "./knowledgeStore";
+import { isGone } from "./packedSessions";
 import { privateCopy } from "./privateCopy";
 
 /**
@@ -96,7 +97,8 @@ export function keepRecordBeforeSourceRun(
   mkdirSync(partial, { recursive: true, mode: 0o700 });
   for (const file of SOURCE_RUN_COPY_FILES) {
     const from = join(dataDir, file);
-    if (!existsSync(from)) continue;
+    // A failed look fails the copy: one without its format marker would let in a build the marker keeps out.
+    if (isGone(from)) continue;
     const to = join(partial, file);
     mkdirSync(dirname(to), { recursive: true, mode: 0o700 });
     copy(from, to);

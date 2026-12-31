@@ -108,6 +108,11 @@ export function isPacked(path: string): boolean {
   return path.endsWith(`${SESSION_SUFFIX}${PACKED_SUFFIX}`);
 }
 
+/** `isPacked`, by the file's place in the record: any other compressed file is the record's own, and keeps no build out. */
+export function isRecordPacked(path: string): boolean {
+  return IN_SESSIONS.test(path) && isPacked(path);
+}
+
 /** The name a conversation's file goes by in either form: a packed one's without its suffix. */
 export function plainNameOf(path: string): string {
   return isPacked(path) ? path.slice(0, -PACKED_SUFFIX.length) : path;
@@ -245,7 +250,7 @@ export function hasPacked(dir: string): boolean {
  */
 export function standingForm(path: string): string | null {
   const plain = plainNameOf(path);
-  if (statSync(plain, { throwIfNoEntry: false })) return plain;
+  if (statSync(plain, { throwIfNoEntry: false })?.isFile()) return plain;
   const packed = packedPathOf(plain);
   return isPacked(packed) && factsAt(packed)?.isFile() ? packed : null;
 }
@@ -313,6 +318,7 @@ async function unpackAhead(path: string): Promise<void> {
       // Its folder too can have become a link meanwhile, through which nothing is written.
       if (!awaitsUnpacking(path) || !isUnchanged(packed, was)) continue;
       await writeFile(part, bytes, partOptions(was));
+      assertSame(part, await readFile(part), bytes);
       await utimes(part, was.atime, was.mtime);
       const written = await lstat(part);
       if (awaitsUnpacking(path) && isUnchanged(packed, was))
@@ -343,14 +349,17 @@ function unpack(path: string, was: Stats): void {
   try {
     const bytes = savedBytes(packed);
     writeFileSync(part, bytes, partOptions(was));
-    if (!readFileSync(part).equals(bytes))
-      throw new Error(`${part} does not read back as the conversation`);
+    assertSame(part, readFileSync(part), bytes);
     utimesSync(part, was.atime, was.mtime);
     if (!isUnchanged(packed, was)) throw new Error(`${packed} changed while it was read`);
     changeForm(part, factsAt(part), path, packed);
   } finally {
     rmSync(part, { force: true });
   }
+}
+
+function assertSame(part: string, landed: Buffer, bytes: Buffer): void {
+  if (!landed.equals(bytes)) throw new Error(`${part} does not read back as the conversation`);
 }
 
 /** New, so nothing already there is written through, and flushed, since the other form goes once this one has its name. */
@@ -375,6 +384,11 @@ function awaitsUnpacking(path: string): Stats | undefined {
     if (path.startsWith(root + sep))
       throw new Error("This record is closing, so its compressed conversations stay as they are");
   return facts;
+}
+
+/** Whether the plain file at `path` is the task's own, neither a link nor another thing that has the name. */
+export function isOwnPlain(path: string): boolean {
+  return factsAt(path)?.isFile() === true && isOwnSessions(dirname(path));
 }
 
 /** Whether a sessions folder and its task's are folders themselves: a link leads to another record's files. */

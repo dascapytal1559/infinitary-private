@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** Advance this boundary before any incompatible non-database format is written. */
@@ -18,7 +19,8 @@ export class UnsupportedSavedDataError extends Error {
   }
 }
 
-const FORMAT_FILE = "saved-data-format.json";
+/** The marker's place in the record. */
+export const FORMAT_FILE = "saved-data-format.json";
 
 /**
  * The marker's optional third key, there while conversations may stand
@@ -35,10 +37,10 @@ export function assertPersistedFormatsSupported(userDataDir: string): void {
 
 /** Whether the record says its conversations may stand compressed, which keeps out every build that cannot read them. */
 export function marksCompressed(userDataDir: string): boolean {
-  const path = join(userDataDir, FORMAT_FILE);
-  if (!existsSync(path)) return false;
+  const marker = markerIn(userDataDir);
+  if (marker === undefined) return false;
   try {
-    const { schemaVersion, revision, ...rest } = JSON.parse(readFileSync(path, "utf8"));
+    const { schemaVersion, revision, ...rest } = JSON.parse(marker);
     const added = JSON.stringify(rest);
     const compressed = added === JSON.stringify(COMPRESSED);
     if (
@@ -54,6 +56,16 @@ export function marksCompressed(userDataDir: string): boolean {
   }
 }
 
+/** The marker's text; undefined where none stands. One that cannot be read may keep a build out, so it is never taken for a missing one. */
+function markerIn(userDataDir: string): string | undefined {
+  try {
+    return readFileSync(join(userDataDir, FORMAT_FILE), "utf8");
+  } catch (caught) {
+    if ((caught as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw new UnsupportedSavedDataError("persisted-format");
+  }
+}
+
 /**
  * Says whether conversations may stand compressed: raised before the first
  * one is, and taken back only once every one is plain again.
@@ -65,13 +77,18 @@ export function markCompressed(userDataDir: string, compressed: boolean): void {
 
 /** Only after compatibility succeeds and database initialization completes. */
 export function recordPersistedFormat(userDataDir: string): void {
-  if (!existsSync(join(userDataDir, FORMAT_FILE))) writeMarker(userDataDir, {});
+  if (markerIn(userDataDir) === undefined) writeMarker(userDataDir, {});
 }
 
 function writeMarker(userDataDir: string, added: Partial<typeof COMPRESSED>): void {
   const path = join(userDataDir, FORMAT_FILE);
-  const pending = `${path}.tmp`;
+  // A name nothing has: a link left under one that can be guessed would be written through.
+  const pending = `${path}.${randomUUID()}.tmp`;
   const marker = { schemaVersion: 1, revision: PERSISTED_FORMAT_REVISION, ...added };
-  writeFileSync(pending, `${JSON.stringify(marker)}\n`, { mode: 0o600, flush: true });
-  renameSync(pending, path);
+  try {
+    writeFileSync(pending, `${JSON.stringify(marker)}\n`, { mode: 0o600, flag: "wx", flush: true });
+    renameSync(pending, path);
+  } finally {
+    rmSync(pending, { force: true });
+  }
 }
