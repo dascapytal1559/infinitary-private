@@ -45,7 +45,7 @@
   },
   "rest": {
     "ipad": 657219,
-    "iphone": 672000
+    "iphone": 874724
   },
   "fold": {
     "duo": 211341,
@@ -122,7 +122,7 @@
     "iphone": 60000
   },
   "cards-capture": {
-    "iphone": 180000
+    "iphone": 217531
   },
   "sent-rows": {
     "iphone": 240000
@@ -243,11 +243,11 @@
   },
   "cards-swipe": {
     "ipad": 334316,
-    "iphone": 305681
+    "iphone": 384033
   },
   "call": {
     "ipad": 123102,
-    "iphone": 291029
+    "iphone": 366779
   },
   "big-home": {
     "ipad": 195081,
