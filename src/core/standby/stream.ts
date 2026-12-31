@@ -37,7 +37,7 @@ import { z } from "zod";
 import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { writePrivate } from "../devices/identity";
-import { DATABASE_SIDECARS } from "../files/heldTogether";
+import { DATABASE_SIDECARS, looksLikeDatabase } from "../files/heldTogether";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
 import {
   CLAUDE_FOLDERS,
@@ -52,10 +52,11 @@ import {
 } from "../homeMove/record";
 import { hostPlatform } from "../platform";
 import { followForm, isGone, isRecordPacked, isRecordPart } from "../storage/packedSessions";
-import { FORMAT_FILE, marksCompressed } from "../storage/savedDataCompatibility";
+import { FORMAT_FILE } from "../storage/savedDataCompatibility";
 import type { LogFolding } from "../storage/sqliteThread";
+import { CopyMarker } from "./copyMarker";
 import { type CopyFile, CopySender, CopyStopped, fullParts } from "./copyPacks";
-import { packPages } from "./keeper";
+import { packPages, wirePages } from "./keeper";
 import { Endings, type Known, standingKnown } from "./known";
 import { liveLagEnds } from "./liveLag";
 import { type PagesChange, type PagesDatabase, StandbyLogs } from "./logs";
@@ -243,6 +244,7 @@ export class StandbyStream {
   private readonly known = new Map<string, Known & { mtimeMs: number }>();
   /** The ends of the file contents read or grown most recently, which every copy shares. */
   private readonly endings = new Endings();
+  private readonly marker: CopyMarker;
   private flushing = false;
   private rescanTimer: ReturnType<typeof setTimeout> | null = null;
   private watchHealthy = true;
@@ -271,6 +273,7 @@ export class StandbyStream {
   private readonly leaving = new Map<string, Follower>();
 
   constructor(private readonly host: StandbyStreamHost) {
+    this.marker = new CopyMarker(host.userData, this.endings);
     this.logs = new StandbyLogs({
       abs: (path) => this.abs(path),
       readSoon: () => this.schedule(),
@@ -1241,8 +1244,7 @@ export class StandbyStream {
       if (hello.stream === this.stream && hello.seq >= oldest && hello.seq <= this.seq) {
         follower.ack = hello.seq;
         follower.ackAt = hello.at;
-        // Its marker may have been taken away there meanwhile (docs/saved-data/compressed-conversations.md, "Going back to an older version").
-        follower.sent.delete(FORMAT_FILE);
+        this.marker.doubt(follower.sent);
         // A copy that took up the change since the record was last touched
         // has no record of kept jobs yet: it is touched again for it.
         if (this.active && this.carries(follower, KEPT_JOBS_RECORD)) {
@@ -1286,34 +1288,6 @@ export class StandbyStream {
     }
   }
 
-  /**
-   * The record's format marker as it stands, null for none, and whether it
-   * keeps out a build that reads no compressed conversation. Such a build may
-   * be the one that takes over from a copy, at any moment, so a copy never
-   * holds a compressed conversation without a marker that does: the marker
-   * crosses before the first one (`guardedChange`), and one that no longer
-   * keeps a build out crosses only in a full copy, put in place at once with
-   * every conversation as it stands.
-   */
-  private async marker(): Promise<{ data: Buffer; known: Known; guards: boolean } | null> {
-    let data: Buffer;
-    try {
-      data = await readFile(this.abs(FORMAT_FILE));
-    } catch (caught) {
-      if ((caught as NodeJS.ErrnoException).code !== "ENOENT") throw caught;
-      return null;
-    }
-    return { data, known: this.endings.of(data), guards: marksCompressed(this.host.userData) };
-  }
-
-  /** The marker a copy needs for a compressed conversation; one the record itself lacks fails the order. */
-  private async guard(): Promise<{ data: Buffer; known: Known }> {
-    const marker = await this.marker();
-    if (!marker?.guards)
-      throw new Error("a compressed conversation is carried only with the marker that says so");
-    return marker;
-  }
-
   private async sendBatch(follower: Follower, ack: number): Promise<void> {
     const changes: StandbyChange[] = [];
     let bytes = 0;
@@ -1328,12 +1302,9 @@ export class StandbyStream {
       if (entry.kind === "touch") lastTouch.set(entry.path, entry.seq);
       bytes += entry.bytes;
     }
-    if (lastTouch.has(FORMAT_FILE)) {
-      const marker = await this.marker();
-      if (!marker?.guards && marker?.known.sha256 !== follower.sent.get(FORMAT_FILE)?.sha256) {
-        follower.ack = null;
-        return this.fullCopy(follower);
-      }
+    if (lastTouch.has(FORMAT_FILE) && (await this.marker.lowered(follower.sent))) {
+      follower.ack = null;
+      return this.fullCopy(follower);
     }
     bytes = 0;
     const sentNow = new Map<string, Known | null>();
@@ -1356,7 +1327,7 @@ export class StandbyStream {
           dbPages: entry.dbPages,
         };
         if (packed.length <= PIECE / 2) {
-          changes.push({ ...base, pages: unpackToWire(packed, entry.pageSize) });
+          changes.push({ ...base, pages: wirePages(packed, entry.pageSize) });
           bytes += packed.length;
         } else {
           const sha256 = await this.sendBlob(follower, packed);
@@ -1401,7 +1372,7 @@ export class StandbyStream {
   ): Promise<StandbyChange | null> {
     const change = await this.fileChange(follower, entry, sentNow);
     if (change?.kind !== "file" || !isRecordPacked(change.path)) return change;
-    const { data, known } = await this.guard();
+    const { data, known } = await this.marker.guard();
     const held = sentNow.get(FORMAT_FILE) ?? follower.sent.get(FORMAT_FILE);
     if (held?.sha256 === known.sha256) return change;
     sentNow.delete(change.path);
@@ -1752,11 +1723,7 @@ export class StandbyStream {
         throw error;
       }
       // Files cross for as long as an hour or more, in which the first one may have been compressed.
-      if (files.some(({ path }) => isRecordPacked(path))) {
-        const { known } = await this.guard();
-        if (files.find(({ path }) => path === FORMAT_FILE)?.sha256 !== known.sha256)
-          throw new Error("the record's format marker changed under this full copy");
-      }
+      await this.marker.standsIn(files);
       const parts = fullParts(files);
       for (const [part, slice] of parts.entries()) {
         const answer = standbyOrders[STANDBY_FULL_ORDER].response.parse(
@@ -1827,26 +1794,6 @@ export class StandbyStream {
     this.suspend();
     this.disposed = true;
   }
-}
-
-/**
- * Whether a file is a database by its name or the files SQLite keeps beside
- * it, without opening it: a plain read of a database file in a process that
- * holds it would drop SQLite's locks there.
- */
-function looksLikeDatabase(abs: string): boolean {
-  if (/\.(db|sqlite|sqlite3)$/.test(abs)) return true;
-  return DATABASE_SIDECARS.some((suffix) => existsSync(`${abs}${suffix}`));
-}
-
-function unpackToWire(packed: Buffer, pageSize: number): { pgno: number; data: string }[] {
-  const pages: { pgno: number; data: string }[] = [];
-  for (let at = 0; at + 4 + pageSize <= packed.length; at += 4 + pageSize)
-    pages.push({
-      pgno: packed.readUInt32BE(at),
-      data: packed.subarray(at + 4, at + 4 + pageSize).toString("base64"),
-    });
-  return pages;
 }
 
 function isFolder(abs: string): boolean {

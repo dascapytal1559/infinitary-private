@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { basename, join } from "node:path";
 import { mkdir, open, rm } from "../plainFs";
 import { type EntryKind, entriesOf } from "./noFollow";
@@ -21,6 +22,16 @@ import { type EntryKind, entriesOf } from "./noFollow";
 
 /** What SQLite opens by name beside a database: its log, the log's shared index and its undo journal. */
 export const DATABASE_SIDECARS = ["-wal", "-shm", "-journal"] as const;
+
+/**
+ * Whether a file is a database by its name or the files SQLite keeps beside
+ * it, without opening it: a plain read of a database file in a process that
+ * holds it would drop SQLite's locks there.
+ */
+export function looksLikeDatabase(abs: string): boolean {
+  if (/\.(db|sqlite|sqlite3)$/.test(abs)) return true;
+  return DATABASE_SIDECARS.some((suffix) => existsSync(`${abs}${suffix}`));
+}
 
 // i18n-exempt: the bytes every SQLite file starts with
 export const SQLITE_HEADER = Buffer.from("SQLite format 3\0", "latin1");

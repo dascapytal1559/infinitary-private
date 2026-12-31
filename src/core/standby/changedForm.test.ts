@@ -5,6 +5,7 @@ import {
   type PathLike,
   readdirSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
@@ -16,6 +17,7 @@ import {
   type StandbyView,
 } from "@shared/standby";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { unpackConversations } from "../../../scripts/unpack-conversations.ts";
 import { packSession } from "../../../tests/helpers/packedSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { PACK_BYTES } from "../homeMove/packs";
@@ -32,7 +34,7 @@ import {
   marksCompressed,
   recordPersistedFormat,
 } from "../storage/savedDataCompatibility";
-import { STANDBY_COPY, STANDBY_DIR, StandbyKeeper } from "./keeper";
+import { REDO_FILE, STANDBY_COPY, STANDBY_DIR, StandbyKeeper } from "./keeper";
 import { StandbyStream } from "./stream";
 
 /**
@@ -140,8 +142,9 @@ function home(packedAtFirst: boolean) {
   if (packedAtFirst) packSession(file);
   mkdirSync(join(userData, "kept"));
   writeFileSync(join(userData, ...KEPT_JOBS_RECORD.split("/")), "{}\n");
-  const workDir = scratchDir("standby-form-copy-");
-  const keeper = new StandbyKeeper({ workDir, log: () => {} });
+  const workDir = join(scratchDir("standby-form-copy-"), "work");
+  const started = () => new StandbyKeeper({ workDir, log: () => {} });
+  let keeper = started();
   const copy = join(workDir, STANDBY_DIR, STANDBY_COPY);
   const copied = join(copy, ...PLACE);
   const wholeThere = () => {
@@ -153,12 +156,16 @@ function home(packedAtFirst: boolean) {
   const held: boolean[] = [];
   /** Whether an older build, which reads no compressed conversation, could have taken over from the copy after an order that left it one. */
   const exposed: boolean[] = [];
-  const at: { listed?: () => void; order?: (channel: string) => void; failed?: () => void } = {};
+  const at: {
+    listed?: () => void;
+    order?: (channel: string, asked: unknown) => void;
+    failed?: () => void;
+  } = {};
   let reach = (_deviceId: string) => {};
-  const once = (moment: "listed" | "order", channel = "") => {
-    const run = at[moment];
-    if (moment === "listed") at.listed = undefined;
-    run?.(channel);
+  const listed = () => {
+    const run = at.listed;
+    at.listed = undefined;
+    run?.();
   };
   const stream = new StandbyStream({
     userData,
@@ -166,7 +173,7 @@ function home(packedAtFirst: boolean) {
     stagingDir: join(scratchDir("standby-form-staging-"), "standby-stream"),
     pagesDatabases: () => [],
     ask: async (_deviceId, channel, args) => {
-      once("order", channel);
+      at.order?.(channel, args);
       const answer = await keeper.answer(
         channel as StandbyOrderChannel,
         JSON.parse(JSON.stringify(args)),
@@ -182,7 +189,7 @@ function home(packedAtFirst: boolean) {
     speaksPacks: () => true,
     // Asked of the kept jobs' record alone, once a full copy has listed every file and measured none.
     speaksKeptJobs: () => {
-      once("listed");
+      listed();
       return true;
     },
     onReach: (heard) => {
@@ -193,7 +200,7 @@ function home(packedAtFirst: boolean) {
       views = next;
     },
     log: (line) => {
-      if (!/ENOSPC|EIO|format marker/.test(line)) return;
+      if (!/ENOSPC|EIO|format marker|only with the marker/.test(line)) return;
       at.failed?.();
       // Its computer coming into reach ends the wait before the next try, which begins after this.
       setImmediate(() => reach("one"));
@@ -211,6 +218,12 @@ function home(packedAtFirst: boolean) {
     held,
     exposed,
     at,
+    /** Beside the copy on its computer. */
+    beside: (name: string) => join(workDir, STANDBY_DIR, name),
+    /** The app on the copy's computer starts again. */
+    restart: () => {
+      keeper = started();
+    },
     /** Its computer goes out of reach and comes back. */
     again: () => reach("one"),
     inSync: () =>
@@ -283,7 +296,7 @@ describe.each(Object.entries(CHANGES))("a conversation that %s", (_, { packedAtF
     ],
     [
       "measured the file and before it sent it",
-      (at: { order?: (channel: string) => void }, run: () => void) => {
+      (at: { order?: (channel: string, asked: unknown) => void }, run: () => void) => {
         at.order = (channel) => {
           if (channel !== STANDBY_LACKS_ORDER) return;
           at.order = undefined;
@@ -385,11 +398,86 @@ describe("a copy's format marker", () => {
     expect(exposed).not.toContain(true);
   });
 
+  it("stays on a copy that came back while the record's own is missing", async () => {
+    const { stream, userData, copy, exposed, at, again, inSync, nameMarker } = home(true);
+    stream.start();
+    stream.name("one", true);
+    await inSync();
+    rmSync(join(userData, "saved-data-format.json"));
+    const kept: boolean[] = [];
+    at.failed = () => {
+      kept.push(marksCompressed(copy));
+      markCompressed(userData, true);
+    };
+    again();
+    nameMarker();
+    await vi.waitFor(() => expect(kept).toEqual([true]), { interval: 5 });
+    await inSync();
+    expect(marksCompressed(copy)).toBe(true);
+    expect(exposed).not.toContain(true);
+  });
+
   it("missing from the record fails a list of it that has a compressed conversation", () => {
     const { userData } = home(true);
     expect(listRecord(userData, null).map(({ path }) => path)).toContain("saved-data-format.json");
     markCompressed(userData, false);
     expect(() => listRecord(userData, null)).toThrow("only with the marker");
+  });
+});
+
+// The person goes back to an older version on the copy's computer, which writes the copy's conversations back.
+describe("a copy restored on its own computer", () => {
+  it("keeps every word as the same conversation is compressed again on the home", async () => {
+    const { stream, file, copy, copied, held, exposed, restart, again, inSync, name } = home(true);
+    stream.start();
+    stream.name("one", true);
+    await inSync();
+    expect(unpackConversations(copy)).toEqual({ restored: 1, failed: [] });
+    expect(readdirSync(copied)).toEqual([NAME]);
+    // Read on the home meanwhile, and compressed to the very bytes the copy had.
+    openable(file);
+    packSession(file);
+    restart();
+    again();
+    name(NAME);
+    name(`${NAME}.zst`);
+    await vi.waitFor(() => expect(readdirSync(copied)).toEqual([`${NAME}.zst`]), { interval: 5 });
+    expect(marksCompressed(copy)).toBe(true);
+    expect(held).not.toContain(false);
+    expect(exposed).not.toContain(true);
+  });
+
+  it("is refused while a change cut short waits to be finished there, and is whole once it was", async () => {
+    const { stream, userData, file, copy, copied, at, beside, restart, inSync, name } = home(false);
+    markCompressed(userData, true);
+    stream.start();
+    stream.name("one", true);
+    await inSync();
+    // Its computer stops with the change written down, as the copy does first, and nothing of it applied.
+    const cut = new Promise<void>((stopped) => {
+      at.order = (channel, asked) => {
+        if (channel !== STANDBY_APPLY_ORDER || !JSON.stringify(asked).includes(`${NAME}.zst`))
+          return;
+        writeFileSync(beside(REDO_FILE), JSON.stringify((asked as unknown[])[0]));
+        stream.suspend();
+        stopped();
+        throw new Error("its computer stopped");
+      };
+    });
+    packSession(file);
+    name(NAME);
+    await cut;
+    expect(() => unpackConversations(copy)).toThrow("a change to finish");
+    expect(marksCompressed(copy)).toBe(true);
+    expect(readdirSync(copied)).toEqual([NAME]);
+
+    restart();
+    expect(readdirSync(copied)).toContain(`${NAME}.zst`);
+    expect(unpackConversations(copy).failed).toEqual([]);
+    restart();
+    expect(readdirSync(copied)).toEqual([NAME]);
+    expect(readFileSync(join(copied, NAME)).equals(words)).toBe(true);
+    expect(marksCompressed(copy)).toBe(false);
   });
 });
 

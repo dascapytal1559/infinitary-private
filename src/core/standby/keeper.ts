@@ -53,9 +53,9 @@ const STATE_FILE = "state.json";
 /** What taking over needs beside the record, as the home last said it (`inf:standby:home`). */
 const HOME_FILE = "home.json";
 /** An apply in flight, written before any file of the copy changes, so a restart finishes it. */
-const REDO_FILE = "redo.json";
+export const REDO_FILE = "redo.json";
 /** A full copy whose last part came, before it is swapped in. */
-const FULL_FILE = "full.json";
+export const FULL_FILE = "full.json";
 const BLOBS = "blobs";
 const INCOMING = "incoming";
 const OLD_COPY = "copy-old";
@@ -803,4 +803,12 @@ export function unpackPages(packed: Buffer, pageSize: number): { pgno: number; d
   for (let at = 0; at + 4 + pageSize <= packed.length; at += 4 + pageSize)
     pages.push({ pgno: packed.readUInt32BE(at), data: packed.subarray(at + 4, at + 4 + pageSize) });
   return pages;
+}
+
+/** Packed pages as a small change carries them: each image as text. */
+export function wirePages(packed: Buffer, pageSize: number): { pgno: number; data: string }[] {
+  return unpackPages(packed, pageSize).map(({ pgno, data }) => ({
+    pgno,
+    data: data.toString("base64"),
+  }));
 }
