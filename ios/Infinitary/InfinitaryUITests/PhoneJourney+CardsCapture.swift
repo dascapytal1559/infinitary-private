@@ -96,15 +96,20 @@ extension PhoneJourney {
         XCTAssertTrue(app.webViews.staticTexts["Second round."].firstMatch.waitForPresence(timeout: 15), app.debugDescription)
         captureIsOver()
 
-        // A call has the microphone while it lasts, and only a press gives it back. The cards read above took "N new" off
-        // the pager's pill, so on an iPhone End stands in the room it left, where the pill once kept every press.
+        // A call has the microphone while it lasts, and only a press gives it back.
         captureAgain()
         _ = try await home("call-voice-picked")
         chromeBackOnPhone(in: app)
         tapOnPhone(app.buttons["call-start"])
         captureOn("Camera on. Microphone off: your call has it")
         picture("capture-call")
-        tapOnPhone(app.buttons["call-end"])
+        // The cards read above took "N new" off the pager's pill, and End stands in the room it left, where the pill once
+        // kept every press.
+        let end = app.buttons["call-end"], pill = app.descendants(matching: .any).matching(identifier: "card-pager").firstMatch
+        XCTAssertFalse(app.buttons["card-new"].exists, "A card is still new: \(app.debugDescription)")
+        XCTAssertEqual(end.frame.midY, pill.frame.midY, accuracy: 4, "End is not beside the pager: \(app.debugDescription)")
+        tapOnPhone(end)
+        XCTAssertTrue(end.waitForAbsence(timeout: 10), "A press on End beside the pager was lost: \(app.debugDescription)")
         captureOn("Camera on. Microphone off")
         tapOnPhone(app.buttons["capture-microphone"])
         captureOn("Camera and microphone on")
