@@ -5,7 +5,8 @@
  * recursively, about 1.3 KB of stack per level. SwiftUI views nest one generic level per modifier and stack, so a view
  * that inlines its parts makes one very deep type. A build of the fork's phone closed at launch on a stack overflow in
  * that decoder: the first card's face, 66 levels deep, was first used deep inside the iPhone column's layout pass, where
- * the 1 MB main-thread stack ran out. Nothing a simulator runs sees it, since a simulator's main thread has 8 MB.
+ * the 1 MB main-thread stack ran out. A simulator's main thread has 8 MB, but the app the phone tests run is linked with
+ * a phone's stack, so those tests show it.
  *
  * Each such use reads a "demangling cache variable for type metadata" symbol, named `$s...Md` after the type's mangled
  * name, so the dSYM lists every type the app decodes this way. Its depth is the most `Type` nodes on one path of

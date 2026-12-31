@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "inf-1620",
+      "reason": "Say in the fork's own instructions that the phone tests show a stack that runs out, and when the night's task switches the daily phone run off; no app behavior changes."
+    }
+  ]
+}
