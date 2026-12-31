@@ -5,7 +5,7 @@ import { SUN_GLOW_PX, TWIN_LIFT } from "./projectSuns";
 
 /**
  * How far the marks of grouped crew reach, for the canvases that hold them
- * (`drawnBox`): the rings the groups travel, each organization's ring and wash,
+ * (`drawnBox`): the rings the groups sit on, each organization's ring and wash,
  * the lit suns' glows and the arc between a project's suns. A ring reaches past
  * its groups on every side none of them stands on. `scale` is the scene's fit,
  * which lines and glows undo to keep their size on screen.
