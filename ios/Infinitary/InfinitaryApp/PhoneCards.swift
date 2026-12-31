@@ -102,6 +102,9 @@ struct PhoneCards<Content: View>: View {
     /// message box's glass, 48 points tall as the box is; under Reduce Motion it fades where the row would slide.
     private var pagerPill: some View {
         pager.padding(.horizontal, PhoneLayout.pillPadding).frame(minHeight: 48).phoneInput(floating: true)
+            // On iOS 27.2 glass that narrows with no animation keeps its old touch area: once "N new" left, the pill took
+            // every press on a call's End, which stands in the room it gave up.
+            .contentShape(Rectangle())
             .opacity(reduceMotion && messageContext.chromeHidden ? messageContext.chromeRide : 1)
             .accessibilityHidden(messageContext.chromeHidden && messageContext.chromeRide < 1)
     }

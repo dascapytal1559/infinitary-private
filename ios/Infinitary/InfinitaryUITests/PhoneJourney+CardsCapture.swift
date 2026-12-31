@@ -96,7 +96,8 @@ extension PhoneJourney {
         XCTAssertTrue(app.webViews.staticTexts["Second round."].firstMatch.waitForPresence(timeout: 15), app.debugDescription)
         captureIsOver()
 
-        // A call has the microphone while it lasts, and only a press gives it back.
+        // A call has the microphone while it lasts, and only a press gives it back. The cards read above took "N new" off
+        // the pager's pill, so on an iPhone End stands in the room it left, where the pill once kept every press.
         captureAgain()
         _ = try await home("call-voice-picked")
         chromeBackOnPhone(in: app)
