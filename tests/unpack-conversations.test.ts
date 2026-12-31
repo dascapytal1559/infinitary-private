@@ -346,12 +346,15 @@ it.each([
   },
 );
 
+// Bytes that were never read are zeros, as is a file a crash left blank, and the one must not pass for the other.
 it("keeps both forms of a conversation whose plain file ends as it is read, and keeps older versions out", () => {
   const { userData, file, words, packed } = oneCompressed();
+  writeFileSync(file, Buffer.alloc(words.length));
+  packSession(file);
   writeFileSync(file, words.subarray(0, 900));
   disk.atOnce = 0;
   expect(unpackConversations(userData)).toEqual({ restored: 0, failed: [file] });
-  expect(statSync(file).size).toBe(900);
+  expect(readFileSync(file).equals(words.subarray(0, 900))).toBe(true);
   expect(existsSync(packed)).toBe(true);
   expect(marksCompressed(userData)).toBe(true);
 });
