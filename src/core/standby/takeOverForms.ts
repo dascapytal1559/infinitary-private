@@ -30,6 +30,7 @@ export async function takeOverForms(
     const plain = plainNameOf(packed);
     if (!isRecordPacked(packed) || !left.has(plain)) continue;
     const at = join(files, ...plain.split("/"));
+    // i18n-exempt: a developer log line.
     let why = "each has words of its own";
     const words = await savedBytesAhead(packedPathOf(at)).catch((caught: unknown) => {
       if (!isDamage(caught)) throw caught;
