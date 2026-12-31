@@ -196,7 +196,12 @@ function fullerOf(path: string, packed: Buffer) {
   try {
     const { size } = fstatSync(file);
     const start = Buffer.alloc(Math.min(size, packed.length));
-    readSync(file, start, 0, start.length, 0);
+    // As `fullerFormAhead` reads it: one read may answer with less than it was asked for.
+    for (let at = 0; at < start.length; ) {
+      const read = readSync(file, start, at, start.length - at, at);
+      if (read === 0) throw new Error("it ended before its length as it was read");
+      at += read;
+    }
     return fullerForm(start, size, packed);
   } finally {
     closeSync(file);

@@ -827,6 +827,8 @@ export class StandbyPeers {
         (error: unknown) => {
           listing.failed = error;
           listing.done = true;
+          // The place never moves on once the home is lost, and the next ask may succeed.
+          if (this.listing === listing) this.listing = null;
           tell();
         },
       );
@@ -1022,8 +1024,10 @@ async function listCopy(
     let entries: Dirent[];
     try {
       entries = readdirSync(dir, { withFileTypes: true });
-    } catch {
-      return;
+    } catch (caught) {
+      if ((caught as NodeJS.ErrnoException).code === "ENOENT") return;
+      // A takeover would start without whatever stands there.
+      throw caught;
     }
     for (const entry of entries.sort((a, b) => (a.name < b.name ? -1 : 1))) {
       const path = prefix ? `${prefix}/${entry.name}` : entry.name;

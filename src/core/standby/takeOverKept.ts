@@ -72,8 +72,8 @@ export async function takeOverKept(
     if (!staysWithComputer(path)) continue;
     const parts = path.split("/");
     if (parts[2] === STOPS_FILE_NAME) {
-      await setStopsAside(dirname(at(path)), oldHome);
-      next.add(`crewmates/${parts[1]}/${STOPS_LEFT_WITH_FILE}`);
+      if (await setStopsAside(dirname(at(path)), oldHome))
+        next.add(`crewmates/${parts[1]}/${STOPS_LEFT_WITH_FILE}`);
     }
     await rm(at(path), { force: true });
     next.delete(path);
@@ -120,7 +120,8 @@ async function nameJobs(file: string, oldHome: OldHome): Promise<string[]> {
   return computer ? [] : own.map((job) => job.label);
 }
 
-async function setStopsAside(folder: string, oldHome: OldHome): Promise<void> {
+/** Whether there was any to set aside. */
+async function setStopsAside(folder: string, oldHome: OldHome): Promise<boolean> {
   const file = readStops(folder);
   const entry: StopsLeftWith = {
     computer: oldHome.computer,
@@ -128,8 +129,9 @@ async function setStopsAside(folder: string, oldHome: OldHome): Promise<void> {
     stops: file.stops.map((stop) => stop.label),
     keeps: (file.keeps ?? []).map(({ cwd: _cwd, at: _at, ...keep }) => keep),
   };
-  if (!entry.stops.length && !entry.keeps.length) return;
+  if (!entry.stops.length && !entry.keeps.length) return false;
   await writeStopsLeftWith(folder, [...(await readStopsLeftWith(folder)), entry]);
+  return true;
 }
 
 /**

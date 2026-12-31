@@ -13,6 +13,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
+import { HOME_MOVE_MANIFEST } from "@shared/homeMove";
 import {
   STANDBY_APPLY_ORDER,
   STANDBY_FULL_ORDER,
@@ -75,7 +76,12 @@ vi.mock("node:fs", async (load) => {
     disk.look("readdirSync", asked[0]);
     return listed(...asked);
   };
-  return { ...actual, watch, lstatSync, readdirSync };
+  const statSync = ((...asked: Parameters<typeof actual.statSync>) => {
+    disk.look("statSync", asked[0]);
+    return actual.statSync(...asked);
+  }) as typeof actual.statSync;
+  const existsSync = (path: PathLike) => path !== disk.unseen?.path && actual.existsSync(path);
+  return { ...actual, watch, lstatSync, readdirSync, statSync, existsSync };
 });
 
 /** The home's disk: whether it fails every read and copy of a conversation, the one look it fails, which it read whole, and what runs once after its format marker was read. */
@@ -583,32 +589,42 @@ const HOME = {
   copies: [],
 };
 
-/** The computer that keeps `workDir` takes over, bringing in the newer copy `other` keeps when one is named; answers the record its first mate starts from. */
+/** What another computer that keeps `workDir` answers a copy that asks. */
+function copyOf(workDir: string): StandbyPeers {
+  const identity = createKeyIdentity("Firstmate device");
+  const peers = new StandbyPeers({
+    workDir,
+    own: { deviceId: "mac-studio", key: identity.key, cert: identity.cert },
+    hosts: () => [],
+    port: 0,
+    homeNumber: () => 1,
+    log: () => {},
+  });
+  onTestFinished(() => peers.stop());
+  return peers;
+}
+
+/**
+ * The computer that keeps `workDir` takes over, bringing in the newer copy of
+ * `peers` when they are given; answers the record its first mate starts from,
+ * which holds what the list of files names and nothing else. The disk fails to
+ * look at `unseen` among the files laid out for it.
+ */
 async function takeOver(
   workDir: string,
-  other?: string,
-): Promise<{ files: string; log: string[] }> {
+  { peers, unseen }: { peers?: StandbyPeers; unseen?: string } = {},
+): Promise<{ record: string; log: string[] }> {
   const { stream, seq } = readStandbyState(workDir);
   writeFileSync(
     join(workDir, STANDBY_DIR, "home.json"),
     JSON.stringify({ ...HOME, stream, seq, at: Date.now() }),
   );
-  const identity = createKeyIdentity("Firstmate device");
-  const peers =
-    other &&
-    new StandbyPeers({
-      workDir: other,
-      own: { deviceId: "mac-studio", key: identity.key, cert: identity.cert },
-      hosts: () => [],
-      port: 0,
-      homeNumber: () => 1,
-      log: () => {},
-    });
-  if (peers) onTestFinished(() => peers.stop());
   const laid = scratchDir("standby-form-taken-");
   const log: string[] = [];
   const id = randomUUID();
   const files = join(laid, id, "files");
+  const record = join(laid, "record");
+  if (unseen) disk.unseen = { call: "statSync", path: join(files, ...unseen.split("/")) };
   const here = new TakeOverHere({
     workDir,
     own: async () => ({ deviceId: "mac-mini", name: "Mac mini" }),
@@ -616,7 +632,15 @@ async function takeOver(
     inReach: () => false,
     firstMateHere: async () => false,
     filesOf: () => files,
-    arrive: async () => ({ addresses: [] }),
+    arrive: async () => {
+      const manifest = JSON.parse(readFileSync(join(files, HOME_MOVE_MANIFEST), "utf8"));
+      for (const { path } of manifest.files) {
+        const place = join(record, ...path.split("/"));
+        mkdirSync(dirname(place), { recursive: true });
+        renameSync(join(files, ...path.split("/")), place);
+      }
+      return { addresses: [] };
+    },
     started: () => {},
     copies: peers
       ? {
@@ -633,13 +657,17 @@ async function takeOver(
   onTestFinished(() => here.dispose());
   writeTakeOverAsk(workDir, { version: 1, id, at: Date.now() });
   here.start();
-  await vi.waitFor(() => expect(readTakeOverAnswer(workDir)?.state).toMatch(/started|refused/), {
-    interval: 5,
-    timeout: 4000,
-  });
-  const answer = readTakeOverAnswer(workDir);
-  if (answer?.state === "refused") throw new Error(answer.text);
-  return { files, log };
+  const answer = await vi.waitFor(
+    () => {
+      const said = readTakeOverAnswer(workDir);
+      if (said?.id !== id || said.state === "running") throw new Error("no answer to this ask yet");
+      return said;
+    },
+    { interval: 5, timeout: 4000 },
+  );
+  here.dispose();
+  if (answer.state === "refused") throw new Error(answer.text);
+  return { record, log };
 }
 
 // Its computer takes over with the conversation's later words compressed beside an older plain file.
@@ -669,22 +697,30 @@ describe("a home lost just after it sent a conversation compressed", () => {
     return at;
   }
 
+  /** A computer whose own copy, one change behind that of `workDir`, holds nothing yet. */
+  function olderThan(workDir: string): string {
+    const older = join(scratchDir("standby-form-older-"), "work");
+    mkdirSync(join(older, STANDBY_DIR, STANDBY_COPY), { recursive: true });
+    const kept = JSON.parse(readFileSync(join(workDir, STANDBY_DIR, "state.json"), "utf8"));
+    writeFileSync(
+      join(older, STANDBY_DIR, "state.json"),
+      JSON.stringify({ ...kept, seq: kept.seq - 1 }),
+    );
+    return older;
+  }
+
   it.each(["its own copy", "a newer copy brought in from another computer"])(
     "leaves a reopened task every word to go on from, taken over from %s",
     async (from) => {
       const { workDir, copied } = await lost();
-      let taking = workDir;
-      if (from !== "its own copy") {
-        taking = join(scratchDir("standby-form-older-"), "work");
-        mkdirSync(join(taking, STANDBY_DIR, STANDBY_COPY), { recursive: true });
-        const kept = JSON.parse(readFileSync(join(workDir, STANDBY_DIR, "state.json"), "utf8"));
-        writeFileSync(
-          join(taking, STANDBY_DIR, "state.json"),
-          JSON.stringify({ ...kept, seq: kept.seq - 1 }),
-        );
-      }
-      const { files } = await takeOver(taking, taking === workDir ? undefined : workDir);
-      const sessions = join(files, ...PLACE);
+      const taking = from === "its own copy" ? workDir : olderThan(workDir);
+      const { record } = await takeOver(
+        taking,
+        taking === workDir ? {} : { peers: copyOf(workDir) },
+      );
+      const sessions = join(record, ...PLACE);
+      expect(readdirSync(sessions)).toEqual([`${NAME}.zst`]);
+      expect(marksCompressed(record)).toBe(true);
       expect(jsonlFilesIn(sessions)).toEqual([join(sessions, NAME)]);
       appendFileSync(join(sessions, NAME), "{}\n");
       expect(readdirSync(sessions)).toEqual([NAME]);
@@ -700,12 +736,36 @@ describe("a home lost just after it sent a conversation compressed", () => {
     const { workDir, copied } = await lost();
     const other = Buffer.concat([words.subarray(0, 900), Buffer.from("{}\n")]);
     writeFileSync(join(copied, NAME), other);
-    const { files, log } = await takeOver(workDir);
-    const sessions = join(files, ...PLACE);
+    const { record, log } = await takeOver(workDir);
+    const sessions = join(record, ...PLACE);
     expect(readdirSync(sessions).sort()).toEqual([NAME, `${NAME}.zst`]);
     expect(readFileSync(join(sessions, NAME)).equals(other)).toBe(true);
     expect(savedBytes(join(sessions, `${NAME}.zst`)).equals(words)).toBe(true);
     expect(log.join("\n")).toContain(`both forms of ${[...PLACE, NAME].join("/")}`);
+  });
+
+  // An older app would open a record without its mark, and a list without the conversation loses it.
+  it.each(["saved-data-format.json", [...PLACE, `${NAME}.zst`].join("/")])(
+    "starts no first mate while the disk cannot look at %s among its files, and one from the whole record after",
+    async (unseen) => {
+      const { workDir } = await lost();
+      await expect(takeOver(workDir, { unseen })).rejects.toThrow("EIO");
+      disk.unseen = null;
+      const { record } = await takeOver(workDir);
+      expect(readdirSync(join(record, ...PLACE))).toEqual([`${NAME}.zst`]);
+      expect(marksCompressed(record)).toBe(true);
+    },
+  );
+
+  it("takes no newer copy with a folder its computer cannot list, and all of it once it can", async () => {
+    const { workDir, copied } = await lost();
+    const taking = olderThan(workDir);
+    const peers = copyOf(workDir);
+    disk.unseen = { call: "readdirSync", path: copied };
+    await expect(takeOver(taking, { peers })).rejects.toThrow("EIO");
+    disk.unseen = null;
+    const { record } = await takeOver(taking, { peers });
+    expect(readdirSync(join(record, ...PLACE))).toEqual([`${NAME}.zst`]);
   });
 });
 

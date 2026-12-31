@@ -1,4 +1,3 @@
-import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import {
   fullerFormAhead,
@@ -9,13 +8,14 @@ import {
 } from "../storage/packedSessions";
 
 /**
- * Leaves each conversation laid out in `files` in the one form that holds all
- * of it, before the first mate starts from them, and answers the paths left. A
- * copy gets a compressed conversation before its older plain one goes, and the
- * home may be lost between the two; readers take the plain one, and a reopened
- * task would go on in it without the later words. Where neither form holds the
- * other, or one cannot be read, both stay as they are: one conversation keeps
- * nobody from their first mate, and no word of it is let go.
+ * The `paths` laid out in `files` that the first mate starts from: of each
+ * conversation, the one form that holds all of it. A copy gets a compressed
+ * conversation before its older plain one goes, and the home may be lost
+ * between the two; readers take the plain one, and a reopened task would go on
+ * in it without the later words. The other form is only left off the list,
+ * since the arrival places what is listed and clears the rest away. Where
+ * neither form holds the other, or one cannot be read, both are listed: one
+ * conversation keeps nobody from their first mate, and no word of it is let go.
  */
 export async function takeOverForms(
   files: string,
@@ -34,9 +34,7 @@ export async function takeOverForms(
         log(`took over with both forms of ${plain} as they are: each has words of its own`);
         continue;
       }
-      const older = fuller === "plain" ? packed : plain;
-      await rm(join(files, ...older.split("/")));
-      left.delete(older);
+      left.delete(fuller === "plain" ? packed : plain);
     } catch (caught) {
       // i18n-exempt: a developer log line.
       log(`took over with both forms of ${plain} as they are: ${String(caught)}`);

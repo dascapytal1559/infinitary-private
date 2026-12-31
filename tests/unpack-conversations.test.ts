@@ -34,6 +34,8 @@ import { scratchDir } from "./helpers/scratchDirs";
 /** What runs as a folder is listed, and before a file or a link is opened or read whole. */
 const listing = vi.hoisted(() => ({ of: (_folder: string) => {} }));
 const reading = vi.hoisted(() => ({ of: (_call: string, _path: string) => {} }));
+/** The most one read of an open file answers. */
+const disk = vi.hoisted(() => ({ atOnce: Number.POSITIVE_INFINITY }));
 
 vi.mock("node:fs", async (load) => {
   const actual = await load<typeof import("node:fs")>();
@@ -47,9 +49,12 @@ vi.mock("node:fs", async (load) => {
       reading.of(call, String(asked[0]));
       return run(...asked);
     }) as never;
+  const readSync = (file: number, bytes: Buffer, at: number, length: number, from: number) =>
+    actual.readSync(file, bytes, at, Math.min(length, disk.atOnce), from);
   return {
     ...actual,
     readdirSync,
+    readSync,
     openSync: told("openSync", actual.openSync),
     readFileSync: told("readFileSync", actual.readFileSync),
     readlinkSync: told("readlinkSync", actual.readlinkSync),
@@ -59,6 +64,7 @@ vi.mock("node:fs", async (load) => {
 afterEach(() => {
   listing.of = () => {};
   reading.of = () => {};
+  disk.atOnce = Number.POSITIVE_INFINITY;
 });
 
 const RECORDED = fileURLToPath(new URL("./fixtures/replay/sep14/crewmates", import.meta.url));
@@ -324,13 +330,30 @@ it("keeps a plain file longer than any that is compressed without reading it who
 });
 
 // A standby copy gets a compressed conversation before its older plain one goes, and may be left between the two.
-it("writes back the later words a compressed file has beside an older plain one", () => {
-  const { userData, file, words } = oneCompressed();
+it.each([
+  ["whole", Number.POSITIVE_INFINITY],
+  ["in pieces", 100],
+])(
+  "writes back the later words a compressed file has beside an older plain one read %s",
+  (_, atOnce) => {
+    const { userData, file, words } = oneCompressed();
+    writeFileSync(file, words.subarray(0, 900));
+    disk.atOnce = atOnce;
+    expect(unpackConversations(userData)).toEqual({ restored: 1, failed: [] });
+    expect(readFileSync(file).equals(words)).toBe(true);
+    expect(readdirSync(dirname(file)).filter((name) => name.endsWith(".zst"))).toEqual([]);
+    expect(marksCompressed(userData)).toBe(false);
+  },
+);
+
+it("keeps both forms of a conversation whose plain file ends as it is read, and keeps older versions out", () => {
+  const { userData, file, words, packed } = oneCompressed();
   writeFileSync(file, words.subarray(0, 900));
-  expect(unpackConversations(userData)).toEqual({ restored: 1, failed: [] });
-  expect(readFileSync(file).equals(words)).toBe(true);
-  expect(readdirSync(dirname(file)).filter((name) => name.endsWith(".zst"))).toEqual([]);
-  expect(marksCompressed(userData)).toBe(false);
+  disk.atOnce = 0;
+  expect(unpackConversations(userData)).toEqual({ restored: 0, failed: [file] });
+  expect(statSync(file).size).toBe(900);
+  expect(existsSync(packed)).toBe(true);
+  expect(marksCompressed(userData)).toBe(true);
 });
 
 it("keeps both forms of a conversation that each have words of their own, names it and keeps older versions out", () => {

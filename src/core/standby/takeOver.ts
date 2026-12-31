@@ -387,7 +387,6 @@ export class TakeOverHere {
       if (!paths.includes(TAKE_OVER_RECORD)) paths.push(TAKE_OVER_RECORD);
       const listed: HomeMoveManifest["files"] = [];
       for (const path of paths) {
-        if (!existsSync(at(path))) continue;
         signal.throwIfAborted();
         listed.push({ path, size: statSync(at(path)).size, sha256: await hashFile(at(path)) });
       }

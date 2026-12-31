@@ -20,6 +20,7 @@ import { packedTooLong, packSession } from "../../../tests/helpers/packedSession
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   followForm,
+  fullerFormAhead,
   LONGEST_PACKED,
   openable,
   PACKING,
@@ -47,11 +48,12 @@ vi.mock("node:zlib", async (load) => {
   return { ...actual, zstdDecompressSync };
 });
 
-/** The file whose every look fails, and whether the next write lands as other bytes, as a disk with a fault answers. */
+/** The file whose every look fails, whether the next write lands as other bytes, and the most one read of an open file answers, as a disk with a fault or a slow share does. */
 const faulty = vi.hoisted(() => {
   const at = {
     path: "",
     write: false,
+    atOnce: Number.POSITIVE_INFINITY,
     landed<Bytes>(bytes: Bytes) {
       const other = at.write && Buffer.isBuffer(bytes);
       at.write = false;
@@ -83,12 +85,19 @@ vi.mock("node:fs/promises", async (load) => {
   const actual = await load<typeof import("node:fs/promises")>();
   const writeFile: typeof actual.writeFile = (path, bytes, options) =>
     actual.writeFile(path, faulty.landed(bytes), options);
-  return { ...actual, writeFile };
+  const open: typeof actual.open = async (...asked) => {
+    const file = await actual.open(...asked);
+    const read = file.read.bind(file) as (...asked: unknown[]) => Promise<unknown>;
+    const some = (bytes: Buffer, at: number, length: number, from: number) =>
+      read(bytes, at, Math.min(length, faulty.atOnce), from);
+    return Object.assign(file, { read: some });
+  };
+  return { ...actual, open, writeFile };
 });
 
 beforeEach(() => {
   decompressed.bytes = 0;
-  Object.assign(faulty, { path: "", write: false });
+  Object.assign(faulty, { path: "", write: false, atOnce: Number.POSITIVE_INFINITY });
 });
 
 const RECORDED = join(
@@ -311,6 +320,19 @@ describe("a closed task's compressed conversation", () => {
       expect(existsSync(packed)).toBe(false);
     },
   );
+
+  // A system may answer a read with fewer bytes than it was asked for.
+  it("holds every word of a plain file read in pieces, and of none that ends as it is read", async () => {
+    const { file } = closedSessions();
+    writeFileSync(file, words.subarray(0, 900));
+    faulty.atOnce = 100;
+    expect(await fullerFormAhead(file, words)).toBe("packed");
+    writeFileSync(file, Buffer.concat([words.subarray(0, 899), Buffer.from("?")]));
+    expect(await fullerFormAhead(file, words)).toBeNull();
+    faulty.atOnce = 0;
+    // Bytes that were never read are zeros, and must not stand for a file of them.
+    await expect(fullerFormAhead(file, Buffer.alloc(1000))).rejects.toThrow("ended before");
+  });
 
   it("stays on the disk, with no plain file beside it, when it cannot be read back", () => {
     const { dir, file } = closedSessions();

@@ -225,6 +225,19 @@ describe("a takeover from a kept copy", () => {
     expect(readKeptJobs(join(copy, "kept", "jobs.json"))[0]?.computer).toBeNull();
   });
 
+  // The files' list names only what is there, and the takeover is refused over one it cannot find.
+  it("takes over a task whose stops are all done, with nothing set aside for it", async () => {
+    const { workDir, copy } = keptCopy(true);
+    writeFileSync(
+      join(copy, "crewmates", "t1", "stops.json"),
+      `${JSON.stringify({ next: 4, stops: [], keeps: [] })}\n`,
+    );
+    const files = await takeOver(workDir);
+
+    expect(await readStopsLeftWith(join(files, "crewmates", "t1"))).toEqual([]);
+    expect(readFileSync(join(files, HOME_MOVE_MANIFEST), "utf8")).not.toContain("stops-left-with");
+  });
+
   it("lists the old home's jobs from this copy when it brings in a newer copy that was never sent them", async () => {
     const { workDir, stream } = keptCopy(true);
     const files = await takeOver(workDir, newerCopyWithoutJobs(stream, WAY_BACK));

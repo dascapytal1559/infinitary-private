@@ -275,7 +275,12 @@ export async function fullerFormAhead(path: string, packed: Buffer) {
   try {
     const { size } = await file.stat();
     const start = Buffer.alloc(Math.min(size, packed.length));
-    await file.read(start, 0, start.length, 0);
+    // One read may answer with less than it was asked for, and bytes never read are no words.
+    for (let at = 0; at < start.length; ) {
+      const { bytesRead } = await file.read(start, at, start.length - at, at);
+      if (bytesRead === 0) throw new Error(`${path} ended before its length as it was read`);
+      at += bytesRead;
+    }
     return fullerForm(start, size, packed);
   } finally {
     await file.close();
