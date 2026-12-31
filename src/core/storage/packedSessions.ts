@@ -255,6 +255,18 @@ export function standingForm(path: string): string | null {
   return isPacked(packed) && factsAt(packed)?.isFile() ? packed : null;
 }
 
+/**
+ * Which of a conversation's two forms holds every word of the other, so only
+ * the other may go; null where each has words of its own. The plain one does
+ * after a stop partway or a reopened task. A standby copy brings a compressed
+ * one before it lets an older plain one go, and may take over between the two.
+ */
+export function fullerForm(plain: Buffer, packed: Buffer): "plain" | "packed" | null {
+  const shared = Math.min(plain.length, packed.length);
+  if (!plain.subarray(0, shared).equals(packed.subarray(0, shared))) return null;
+  return plain.length >= packed.length ? "plain" : "packed";
+}
+
 /** Whether the conversation at `path` is on this disk, written back to `path` first when it is packed. */
 export function openable(path: string): boolean {
   const packed = awaitsUnpacking(path);

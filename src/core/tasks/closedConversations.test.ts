@@ -327,6 +327,25 @@ describe("a closed task's conversations", () => {
     warned.mockRestore();
   });
 
+  // A standby copy gets a compressed conversation before its older plain one goes, and may take over between the two.
+  it("keep the words that only the compressed one of two forms has", async () => {
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { conversations, pass, task } = setup();
+    const older = task("a-older");
+    const apart = task("b-apart");
+    const packed = [older, apart].map(({ file }) => readFileSync(packSession(file)));
+    writeFileSync(older.file, words.subarray(0, 5000));
+    const other = Buffer.concat([words.subarray(0, 5000), Buffer.from("{}\n")]);
+    writeFileSync(apart.file, other);
+    pass(2);
+    expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 1 });
+    expect([older, apart].map(({ file }) => readFileSync(`${file}.zst`))).toEqual(packed);
+    expect(readFileSync(apart.file).equals(other)).toBe(true);
+    expect(jsonlFilesIn(older.dir)).toEqual([older.file]);
+    expect(readFileSync(older.file).equals(words)).toBe(true);
+    warned.mockRestore();
+  });
+
   // Only a file read back byte for byte takes the plain one's place.
   it("keep a file whose compressed form opens as other words, and go on with the next", async () => {
     const warned = vi.spyOn(console, "warn").mockImplementation(() => {});

@@ -10,36 +10,38 @@
  *
  * A file that cannot be read back, is reached through a link, or whose plain
  * name something else has stays compressed and is named, as is a task's folder
- * that cannot be listed, and the command then answers exit code 1 and still
- * keeps older versions out. So it does, with nothing changed, when it cannot
- * list the data folder or its tasks, when one of the folders it works in is a
- * link, when it cannot tell whether the app runs, and on a standby copy with a
- * change still to be finished.
+ * that cannot be listed or a conversation whose two forms each have words of
+ * their own, and the command then answers exit code 1 and still keeps older
+ * versions out. So it does, with nothing changed, when it cannot list the data
+ * folder or its tasks, when one of the folders it works in is a link, when it
+ * cannot tell whether the app runs, and on a standby copy with a change still
+ * to be finished.
  */
 
 import {
-  accessSync,
   closeSync,
-  constants,
   lstatSync,
   openSync,
   readdirSync,
   readFileSync,
   readlinkSync,
+  realpathSync,
   rmSync,
 } from "node:fs";
 import { hostname } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { chromiumHolder, lockFolder, windowsLockHeld } from "../src/core/helper/lock.ts";
+import { chromiumHolderNamed, lockFolder, windowsLockHeld } from "../src/core/helper/lock.ts";
 import { acquireMoveLock, moveLockPathFor, releaseMoveLock } from "../src/core/storage/moveLock.ts";
 import {
+  fullerForm,
   isGone,
   isOwnPlain,
   openable,
   packedPathOf,
   plainPathsIn,
+  savedBytes,
 } from "../src/core/storage/packedSessions.ts";
 import { markCompressed } from "../src/core/storage/savedDataCompatibility.ts";
 import { defaultUserDataDir } from "./dispatch-corpus/userData.ts";
@@ -47,7 +49,7 @@ import { defaultUserDataDir } from "./dispatch-corpus/userData.ts";
 type Unpacked = { restored: number; failed: string[] };
 
 export function unpackConversations(userData: string): Unpacked {
-  const record = resolve(userData);
+  const record = recordAt(userData);
   // Before anything is made beside or in it: a mistyped folder is refused, not created.
   readdirSync(record);
   const letGo = keepAppsOut(record);
@@ -63,11 +65,28 @@ export function unpackConversations(userData: string): Unpacked {
   }
 }
 
-/** A standby copy's place in the work folder that keeps it (`STANDBY_DIR` and `STANDBY_COPY`, src/core/standby/keeper.ts). */
-const STANDBY_COPY = /[\\/]standby[\\/]copy$/;
+/** A standby copy's place in the work folder that keeps it (`STANDBY_DIR` and `STANDBY_COPY`, src/core/standby/keeper.ts), in any case, as a disk may take it. */
+const STANDBY_COPY = /[\\/]standby[\\/]copy$/i;
 
 /** Beside a standby copy, a change the app finishes at its next start (`REDO_FILE` and `FULL_FILE` there), which can bring a compressed conversation back. */
 const UNFINISHED = ["redo.json", "full.json"];
+
+/**
+ * The record's folder. A standby copy's is its own place, whatever name it was
+ * asked for by, since the locks and the changes to finish are found from
+ * there; one whose place does not say which work folder keeps it is refused.
+ */
+function recordAt(userData: string): string {
+  const asked = resolve(userData);
+  const above = STANDBY_COPY.test(asked) ? [dirname(asked), dirname(dirname(asked))] : [];
+  refuseLinks([asked, ...above]);
+  const real = realpathSync.native(asked);
+  if (STANDBY_COPY.test(real)) return real;
+  const beside = [...UNFINISHED, "state.json"].map((name) => join(dirname(real), name));
+  if (basename(real) === "copy" && !beside.every(isGone))
+    throw new Error(`${asked} is a standby copy outside the work folder that keeps it`);
+  return asked;
+}
 
 /**
  * Keeps every version of the app from opening the record, and its background
@@ -79,15 +98,12 @@ function keepAppsOut(record: string): () => void {
   const standby = STANDBY_COPY.test(record) ? dirname(record) : null;
   const work = standby ? dirname(standby) : join(record, "work");
   const app = dirname(work);
-  refuseLinks([work, ...(standby ? [standby, record] : []), join(record, "crewmates")]);
+  refuseLinks([work, join(record, "crewmates")]);
   const move = moveLockPathFor(app);
   if (!acquireMoveLock(move)) throw new Error("this folder is being moved or restored already");
   try {
     refuseOpenApp(app);
-    const running = join(work, "running.lock");
-    if (lockAt(running, (path) => readFileSync(path, "utf8"))?.trim().match(/^[1-9]\d*$/) === null)
-      throw new Error(`${running} does not say what works from this folder`);
-    const release = lockFolder(work);
+    const release = lockFolder(work, { sure: true });
     try {
       const left = standby ? UNFINISHED.filter((name) => !isGone(join(standby, name))) : [];
       if (left.length > 0)
@@ -130,9 +146,10 @@ function refuseOpenApp(app: string): void {
   }
   const lock = join(app, "SingletonLock");
   const named = lockAt(lock, (path) => readlinkSync(path));
-  if (chromiumHolder(app, hostname()) !== null) throw open;
+  if (named === null) return;
+  if (chromiumHolderNamed(lock, named, hostname()) !== null) throw open;
   // A computer's name can change while the app runs, and a shared disk holds another computer's lock.
-  if (named !== null && !/^\d+$/.test(named.replace(`${hostname()}-`, "")))
+  if (!/^\d+$/.test(named.replace(`${hostname()}-`, "")))
     throw new Error(`${lock} does not say whether the app is open`);
 }
 
@@ -157,14 +174,16 @@ function writeAllBack(userData: string): Unpacked {
         attempt(path, () => {
           const packed = packedPathOf(path);
           if (isGone(packed)) return;
-          const restores = isGone(path) && openable(path);
-          if (!isOwnPlain(path)) throw new Error("no plain file of the task's own stands there");
-          accessSync(path, constants.R_OK);
-          if (restores) done.restored += 1;
-          // A plain file beside a compressed one is the newer of the two, and every reader's: the older one
-          // would be a compressed conversation in a record that says it has none, which no move or copy takes.
-          else if (lstatSync(packed).isFile()) rmSync(packed);
-          else throw new Error("no compressed file of the task's own stands beside it");
+          if (!isGone(path)) {
+            if (!isOwnPlain(path) || !lstatSync(packed).isFile())
+              throw new Error("something else has the name of one of its two forms");
+            const fuller = fullerForm(readFileSync(path), savedBytes(packed));
+            if (!fuller) throw new Error("each of its two forms has words of its own");
+            rmSync(fuller === "plain" ? packed : path);
+            if (fuller === "plain") return;
+          }
+          if (!openable(path) || !isOwnPlain(path)) throw new Error("it was not written back");
+          done.restored += 1;
         });
     });
   }

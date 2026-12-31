@@ -41,17 +41,18 @@ node scripts/unpack-conversations.ts
 
 `--user-data <dir>` names another data folder.
 It changes nothing while Infinitary or its background work runs on the folder, and holds their locks until it ends, so neither starts meanwhile.
-Nor does it where a lock does not say whether they run, or where the record's `crewmates` or `work` folder is a link: it names the lock or the folder.
+Nor does it where a lock does not say whether they run, or where the data folder or its `crewmates` or `work` folder is a link: it names the lock or the folder.
 It writes each file back, and compares what the disk then holds before the compressed one goes.
 It names any it could not write back (`tests/unpack-conversations.test.ts`): a link, a file whose plain name a folder or a link has, and a task's folder it cannot list are among them.
-A plain file that stands beside its compressed one is the newer of the two and stays, and the compressed one goes, so the record can move or be copied at once.
+Where both forms of a conversation stand, the one that holds every word of the other stays, as the plain file, so the record can move or be copied at once.
+Where each has words of its own, both stay and it names the conversation.
 Only once a second look finds every conversation plain does it take the key away and end with exit code 0.
 Otherwise it ends with exit code 1, older builds stay out, and it can be run again; so it does when it cannot list the data folder or its tasks.
 A build that reads the form compresses them again once they have stood plain for a day.
 
 A record that moved to another computer is written back there.
 A standby copy with the key keeps an older version from taking over until the command has run on it too.
-Quit Infinitary and its background work on that computer, run the command there on `standby/copy/` in the work folder, and see it end with exit code 0.
+Quit Infinitary and its background work on that computer, run the command there on `standby/copy/` in the work folder, by that path and not through a link, and see it end with exit code 0.
 It refuses a copy whose last change was cut short, since the app finishes that change at its next start: open the version that kept the copy once, quit it, and run the command again.
 
 Without a checkout, `zstd -d --long=27 --rm <file>` writes one file back; the key stays until the command has seen them all.

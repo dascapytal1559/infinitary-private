@@ -5,7 +5,9 @@ import {
   type PathLike,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
@@ -70,12 +72,13 @@ vi.mock("node:fs", async (load) => {
   return { ...actual, watch, lstatSync, readdirSync };
 });
 
-/** The home's disk: whether it fails every read and copy of a conversation, the one look it fails, and which it read whole. */
+/** The home's disk: whether it fails every read and copy of a conversation, the one look it fails, which it read whole, and what runs once after its format marker was read. */
 const disk = vi.hoisted(() => {
   const at = {
     failing: false,
     unseen: null as { call: string; path: string } | null,
     readWhole: [] as string[],
+    markerRead: undefined as (() => void) | undefined,
     look(call: string, path: unknown) {
       if (at.unseen?.call !== call || at.unseen.path !== path) return;
       throw Object.assign(new Error(`EIO: i/o error, ${call}`), { code: "EIO" });
@@ -97,7 +100,13 @@ vi.mock("node:fs/promises", async (load) => {
     readFile: async (...asked: Parameters<typeof actual.readFile>) => {
       await failWhileFull(asked[0]);
       disk.readWhole.push(String(asked[0]));
-      return actual.readFile(...asked);
+      const bytes = await actual.readFile(...asked);
+      if (String(asked[0]).endsWith("saved-data-format.json")) {
+        const run = disk.markerRead;
+        disk.markerRead = undefined;
+        run?.();
+      }
+      return bytes;
     },
     copyFile: async (...asked: Parameters<typeof actual.copyFile>) => {
       await failWhileFull(asked[0]);
@@ -123,7 +132,12 @@ const streams: StandbyStream[] = [];
 afterEach(() => {
   for (const each of streams.splice(0)) each.dispose();
   watches.told = [];
-  Object.assign(disk, { failing: false, unseen: null, readWhole: [] });
+  Object.assign(disk, {
+    failing: false,
+    unseen: null,
+    readWhole: [],
+    markerRead: undefined,
+  });
 });
 
 /** What a closed task's conversation changes from, and what changes it. */
@@ -417,6 +431,21 @@ describe("a copy's format marker", () => {
     expect(exposed).not.toContain(true);
   });
 
+  it("is judged by the very bytes that cross, though the record's own is replaced as they are read", async () => {
+    const { stream, userData, file, copy, copied, exposed, inSync, name } = home(false);
+    stream.start();
+    stream.name("one", true);
+    await inSync();
+    packSession(file);
+    markCompressed(userData, false);
+    disk.markerRead = () => markCompressed(userData, true);
+    name(NAME);
+    await vi.waitFor(() => expect(readdirSync(copied)).toEqual([`${NAME}.zst`]), { interval: 5 });
+    expect(disk.markerRead).toBeUndefined();
+    expect(marksCompressed(copy)).toBe(true);
+    expect(exposed).not.toContain(true);
+  });
+
   it("missing from the record fails a list of it that has a compressed conversation", () => {
     const { userData } = home(true);
     expect(listRecord(userData, null).map(({ path }) => path)).toContain("saved-data-format.json");
@@ -445,6 +474,62 @@ describe("a copy restored on its own computer", () => {
     expect(marksCompressed(copy)).toBe(true);
     expect(held).not.toContain(false);
     expect(exposed).not.toContain(true);
+  });
+
+  it("keeps the later words of a conversation that came compressed just before the home was lost", async () => {
+    const { stream, userData, file, copy, copied, at, inSync, name } = home(false);
+    markCompressed(userData, true);
+    stream.start();
+    stream.name("one", true);
+    await inSync();
+    const more = Buffer.concat([words, RECORDED]);
+    writeFileSync(file, more);
+    packSession(file);
+    const lost = new Promise<void>((stopped) => {
+      at.order = (channel, asked) => {
+        if (channel !== STANDBY_APPLY_ORDER || !JSON.stringify(asked).includes('"gone"')) return;
+        stream.suspend();
+        stopped();
+        throw new Error("the home stopped");
+      };
+    });
+    name(NAME);
+    await lost;
+    expect(readdirSync(copied).sort()).toEqual([NAME, `${NAME}.zst`]);
+    expect(unpackConversations(copy)).toEqual({ restored: 1, failed: [] });
+    expect(readFileSync(join(copied, NAME)).equals(more)).toBe(true);
+  });
+
+  // The locks and the change to finish are found from the copy's place, so another name for it must not hide them.
+  it("is refused with a change to finish by whatever name it is asked for", async () => {
+    const { stream, copy, copied, beside, inSync } = home(true);
+    stream.start();
+    stream.name("one", true);
+    await inSync();
+    stream.suspend();
+    writeFileSync(beside(REDO_FILE), "{}\n");
+    const refused = (path: string, why: string) => {
+      expect(() => unpackConversations(path)).toThrow(why);
+      expect(readdirSync(copied)).toEqual([`${NAME}.zst`]);
+      expect(marksCompressed(copy)).toBe(true);
+    };
+    const elsewhere = scratchDir("standby-form-names-");
+    const standby = dirname(copy);
+    symlinkSync(copy, join(elsewhere, "record"));
+    refused(join(elsewhere, "record"), "not a folder of this record's own");
+    symlinkSync(standby, join(elsewhere, "kept"));
+    refused(join(elsewhere, "kept", STANDBY_COPY), "a change to finish");
+    const shouted = join(dirname(standby), "Standby", "Copy");
+    // A disk that tells the two names apart has nothing there.
+    refused(shouted, existsSync(shouted) ? "a change to finish" : "ENOENT");
+
+    const moved = join(elsewhere, "moved");
+    renameSync(standby, moved);
+    symlinkSync(moved, standby);
+    refused(copy, "not a folder of this record's own");
+    refused(join(moved, STANDBY_COPY), "outside the work folder that keeps it");
+    rmSync(join(moved, REDO_FILE));
+    refused(join(moved, STANDBY_COPY), "outside the work folder that keeps it");
   });
 
   it("is refused while a change cut short waits to be finished there, and is whole once it was", async () => {

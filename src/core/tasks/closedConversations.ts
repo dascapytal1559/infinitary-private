@@ -1,5 +1,5 @@
-import type { Stats } from "node:fs";
-import { lstat, rm } from "node:fs/promises";
+import { rmSync, type Stats } from "node:fs";
+import { lstat, readFile, rm } from "node:fs/promises";
 import { cpus } from "node:os";
 import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -12,6 +12,7 @@ import {
   changeForm,
   endUnpacking,
   type FileFacts,
+  fullerForm,
   isOwnSessions,
   isPacked,
   isPart,
@@ -20,6 +21,7 @@ import {
   PACKING,
   packedPathOf,
   partPathOf,
+  savedBytesAhead,
   UNPACKING,
 } from "../storage/packedSessions";
 import { markCompressed, marksCompressed } from "../storage/savedDataCompatibility";
@@ -209,8 +211,13 @@ export class ClosedConversations {
     const started = elapsed();
     try {
       if (await this.options.holdsOutsideWords(file)) return;
+      const fuller = await this.fuller(file);
       // Again, since a stop meanwhile has ended the thread for good.
       if (!this.mayPack(id, file)) return;
+      if (fuller === "packed") {
+        if (isUnchanged(file, was)) rmSync(file);
+        return;
+      }
       const packed = await this.pack(file);
       try {
         if (!this.put(id, file, was, packed)) return;
@@ -223,6 +230,15 @@ export class ClosedConversations {
     } finally {
       this.owe(elapsed() - started, was.size);
     }
+  }
+
+  /** Which form holds the whole conversation, the compressed one it would be written over included (`fullerForm`). */
+  private async fuller(file: string): Promise<"plain" | "packed"> {
+    const packed = packedPathOf(file);
+    if (!(await standing(packed))) return "plain";
+    const fuller = fullerForm(await readFile(file), await savedBytesAhead(packed));
+    if (!fuller) throw new Error(`${file} and its compressed form each have words of their own`);
+    return fuller;
   }
 
   /**
@@ -262,7 +278,7 @@ export class ClosedConversations {
    */
   private put(id: string, file: string, was: Stats, packed: Packed): boolean {
     if (!this.mayPack(id, file) || !isUnchanged(file, was)) return false;
-    // The command that writes every conversation back takes the mark away, which may be meanwhile.
+    // That command runs only with the app closed. Should the mark go all the same, an older build may open the record.
     if (!marksCompressed(this.options.paths.userData)) return false;
     changeForm(packed.part, packed, packedPathOf(file), file);
     return true;
@@ -360,9 +376,10 @@ function processorTimes(): { idle: number; all: number } {
 }
 
 /**
- * Home wiring: an hourly pass, whose first one takes every task closed before
- * it. Answers its stop, after which no conversation here changes form, by the
- * pass or by a reader.
+ * Home wiring: an hourly pass over every task closed for a day. The first that
+ * finds a conversation due only marks the record; the next, an hour later,
+ * begins to compress. Answers its stop, after which no conversation here
+ * changes form, by the pass or by a reader.
  */
 export function startClosedConversations(
   options: Pick<ClosedConversationsOptions, "paths" | "tasks" | "held" | "holdsOutsideWords">,

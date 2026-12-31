@@ -29,8 +29,9 @@ import { scratchDir } from "./helpers/scratchDirs";
  * and checked.
  */
 
-/** What runs as a folder is listed. */
+/** What runs as a folder is listed, and before a file or a link is opened or read. */
 const listing = vi.hoisted(() => ({ of: (_folder: string) => {} }));
+const reading = vi.hoisted(() => ({ of: (_call: string, _path: string) => {} }));
 
 vi.mock("node:fs", async (load) => {
   const actual = await load<typeof import("node:fs")>();
@@ -39,11 +40,23 @@ vi.mock("node:fs", async (load) => {
     listing.of(String(asked[0]));
     return listed(...asked);
   };
-  return { ...actual, readdirSync };
+  const told = <A extends unknown[], R>(call: string, run: (...asked: A) => R) =>
+    ((...asked: A) => {
+      reading.of(call, String(asked[0]));
+      return run(...asked);
+    }) as never;
+  return {
+    ...actual,
+    readdirSync,
+    openSync: told("openSync", actual.openSync),
+    readFileSync: told("readFileSync", actual.readFileSync),
+    readlinkSync: told("readlinkSync", actual.readlinkSync),
+  };
 });
 
 afterEach(() => {
   listing.of = () => {};
+  reading.of = () => {};
 });
 
 const RECORDED = fileURLToPath(new URL("./fixtures/replay/sep14/crewmates", import.meta.url));
@@ -147,7 +160,7 @@ it.each([
     "its background work's lock cannot be read",
     "work/running.lock",
     (lock: string) => writeFileSync(lock, `${process.ppid}\n`, { mode: 0o000 }),
-    "EACCES",
+    "does not say what works from this folder",
   ],
   [
     // The moment between its making and its first bytes.
@@ -167,6 +180,47 @@ it.each([
   expect(existsSync(file)).toBe(false);
   expect(marksCompressed(userData)).toBe(true);
   expect(existsSync(`${userData}.move-lock`)).toBe(false);
+});
+
+// A lock taken for one left behind would be removed, and its holder would write on beside the command.
+it.each([
+  ["the app", "SingletonLock", "readlinkSync", "the app is open"],
+  ["its background work", "work/running.lock", "readFileSync", "already works from this folder"],
+])(
+  "changes nothing while %s runs, though only the first look at its lock succeeds",
+  (_, name, call, refusal) => {
+    const { userData, file } = oneCompressed();
+    mkdirSync(join(userData, "work"));
+    const lock = join(userData, name);
+    if (name === "SingletonLock") symlinkSync(`${hostname()}-${process.pid}`, lock);
+    else writeFileSync(lock, `${process.ppid}\n`);
+    let looks = 0;
+    reading.of = (asked, path) => {
+      if (asked !== call || path !== lock || ++looks === 1) return;
+      throw Object.assign(new Error(`EIO: i/o error, ${asked}`), { code: "EIO" });
+    };
+    expect(() => unpackConversations(userData)).toThrow(refusal);
+    reading.of = () => {};
+    expect(lstatSync(lock, { throwIfNoEntry: false })).toBeDefined();
+    expect(existsSync(file)).toBe(false);
+    expect(marksCompressed(userData)).toBe(true);
+  },
+);
+
+it("changes nothing when background work makes its lock just before the command makes its own", () => {
+  const { userData, file } = oneCompressed();
+  mkdirSync(join(userData, "work"));
+  const lock = join(userData, "work", "running.lock");
+  reading.of = (asked, path) => {
+    if (asked !== "openSync" || path !== lock) return;
+    reading.of = () => {};
+    // Made, and its process not yet written in it.
+    writeFileSync(lock, "");
+  };
+  expect(() => unpackConversations(userData)).toThrow("does not say what works from this folder");
+  expect(existsSync(lock)).toBe(true);
+  expect(existsSync(file)).toBe(false);
+  expect(marksCompressed(userData)).toBe(true);
 });
 
 it.each(["work", "crewmates"])(
@@ -248,6 +302,27 @@ it("keeps the plain file a reopened task went on in, and leaves a record that ca
   const moves = listRecord(userData, null).map(({ path }) => path);
   const own = relative(userData, file).split(sep).join("/");
   expect(moves.filter((path) => path.startsWith(own))).toEqual([own]);
+});
+
+// A standby copy gets a compressed conversation before its older plain one goes, and may be left between the two.
+it("writes back the later words a compressed file has beside an older plain one", () => {
+  const { userData, file, words } = oneCompressed();
+  writeFileSync(file, words.subarray(0, 900));
+  expect(unpackConversations(userData)).toEqual({ restored: 1, failed: [] });
+  expect(readFileSync(file).equals(words)).toBe(true);
+  expect(readdirSync(dirname(file)).filter((name) => name.endsWith(".zst"))).toEqual([]);
+  expect(marksCompressed(userData)).toBe(false);
+});
+
+it("keeps both forms of a conversation that each have words of their own, names it and keeps older versions out", () => {
+  const { userData, file, words, packed } = oneCompressed();
+  const bytes = readFileSync(packed);
+  const other = Buffer.concat([words.subarray(0, 900), Buffer.from("{}\n")]);
+  writeFileSync(file, other);
+  expect(unpackConversations(userData)).toEqual({ restored: 0, failed: [file] });
+  expect(readFileSync(file).equals(other)).toBe(true);
+  expect(readFileSync(packed).equals(bytes)).toBe(true);
+  expect(marksCompressed(userData)).toBe(true);
 });
 
 it("writes nothing back through a link in a task's folder or in place of one, and names each", () => {

@@ -120,6 +120,16 @@ export function chromiumHolder(
   } catch {
     return null;
   }
+  return chromiumHolderNamed(lock, target, hostname, alive);
+}
+
+/** `chromiumHolder`, of what the lock was already read to name: a second read could fail, or find another. */
+export function chromiumHolderNamed(
+  lock: string,
+  target: string,
+  hostname: string,
+  alive: (pid: number) => boolean = processAlive,
+): number | null {
   const match = /^(.*)-(\d+)$/.exec(target);
   if (!match || match[1] !== hostname) return null;
   const pid = Number(match[2]);
@@ -146,10 +156,12 @@ export function windowsLockHeld(file: string): boolean {
 /**
  * Takes the folder for this process, making it if it is missing, and answers
  * the release. Throws `FolderBusyError` while another live process holds it.
+ * A lock that names no process, or cannot be read, is taken over as one left
+ * behind, which a start needs and `sure` refuses: its holder may be running.
  */
 export function lockFolder(
   dir: string,
-  options: { pid?: number; alive?: (pid: number) => boolean } = {},
+  options: { pid?: number; alive?: (pid: number) => boolean; sure?: boolean } = {},
 ): () => void {
   const pid = options.pid ?? process.pid;
   const alive = options.alive ?? processAlive;
@@ -163,6 +175,8 @@ export function lockFolder(
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
       const holder = holderIn(path);
+      if (holder === null && options.sure)
+        throw new Error(`${path} does not say what works from this folder`);
       if (holder === pid && heldHere.has(path)) throw new FolderBusyError(pid);
       if (holder !== null && holder !== pid && holderAlive(path, holder, alive))
         throw new FolderBusyError(holder);

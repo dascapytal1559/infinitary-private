@@ -591,7 +591,8 @@ The compressed one then goes, so the task page, its searches and its pictures re
 A task page, its Crewmate tab, an agent's read of a task, a reopened task, a move to another computer and a copy from one do that ahead.
 `unpackSessionsAhead` does it off the main thread, and readers that ask at once share one write.
 A file written back stays plain for a day and is then compressed again.
-Where both forms stand, as after a stop partway, the plain one is the conversation.
+Where both forms stand, as after a stop partway, readers take the plain one.
+A standby computer that takes over partway through a change can hold an older plain one beside the newer compressed one, so neither goes until the other is seen to hold every word of it (`fullerForm`).
 A pass over many tasks never lists them that way, since it would write the whole record back.
 It names files with `plainPathsIn` or `standingSessionFilesIn`, reads them with `savedBytes` or `readSession`, and writes nothing.
 The pass for crew status reports, the development observer, `pnpm measure:sessions` and `pnpm replay:captain` read a compressed file as it stands.
@@ -603,7 +604,8 @@ On one busy record 3 of 4,264 closed conversations held a mark of such words.
 A version that begins to keep a new kind of words writes the compressed files back before it cleans words read before that.
 
 **The pass.**
-`ClosedConversations` (`src/core/tasks/closedConversations.ts`) runs once an hour on the shared ticker, and its first run takes every task closed before it.
+`ClosedConversations` (`src/core/tasks/closedConversations.ts`) runs once an hour on the shared ticker over every task closed for at least a day, however long ago.
+The first run that finds a conversation due only marks the record ([saved-data/compressed-conversations.md](saved-data/compressed-conversations.md), "Older versions wait"), and the backlog begins an hour later, with the next.
 For each file it:
 
 1. passes it over while its task is open, has its conversation open, its file changed within the day, or it holds words from outside;
