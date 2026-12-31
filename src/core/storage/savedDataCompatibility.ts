@@ -38,7 +38,11 @@ export function assertPersistedFormatsSupported(userDataDir: string): void {
 /** Whether the record says its conversations may stand compressed, which keeps out every build that cannot read them. */
 export function marksCompressed(userDataDir: string): boolean {
   const marker = markerIn(userDataDir);
-  if (marker === undefined) return false;
+  return marker !== undefined && saysCompressed(marker);
+}
+
+/** `marksCompressed`, of a marker's text already read. */
+export function saysCompressed(marker: string): boolean {
   try {
     const { schemaVersion, revision, ...rest } = JSON.parse(marker);
     const added = JSON.stringify(rest);

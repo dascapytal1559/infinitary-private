@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { isRecordPacked } from "../storage/packedSessions";
-import { FORMAT_FILE, marksCompressed } from "../storage/savedDataCompatibility";
+import { FORMAT_FILE, saysCompressed } from "../storage/savedDataCompatibility";
 import type { CopyFile } from "./copyPacks";
 import type { Endings, Known } from "./known";
 
@@ -31,7 +31,7 @@ export class CopyMarker {
       if ((caught as NodeJS.ErrnoException).code !== "ENOENT") throw caught;
       return null;
     }
-    return { data, known: this.endings.of(data), guards: marksCompressed(this.userData) };
+    return { data, known: this.endings.of(data), guards: saysCompressed(data.toString("utf8")) };
   }
 
   /** The marker a copy needs for a compressed conversation; one the record itself lacks fails the order. */
