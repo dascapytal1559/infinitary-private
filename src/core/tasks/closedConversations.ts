@@ -9,7 +9,6 @@ import { hostEnv } from "../hostEnv";
 import type { Ticker } from "../orchestrator/ticker";
 import { type AppPaths, crewmateSessionsDir } from "../paths";
 import {
-  beginUnpacking,
   changeForm,
   endUnpacking,
   type FileFacts,
@@ -371,7 +370,6 @@ export function startClosedConversations(
 ): () => Promise<void> {
   const conversations = new ClosedConversations({ ...options, now: ticker.now });
   const { crewmatesDir } = options.paths;
-  beginUnpacking(crewmatesDir);
   ticker.register("closed-conversations", 60 * 60 * 1000, () => {
     void conversations.sweep().then(
       ({ files, plainBytes, packedBytes, failed }) => {

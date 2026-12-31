@@ -139,7 +139,6 @@ import { OnDisk } from "./storage/onDisk";
 import { tasksWithPendingAwayCopies } from "./storage/savedWork";
 import { startReadsAhead } from "./storage/startReads";
 import { startHomeTailscale } from "./tailscale/homeTailscale";
-import { startClosedConversations } from "./tasks/closedConversations";
 import { CrewLiveText } from "./tasks/crewTranscript";
 import { startHomeCrewRecords } from "./tasks/homeCrewRecords";
 import { startHomeLeftovers } from "./tasks/homeLeftovers";
@@ -1205,15 +1204,6 @@ async function buildServices(
       : undefined,
     awayCopies: () => tasksWithPendingAwayCopies(db),
   });
-  const stopClosedConversations = startClosedConversations(
-    {
-      paths,
-      tasks,
-      held: (taskId) => supervisor.sessions.conversationHeld(taskId),
-      holdsOutsideWords: (file) => savedOutsideData.holdsWords(file),
-    },
-    ticker,
-  );
   let firstmateForSeat: FirstmateAgent | undefined;
   const { flagship, localOrchestrator, localSeat } = await startHomeSeat({
     host,
@@ -1545,7 +1535,14 @@ async function buildServices(
     step,
   });
   workComputers = () => deviceSignIns.deviceIds().map((deviceId) => computerPort.at(deviceId));
-  fork.crewStarted({ homeRouting, placedWork, deviceSignIns, supervisor, tasks });
+  fork.crewStarted({
+    homeRouting,
+    placedWork,
+    deviceSignIns,
+    supervisor,
+    tasks,
+    savedOutsideData,
+  });
   crewTools.attachComputers((machineId) => computerPort.atMachine(machineId));
   firstmate.startDeliveryAtBoot();
   const homeCredits = startHomeCredits({
@@ -1699,7 +1696,6 @@ async function buildServices(
     },
     stopWorkPresentation: () => workPresentation.dispose(),
     stopStartReads: startReads.stop,
-    stopClosedConversations,
     stopContainerAsks: () => void environments.questions.end(),
     stopGitRoute: () => {
       // Each container's relay carries to that endpoint, so it goes first.
