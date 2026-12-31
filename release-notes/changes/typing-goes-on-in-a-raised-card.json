@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-typing-goes-on-in-a-raised-card",
+      "kind": "fix",
+      "title": "Typing goes on in a card brought forward again",
+      "body": "When a card you are typing in is brought forward again, your typing now stays in its reply or its own field, instead of the rest of your sentence being lost.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
