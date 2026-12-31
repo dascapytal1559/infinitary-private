@@ -473,9 +473,9 @@ describe("a closed task's conversations", () => {
 
   it("leave what the folder of all tasks leads to through a link as it is, and mark nothing", async () => {
     const { paths, conversations, pass, task } = setup();
-    markCompressed(paths.userData, false);
     task("forecast");
     packSession(task("tides").file);
+    markCompressed(paths.userData, false);
     const elsewhere = join(dirname(paths.userData), "another-record");
     renameSync(paths.crewmatesDir, elsewhere);
     symlinkSync(elsewhere, paths.crewmatesDir);
