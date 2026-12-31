@@ -59,8 +59,8 @@ vi.mock("node:fs", async (load) => {
       return look(...asked);
     }) as typeof look;
   const writeFileSync: typeof actual.writeFileSync = (path, bytes, options) => {
-    const landed = faulty.write && Buffer.isBuffer(bytes) ? Buffer.from(bytes) : bytes;
-    if (landed !== bytes) (landed as Buffer)[900] ^= 1;
+    const landed =
+      faulty.write && Buffer.isBuffer(bytes) ? Buffer.from(bytes).fill("another", 900, 907) : bytes;
     faulty.write = false;
     actual.writeFileSync(path, landed, options);
   };
