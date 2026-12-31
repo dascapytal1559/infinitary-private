@@ -51,7 +51,8 @@ import {
   type WalkOptions,
 } from "../homeMove/record";
 import { hostPlatform } from "../platform";
-import { followForm, isGone, isRecordPart } from "../storage/packedSessions";
+import { followForm, isGone, isRecordPacked, isRecordPart } from "../storage/packedSessions";
+import { FORMAT_FILE, marksCompressed } from "../storage/savedDataCompatibility";
 import type { LogFolding } from "../storage/sqliteThread";
 import { type CopyFile, CopySender, CopyStopped, fullParts } from "./copyPacks";
 import { packPages } from "./keeper";
@@ -1240,6 +1241,8 @@ export class StandbyStream {
       if (hello.stream === this.stream && hello.seq >= oldest && hello.seq <= this.seq) {
         follower.ack = hello.seq;
         follower.ackAt = hello.at;
+        // Its marker may have been taken away there meanwhile (docs/saved-data/compressed-conversations.md, "Going back to an older version").
+        follower.sent.delete(FORMAT_FILE);
         // A copy that took up the change since the record was last touched
         // has no record of kept jobs yet: it is touched again for it.
         if (this.active && this.carries(follower, KEPT_JOBS_RECORD)) {
@@ -1283,6 +1286,34 @@ export class StandbyStream {
     }
   }
 
+  /**
+   * The record's format marker as it stands, null for none, and whether it
+   * keeps out a build that reads no compressed conversation. Such a build may
+   * be the one that takes over from a copy, at any moment, so a copy never
+   * holds a compressed conversation without a marker that does: the marker
+   * crosses before the first one (`guardedChange`), and one that no longer
+   * keeps a build out crosses only in a full copy, put in place at once with
+   * every conversation as it stands.
+   */
+  private async marker(): Promise<{ data: Buffer; known: Known; guards: boolean } | null> {
+    let data: Buffer;
+    try {
+      data = await readFile(this.abs(FORMAT_FILE));
+    } catch (caught) {
+      if ((caught as NodeJS.ErrnoException).code !== "ENOENT") throw caught;
+      return null;
+    }
+    return { data, known: this.endings.of(data), guards: marksCompressed(this.host.userData) };
+  }
+
+  /** The marker a copy needs for a compressed conversation; one the record itself lacks fails the order. */
+  private async guard(): Promise<{ data: Buffer; known: Known }> {
+    const marker = await this.marker();
+    if (!marker?.guards)
+      throw new Error("a compressed conversation is carried only with the marker that says so");
+    return marker;
+  }
+
   private async sendBatch(follower: Follower, ack: number): Promise<void> {
     const changes: StandbyChange[] = [];
     let bytes = 0;
@@ -1296,6 +1327,13 @@ export class StandbyStream {
       batch.push(entry);
       if (entry.kind === "touch") lastTouch.set(entry.path, entry.seq);
       bytes += entry.bytes;
+    }
+    if (lastTouch.has(FORMAT_FILE)) {
+      const marker = await this.marker();
+      if (!marker?.guards && marker?.known.sha256 !== follower.sent.get(FORMAT_FILE)?.sha256) {
+        follower.ack = null;
+        return this.fullCopy(follower);
+      }
     }
     bytes = 0;
     const sentNow = new Map<string, Known | null>();
@@ -1328,7 +1366,7 @@ export class StandbyStream {
       }
       if (lastTouch.get(entry.path) !== entry.seq) continue;
       if (!this.carries(follower, entry.path)) continue;
-      const change = await this.fileChange(follower, entry, sentNow);
+      const change = await this.guardedChange(follower, entry, sentNow);
       if (change) {
         changes.push(change);
         bytes += "data" in change && change.data ? change.data.length : 0;
@@ -1349,6 +1387,28 @@ export class StandbyStream {
       if (sent) follower.sent.set(path, sent);
       else follower.sent.delete(path);
     }
+  }
+
+  /**
+   * A touched file as a change (`fileChange`), or, where that would bring a
+   * compressed conversation to a copy not known to hold the marker, the marker
+   * in its place: a later touch then brings the conversation.
+   */
+  private async guardedChange(
+    follower: Follower,
+    entry: Extract<Entry, { kind: "touch" }>,
+    sentNow: Map<string, Known | null>,
+  ): Promise<StandbyChange | null> {
+    const change = await this.fileChange(follower, entry, sentNow);
+    if (change?.kind !== "file" || !isRecordPacked(change.path)) return change;
+    const { data, known } = await this.guard();
+    const held = sentNow.get(FORMAT_FILE) ?? follower.sent.get(FORMAT_FILE);
+    if (held?.sha256 === known.sha256) return change;
+    sentNow.delete(change.path);
+    sentNow.set(FORMAT_FILE, known);
+    this.changed([entry.path]);
+    const base = { seq: entry.seq, at: entry.at, path: FORMAT_FILE };
+    return this.wholeChange(follower, base, data, known.sha256);
   }
 
   /** Whether the copy on that computer takes the record's file at `path`. */
@@ -1690,6 +1750,12 @@ export class StandbyStream {
         // The orders still on their way end before the full copy's folder goes.
         await sender.settle();
         throw error;
+      }
+      // Files cross for as long as an hour or more, in which the first one may have been compressed.
+      if (files.some(({ path }) => isRecordPacked(path))) {
+        const { known } = await this.guard();
+        if (files.find(({ path }) => path === FORMAT_FILE)?.sha256 !== known.sha256)
+          throw new Error("the record's format marker changed under this full copy");
       }
       const parts = fullParts(files);
       for (const [part, slice] of parts.entries()) {

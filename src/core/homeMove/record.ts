@@ -19,7 +19,13 @@ import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { DATABASE_SIDECARS, SQLITE_HEADER } from "../files/heldTogether";
 import { TASK_SEARCH_FILE } from "../paths";
 import { removeTreeSync } from "../removeWhole";
-import { followForm, isRecordPart, mayMissConversation } from "../storage/packedSessions";
+import {
+  followForm,
+  isRecordPacked,
+  isRecordPart,
+  mayMissConversation,
+} from "../storage/packedSessions";
+import { FORMAT_FILE, marksCompressed } from "../storage/savedDataCompatibility";
 import { KEPT_INDEX_DIR, KEPT_LEFTOVERS_FILE } from "../tasks/leftBehind";
 import { STOPS_FILE_NAME } from "../tasks/taskStops";
 
@@ -62,7 +68,7 @@ export const KEPT_JOBS_RECORD = "kept/jobs.json";
  */
 export const RECORD_ROOTS = [
   "firstmate.db",
-  "saved-data-format.json",
+  FORMAT_FILE,
   "knowledge",
   "crewmates",
   "integrations",
@@ -240,7 +246,9 @@ function toRecordPath(path: string): string {
  * conversations in `claudeDir`, as it stands now. Links and anything that is
  * not a plain file are left out, and so are what SQLite keeps beside a
  * database, a sign-in (`signInStays`) and a conversation's part file
- * (`isRecordPart`). With `kinds` false it reads only
+ * (`isRecordPart`). A compressed conversation with no format marker listed
+ * before it that says so fails the walk: a build that reads none would open
+ * a record made from it. With `kinds` false it reads only
  * each file's size, opening none, for the Ready list, and calls every file a
  * plain one.
  */
@@ -310,12 +318,14 @@ function* recordEntries(
   claudeDir: string | null,
   { kinds = true, roots = RECORD_ROOTS }: Omit<WalkOptions, "sliceMs">,
 ): Generator<RecordEntry> {
+  let guarded = false;
   function* add(abs: string, path: string): Generator<RecordEntry> {
     let facts: ReturnType<typeof lstatSync>;
     try {
       facts = lstatSync(abs);
     } catch (caught) {
-      if (mayMissConversation(path, caught)) throw caught;
+      const missing = (caught as NodeJS.ErrnoException).code === "ENOENT";
+      if (mayMissConversation(path, caught) || (path === FORMAT_FILE && !missing)) throw caught;
       // A walk in turns can find a conversation in one form and measure it once it has taken the other.
       const file = { path, abs };
       if (followForm(file)) yield* add(file.abs, file.path);
@@ -330,6 +340,9 @@ function* recordEntries(
       const base = path.slice(0, path.lastIndexOf("-"));
       if (existsSync(join(dirname(abs), base.slice(base.lastIndexOf("/") + 1)))) return;
     }
+    if (path === FORMAT_FILE) guarded = marksCompressed(userData);
+    if (isRecordPacked(path) && !guarded)
+      throw new Error("a compressed conversation is carried only with the marker that says so");
     yield {
       path,
       abs,
