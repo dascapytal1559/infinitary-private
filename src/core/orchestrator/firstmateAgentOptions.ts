@@ -320,7 +320,10 @@ export type FirstmateAgentOptions = {
    */
   proposeProject?: (value: unknown) => Promise<{ text: string; cardId?: string }>;
   /** A setting's own card, whose press changes it (`SettingPressCards.propose`). */
-  proposeSetting?: (action: ActionName, value: unknown) => { text: string; cardId: string };
+  proposeSetting?: (
+    action: ActionName,
+    value: unknown,
+  ) => Promise<{ text: string; cardId: string }>;
   changeProject?: (
     action: ActionName,
     value: unknown,

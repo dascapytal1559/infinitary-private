@@ -657,7 +657,7 @@ it("sends a setting's card to an older desktop view without its press, saying wh
       card = cardSchema.parse({ ...hostCard(raised), createdAt: 1000 });
     },
   });
-  press.propose("device-scheduler", { deviceId: null, on: true });
+  await press.propose("device-scheduler", { deviceId: null, on: true });
   const at = await home({
     dispatch: (async (channel) => {
       if (channel === "inf:cards:list") return [card];

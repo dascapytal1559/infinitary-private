@@ -1142,9 +1142,9 @@ export function buildFirstmateTools(
       ...(host.options.proposeProject || host.options.proposeSetting
         ? {
             propose: async (action, value) => {
-              const proposed = isSettingPress(action)
+              const proposed = await (isSettingPress(action)
                 ? host.options.proposeSetting?.(action, value)
-                : await host.options.proposeProject?.(value);
+                : host.options.proposeProject?.(value));
               if (!proposed) return "";
               if (proposed.cardId) {
                 const row = host.options.tasks.capture.openCardTaskFor(proposed.cardId);

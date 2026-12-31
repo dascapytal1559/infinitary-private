@@ -26,8 +26,11 @@ beforeAll(async () => {
 afterAll(() => core.dispose());
 
 const isOn = () => core.services.loadScheduler.isOn(null);
-function offerScheduler(on: boolean) {
-  const { cardId } = core.services.settingPress.propose("device-scheduler", { deviceId: null, on });
+async function offerScheduler(on: boolean) {
+  const { cardId } = await core.services.settingPress.propose("device-scheduler", {
+    deviceId: null,
+    on,
+  });
   const card = core.services.supervisor.cards.snapshot().find((each) => each.id === cardId);
   const button = card?.actions.find((action) => action.default);
   if (!card || !button) throw new Error("The scheduler's card has no button.");
@@ -35,7 +38,7 @@ function offerScheduler(on: boolean) {
 }
 
 it("turns the scheduler on by the captain's press, and by neither a card's script nor a call", async () => {
-  const { card, button } = offerScheduler(true);
+  const { card, button } = await offerScheduler(true);
   const { cardActions } = core.services.supervisor;
   for (const source of ["frame", "voice"] as const)
     expect(() => cardActions.act(card.id, button.id, source)).toThrow();
@@ -53,7 +56,7 @@ it("turns the scheduler on by the captain's press, and by neither a card's scrip
 
 it("changes nothing when an earlier change in line made the press's facts untrue", async () => {
   await core.dispatch("inf:devices:set-scheduler", [null, true, true]);
-  const { card, button } = offerScheduler(false);
+  const { card, button } = await offerScheduler(false);
   // In line first, and not yet run as the captain presses.
   const first = core.dispatch("inf:devices:set-scheduler", [null, false, true]);
   core.services.supervisor.cardActions.act(card.id, button.id);
@@ -68,7 +71,7 @@ it("changes nothing when an earlier change in line made the press's facts untrue
 // answered, so nobody heard that a power cut could undo it.
 it("changes the setting by a press the disk did not confirm, says so, and brings no card back", async () => {
   const wanted = !isOn();
-  const { card, button } = offerScheduler(wanted);
+  const { card, button } = await offerScheduler(wanted);
   const start = vi.spyOn(core.services.settingPress, "start");
   let said = 0;
   const off = core.events.subscribe((channel) => {
@@ -110,9 +113,9 @@ it("forgets a kept job by the captain's press", async () => {
   );
   const forget = () => core.services.settingPress.propose("kept-job-forget", { id: "task-8-s1" });
   // Its remove was never tried, so Settings offers no Forget either.
-  expect(forget).toThrow();
+  await expect(forget()).rejects.toThrow();
   await core.dispatch("inf:automation:kept-remove", ["task-8-s1"]);
-  const { cardId } = forget();
+  const { cardId } = await forget();
   const card = core.services.supervisor.cards.snapshot().find((each) => each.id === cardId);
   const button = card?.actions.find((action) => action.default);
   core.services.supervisor.cardActions.act(cardId, button?.id ?? "");

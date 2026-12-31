@@ -11,6 +11,7 @@ export const SETTING_PRESS_ACTIONS = [
   "device-scheduler",
   "standby-keep",
   "kept-job-forget",
+  "secret-forget",
 ] as const;
 export type SettingPressAction = (typeof SETTING_PRESS_ACTIONS)[number];
 
@@ -30,3 +31,23 @@ export const settingPressArgSchema = z.strictObject({
   stands: z.string().min(1).max(64),
 });
 export type SettingPressArg = z.infer<typeof settingPressArgSchema>;
+
+/**
+ * A saved secret as the card asking to forget it reads it: never its value. The
+ * press carries this reading, since the store answers later than a card's other
+ * facts, and the home reads it again before anything is forgotten.
+ */
+export type SecretToForget =
+  /** Secrets cannot be read now: it is locked, or needs recovery. */
+  | { state: "closed" }
+  | { state: "gone" }
+  /** The app keeps it for a connection of its own, which removes it. */
+  | { state: "app-kept"; name: string }
+  | {
+      state: "here";
+      name: string;
+      version: number;
+      revision: string;
+      /** The connections and services holding a copy, which keep working. */
+      holders: string[];
+    };

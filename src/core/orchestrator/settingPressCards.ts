@@ -5,6 +5,7 @@ import { cardWordsMark, englishOf, type Said, said, saidMark, wordSaid } from "@
 import {
   CHANGE_SETTING_OP,
   isSettingPress,
+  type SecretToForget,
   type SettingPressArg,
   settingPressArgSchema,
 } from "@shared/settingPress";
@@ -24,8 +25,16 @@ type CardInput = Omit<Card, "author" | "priority" | "status" | "createdAt" | "re
 
 const NOT_NOW = said("devicesAppCardNotNow");
 
+type SecretReader = (ref: string) => Promise<SecretToForget>;
+
 /** The press found other facts than its card says, so nothing changed. */
 class SettingMoved extends Error {}
+
+type SecretHere = Extract<SecretToForget, { state: "here" }>;
+
+function alreadyGone({ action, value }: SettingPressArg): boolean {
+  return action === "secret-forget" && (value.secret as SecretToForget).state === "gone";
+}
 
 function parsedArg(raw: string | undefined): SettingPressArg | undefined {
   try {
@@ -45,6 +54,7 @@ function parsedArg(raw: string | undefined): SettingPressArg | undefined {
 export class SettingPressCards {
   private dispatch: CoreDispatch | undefined;
   private copiesOpen: () => boolean = () => false;
+  private secretToForget: SecretReader = async () => ({ state: "closed" });
   private readonly facts: SettingFacts;
   private tell: (facts: SettingChanged) => void = () => {};
 
@@ -63,18 +73,26 @@ export class SettingPressCards {
     this.copiesOpen = copiesOpen;
   }
 
+  /** Secrets answers later than the other facts, so a card asking to forget one reads it here first. */
+  attachSecrets(secretToForget: SecretReader): void {
+    this.secretToForget = secretToForget;
+  }
+
   /** How each press went, which the first mate hears once. */
   attachFirstmate(tell: (facts: SettingChanged) => void): void {
     this.tell = tell;
   }
 
   /** Puts the card up, or throws why Settings would refuse the change, in English for the first mate. */
-  propose(action: string, raw: unknown): { text: string; cardId: string } {
+  async propose(action: string, raw: unknown): Promise<{ text: string; cardId: string }> {
     if (!isSettingPress(action)) throw new Error(`${action} has no card whose press changes it.`);
-    const value = parseWithZodRefusal(ACTIONS[action].value, raw, { prefix: "value" }) as Record<
-      string,
-      unknown
-    >;
+    const { value } = await this.readNow({
+      action,
+      value: parseWithZodRefusal(ACTIONS[action].value, raw, { prefix: "value" }) as Record<
+        string,
+        unknown
+      >,
+    });
     let offer: SettingOffer;
     try {
       offer = settingOffer(this.facts, action, value);
@@ -116,20 +134,28 @@ export class SettingPressCards {
 
   /** Runs the change the press asked for; a change that did not go through comes back as a card. */
   async start(raw: string | undefined): Promise<void> {
-    const arg = parsedArg(raw);
+    let arg = parsedArg(raw);
     if (!arg) return;
     let title: Said | undefined;
-    try {
-      const offer = this.stillStands(arg);
-      title = offer.title;
-      const reason = await this.change(arg, offer);
+    const applied = (title: Said, reason?: string) =>
       this.tell({
         kind: "setting-change",
         outcome: "applied",
         title: englishOf(title),
         ...(reason ? { reason } : {}),
       });
+    try {
+      let offer = this.stillStands(arg);
+      title = offer.title;
+      if (arg.action === "secret-forget") {
+        arg = await this.readNow(arg);
+        offer = this.stillStands(arg);
+      }
+      applied(title, await this.change(arg, offer));
     } catch (error) {
+      arg = await this.readNow(arg);
+      // Forgotten elsewhere since the card went up: what the press asked for already holds.
+      if (title && alreadyGone(arg)) return applied(title, englishOf(said("secretsForgetGone")));
       const why = this.redraw(arg, error);
       this.tell({
         kind: "setting-change",
@@ -138,6 +164,15 @@ export class SettingPressCards {
         reason: englishOf(why),
       });
     }
+  }
+
+  /** The same change with its secret read now; every other setting's facts are read as its card is written. */
+  private async readNow<Change extends Pick<SettingPressArg, "action" | "value">>(
+    change: Change,
+  ): Promise<Change> {
+    if (change.action !== "secret-forget") return change;
+    const ref = change.value.ref as string;
+    return { ...change, value: { ref, secret: await this.secretToForget(ref) } };
   }
 
   /** The offer as the facts stand now, when it is the one the card was drawn from. */
@@ -185,6 +220,21 @@ export class SettingPressCards {
       case "kept-job-forget":
         await dispatch("inf:automation:kept-forget", [value.id as string], actor);
         return undefined;
+      case "secret-forget": {
+        const { version, revision } = value.secret as SecretHere;
+        const ref = value.ref as string;
+        const after = await dispatch(
+          "inf:secrets:action",
+          [{ kind: "forget", ref, asked: { version, revision } }],
+          actor,
+        );
+        const left = after.entries.find((entry) => entry.ref === ref);
+        if (left && left.revision !== revision) throw new SettingMoved();
+        if (left || after.availability !== "available")
+          // i18n-exempt: the card says why itself; nobody reads this message
+          throw new Error("The secret was not forgotten.");
+        return undefined;
+      }
     }
   }
 

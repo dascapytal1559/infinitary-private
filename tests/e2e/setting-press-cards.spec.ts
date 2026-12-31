@@ -17,13 +17,14 @@ import { failHomeReading } from "./placementMemory";
 import { taskKey } from "./rails";
 import { readSavedData } from "./savedData";
 import { LOAD_RUN_MARKER, LOAD_RUN_RELEASE, loadRun } from "./scenarios/loadRun";
+import { launchSecrets } from "./secretsHarness";
 import { showCard, shownCard, shownCardFrame } from "./stack";
 import { pressKey } from "./windowKeys";
 
 /**
  * The captain's words "the user should only need to grant permissions, never
  * doing manual mechanical steps themselves", and the approved plan: the first
- * mate's card for each of four settings changes it on the captain's press,
+ * mate's card for each of these settings changes it on the captain's press,
  * with what Settings asks first on the card, from every window and phone, and
  * a window that cannot press says where to.
  * Fixture: the hermetic launcher, a computer joined over the real wire and a
@@ -194,5 +195,86 @@ test("a computer's switch and its copy change on the press, from this window, an
     });
   } finally {
     await run?.close();
+  }
+});
+
+// The captain's ask that the first mate and the crew can remove a saved secret for them,
+// and its settled plan: nobody opens Settings, Not now keeps the secret, and one line in Activity
+// says it went, from this window and from another computer's.
+test("a saved secret goes on the press of its card, once in Activity from this window or another", async () => {
+  test.setTimeout(120_000);
+  const run = await launchSecrets({
+    env: { INFINITARY_DEVICE_NAME: "MacBook Pro", INFINITARY_JOINS_FROM_ANOTHER_MAC: "1" },
+  });
+  try {
+    const { page } = run;
+    const secrets = [
+      { ref: "fastmail-app", label: "Fastmail app password" },
+      { ref: "website-staging", label: "Website deployment" },
+    ];
+    for (const secret of secrets)
+      await page.evaluate(
+        (entry) =>
+          window.infinitary.secrets.entry({
+            ...entry,
+            environment: "",
+            value: `invented-${entry.ref}`,
+            expectedVersion: 0,
+            expectedRevision: null,
+          }),
+        secret,
+      );
+    const kept = async () =>
+      (await page.evaluate(() => window.infinitary.secrets.view())).entries.map(
+        (entry) => entry.label,
+      );
+    const forgotLines = async (label: string) =>
+      (await feed(page)).filter((text) => text.includes(label) && text.includes("forgot"));
+    const [first, second] = secrets as [(typeof secrets)[0], (typeof secrets)[0]];
+
+    const title = m.secretsForgetTitle({ secret: first.label });
+    const declined = await ask(page, "secret-forget", { ref: first.ref }, title);
+    await expect(shownCardFrame(page).locator("body")).toContainText(
+      m.settingsSecretsForgetRemovesThere({ mac: "MacBook Pro" }),
+    );
+    await press(declined, NOT_NOW);
+    await expect(declined).toHaveCount(0);
+    expect(await kept()).toEqual([first.label, second.label]);
+
+    await press(
+      await ask(page, "secret-forget", { ref: first.ref }, title),
+      m.secretsForgetPress(),
+    );
+    await expect.poll(kept).toEqual([second.label]);
+    const forgot = m.feedCaptainSet({ text: m.feedSecretForgot({ secret: first.label }) });
+    await expect.poll(() => forgotLines(first.label)).toEqual([forgot]);
+
+    const link = await page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
+    const joined = await joinHome({
+      text: link.link,
+      dataDir: scratchDir("infinitary-setting-press-joined-"),
+      io: { say: () => {}, ask: async () => "yes" },
+      device: { name: "MacBook Air", user: BUILDER },
+      timeoutMs: 5_000,
+    });
+    if (!joined.ok) throw new Error(joined.reason);
+    const view = await connectClient(joined.grant, { as: "view", changes: ["setting-press"] });
+    try {
+      const other = m.secretsForgetTitle({ secret: second.label });
+      await ask(page, "secret-forget", { ref: second.ref }, other);
+      const card = ((await view.invoke("inf:cards:list", [])) as Card[]).find(
+        (each) => each.title === other,
+      );
+      const button = card?.actions.find((action) => action.default);
+      await view.invoke("inf:cards:act", [card?.id ?? "", button?.id ?? "", "chrome"]);
+      await expect.poll(kept).toEqual([]);
+      await expect
+        .poll(() => forgotLines(second.label))
+        .toEqual([m.secretsWindowForgot({ computer: "MacBook Air", secret: second.label })]);
+    } finally {
+      await view.close();
+    }
+  } finally {
+    await run.close();
   }
 });

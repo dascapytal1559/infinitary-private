@@ -59,6 +59,7 @@ export const APP_CARD_LEVELS: Readonly<Record<string, "high" | "normal">> = {
   "app-device-scheduler-": "normal",
   "app-standby-keep-": "normal",
   "app-kept-job-forget-": "normal",
+  "app-secret-forget-": "normal",
   "card-project-change-": "normal",
   "card-project-setup-": "normal",
   "card-project-contribution-": "normal",

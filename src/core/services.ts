@@ -1187,6 +1187,7 @@ async function buildServices(
       awakeBackgroundMoved = started.backgroundMoved;
     },
   });
+  settingPress.attachSecrets((ref) => secrets.toForget(ref));
   sweepAtBoot({ supervisor, workspace, now: ticker.now, version: host.app.version });
   void sweepHomeContainers({ environments, tasks, homeData: paths.userData });
   // What a closed task left on disk goes on its owners' clocks (docs/task-retention.md).

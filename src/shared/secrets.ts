@@ -520,7 +520,18 @@ export const secretActionSchema = z.discriminatedUnion("kind", [
   // Never accept this Mac's password: on from any window; off only in this
   // Mac's own window, under Touch ID (docs/secrets.md, the section of that name).
   z.strictObject({ kind: z.literal("never-password"), on: z.boolean() }),
-  z.strictObject({ kind: z.literal("forget"), ref: secretRefSchema }),
+  // `asked` is the exact secret a card already asked about (`secret-forget`): it is forgotten
+  // at once, or not at all when it changed since; absent, the row asks first.
+  z.strictObject({
+    kind: z.literal("forget"),
+    ref: secretRefSchema,
+    asked: z
+      .strictObject({
+        version: z.number().int().positive(),
+        revision: z.string().regex(/^[0-9a-f]{64}$/),
+      })
+      .optional(),
+  }),
   z.strictObject({ kind: z.literal("delete-history") }),
   z.strictObject({ kind: z.literal("backup-recovery") }),
   z.strictObject({ kind: z.literal("restore-recovery") }),
@@ -1475,15 +1486,17 @@ export const SECRET_CHECKED_WORDS = {
 
 /** The words of the questions Settings asks on a row (`secretQuestionSchema`), and what each answer reports. */
 export const SECRET_QUESTION_WORDS = {
-  forgetTitle: (name: string) => `Forget the ${name} secret?`,
+  forgetTitle: (name: string) => m.secretsForgetTitle({ secret: name }),
   /** `home` names the first mate's computer when the question shows in a window on another one. */
   forgetLines: (home?: string) => [
     home
       ? m.settingsSecretsForgetRemovesThere({ mac: home })
       : "Infinitary removes it from this computer, and no task can use it after this.",
-    "This does not turn it off where it was made, and it cannot take back a copy a program already received.",
+    m.secretsForgetStays(),
   ],
-  forget: "Forget secret",
+  get forget() {
+    return m.secretsForgetPress();
+  },
   keepSecret: "Keep secret",
   forgotten: "Secret forgotten locally.",
   forgottenOn: (home: string) => m.settingsSecretsForgottenThere({ mac: home }),

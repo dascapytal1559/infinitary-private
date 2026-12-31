@@ -515,6 +515,30 @@ Keep returns focus to the button that asked; after Forget, focus moves to the ne
 Each window that controls the first mate asks its own: the view it reads carries only the question that window asked, and only that window can spend its passes (`askingWindow`, `src/core/secrets/fromAWindow.ts`).
 A paired phone never sees these questions: it has no Secrets page.
 
+### Forgetting a secret from a card
+
+When the captain asks for a saved secret to be removed,
+the first mate's `secret-forget` puts up one card naming it,
+and the captain's press forgets it with no visit to Settings ([app-actions.md](../primitives/app-actions.md), "A card whose press changes the setting").
+A crewmate passes the captain's words to the first mate, which raises the card.
+The first mate names only the reference;
+`SecretsSettings.toForget` reads the name, the exact version and revision, and the connections holding a copy.
+The card asks what Forget asks on the row, naming the first mate's computer and those connections.
+The press sends `forget` with `asked`,
+that version and revision,
+so the controller forgets at once in place of asking on the row, and asks for no confirmation, as Forget there asks for none.
+Before that the home reads the secret again:
+one replaced since,
+or whose copies are held elsewhere since,
+stays,
+and the card comes back about what is kept now;
+one already gone counts as done.
+No card goes up while Secrets is locked or needs recovery,
+nor for an entry the app keeps for a connection that still uses it.
+Each removal leaves one Activity line: the action's own,
+or the window's when the press came from another computer.
+Card text, the action's answer and what the first mate hears never hold a value.
+
 ### From a window on another computer
 
 Settings → Secrets opens in every window that controls the first mate, at the same bar as on the first mate's computer: the list and its search, Add secret, Replace, Forget, End access, Review request and Cancel request on a waiting request, Use history, Delete history, and Export history, which saves on the computer the window is on.
@@ -542,7 +566,14 @@ When the store opens, the controller clears the id and tells all windows to read
 Add secret from another window never sets storage up: setting it up asks that computer's own system, so it answers with the same line until Secrets is set up there.
 Typed values cross only inside the request, as on the first mate's computer, and nothing logs them.
 The question open on a row and the status line under the list are kept for each window, so a Forget asked in one window never shows, or answers, in another.
-Each secret or use-history change a window on another computer makes - adding, replacing or forgetting a secret, ending access, cancelling a waiting use, confirming or removing a decision, stopping approvals and deleting history - adds one feed line naming that computer and the affected secrets or device when applicable (`secretChangeLine`), and End access from there writes no Activity line of its own beside it; a change from the first mate's own window adds no such line.
+Each secret or use-history change a window on another computer makes - adding,
+replacing or forgetting a secret,
+ending access,
+cancelling a waiting use,
+confirming or removing a decision,
+stopping approvals and deleting history - adds one feed line naming that computer and the affected secrets or device when applicable (`secretChangeLine`),
+and neither End access nor a `secret-forget` card pressed there writes an Activity line of its own beside it;
+a change from the first mate's own window adds no such line.
 A window whose first mate's computer does not list the change shows the Secrets tab with one line saying to update Infinitary there and sends none of the five requests (`secretsNeedUpdateThere`, `viewBackend.ts`).
 Command search's Open Secrets opens the tab in every window that controls the first mate, and Move secrets from another tool starts there as the page's button does, refused with that update line while the tab offers no such button (`commandRefusals.ts`).
 The first mate's card for a page or a row of Secrets opens it in the window it was pressed in; an older window still refuses it there.
