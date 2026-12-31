@@ -12,6 +12,7 @@ import { promptInput } from "./prompt";
 import { isTaskRequest, sinceLastUser } from "./providerRequest";
 import { taskKey } from "./rails";
 import { readSavedData } from "./savedData";
+import { hideSettings } from "./settings";
 import { shownCard, shownCardFrame } from "./stack";
 
 /**
@@ -128,7 +129,7 @@ test("the reply that spends a budget stops the account's work until the budget i
     await row.locator('button[aria-haspopup="menu"]').first().click();
     await page.locator('[data-menu-item="budget"]').click();
     await saveBudget(page, BUDGET);
-    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await hideSettings(page);
 
     await input.fill(`${SPAWN_PROMPT_MARKER} ${TITLE}`);
     await input.press("Enter");

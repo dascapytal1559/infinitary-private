@@ -39,7 +39,7 @@ import { seedQuotaFixture } from "./quotaFixtures";
 import { feedLine, startedLine, taskKey } from "./rails";
 import { readSavedData } from "./savedData";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
-import { settingsGone, settingsSection } from "./settings";
+import { hideSettings, settingsSection } from "./settings";
 import { focusOn, pressKey, runFromSearch } from "./windowKeys";
 
 /**
@@ -317,12 +317,11 @@ test.describe("the surface", () => {
   }
 
   /**
-   * By its Back button: a closed dialog hands focus to the button that opened
+   * By its Hide: a closed dialog hands focus to the button that opened
    * it, and once that button's fact shows, Escape lets the fact go and stops.
    */
   async function closeSettings(page: Page) {
-    await page.getByRole("button", { name: "Back", exact: true }).click();
-    await settingsGone(page);
+    await hideSettings(page);
   }
 
   test.beforeAll(async () => {

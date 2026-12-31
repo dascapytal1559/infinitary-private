@@ -8,7 +8,6 @@ import * as m from "../../src/shared/i18n/messages.generated";
 import { said, saidMark } from "../../src/shared/i18n/said";
 import { scratchDir } from "../helpers/scratchDirs";
 import { bodyIn, cardBodyElement } from "./frames";
-import { leaveSettings } from "./handoverCards";
 import {
   browser,
   browserCard,
@@ -23,6 +22,7 @@ import { launchApp } from "./launch";
 import { expectClearOf, resizeWindow } from "./layout";
 import { atRest } from "./rails";
 import { readKnowledgeData } from "./savedData";
+import { hideSettings } from "./settings";
 import { cardSurface, clickInBody, showCard, shownCard, shownCardFrame } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
 
@@ -217,7 +217,7 @@ async function summariesShown(page: Page): Promise<{ ids: () => Promise<string[]
 }
 
 async function hideBrowser(page: Page): Promise<void> {
-  await leaveSettings(page);
+  await hideSettings(page);
   await expect(browsersOnStage(page)).toHaveCount(0);
 }
 
