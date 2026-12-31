@@ -10,6 +10,7 @@ import {
   rmSync,
   statSync,
   symlinkSync,
+  truncateSync,
   writeFileSync,
 } from "node:fs";
 import { hostname } from "node:os";
@@ -19,6 +20,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { unpackConversations } from "../scripts/unpack-conversations.ts";
 import { listRecord } from "../src/core/homeMove/record";
 import { FULL_FILE, REDO_FILE } from "../src/core/standby/keeper";
+import { LONGEST_PACKABLE } from "../src/core/storage/packedSessions.ts";
 import { markCompressed, marksCompressed } from "../src/core/storage/savedDataCompatibility.ts";
 import { packSession } from "./helpers/packedSession";
 import { scratchDir } from "./helpers/scratchDirs";
@@ -29,7 +31,7 @@ import { scratchDir } from "./helpers/scratchDirs";
  * and checked.
  */
 
-/** What runs as a folder is listed, and before a file or a link is opened or read. */
+/** What runs as a folder is listed, and before a file or a link is opened or read whole. */
 const listing = vi.hoisted(() => ({ of: (_folder: string) => {} }));
 const reading = vi.hoisted(() => ({ of: (_call: string, _path: string) => {} }));
 
@@ -302,6 +304,23 @@ it("keeps the plain file a reopened task went on in, and leaves a record that ca
   const moves = listRecord(userData, null).map(({ path }) => path);
   const own = relative(userData, file).split(sep).join("/");
   expect(moves.filter((path) => path.startsWith(own))).toEqual([own]);
+});
+
+// No conversation is compressed past that length, but one reopened after a stop partway can grow past it.
+it("keeps a plain file longer than any that is compressed without reading it whole", () => {
+  const { userData, file, words, packed } = oneCompressed();
+  writeFileSync(file, words);
+  const size = LONGEST_PACKABLE + words.length;
+  truncateSync(file, size);
+  const readWhole: string[] = [];
+  reading.of = (call, path) => {
+    if (call === "readFileSync") readWhole.push(path);
+  };
+  expect(unpackConversations(userData)).toEqual({ restored: 0, failed: [] });
+  expect(readWhole).toContain(packed);
+  expect(readWhole).not.toContain(file);
+  expect(statSync(file).size).toBe(size);
+  expect(existsSync(packed)).toBe(false);
 });
 
 // A standby copy gets a compressed conversation before its older plain one goes, and may be left between the two.

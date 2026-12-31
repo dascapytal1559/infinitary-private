@@ -23,7 +23,6 @@ import {
   lstatSync,
   openSync,
   readdirSync,
-  readFileSync,
   readlinkSync,
   realpathSync,
   rmSync,
@@ -177,7 +176,7 @@ function writeAllBack(userData: string): Unpacked {
           if (!isGone(path)) {
             if (!isOwnPlain(path) || !lstatSync(packed).isFile())
               throw new Error("something else has the name of one of its two forms");
-            const fuller = fullerForm(readFileSync(path), savedBytes(packed));
+            const fuller = fullerForm(path, savedBytes(packed));
             if (!fuller) throw new Error("each of its two forms has words of its own");
             rmSync(fuller === "plain" ? packed : path);
             if (fuller === "plain") return;

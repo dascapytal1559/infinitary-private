@@ -11,7 +11,7 @@ import {
   utimesSync,
   writeFileSync,
 } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import type { WorkerOptions } from "node:worker_threads";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { packSession } from "../../../tests/helpers/packedSession";
@@ -346,6 +346,58 @@ describe("a closed task's conversations", () => {
     warned.mockRestore();
   });
 
+  it("keep the only file of its own a task has beside a link to a longer compressed one", async () => {
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { conversations, pass, task } = setup();
+    const own = task("forecast");
+    const elsewhere = task("open", "idle");
+    const older = words.subarray(0, 5000);
+    writeFileSync(own.file, older);
+    symlinkSync(packSession(elsewhere.file), `${own.file}.zst`);
+    pass(2);
+    expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 1 });
+    expect(readFileSync(own.file).equals(older)).toBe(true);
+    expect(readdirSync(elsewhere.dir)).toEqual([`${NAME}.zst`]);
+    warned.mockRestore();
+  });
+
+  // Each happens once the compressed file has been read, before the plain one it holds all of goes.
+  it.each([
+    [
+      "is switched for a link",
+      (packed: string) => {
+        renameSync(packed, `${packed}-moved`);
+        symlinkSync(`${packed}-moved`, packed);
+      },
+    ],
+    ["is gone", (packed: string) => renameSync(packed, `${packed}-moved`)],
+    [
+      "may be opened by older builds",
+      (_: string, userData: string) => markCompressed(userData, false),
+    ],
+  ])("keep a plain file whose compressed one %s as the two are compared", async (_, change) => {
+    const { conversations, pass, task, paths } = setup();
+    const { file } = task("forecast");
+    const packed = packSession(file);
+    const older = words.subarray(0, 5000);
+    writeFileSync(file, older);
+    pass(2);
+    boundary.read = () => change(packed, paths.userData);
+    expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
+    expect(boundary.read).toBeUndefined();
+    expect(readFileSync(file).equals(older)).toBe(true);
+  });
+
+  it("take the place of no compressed file that came while they were being compressed", async () => {
+    const { conversations, pass, task } = setup();
+    const { dir, file } = task("forecast");
+    pass(2);
+    boundary.packed = () => writeFileSync(`${file}.zst`, "another program's");
+    expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
+    expect(readFileSync(`${file}.zst`, "utf8")).toBe("another program's");
+    expect(readdirSync(dir).sort()).toEqual([NAME, `${NAME}.zst`]);
+  });
+
   // Only a file read back byte for byte takes the plain one's place.
   it("keep a file whose compressed form opens as other words, and go on with the next", async () => {
     const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -419,25 +471,42 @@ describe("a closed task's conversations", () => {
     expect(readdirSync(elsewhere.dir)).toEqual([NAME]);
   });
 
+  it("leave what the folder of all tasks leads to through a link as it is, and mark nothing", async () => {
+    const { paths, conversations, pass, task } = setup();
+    markCompressed(paths.userData, false);
+    task("forecast");
+    const elsewhere = join(dirname(paths.userData), "another-record");
+    renameSync(paths.crewmatesDir, elsewhere);
+    symlinkSync(elsewhere, paths.crewmatesDir);
+    pass(2);
+    for (const _ of ["mark", "compress"])
+      expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
+    expect(readdirSync(join(elsewhere, "forecast", "sessions"))).toEqual([NAME]);
+    expect(marksCompressed(paths.userData)).toBe(false);
+  });
+
   // A rest can last half an hour, and a folder may have become a link in it.
   it.each([
     ["sessions folder", (dir: string) => dir],
     ["task's folder", (dir: string) => dirname(dir)],
+    ["folder of all tasks", (dir: string) => dirname(dirname(dir))],
   ])("leave what a %s switched for a link during a rest leads to as it is", async (_, switched) => {
-    const from = switched(join("record", "sessions"));
+    const from = switched(join("crewmates", "record", "sessions"));
     const { paths, conversations, pass, task } = setup({
       rest: async () => {
         renameSync(switched(own.dir), join(paths.userData, "moved-away"));
         symlinkSync(join(paths.userData, "elsewhere", from), switched(own.dir));
       },
     });
-    const own = task("forecast");
-    const elsewhere = join(paths.userData, "elsewhere", "record", "sessions");
+    const own = task("record");
+    const elsewhere = join(paths.userData, "elsewhere", "crewmates", "record", "sessions");
     mkdirSync(elsewhere, { recursive: true });
     copyFileSync(RECORDED, join(elsewhere, NAME));
     pass(2);
     expect(await conversations.sweep()).toMatchObject({ files: 0, failed: 0 });
-    expect(readdirSync(own.dir)).toEqual([NAME]);
+    expect(readdirSync(join(paths.userData, "moved-away"), { recursive: true })).toContain(
+      relative(switched(own.dir), own.file),
+    );
     expect(readdirSync(elsewhere)).toEqual([NAME]);
   });
 

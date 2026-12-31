@@ -199,13 +199,18 @@ describe("a closed task's compressed conversation", () => {
     symlinkSync(other.dir, linked);
     const task = join(scratchDir("packed-link-"), "task");
     symlinkSync(dirname(other.dir), task);
+    const all = join(scratchDir("packed-link-"), "crewmates");
+    symlinkSync(dirname(dirname(other.dir)), all);
+    const inAll = join(all, basename(dirname(other.dir)), "sessions");
     const before = readdirSync(own.dir);
 
     await read(own.dir);
     await read(linked);
     await read(join(task, "sessions"));
+    await read(inAll);
     expect(openable(join(linked, NAME))).toBe(false);
     expect(openable(join(task, "sessions", NAME))).toBe(false);
+    expect(openable(join(inAll, NAME))).toBe(false);
 
     expect(readdirSync(own.dir)).toEqual(before);
     expect(readdirSync(other.dir)).toEqual(names);

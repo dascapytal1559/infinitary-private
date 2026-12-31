@@ -1,8 +1,12 @@
 import { randomUUID } from "node:crypto";
 import {
+  closeSync,
+  fstatSync,
   lstatSync,
+  openSync,
   readdirSync,
   readFileSync,
+  readSync,
   renameSync,
   rmSync,
   type Stats,
@@ -255,16 +259,32 @@ export function standingForm(path: string): string | null {
   return isPacked(packed) && factsAt(packed)?.isFile() ? packed : null;
 }
 
+const COMPARED_AT_ONCE = 1024 * 1024;
+
 /**
  * Which of a conversation's two forms holds every word of the other, so only
  * the other may go; null where each has words of its own. The plain one does
  * after a stop partway or a reopened task. A standby copy brings a compressed
  * one before it lets an older plain one go, and may take over between the two.
+ * `packed` is what the compressed one opens as; the plain file at `path` is
+ * read a piece at a time, since a reopened task's can be of any length.
  */
-export function fullerForm(plain: Buffer, packed: Buffer): "plain" | "packed" | null {
-  const shared = Math.min(plain.length, packed.length);
-  if (!plain.subarray(0, shared).equals(packed.subarray(0, shared))) return null;
-  return plain.length >= packed.length ? "plain" : "packed";
+export function fullerForm(path: string, packed: Buffer): "plain" | "packed" | null {
+  const file = openSync(path, "r");
+  try {
+    const { size } = fstatSync(file);
+    const shared = Math.min(size, packed.length);
+    const piece = Buffer.allocUnsafe(Math.min(shared, COMPARED_AT_ONCE));
+    for (let at = 0; at < shared; ) {
+      const read = readSync(file, piece, 0, Math.min(piece.length, shared - at), at);
+      if (read === 0 || !piece.subarray(0, read).equals(packed.subarray(at, at + read)))
+        return null;
+      at += read;
+    }
+    return size >= packed.length ? "plain" : "packed";
+  } finally {
+    closeSync(file);
+  }
 }
 
 /** Whether the conversation at `path` is on this disk, written back to `path` first when it is packed. */
@@ -383,7 +403,7 @@ function partOptions(was: Stats) {
  * The packed file of a conversation that still stands only packed. Whatever has
  * the plain name, a link included, is never written over: another reader may
  * have written it back first, and a reopened task may have added to it since.
- * One reached through a link in its sessions folder or its task's is another
+ * One reached through a link in a folder above it (`isOwnSessions`) is another
  * record's, and stays as it is. Nothing may yield between this look and the
  * rename.
  */
@@ -403,9 +423,9 @@ export function isOwnPlain(path: string): boolean {
   return factsAt(path)?.isFile() === true && isOwnSessions(dirname(path));
 }
 
-/** Whether a sessions folder and its task's are folders themselves: a link leads to another record's files. */
+/** Whether a sessions folder, its task's and the one of all tasks are folders themselves: a link leads to another record's files. */
 export function isOwnSessions(dir: string): boolean {
-  return [dir, dirname(dir)].every((each) => factsAt(each)?.isDirectory());
+  return [dir, dirname(dir), dirname(dirname(dir))].every((each) => factsAt(each)?.isDirectory());
 }
 
 /** Whether the file at `path` is the one it `was`, with nothing written to it since. */

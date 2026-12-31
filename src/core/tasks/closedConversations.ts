@@ -1,5 +1,5 @@
 import { rmSync, type Stats } from "node:fs";
-import { lstat, readFile, rm } from "node:fs/promises";
+import { lstat, rm } from "node:fs/promises";
 import { cpus } from "node:os";
 import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -13,6 +13,7 @@ import {
   endUnpacking,
   type FileFacts,
   fullerForm,
+  isGone,
   isOwnSessions,
   isPacked,
   isPart,
@@ -162,6 +163,8 @@ export class ClosedConversations {
         console.warn("[tasks] a closed task's conversation stays as it is:", caught);
       done.failed += 1;
     };
+    // Its files would be another record's, whose marker is not this one's to raise.
+    if ((await kindAt(paths.crewmatesDir)) !== "folder") return done;
     for (const { id } of tasks.listClosedRetentionFields(null, now() - DAY_MS)) {
       const dir = crewmateSessionsDir(paths, id);
       try {
@@ -211,16 +214,21 @@ export class ClosedConversations {
     const started = elapsed();
     try {
       if (await this.options.holdsOutsideWords(file)) return;
-      const fuller = await this.fuller(file);
+      const beside = await standing(packedPathOf(file));
+      if (beside && !beside.isFile())
+        throw new Error(`${file} has something else under its compressed name`);
+      const fuller = beside ? fullerForm(file, await savedBytesAhead(packedPathOf(file))) : "plain";
+      if (!fuller) throw new Error(`${file} and its compressed form each have words of their own`);
       // Again, since a stop meanwhile has ended the thread for good.
       if (!this.mayPack(id, file)) return;
       if (fuller === "packed") {
-        if (isUnchanged(file, was)) rmSync(file);
+        if (this.mayLetGo(id, file, was, beside)) rmSync(file);
         return;
       }
       const packed = await this.pack(file);
       try {
-        if (!this.put(id, file, was, packed)) return;
+        if (!this.mayLetGo(id, file, was, beside)) return;
+        changeForm(packed.part, packed, packedPathOf(file), file);
       } finally {
         await rm(packed.part, { force: true });
       }
@@ -230,15 +238,6 @@ export class ClosedConversations {
     } finally {
       this.owe(elapsed() - started, was.size);
     }
-  }
-
-  /** Which form holds the whole conversation, the compressed one it would be written over included (`fullerForm`). */
-  private async fuller(file: string): Promise<"plain" | "packed"> {
-    const packed = packedPathOf(file);
-    if (!(await standing(packed))) return "plain";
-    const fuller = fullerForm(await readFile(file), await savedBytesAhead(packed));
-    if (!fuller) throw new Error(`${file} and its compressed form each have words of their own`);
-    return fuller;
   }
 
   /**
@@ -273,15 +272,19 @@ export class ClosedConversations {
   }
 
   /**
-   * Lets the plain file go for its packed one. Nothing yields from the first
-   * look to the last, so no turn opens or adds to the conversation between them.
+   * Whether the plain file may go for its packed one, or a new packed one take
+   * the name of the one that stood `beside` it. Nothing may yield between this
+   * look and that, so no turn opens or adds to the conversation meanwhile.
    */
-  private put(id: string, file: string, was: Stats, packed: Packed): boolean {
-    if (!this.mayPack(id, file) || !isUnchanged(file, was)) return false;
-    // That command runs only with the app closed. Should the mark go all the same, an older build may open the record.
-    if (!marksCompressed(this.options.paths.userData)) return false;
-    changeForm(packed.part, packed, packedPathOf(file), file);
-    return true;
+  private mayLetGo(id: string, file: string, was: Stats, beside: Stats | undefined): boolean {
+    const packed = packedPathOf(file);
+    return (
+      this.mayPack(id, file) &&
+      isUnchanged(file, was) &&
+      (beside ? isUnchanged(packed, beside) : isGone(packed)) &&
+      // The command that takes the mark away runs only with the app closed. Should it go all the same, an older build may open the record.
+      marksCompressed(this.options.paths.userData)
+    );
   }
 
   private async pack(file: string): Promise<Packed> {
