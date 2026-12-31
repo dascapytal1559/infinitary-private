@@ -8,25 +8,31 @@ import type { Scenario } from "../mockProvider";
  * first mate").
  */
 export const HANGS_ONCE_WORDS = "What is left on the release branch?";
+/** The phone's journey keeps these as a draft over the first interrupt, then sends them. */
+export const HANGS_ONCE_DRAFT = "Then check the tide table";
 export const AFTER_HANG_LINE = "The release branch has two commits left.";
 /** What the held answer would file, which an interrupted turn never does. */
 export const HUNG_TASK_TITLE = "list the release commits";
 
-export const hangsOnce: Scenario = () => {
-  let hung = false;
-  return ({ isFirstmate, wantsStream, latestUserTail }) => {
-    if (!isFirstmate || !wantsStream || !latestUserTail.includes(HANGS_ONCE_WORDS))
-      return undefined;
-    // The nod answers the message: after words alone the app asks again, and that turn's line replaces this one.
-    if (hung) return { text: `${AFTER_HANG_LINE}\n${emoteMark("nod")}` };
-    hung = true;
-    return {
-      threadHeld: [
-        {
-          name: "create_task",
-          args: { title: HUNG_TASK_TITLE, goal: `Complete ${HUNG_TASK_TITLE}` },
-        },
-      ],
+/** The first answer to `words` never comes; a scenario of its own for each message a journey holds. */
+export const hangsOnceOn =
+  (words: string): Scenario =>
+  () => {
+    let hung = false;
+    return ({ isFirstmate, wantsStream, latestUserTail }) => {
+      if (!isFirstmate || !wantsStream || !latestUserTail.includes(words)) return undefined;
+      // The nod answers the message: after words alone the app asks again, and that turn's line replaces this one.
+      if (hung) return { text: `${AFTER_HANG_LINE}\n${emoteMark("nod")}` };
+      hung = true;
+      return {
+        threadHeld: [
+          {
+            name: "create_task",
+            args: { title: HUNG_TASK_TITLE, goal: `Complete ${HUNG_TASK_TITLE}` },
+          },
+        ],
+      };
     };
   };
-};
+
+export const hangsOnce = hangsOnceOn(HANGS_ONCE_WORDS);

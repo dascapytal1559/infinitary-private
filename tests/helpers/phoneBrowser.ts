@@ -12,7 +12,7 @@ import { type ChromeEngine, createChromeEngine } from "../../src/main/host/chrom
 import { findChrome } from "../../src/main/host/chrome/findChrome";
 import type { Scenario, ScenarioAnswer } from "../e2e/mockProvider";
 import { providerMessages } from "../e2e/providerRequest";
-import { hangsOnce } from "../e2e/scenarios/interruptFirstmate";
+import { HANGS_ONCE_DRAFT, hangsOnce, hangsOnceOn } from "../e2e/scenarios/interruptFirstmate";
 import { buildAxiProcess } from "./axiProcessBuild";
 import { BEFORE_CALL_HOLD, BEFORE_CALLS, callAsks } from "./phoneCall";
 import { clearPhoneCards } from "./phoneCrewCards";
@@ -372,5 +372,6 @@ export const olderHome = (command = ""): readonly string[] => {
 export const crewAsks = (options: { call?: boolean }) => [
   phoneBrowserCrew,
   hangsOnce,
+  hangsOnceOn(HANGS_ONCE_DRAFT),
   ...callAsks(options),
 ];

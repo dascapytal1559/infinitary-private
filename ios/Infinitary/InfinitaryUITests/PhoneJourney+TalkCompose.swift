@@ -453,17 +453,17 @@ extension PhoneJourney {
         }
         try await verifyConversationCards()
         try await verifyTakeBack(try XCTUnwrap(fixture["takeBackWords"] as? String))
-        try await verifyInterrupt(try XCTUnwrap(fixture["hangWords"] as? String), answer: try XCTUnwrap(fixture["hangAnswer"] as? String))
+        try await verifyInterrupt(try XCTUnwrap(fixture["hangWords"] as? String), draft: try XCTUnwrap(fixture["hangDraft"] as? String),
+                                  answer: try XCTUnwrap(fixture["hangAnswer"] as? String))
     }
 
     /// The captain's approved plan to put Stop on the first mate's own line: while a turn hangs the mark beside its words
-    /// is the button, 44 points or more that end where the words begin, with none in the box upright; on an iPhone's side, where
-    /// no line is drawn, the box holds it before Send; the Conversation's line has it too. A press keeps the draft and
-    /// opens nothing, and the message waits marked Interrupted until Try again brings its answer.
-    /// Data: the test home's mock first mate, which never answers these words the first time.
+    /// is the button, 44 points or more that end where the words begin, with none in the box upright; on an iPhone's side,
+    /// where no line is drawn, the box holds it before Send. A press keeps the draft and opens nothing, and the message
+    /// waits marked Interrupted until Try again brings its answer.
+    /// Data: the test home's mock first mate, which never answers these words, or the draft's, the first time.
     /// Resources: this part's own simulator.
-    private func verifyInterrupt(_ words: String, answer: String) async throws {
-        let draft = "Then check the tide table"
+    private func verifyInterrupt(_ words: String, draft: String, answer: String) async throws {
         let input = app.textFields["message-box"], send = app.buttons["send-message"]
         focusForPhoneTyping(input, in: app); input.typeText(words)
         tapOnPhone(send)
@@ -475,7 +475,9 @@ extension PhoneJourney {
         // for another tap or a turn; Send beside it does.
         if !app.keyboards.firstMatch.exists { focusForPhoneTyping(input, in: app) }
         input.typeText(draft)
-        verifyInterruptTarget(interrupt, before: line)
+        verifyInterruptTarget(interrupt)
+        XCTAssertLessThanOrEqual(interrupt.frame.maxX, line.frame.minX + 0.5, "A tap on the words never lands on it: \(interrupt.frame), \(line.frame)")
+        XCTAssertEqual(interrupt.frame.midY, line.frame.midY, accuracy: 6, "It stands on the line's own row")
         XCTAssertLessThanOrEqual(interrupt.frame.maxY, app.buttons["add-photos"].frame.minY + 1, "Upright the button stands above the box, not in it")
         picture("interrupt-draft")
         if UIDevice.current.userInterfaceIdiom == .phone {
@@ -487,15 +489,6 @@ extension PhoneJourney {
             picture("interrupt-on-its-side")
             turnPhone(to: .portrait, in: app, moving: send)
         }
-        tapOnPhone(app.staticTexts["last-turn-you"])
-        let inConversation = app.buttons["conversation-interrupt"], close = app.buttons["close-conversation"]
-        XCTAssertTrue(inConversation.waitForPresence(timeout: 15), "The Conversation's working line offers it too: \(app.debugDescription)")
-        verifyInterruptTarget(inConversation, before: app.staticTexts.matching(identifier: "conversation-words")
-            .matching(NSPredicate(format: "label BEGINSWITH 'Working'")).firstMatch)
-        waitForSteadyTarget(close)
-        picture("interrupt-conversation")
-        tapOnPhone(close)
-        XCTAssertTrue(close.waitForAbsence(timeout: 10), app.debugDescription)
         // The mark turns, so the tap waits on the words beside it instead.
         waitForSteadyTarget(line)
         tapOnPhone(interrupt, orbiting: true)
@@ -503,22 +496,42 @@ extension PhoneJourney {
         XCTAssertTrue(tryAgain.waitForPresence(timeout: 15), "The interrupted message offers Try again: \(app.debugDescription)")
         XCTAssertTrue(interrupt.waitForAbsence(timeout: 10), "The button leaves with its turn")
         XCTAssertEqual(input.value as? String, draft, "The press keeps the draft")
-        XCTAssertFalse(close.exists, "The press opens no Conversation: \(app.debugDescription)")
+        XCTAssertFalse(app.buttons["close-conversation"].exists, "The press opens no Conversation: \(app.debugDescription)")
         picture("interrupted")
         tapOnPhone(tryAgain)
         let answered = app.buttons["last-turn-reply"]
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label CONTAINS %@", answer), object: answered, timeout: 20), .completed,
                        "Try again brings the message's answer: \(app.debugDescription)")
+        try await verifyConversationInterrupt(draft)
         let state = try await ask(words, takenBack: false)
         let presses = try XCTUnwrap(state["writes"] as? [[String: Any]]).compactMap { $0["channel"] as? String }.filter { $0.hasPrefix("inf:firstmate:") }
-        XCTAssertEqual(presses, ["inf:firstmate:interrupt", "inf:firstmate:try-again"])
+        XCTAssertEqual(presses, ["inf:firstmate:interrupt", "inf:firstmate:try-again", "inf:firstmate:interrupt"])
     }
 
-    private func verifyInterruptTarget(_ button: XCUIElement, before words: XCUIElement) {
+    /// The same plan's button on the Conversation's working line, for the draft the last interrupt kept, whose turn hangs
+    /// too. Its words can be selected, and iOS lets such words take touches 16 points past their own edge, so the press
+    /// lands on the target's last points, which they took while they lay in front.
+    private func verifyConversationInterrupt(_ words: String) async throws {
+        let interrupt = app.buttons["conversation-interrupt"], close = app.buttons["close-conversation"]
+        tapOnPhone(app.buttons["send-message"])
+        _ = try await ask(words, takenBack: false)
+        XCTAssertTrue(app.buttons["interrupt-first-mate"].waitForPresence(timeout: 15), "The sent draft's turn offers Interrupt: \(app.debugDescription)")
+        tapOnPhone(app.staticTexts["last-turn-you"])
+        XCTAssertTrue(interrupt.waitForPresence(timeout: 15), "The Conversation's working line offers it too: \(app.debugDescription)")
+        waitForSteadyTarget(close)
+        verifyInterruptTarget(interrupt)
+        picture("interrupt-conversation")
+        let target = interrupt.frame
+        tapOnPhone(app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: target.maxX - 3, dy: target.midY)), steady: close)
+        XCTAssertTrue(interrupt.waitForAbsence(timeout: 10), "The press at the target's edge interrupts: \(app.debugDescription)")
+        tapOnPhone(close)
+        XCTAssertTrue(close.waitForAbsence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.buttons["try-again"].waitForPresence(timeout: 15), "The interrupted draft offers Try again: \(app.debugDescription)")
+    }
+
+    private func verifyInterruptTarget(_ button: XCUIElement) {
         XCTAssertEqual(button.label, "Interrupt your first mate")
         XCTAssertGreaterThanOrEqual(button.frame.width, 44); XCTAssertGreaterThanOrEqual(button.frame.height, 44)
-        XCTAssertLessThanOrEqual(button.frame.maxX, words.frame.minX + 0.5, "A tap on the words never lands on it: \(button.frame), \(words.frame)")
-        XCTAssertEqual(button.frame.midY, words.frame.midY, accuracy: 6, "It stands on the line's own row")
     }
 
     /// The approved plan to open a waiting photo, with two in the box: the viewer opens at the one tapped and pages the

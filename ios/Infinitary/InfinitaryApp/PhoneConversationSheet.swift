@@ -409,6 +409,8 @@ private struct PhoneConversationRoundView: View {
             } else {
                 PhoneMateMark(session: session, working: working, still: false, interrupts: interrupts, identifier: "conversation-interrupt")
                     .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 3 }
+                    // Words that can be selected take touches 16 points past their own edge, over the cross.
+                    .zIndex(1)
             }
             let stopping = session.firstmateTurn?.isStopping == true
             VStack(alignment: .leading, spacing: 4) {
