@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-ledger-call-sound-rows",
+      "reason": "Records the row of three call sound commits in the fork's list of changes; nothing a person sees changes."
+    }
+  ]
+}

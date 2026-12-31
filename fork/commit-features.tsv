@@ -551,3 +551,6 @@ c3b7e23916	withdrawn	feat(home): let panels set the crew orbits' size, speed and
 c82b70d1cf	update-the-programs-the-crew-runs,show-all-on-waiting-on-you,knowledge-in-settings,computer-wings-with-project-suns,browser-sign-ins-for-a-work-computer-finish-by-themselves,card-pushes-straight-from-the-computer-to-the-forks-phone,organization-groups	refactor(fork): move fork additions out of four files past the size limit
 1ef226e4b8	update-the-programs-the-crew-runs	chore(fork): regenerate phone bundles and app parts after the split
 b35bb0013e	update-the-programs-the-crew-runs	chore(fork): bundle the phone card host after the app parts
+47bc76620e	call-sound	fix(settings): move the call sound switch only once the change is confirmed
+d68a05f494	call-sound	fix(calls): fit the kept sound to the newest synced main
+005c886093	call-sound	fix(settings): show the call sound switch at the press
