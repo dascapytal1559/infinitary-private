@@ -23,7 +23,8 @@ A test `docs/test-cohorts.md` covers takes the limit that page's "Budgets" rule 
   in each of its passes.
   Its use is the time `xcodebuild` prints for each test,
   and its limit is the part's deadline rounded up to a whole minute,
-  as XCTest rounds it (`phoneLimitUses` in `scripts/phone-test-plan.ts`).
+  as XCTest rounds it,
+  or three minutes for a test of the rest part that is no journey (`phoneLimitUses` in `scripts/phone-test-plan.ts`).
   The phone release's call,
   `main`'s runs,
   a starved request and a local run print the same lines and fail nothing,

@@ -3459,7 +3459,12 @@ so a wait read once a second still counts the whole pause and ends near its budg
 and prints its budget and cap when its condition never held.
 The phone launcher starts the Node load clock for its failure timers too, and the disposable control server keeps idle connections for a finite capped interval so a queued POST survives a frozen home.
 A graded run keeps each original wall-clock budget, and the launcher writes that reading into every test target's own test plan.
-XCTest timeouts are enabled in both modes: an ordinary test's default and maximum allowance is its part's deadline (`phonePartBudget`, below), while graded tests use Xcode's own allowances.
+XCTest timeouts are enabled in both modes: an ordinary test's maximum allowance is its part's deadline (`phonePartBudget`, below), while graded tests use Xcode's own allowances.
+A journey asks for that maximum (`PhoneJourney.setUp`), and any other test has the default, which is the same except in the rest part (`phoneTestAllowances`).
+There it is `PHONE_REST_TEST_BUDGET_MS`,
+three minutes for tests of at most 42 seconds,
+so XCTest ends a stuck app-hosted test,
+starts the app again and runs the tests after it inside the gate's 30 minutes.
 `PhoneWaitsTests` observes a real delayed file across a stalled reader,
 fails a missing file,
 ends a wait read once a second near its budget,

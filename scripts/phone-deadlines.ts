@@ -63,10 +63,15 @@ export function recordedPartMs(part: string, times: ReadonlyMap<string, number> 
 }
 
 /** A part's deadline: twice its recorded time (`scripts/phone-part-times.json`, `recordedPartMs`), and at least the
- * floor. XCTest's per-test allowance is this too. */
+ * floor. A journey's own time limit is this too (`phoneTestAllowances`). */
 export function phonePartBudget(part: string, times: ReadonlyMap<string, number> | undefined): number {
   return Math.max(2 * recordedPartMs(part, times), PHONE_PART_BUDGET_FLOOR_MS);
 }
+
+/** One test's limit in the rest part, its journeys aside. The part runs over 200 tests, so with the part's 23 minutes
+ * for each, one stuck drawing test used all the gate's 30 had left, and the tests after it never ran (run 52982110207).
+ * The longest of them took 42 seconds there; this is about four times that. */
+export const PHONE_REST_TEST_BUDGET_MS = 3 * 60_000;
 
 /** The deadline of one command `run` starts, unless its caller names its own, as a part's test does. */
 export function phoneCommandBudget(command: string, args: readonly string[]): number {

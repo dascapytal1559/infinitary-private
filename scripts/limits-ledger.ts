@@ -230,6 +230,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     PHONE_PART_BUDGET_FLOOR_MS: record(
       "a part past twice its recorded time fails naming itself; a part that grew records its new time in scripts/phone-part-times.json",
     ),
+    PHONE_REST_TEST_BUDGET_MS: record(
+      "XCTest ends the test and fails it by name, starts the app again and runs the tests after it; a passing test past 85% of it is named first",
+    ),
     PHONE_WRAP_UP_BUDGET_MS: record(
       "a part's xcodebuild still running a minute after its tests ended is ended and kept as hung-*.txt; the part fails naming it, retries nothing, and its failed job is requested again",
     ),
