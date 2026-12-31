@@ -21,8 +21,8 @@ import {
   writeFiles,
 } from "../../../tests/helpers/folderTrip";
 import { stepsRead, writeSteps } from "../../../tests/helpers/leftDatabases";
-import { type Answer, homeCopy, TASK, trip } from "../../../tests/helpers/recordTrip";
 import { packSession } from "../../../tests/helpers/packedSession";
+import { type Answer, homeCopy, TASK, trip } from "../../../tests/helpers/recordTrip";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   ANTIGRAVITY_TOKEN_FILE_NAME,
