@@ -1477,9 +1477,12 @@ export class ProtectedSecrets implements SecretsBackend {
     ref: string,
     expectedVersion?: number,
     expectedRevision?: string,
+    /** Throws to keep it; read here, where no other write can come between. */
+    stillStands?: () => Promise<void>,
   ): Promise<boolean> {
     return this.change(async () => {
       if (!(await this.custodyCurrent())) return false;
+      await stillStands?.();
       const current = await this.ready?.vault.entry(ref);
       if (
         (expectedVersion !== undefined && current?.version !== expectedVersion) ||

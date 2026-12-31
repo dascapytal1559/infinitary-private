@@ -920,7 +920,10 @@ export class SecretsSettings {
 
   /** What the card that asks to forget a secret reads of it (docs/secrets.md, "Forgetting a secret from a card"). */
   async toForget(ref: string): Promise<SecretToForget> {
-    const owner = await this.ready().catch(() => undefined);
+    return this.readToForget(await this.ready().catch(() => undefined), ref);
+  }
+
+  private async readToForget(owner: Owner | undefined, ref: string): Promise<SecretToForget> {
     const entries = await owner?.protected.metadata().catch(() => undefined);
     const status = await owner?.protected.status();
     if (status === "uninitialized") return { state: "gone" };
@@ -944,10 +947,15 @@ export class SecretsSettings {
     this.message = null;
     this.offers.dropQuestion();
     const owner = await this.ready();
-    const entries = (await owner?.protected.metadata()) ?? [];
-    const entry = entries.find((one) => one.ref === ref && one.discoverable);
-    if (!owner || !entry || !(await this.forget(owner, entries, { ref, ...shown })))
-      throw new Error(SECRET_QUESTION_WORDS.notForgotten);
+    try {
+      const entries = (await owner?.protected.metadata()) ?? [];
+      const stands = async () => shown.stillStands(await this.readToForget(owner, ref));
+      if (!owner || !(await this.forget(owner, entries, { ref, ...shown }, stands)))
+        throw new Error(SECRET_QUESTION_WORDS.notForgotten);
+    } finally {
+      // Open windows read Secrets again on this alone, for the row and for the question dropped above.
+      this.options.changed();
+    }
     return this.view();
   }
 
@@ -955,9 +963,10 @@ export class SecretsSettings {
   private async forget(
     owner: Owner,
     entries: readonly VaultEntry[],
-    { ref, version, revision }: { ref: string } & CardSecret,
+    { ref, version, revision }: { ref: string; version: number; revision: string },
+    stillStands?: () => Promise<void>,
   ): Promise<boolean> {
-    const forgotten = await owner.protected.forgetSecret(ref, version, revision);
+    const forgotten = await owner.protected.forgetSecret(ref, version, revision, stillStands);
     // A window on another computer names the first mate's, where the secret was kept.
     const there = fromAnotherWindow() ? (this.options.homeName?.() ?? HOME.the) : undefined;
     this.message = !forgotten

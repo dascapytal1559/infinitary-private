@@ -119,7 +119,11 @@ function factsOf(now: () => State): Omit<SettingFacts, "copiesOpen"> {
   };
 }
 
-type Change = { channel: string; args: readonly unknown[]; forgets?: CardSecret };
+type Change = {
+  channel: string;
+  args: readonly unknown[];
+  forgets?: Pick<CardSecret, "version" | "revision">;
+};
 
 function desk(first: State) {
   let state = first;
@@ -141,9 +145,12 @@ function desk(first: State) {
     ) => {
       // The change waited in line behind another, which moved the facts.
       if (beforeStep) state = beforeStep;
-      await stillStands?.();
+      stillStands?.();
+      // Secrets reads what it keeps in the write that forgets.
+      forgets?.stillStands(state.secret);
       if (fails) throw fails;
-      changes.push({ channel, args, ...(forgets ? { forgets } : {}) });
+      const named = forgets && { version: forgets.version, revision: forgets.revision };
+      changes.push({ channel, args, ...(named ? { forgets: named } : {}) });
       return { ok: true, text: "" };
     }) as unknown as CoreDispatch,
     () => state.copiesOpen,

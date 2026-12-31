@@ -32,13 +32,10 @@ export const settingPressArgSchema = z.strictObject({
 });
 export type SettingPressArg = z.infer<typeof settingPressArgSchema>;
 
-/** The one saved record a card named, so another saved under the same reference since is never it. */
-export type CardSecret = { version: number; revision: string };
-
 /**
  * A saved secret as the card asking to forget it reads it: never its value. The
  * press carries this reading, since the store answers later than a card's other
- * facts, and the home reads it again before anything is forgotten.
+ * facts, and the home reads it again where it forgets (`CardSecret`).
  */
 export type SecretToForget =
   /** Secrets cannot be read now: it is locked, or needs recovery. */
@@ -48,9 +45,19 @@ export type SecretToForget =
   | { state: "gone" }
   /** Hidden from agents, so nothing that names it leaves the home. */
   | { state: "app-kept" }
-  | (CardSecret & {
+  | {
       state: "here";
       name: string;
+      version: number;
+      revision: string;
       /** The connections and services holding a copy, which keep working. */
       holders: string[];
-    });
+    };
+
+/** The one saved record a card named, so another saved under the same reference since is never it. */
+export type CardSecret = {
+  version: number;
+  revision: string;
+  /** Throws unless the card says what this reading does; Secrets calls it with no other write in between. */
+  stillStands: (now: SecretToForget) => void;
+};

@@ -104,9 +104,11 @@ Five lines work this way: `device-ability` (Can control and Can take work),
 - It is read three times: when the first mate asks, at the press before the card closes, and in the change's own step after any wait in the catalog's line (`stillStands` on the captain's actor).
   A press changes nothing when Settings would refuse it or ask something the card did not say; the card comes back with what stands now, or as a note saying why it cannot be changed.
 - A saved secret answers later than the other facts,
-  so its reading rides in the press's value (`readNow`):
-  the change's own step waits for a new reading,
-  and Secrets forgets only the version and revision the card named ([secrets.md](../docs/secrets.md), "Forgetting a secret from a card").
+  so its reading rides in the press's value (`readNow`).
+  Before the card closes, and as the change's step starts, only that carried reading is checked against the card.
+  What is kept now is read where the secret is forgotten:
+  in Secrets' own write, with no other write in between,
+  which forgets only the version and revision the card named ([secrets.md](../docs/secrets.md), "Forgetting a secret from a card").
 - The button is the host operation `change-setting`,
   which `HostOps.checkSettingPress` runs only on the app's own card and only for the captain's own press:
   a card's script,

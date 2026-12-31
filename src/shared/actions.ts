@@ -1655,7 +1655,7 @@ export type ActionActor =
        * dispatcher calls it in the same step as the handler, after any wait in
        * line (`SettingPressCards`); no request from outside the home carries it.
        */
-      stillStands?: () => void | Promise<void>;
+      stillStands?: () => void;
       /**
        * The exact secret the captain's press on its card forgets, in place of
        * the question Settings asks on its row (docs/secrets.md, "Forgetting a

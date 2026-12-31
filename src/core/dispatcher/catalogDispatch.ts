@@ -223,15 +223,15 @@ export function createCatalogDispatch({
                 `handler:${asked}`,
                 () => {
                   // Judged on the rule as it stands, in the same step as the change.
-                  const run = () =>
-                    (handlers[asked as keyof CoreHandlers] as (...a: unknown[]) => unknown)(
-                      ...callArgs,
+                  if (asked === channel) {
+                    if (actor.kind === "captain") actor.stillStands?.();
+                    keepSeveralTimes(channel, callArgs, actor, (id) =>
+                      services.scheduler.saved(id),
                     );
-                  if (asked !== channel) return run();
-                  const stands = actor.kind === "captain" ? actor.stillStands?.() : undefined;
-                  keepSeveralTimes(channel, callArgs, actor, (id) => services.scheduler.saved(id));
-                  // Awaited only where the fact itself is, so every other change stays in one step.
-                  return stands ? stands.then(run) : run();
+                  }
+                  return (handlers[asked as keyof CoreHandlers] as (...a: unknown[]) => unknown)(
+                    ...callArgs,
+                  );
                 },
                 { tally: true },
               ),

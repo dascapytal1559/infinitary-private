@@ -131,8 +131,8 @@ it("forgets a kept job by the captain's press", async () => {
 
 /**
  * The captain's ask that the first mate and the crew can remove a saved secret for them, whose
- * settled plan leaves the forgetting to the press of its card alone, and the review that found a
- * request could claim that press and a queued one could run on facts already untrue.
+ * settled plan leaves the forgetting to the press of its card alone: only the home's own press
+ * forgets without the row's question, and only while what its card says still holds.
  */
 it("forgets a secret at once only for its card's own press, never for what a request says", async () => {
   const ref = "fastmail-app";
@@ -165,9 +165,12 @@ it("forgets a secret at once only for its card's own press, never for what a req
   await expect(
     core.dispatch("inf:secrets:action", [{ kind: "forget", ref }], {
       kind: "captain",
-      forgets: { version, revision },
-      stillStands: async () => {
-        throw new Error("Another connection holds a copy now.");
+      forgets: {
+        version,
+        revision,
+        stillStands: () => {
+          throw new Error("Another connection holds a copy now.");
+        },
       },
     }),
   ).rejects.toThrow("Another connection holds a copy now.");
@@ -176,8 +179,14 @@ it("forgets a secret at once only for its card's own press, never for what a req
   const { cardId } = await core.services.settingPress.propose("secret-forget", { ref });
   const card = core.services.supervisor.cards.snapshot().find((each) => each.id === cardId);
   const button = card?.actions.find((action) => action.default);
+  // An open Settings reads Secrets again only when it is told to.
+  let shown = [ref];
+  const off = core.events.subscribe((channel) => {
+    if (channel === "inf:secrets:changed") void refs().then((now) => (shown = now));
+  });
   core.services.supervisor.cardActions.act(cardId, button?.id ?? "");
-  await expect.poll(refs).toEqual([]);
+  await expect.poll(() => shown).toEqual([]);
+  off();
   const lines = async () =>
     (await core.dispatch("inf:feed:recent", [])).filter((line) =>
       line.text.includes("Fastmail app password"),

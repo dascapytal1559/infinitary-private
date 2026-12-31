@@ -527,7 +527,8 @@ The card asks what Forget asks on the row, naming the first mate's computer and 
 The press forgets that version and revision at once in place of asking on the row (`SecretsSettings.forgetShown`), and asks for no confirmation, as Forget there asks for none.
 They travel on the captain's actor inside the home (`forgets`), never in the request,
 so a request from any window still asks on the row.
-In the step that forgets it, after any wait behind another change, the home reads the secret again:
+The press carries what the card read, and the secret itself is read again only in the write that forgets it,
+after every write ahead of it (`ProtectedSecrets.forgetSecret`):
 one replaced since,
 or whose copies are held elsewhere since,
 stays,
@@ -537,6 +538,7 @@ one that cannot be read stays, and the first mate hears it was not forgotten.
 No card goes up while Secrets is locked or needs recovery,
 nor for an entry hidden from agents, whose name the first mate never reads;
 one left over goes from Settings.
+Every open window reads Secrets again after the press, whether or not the secret went.
 Each removal leaves one Activity line: the action's own,
 or the window's when the press came from another computer.
 Card text, the action's answer and what the first mate hears never hold a value.

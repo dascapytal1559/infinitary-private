@@ -3,8 +3,9 @@ import { join } from "node:path";
 import { ACTIONS, type ActionActor } from "@shared/actions";
 import type { Card } from "@shared/cards";
 import type { SecretAction } from "@shared/secrets";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import type { CoreDispatch } from "../dispatcher";
+import type { GiveConnections } from "../secrets/give";
 import { fixture } from "../secrets/settingsTestKit";
 import { SettingPressCards } from "./settingPressCards";
 
@@ -19,7 +20,16 @@ const KEPT = "backblaze-key";
 const OLD = "fastmail-app";
 
 async function home() {
-  const f = fixture();
+  const copies: string[] = [];
+  const f = fixture({
+    joined: {
+      connections: () =>
+        ({
+          holding: (refs: readonly string[]) =>
+            copies.some((copy) => refs.includes(copy)) ? [{ name: "Notes" }] : [],
+        }) as unknown as GiveConnections,
+    },
+  });
   await f.put(KEPT);
   await f.put(OLD);
   const cards = new Map<string, Pick<Card, "id" | "title" | "body" | "actions">>();
@@ -45,7 +55,7 @@ async function home() {
         { stillStands, forgets }: Extract<ActionActor, { kind: "captain" }>,
       ) => {
         await beforeStep();
-        await stillStands?.();
+        stillStands?.();
         if (!forgets) throw new Error("The press named no secret of its own.");
         return f.settings.forgetShown(ref, forgets);
       }) as unknown as CoreDispatch,
@@ -84,6 +94,22 @@ async function home() {
     },
     inLineFirst: (change: () => Promise<void>) => {
       beforeStep = change;
+    },
+    /** The Notes connection's copy of the secret, its save asked for just as the press asks to forget. */
+    copyAheadInSecrets: (ref: string) => {
+      const owner = f.owner();
+      let saved: Promise<{ ref: string } | undefined> | undefined;
+      const forget = owner.forgetSecret.bind(owner);
+      vi.spyOn(owner, "forgetSecret").mockImplementationOnce((...asked) => {
+        copies.push("notes-copy");
+        const source = { ref, version: asked[1] ?? 0 };
+        saved = owner.putSecret("notes-copy", "Notes key", Buffer.from("invented-copy"), {
+          discoverable: false,
+          source,
+        });
+        return forget(...asked);
+      });
+      return () => saved;
     },
     /** Its record on disk stops being readable, as a failing disk leaves it. */
     damage: async (ref: string) => {
@@ -139,6 +165,35 @@ it("keeps a secret replaced while the press waits in line", async () => {
   expect(at.told.map((each) => each.outcome)).toEqual(["failed"]);
 });
 
+// Saves queue in Secrets' own writer, past the catalog's line, so one can land after everything the
+// press read on its way there.
+it("keeps a secret a connection got a copy of by a save ahead of it in Secrets", async () => {
+  const at = await home();
+  const { cardId } = await at.propose(OLD);
+  const save = at.copyAheadInSecrets(OLD);
+  await at.click(cardId);
+  expect(await save()).toBeDefined();
+  expect(await at.kept()).toContain(OLD);
+  expect(at.told.map((each) => each.outcome)).toEqual(["failed"]);
+  expect(at.cards.get(cardId)?.body).toContain("Notes");
+
+  await at.click(cardId);
+  expect(await at.kept()).not.toContain(OLD);
+});
+
+// Settings and every other open window read Secrets again only when they are told it changed.
+it("tells the open windows once the secret went, and when it stayed", async () => {
+  const at = await home();
+  const { cardId } = await at.propose(OLD);
+  await at.replace(OLD);
+  const before = at.f.changes();
+  await at.click(cardId);
+  expect(at.f.changes()).toBe(before + 1);
+  await at.click(cardId);
+  expect(await at.kept()).toEqual([KEPT]);
+  expect(at.f.changes()).toBe(before + 2);
+});
+
 it("forgets on a press made after the app started again", async () => {
   const at = await home();
   const { cardId } = await at.propose(OLD);
@@ -155,7 +210,7 @@ it("counts a secret already forgotten in Settings as done", async () => {
   expect(at.told.map((each) => each.outcome)).toEqual(["applied"]);
 });
 
-// The review of the change: a record that cannot be read is left out of the list, and read as gone.
+// The list leaves out a record it cannot read, so only a record missing from disk counts as forgotten.
 it("never counts a secret it cannot read as forgotten", async () => {
   const at = await home();
   const { cardId } = await at.propose(OLD);
@@ -167,7 +222,7 @@ it("never counts a secret it cannot read as forgotten", async () => {
   await expect(at.propose(OLD)).rejects.toThrow("could not read that secret on Mac mini");
 });
 
-// The review of the change: the names of entries hidden from agents reached the first mate.
+// What the card's readValue lists reaches the first mate, which never reads a hidden entry's name.
 it("lists none of the entries the app hides from agents, one left over included", async () => {
   const at = await home();
   at.f.settings.registerBroker({

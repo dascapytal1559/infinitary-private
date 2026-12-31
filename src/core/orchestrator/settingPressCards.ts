@@ -50,6 +50,9 @@ function parsedArg(raw: string | undefined): SettingPressArg | undefined {
  * nothing; the captain's press runs the line's change as the captain. The facts
  * the card says are read again before the card closes, and once more in the
  * step that makes the change, since a queued change can wait behind another.
+ * A secret's facts answer too late for the first of those: before its card
+ * closes only the reading its press carries is checked against the card, and
+ * Secrets reads them again in the write that forgets it.
  */
 export class SettingPressCards {
   private dispatch: CoreDispatch | undefined;
@@ -115,7 +118,8 @@ export class SettingPressCards {
 
   /**
    * The press, before its card closes: throws, with the card drawn again from
-   * the facts now, unless they are the ones it says.
+   * the facts now, unless they are the ones it says. A secret is judged here on
+   * the reading its press carries, and on what is kept now only as it is forgotten.
    */
   check(raw: string | undefined, cardId: string): void {
     const arg = parsedArg(raw);
@@ -186,11 +190,7 @@ export class SettingPressCards {
     const actor = {
       kind: "captain" as const,
       ...askingViewActor(),
-      // Every other setting is judged with no wait between the reading and the change.
-      stillStands:
-        arg.action === "secret-forget"
-          ? async () => void this.stillStands(await this.readNow(arg))
-          : () => void this.stillStands(arg),
+      stillStands: () => void this.stillStands(arg),
     };
     const { value } = arg;
     switch (arg.action) {
@@ -222,9 +222,14 @@ export class SettingPressCards {
         return undefined;
       case "secret-forget": {
         const { version, revision } = value.secret as SecretHere;
-        await dispatch("inf:secrets:action", [{ kind: "forget", ref: value.ref as string }], {
+        const ref = value.ref as string;
+        await dispatch("inf:secrets:action", [{ kind: "forget", ref }], {
           ...actor,
-          forgets: { version, revision },
+          forgets: {
+            version,
+            revision,
+            stillStands: (secret) => void this.stillStands({ ...arg, value: { ref, secret } }),
+          },
         });
         return undefined;
       }
