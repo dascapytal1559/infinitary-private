@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-rest-part-in-one-run",
+      "reason": "Internal: the iPhone check's sound-clip tests no longer tell the whole test app that it left the screen, and one stuck test of the check's last part ends after three minutes instead of using up the job; nothing a person sees changes."
+    }
+  ]
+}

@@ -3323,6 +3323,12 @@ on the Mac),
 and `rest`,
 which runs the character and past choices with the other app-hosted tests and any test no other part names,
 except the tests of the phone check's own tools (`PHONE_TOOL_TESTS`).
+The app-hosted tests share one launch of the app,
+so none posts UIKit's notice that the app left the screen to `NotificationCenter.default`:
+with no notice that it came back,
+SwiftUI draws no text or `Canvas` for the tests after it,
+and their pictures are empty.
+`CardSoundCallTests` posts it to a center of its own, which `CardSound` takes.
 The weak link checks wait out real slow links, outages and silences, about five minutes a device, so they take a part of their own rather than doubling the rest part, and a change to the other app-hosted tests does not repeat them (INF-2989).
 They drive no screen, so the part runs on the Mac itself beside the simulated devices, on the real timers (INF-4326): the class is the phone package's own `PhoneWeakLinkTests` test target, which a plain `swift test` of the package skips, and the gate's child for the part (`--mac`) starts its own disposable home and runs that target with `swift test` from the build the package tests made.
 The test phone's identity (`ScratchPhone`, in the package's `PhoneTestIdentity` target, which the package's own tests also use for a phone session) is a throwaway key and certificate made once for the process and read with `kSecImportToMemoryOnly`, so it is kept in memory and never in the Mac's keychain.
