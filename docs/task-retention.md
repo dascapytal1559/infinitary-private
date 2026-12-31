@@ -594,7 +594,9 @@ A file written back stays plain for a day and is then compressed again.
 Where both forms stand, as after a stop partway, readers take the plain one.
 A standby copy can hold an older plain one beside the newer compressed one for a moment,
 so neither goes until the other is seen to hold every word of it (`fullerForm`).
-A takeover starts the first mate from the fuller form of each conversation (`src/core/standby/takeOverForms.ts`), and not at all while a file it lists cannot be read, or two forms cannot be compared for want of memory.
+A takeover starts the first mate from the fuller form of each conversation (`src/core/standby/takeOverForms.ts`),
+and not at all while a file it lists cannot be read,
+or two forms cannot be compared for want of memory.
 Where each form has words of its own, or the compressed one is damaged, both stay and the takeover goes on, since one conversation should keep nobody from their first mate.
 A pass over many tasks never lists them that way, since it would write the whole record back.
 It names files with `plainPathsIn` or `standingSessionFilesIn`, reads them with `savedBytes` or `readSession`, and writes nothing.

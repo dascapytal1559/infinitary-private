@@ -768,7 +768,10 @@ describe("a home lost just after it sent a conversation compressed", () => {
 
   it.each([
     ["cut short", (whole: Buffer) => whole.subarray(0, 40)],
-    ["changed in its last byte", (whole: Buffer) => whole.fill(~(whole.at(-1) ?? 0), -1)],
+    [
+      "changed in its last byte",
+      (whole: Buffer) => whole.fill(~(whole.at(-1) ?? 0), whole.length - 1),
+    ],
     ["blank", (whole: Buffer) => whole.fill(0)],
   ])(
     "still gives the person their first mate where the compressed form is %s, and keeps both",
