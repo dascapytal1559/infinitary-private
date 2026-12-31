@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import Security
 import XCTest
 @testable import Infinitary
@@ -37,7 +38,12 @@ import XCTest
         let badAddress = JoinedMac(addresses: ["not an address"], pin: link.pin, deviceID: "phone-fixture", name: "Test Mac mini")
         for record in [badPin, badAddress] {
             let model = PhoneModel(readMac: { record }, protectedDataAvailable: { true })
+            // INF-1560's review: what the phone keeps for a computer goes once this list is read, an empty one included.
+            let told = expectation(description: "The first list of kept computers was told")
+            withObservationTracking { XCTAssertNil(model.keptPins) } onChange: { told.fulfill() }
             XCTAssertTrue(model.restore())
+            await fulfillment(of: [told], timeout: 1)
+            XCTAssertEqual(model.keptPins, [])
             XCTAssertNil(model.connection)
             XCTAssertFalse(model.problem?.contains("Unlock") == true)
             model.propose(try XCTUnwrap(invitation["link"] as? String))

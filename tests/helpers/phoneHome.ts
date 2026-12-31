@@ -278,7 +278,7 @@ export async function startPhoneHome(
   const runCard = phoneRunCardControls(core, until, () => provider.requestBodies());
   const sentRows = phoneSentRowControls(core);
   const taskBrowser = chrome.controls(core, until, () => provider.requestBodies());
-  const topBar = phoneTopBarControls(core);
+  const topBar = phoneTopBarControls(core, provider);
   const within = async (promise: Promise<void>, failure: string) => {
     let timer: DeadlineTimer | undefined;
     try {
@@ -1557,7 +1557,7 @@ export async function startPhoneHome(
           break;
         }
         case "POST flip-card-revise":
-          result = flipCard.revise();
+          result = flipCard.revise(await controlBody(request));
           break;
         // INF-7472: the next of the scene-drift part's cards, over twenty-four crewmates on this computer.
         case "POST scene-drift-card":

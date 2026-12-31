@@ -77,8 +77,8 @@ struct PhoneCardPane: View {
     @State var factsHost: CardWebHost?
     @State var problem: String?
     /// INF-1919, the captain's pick: the thread lives on the card's back, and the card turns over to show it.
-    /// INF-2565: the side, the read count and the face's offer are the stage's, so a revision never turns the card.
-    var side: PhoneCardSide { get { desk.side } nonmutating set { desk.side = newValue } }
+    /// INF-2565: the side, the read count and the face's mark are the session's, so a revision never turns the card.
+    var side: PhoneCardSide { desk.side }
     /// INF-9611: bridges this pane with the deck controller when Swipe to decide is on.
     var deckBridge: PhoneDeckBridge? = nil
     /// The call's voice's reach into the shown card; nil on a card beside it.
@@ -241,7 +241,7 @@ struct PhoneCardPane: View {
     /// What the face draws; a revision that changes it gives the card another one.
     var offer: String { card.faceID }
     /// INF-2565, the captain: "at most we should show an indicator near the "< card" button to show there's an update".
-    var updatedBehind: Bool { showsBack && side.faceOffer != nil && side.faceOffer != offer }
+    var updatedBehind: Bool { showsBack && side.faceChanged(card) }
     var reachable: Bool { session.contact == "in-reach" }
     /// The choices take a press once the body and a merge card's fact strip have both drawn: the strip loads after the
     /// body and moves the choices down as it draws, so a press aimed before then lands above them.
@@ -299,7 +299,7 @@ struct PhoneCardPane: View {
 
     /// INF-2553, the captain's pick: an iPhone on its side has no room for the notice pill, so the words about a change
     /// taken back on this card stay on its own line until its next change, as a refused change's did before.
-    var line: String? { problem ?? side.refused ?? (phoneOnItsSide(verticalSize) ? session.takenBack[card.id] : nil) }
+    var line: String? { problem ?? desk.refused ?? (phoneOnItsSide(verticalSize) ? session.takenBack[card.id] : nil) }
 
     var hasFoot: Bool {
         !card.actions.isEmpty || line != nil || takesReply || factsHost != nil || !messages.isEmpty || mayBringBack
@@ -479,7 +479,7 @@ struct PhoneCardPane: View {
             if let message { session.markThreadRead(card.id, through: message) }
         }
         .onChange(of: showsBack) { _, back in
-            if back { readCount = messages.count; side.faceOffer = offer }
+            if back { readCount = messages.count; side.faceDrew(card) }
             turn(to: back)
         }
         .onChange(of: voice != nil && shown, initial: true) { _, offered in if offered { offerVoice() } }

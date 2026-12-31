@@ -54,7 +54,7 @@ extension PhoneCardPane {
                 host.chosen = true
                 onSent()
             // The home raises the card again with new passes, so the words outlast this pane on its side.
-            case .refused(let words): side.refused = words
+            case .refused(let words): desk.refused = words
             }
         }
     }
@@ -109,7 +109,7 @@ extension PhoneCardPane {
         case .severalLines:
             stepPassword = ""
             problem = nil
-            side.refused = PhoneStepPassword.oneLineWords
+            desk.refused = PhoneStepPassword.oneLineWords
         case .oneLine(let password):
             stepPassword = ""
             stepFocus = false
@@ -120,7 +120,7 @@ extension PhoneCardPane {
                 case .started:
                     host.chosen = true
                     onSent()
-                case .refused(let words): side.refused = words
+                case .refused(let words): desk.refused = words
                 }
             }
         }
@@ -288,7 +288,7 @@ extension PhoneCardPane {
         let activeHost = host
         guard activeHost.beginChange() else { return }
         problem = nil
-        side.refused = nil
+        desk.refused = nil
         Task {
             defer { activeHost.busy = false }
             do { try await operation() } catch { problem = error.localizedDescription }
