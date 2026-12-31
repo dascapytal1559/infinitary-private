@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-whole-run-first",
+      "reason": "Internal: the fork's phone lines start a whole iPhone check before small branch checks, and the fork's own pages say the nightly check starts before the upstream sync. It changes only when the fork's phone app is checked; nothing in the app changes."
+    }
+  ]
+}

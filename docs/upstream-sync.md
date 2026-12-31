@@ -7,7 +7,9 @@ Nothing in a sync pushes to `upstream` or installs `/Applications/Infinitary.app
 ## When it runs
 
 1. Every goodnight run (the captain's Goodnight runbook,
-   part 1) first requests the night's sweep of `main` (`FORK.md`,
+   part 1) first starts the nightly iPhone check,
+   a task of its own,
+   and requests the night's sweep of `main` (`FORK.md`,
    "Where the goodnight checks run"),
    then runs this sync on a normal-priority crewmate,
    before the review read.
@@ -126,13 +128,12 @@ After every sync:
   a red run keeps the sync out of `main`.
   The sync merges on those two passes alone,
   and a sync that is waiting or red holds no other task's merge.
-  Once the sync has merged and `origin`'s `main` holds it,
-  switch `phone-daily.yml` on,
-  start it once on `main`,
-  and switch it off after its last reading (`phone-daily-result.yml`),
-  or once the run ends when it skips the phone parts,
-  since no phone input changed since its last whole pass, and so has no reading;
-  no merge waits for that run.
+  The nightly iPhone check and its TestFlight build are a task of their own,
+  which Goodnight starts on `origin`'s `main` before this sync,
+  or a 3:30 AM Melbourne start does when Goodnight has not (`FORK.md`,
+  "Where the goodnight checks run");
+  the sync neither starts that check nor waits for it,
+  and the next night's checks what the sync brings to the phone.
   Add one review read of the day's merges and every upstream commit touching a fork feature;
   file a ready-to-start fix task for each failure.
 - **A sync that touches phone inputs,
