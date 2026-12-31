@@ -22,6 +22,8 @@ import { pressKey, pressWindowKey } from "./windowKeys";
  */
 
 const CARD = "card-build-changes";
+const SUBJECT = "feat(crew): hold the rings still";
+const NOTE = "Project rings no longer turn.";
 
 function forkBuild() {
   const { resources } = forkCheckout("0.0.1", "0.0.2");
@@ -38,7 +40,7 @@ function forkBuild() {
           id: "fork-orbits",
           kind: "improvement",
           title: "Orbits hold still",
-          body: "Project rings no longer turn.",
+          body: NOTE,
           area: "fork",
           provenance: { origin: "change" },
         },
@@ -47,7 +49,7 @@ function forkBuild() {
     }),
   );
   execFileSync("git", ["-C", repo, "add", "-A"]);
-  execFileSync("git", ["-C", repo, "commit", "-q", "-m", "feat(crew): hold the rings still"]);
+  execFileSync("git", ["-C", repo, "commit", "-q", "-m", SUBJECT]);
 
   const userDataDir = scratchDir("infinitary-fork-build-changes-");
   const db = openDatabase(userDataDir);
@@ -84,14 +86,12 @@ test("+N lists its commits when pointed at, and a press brings every change up a
 
     await page.getByRole("button", { name: /Update available/ }).click();
     await count(notice).hover();
-    await expect(list).toContainText("feat(crew): hold the rings still");
+    await expect(list).toContainText(SUBJECT);
     await count(notice).click();
     await expect.poll(() => shownId(page)).toBe(CARD);
     await expect(notice).toHaveCount(0);
     await expect(list).toHaveCount(0);
-    await expect(
-      shownCardFrame(page).getByText("Project rings no longer turn.").first(),
-    ).toBeVisible();
+    await expect(shownCardFrame(page).getByText(NOTE).first()).toBeVisible();
 
     // From Settings the same press leaves for Home, and the card stays the only one.
     await pressWindowKey(app, ",", ["meta"]);

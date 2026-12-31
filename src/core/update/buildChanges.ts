@@ -237,9 +237,8 @@ export class BuildChanges {
   start(ticker: { register: (name: string, everyMs: number, run: () => void) => unknown }): void {
     const { build } = this.options;
     if (!build) return;
-    void this.takeDownIn(BUILD_CHANGES_CARD_ID, build.commit, "The build with these changes runs");
-    const synced = () =>
-      void this.takeDownIn(UPSTREAM_CHANGES_CARD_ID, MAIN, "A sync brought these changes in");
+    void this.takeDownIn(BUILD_CHANGES_CARD_ID, build.commit, "build-runs");
+    const synced = () => void this.takeDownIn(UPSTREAM_CHANGES_CARD_ID, MAIN, "synced");
     synced();
     ticker.register("upstream-changes-card", EVERY_MS, synced);
   }
