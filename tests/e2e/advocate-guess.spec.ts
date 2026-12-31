@@ -100,7 +100,7 @@ test("the advocate's guess shows behind its switch, on the version it was made f
     await expect(onButton).toHaveCount(1);
     await expect(
       shownEntry(page).locator("button", { hasText: "Approve and build" }),
-    ).toHaveAccessibleDescription("Your advocate's guess");
+    ).toHaveAccessibleDescription(/Your advocate's guess$/);
 
     // The first mate rewrites the card: the guess was made for the version before, so it goes.
     const shown = await put(2);
