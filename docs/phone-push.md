@@ -319,7 +319,9 @@ Every other phone keeps upstream's relay path, though an urgent card, and a secr
   Withdrawals go as for any phone, and name only the cards pushed: an approval's goes once it is answered, ends another way or is seen.
   Since the Home Screen widget is told by each push and withdrawal ("What the widget is told"), a direct phone's widget changes only with those while the app is closed.
 - **Time sensitive.**
-  An urgent card's alert carries `interruption-level: time-sensitive`, which iOS shows through a Focus that lets such notifications through; the fork's app takes the Time Sensitive Notifications capability for it.
+  An urgent card's alert carries `interruption-level: time-sensitive`,
+  which iOS shows through a Focus that lets such notifications through;
+  the fork's app takes the Time Sensitive Notifications capability for it.
   Every other alert, a High card's included, carries `active`, an ordinary notification's level: it plays the default sound, and a Focus or Do Not Disturb holds it silently.
   A phone whose Sleep Focus also turns silent mode off sounds whatever that Focus allows, so Infinitary stays out of its allowed apps.
 - **Apple's answers.**
