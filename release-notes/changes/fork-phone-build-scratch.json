@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-build-scratch",
+      "reason": "Internal: the script that builds the phone app once for a phone check deletes its scratch folder when the build ends, so local builds no longer fill a developer's disk; nothing a person sees in the app changes."
+    }
+  ]
+}

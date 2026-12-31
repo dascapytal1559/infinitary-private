@@ -15,6 +15,7 @@ import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { removeFolder } from "../tests/helpers/removeFolder.ts";
 import { ciModeRefusal } from "./checks-mode.ts";
 import { checkPhoneBundleLoads } from "./phone-bundle-loads.ts";
 import { writePhoneFiles } from "./phone-files.ts";
@@ -155,6 +156,8 @@ async function main() {
   const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
   writePhoneFiles(root, "inherit", { unlessWhole: true });
   const scratch = mkdtempSync(join(process.env.RUNNER_TEMP || tmpdir(), "phone-build-"));
+  // A build leaves about 1.7 GB in it; what is read afterwards, a failed build's log included, is in `--out` and `--evidence`.
+  process.once("exit", () => removeFolder(scratch));
   // As the gate builds: a disposable home, and the Swift packages CI restores or a folder of the build's own.
   const home = join(scratch, "home");
   mkdirSync(home);
@@ -180,6 +183,9 @@ async function main() {
   const building = Date.now();
   const status = await new Promise<number | null>((resolveBuild, reject) => {
     const child = spawn("xcodebuild", phoneBuildArguments(derivedData, packageCache), { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] });
+    // A signal's default ending skips the exit hook and leaves Xcode writing in the folder, so a stop ends Xcode, whose
+    // end then fails the build.
+    for (const signal of ["SIGINT", "SIGTERM"] as const) process.once(signal, () => child.kill(signal));
     const file = createWriteStream(log);
     for (const stream of [child.stdout, child.stderr]) {
       stream.pipe(file, { end: false });

@@ -331,6 +331,7 @@
         "!tests/fork-phone-key.test.ts",
         "!tests/fork-phone-tart.test.ts",
         "!tests/fork-image.test.ts",
+        "!tests/fork-phone-build.test.ts",
         "!src/core/placed/startingApps.integration.test.ts",
         "!src/core/terminalStep/administratorRun.integration.test.ts",
         "!src/core/devices/macDownloadSources.integration.test.ts",
