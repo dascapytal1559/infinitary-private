@@ -34,7 +34,7 @@ import { checkPhoneBundleLoads } from "./phone-bundle-loads.ts";
 import { endPhoneHang, PHONE_COMMAND_BUDGET_MS, PHONE_WRAP_UP_BUDGET_MS, PhoneDeadlinePassed, phoneCommandBudget, phoneCommandEnv, phoneCommandName, phonePartBudget, withinPhoneDeadline } from "./phone-deadlines.ts";
 import { startPhoneGuestObserver } from "./phone-guest-observer.ts";
 import { buildPhoneFaceId, PHONE_BOOT_BUDGET_MS, PHONE_FACE_ID_BUDGET_MS, PHONE_PREWARM_BUDGET_MS, phoneFaceIdStarted, phonePrewarmFinished, phoneSharedCacheFolder, phoneSimulator, phoneSimulatorBooted, phoneSimulatorInEnglish, phoneXcode, quietPhoneSimulatorPosterBoard, removeEmptyPhoneSharedCache } from "./phone-simulator.ts";
-import { devicePartNames, PHONE_APP, PHONE_STORE_TEST, devicePhotos, endPhoneGate, firstPhoneLanes, macTestFilter, packageTestFilter, packageTestsRunning, packageTestsStarted, partHinge, PHONE_DEVICES, PHONE_PARTS, PHONE_SIMULATORS, partOnMac, partPlanEdits, partPlanPath, type PhoneWork, phoneWork, phoneWorkPast, runSideBySide, type PhoneDevice, type PhoneJob, type PhonePassEnd, phonePassName, phoneCasesEnded, phoneSelectedCases, phoneSelectionRunsJourney, phoneTestSelection, phoneTestsStarted, phoneAnimationWaits, phoneExecutionArguments, phoneLimitUses, phoneLanePlan, phonePasses, phoneStopsEarly, PHONE_PART_TIMES, partTimes, runDeviceLanes } from "./phone-test-plan.ts";
+import { devicePartNames, PHONE_APP, PHONE_STORE_TEST, devicePhotos, endPhoneGate, firstPhoneLanes, macTestFilter, packageTestFilter, packageTestsRunning, packageTestsStarted, partHinge, PHONE_DEVICES, PHONE_PARTS, PHONE_SIMULATORS, partOnMac, partPlanEdits, partPlanPath, type PhoneWork, phoneWork, phoneWorkPast, runSideBySide, type PhoneDevice, type PhoneJob, type PhonePassEnd, phonePassName, phoneCasesEnded, phoneSelectedCases, phoneSelectionRunsJourney, phoneTestAllowances, phoneTestSelection, phoneTestsStarted, phoneAnimationWaits, phoneExecutionArguments, phoneLimitUses, phoneLanePlan, phonePasses, phoneStopsEarly, PHONE_PART_TIMES, partTimes, runDeviceLanes } from "./phone-test-plan.ts";
 
 // INF-800: with CI mode on, the phone check runs only through CI (docs/testing.md).
 const refusal = ciModeRefusal("phone");
@@ -818,9 +818,10 @@ const planFor = async (built: string, url: string, owned: string) => {
 // device clean before it and waited for Photos where the part chooses a photo.
 const onePart = async () => {
   const owned = simulator!;
-  // INF-5387 piece 1: XCTest ends a test that hangs while it runs at the part's deadline; the part's xcodebuild has that
+  // INF-5387 piece 1: XCTest ends a test that hangs while it runs by the part's deadline; the part's xcodebuild has that
   // and room to end after it, so a test program that never starts again ends too.
   const partBudget = testBudget(values.part![0]!, values.test);
+  const allowances = phoneTestAllowances(values.part![0]!, partBudget);
   keyboard = await observePhoneKeyboard({ simulator: owned, env, evidence, children });
   const { startPhoneHome } = await runner.import<typeof import("../tests/helpers/phoneHome")>(join(REPO_ROOT, "tests/helpers/phoneHome.ts"));
   await demo.prepare();
@@ -859,7 +860,7 @@ const onePart = async () => {
       sample: async (pid, destination) => { await run("/usr/bin/sample", [String(pid), "3", "1", "-mayDie", "-file", destination]); },
     });
     if (values["guest-observer"] && values.part![0]!.startsWith("cards-")) {
-      const execution = phoneExecutionArguments(false, partBudget / 1000);
+      const execution = phoneExecutionArguments(false, allowances);
       guestObserver = await startPhoneGuestObserver({ owner, env, evidence: join(evidence, "guest-observer"),
         sampleSeconds: Number(execution[execution.indexOf("-maximum-test-execution-time-allowance") + 1]),
       }, children);
@@ -907,7 +908,7 @@ const onePart = async () => {
   const cases = phoneSelectedCases(selection);
   const testsEnded = cases && phoneCasesEnded(cases);
   await finishPhoneCheck(run("xcodebuild", ["-xctestrun", plan, ...destination, ...selection,
-    ...phoneExecutionArguments(GRADES_BUDGETS, partBudget / 1000), "test-without-building"], false, (line) => {
+    ...phoneExecutionArguments(GRADES_BUDGETS, allowances), "test-without-building"], false, (line) => {
       idleStack?.receive(line);
       testsEnded?.receive(line);
       if (guestObserver && phoneGuestJourneyFinished(line, values.part![0]!)) guestObserver.stop();
@@ -955,7 +956,7 @@ const onePart = async () => {
     throw new Error(`The ${values.part![0]} part never started its journey test${values["tool-test"] ? " or an edited tool test it runs" : ""}: XCTest did not find it in the built tests`);
   // INF-19681: only a branch's own request fails here (phone.yml). The release and main's runs hold many changes, so
   // they only name the part. A graded run keeps Xcode's own allowances, not this limit.
-  const near = GRADES_BUDGETS ? [] : nearLimitLines(phoneLimitUses(values.part![0]!, output, partBudget / 1000));
+  const near = GRADES_BUDGETS ? [] : nearLimitLines(phoneLimitUses(values.part![0]!, output, allowances));
   if (near.length && process.env.INFINITARY_PHONE_NEAR_LIMIT === "1") throw new Error(near.join("\n"));
   for (const line of near) console.log(line);
 };

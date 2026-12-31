@@ -56,11 +56,13 @@ import SwiftUI
     private var onCall: @MainActor () -> Bool = { false }
     private let away: @MainActor () -> Bool
 
-    init(session: Session? = nil, standIn: Bool = Output.standIn, away: @escaping @MainActor () -> Bool = CardSound.outOfSight) {
+    /// A test brings `notices` of its own: one posted app-wide would tell every listener in the test app that it left.
+    init(session: Session? = nil, standIn: Bool = Output.standIn, notices: NotificationCenter = .default,
+         away: @escaping @MainActor () -> Bool = CardSound.outOfSight) {
         self.standIn = standIn; self.away = away
         self.session = session ?? (standIn ? .untouched : .phone)
         super.init()
-        NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+        notices.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.pause() }
         }
     }

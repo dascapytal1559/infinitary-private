@@ -54,13 +54,13 @@ import XCTest
     /// "Leaving the app pauses the clip, one still loading too" (docs/ios.md): a call goes on with the phone locked, and its
     /// open sound keeps the app running there, where a clip that came late would be heard.
     func testAClipStillLoadingAsTheAppLeavesWaitsForAPress() async throws {
-        let wav = Self.silence(seconds: 900)
-        let sound = CardSound(session: .init(take: {}, letGo: {}), standIn: true)
+        let wav = Self.silence(seconds: 900), notices = NotificationCenter()
+        let sound = CardSound(session: .init(take: {}, letGo: {}), standIn: true, notices: notices)
         var bytes: CheckedContinuation<(Data, String), Never>?
         sound.play(card: "card-1", payload: .object(["src": .string("app-frame://media/bell.wav"), "caption": .string("Bell")]),
                    onCall: { true }, load: { _ in await withCheckedContinuation { bytes = $0 } })
         try await wait("The clip never asked for its bytes") { bytes != nil }
-        Self.leave()
+        Self.leave(notices)
         bytes?.resume(returning: (wav, "audio/wav"))
         try await wait("The clip never came in") { sound.state != .loading }
         XCTAssertEqual(sound.state, .paused)
@@ -89,8 +89,8 @@ import XCTest
     /// The same rule at a press as the app leaves. With no call on, a start that came after the pause shows as the session
     /// taken again.
     func testAClipPressedAsTheAppLeavesNeverStarts() async throws {
-        let wav = Self.silence(seconds: 900), phone = Phone()
-        let sound = CardSound(session: .init(take: { phone.ask("take") }, letGo: { phone.ask("let go") }), standIn: true)
+        let wav = Self.silence(seconds: 900), phone = Phone(), notices = NotificationCenter()
+        let sound = CardSound(session: .init(take: { phone.ask("take") }, letGo: { phone.ask("let go") }), standIn: true, notices: notices)
         sound.play(card: "card-1", payload: .object(["src": .string("app-frame://media/bell.wav"), "caption": .string("Bell")]),
                    onCall: { false }, load: { _ in (wav, "audio/wav") })
         try await wait("The clip never played") { sound.state == .playing }
@@ -99,7 +99,7 @@ import XCTest
         XCTAssertEqual(phone.taken(), ["take", "let go"])
 
         sound.toggle()
-        Self.leave()
+        Self.leave(notices)
         // Past the start's own turn on the main actor, then whatever it handed the player's queue.
         for _ in 0..<20 { await Task.yield() }
         await Self.settled()
@@ -108,9 +108,9 @@ import XCTest
         sound.stop()
     }
 
-    /// UIKit's own notice that the app left the screen.
-    private static func leave() {
-        NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: UIApplication.shared)
+    /// UIKit's own notice that the app left the screen, told to one clip alone.
+    private static func leave(_ notices: NotificationCenter) {
+        notices.post(name: UIApplication.didEnterBackgroundNotification, object: UIApplication.shared)
     }
 
     /// What the clip asked of the phone's sound session, from the player's own queue, and whether a call is on.

@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { LimitUse } from "./near-limit.ts";
-import { PHONE_DEVICE_START_MS, PHONE_JOB_BUDGET_MS, recordedPartMs } from "./phone-deadlines.ts";
+import { PHONE_DEVICE_START_MS, PHONE_JOB_BUDGET_MS, PHONE_REST_TEST_BUDGET_MS, recordedPartMs } from "./phone-deadlines.ts";
 import type { PhoneHinge } from "./phone-hinge.ts";
 
 // INF-662 piece 1: the phone check builds once and gives each device's tests their own
@@ -288,27 +288,37 @@ export function partIdentifier(part: { test: string } | { suite: string }): stri
 }
 
 /** INF-1083: ordinary XCTest must still stop a stuck test, not wait for the job limit.
- * INF-5387 piece 1: each ordinary test's allowance is its part's deadline (`phonePartBudget`), in whole seconds, so a
+ * INF-5387 piece 1: no ordinary test's allowance passes its part's deadline (`phonePartBudget`), in whole seconds, so a
  * test that hangs while it runs ends with XCTest's own diagnosis; the part's xcodebuild has its own deadline after it.
  * Quiet grading keeps Xcode's original allowances. Neither mode disables its timeouts.
  * INF-2052 (the captain's choice "Also stop Xcode collecting diagnostics after a failed part"): after a failed test
  * Xcode waited 600 seconds for the simulator's diagnostics and timed out with none, in each failed part of run
  * 41196507458; the gate keeps its own failure logs.
  */
-export function phoneExecutionArguments(grades: boolean, allowanceSeconds: number): string[] {
-  const allowance = String(Math.ceil(allowanceSeconds));
+export function phoneExecutionArguments(grades: boolean, { journey, other }: PhoneTestAllowances): string[] {
   return ["-test-timeouts-enabled", "YES", "-collect-test-diagnostics", "never", ...(grades ? [] : [
-    "-default-test-execution-time-allowance", allowance,
-    "-maximum-test-execution-time-allowance", allowance,
+    "-default-test-execution-time-allowance", String(Math.ceil(other)),
+    "-maximum-test-execution-time-allowance", String(Math.ceil(journey)),
   ])];
+}
+
+/** The seconds XCTest gives a part's journey, which asks for the most a run allows (`PhoneJourney.setUp`), and any
+ * other test, which asks for none and gets the default. */
+export type PhoneTestAllowances = { journey: number; other: number };
+
+/** Only the rest part runs many tests, so only there is one test given less than the part. */
+export function phoneTestAllowances(part: string, partBudgetMs: number): PhoneTestAllowances {
+  const journey = partBudgetMs / 1000;
+  return { journey, other: part === "rest" ? Math.min(journey, PHONE_REST_TEST_BUDGET_MS / 1000) : journey };
 }
 
 /** INF-19681: what each case that passed used of its time limit, from xcodebuild's own "Test Case" lines. XCTest rounds
  * an allowance up to whole minutes, so a part's 371 seconds stop its test at 420. */
-export function phoneLimitUses(part: string, output: string, allowanceSeconds: number): LimitUse[] {
-  const limitMs = Math.ceil(allowanceSeconds / 60) * 60_000;
+export function phoneLimitUses(part: string, output: string, allowances: PhoneTestAllowances): LimitUse[] {
+  const limitMs = (test: string) =>
+    Math.ceil((test.startsWith(`${PHONE_JOURNEY.replace("/", ".")} `) ? allowances.journey : allowances.other) / 60) * 60_000;
   return [...output.matchAll(/^Test Case '-\[(\w+\.\w+ \w+)\]' passed \((\d+(?:\.\d+)?) seconds\)/gm)]
-    .map(([, test, seconds]) => ({ test: `${part}, ${test}`, usedMs: Number(seconds) * 1000, limitMs }));
+    .map(([, test, seconds]) => ({ test: `${part}, ${test}`, usedMs: Number(seconds) * 1000, limitMs: limitMs(test!) }));
 }
 
 /** INF-1541 piece 1 (the captain's choice "The test code skips Apple's animation wait and checks each target itself"):
