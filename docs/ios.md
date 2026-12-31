@@ -3323,6 +3323,12 @@ on the Mac),
 and `rest`,
 which runs the character and past choices with the other app-hosted tests and any test no other part names,
 except the tests of the phone check's own tools (`PHONE_TOOL_TESTS`).
+The app-hosted tests share one launch of the app,
+so none posts UIKit's notice that the app left the screen to `NotificationCenter.default`:
+with no notice that it came back,
+SwiftUI draws no text or `Canvas` for the tests after it,
+and their pictures are empty.
+`CardSoundCallTests` posts it to a center of its own, which `CardSound` takes.
 The weak link checks wait out real slow links, outages and silences, about five minutes a device, so they take a part of their own rather than doubling the rest part, and a change to the other app-hosted tests does not repeat them (INF-2989).
 They drive no screen, so the part runs on the Mac itself beside the simulated devices, on the real timers (INF-4326): the class is the phone package's own `PhoneWeakLinkTests` test target, which a plain `swift test` of the package skips, and the gate's child for the part (`--mac`) starts its own disposable home and runs that target with `swift test` from the build the package tests made.
 The test phone's identity (`ScratchPhone`, in the package's `PhoneTestIdentity` target, which the package's own tests also use for a phone session) is a throwaway key and certificate made once for the process and read with `kSecImportToMemoryOnly`, so it is kept in memory and never in the Mac's keychain.
@@ -3453,7 +3459,12 @@ so a wait read once a second still counts the whole pause and ends near its budg
 and prints its budget and cap when its condition never held.
 The phone launcher starts the Node load clock for its failure timers too, and the disposable control server keeps idle connections for a finite capped interval so a queued POST survives a frozen home.
 A graded run keeps each original wall-clock budget, and the launcher writes that reading into every test target's own test plan.
-XCTest timeouts are enabled in both modes: an ordinary test's default and maximum allowance is its part's deadline (`phonePartBudget`, below), while graded tests use Xcode's own allowances.
+XCTest timeouts are enabled in both modes: an ordinary test's maximum allowance is its part's deadline (`phonePartBudget`, below), while graded tests use Xcode's own allowances.
+A journey asks for that maximum (`PhoneJourney.setUp`), and any other test has the default, which is the same except in the rest part (`phoneTestAllowances`).
+There it is `PHONE_REST_TEST_BUDGET_MS`,
+three minutes for tests of at most 42 seconds,
+so XCTest ends a stuck app-hosted test,
+starts the app again and runs the tests after it inside the gate's 30 minutes.
 `PhoneWaitsTests` observes a real delayed file across a stalled reader,
 fails a missing file,
 ends a wait read once a second near its budget,

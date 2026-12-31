@@ -13,6 +13,13 @@ import XCTest
     /// ended it first. PHONE_DISPLAY_REQUEST_BUDGET_MS in tests/helpers/phoneKeyboard.ts mirrors it.
     let displayBudget: TimeInterval = 600
 
+    /// Longer than any part's deadline, which is the most the gate lets a test have, so a journey may use its whole part.
+    /// A test that asks for nothing gets the gate's default, which in the rest part is shorter (`phoneTestAllowances`). A
+    /// graded run names no most, and keeps Xcode's own ten minutes.
+    override func setUp() async throws {
+        if !gradesBudgets { executionTimeAllowance = 60 * 60 }
+    }
+
     func home(_ command: String, method: String = "POST", body: String? = nil, budget: TimeInterval = 60) async throws -> [String: Any] {
         var request = URLRequest(url: URL(string: control + "/" + command)!, timeoutInterval: budget)
         request.httpMethod = method
