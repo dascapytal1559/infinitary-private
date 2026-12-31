@@ -22,8 +22,10 @@ const STILL_SCALE = 2;
 const STILL_WAIT_MS = 1_000;
 /** How long after a still the browser may yet send the pointer by the page as the still drew it: 25 ms at most where it was measured, on busy Macs too. */
 const STRAYS_MS = 500;
-/** How long a still keeps the page's stream stopped. Longer than an input waits: a stream started beside a slow still would catch it. */
-const STREAM_HELD_MS = 5_000;
+/** How long a still keeps the page's stream stopped. Longer than an input waits (`STILL_WAIT_MS`): a stream started beside a slow still would catch it. */
+const STILL_HELD_MS = 5_000;
+/** When a still the browser never answered is given up. A page busy with its own script answers once it is done, and asking again before that would only queue there. */
+const STILL_LOST_MS = 60_000;
 
 /**
  * Waits until no still runs, but not long: a page stopped on a dialog may
@@ -123,25 +125,16 @@ export function inputsBesideStill(send: SessionSend, state: ProtocolState): Sess
   };
 }
 
-/** Waits for what `run` asks of the browser, and refuses once a call of what it adds to `ends`: the browser never answers it then. */
-export async function endedBy<T>(
-  ends: Set<() => void>,
-  reason: string,
-  run: () => Promise<T>,
-): Promise<T> {
-  let end = (): void => undefined;
-  const ended = new Promise<never>((_resolve, reject) => {
-    end = () => reject(new Error(reason));
-  });
-  ends.add(end);
-  try {
-    return await Promise.race([run(), ended]);
-  } finally {
-    ends.delete(end);
-  }
-}
-
-/** The visible page at two pixels per point, or nothing when the page changed its size meanwhile. */
+/**
+ * The visible page at two pixels per point, or nothing when the page changed
+ * its size or its document meanwhile, or never answered. Rejects when the
+ * browser refuses it on a page that stayed. One the browser was taking as the
+ * page's document was replaced is mostly never answered or refused, and now
+ * and then answered after all. Chrome 159 left 54 of 144 asked for beside a
+ * navigation unanswered and refused 64, the earliest 0.7 ms before the page
+ * heard of the new document. So a new document ends the still at once, and one
+ * heard of just after a refusal still counts.
+ */
 export async function takeStill(
   send: ProtocolSend,
   state: ProtocolState,
@@ -156,74 +149,103 @@ export async function takeStill(
   while (state.besideStill.size > 0) await Promise.all(state.besideStill);
   if (state.still) return undefined;
   let done = (): void => undefined;
-  state.still = new Promise((resolve) => {
+  const still = new Promise<void>((resolve) => {
     done = resolve;
   });
+  state.still = still;
   // For an input that stopped waiting for this still while it ran on.
   state.strayUntil = Date.now() + STILL_WAIT_MS + STRAYS_MS;
   const size = state.size;
   // The stream would catch the page drawn at the still's scale, and nothing on
   // that frame tells: the browser gives it the size the page has once the frame
-  // reaches it, by then often the page's own. A page stopped on a dialog may
-  // never finish its still, so its watchers get the stream back in time.
+  // reaches it, by then often the page's own.
   state.streamHeld = true;
-  const release = setTimeout(() => {
+  const letGo = (): void => {
+    clearTimeout(held);
+    if (state.still !== still) return;
+    state.still = undefined;
     state.streamHeld = false;
+    done();
+  };
+  // A busy page may take long to answer, so its watchers get the stream back in time.
+  const held = setTimeout(() => {
+    letGo();
     void after.restream().catch(() => undefined);
-  }, STREAM_HELD_MS);
-  if (state.watcher) await send("Page.stopScreencast").catch(() => undefined);
-  // Chrome 159 never answers a screenshot of a page that opens another
-  // document meanwhile, and one unanswered would keep every later still away.
-  const ofThisDocument = <T>(run: () => Promise<T>): Promise<T> =>
-    // i18n-exempt: a refusal the picture's sender drops unread
-    endedBy(state.stillPictures, "opened another document", run);
-  let answered = false;
-  try {
+  }, STILL_HELD_MS);
+  const layOut = () => after.layOut().catch(() => undefined);
+
+  let lost = false;
+  let lose = (): void => undefined;
+  const losing = new Promise<undefined>((resolve) => {
+    lose = () => {
+      lost = true;
+      // The browser gives the new document the lost still's scale. It takes
+      // commands in order, so nothing waits here for a page that may not answer.
+      void layOut();
+      resolve(undefined);
+    };
+  });
+  state.renewed = lose;
+  const giveUp = setTimeout(lose, STILL_LOST_MS);
+  const shoot = async (): Promise<string | undefined> => {
+    if (state.watcher) await send("Page.stopScreencast").catch(() => undefined);
     const { cssVisualViewport: view } = await send<{
       cssVisualViewport: { pageX: number; pageY: number };
     }>("Page.getLayoutMetrics");
-    const { data } = await ofThisDocument(() =>
-      send<{ data: string }>("Page.captureScreenshot", {
-        format: "jpeg",
-        quality: WATCH_QUALITY,
-        clip: {
-          x: view.pageX,
-          y: view.pageY,
-          width: size.width,
-          height: size.height,
-          scale: STILL_SCALE,
-        },
-      }),
-    );
-    answered = true;
-    return state.size === size ? data : undefined;
-  } finally {
-    // One that stopped waiting for this still ran beside it. A resize was
-    // undone as the still ended; a picture may leave the page at the still's scale,
-    // and so may a screenshot never answered, which puts no layout back.
-    const beside = state.besideStill.size > 0;
-    if (beside) await Promise.all(state.besideStill);
-    if (beside || !answered || state.size !== size) await after.layOut().catch(() => undefined);
-    // Until the page is drawn at its own scale again, a stream's first frame
-    // is one scaled down from the still.
-    await ofThisDocument(after.drawn).catch(() => undefined);
+    // One asked for now would draw the new document at the still's scale, with nothing waiting for it.
+    if (lost) return undefined;
+    const { data } = await send<{ data: string }>("Page.captureScreenshot", {
+      format: "jpeg",
+      quality: WATCH_QUALITY,
+      clip: {
+        x: view.pageX,
+        y: view.pageY,
+        width: size.width,
+        height: size.height,
+        scale: STILL_SCALE,
+      },
+    });
+    return data;
+  };
+  const shot = shoot();
+  const data = await Promise.race([shot, losing]).catch(() => undefined);
+  try {
+    const beside = [...state.besideStill];
+    const settle = async (): Promise<void> => {
+      // One that stopped waiting for this still ran beside it. A resize was
+      // undone as the still ended; a picture may leave the page at the still's scale.
+      await Promise.all(beside);
+      if (beside.length > 0 || state.size !== size) await layOut();
+      // Until the page is drawn at its own scale again, a stream's first frame
+      // is one scaled down from the still.
+      await after.drawn();
+    };
+    if (!lost) await Promise.race([settle(), losing]);
+    clearTimeout(giveUp);
+    if (lost) {
+      // What ran beside the still, or an answer after all, puts back the layout
+      // it found. Each on its own: the lost still itself may never end.
+      for (const one of [shot, ...beside]) void one.then(layOut, layOut);
+    }
     // The page drew its frames, and the browser may put them together later.
     state.strayUntil = Date.now() + STRAYS_MS;
-    state.still = undefined;
-    done();
-    clearTimeout(release);
-    state.streamHeld = false;
+    letGo();
     // What the page drew meanwhile reached no stream, and a page that rests
     // again draws no other frame. The still is answered only after the stream's
     // next picture, so whoever pairs the two sees a page that changed around
-    // it, such as one just loaded.
+    // it, such as one just loaded, which may take longer to draw its first.
     await new Promise<void>((resolve) => {
-      const timer = setTimeout(resolve, STILL_WAIT_MS);
+      const timer = setTimeout(resolve, lost ? STILL_HELD_MS : STILL_WAIT_MS);
       const shown = (): void => {
         clearTimeout(timer);
         resolve();
       };
       void after.restream(shown).catch(shown);
     });
+  } finally {
+    if (state.renewed === lose) state.renewed = undefined;
   }
+  // It has ended by now, and a refusal is the caller's to know.
+  if (!lost) await shot;
+  return state.size === size ? data : undefined;
 }

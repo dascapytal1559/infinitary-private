@@ -111,7 +111,7 @@ describe("task record chrome", () => {
     expect(marked(idle, "data-task-mark")?.attribs?.["data-task-mark"]).toBe("idle");
     expect(textOf(marked(idle, "data-record-status-reason"))).toBe("Waiting for checks");
     // INF-1395's approved plan, part stage-marks-app: the pill names the stage before the status.
-    expect(textOf(marked(idle, "data-record-status"))).toBe("Build · Idle");
+    expect(textOf(marked(idle, "data-record-status"))).toBe("Build\u2003Idle");
     const waiting = rendered({
       pillTone: "accent",
       reading: {

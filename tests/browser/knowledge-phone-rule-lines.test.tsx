@@ -121,9 +121,9 @@ test("each rule on the phone's page reads its title, who reads it, where it was 
   const host = mountPhonePage();
   await expect.poll(() => lines(host).length).toBe(4);
   expect(lines(host)).toEqual([
-    ["Keep secrets in Secrets", "Everywhere · Card"],
-    ["Approve each Harbor release", "harbor · Message · gemini-4-neon"],
-    ["Write every card in plain words, with no technical terms.", "First mate only · Earlier"],
-    ["Run dock's journeys before merging", "dock · Crewmate report · INF-212"],
+    ["Keep secrets in Secrets", "Everywhere\u2003Card"],
+    ["Approve each Harbor release", "harbor\u2003Message\u2003gemini-4-neon"],
+    ["Write every card in plain words, with no technical terms.", "First mate only\u2003Earlier"],
+    ["Run dock's journeys before merging", "dock\u2003Crewmate report\u2003INF-212"],
   ]);
 });

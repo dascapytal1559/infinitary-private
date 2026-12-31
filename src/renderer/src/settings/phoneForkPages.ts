@@ -1,3 +1,4 @@
+import { FACT_GAP } from "@shared/factGap";
 import type { ForkFeatureArea } from "@shared/forkFeatures";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -73,7 +74,7 @@ function programsStatus({ view, home, now, reading, away, askFailedAt }: Program
   const at = view.reading ? view.reading.read_at * 1000 : null;
   const age = at === null ? null : m.settingsProgramsLastRead({ age: ageWords(at, now) });
   if (away)
-    return [m.taskStatusComputerOutOfReach({ computer: home }), age].filter(Boolean).join(" · ");
+    return [m.taskStatusComputerOutOfReach({ computer: home }), age].filter(Boolean).join(FACT_GAP);
   const failedAt = Math.max(view.failedAt ?? 0, askFailedAt ?? 0);
   const newer = reading
     ? m.settingsProgramsReading()
@@ -128,7 +129,7 @@ export function programsPage(input: ProgramsInput): PhonePrograms {
       list.to_look_at > 0
         ? m.settingsProgramsToLookAtCount({ count: list.to_look_at })
         : m.settingsProgramsNothingToLookAt(),
-    ].join(" · "),
+    ].join(FACT_GAP),
     find: m.settingsProgramsFind({ count: list.count }),
     groups: shown.map((group) => ({ ...group, count: formatNumber(group.rows.length) })),
     ...(shown.length > 0
@@ -201,7 +202,7 @@ export function programPage(input: { view: ProgramsView; id: string }): {
           list.computers.find((one) => one.id === program.computer)?.name,
         ]
           .filter(Boolean)
-          .join(" · "),
+          .join(FACT_GAP),
       ),
       reasons: program.problems.map(capitalized),
       facts: facts.flatMap(([term, value, more]) => (value ? [{ term, value, ...more }] : [])),

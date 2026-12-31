@@ -1,3 +1,4 @@
+import { FACT_GAP } from "./factGap";
 import * as m from "./i18n/messages.generated.ts";
 import type { TaskView } from "./tasks";
 
@@ -60,5 +61,5 @@ const stageWords: Record<TaskStage, () => string> = {
 /** A record pill's words: the stage, then the status, said once where both are one word. */
 export function taskPillWords({ stage, word }: { stage: TaskStage; word: string }): string {
   const named = stageWords[stage]();
-  return named === word ? word : `${named} · ${word}`;
+  return named === word ? word : `${named}${FACT_GAP}${word}`;
 }

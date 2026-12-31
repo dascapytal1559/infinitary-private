@@ -160,9 +160,7 @@ describe("CardList kind chips and levels", () => {
     const rows = html.split("data-list-row-id=").slice(1);
     const read = (row: string) => {
       const [, chip, words] =
-        row.match(
-          /text-transform:uppercase;color:(var\([^)]*\))[^>]*><span[^>]*><\/span>([^<]*)</,
-        ) ?? [];
+        row.match(/font-weight:500;color:(var\([^)]*\))[^>]*><span[^>]*><\/span>([^<]*)</) ?? [];
       const mark = row.match(/<span[^>]*data-card-level.*?<\/svg>/)?.[0] ?? "";
       const [, name] = mark.match(/aria-label="([^"]*)"/) ?? [];
       const [, color] = mark.match(/color:(var\([^)]*\))/) ?? [];

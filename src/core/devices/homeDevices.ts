@@ -53,6 +53,7 @@ import type { AppPaths } from "../paths";
 import { ComputerLoads, placedPriorities, placedRebuilds } from "../placed/computerLoads";
 import { ComputerResourceFeed, crewAtWork } from "../placed/computerResourceFeed";
 import { ComputerResources } from "../placed/computerResources";
+import { guardsCrewPrograms } from "../placed/crewPrograms";
 import { startCrewWatch } from "../placed/crewWatch";
 import { diskPausesAt } from "../placed/diskPauses";
 import type { DiskComputerSample } from "../placed/diskWarning";
@@ -279,7 +280,7 @@ export async function startHomeDevices(options: {
   /** Each project's batch line, which says whose approved change waits for a rebuild (`owesRebuild`). */
   repos: Pick<RepoRegistry, "get" | "onBatch">;
   /** The crewmates' shells this Mac started, by process group (`shellGroupsOf`). */
-  shellGroups: Pick<ShellGroups, "of">;
+  shellGroups: Pick<ShellGroups, "of" | "follow">;
   emit: CoreEventSink;
   /** Handed every view the shared resource feed publishes, for the week of readings it keeps (`ComputerReadings`). */
   readings?: (view: ComputerResourcesView) => void;
@@ -385,6 +386,7 @@ export async function startHomeDevices(options: {
     owners: { shells: (group) => options.shellGroups.of(group) },
     ...(options.step ? { step: options.step } : {}),
   });
+  guardsCrewPrograms({ shellGroups: options.shellGroups, loadLine });
   const localResources = new ResourceSampler({
     ...(host.someoneUsing ? { someoneUsing: host.someoneUsing } : {}),
     ...(host.resourceMemory

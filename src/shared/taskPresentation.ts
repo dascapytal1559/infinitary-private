@@ -1,4 +1,5 @@
 import { answerWaitWords } from "./cardLeave.ts";
+import { FACT_GAP } from "./factGap.ts";
 import { heldStep, putOffStep } from "./heldStep.ts";
 import { formatDate, formatTime } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
@@ -74,6 +75,7 @@ export type TaskStatusInput = Pick<
       | "queueWait"
       | "backlogSince"
       | "backlogStop"
+      | "savedPlan"
       | "answerNoteId"
       | "answerSince"
       | "minimizedCardId"
@@ -275,11 +277,13 @@ function statusSaidOf(task: TaskStatusInput, now: number): StatusSaid {
   if (task.status === "active" && task.backlogSince !== undefined) {
     // A stop its crew declared names who stopped it and why (#357).
     const stop = task.backlogStop;
-    const reason = !stop
-      ? m.taskStatusStartedInBacklog()
-      : stop.by === "review"
-        ? m.taskStatusStoppedByReview({ review: stop.review ?? "", why: stop.why })
-        : m.taskStatusStoppedByCrewmate({ why: stop.why });
+    const reason = task.savedPlan
+      ? m.taskStatusSavedPlan()
+      : !stop
+        ? m.taskStatusStartedInBacklog()
+        : stop.by === "review"
+          ? m.taskStatusStoppedByReview({ review: stop.review ?? "", why: stop.why })
+          : m.taskStatusStoppedByCrewmate({ why: stop.why });
     return { ...reading("backlog", reason), since: task.backlogSince };
   }
   if (task.startNotice && (task.status === "open" || task.status === "active")) {
@@ -396,7 +400,7 @@ export function waitRecordedTime(at: number, now: number): string {
 }
 
 export function taskStatusLabel(reading: TaskStatusReading): string {
-  return reading.reason ? `${reading.word} · ${reading.reason}` : reading.word;
+  return reading.reason ? `${reading.word}${FACT_GAP}${reading.reason}` : reading.word;
 }
 
 /**

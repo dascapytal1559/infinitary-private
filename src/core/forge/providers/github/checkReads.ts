@@ -251,6 +251,12 @@ export class GitHubChecks {
       }),
     ];
     read.push(...jobless(scoped, runs.items));
+    // The checks no workflow owns, before the rows below that stand for one not reported yet.
+    const unowned = change.batch
+      ? read.flatMap(({ name, state, workflow }) =>
+          workflow === undefined ? [{ name, state }] : [],
+        )
+      : undefined;
     if (change.number !== undefined && change.base)
       read.push(
         ...(await this.unreported(
@@ -294,6 +300,7 @@ export class GitHubChecks {
           ? await this.withAwaitedRuns(read, scoped, head, firstRead)
           : read,
       ...(problem ? { problem } : {}),
+      ...(unowned ? { jobs: unowned } : {}),
       complete,
     };
   }
@@ -916,14 +923,40 @@ export class GitHubChecks {
   }
 
   /**
+   * What a base branch asks of the checks of the pull requests into it, as
+   * `requiredNames` and `unreported` use it: it changes a reading while the
+   * pull request and its checks stay as they were.
+   */
+  async asksOf(base: string): Promise<unknown> {
+    const rules = await readBranchCheckRules(this.options.repoPath, base, this.options.pages);
+    return [rules, (await this.protectionOf(base)) ?? null];
+  }
+
+  /**
+   * The checks a branch's protection requires. GitHub keeps naming the checks
+   * of a protection it does not enforce, such as one a private repository's
+   * plan no longer covers, and answers `protected: false`; it refuses no merge
+   * for those, so they are left out. An answer that does not say counts as
+   * enforced.
+   */
+  private protectionOf(base: string) {
+    return this.known<{
+      protected?: boolean;
+      protection?: { required_status_checks?: { contexts?: string[] } };
+    }>(`branches/${base.split("/").map(encodeURIComponent).join("/")}`).then(
+      (branch) =>
+        branch &&
+        (branch.protected === false
+          ? []
+          : (branch.protection?.required_status_checks?.contexts ?? [])),
+    );
+  }
+
+  /**
    * The checks the branch a pull request goes into requires, by name, from its
    * rule sets and its branch protection, or undefined where GitHub does not
    * say. The branch itself names what its protection requires to anyone who
    * can read it; the protection's own address answers only an administrator.
-   * GitHub keeps naming the checks of a protection it does not enforce, such as
-   * one a private repository's plan no longer covers, and answers
-   * `protected: false`; it refuses no merge for those, so they are left out.
-   * An answer that does not say counts as enforced.
    * A change that names no base, as a batch's does, has it read from the pull
    * request.
    */
@@ -936,14 +969,10 @@ export class GitHubChecks {
       change.base ??
       (await this.known<{ base?: { ref?: string } }>(`pulls/${change.number}`))?.base?.ref;
     if (!base) return undefined;
-    const branch = await this.known<{
-      protected?: boolean;
-      protection?: { required_status_checks?: { contexts?: string[] } };
-    }>(`branches/${base.split("/").map(encodeURIComponent).join("/")}`);
-    if (!branch) return undefined;
+    const protection = await this.protectionOf(base);
+    if (!protection) return undefined;
     const { required } = await rulesOf(base);
-    if (branch.protected === false) return required;
-    return [...required, ...(branch.protection?.required_status_checks?.contexts ?? [])];
+    return [...required, ...protection];
   }
 
   /** One read of the repository's, or undefined where GitHub knows no such thing or refuses it. */

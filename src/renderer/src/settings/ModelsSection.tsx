@@ -1,6 +1,7 @@
 import type { CrewSpeed } from "@shared/crewSpeed";
 import type { DecisionModelId, DecisionsSettings, DecisionsView } from "@shared/decisions";
 import type { DecisionUseRequest } from "@shared/decisionUses";
+import { FACT_GAP } from "@shared/factGap";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { levelWordInSentence } from "@shared/levelWords";
@@ -169,7 +170,7 @@ export function ModelsSection({
     ? m.settingsModelsSummaryExceptions({ count: formatNumber(exceptions.length) })
     : "";
   const summary = slots?.usingDefaults
-    ? [MODELS_WORDS.startingLevelsSummary, excepted].filter(Boolean).join(" · ")
+    ? [MODELS_WORDS.startingLevelsSummary, excepted].filter(Boolean).join(FACT_GAP)
     : [
         ...SLOTS.map((slot) =>
           inLevel(slot) > 0 ? `${levelWordInSentence(slot)} ${inLevel(slot)}` : "",
@@ -182,7 +183,7 @@ export function ModelsSection({
         newCount ? m.settingsModelsSummaryNew({ count: String(newCount) }) : "",
       ]
         .filter(Boolean)
-        .join(" · ");
+        .join(FACT_GAP);
 
   const board = (
     <section aria-label={m.settingsModelsHeading()} className="fm-subs-disclose">
@@ -198,8 +199,8 @@ export function ModelsSection({
         </span>
         <span
           style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: "var(--text-xs)",
+            fontFamily: "var(--font-ui)",
+            fontSize: "var(--text-sm)",
             color: "var(--fg-3)",
             minWidth: 0,
             overflowWrap: "anywhere",
@@ -223,8 +224,8 @@ export function ModelsSection({
           data-models-saving=""
           style={{
             margin: 0,
-            fontFamily: "var(--font-mono)",
-            fontSize: "var(--text-xs)",
+            fontFamily: "var(--font-ui)",
+            fontSize: "var(--text-sm)",
             color: "var(--fg-2)",
           }}
         >

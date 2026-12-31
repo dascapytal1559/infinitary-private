@@ -11,7 +11,7 @@
   "viewHomeRestartButton": "Auf neuesten Stand neu starten",
   "viewHomeRestartCancelled": "Neustart abgebrochen. An {name} wurde nichts geändert.",
   "viewHomeRestartClosed": "Infinitary wurde geschlossen, bevor es auf {commit} neu starten konnte, daher wurde nichts installiert.",
-  "viewHomeRestartCommits": "Läuft: {running} · main {main}",
+  "viewHomeRestartCommits": "Läuft: {running}\u2003main {main}",
   "viewHomeRestartConfirmAway": "Du kannst dieses Gerät weglegen. Läuft nach {minutes} Minuten noch Arbeit, wird nichts installiert und der Grund steht hier.",
   "viewHomeRestartConfirmBuilds": "{name} baut ihn zuerst, was einige Minuten dauert, und arbeitet währenddessen weiter.",
   "viewHomeRestartConfirmBuilt": "Er ist bereits gebaut.",

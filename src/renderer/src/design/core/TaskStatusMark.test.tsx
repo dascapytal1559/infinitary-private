@@ -91,10 +91,10 @@ describe("the shared task mark", () => {
     const turn = mark("turn", "running");
     expect(checks).toContain('data-task-mark="working"');
     expect(checks).toContain('data-task-wait="checks"');
-    expect(checks).toContain('aria-label="Working · Waiting for checks"');
+    expect(checks).toContain('aria-label="Working\u2003Waiting for checks"');
     expect(job).toContain('data-task-mark="working"');
     expect(job).toContain('data-task-wait="job"');
-    expect(job).toContain('aria-label="Working · Background work continues"');
+    expect(job).toContain('aria-label="Working\u2003Background work continues"');
     expect(turn).toContain('data-task-mark="working"');
     expect(turn).toContain('aria-label="Working"');
     expect(turn).not.toContain("data-task-wait");
@@ -136,7 +136,7 @@ it("shows a pending batch at its stage and names it instead of the checks", () =
   });
   const rendered = renderToStaticMarkup(<TaskStatusMark reading={reading} />);
   expect(rendered).toContain('data-task-wait="batch"');
-  expect(rendered).toContain('aria-label="Working · Waiting for the batch check"');
+  expect(rendered).toContain('aria-label="Working\u2003Waiting for the batch check"');
   expect(rendered).toContain("color:var(--fg-2)");
   expect(rendered).not.toContain("stroke-dasharray");
 });
@@ -190,37 +190,37 @@ describe("the mark drawn as the task's stage", () => {
       "a background job in the working color",
       { workPosture: { state: "active", reason: "job" } },
       "var(--warn)",
-      "Working · Background work continues",
+      "Working\u2003Background work continues",
     ],
     [
       "a wait on checks in grey",
       { workPosture: { state: "active", reason: "checks" } },
       "var(--fg-2)",
-      "Working · Waiting for checks",
+      "Working\u2003Waiting for checks",
     ],
     [
       "a wait on a batch in grey",
       { workPosture: { state: "active", reason: "checks", batch: "in-batch" } },
       "var(--fg-2)",
-      "Working · Waiting for the batch check",
+      "Working\u2003Waiting for the batch check",
     ],
     [
       "an interrupted turn in grey",
       { activity: "interrupted" },
       "var(--fg-2)",
-      "Interrupted · Work was interrupted",
+      "Interrupted\u2003Work was interrupted",
     ],
     [
       "a card put aside in the accent",
       { waitingCardId: "c", minimizedCardId: "c" },
       "var(--accent)",
-      "Waiting on you · A decision card is ready",
+      "Waiting on you\u2003A decision card is ready",
     ],
     [
       "the backlog in the quiet grey",
       { status: "open", activity: null },
       "var(--fg-3)",
-      "In backlog · Starts when you press Start",
+      "In backlog\u2003Starts when you press Start",
     ],
   ])("draws %s, with no ring outside", (_, row, color, name) => {
     const mark = draw(row);

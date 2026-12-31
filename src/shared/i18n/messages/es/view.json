@@ -11,7 +11,7 @@
   "viewHomeRestartButton": "Reiniciar a lo último",
   "viewHomeRestartCancelled": "Reinicio cancelado. No se cambió nada en {name}.",
   "viewHomeRestartClosed": "Infinitary se cerró antes de poder reiniciar a {commit}, así que no se instaló nada.",
-  "viewHomeRestartCommits": "En ejecución {running} · main {main}",
+  "viewHomeRestartCommits": "En ejecución {running}\u2003main {main}",
   "viewHomeRestartConfirmAway": "Puedes dejar este dispositivo. Si tras {minutes} minutos aún hay trabajo en curso, no se instala nada y el motivo aparece aquí.",
   "viewHomeRestartConfirmBuilds": "{name} la compila primero, lo que tarda varios minutos, y sigue trabajando mientras tanto.",
   "viewHomeRestartConfirmBuilt": "Ya está compilada.",

@@ -98,7 +98,7 @@ extension PhoneJourney {
     /// Not now asks nothing, Cancel restart lets it go, and what the computer answers after its restart says how it ended.
     /// This phone only reads from its older test home here, which is when the way out matters most.
     func restartToLatest() async throws {
-        let commits = "Running 52f3d14 · main 8e7c3ae"
+        let commits = "Running 52f3d14\u{2003}main 8e7c3ae"
         _ = try await home("home-update", body: restartFixture())
         computerDetails(repeatDiscarded: false)
         let status = app.staticTexts["home-update-status"], ended = app.staticTexts["home-restart-ended"]

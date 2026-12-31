@@ -88,6 +88,7 @@
     "other": "يواصل {project} قراءة {count} توجيه، لكن لم يعد يسري هناك أي إذن فيها."
   },
   "projectsHost": "مستضيف المشروع",
+  "projectsLeftCopyStays": "نسخة العمل التي تركتها هذه المهمة في {copy} تابعة لمستودع آخر، وتعذّر حفظها وإزالتها أولًا، لذلك لم تبدأ المهمة: {error}",
   "projectsMoveAfterNew": "مشروع مستقل ({key})",
   "projectsMoveAfterRevive": "مشروعه المستقل مجددًا ({key})",
   "projectsMoveApply": "تطبيق النقل",
@@ -244,7 +245,7 @@
   "projectsSetupWorkLead": "يضيف «ابدأ» {name} إلى مشاريعك، ويبدأ أحد أفراد الطاقم العمل. لن يتغير شيء حتى تنقر على «ابدأ».",
   "projectsSetupWorkLeadInto": "يضيف «ابدأ» المستودع {name} إلى {project} (المفتاح {key})، ويبدأ أحد أفراد الطاقم العمل. لن يتغير شيء حتى تنقر على «ابدأ».",
   "projectsSetupWorkStart": "ابدأ",
-  "projectsSetupWorkSuggested": "الإعدادات المقترحة · {delivery} · {autonomy} · {care}",
+  "projectsSetupWorkSuggested": "الإعدادات المقترحة\u2003{delivery}\u2003{autonomy}\u2003{care}",
   "projectsSetupWorkTitleClone": "{work} في نسخة مستنسخة من {name}؟",
   "projectsSetupWorkTitleFolder": "{work} في {name}؟",
   "projectsSetupWorkTitleNew": "{work} في مشروع جديد؟",

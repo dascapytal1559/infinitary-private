@@ -547,6 +547,7 @@ function PasteBack({
             mono
             type="password"
             value={typed}
+            wordHint
             placeholder={
               asked === "key"
                 ? m.settingsDevicesSignInsPasteYourKey()

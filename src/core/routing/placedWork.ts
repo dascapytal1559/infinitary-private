@@ -100,6 +100,25 @@ function taskPoints(provider: string, window: QuotaWindowView, model: string | u
     : TASK_POINTS.claude.fable;
 }
 
+/**
+ * Each task's newest route, found once per task before any row is read. Asking
+ * for the newest again at every route of a task costs the square of that
+ * task's routes: one task routed 6,800 times made the read take seconds, long
+ * enough that what each computer had said was too old to place work by.
+ */
+// i18n-exempt: SQL, never shown to a person
+const NEWEST_ROUTES = `(SELECT MAX(id) AS id FROM decisions WHERE kind = 'routing' GROUP BY task_id) newest
+      CROSS JOIN decisions d ON d.id = newest.id
+      JOIN tasks t ON t.id = d.task_id`;
+
+/** Every open task's newest route onto a model, while the task runs or where that route came after a time. */
+// i18n-exempt: SQL, never shown to a person
+export const ACTIVE_WORK_SQL = `SELECT t.id, x.account_id AS account, json_extract(d.facts_json, '$.accountId') AS routed,
+      d.provider, d.model, d.at, t.activity IN ('starting', 'running') AS running
+      FROM ${NEWEST_ROUTES}
+      LEFT JOIN task_execution x ON x.task_id = t.id
+      WHERE t.closed_at IS NULL AND d.model IS NOT NULL AND (t.activity IN ('starting', 'running') OR d.at > ?)`;
+
 /** Whether a task on `model` draws on `window`: a model's own window counts only its model's tasks. */
 function drawsOn(provider: string, window: QuotaWindowView, model: string): boolean {
   const { scoped } = classifyProviderWindows(provider, [window]);
@@ -129,15 +148,7 @@ export class PlacedWorkScores {
     const measured = readings.flatMap((row) => routingRow(row, now)?.measuredAt ?? []);
     // Undated readings count running tasks alone: nothing says what was placed since.
     const oldest = measured.length > 0 ? Math.min(...measured) : Number.MAX_SAFE_INTEGER;
-    const work = prepared(
-      this.db,
-      `SELECT t.id, x.account_id AS account, json_extract(d.facts_json, '$.accountId') AS routed,
-      d.provider, d.model, d.at, t.activity IN ('starting', 'running') AS running
-      FROM tasks t JOIN decisions d
-        ON d.id = (SELECT MAX(n.id) FROM decisions n WHERE n.task_id = t.id AND n.kind = 'routing')
-      LEFT JOIN task_execution x ON x.task_id = t.id
-      WHERE t.closed_at IS NULL AND d.model IS NOT NULL AND (t.activity IN ('starting', 'running') OR d.at > ?)`,
-    ).all(oldest) as ActiveTask[];
+    const work = prepared(this.db, ACTIVE_WORK_SQL).all(oldest) as ActiveTask[];
     return { work, readings };
   }
 

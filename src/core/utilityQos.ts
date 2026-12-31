@@ -19,7 +19,9 @@ import { hostPlatform } from "./platform";
  * returned unchanged. Every crewmate's client and shell jobs run here too,
  * on a separate Mac that runs work as well as the home's own, so the
  * person's services, which launchd starts as apps at priority 31, answer
- * before crew work at utility's 20.
+ * before crew work at utility's 20. The app's own git comes through
+ * `atWorkPriority` (./workPriority.ts), which leaves it at the run's own
+ * priority on a separate Mac that runs work.
  */
 
 const TASKPOLICY = "/usr/sbin/taskpolicy";

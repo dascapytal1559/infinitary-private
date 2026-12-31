@@ -7,6 +7,8 @@ import UIKit
 struct PhoneReviewSplit: View {
     let id: String
     let label: String
+    /// What follows the press, a screen reader's hint on the button's own half.
+    let follows: String?
     let kind: PhoneChoiceStyle.Kind
     let armed: Bool
     let sending: Bool
@@ -67,7 +69,7 @@ struct PhoneReviewSplit: View {
         .overlay {
             HStack(spacing: 0) {
                 PhoneMenuPress(label: spoken, value: spokenState,
-                               identifier: "card-action-\(id)", menu: menu, press: press) { pressed = $0 }
+                               hint: follows, identifier: "card-action-\(id)", menu: menu, press: press) { pressed = $0 }
                 PhoneMenuPress(label: PhoneMessages.cardReviewModelChevron(button: label), value: pick?.shown ?? PhoneMessages.recordModelMenuAuto(),
                                identifier: "review-model-\(id)", menu: menu, handle: chevron) { _ in }
                     .frame(width: 44)
@@ -150,6 +152,7 @@ struct PhoneMenuPress: UIViewRepresentable {
 
     let label: String
     let value: String?
+    var hint: String?
     let identifier: String
     let menu: PhoneReviewMenu
     var press: (@MainActor () -> Void)?
@@ -164,6 +167,7 @@ struct PhoneMenuPress: UIViewRepresentable {
         button.accessibilityIdentifier = identifier
         button.accessibilityLabel = label
         button.accessibilityValue = value
+        button.accessibilityHint = hint
         button.press = press
         button.onHighlight = highlighted
         button.showsMenuAsPrimaryAction = press == nil

@@ -338,8 +338,6 @@ export type ProtocolState = {
   dialogs: Map<string, () => void>;
   /** Ends each reading of the focused field still waiting on the page, as a dialog opens. */
   fieldReadings: Set<() => void>;
-  /** Ends each wait of a still for the browser's picture, as the page opens another document (`./pageStill.ts`). */
-  stillPictures: Set<() => void>;
   /** What the page's guard told of its clipboard and its menu since the page opened, which each captain input compares at its own turn. */
   copying: Copying;
   /** The captain's last input to reach the page, which the next one waits for. */
@@ -347,6 +345,8 @@ export type ProtocolState = {
   frames: PageFrames;
   /** A sharp still being taken (`./pageStill.ts`), which a resize, an input and a crewmate's picture wait for. */
   still?: Promise<void>;
+  /** Called when a new document replaces the page's, which ends a still the browser was taking. */
+  renewed?: () => void;
   /** Until when the browser may send the pointer by the page as a still drew it. */
   strayUntil?: number;
   /** Set while a still keeps the page's stream stopped: one asked for meanwhile starts at its end. */
@@ -413,7 +413,6 @@ export function protocolState(
     opened: new Map(),
     dialogs: new Map(),
     fieldReadings: new Set(),
-    stillPictures: new Set(),
     copying: {
       writes: 0,
       wrote: 0,
@@ -541,8 +540,7 @@ export function protocolMessage(
   // The rest is the page's own: a frame from another site logs nothing to the crewmate.
   if (sessionId) return false;
   if (method === "Page.frameNavigated") {
-    if (!(params.frame as { parentId?: string }).parentId)
-      for (const end of state.stillPictures) end();
+    if (!(params.frame as { parentId?: string }).parentId) state.renewed?.();
     return false;
   }
   if (method === "Page.screencastFrame") {

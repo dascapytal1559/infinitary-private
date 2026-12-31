@@ -68,7 +68,7 @@ struct PhoneModelChip: View {
     let model: String
 
     var body: some View {
-        Text(model).font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary)
+        Text(model).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
             .padding(.horizontal, 6).padding(.vertical, 2)
             // Half of one line's height: a capsule on one line, while a wrapped name stays clear of the corners.
             .overlay { RoundedRectangle(cornerRadius: 9).strokeBorder(PhoneTheme.line) }

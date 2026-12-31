@@ -645,7 +645,7 @@ describe("the signed channel workflow", () => {
       // A catalog outage is no fault of the branch, so it never holds a merge.
       ["ci.yml mac-tests", "warn"],
       // An outside pull request runs the batch's selection.
-      ["contributors.yml sweep", "warn"],
+      ["contributors-mac.yml sweep", "warn"],
       ["release.yml live-catalog", "only"],
     ]);
     expect(modes["release.yml verify"]).toBe("gate");

@@ -11,7 +11,7 @@
   "viewHomeRestartButton": "Uruchom ponownie z najnowszą",
   "viewHomeRestartCancelled": "Anulowano ponowne uruchomienie. Na komputerze {name} nic się nie zmieniło.",
   "viewHomeRestartClosed": "Aplikacja Infinitary została zamknięta, zanim uruchomiła się ponownie z {commit}, więc nic nie zainstalowano.",
-  "viewHomeRestartCommits": "Działa {running} · main {main}",
+  "viewHomeRestartCommits": "Działa {running}\u2003main {main}",
   "viewHomeRestartConfirmAway": "Możesz odłożyć to urządzenie. Jeśli po {minutes} min praca nadal trwa, nic nie zostanie zainstalowane, a powód pojawi się tutaj.",
   "viewHomeRestartConfirmBuilds": "Najpierw komputer {name} go skompiluje, co potrwa kilka minut, i w tym czasie dalej pracuje.",
   "viewHomeRestartConfirmBuilt": "Jest już skompilowany.",

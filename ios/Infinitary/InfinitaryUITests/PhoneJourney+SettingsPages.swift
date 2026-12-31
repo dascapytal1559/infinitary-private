@@ -43,10 +43,10 @@ extension PhoneJourney {
         for (above, below) in zip(rows, rows.dropFirst()) { XCTAssertLessThan(above.frame.maxY, below.frame.minY + 1, "\(above) sits above \(below)") }
         let on = books.values.filter { $0 }.count
         settingsShows(settingsRow("projects"), "2 projects")
-        settingsShows(settingsRow("intelligence"), "4 accounts · 1 needs a sign-in")
-        settingsShows(settingsRow("usage"), "19.00M tokens · Last 30 days")
-        settingsShows(settingsRow("runbooks"), "\(on) on · \(books.count - on) off")
-        settingsShows(settingsRow("automation"), "1 active · 1 paused")
+        settingsShows(settingsRow("intelligence"), "4 accounts\u{2003}1 needs a sign-in")
+        settingsShows(settingsRow("usage"), "19.00M tokens\u{2003}Last 30 days")
+        settingsShows(settingsRow("runbooks"), "\(on) on\u{2003}\(books.count - on) off")
+        settingsShows(settingsRow("automation"), "1 active\u{2003}1 paused")
         settingsShows(settingsRow("programs"), "Not read yet")
         settingsShows(settingsRow("features"), "What this fork adds")
         try await appearances("settings-pages", showing: settingsRow("intelligence"))
@@ -73,7 +73,7 @@ extension PhoneJourney {
         tapOnPhone(settingsRow("programs"), repeatDiscarded: false)
         try await settingsPrograms()
         try await settingsBackToList()
-        settingsShows(settingsRow("programs"), "16 · 2 to look at")
+        settingsShows(settingsRow("programs"), "16\u{2003}2 to look at")
 
         waitForSteadyTarget(settingsRow("features"))
         tapOnPhone(settingsRow("features"), repeatDiscarded: false)
@@ -212,12 +212,12 @@ extension PhoneJourney {
         tapOnPhone(row, repeatDiscarded: false)
         let summary = app.staticTexts["intelligence-summary"]
         XCTAssertTrue(summary.waitForPresence(timeout: 10), app.debugDescription)
-        XCTAssertEqual(summary.label, "4 accounts · 1 needs a sign-in")
+        XCTAssertEqual(summary.label, "4 accounts\u{2003}1 needs a sign-in")
         let accounts = ["personal", "work", "team", "metered"].map { settingsPart("intelligence-account-acct_phone_\($0)") }
         for account in accounts { XCTAssertTrue(account.waitForPresence(timeout: 10), "\(account)\n\(app.debugDescription)") }
         for (above, below) in zip(accounts, accounts.dropFirst()) { XCTAssertLessThan(above.frame.minY, below.frame.minY, "The computer's order") }
         settingsShows(accounts[0], "Personal")
-        settingsShows(accounts[0], "Plus · ada@example.com")
+        settingsShows(accounts[0], "Plus\u{2003}ada@example.com")
         let session = settingsPart("intelligence-meter-session")
         XCTAssertTrue(session.label.hasPrefix("session, 74%"), session.label)
         XCTAssertTrue(settingsPart("intelligence-meter-weekly").label.hasPrefix("weekly, 62%"))
@@ -240,7 +240,7 @@ extension PhoneJourney {
         // INF-10022: a pay-per-use account with no allowance reader says what it spent this month, its replies with no
         // price counted.
         let month = settingsPart("intelligence-state-acct_phone_metered")
-        settingsShows(month, "About $0.0036 this month, estimated · 1 reply had no price")
+        settingsShows(month, "About $0.0036 this month, estimated\u{2003}1 reply had no price")
 
         let later = try await home("settings-allowance")
         let left = try XCTUnwrap(later["session"] as? Int)
@@ -261,7 +261,7 @@ extension PhoneJourney {
         XCTAssertTrue(other.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertLessThan(home.frame.minX, other.frame.minX, "The first mate's computer comes first")
         XCTAssertTrue(home.isSelected, "Intelligence opens on the first mate's computer")
-        XCTAssertEqual(home.label, "Test Mac mini: 4 accounts · 1 needs a sign-in")
+        XCTAssertEqual(home.label, "Test Mac mini: 4 accounts\u{2003}1 needs a sign-in")
         // Never reached since its computer started, Builder Mac reads connecting or out of reach.
         XCTAssertTrue(other.label.hasPrefix("Builder Mac: "), other.label)
         let group = settingsPart("intelligence-group-dev_phone_builder")
@@ -291,10 +291,10 @@ extension PhoneJourney {
         XCTAssertEqual(find.placeholderValue, "Find in 4 automations")
         settingsShows(settingsPart("automation-rules"), "Schedules and events")
         let rows = [
-            (morning, ["Morning summary", "Running · Every day at 8:00 AM"]),
-            (weekly, ["Check for outdated packages", "Paused · Mondays at 9:30 AM"]),
-            (draft, ["Friday wrap-up", "Draft · Fridays at 4:00 PM"]),
-            (once, ["Release notes reminder", "Done · Once, "]),
+            (morning, ["Morning summary", "Running\u{2003}Every day at 8:00 AM"]),
+            (weekly, ["Check for outdated packages", "Paused\u{2003}Mondays at 9:30 AM"]),
+            (draft, ["Friday wrap-up", "Draft\u{2003}Fridays at 4:00 PM"]),
+            (once, ["Release notes reminder", "Done\u{2003}Once, "]),
         ]
         for (id, words) in rows { for said in words { settingsShows(app.buttons["automation-rule-\(id)"], said) } }
         let first = app.buttons["automation-rule-\(morning)"]
@@ -343,7 +343,7 @@ extension PhoneJourney {
         try await settingsKeeps("rules.weekly.state", "enabled")
         waitForSteadyTarget(confirm)
         tapOnPhone(confirm, repeatDiscarded: false)
-        settingsShows(app.buttons["automation-rule-\(weekly)"], "Paused · Mondays at 9:30 AM")
+        settingsShows(app.buttons["automation-rule-\(weekly)"], "Paused\u{2003}Mondays at 9:30 AM")
         try await settingsKeeps("rules.weekly.state", "paused")
         try await settingsKeeps("rules.morning.state", "paused")
 
@@ -437,7 +437,7 @@ extension PhoneJourney {
         settingsShows(look, "3")
         settingsShows(jellyfin, "Its container says it is unhealthy")
         settingsShows(app.buttons["program-computer:media-box"], "Couldn't be read in full: ")
-        settingsShows(app.buttons["program-launchd:com.google.GoogleUpdater.wake@studio"], "Not running · every hour")
+        settingsShows(app.buttons["program-launchd:com.google.GoogleUpdater.wake@studio"], "Not running\u{2003}every hour")
         let faces = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "program-")).allElementsBoundByIndex
         XCTAssertEqual(faces.count, 17, "Sixteen programs and the computer that could not be read")
         for face in faces { XCTAssertEqual(face.frame.height, jellyfin.frame.height, accuracy: 0.5, "Always two lines: \(face)") }
@@ -449,7 +449,7 @@ extension PhoneJourney {
         app.typeKey("\n", modifierFlags: [])
         let state = settingsPart("program-state")
         XCTAssertTrue(state.waitForPresence(timeout: 10), app.debugDescription)
-        XCTAssertEqual(state.label, "Running · always on · NAS")
+        XCTAssertEqual(state.label, "Running\u{2003}always on\u{2003}NAS")
         XCTAssertEqual(app.staticTexts["phone-settings-page-name"].label, "Jellyfin")
         XCTAssertTrue(app.staticTexts["Its container says it is unhealthy"].exists, app.debugDescription)
         for term in ["What it is for", "What runs", "Last result", "Log", "To stop or remove it"] {

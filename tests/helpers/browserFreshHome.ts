@@ -68,6 +68,7 @@ const ASKED: HomeRead[] = [
   ["inf:programs:list", ["held"]],
   ["inf:settings:listings:find", [{ words: "", each: true, read: "newest" }]],
   ["inf:settings:listings:find", [{ words: "", each: true }]],
+  ["inf:settings:listings:copies", [false]],
 ];
 
 /**

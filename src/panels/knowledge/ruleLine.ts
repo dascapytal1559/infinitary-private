@@ -1,4 +1,5 @@
 import type { PanelKnowledgeDirectionRow } from "@infinitary/contracts";
+import { FACT_GAP } from "@infinitary/ui";
 import * as m from "./messages.generated";
 import { directionOrigin, directionScopeName } from "./words";
 
@@ -35,5 +36,5 @@ export function ruleLine(
 ): string {
   // The model's own id, without its provider: a custom connection's id may itself hold a slash.
   const model = row.model?.slice(row.model.indexOf("/") + 1);
-  return [directionScopeName(row), setFrom(row), model].filter(Boolean).join(" · ");
+  return [directionScopeName(row), setFrom(row), model].filter(Boolean).join(FACT_GAP);
 }

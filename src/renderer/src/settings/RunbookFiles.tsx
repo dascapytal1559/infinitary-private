@@ -1,4 +1,5 @@
 import { fileSizeWords } from "@shared/attachments";
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import { isSafeCardHref, OPEN_EXTERNAL_HREF_MAX, splitCardBodyUrls } from "@shared/linkify";
 import { viewableType } from "@shared/viewableFiles";
@@ -227,7 +228,7 @@ export function RunbookFile({ id, name, path }: { id: string; name: string; path
             m.settingsRunbooksFileReadOnly(),
           ]
             .filter(Boolean)
-            .join(" · ")}
+            .join(FACT_GAP)}
           actions={
             <Button size="sm" variant="ghost" data-runbook-file-close="" onClick={close}>
               {m.settingsRunbooksFileClose()}

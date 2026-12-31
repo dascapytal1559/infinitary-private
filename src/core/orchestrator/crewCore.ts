@@ -35,6 +35,7 @@ import type { ReviewRead } from "./reviewHandoff";
 import type { ReviewServed } from "./reviewReads";
 import type { Reviews } from "./reviews";
 import type { RuleNotes } from "./ruleNotes";
+import type { SandboxLacks } from "./sandboxLacks";
 import type { SettleOwners } from "./settleOwners";
 import type { CrewStarts } from "./starts";
 import type { TaskMoves } from "./taskMoves";
@@ -96,6 +97,7 @@ export type CrewCore = {
   readonly reportIntake: ReportIntake;
   readonly restarts: RestartWatch;
   readonly reviews: Reviews;
+  readonly sandbox: SandboxLacks;
   readonly settling: SettleOwners;
   readonly updates: CrewUpdates;
 

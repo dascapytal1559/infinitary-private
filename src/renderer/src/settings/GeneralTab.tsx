@@ -1,5 +1,6 @@
 import { isCustomApiProvider } from "@shared/customApi";
 import { type DictationSettings, dictationKeyCap, dictationKeySchema } from "@shared/dictation";
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import type { NotifyCards } from "@shared/notificationsSetting";
 import { catalogEntry, catalogServesRole } from "@shared/providers";
@@ -76,20 +77,21 @@ function YourPanelsRow() {
   const save = useSettingSave(
     async () => (await window.infinitary.settings.getPreferences()).panels,
   );
+  const { refresh, apply } = save;
   const panels = save.value;
   const switchRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    void save.refresh();
+    void refresh();
     try {
       return window.infinitary.settings.onPreferences((preferences) => {
-        save.apply(preferences.panels);
+        apply(preferences.panels);
       });
     } catch {
       // Without a push the row keeps what it read; its own writes still apply.
       return undefined;
     }
-  }, [save.refresh, save.apply]);
+  }, [refresh, apply]);
 
   const description =
     panels && !panels.enabled && panels.offReason === "safe-mode"
@@ -137,7 +139,7 @@ export function firstmateModelOptionLabel(model: PiModelRefView): string {
   const name = isCustomApiProvider(model.provider)
     ? m.settingsGeneralCustomApi()
     : (catalogEntry(model.provider)?.name ?? model.provider);
-  return `${name} · ${model.id}`;
+  return `${name}${FACT_GAP}${model.id}`;
 }
 
 /**
@@ -171,7 +173,7 @@ export function nextFirstmateModel(
 
 /** The native select Firstmate's own model and account pickers share. */
 export const FIRSTMATE_SELECT_STYLE = {
-  fontFamily: "var(--font-mono)",
+  fontFamily: "var(--font-ui)",
   fontSize: "var(--text-sm)",
   color: "var(--fg-1)",
   background: "var(--bg-2)",
@@ -350,6 +352,7 @@ export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot 
   const save = useSettingSave(async () => ({
     model: await window.infinitary.settings.getFirstmateModel(),
   }));
+  const { refresh: refreshChoice } = save;
   const chosen = save.value?.model ?? null;
 
   const readLists = useCallback(() => {
@@ -359,7 +362,7 @@ export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot 
         view.byName.map((model) => ({
           provider: model.provider,
           id: model.id,
-          label: `${model.providerLabel} · ${model.label}`,
+          label: `${model.providerLabel}${FACT_GAP}${model.label}`,
         })),
       ),
     );
@@ -368,11 +371,11 @@ export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot 
   useEffect(() => {
     const refresh = () => {
       readLists();
-      void save.refresh();
+      void refreshChoice();
     };
     refresh();
     return window.infinitary.models.onChanged(refresh);
-  }, [readLists, save.refresh]);
+  }, [readLists, refreshChoice]);
 
   const choose = (model: PiModelRefView | null) => {
     void save
@@ -429,9 +432,10 @@ function DictationRow({ remote }: { remote: boolean }) {
     useShellStore.getState().applyDictation(saved);
     return saved;
   });
+  const { refresh, save: saveDictation } = save;
   const write = useCallback(
     (next: DictationSettings) => {
-      void save.save(
+      void saveDictation(
         async () => {
           const saved = await window.infinitary.settings.setDictation(next);
           useShellStore.getState().applyDictation(saved);
@@ -440,13 +444,13 @@ function DictationRow({ remote }: { remote: boolean }) {
         () => next,
       );
     },
-    [save.save],
+    [saveDictation],
   );
 
   useEffect(() => {
-    void save.refresh();
+    void refresh();
     return () => useShellStore.setState({ pickingDictationKey: false });
-  }, [save.refresh]);
+  }, [refresh]);
   useEffect(() => {
     if (!picking || !dictation) return;
     const pick = (event: KeyboardEvent) => {
@@ -564,9 +568,10 @@ function StopCommandRow() {
 
 function HomeLoginRow({ computer }: { computer: string }) {
   const login = useSettingSave(() => window.infinitary.presence.homeLogin());
+  const { refresh: readLogin } = login;
   useEffect(() => {
-    void login.refresh();
-  }, [login.refresh]);
+    void readLogin();
+  }, [readLogin]);
   const platform = login.value?.platform;
   const change = (enabled: boolean) =>
     login.save(
@@ -627,7 +632,9 @@ export function GeneralTab() {
   // Presence (D-17): dock on, start-at-login off by default; both live in
   // main (login item with the OS, dock visibility persisted).
   const presenceSave = useSettingSave(() => window.infinitary.presence.get());
+  const { refresh: refreshPresence } = presenceSave;
   const notificationSave = useSettingSave(() => window.infinitary.settings.getNotificationCards());
+  const { refresh: refreshNotifications } = notificationSave;
   const presence = presenceSave.value;
   const notifications = notificationSave.value;
   const notificationsRefused = useNotificationsRefused();
@@ -641,9 +648,9 @@ export function GeneralTab() {
   const [purgesKnowledge, setPurgesKnowledge] = useState(false);
 
   useEffect(() => {
-    if (!remote) void presenceSave.refresh();
-    void notificationSave.refresh();
-  }, [remote, presenceSave.refresh, notificationSave.refresh]);
+    if (!remote) void refreshPresence();
+    void refreshNotifications();
+  }, [remote, refreshPresence, refreshNotifications]);
 
   useEffect(() => {
     let live = true;

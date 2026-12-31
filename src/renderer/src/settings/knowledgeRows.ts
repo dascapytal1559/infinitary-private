@@ -5,6 +5,7 @@ import type {
   PanelKnowledgeFindingRow,
   PanelKnowledgeGraphConcept,
 } from "@infinitary/contracts";
+import { FACT_GAP } from "@shared/factGap";
 import * as panel from "../../../panels/knowledge/messages.generated";
 import { ruleLine } from "../../../panels/knowledge/ruleLine";
 import {
@@ -70,14 +71,14 @@ export function findingEntry(row: PanelKnowledgeFindingRow): ListEntry {
       id: row.id,
       name: row.statement,
       mark: "look",
-      line: { wordings: [`${STANDING_WORDS[row.standing]} · ${sources}`], look: true },
+      line: { wordings: [`${STANDING_WORDS[row.standing]}${FACT_GAP}${sources}`], look: true },
     };
   // The source count is last so a long condition drops whole, never shown cut.
   const about = row.conditions || row.about.map((concept) => concept.title).join(", ");
   return {
     id: row.id,
     name: row.statement,
-    line: { wordings: about ? [`${about} · ${sources}`, sources] : [sources] },
+    line: { wordings: about ? [`${about}${FACT_GAP}${sources}`, sources] : [sources] },
   };
 }
 

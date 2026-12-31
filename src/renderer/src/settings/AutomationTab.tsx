@@ -8,6 +8,7 @@ import {
   automationWhenWords,
   automationZoneOf,
 } from "@shared/automationWords";
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import type { ProjectView } from "@shared/tasks";
 import type React from "react";
@@ -298,7 +299,7 @@ function ruleEntry(rule: AutomationRule): ListEntry {
     const from = m.settingsAutomationComesWith({
       runbook: automationRunbookName(rule.runbook),
     });
-    line.wordings = [`${line.wordings[0]} · ${from}`, ...line.wordings];
+    line.wordings = [`${line.wordings[0]}${FACT_GAP}${from}`, ...line.wordings];
   }
   return {
     id: rule.id,
@@ -319,7 +320,9 @@ function nextToRun(rules: readonly AutomationRule[]): ListEntry[] {
       id: rule.id,
       name: automationRuleTitle(rule),
       mark: markOf(rule),
-      line: { wordings: [`${automationNextShort(rule)} · ${automationScheduleWords(rule)}`] },
+      line: {
+        wordings: [`${automationNextShort(rule)}${FACT_GAP}${automationScheduleWords(rule)}`],
+      },
     }));
 }
 
@@ -436,12 +439,13 @@ function Header({
             <span data-automation-state="">
               <span style={{ color: rule.failing ? "var(--danger)" : "var(--fg-1)" }}>
                 {automationStateWords(rule)}
-              </span>{" "}
-              · {automationScheduleWords(rule)}
+              </span>
+              {FACT_GAP}
+              {automationScheduleWords(rule)}
               {nextFire !== null && (
                 <>
-                  {" "}
-                  · {m.settingsAutomationNextRun()}{" "}
+                  {FACT_GAP}
+                  {m.settingsAutomationNextRun()}{" "}
                   <span style={{ fontFamily: "var(--font-mono)" }}>
                     {automationDateWords(nextFire, automationZoneOf(rule.spec))}
                   </span>
@@ -449,7 +453,10 @@ function Header({
               )}
               {/* A rule from a repository's files names its file in Setup instead. */}
               {!rule.captainRequested && !rule.source && (
-                <> · {m.settingsAutomationSetUpByFirstMate()}</>
+                <>
+                  {FACT_GAP}
+                  {m.settingsAutomationSetUpByFirstMate()}
+                </>
               )}
             </span>
           </>

@@ -1,3 +1,4 @@
+import { FACT_GAP } from "@shared/factGap";
 import {
   FORK_STARS,
   type ForkFeature,
@@ -92,7 +93,7 @@ export function ForkTab() {
       // The grey and the head above say it to the eye; arrowing from row to row skips the head.
       description: [star && m.settingsForkStarred(), superseded && SUPERSEDED]
         .filter(Boolean)
-        .join(" · "),
+        .join(FACT_GAP),
     };
   };
   const words = find.toLocaleLowerCase().split(/\s+/).filter(Boolean);
@@ -166,7 +167,7 @@ export function FeaturePictures({
         <figure key={src} style={{ margin: 0, flex: "1 1 12rem", maxWidth: "22rem" }}>
           <img
             src={src}
-            alt={label ? `${name} · ${label}` : name}
+            alt={label ? `${name}${FACT_GAP}${label}` : name}
             loading="lazy"
             style={{
               display: "block",

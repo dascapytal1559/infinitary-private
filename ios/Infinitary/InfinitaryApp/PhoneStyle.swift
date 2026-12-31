@@ -441,7 +441,7 @@ struct PhoneMark: View {
     let words: String
 
     var body: some View {
-        Text(words).font(PhoneFont.micro).foregroundStyle(PhoneTheme.accent)
+        Text(words).font(PhoneFont.caption).foregroundStyle(PhoneTheme.accent)
             .padding(.horizontal, 5).padding(.vertical, 1)
             .background(PhoneTheme.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 4))
     }

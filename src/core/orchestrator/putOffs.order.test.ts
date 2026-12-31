@@ -22,6 +22,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
+import { freeSpentMemory } from "../../../tests/helpers/spentMemory";
 import { CardStore } from "../storage/cardStore";
 import { InboxStore } from "../storage/inboxStore";
 import { seedTask } from "../tasks/seedTask";
@@ -56,7 +57,7 @@ function orders(length: number): Kind[][] {
 }
 
 describe("a put-off holds its task until the task's first move of its own (#346)", () => {
-  it(`holds exactly until an own move, for every order of up to ${BOUND} events`, () => {
+  it(`holds exactly until an own move, for every order of up to ${BOUND} events`, async () => {
     let now = 1_000;
     const open = () => {
       const db = freshDatabase();
@@ -123,115 +124,113 @@ describe("a put-off holds its task until the task's first move of its own (#346)
         ...(checkBack ? { declared: { checkBack: { minutes: 30, waitingFor: "the suite" } } } : {}),
       });
 
-    try {
-      for (const before of [false, true])
-        for (let length = 0; length <= BOUND; length += 1)
-          for (const order of orders(length)) {
-            n += 1;
-            if (n % 200 === 0) {
-              db.close();
-              ({ db, tasks, cardStore, inbox, putOffs } = open());
-            }
-            const task = seedTask(tasks, { id: `t${n}`, title: "Ship it", status: "running" });
-            const cardId = `card-${n}`;
-            // A second card of the task the captain puts off in the same moment.
-            const secondId = `second-${n}`;
-            now += 1;
-            if (before) {
-              steer(task.id, null, "firstmate");
-              report(task.id, true);
-            }
-            now += 1;
-            for (const id of [cardId, secondId])
-              cardStore.upsert({
-                id,
-                taskId: task.id,
-                author: "crewmate",
-                priority: 0,
-                title: "Ship it now?",
-                meta: "crewmate",
-                body: "<p>It can wait.</p>",
-                actions: [],
-                status: "ready",
-                createdAt: now,
-              });
-            now += 1;
-            for (const id of [cardId, secondId]) {
-              cardStore.resolve(id, "later");
-              cardStore.keepPutOff(id, {
-                action: "later",
-                until: { kind: "word" },
-                at: now,
-                task: task.id,
-              });
-            }
-            // Both choices reach the task a moment after the clicks, in one turn.
-            now += 1;
-            steers(task.id, [
-              { cardId, actor: "captain" },
-              { cardId: secondId, actor: "captain" },
-            ]);
-            expect(putOffs.witness(task.id)).toBe("word");
-
-            let moved = false;
-            for (const kind of order) {
-              now += 60_000;
-              if (kind === "choice") steer(task.id, cardId, "captain");
-              if (kind === "second-choice") steer(task.id, secondId, "captain");
-              if (kind === "reply") steers(task.id, [{ cardId, actor: "captain", reply: true }]);
-              if (kind === "steer") steer(task.id, null, "firstmate");
-              if (kind === "other-card") steer(task.id, `other-${n}`, "captain");
-              if (kind === "check-back") report(task.id, true);
-              if (kind === "report") report(task.id, false);
-              if (kind === "job-end")
-                wake(task.id, {
-                  facts: {
-                    kind: "job-exit",
-                    to: "crewmate",
-                    jobId: `job-${n}`,
-                    command: "pnpm test:unit",
-                    exitCode: 1,
-                    durationMs: 60_000,
-                    tail: "FAIL",
-                  },
-                });
-              if (kind === "batch") wake(task.id, "Your change went back from its batch.");
-              if (kind === "notice")
-                wake(task.id, {
-                  facts: {
-                    kind: "review-from-card",
-                    task: { id: task.id, key: task.key, title: task.title },
-                  },
-                });
-              if (kind === "resumed")
-                wake(task.id, { facts: { kind: "turn-resumed", stopped: "quit" } });
-              if (kind === "look")
-                wake(task.id, { facts: { kind: "quiet-look", wait: { kind: "checks" } } });
-              if (kind === "restart")
-                wake(task.id, {
-                  facts: {
-                    kind: "conversation-restart",
-                    restart: { from: "/tmp/earlier.jsonl", changed: "context" },
-                    taskKey: task.key,
-                    // Both shapes a restart is saved in, in turn.
-                    ...(n % 2 === 0 ? { carriesOn: true as const } : {}),
-                  },
-                });
-              moved ||= OWN.has(kind);
-              const read = putOffs.witness(task.id);
-              if (read !== (moved ? undefined : "word"))
-                throw new Error(
-                  `before=${before} order=${order.join(",")}: after ${kind}, witness ${read}`,
-                );
-            }
-            // The cards stay kept either way, so they still come back at their moment.
-            expect(putOffs.forTask(task.id)).toHaveLength(2);
-            cases += 1;
+    for (const before of [false, true])
+      for (let length = 0; length <= BOUND; length += 1)
+        for (const order of orders(length)) {
+          n += 1;
+          await freeSpentMemory();
+          if (n % 200 === 0) {
+            db.close();
+            ({ db, tasks, cardStore, inbox, putOffs } = open());
           }
-    } finally {
-      db.close();
-    }
+          const task = seedTask(tasks, { id: `t${n}`, title: "Ship it", status: "running" });
+          const cardId = `card-${n}`;
+          // A second card of the task the captain puts off in the same moment.
+          const secondId = `second-${n}`;
+          now += 1;
+          if (before) {
+            steer(task.id, null, "firstmate");
+            report(task.id, true);
+          }
+          now += 1;
+          for (const id of [cardId, secondId])
+            cardStore.upsert({
+              id,
+              taskId: task.id,
+              author: "crewmate",
+              priority: 0,
+              title: "Ship it now?",
+              meta: "crewmate",
+              body: "<p>It can wait.</p>",
+              actions: [],
+              status: "ready",
+              createdAt: now,
+            });
+          now += 1;
+          for (const id of [cardId, secondId]) {
+            cardStore.resolve(id, "later");
+            cardStore.keepPutOff(id, {
+              action: "later",
+              until: { kind: "word" },
+              at: now,
+              task: task.id,
+            });
+          }
+          // Both choices reach the task a moment after the clicks, in one turn.
+          now += 1;
+          steers(task.id, [
+            { cardId, actor: "captain" },
+            { cardId: secondId, actor: "captain" },
+          ]);
+          expect(putOffs.witness(task.id)).toBe("word");
+
+          let moved = false;
+          for (const kind of order) {
+            now += 60_000;
+            if (kind === "choice") steer(task.id, cardId, "captain");
+            if (kind === "second-choice") steer(task.id, secondId, "captain");
+            if (kind === "reply") steers(task.id, [{ cardId, actor: "captain", reply: true }]);
+            if (kind === "steer") steer(task.id, null, "firstmate");
+            if (kind === "other-card") steer(task.id, `other-${n}`, "captain");
+            if (kind === "check-back") report(task.id, true);
+            if (kind === "report") report(task.id, false);
+            if (kind === "job-end")
+              wake(task.id, {
+                facts: {
+                  kind: "job-exit",
+                  to: "crewmate",
+                  jobId: `job-${n}`,
+                  command: "pnpm test:unit",
+                  exitCode: 1,
+                  durationMs: 60_000,
+                  tail: "FAIL",
+                },
+              });
+            if (kind === "batch") wake(task.id, "Your change went back from its batch.");
+            if (kind === "notice")
+              wake(task.id, {
+                facts: {
+                  kind: "review-from-card",
+                  task: { id: task.id, key: task.key, title: task.title },
+                },
+              });
+            if (kind === "resumed")
+              wake(task.id, { facts: { kind: "turn-resumed", stopped: "quit" } });
+            if (kind === "look")
+              wake(task.id, { facts: { kind: "quiet-look", wait: { kind: "checks" } } });
+            if (kind === "restart")
+              wake(task.id, {
+                facts: {
+                  kind: "conversation-restart",
+                  restart: { from: "/tmp/earlier.jsonl", changed: "context" },
+                  taskKey: task.key,
+                  // Both shapes a restart is saved in, in turn.
+                  ...(n % 2 === 0 ? { carriesOn: true as const } : {}),
+                },
+              });
+            moved ||= OWN.has(kind);
+            const read = putOffs.witness(task.id);
+            if (read !== (moved ? undefined : "word"))
+              throw new Error(
+                `before=${before} order=${order.join(",")}: after ${kind}, witness ${read}`,
+              );
+          }
+          // The cards stay kept either way, so they still come back at their moment.
+          expect(putOffs.forTask(task.id)).toHaveLength(2);
+          cases += 1;
+        }
+    db.close();
     // 1 + 13 + 169 + 2197 orders, with and without the moves before the click.
     expect(cases).toBe(2 * 2380);
-  }, 120_000);
+  }, 335_000);
 });

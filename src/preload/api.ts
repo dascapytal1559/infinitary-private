@@ -307,6 +307,10 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         readableRequest("inf:repos:configure", () =>
           invoke("inf:repos:configure", repoId, changes),
         ),
+      batchNameFiles: (repoId, name) =>
+        readableRequest("inf:repos:batch-name-files", () =>
+          invoke("inf:repos:batch-name-files", repoId, name),
+        ),
       applyFileSettings: (repoId, commit) =>
         readableRequest("inf:repos:apply-file-settings", () =>
           invoke("inf:repos:apply-file-settings", repoId, commit),
@@ -467,6 +471,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         remove: (browserId) => invoke("inf:browsers:remove", browserId),
         tailscaleCertificate: () => invoke("inf:browsers:tailscale-certificate"),
         tailscalePermission: () => invoke("inf:browsers:tailscale-permission"),
+        anyDevice: (asked) => invoke("inf:browsers:any-device", asked),
         onBrowsers: (listener) => subscribe("inf:browsers", listener),
         notificationsHere: () => invoke("inf:browsers:notifications-here"),
         notifyHere: () => invoke("inf:browsers:notify-here"),
@@ -577,6 +582,8 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       threadRead: (cardId, messageId) => invoke("inf:cards:thread-read", cardId, messageId),
       drafts: () => invoke("inf:cards:drafts"),
       reviewModels: (cardId, actionId) => invoke("inf:cards:review-models", cardId, actionId),
+      buildMenu: (cardId, actionId, computer) =>
+        invoke("inf:cards:build-menu", cardId, actionId, computer),
       draft: (cardId, change) => invoke("inf:cards:draft", cardId, change),
       past: (cardId) => invoke("inf:cards:past", cardId),
       showPast: (cardId) => invoke("inf:cards:show-past", cardId),
@@ -997,6 +1004,8 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       get: (fresh = false) => invoke("inf:settings:listings:get", fresh),
       find: (ask) => invoke("inf:settings:listings:find", ask),
       mine: () => invoke("inf:settings:listings:mine"),
+      copies: (fresh = false) => invoke("inf:settings:listings:copies", fresh),
+      link: (request) => invoke("inf:settings:listings:link", request),
       look: (id) => invoke("inf:settings:listings:look", id),
       picture: (ask) => invoke("inf:settings:listings:picture", ask),
       add: (id) => invoke("inf:settings:listings:add", id),
@@ -1211,6 +1220,12 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
             ? invoke("inf:accounts:sign-in", accountId, options)
             : invoke("inf:accounts:sign-in", accountId),
         )) as FirstmateApi["accounts"]["signIn"],
+      tryAgain: (accountId, deviceId) =>
+        readableRequest("inf:accounts:try-again", () =>
+          deviceId
+            ? invoke("inf:accounts:try-again", accountId, deviceId)
+            : invoke("inf:accounts:try-again", accountId),
+        ),
       remove: (accountId, deviceId) =>
         readableRequest("inf:accounts:remove", () =>
           deviceId
@@ -1406,10 +1421,13 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         readableRequest("inf:integrations:discord", () =>
           invoke("inf:integrations:discord", request),
         ),
+      cloud: (request) =>
+        readableRequest("inf:integrations:cloud", () => invoke("inf:integrations:cloud", request)),
       keepClient: (kind, file, target) =>
         target
           ? invoke("inf:integrations:client", kind, file, target)
           : invoke("inf:integrations:client", kind, file),
+      forgetClient: (kind) => invoke("inf:integrations:forget-client", kind),
       onChange: (listener) => subscribe("inf:integrations", listener),
     },
     observe: {

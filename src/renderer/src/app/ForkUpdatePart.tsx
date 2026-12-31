@@ -1,4 +1,5 @@
 import type { BuildChangesAsk } from "@shared/buildChanges";
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import type { ForkUpdate, UpdateStatus } from "@shared/update";
 import { UPDATE_WORDS, UPDATE_WORK_WORDS } from "@shared/updateWords";
@@ -488,7 +489,9 @@ function Graph({
   const status =
     up === null
       ? ""
-      : [up.notInMain === 0 ? m.updateForkSynced() : "", when(up.at)].filter(Boolean).join(" · ");
+      : [up.notInMain === 0 ? m.updateForkSynced() : "", when(up.at)]
+          .filter(Boolean)
+          .join(FACT_GAP);
   const upMargin: CSSProperties = upAtBranch
     ? { marginInlineStart: Math.max(0, xBranch - 5) }
     : xSync !== null && up?.notInMain === 0
@@ -576,7 +579,7 @@ function Graph({
                 transform: shift(align),
               }}
             >
-              <span style={TITLE}>{point.labels.join(" · ")}</span>
+              <span style={TITLE}>{point.labels.join(FACT_GAP)}</span>
               <span style={ID} title={point.commit}>
                 {nameOf(point)}
               </span>

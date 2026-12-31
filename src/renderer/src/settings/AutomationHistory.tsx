@@ -1,5 +1,6 @@
 import type { AutomationRun } from "@shared/automation";
 import { automationDateWords } from "@shared/automationWords";
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useState } from "react";
 import { useShellStore } from "../app/store";
@@ -91,8 +92,9 @@ function HistoryRow({
         <div>
           <span style={{ fontFamily: "var(--font-mono)", color: "var(--fg-1)" }}>
             {automationDateWords(run.firedAt)}
-          </span>{" "}
-          · {state}
+          </span>
+          {FACT_GAP}
+          {state}
         </div>
         {held && (
           <div data-automation-run-held style={{ color: "var(--fg-2)" }}>
@@ -151,7 +153,9 @@ function HistoryRow({
             }}
           >
             <div>
-              {runWords(run)} · {m.settingsAutomationVersion({ version: String(run.revision) })}
+              {runWords(run)}
+              {FACT_GAP}
+              {m.settingsAutomationVersion({ version: String(run.revision) })}
             </div>
             {file && run.sourceCommit && (
               <div data-automation-run-source>

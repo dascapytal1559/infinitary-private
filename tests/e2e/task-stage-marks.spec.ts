@@ -78,7 +78,7 @@ const LOOKS: readonly Look[] = [
   {
     id: "plan",
     title: "Compare two tide tables",
-    pill: "Plan · Idle",
+    pill: "Plan\u2003Idle",
     stage: "plan",
     color: "--fg-2",
     group: "working",
@@ -86,7 +86,7 @@ const LOOKS: readonly Look[] = [
   {
     id: "asks",
     title: "Plan the harbour chart",
-    pill: "Plan · Waiting on you",
+    pill: "Plan\u2003Waiting on you",
     stage: "plan",
     color: "--accent",
     ringed: true,
@@ -95,7 +95,7 @@ const LOOKS: readonly Look[] = [
   {
     id: "build",
     title: "Draw the harbour map",
-    pill: "Build · Idle",
+    pill: "Build\u2003Idle",
     stage: "build",
     color: "--fg-2",
     group: "working",
@@ -103,7 +103,7 @@ const LOOKS: readonly Look[] = [
   {
     id: "aside",
     title: "Sound the inner basin",
-    pill: "Build · Waiting on you",
+    pill: "Build\u2003Waiting on you",
     stage: "build",
     color: "--accent",
     group: "waiting",
@@ -111,7 +111,7 @@ const LOOKS: readonly Look[] = [
   {
     id: "stopped",
     title: "Print the pilot book",
-    pill: "Build · Interrupted",
+    pill: "Build\u2003Interrupted",
     stage: "build",
     color: "--fg-2",
     group: "working",
@@ -119,7 +119,7 @@ const LOOKS: readonly Look[] = [
   {
     id: "timer",
     title: "Read the tide gauge",
-    pill: "Build · Working",
+    pill: "Build\u2003Working",
     stage: "build",
     color: "--fg-2",
     group: "working",
@@ -127,7 +127,7 @@ const LOOKS: readonly Look[] = [
   {
     id: "checks",
     title: "Check the harbour map",
-    pill: "Check · Working",
+    pill: "Check\u2003Working",
     stage: "check",
     color: "--fg-2",
     group: "working",
@@ -135,7 +135,7 @@ const LOOKS: readonly Look[] = [
   {
     id: "again",
     title: "Fix the depth labels",
-    pill: "Check · Idle",
+    pill: "Check\u2003Idle",
     stage: "check",
     color: "--fg-2",
     group: "working",
@@ -143,7 +143,7 @@ const LOOKS: readonly Look[] = [
   {
     id: "done",
     title: "Publish the sea chart",
-    pill: "Shipped · Done",
+    pill: "Shipped\u2003Done",
     stage: "shipped",
     color: "--fg-2",
     group: "landed",
@@ -151,7 +151,7 @@ const LOOKS: readonly Look[] = [
   {
     id: "watched",
     title: "Print the tide tables",
-    pill: "Check · Idle",
+    pill: "Check\u2003Idle",
     stage: "check",
     color: "--fg-2",
     group: "working",
@@ -159,7 +159,7 @@ const LOOKS: readonly Look[] = [
   {
     id: "guided",
     title: "Name the new channel",
-    pill: "Build · Working",
+    pill: "Build\u2003Working",
     stage: "build",
     color: "--fg-2",
     group: "working",
@@ -167,7 +167,7 @@ const LOOKS: readonly Look[] = [
   {
     id: "pilot",
     title: "Book the pilot boat",
-    pill: "Build · Working",
+    pill: "Build\u2003Working",
     stage: "build",
     color: "--warn",
     group: "working",
@@ -175,7 +175,7 @@ const LOOKS: readonly Look[] = [
   {
     id: "fleet",
     title: "Ready the harbour fleet",
-    pill: "In backlog · Working",
+    pill: "In backlog\u2003Working",
     stage: "backlog",
     color: "--warn",
     group: "working",

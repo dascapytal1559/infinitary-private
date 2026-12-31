@@ -1,5 +1,6 @@
 import { type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { holdReadingAnchor, type ReadingAnchor, readingAnchor } from "../../cards/cardMaximize";
+import { leadHeight } from "../../design/cards/cardLead";
 import { focusWithRing } from "../../design/focus";
 
 /** The control focus lands on once a size has changed, and whether it shows the keyboard's ring there. */
@@ -55,6 +56,7 @@ export function useStageSize(
             top: body.scrollTop,
             height: body.clientHeight,
             scrollHeight: body.scrollHeight,
+            lead: leadHeight(body),
           }),
         }
       : null;

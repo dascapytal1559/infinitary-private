@@ -89,6 +89,8 @@ export const SECRET_APPROVAL_CARD_WORDS = {
   /** The same line for a run on a computer that runs work, which the allowance covers only there. */
   taskOn: (many: boolean, computer: string) =>
     many ? m.secretsApprovalTaskManyOn({ computer }) : m.secretsApprovalTaskOneOn({ computer }),
+  /** For this project's line: any task of the project, until the person ends it. */
+  project: (project: string) => m.allowDetailProject({ project }),
   get read() {
     return m.secretsApprovalRead({ uses: SHORT_READ_USES });
   },
@@ -137,6 +139,7 @@ export const SECRET_APPROVAL_CARD_WORDS = {
   get confirmTask() {
     return m.secretsApprovalConfirmTask();
   },
+  confirmProject: (project: string) => m.secretsApprovalConfirmProject({ project }),
   get confirmRead() {
     return m.secretsApprovalConfirmRead({
       minutes: formatNumber(SHORT_READ_SECONDS / 60),

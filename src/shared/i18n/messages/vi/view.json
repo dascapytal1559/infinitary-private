@@ -11,7 +11,7 @@
   "viewHomeRestartButton": "Khởi động lại lên bản mới nhất",
   "viewHomeRestartCancelled": "Đã hủy khởi động lại. {name} không có gì thay đổi.",
   "viewHomeRestartClosed": "Infinitary đã đóng trước khi kịp khởi động lại lên {commit} nên chưa cài đặt gì.",
-  "viewHomeRestartCommits": "Đang chạy {running} · main {main}",
+  "viewHomeRestartCommits": "Đang chạy {running}\u2003main {main}",
   "viewHomeRestartConfirmAway": "Bạn có thể cất thiết bị này đi. Nếu sau {minutes} phút vẫn còn công việc đang chạy thì sẽ không cài đặt gì và lý do hiện ở đây.",
   "viewHomeRestartConfirmBuilds": "{name} dựng bản này trước, mất vài phút, và vẫn làm việc trong lúc đó.",
   "viewHomeRestartConfirmBuilt": "Bản này đã được dựng.",

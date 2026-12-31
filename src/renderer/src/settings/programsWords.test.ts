@@ -63,10 +63,10 @@ describe("a row's second line", () => {
   const lines = (name: string) => scheduleFittings(program(name));
 
   it("leads the schedule with the state only when it is Running, Not running or last seen", () => {
-    expect(lines("Tailnet home page")).toEqual(["Running · always on"]);
-    expect(lines("Chrome updater")).toEqual(["Not running · every hour"]);
+    expect(lines("Tailnet home page")).toEqual(["Running\u2003always on"]);
+    expect(lines("Chrome updater")).toEqual(["Not running\u2003every hour"]);
     expect(lines("Media box Syncthing")).toEqual([
-      expect.stringMatching(/^Last seen .+ · always on$/),
+      expect.stringMatching(/^Last seen .+\u2003always on$/),
     ]);
     expect(lines("QNAP advisories")).toEqual(["Every hour"]);
     // A home from before the list's state was passed on names none.
@@ -81,8 +81,8 @@ describe("a row's second line", () => {
       "Daily 06:00 and 18:00",
     ]);
     expect(lines("Docker's root helpers").slice(1)).toEqual([
-      "Not running · always on and more",
-      "Not running · always on",
+      "Not running\u2003always on and more",
+      "Not running\u2003always on",
     ]);
   });
 
@@ -91,7 +91,7 @@ describe("a row's second line", () => {
     expect(reasonFittings(jellyfin)).toEqual(["Its container says it is unhealthy"]);
     const both = { ...jellyfin, problems: [...jellyfin.problems, "its last run failed, twice"] };
     expect(reasonFittings(both)).toEqual([
-      "Its container says it is unhealthy · Its last run failed, twice",
+      "Its container says it is unhealthy\u2003Its last run failed, twice",
       "Its container says it is unhealthy and more",
       "Its container says it is unhealthy",
     ]);
@@ -126,5 +126,5 @@ it("lists what runs next, soonest first, five at most, and passes over what is d
   ]);
   const second = next[1]?.program.next_run ?? 0;
   expect(nextToRun(reading, second * 1000)[0]?.program.name).toBe("Screen recordings to the NAS");
-  expect(next[0]?.line).toMatch(/^\d+:\d\d.* · every minute$/);
+  expect(next[0]?.line).toMatch(/^\d+:\d\d.*\u2003every minute$/);
 });

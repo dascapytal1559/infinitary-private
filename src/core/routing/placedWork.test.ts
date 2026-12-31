@@ -278,7 +278,7 @@ describe("active tasks in the ranking", () => {
     // 19 points stay ahead until fewer than 3.4 are left, after sixteen tasks.
     expect(picked).toEqual([
       ...Array<string>(16).fill("xai"),
-      ...Array<string>(2).fill("openai-codex"),
+      ...new Array<string>(2).fill("openai-codex"),
     ]);
     const facts = w.db
       .prepare("SELECT facts_json FROM decisions WHERE task_id = 'audit-3' AND kind = 'routing'")
@@ -624,7 +624,7 @@ describe("active tasks in the ranking", () => {
     });
     let taskReads = 0;
     const restore = watchStatements(w.db.prepare("SELECT 1"), ({ source }) => {
-      if (source.includes("FROM tasks")) taskReads++;
+      if (source.includes("JOIN tasks")) taskReads++;
     });
     try {
       const preview = router.preview(

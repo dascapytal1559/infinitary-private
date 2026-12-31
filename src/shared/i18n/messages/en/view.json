@@ -11,7 +11,7 @@
   "viewHomeRestartButton": "Restart to latest",
   "viewHomeRestartCancelled": "Restart cancelled. {name} was not changed.",
   "viewHomeRestartClosed": "Infinitary closed before it could restart to {commit}, so nothing was installed.",
-  "viewHomeRestartCommits": "Running {running} · main {main}",
+  "viewHomeRestartCommits": "Running {running}\u2003main {main}",
   "viewHomeRestartConfirmAway": "You can put this device away. If work still runs after {minutes} minutes, nothing is installed and the reason shows here.",
   "viewHomeRestartConfirmBuilds": "{name} builds it first, which takes several minutes, and keeps working meanwhile.",
   "viewHomeRestartConfirmBuilt": "It is already built.",

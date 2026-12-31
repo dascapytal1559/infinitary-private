@@ -186,7 +186,7 @@ test("a runbook's files unfold under its row by pointer and by keys, and sit on 
   await expect.poll(() => row("personas")).not.toBeNull();
   expect(document.querySelectorAll("[data-list-fold]")).toHaveLength(0);
   await userEvent.click(row("personas"));
-  const tree = page.getByRole("region", { name: "Files · Read only" });
+  const tree = page.getByRole("region", { name: "Files\u2003Read only" });
   await expect.element(tree).toBeVisible();
   await expect.poll(children).toBe(PERSONA_ROWS);
   child("guide.md").focus();

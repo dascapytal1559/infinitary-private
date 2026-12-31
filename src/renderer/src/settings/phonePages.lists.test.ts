@@ -67,9 +67,9 @@ describe("the phone's Automation list", () => {
     );
     expect(lines).toEqual({
       photos: ["warn", "The camera folder was not there"],
-      morning: ["ok", "Running · Every day at 8:00 AM"],
-      goodnight: ["idle", "Paused · Every day at 8:00 AM"],
-      "wrap-up": ["ring", "Draft · Fridays at 5:00 PM"],
+      morning: ["ok", "Running\u2003Every day at 8:00 AM"],
+      goodnight: ["idle", "Paused\u2003Every day at 8:00 AM"],
+      "wrap-up": ["ring", "Draft\u2003Fridays at 5:00 PM"],
     });
   });
 

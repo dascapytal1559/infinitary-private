@@ -72,6 +72,7 @@
     "other": "{project} продолжит читать {count} указания, но ни одно разрешение там больше не будет действовать."
   },
   "projectsHost": "хостинг проекта",
+  "projectsLeftCopyStays": "Рабочая копия, оставленная этой задачей в {copy}, принадлежит другому репозиторию, и её не удалось сначала сохранить и удалить, поэтому задача не началась: {error}",
   "projectsMoveAfterNew": "Отдельный проект ({key})",
   "projectsMoveAfterRevive": "Снова отдельный проект ({key})",
   "projectsMoveApply": "Перенести",
@@ -202,7 +203,7 @@
   "projectsSetupWorkLead": "«Запустить» добавит {name} в ваши проекты, и член экипажа начнёт работу. Ничего не изменится, пока вы не нажмёте «Запустить».",
   "projectsSetupWorkLeadInto": "«Запустить» добавит репозиторий {name} в проект {project} (префикс задач {key}), и член экипажа начнёт работу. Ничего не изменится, пока вы не нажмёте «Запустить».",
   "projectsSetupWorkStart": "Запустить",
-  "projectsSetupWorkSuggested": "Предлагаемые настройки · {delivery} · {autonomy} · {care}",
+  "projectsSetupWorkSuggested": "Предлагаемые настройки\u2003{delivery}\u2003{autonomy}\u2003{care}",
   "projectsSetupWorkTitleClone": "{work} в клоне репозитория {name}?",
   "projectsSetupWorkTitleFolder": "{work} в папке {name}?",
   "projectsSetupWorkTitleNew": "{work} в новом проекте?",

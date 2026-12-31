@@ -4,6 +4,7 @@ import { appDeclineOf } from "@shared/cardDecline";
 import { ANSWER_DONE, ANSWER_DONE_ACTION_ID, GOT_IT } from "@shared/cardLeave";
 import type { CardPlace, CardPlaces } from "@shared/cardPlace";
 import {
+  asksSideStep,
   type Card,
   type CardAnswer,
   type CardChanges,
@@ -145,6 +146,7 @@ export class CardService {
   private readonly stage = new CardStage();
   /** A held merge card's recheck is queued for after the current record change. */
   private heldRecheck: ReturnType<typeof setImmediate> | undefined;
+  private disposed = false;
   private readonly evidence: CardEvidence;
   readonly threads: CardThreads;
   private readonly emits: CardEmits;
@@ -370,9 +372,11 @@ export class CardService {
   private heldNotes = "";
 
   dispose(): void {
+    this.disposed = true;
     this.unsubscribeTasks();
     this.unsubscribeMessages?.();
     this.order.dispose();
+    this.factsRefresh.stop();
     this.push.dispose();
     if (this.heldRecheck) clearImmediate(this.heldRecheck);
     this.heldRecheck = undefined;
@@ -385,7 +389,14 @@ export class CardService {
    * from the task change seam, so it writes no task itself.
    */
   refreshSettleFacts(taskIds?: readonly string[]): void {
+    // A fact read from git can land after the app closed its database.
+    if (this.disposed) return;
     this.factsRefresh.refresh(taskIds);
+  }
+
+  /** The same for every open card, over turns `turn` runs one by one (`CardFactsRefresh`). */
+  refreshSettleFactsInTurns(turn: <R>(run: () => R) => R): Promise<void> {
+    return this.factsRefresh.refreshInTurns(turn);
   }
 
   /**
@@ -478,9 +489,9 @@ export class CardService {
   }
 
   /**
-   * What a basis answered, never a merge decision or a permission its
-   * crewmate asked: each card that answered an answer task, and any other
-   * task's newest answered card alone.
+   * What a basis answered, never a permission its crewmate asked, and a merge
+   * decision or a side step's ask only when it is all there is: each card that
+   * answered an answer task, and any other task's newest answered card alone.
    */
   answersForTask(taskId: string): Card[] {
     const record = this.host.tasks.get(taskId);
@@ -499,6 +510,14 @@ export class CardService {
       planCardOf(record.delivery),
       permission,
     );
+  }
+
+  /** Every card a task's crewmate showed about its work, newest first: no permission or side step it asked for. */
+  crewmateCards(taskId: string): Card[] {
+    const delivery = this.host.tasks.get(taskId)?.delivery;
+    return this.host.cardStore
+      .crewmateCards(taskId)
+      .filter((card) => !asksPermission(delivery, card) && !asksSideStep(card));
   }
 
   /** When the captain was last offered the card's words as they stand: when it ended, else its offer (`CardStore.offeredAt`). */

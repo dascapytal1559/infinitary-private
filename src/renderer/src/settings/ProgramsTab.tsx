@@ -1,3 +1,4 @@
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import { KEPT_ITEM_PREFIX } from "@shared/keptJobs";
 import type { Program, ProgramsReading, ProgramsView } from "@shared/programs";
@@ -251,13 +252,13 @@ function OpenProgram({ program, reading }: { program: Program; reading: Programs
         state={
           <>
             <Mark mark={markOf(program)} />
-            {capitalized(state.filter(Boolean).join(" · "))}
+            {capitalized(state.filter(Boolean).join(FACT_GAP))}
           </>
         }
         actions={<AskAboutThis name={program.name} />}
       />
       {program.problems.length > 0 && (
-        <p data-entry-warn="">{program.problems.map(capitalized).join(" · ")}</p>
+        <p data-entry-warn="">{program.problems.map(capitalized).join(FACT_GAP)}</p>
       )}
       {program.purpose && <p data-entry-words="">{program.purpose}</p>}
       <EntryFacts

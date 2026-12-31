@@ -11,7 +11,7 @@
   "viewHomeRestartButton": "重新啟動到最新版本",
   "viewHomeRestartCancelled": "已取消重新啟動。{name} 沒有變更。",
   "viewHomeRestartClosed": "Infinitary 在重新啟動到 {commit} 之前已關閉，因此未安裝任何內容。",
-  "viewHomeRestartCommits": "執行中 {running} · main {main}",
+  "viewHomeRestartCommits": "執行中 {running}\u2003main {main}",
   "viewHomeRestartConfirmAway": "你可以放下這部裝置。如果 {minutes} 分鐘後仍有工作在執行，就不會安裝任何內容，原因會顯示在這裡。",
   "viewHomeRestartConfirmBuilds": "{name} 會先建置它，需要幾分鐘，期間照常工作。",
   "viewHomeRestartConfirmBuilt": "它已建置完成。",

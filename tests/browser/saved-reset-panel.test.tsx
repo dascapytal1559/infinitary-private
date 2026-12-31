@@ -62,8 +62,8 @@ test("review and cancel by keyboard, then confirm once even when ChatGPT says no
   await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
   await userEvent.click(page.getByRole("tab", { name: "Intelligence", exact: true }));
   const short = (time: number) => formatDate(time, { month: "short", day: "numeric" });
-  const text = `2 saved resets · first expires ${short(first)}`;
-  const one = `1 saved reset · expires ${short(last)}`;
+  const text = `2 saved resets\u2003first expires ${short(first)}`;
+  const one = `1 saved reset\u2003expires ${short(last)}`;
   const line = page.getByRole("button", { name: text });
   await expect.element(page.getByText(/2 saved resets/)).toBeVisible();
   expect(line.query()).not.toBeNull();

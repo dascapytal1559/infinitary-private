@@ -1,4 +1,4 @@
-import { KNOWLEDGE_ID_EXACT } from "@shared/knowledgeReadArgs";
+import { DIRECTION_ID_EXACT, KNOWLEDGE_ID_EXACT } from "@shared/knowledgeReadArgs";
 import { z } from "zod";
 import { useShellStore } from "../../app/store";
 import type { SidePanelContribution } from "../contributions";
@@ -69,5 +69,17 @@ export function openKnowledgeEntry(entry: KnowledgeOpen): boolean {
 export function openKnowledgeDirections(scope: string): boolean {
   if (!knowledgeHere()) return false;
   useShellStore.setState(settingsPlaceState({ section: "knowledge", item: `directions:${scope}` }));
+  return true;
+}
+
+/**
+ * Opens Settings → Knowledge on one direction, by its whole id without the
+ * `d:`: a card's link to a standing direction (docs/knowledge.md, "Directions
+ * a card names"). Leaving Settings returns to that card. Answers whether
+ * Knowledge was there to open.
+ */
+export function openKnowledgeDirection(id: string): boolean {
+  if (!DIRECTION_ID_EXACT.test(`d:${id}`) || !knowledgeHere()) return false;
+  useShellStore.setState(settingsPlaceState({ section: "knowledge", item: `d:${id}` }));
   return true;
 }

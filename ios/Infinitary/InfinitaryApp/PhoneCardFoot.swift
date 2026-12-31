@@ -40,7 +40,7 @@ extension PhoneCardPane {
         if workingBeforeThread, let task, let id = PhoneCardTask.taskID(card) {
             Button { onCrewmate(id, task.key) } label: {
                 HStack(spacing: PhoneTheme.space2) {
-                    Text(PhoneCardWords.threadWorking).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
+                    Text(PhoneCardWords.threadWorking).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                     ProgressView().controlSize(.mini)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.forward").font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
@@ -94,6 +94,10 @@ extension PhoneCardPane {
             }
             if pick == nil, !card.isPast, let press = PhoneStepPassword.of(card) {
                 stepPasswordField(press).modifier(PhoneFaceOnly(angle: turnAngle))
+            }
+            if pick == nil, !card.isPast {
+                let offers = PhoneNewVersion.list(card.value)
+                if !offers.isEmpty { newVersionRows(offers).modifier(PhoneFaceOnly(angle: turnAngle)) }
             }
             if pick == nil { PhoneCarryLine(carry: carry).modifier(PhoneFaceOnly(angle: turnAngle)) }
             if pick == nil { PhoneCardChoices(pane: self, back: false).modifier(PhoneFaceOnly(angle: turnAngle)) }
@@ -217,6 +221,7 @@ extension PhoneCardPane {
                             .overlay(alignment: .topTrailing) { if let guess { PhoneAdvocateButtonMark(mark: guess) } }
                             .accessibilityValue([lit ? PhoneMessages.uiCallArmed() : chosenID == action["id"] ? PhoneMessages.phoneCardsChosen() : "",
                                                  guessed].filter { !$0.isEmpty }.joined(separator: ", "))
+                            .accessibilityHint(card.follows(of: action) ?? "")
                             .accessibilityIdentifier("card-action-\(action["id"].text ?? "")")
                         }
                     }
@@ -252,7 +257,7 @@ extension PhoneCardPane {
     func reviewChoice(_ action: PhoneJSON, armed: Bool, keys: Bool, guessed: String) -> some View {
         let id = action["id"].text ?? ""
         return PhoneReviewSplit(
-            id: id, label: card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback(),
+            id: id, label: card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback(), follows: card.follows(of: action),
             kind: replyTyping ? .muted : footerKind(action), armed: armed, sending: pending != nil && pending == id, keys: keys, guessed: guessed,
             pick: reviewPick(action),
             read: { try await session.ask(.reviewModels, [.string(card.id), .string(id)]) },
@@ -275,7 +280,7 @@ extension PhoneCardPane {
                                                defaults: Int(host.reading["defaults"].numeric ?? 0))
         let steps = Int(host.reading["steps"].numeric ?? 0)
         if steps == 0 {
-            Text(words).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)
+            Text(words).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                 .accessibilityIdentifier("card-answers")
         } else {
             HStack(spacing: 0) {
@@ -285,7 +290,7 @@ extension PhoneCardPane {
                     }
                 }
                 Button { stepQuestion(1, unpicked: true, keyboard: false) } label: {
-                    Text(words).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)
+                    Text(words).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                         .padding(.horizontal, 4).frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -417,7 +422,7 @@ extension PhoneCardPane {
             ForEach(titleNames ? [] : use.secrets, id: \.ref) { secret in
                 let said = PhoneWords.row([secret.label, PhoneWords.row(use.detail(secret)).joined()], between: "  ")
                 (Text(said[0]).font(PhoneFont.headline).foregroundStyle(PhoneTheme.text)
-                    + Text(said[1]).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary))
+                    + Text(said[1]).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary))
                     .accessibilityLabel(use.named(secret)).accessibilityIdentifier("approval-secret-\(secret.ref)")
             }
             let choices = footerOrder.map { ($0, secrets.choice($0["id"].text, for: use)) }, computer = session.mac.name, choose = { (action: PhoneJSON, choice: PhoneSecrets.Choice) in
@@ -476,7 +481,7 @@ extension PhoneCardPane {
         let end = card.endingForWords
         let words = PhonePastEnding.words(end)
         guard let at = end["at"].numeric else { return words }
-        return "\(words) · \(PhoneFormats.dateTime(Date(timeIntervalSince1970: at / 1000)))"
+        return "\(words)\(PhoneWords.factGap)\(PhoneFormats.dateTime(Date(timeIntervalSince1970: at / 1000)))"
     }
     /// The words a past card's choice carried from its field (the Mac's anythingElseOf).
     var sentWords: String? {

@@ -51,7 +51,7 @@ describe("a revision's line", () => {
       region(4, "buttons"),
     ];
     expect(hostLineWords(line(targets, 1))).toBe(
-      "Changed the title, the choices, the text and 2 more · 1 part removed",
+      "Changed the title, the choices, the text and 2 more\u20031 part removed",
     );
     expect(
       revisionLineParts(line(targets), true)?.flatMap((part) =>
@@ -84,6 +84,6 @@ describe("a revision's line", () => {
   });
 
   it("says the card changed when nothing in it has a place", () => {
-    expect(hostLineWords(line([], 2))).toBe("Changed the card · 2 parts removed");
+    expect(hostLineWords(line([], 2))).toBe("Changed the card\u20032 parts removed");
   });
 });

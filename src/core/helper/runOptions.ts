@@ -245,8 +245,6 @@ export type StartHelperOptions = {
     source?: import("../selfSource/resolve").SelfSourceReader;
     homeVersion?: () => string | null;
     homeChanges?: () => readonly string[] | null;
-    /** Whether its crewmates' builds and tests stay below the UI and the person's services. */
-    belowUi: boolean;
     /** Whether it runs from a packaged app: an unpackaged one may name its own Exa Free. */
     packaged?: boolean;
   }) => Promise<Conversations>;

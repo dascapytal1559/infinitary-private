@@ -48,7 +48,7 @@ test("a runbook of the captain's own draws its guide, unfolds its files under it
     return tree;
   };
 
-  const here = await unfold("Files · Read only");
+  const here = await unfold("Files\u2003Read only");
   await listsEvery(here);
   await drawsGuide();
   // The Files list has left the runbook's page, and View stays on it.
@@ -83,7 +83,7 @@ test("a runbook of the captain's own draws its guide, unfolds its files under it
       homeSettings: true,
     },
   });
-  await listsEvery(await unfold("Files on Studio · Read only"));
+  await listsEvery(await unfold("Files on Studio\u2003Read only"));
   await expect
     .element(page.getByRole("button", { name: "View Persona registry" }))
     .not.toBeInTheDocument();
@@ -99,7 +99,7 @@ test("a runbook of the captain's own draws its guide, unfolds its files under it
   // Esc from the runbook's row closes it, and its overview holds Open folder.
   await userEvent.keyboard("{Escape}");
   await userEvent.click(page.getByRole("button", { name: "Open folder", exact: true }));
-  const folder = page.getByRole("region", { name: "Files on Studio · Read only" });
+  const folder = page.getByRole("region", { name: "Files on Studio\u2003Read only" });
   const file = folder.getByRole("button", { name: "guide.md", exact: true });
   await userEvent.click(file);
   const read = folder.getByRole("region", { name: "personas/guide.md", exact: true });

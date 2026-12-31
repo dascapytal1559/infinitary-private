@@ -338,8 +338,8 @@ export function CardStack({
                   style={{
                     gridArea: "1 / 1",
                     visibility: showCardCount ? "visible" : "hidden",
-                    fontFamily: "var(--font-mono)",
-                    fontSize: "var(--text-xs)",
+                    fontFamily: "var(--font-ui)",
+                    fontSize: "var(--text-sm)",
                     color: "var(--fg-3)",
                     lineHeight: "28px",
                     whiteSpace: "nowrap",
@@ -525,7 +525,6 @@ function UnreadBadgeButton({
     >
       <Badge
         tone="accent"
-        mono
         style={{
           boxShadow: hover ? "inset 0 0 0 1px var(--accent)" : undefined,
           transition: "box-shadow var(--dur-fast) var(--ease-out)",

@@ -62,6 +62,7 @@ const BUILT_IN_WRITTEN_IN = "en";
  */
 export function RunbooksTab() {
   const saved = useSettingSave(() => window.infinitary.settings.getRunbooks());
+  const { refresh } = saved;
   const thisMac = useShellStore((s) => s.thisMac);
   const sharing = useShare();
   const remote = isView(thisMac);
@@ -77,15 +78,12 @@ export function RunbooksTab() {
   const [unfolded, setUnfolded] = useState<string | null>(null);
   const [file, setFile] = useState<{ book: string; path: string } | null>(null);
   useEffect(() => {
-    void saved.refresh();
-  }, [saved.refresh]);
+    void refresh();
+  }, [refresh]);
   // A policy that locks a runbook, or lets one go, changes what each row
   // serves, so the list is read again whenever the policy changes.
-  useEffect(() => followPolicyChanges(() => void saved.refresh()), [saved.refresh]);
-  useEffect(
-    () => window.infinitary.settings.onAddedChange(() => void saved.refresh()),
-    [saved.refresh],
-  );
+  useEffect(() => followPolicyChanges(() => void refresh()), [refresh]);
+  useEffect(() => window.infinitary.settings.onAddedChange(() => void refresh()), [refresh]);
 
   const books = saved.value ?? [];
   const book = books.find((one) => one.id === open);

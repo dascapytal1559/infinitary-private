@@ -39,6 +39,9 @@ export const APP_CARD_LEVELS: Readonly<Record<string, "high" | "normal">> = {
   "card-stall-": "high",
   "card-next-move-": "high",
   "card-last-part-": "high",
+  "card-sandbox-": "high",
+  // A project's tasks start nowhere until its code may go to the cloud account they name.
+  "cloud-ask-": "high",
   // A task's own call waits for an answer: a secret, or a write through an integration.
   "card-secrets-use-": "high",
   "card-secrets-ask-": "high",

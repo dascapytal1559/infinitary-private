@@ -164,6 +164,8 @@ export type StandIns = {
    * (docs/worker-environments.md, "The copy inside").
    */
   copyInside?: true;
+  /** Answers in every cloud provider's place (docs/worker-environments.md, "Cloud sandboxes"). */
+  cloudAddress?: string | undefined;
 };
 
 const PACKAGED: StandIns = { joinsFromAnotherMac: false };
@@ -245,6 +247,7 @@ export function readStandIns(
     sudo: text(env, "STEP_SUDO"),
     ...(settingFrom(env, "TASK_CHANNEL_REFUSED") === "1" ? { taskChannelRefused: true } : {}),
     ...(settingFrom(env, "WORKSPACE_INSIDE") === "1" ? { copyInside: true } : {}),
+    cloudAddress: text(env, "CLOUD_SANDBOX_URL"),
     ssh: text(env, "SSH"),
     dnsSd: text(env, "DNS_SD"),
     privacyLog: text(env, "PRIVACY_LOG"),

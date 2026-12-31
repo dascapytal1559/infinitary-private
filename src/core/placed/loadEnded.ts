@@ -6,6 +6,7 @@ import {
   type LoadEndedRun,
   type LoadEnding,
   loadDemandSchema,
+  peakCommittedSchema,
   peakFootprintSchema,
 } from "@shared/load";
 import { z } from "zod";
@@ -28,6 +29,7 @@ const endedSchema = z.object({
   demand: loadDemandSchema,
   peakBytes: z.number().int().nonnegative().optional(),
   peakFootprint: peakFootprintSchema,
+  peakCommitted: peakCommittedSchema,
   readings: z.number().int().nonnegative(),
   /** The app restarted while it ran (`LoadEndedRun.countedSinceRestart`). */
   countedSinceRestart: z.literal(true).optional(),
@@ -43,7 +45,10 @@ const endedSchema = z.object({
 /** A run that left its line, on that computer's wall clock, until its home keeps it. */
 export type LineEnded = z.infer<typeof endedSchema>;
 /** A running hold's peak as its release entry writes it; a waiting hold has none. */
-export type LinePeak = Pick<LineEnded, "peakBytes" | "peakFootprint" | "countedSinceRestart"> & {
+export type LinePeak = Pick<
+  LineEnded,
+  "peakBytes" | "peakFootprint" | "peakCommitted" | "countedSinceRestart"
+> & {
   readings?: number;
 };
 
@@ -73,6 +78,7 @@ export function lineEndedOf(
     demand: held.demand,
     ...(peak.peakBytes === undefined ? {} : { peakBytes: peak.peakBytes }),
     ...(peak.peakFootprint ? { peakFootprint: true } : {}),
+    ...(peak.peakCommitted ? { peakCommitted: true } : {}),
     readings: peak.readings ?? 0,
     ...(peak.countedSinceRestart ? { countedSinceRestart: true } : {}),
     ...(exitCode === undefined ? {} : { exitCode }),
@@ -101,6 +107,7 @@ export function endedRunOf(ended: LineEnded, now: number): LoadEndedRun {
     demand: ended.demand,
     ...(ended.peakBytes === undefined ? {} : { peakBytes: ended.peakBytes }),
     ...(ended.peakFootprint ? { peakFootprint: true } : {}),
+    ...(ended.peakCommitted ? { peakCommitted: true } : {}),
     readings: ended.readings,
     ...(ended.countedSinceRestart ? { countedSinceRestart: true } : {}),
     ...(ended.exitCode === undefined ? {} : { exitCode: ended.exitCode }),

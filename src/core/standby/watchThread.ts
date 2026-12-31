@@ -71,39 +71,46 @@ function openWatches(fs, path, places, skipped, persistent, heard) {
 }
 `;
 
-/**
- * How long, in milliseconds, a turn of the thread's loop may go on before the
- * paths it named so far are sent: Node reads every change the system has
- * queued in one turn, which lasts seconds while a large folder is removed.
- */
-const TOLD_WITHIN_MS = 100;
+/** How long names gather while the watch's thread still reads what the system named; the next name after that sends them. */
+const TELL_MS = 100;
 
 /**
- * Names each touched path once per turn of the thread's loop, or once per
- * \`TOLD_WITHIN_MS\` of a longer turn, in messages
+ * Names each touched path once per turn of the thread's loop, in messages
  * of at most \`CHANGED_PER_MESSAGE\` paths: a removal of a large folder names
  * every entry in it, and one message per entry, or one with all of them,
  * would hold the main thread to read it.
+ *
+ * A turn ends only once the system has nothing more to name, and Node goes
+ * over every entry it tracks for each one removed, so a removal of 20,000
+ * entries is one turn of 4 s on a quiet computer and 30 on a busy one. The
+ * thread's timers and immediates wait for its end, but a message leaves at
+ * once, so names that gathered for \`TELL_MS\` are sent inside the turn.
  */
 const THREAD = `
 const { parentPort, workerData } = require("node:worker_threads");
 let batch = new Set();
 let since = 0;
+let ending = false;
 function send() {
   const paths = [...batch];
   batch = new Set();
   for (let at = 0; at < paths.length; at += ${CHANGED_PER_MESSAGE})
     parentPort.postMessage({ kind: "touched", paths: paths.slice(at, at + ${CHANGED_PER_MESSAGE}) });
 }
+function turnEnded() {
+  ending = false;
+  send();
+}
 // Persistent: the thread's own loop lives only as long as its watches keep it, and the main thread unrefs the thread.
 openWatches(require("node:fs"), require("node:path"), workerData.places, workerData.skipped, true, {
   touched(abs) {
-    if (batch.size === 0) {
-      since = performance.now();
-      setImmediate(send);
-    }
+    const now = performance.now();
+    if (batch.size === 0) since = now;
     batch.add(abs);
-    if (performance.now() - since >= ${TOLD_WITHIN_MS}) send();
+    if (now - since >= ${TELL_MS}) send();
+    if (ending) return;
+    ending = true;
+    setImmediate(turnEnded);
   },
   lost() {
     parentPort.postMessage({ kind: "lost" });
