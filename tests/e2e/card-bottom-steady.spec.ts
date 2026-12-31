@@ -28,7 +28,8 @@ const card = (minutes: number): Card => ({
   priority: 30,
   title: TITLE,
   meta: "Search",
-  actions: [],
+  // A note's field sends from its own arrow here, so only a choice puts buttons beside the facts.
+  actions: [{ id: "keep", label: "Keep the change", default: true }],
   risk: { declared: MOCK_RISK },
   status: "ready",
   createdAt: 1_798_000_000_000,
