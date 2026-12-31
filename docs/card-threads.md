@@ -635,7 +635,9 @@ A call with no body that names `reads`,
 `validation_request`,
 `holds_place`,
 `width`,
-`asks_again` or `review_task_id` is refused naming them,
+`asks_again`,
+`review_task_id`,
+`high` or `priority` is refused naming them,
 and nothing is written:
 the line leaves the card as it is,
 so they would be dropped with no word,
@@ -648,14 +650,20 @@ INF-16935,
 INF-16945,
 INF-17076,
 INF-17102 and INF-17128).
-None of the last four could act on a line:
+None of the last six could act on a line:
 `holds_place` brings a card forward only when it arrives,
 and a line never moves its card;
 `width` sizes a body the line leaves as it is;
 `asks_again` only lets a decision past the repeated-question refusal,
 while a line asks nothing;
-and `review_task_id` labels the findings a body relays.
-An empty list names nothing, and neither does `holds_place` false, which every card reads as left out, so a call giving one still writes its line.
+`review_task_id` labels the findings a body relays;
+and `high` and `priority` set the level the card is saved with,
+so a line would leave it at its old level and notify nobody.
+An empty list names nothing,
+and neither does `holds_place`,
+`high` or `priority` false,
+which every card reads as left out,
+so a call giving one still writes its line.
 `src/core/pi/cardTool.replyAloneReach.bounded.test.ts` checks it through the tool itself,
 Pi and a command line on every reply alone shape:
 each of the five lists left out,
@@ -669,7 +677,11 @@ wide or full) and `asks_again` (left out or given) with each of the six earlier 
 then `review_task_id` given with each of those nine left out or named;
 then each state of `task_id`,
 `related` and `answering`,
-with `review_task_id` left out or given (17,104 cases a door).
+with `review_task_id` left out or given;
+then each state of `high` and `priority` (left out,
+false or true) with each of `holds_place`,
+`width`,
+`asks_again` and `review_task_id` left out or named (18,128 cases a door).
 `task_id`,
 `related` and `answering` reach the host,
 which knows the card's record:
