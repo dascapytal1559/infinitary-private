@@ -24,13 +24,13 @@ import { createSayOnCallTool } from "../pi/callTool";
 import type { FirstmateCardFolders, FirstmateCardTask } from "../pi/cardImages";
 import { lintFirstmateCard, steerNotAnswerRefusal } from "../pi/cardLint";
 import {
-  createCloseCardTool,
   createEmitCardTool,
   type EmittedCard,
   mutationReceipt,
   type NotedMutation,
   resolveFirstmateCardId,
 } from "../pi/cardTool";
+import { createCloseCardTool } from "../pi/closeCardTool";
 import { createCorrectionTool } from "../pi/correctionTool";
 import { type CrewDelegate, createCrewTools } from "../pi/crewTools";
 import { createIntegrationTools } from "../pi/integrationTools";

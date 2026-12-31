@@ -15,7 +15,8 @@ import {
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import { CLOSE_CARD_TOOL, EMIT_CARD_TOOL } from "../pi/cardTool";
+import { EMIT_CARD_TOOL } from "../pi/cardTool";
+import { CLOSE_CARD_TOOL } from "../pi/closeCardTool";
 import { bindTool } from "../session/tools";
 import { decideValidation, recordValidation } from "../tasks/liveValidation";
 import type { CrewmateSpec } from "./crewSession";

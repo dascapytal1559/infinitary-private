@@ -47,7 +47,7 @@ import type { TaskIntegrations } from "../integrations";
 import type { RecordInput } from "../knowledge/writes";
 import type { PanelCaptureResult, PanelPlaceResult } from "../personal/personalExtensions";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
-import type { CloseCardInput } from "../pi/cardTool";
+import type { CloseCardInput } from "../pi/closeCardTool";
 import type { BatchLine } from "../prompts/batchLines";
 import type { SecretsCatalog, UseComputer } from "../secrets/requests";
 import type { AgentSqlInput } from "../sql/agentSql";

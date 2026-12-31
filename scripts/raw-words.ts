@@ -755,6 +755,8 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/pi/cardLint.ts": 29,
   "src/core/pi/cardTool.ts": 55,
   "src/core/pi/changePresentation.ts": 5,
+  // Split out of cardTool.ts with the words it held, served only to a model.
+  "src/core/pi/closeCardTool.ts": 5,
   "src/core/pi/correctionTool.ts": 4,
   "src/core/pi/crewSpeed.ts": 4,
   "src/core/pi/customApiAccounts.ts": 1,

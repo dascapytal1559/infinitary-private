@@ -6,8 +6,6 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { bindTool, type DeclaredCardInput } from "../session/tools";
 import { lintCrewmateCard, lintFirstmateCard } from "./cardLint";
 import {
-  CLOSE_CARD_TOOL_NAME,
-  createCloseCardTool,
   createEmitCardTool,
   EMIT_CARD_TOOL,
   EMIT_CARD_TOOL_DESCRIPTION,
@@ -17,6 +15,7 @@ import {
   parseStableCardId,
   resolveFirstmateCardId,
 } from "./cardTool";
+import { CLOSE_CARD_TOOL_NAME, createCloseCardTool } from "./closeCardTool";
 import { piToolOf } from "./toolSpec";
 
 /** A whole risk declaration: every dimension rated. */
