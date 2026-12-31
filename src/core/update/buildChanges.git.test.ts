@@ -74,7 +74,7 @@ const words = (body: string) =>
     .trim();
 /** Each area's heading with whether it starts open, in the card's order. */
 const areas = (body: string) =>
-  [...body.matchAll(/<details( open)?><summary>(.*?) </g)].map(([, open, name]) => [
+  [...body.matchAll(/<details( open)?><summary>(.*?)\s</g)].map(([, open, name]) => [
     name,
     open !== undefined,
   ]);
