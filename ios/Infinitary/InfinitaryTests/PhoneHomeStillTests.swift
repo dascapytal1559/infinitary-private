@@ -87,6 +87,22 @@ import XCTest
         if let failure { throw failure }
     }
 
+    /// The app closed as Home drew its first card, which needed more than the 1,008 KB of main-thread stack a phone gives.
+    /// It keeps a quarter of that free, so a view that grows fails here with a number before it closes the app.
+    func testHomesFirstCardLeavesRoomOnAPhonesMainStack() async throws {
+        #if !targetEnvironment(simulator)
+        throw PhoneError.refused("This check requires a disposable simulator.")
+        #endif
+        let session = try await joined()
+        defer { session.stop() }
+        try await until("a card on the stack") { !session.stack.isEmpty }
+        let window = try onScreen(session)
+        defer { offScreen(window) }
+        try await until("the shown card's body taking taps") { Self.shownBody(in: window)?.isUserInteractionEnabled == true }
+        XCTAssertLessThan(mainStackUsed() / 1_024, 756, "KB of the main thread's stack, over three quarters of a phone's 1,008")
+        _ = try await home("remove")
+    }
+
     func testASwipeMakesOnePaneAndItsChoiceGoesToTheSwipedCard() async throws {
         #if targetEnvironment(simulator)
         try await onTheFullList(swipes)

@@ -2859,12 +2859,17 @@ each one adds a layer to the value a body builds,
 and `PhoneWorkspace.body` stands under everything Home first draws,
 so a group of signals it needs goes into one named `ViewModifier`,
 as `PhoneChromeSignals` and `PhoneCallInWorkspace` do.
+Each modifier also keeps its own copy of the value it is put on, all of them on the stack at once while the body runs,
+so a large value goes behind `AnyView` before a long chain:
+`workspaceTabs` is about 12 KB, and its copies had grown the one frame of `PhoneWorkspace.body` to 676 KB.
 `SimulatorTests.xcconfig` links the app every phone journey tests with a phone's stack (`PHONE_TEST_STACK`),
 so a view that outgrows it ends the app in the first journey that draws it,
 with Swift's type decoding at the top of the crash log and the view's own name under it.
 The journeys' Debug build needs about 80 KB more for Home's first card than the Release build people run,
 so they reach the limit first;
-`PhoneMainStackTests` holds the app under test to a phone's size.
+`PhoneMainStackTests` holds the app under test to a phone's size,
+and `testHomesFirstCardLeavesRoomOnAPhonesMainStack` reads how much of it Home's first card used,
+so growth fails with a number before it closes the app.
 
 ## TestFlight releases
 

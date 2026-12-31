@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-home-card-stack-room",
+      "reason": "Keeps the iPhone app from closing as Home draws its first card, a fault no TestFlight build carried."
+    }
+  ]
+}

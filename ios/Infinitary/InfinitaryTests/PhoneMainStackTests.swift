@@ -10,3 +10,11 @@ import XCTest
         XCTAssertLessThanOrEqual(pthread_get_stacksize_np(pthread_self()), 1_008 * 1_024)
     }
 }
+
+/// The most of the main thread's stack anything in this app has used since it opened, in bytes: a stack starts as zeros,
+/// so the lowest word that is not zero marks how far down it has been.
+@MainActor func mainStackUsed() -> Int {
+    let size = pthread_get_stacksize_np(pthread_self())
+    let words = UnsafeRawBufferPointer(start: pthread_get_stackaddr_np(pthread_self()) - size, count: size).bindMemory(to: UInt.self)
+    return size - words.prefix { $0 == 0 }.count * MemoryLayout<UInt>.size
+}

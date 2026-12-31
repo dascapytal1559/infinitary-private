@@ -729,7 +729,8 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
 
     var body: some View {
         let _ = PhoneDraws.drew("workspace")
-        workspaceTabs
+        // Every modifier below keeps a copy of this 12 KB value on the stack at once, which outgrew a phone's 1,008 KB.
+        workspaceTabs.eraseToAnyView()
         .modifier(PhoneNoticesLeave(session: session, voiceOver: voiceOver))
         // INF-2095: the isolated phone gate's menu tap probe, in a simulator build with its switch only.
         .overlay(alignment: .topLeading) {
