@@ -2944,6 +2944,9 @@ as `PhoneChromeSignals` and `PhoneCallInWorkspace` do.
 Each modifier also keeps its own copy of the value it is put on, all of them on the stack at once while the body runs,
 so a large value goes behind `AnyView` before a long chain:
 `workspaceTabs` is about 12 KB, and its copies had grown the one frame of `PhoneWorkspace.body` to 676 KB.
+A long chain that starts there goes behind `AnyView` once more in its middle:
+with nothing generic left at its start, Swift names the whole chain as one type and decodes it at once,
+and `fork/phone-type-depth.ts` holds each such type to 40 levels.
 `SimulatorTests.xcconfig` links the app every phone journey tests with a phone's stack (`PHONE_TEST_STACK`),
 so a view that outgrows it ends the app in the first journey that draws it,
 with Swift's type decoding at the top of the crash log and the view's own name under it.

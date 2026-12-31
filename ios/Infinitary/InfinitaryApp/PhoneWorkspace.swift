@@ -790,6 +790,9 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
                                      barStepsAside: barStepsAside,
                                      panelsReadable: shown == .panels && !wideBar && (horizontalSize == .compact || phoneOnItsSide(verticalSize)),
                                      viewport: viewport))
+        // Started from AnyView above, the whole chain is one type, 50 levels deep, that the phone decodes at once: past
+        // what `fork/phone-type-depth.ts` allows, so the rest starts over here.
+        .eraseToAnyView()
         .onChange(of: messageContext.restoring) { _, id in if id != nil { goHome() } }
         .onChange(of: session.raisedCardID) { _, id in
             guard let id else { return }
