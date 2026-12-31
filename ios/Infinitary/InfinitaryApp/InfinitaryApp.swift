@@ -53,7 +53,8 @@ import SwiftUI
                 .onChange(of: model.connection?.ownThemes) { _, themes in
                     if let themes, let pin = model.connection?.mac.pin { appearance.heard(themes, from: pin) }
                 }
-                .onChange(of: model.keptPins) { _, pins in if let pins { appearance.kept(pins) } }
+                // A computer the phone no longer keeps takes its own themes and its cards' sides with it.
+                .onChange(of: model.keptPins, initial: true) { _, pins in if let pins { appearance.kept(pins); PhoneCardSides.keep(only: pins) } }
                 // INF-14053: a device that has not chosen its own crew grouping starts from the computer's, once.
                 .onChange(of: model.connection?.crewGrouping, initial: true) { _, grouping in appearance.heardCrewGrouping(grouping) }
         }

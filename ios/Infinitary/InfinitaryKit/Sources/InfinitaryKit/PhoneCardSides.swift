@@ -1,13 +1,24 @@
+import CryptoKit
 import Foundation
 import Observation
 
-/// The side one card shows, how much of its thread the person has read, and the offer its face last showed, so the back
-/// marks a revision that came while it showed (INF-2565). One object for each card, so a turn draws only its own card.
+/// The side one card shows, how much of its thread the person has read, and a mark of what its face last drew, so the
+/// back marks a revision that came while it showed (INF-2565). One object for each card, so a turn draws only its own card.
 @MainActor @Observable public final class PhoneCardSide {
     public var turned = false { didSet { if turned != oldValue { changed?() } } }
     public var readCount: Int?
-    public var faceOffer: String? { didSet { if faceOffer != oldValue { changed?() } } }
+    /// A hash, since it is saved: a card with no offer draws its body (`PhoneCard.faceID`), whose words stay out of the
+    /// phone's preferences.
+    public fileprivate(set) var faceMark: String? { didSet { if faceMark != oldValue { changed?() } } }
     @ObservationIgnored fileprivate var changed: (() -> Void)?
+
+    public func faceDrew(_ card: PhoneCard) { faceMark = Self.mark(card) }
+    /// Whether the card's face has changed since it last showed.
+    public func faceChanged(_ card: PhoneCard) -> Bool { faceMark != nil && faceMark != Self.mark(card) }
+
+    private static func mark(_ card: PhoneCard) -> String {
+        Data(SHA256.hash(data: Data(card.faceID.utf8))).base64EncodedString()
+    }
 }
 
 /// INF-1560: the side each of one computer's cards was left on, kept on the phone until the card closes, so a card comes
@@ -17,22 +28,23 @@ import Observation
     private struct Saved: Codable, Equatable {
         /// The card's `lifecycleID`: a card closed and raised again under the same id has another one.
         var opening: String?
-        var faceOffer: String?
+        var faceMark: String?
     }
 
     private let key: String
-    private let defaults: UserDefaults
+    private let defaults: UserDefaults?
     private var sides: [String: PhoneCardSide] = [:]
     /// The computer's open cards, the put-aside and waiting ones included, each with its opening. Until the computer's
     /// first list these are the saved cards.
     private var open: [String: String?]
     private var saved: [String: Saved]
 
-    public init(computer pin: String, in defaults: UserDefaults = .standard) {
-        key = Self.key(pin); self.defaults = defaults
-        saved = defaults.data(forKey: key).flatMap { try? JSONDecoder().decode([String: Saved].self, from: $0) } ?? [:]
+    /// With no `defaults` the sides last only as long as this object.
+    public init(computer pin: String, in defaults: UserDefaults?) {
+        key = Self.prefix + pin; self.defaults = defaults
+        saved = defaults?.data(forKey: key).flatMap { try? JSONDecoder().decode([String: Saved].self, from: $0) } ?? [:]
         open = saved.mapValues(\.opening)
-        for (id, kept) in saved { sides[id] = made(turned: true, faceOffer: kept.faceOffer) }
+        for (id, kept) in saved { sides[id] = made(turned: true, faceMark: kept.faceMark) }
     }
 
     public func side(_ id: String) -> PhoneCardSide {
@@ -42,17 +54,19 @@ import Observation
         return side
     }
 
-    private func made(turned: Bool = false, faceOffer: String? = nil) -> PhoneCardSide {
+    private func made(turned: Bool = false, faceMark: String? = nil) -> PhoneCardSide {
         let side = PhoneCardSide()
-        side.turned = turned; side.faceOffer = faceOffer
+        side.turned = turned; side.faceMark = faceMark
         side.changed = { [weak self] in self?.save() }
         return side
     }
 
     /// The computer's own list of open cards. A card missing from it has closed, which leaving Home's stack is not.
+    /// A side goes whenever its card's opening is another one than before, a card closed until now included, since its
+    /// thread can have been read in Past.
     func opened(_ cards: [PhoneCard]) {
         let now = Dictionary(cards.map { ($0.id, $0.lifecycleID) }, uniquingKeysWith: { $1 })
-        for (id, opening) in open where now[id] != .some(opening) { sides[id] = nil }
+        sides = sides.filter { open[$0.key] == now[$0.key] }
         open = now
         save()
     }
@@ -62,17 +76,20 @@ import Observation
         sides = sides.filter { shown.contains($0.key) || open[$0.key] != nil }
     }
 
-    /// Lets go of a forgotten computer's sides.
-    public static func forget(computer pin: String, in defaults: UserDefaults = .standard) {
-        defaults.removeObject(forKey: key(pin))
+    /// Lets go of the sides of every computer the phone no longer keeps.
+    public static func keep(only pins: Set<String>, in defaults: UserDefaults = .standard) {
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(prefix) && !pins.contains(String(key.dropFirst(prefix.count))) {
+            defaults.removeObject(forKey: key)
+        }
     }
 
-    private static func key(_ pin: String) -> String { "card-sides-\(pin)" }
+    private static let prefix = "card-sides-"
 
     private func save() {
+        guard let defaults else { return }
         var next: [String: Saved] = [:]
         for (id, side) in sides where side.turned {
-            if let opening = open[id] { next[id] = Saved(opening: opening, faceOffer: side.faceOffer) }
+            if let opening = open[id] { next[id] = Saved(opening: opening, faceMark: side.faceMark) }
         }
         guard next != saved else { return }
         saved = next

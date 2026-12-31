@@ -864,7 +864,9 @@ from a notification and after iOS closed the app;
 a card never opened starts on its face.
 `PhoneCardSides` saves the cards left on their thread in the phone's preferences for each computer,
 sends the computer nothing,
-and lets a card's side go once the computer's list no longer holds the card or holds it with a new opening.
+lets a card's side go once the computer's list no longer holds the card or holds it with a new opening,
+and lets a computer's sides go once the phone no longer keeps it (`PhoneModel.keptPins`).
+The sample's sides are never saved.
 A revision that came while the back showed puts a dot on Card's chevron, with the value `updated`, until Card turns the card to its face.
 The thread shows each message as the Mac's does: who wrote it (you, crew, mate or app) in its color, its time, its words, and a captain's settings folded on one line, then a working line while its author is at work.
 The thread's words (the count, `1 new`, Card, `updated`) are the Mac's own, from `src/renderer/src/cards/threadWords.ts`.

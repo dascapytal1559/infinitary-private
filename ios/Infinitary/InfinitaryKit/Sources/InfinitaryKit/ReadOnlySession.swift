@@ -180,7 +180,8 @@ import Observation
     /// captain between the phone and every other screen through a computer whose welcome lists `card-drafts`
     /// (docs/ios.md, "Unsent picks on the phone"); a computer without it leaves them on this phone, in memory, as before.
     @ObservationIgnored public private(set) var cardDrafts: PhoneCardDrafts!
-    /// INF-1560: the side each card was left on, kept on this phone until the card closes.
+    /// INF-1560: the side each card was left on, kept on this phone until the card closes. The sample starts over
+    /// each time it opens, so its sides are never saved.
     @ObservationIgnored public let cardSides: PhoneCardSides
     @ObservationIgnored private var homeKeepsDrafts = false
     /// The computer stamps each push that changes Activity (`feed-push-stamp`), so its own rule decides when Activity reads again.
@@ -785,7 +786,7 @@ import Observation
         self.mac = mac; self.phone = phone; self.sampleHome = sampleHome; self.dialer = dialer
         ownThemes = PhoneOwnThemes.saved()[mac.pin] ?? []
         savedProjectFocus = PhoneProjectFocus.saved(computer: mac.pin)
-        cardSides = PhoneCardSides(computer: mac.pin)
+        cardSides = PhoneCardSides(computer: mac.pin, in: sampleHome == nil ? .standard : nil)
         cardDrafts = PhoneCardDrafts(
             send: { [weak self] cardID, change in
                 guard let self else { throw PhoneError.unavailable }
