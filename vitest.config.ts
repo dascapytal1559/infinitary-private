@@ -88,6 +88,9 @@ const isolatedUnit = [
   // Stops between a part file and its new name by mocking node:worker_threads and
   // node:fs/promises, which a shared worker may already hold through packedSessions.ts's other importers.
   "src/core/tasks/closedConversations.test.ts",
+  // Acts as a folder is listed or a file opened by mocking node:fs, which a shared worker
+  // may already hold through packedSessions.ts's other importers.
+  "tests/unpack-conversations.test.ts",
   // Holds one folder's read by autospying node:fs/promises, whose spies stay on Node's own fs objects.
   "src/core/workspace/heldReads.test.ts",
   // Holds each step of the pool of working copies by mocking ./git, ./linkOut and
