@@ -1021,8 +1021,9 @@ describe("the stage with No grouping", () => {
 // INF-675's Design C, as the captain approved it: computer wings with
 // project suns. The first mate's computer's projects sit on the ring round the
 // first mate, each other computer's in a wing of its own named for it, a
-// project on two computers has a sun on each, built-in projects stay with the
-// first mate, and an away computer's crew keep its frozen group in its wing.
+// project on two computers has a sun on each, and built-in projects stay with
+// the first mate. A computer out of reach keeps every one of those places: the
+// ask was that going offline must not move or change Home's layout.
 describe("the stage grouped by computer and then project", () => {
   const byComputerProject = (focus: string | null = null) => ({
     ...input(focus),
@@ -1030,8 +1031,9 @@ describe("the stage grouped by computer and then project", () => {
   });
   const STUDIO_WEB = `project:${JSON.stringify(["website", "studio"])}`;
   const STUDIO_SHOP = `project:${JSON.stringify(["shop", "studio"])}`;
+  const AWAY_WEB = `project:${JSON.stringify(["website", "away-mac"])}`;
 
-  it("gives each project of the person's own a group on each computer in reach, and seats the built-in ones with the first mate", () => {
+  it("gives each project of the person's own a group on each computer, in reach or not, and seats the built-in ones with the first mate", () => {
     const crew = ["web-home", "web-studio", "shop-studio", "scratch-studio", "web-away"].map(
       crewAt,
     );
@@ -1045,7 +1047,7 @@ describe("the stage grouped by computer and then project", () => {
       "web-studio": STUDIO_WEB,
       "shop-studio": STUDIO_SHOP,
       "scratch-studio": HOME_COMPUTER,
-      "web-away": "away-mac",
+      "web-away": AWAY_WEB,
     });
   });
 
@@ -1215,10 +1217,10 @@ describe("the stage grouped by computer and then project", () => {
     ]);
   });
 
-  it("keeps an away computer's crew frozen in its own wing, named for it and out of reach", () => {
+  it("keeps an away computer's crew frozen in its project's group in its wing, named for it and out of reach", () => {
     const model = stage(["web-home", "web-studio", "web-away"], null, byComputerProject());
     const frame = model.update(0, true);
-    expect(clusterOf(model, "web-away")).toBe("away-mac");
+    expect(clusterOf(model, "web-away")).toBe(AWAY_WEB);
     expect(model.labeled().find((c) => c.id === "wing:away-mac")).toMatchObject({
       name: "Computer away-mac",
       reachable: false,
@@ -1237,15 +1239,136 @@ describe("the stage grouped by computer and then project", () => {
     for (let t = 2016; t < 4000; t += 16) frame = model.update(t, false);
     const wing = model.labeled().find((c) => c.id === "wing:studio");
     expect(wing).toMatchObject({ reachable: false, centered: true });
-    for (const id of ["web-studio", "shop-studio"]) {
+    for (const [id, group] of [
+      ["web-studio", STUDIO_WEB],
+      ["shop-studio", STUDIO_SHOP],
+    ] as const) {
       const crewmate = frame.crew.find((c) => c.id === id);
-      expect(crewmate?.computerId).toBe("studio");
+      expect(crewmate?.computerId).toBe(group);
       const apart = Math.hypot(
         (crewmate?.x ?? 0) - (wing?.x ?? 0),
         (crewmate?.y ?? 0) - (wing?.y ?? 0),
       );
       expect(apart, id).toBeLessThanOrEqual(wing?.radius ?? 0);
     }
+  });
+
+  describe("with a computer going out of reach and coming back", () => {
+    const acme = { id: "github.com/acme-labs", name: "acme-labs" };
+    const BOARD: GroupProject[] = [
+      { id: "scratch", name: "Scratch", builtIn: true },
+      { id: "website", name: "website", builtIn: false },
+      { id: "shop", name: "shop", builtIn: false },
+      { id: "billing", name: "billing", builtIn: false, organization: acme },
+      { id: "support", name: "support", builtIn: false, organization: acme },
+    ];
+    // Each crewmate, its computer and its project; the last one's start has not named its project yet.
+    const ROSTER: Array<[id: string, computer: string, project: string | undefined]> = [
+      ["web-1", HOME_COMPUTER, "website"],
+      ["web-2", HOME_COMPUTER, "website"],
+      ["shop-1", HOME_COMPUTER, "shop"],
+      ["billing-1", HOME_COMPUTER, "billing"],
+      ["support-1", HOME_COMPUTER, "support"],
+      ["web-3", "studio", "website"],
+      ["billing-2", "studio", "billing"],
+      ["billing-3", "studio", "billing"],
+      ["support-2", "studio", "support"],
+      ["scratch-1", "studio", "scratch"],
+      ["starting-1", "studio", undefined],
+    ];
+    const started = (patch: Partial<DeviceView>) => {
+      const model = new ComputerOrbits(0);
+      model.configure([device("studio", patch)]);
+      for (const [id, computer] of ROSTER) {
+        model.setPlacement(id, computer === HOME_COMPUTER ? null : computer);
+        model.spawn(id, "working", 0, true, "high");
+      }
+      model.settleBootRoster(0);
+      model.setGrouping({
+        grouping: "computer-project",
+        projects: BOARD,
+        projectOf: (id) => ROSTER.find(([each]) => each === id)?.[2],
+        focus: null,
+      });
+      model.setBox(1200, 576);
+      return model;
+    };
+    /** Everything the stage draws that has a place or a size, and nothing that says how a computer is. */
+    const layout = (model: ComputerOrbits, now: number) => {
+      const frame = model.update(now, true);
+      return {
+        clusters: model
+          .clusters()
+          .map(({ id, x, y, labelY, radius }) => ({ id, x, y, labelY, radius })),
+        crew: frame.crew
+          .map(({ id, computerId, x, y, size }) => ({ id, computerId, x, y, size }))
+          .sort((a, b) => a.id.localeCompare(b.id)),
+        orbits: frame.orbits,
+        suns: frame.suns,
+        organizations: frame.organizations,
+        computerRings: frame.computerRings,
+        projectPath: frame.projectPath,
+        scene: frame.scene,
+        pages: model.pages,
+      };
+    };
+    const inReach = (model: ComputerOrbits) =>
+      model.clusters().find((cluster) => cluster.id === "wing:studio")?.reachable;
+
+    it.each<[string, Partial<DeviceView>]>([
+      ["out of reach", {}],
+      ["updating", { updating: true }],
+      ["connecting", { ssh: { state: "connecting" } }],
+    ])("moves, resizes and regroups nothing while it is %s, or once it is back", (_, why) => {
+      const model = started({});
+      const online = layout(model, 0);
+      expect(online.crew.map((c) => c.id)).toEqual(ROSTER.map(([id]) => id).sort());
+      expect(online.organizations?.map((mark) => mark.name)).toEqual(["acme-labs", "acme-labs"]);
+      model.configure([device("studio", { inReach: false, ...why })]);
+      expect(layout(model, 0)).toEqual(online);
+      expect(inReach(model)).toBe(false);
+      model.configure([device("studio")]);
+      expect(layout(model, 0)).toEqual(online);
+      expect(inReach(model)).toBe(true);
+    });
+
+    it("seats everyone the same when the app starts with it out of reach", () => {
+      expect(layout(started({ inReach: false }), 0)).toEqual(layout(started({}), 0));
+    });
+
+    // A built-in project's crewmate sits with the first mate wherever it runs,
+    // so its own computer's reach, not its ring's, says what is known of it.
+    it("shows what is last known of its crewmate on the first mate's ring, and the others there live", () => {
+      const drawn = (patch: Partial<DeviceView>) => {
+        const { crew } = started(patch).update(0, true);
+        const of = (id: string) => crew.find((c) => c.id === id);
+        return { scratch: of("scratch-1"), home: of("web-1") };
+      };
+      const online = drawn({});
+      const offline = drawn({ inReach: false });
+      expect(online.scratch).toMatchObject({ computerId: HOME_COMPUTER, status: "working" });
+      expect(online.scratch?.activityUnknown).toBeUndefined();
+      expect(offline.scratch).toMatchObject({
+        computerId: HOME_COMPUTER,
+        activityUnknown: true,
+        work: 0,
+      });
+      expect(offline.scratch?.alpha).toBeLessThan(online.scratch?.alpha ?? 0);
+      expect(offline.home).toEqual(online.home);
+    });
+
+    it("takes its wing off the stage once it is removed and its crew have left", () => {
+      const model = started({ inReach: false });
+      layout(model, 0);
+      model.configure([]);
+      for (const [id, computer] of ROSTER) if (computer === "studio") model.leave(id, "away", 0);
+      for (let now = 16; now <= 3000; now += 16) model.update(now, false);
+      const left = layout(model, 3016);
+      expect(left.clusters.filter((cluster) => cluster.id.includes("studio"))).toEqual([]);
+      expect(left.crew.map((c) => c.id)).toEqual(
+        ROSTER.flatMap(([id, computer]) => (computer === HOME_COMPUTER ? [id] : [])).sort(),
+      );
+    });
   });
 
   it("goes back to each computer's group when By computer is picked again", () => {

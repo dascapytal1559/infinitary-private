@@ -254,6 +254,7 @@ A paired view of an older home that has not published placement keeps the existi
 An unreachable peer remains configured, so it never collapses a multi-computer scene into the single-computer path.
 Its last painted crew positions and spin freeze, with cool dim solids and a line under its name; current activity, packets and animated review cues are not guessed.
 That line says why it is away with the word Devices uses (`awayWord`, `docs/devices.md` "Updating"): Updating while its update is followed, Connecting while its connection is being made, both in the name's quiet color, and Out of reach in the warning color otherwise (`tests/browser/crew-remote-away.test.tsx`).
+It hangs under the name and takes no room of its own, so the computer's picture and name stay where they are as it comes and goes.
 A removed computer that still owns active work keeps an unavailable cluster until those tasks leave.
 
 Each page shows home and at most five other computers, without limiting tasks or computers.
@@ -279,7 +280,7 @@ A computer or phone without `crew-grouping-none` is never sent No grouping and r
 
 The rule is `groupPlanOf` and `groupOf` in `character/crew/crewGroups.ts`, pure so the phone replays its own readings; `ComputerOrbits.setGrouping` hands it to the stage:
 
-- A crewmate whose computer is away (out of reach, updating, connecting or removed) stays in that computer's frozen group, as above, whatever the grouping (the captain's answer A on INF-14053).
+- A crewmate whose computer is away (out of reach, updating, connecting or removed) stays in that computer's frozen group, as above, By project and with No grouping (the captain's answer A on INF-14053); By computer and project it keeps its own place ("By computer and project").
 - With No grouping, every other crewmate sits on the first mate's ring, which has no name (the captain: "everything grouped under the default first mate cluster"); no board is needed, and the rest of this list is By project's.
 - The built-in projects, Scratch and the app's own workspace (`builtInProject`: no repository, or a `personal` one), always sit with the first mate (the captain: "the default built-in projects should always stay with first mate").
 - So does the middle project: the only project of the person's own with crew outside an away computer's frozen group, else the window's focused project, else none (the captain's written-in answer).
@@ -378,18 +379,20 @@ By computer and project (the captain's Design C on INF-675: computer wings with 
   The ring round the first mate keeps each side the room its widest wing takes (`SeatRoom.aside`), so the whole scene still fits the room.
   With one other computer's wing, the ring keeps half that room on each side, so the ring and the wing together fill the room, their middle at its middle ("Seats" above).
   A wing of two or more groups draws its ring's line (`computerRings`), and the computer's picture and name stand in its middle, `wing:` and the computer's id; a wing of one project group seats it in the middle, where its sun stands, so the name goes 20 px under its reach; in a window on another computer, the first mate's computer's name stands under its ring while any wing shows.
-- Inside a wing in reach, two or more projects of one group with crew on that computer share a ring of their own, as they do By project ("Project groups"), in the first one's place round the wing, with the group's mark in its middle; each computer counts its own crew, so two computers can each ring one group, and one project there stands alone however many crew it has.
+- Inside a wing, two or more projects of one group with crew on that computer share a ring of their own, as they do By project ("Project groups"), in the first one's place round the wing, with the group's mark in its middle; each computer counts its own crew, so two computers can each ring one group, and one project there stands alone however many crew it has.
   A wing that holds only one such ring stands it off the computer's middle rather than round it, so the computer's picture and name stay clear.
   Each computer's mark is its own: pointing at it, or Tab to it, lights its projects' crew on every computer.
   Where the ring has no room for the mark, the mark stands beneath it on the ring round the first mate and beside it in a wing, on the side away from the computer's middle.
-- An away computer's crew keep its frozen group, dimmed, round its picture in its wing, which is named for it with the away word.
+- A computer going away or coming back moves, resizes and regroups nothing, and an app that starts while it is away seats everyone the same.
+  Its crew freeze where they stand in their project groups, dimmed, and its wing's name gains the away word.
+  Its crew on the first mate's ring are dimmed too and keep circling with that ring, and none of its crew's activity is guessed.
 - Every project on the first mate's computer shares one page while it stays readable (the captain's ask on INF-801: "We liked our one page"; `fittedPages`): the ring round the first mate shrinks to hold up to eight seats down to the scene's smallest size (`CLUSTER_LAYOUT.minFit`), and up to 16 (`FITTED_PAGE`) while the scene keeps half its full size, beside the room its widest wing takes.
   Past that the page controls read Previous computers and Next computers, and a page holds five wings.
 - Resting on a crewmate lights its project on every computer (`restedLight` without `computerOf`), and each sun eases its own light (`sun:` and its group).
 - Resting on a sun, or focusing it, joins it to the same project's sun on each other computer with a dashed arc in the wire accent at 0.72 opacity, one screen pixel wide, its middle lifted by 0.22 of the distance (`twinsOf`, `paintTwinArcs`); nothing joins them otherwise.
 
 The iPhone, iPad and Android scenes are unchanged: a phone never lists the change, so it reads By computer.
-`crewGroups.test.ts` holds the rule and the stage: a group per project on each computer in reach, an organization's ring inside each wing, the built-in ones with the first mate, a wing clear of the ring and inside the scene, the ring and one wing filling the room, eight projects and a wing on one page, a sun on each computer, the suns dimming at one pace, an away computer's frozen wing, and By computer again; `projectSuns.test.ts` the arc, `organizationMarks.test.ts` the name beside a wing's ring, and `tests/browser/crew-computer-wings.test.ts` the choice from the keyboard reaching the stage and a wing's organization mark.
+`crewGroups.test.ts` holds the rule and the stage: a group per project on each computer, in reach or not, an organization's ring inside each wing, the built-in ones with the first mate, a wing clear of the ring and inside the scene, the ring and one wing filling the room, eight projects and a wing on one page, a sun on each computer, the suns dimming at one pace, a computer going away and coming back with every place and size kept, a removed computer's wing leaving, and By computer again; `projectSuns.test.ts` the arc, `organizationMarks.test.ts` the name beside a wing's ring, and `tests/browser/crew-computer-wings.test.ts` the choice from the keyboard reaching the stage, a wing's organization mark, and Home holding still while a wing's computer is out of reach.
 
 ## Project suns
 
