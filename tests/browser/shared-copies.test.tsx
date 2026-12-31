@@ -10,11 +10,11 @@ import type {
 } from "@shared/sharedCopies";
 import { beforeAll, beforeEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { useShellStore } from "../../src/renderer/src/app/store";
 import { showCommunityTab } from "../../src/renderer/src/settings/communityTabs";
 import { type FakeBridge, fakeBridge } from "./bridge";
 import { button, gone, shown } from "./devicesTab";
 import { freshHome } from "./freshHome";
+import { hideSettings } from "./settingsCard";
 import { aboutIn, foundIn, type SharedList } from "./sharedList";
 import { openSize, openWindow } from "./window";
 
@@ -111,7 +111,8 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   opened = [];
-  useShellStore.getState().setView("home");
+  // Settings is a card on the fork's stage, so leaving it is its Hide.
+  if (document.querySelector("[data-settings-card]")) await hideSettings();
   await gone("[data-community]");
   // Were Mine still the chosen tab, StrictMode would run its opening twice as Community mounts.
   showCommunityTab("find");
