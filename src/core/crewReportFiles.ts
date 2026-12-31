@@ -6,6 +6,7 @@ import { ClaudeFiles, sessionIdsIn } from "./integrations/outsideDataFiles";
 import { TICK_PERIOD_MS, type Ticker } from "./orchestrator/ticker";
 import { capWithOverflow } from "./overflow";
 import { type AppPaths, firstmateConversationDirs } from "./paths";
+import { LONGEST_PACKED, PACKED_SUFFIX, UNPACKING } from "./storage/packedSessions";
 import type { SettingsStore } from "./storage/settingsStore";
 import { sqliteEntry } from "./storage/sqliteThread";
 
@@ -70,7 +71,7 @@ export type CrewReportPass = { removed: number; bytes: number; kept: number; ref
  *   leaves a busy disk to the app and the crew.
  */
 const CORE = `
-function crewReportPass(fs, path, Database, places, { prefix, nameLength, chunkBytes }) {
+function crewReportPass(fs, path, zlib, Database, places, { prefix, nameLength, chunkBytes, packed, longestPacked, unpacking }) {
   const judged = new Map();
   const held = new Set();
   const buffer = Buffer.alloc(nameLength + chunkBytes);
@@ -91,13 +92,29 @@ function crewReportPass(fs, path, Database, places, { prefix, nameLength, chunkB
       if (judged.has(name)) held.add(name);
     }
   }
+  function readPacked(file) {
+    let bytes;
+    try {
+      if (fs.statSync(file).size > longestPacked)
+        throw new Error(file + " is longer than any conversation is compressed to");
+      bytes = fs.readFileSync(file);
+    } catch (error) {
+      if (gone(error)) return readFile(file.slice(0, -packed.length));
+      throw error;
+    }
+    find(zlib.zstdDecompressSync(bytes, unpacking));
+    rest();
+  }
   function readFile(file) {
+    if (file.endsWith(".jsonl" + packed)) return readPacked(file);
     let fd;
     try {
       fd = fs.openSync(file, "r");
     } catch (error) {
-      if (gone(error)) return;
-      throw error;
+      if (!gone(error)) throw error;
+      // A conversation compressed since its folder was listed still holds its names.
+      if (file.endsWith(".jsonl") && fs.statSync(file + packed, { throwIfNoEntry: false })) readPacked(file + packed);
+      return;
     }
     try {
       let carried = 0;
@@ -198,6 +215,7 @@ parentPort.postMessage(
   crewReportPass(
     require("node:fs"),
     require("node:path"),
+    require("node:zlib"),
     require(workerData.sqlite),
     workerData.places,
     workerData.reading,
@@ -214,7 +232,14 @@ function runPass(places: Places, chunkBytes: number): Promise<CrewReportPass> {
       workerData: {
         sqlite: sqliteEntry(),
         places,
-        reading: { prefix: PREFIX, nameLength: RANDOM_NAME_LENGTH, chunkBytes },
+        reading: {
+          prefix: PREFIX,
+          nameLength: RANDOM_NAME_LENGTH,
+          chunkBytes,
+          packed: PACKED_SUFFIX,
+          longestPacked: LONGEST_PACKED,
+          unpacking: UNPACKING,
+        },
       },
     });
     thread.once("message", resolve);

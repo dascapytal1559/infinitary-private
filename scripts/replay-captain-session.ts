@@ -35,9 +35,10 @@ import {
   isDevObserveEnabled,
   OBSERVE_DISABLED_MESSAGE,
 } from "../src/core/observe/gate.ts";
+import { plainNameOf, standingForm } from "../src/core/storage/packedSessions.ts";
 import {
   sessionDialectAt,
-  sessionFilesIn,
+  standingSessionFilesIn,
   sidecarPathOf,
 } from "../src/core/storage/sessionReader.ts";
 import { detectPackaged } from "./export-corpus.ts";
@@ -135,7 +136,8 @@ export function discoverSources(input: SourceInput): ReplaySources {
   const crewmateFiles: Record<string, string[]> = {};
   if (crewmatesDir && existsSync(crewmatesDir)) {
     for (const alias of readdirSync(crewmatesDir).sort()) {
-      const files = sessionFilesIn(join(crewmatesDir, alias, "sessions"));
+      const dir = join(crewmatesDir, alias, "sessions");
+      const files = standingSessionFilesIn(dir);
       if (files.length === 0) continue;
       if (window && !hasMessageInWindow(files, window)) continue;
       crewmateFiles[alias] = files;
@@ -150,8 +152,8 @@ export function discoverSources(input: SourceInput): ReplaySources {
   // Both seats' sessions, each read through the one session reader; with a
   // window, only those that said something inside it, as with the crew.
   const orchestratorFiles = [
-    ...sessionFilesIn(sessionsDir),
-    ...sessionFilesIn(claudeSessionsDir),
+    ...standingSessionFilesIn(sessionsDir),
+    ...standingSessionFilesIn(claudeSessionsDir),
   ].filter((file) => !window || hasMessageInWindow([file], window));
   return {
     name: input.name,
@@ -209,18 +211,18 @@ export function exportFixture(sources: ReplaySources, outDir: string): string[] 
   // A Claude-served session keeps its own dialect and its served sidecar.
   const copySession = (file: string, target: string) => {
     copy(file, target);
-    const sidecar = sidecarPathOf(file);
-    if (sessionDialectAt(file) === "claude" && existsSync(sidecar)) {
+    const sidecar = standingForm(sidecarPathOf(plainNameOf(file)));
+    if (sessionDialectAt(file) === "claude" && sidecar) {
       copy(sidecar, sidecarPathOf(target));
     }
   };
   for (const file of sources.orchestratorFiles) {
     const dir = sessionDialectAt(file) === "claude" ? "claude" : "sessions";
-    copySession(file, join(outDir, "firstmate", dir, basename(file)));
+    copySession(file, join(outDir, "firstmate", dir, basename(plainNameOf(file))));
   }
   for (const [alias, files] of Object.entries(sources.crewmateFiles)) {
     for (const file of files) {
-      copySession(file, join(outDir, "crewmates", alias, "sessions", basename(file)));
+      copySession(file, join(outDir, "crewmates", alias, "sessions", basename(plainNameOf(file))));
     }
   }
   for (const file of sources.supervisionFiles) {

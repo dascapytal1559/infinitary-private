@@ -37,7 +37,7 @@ import { z } from "zod";
 import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { writePrivate } from "../devices/identity";
-import { DATABASE_SIDECARS } from "../files/heldTogether";
+import { DATABASE_SIDECARS, looksLikeDatabase } from "../files/heldTogether";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
 import {
   CLAUDE_FOLDERS,
@@ -51,10 +51,13 @@ import {
   type WalkOptions,
 } from "../homeMove/record";
 import { hostPlatform } from "../platform";
+import { followForm, isGone, isRecordPacked, isRecordPart } from "../storage/packedSessions";
+import { FORMAT_FILE } from "../storage/savedDataCompatibility";
 import type { LogFolding } from "../storage/sqliteThread";
-import { type CopyFile, CopySender, CopyStopped } from "./copyPacks";
-import { packPages } from "./keeper";
-import { Endings, type Known, knownFile } from "./known";
+import { CopyMarker } from "./copyMarker";
+import { type CopyFile, CopySender, CopyStopped, fullParts } from "./copyPacks";
+import { packPages, wirePages } from "./keeper";
+import { Endings, type Known, standingKnown } from "./known";
 import { liveLagEnds } from "./liveLag";
 import { type PagesChange, type PagesDatabase, StandbyLogs } from "./logs";
 import { LookThread, recordPlaces, type SeenFile } from "./lookThread";
@@ -241,6 +244,7 @@ export class StandbyStream {
   private readonly known = new Map<string, Known & { mtimeMs: number }>();
   /** The ends of the file contents read or grown most recently, which every copy shares. */
   private readonly endings = new Endings();
+  private readonly marker: CopyMarker;
   private flushing = false;
   private rescanTimer: ReturnType<typeof setTimeout> | null = null;
   private watchHealthy = true;
@@ -269,6 +273,7 @@ export class StandbyStream {
   private readonly leaving = new Map<string, Follower>();
 
   constructor(private readonly host: StandbyStreamHost) {
+    this.marker = new CopyMarker(host.userData, this.endings);
     this.logs = new StandbyLogs({
       abs: (path) => this.abs(path),
       readSoon: () => this.schedule(),
@@ -852,7 +857,7 @@ export class StandbyStream {
       const parts = path.split("/");
       if (parts[0] === "crewmates" && parts.length >= 3 && SKIPPED_IN_TASK.has(parts[2] ?? ""))
         return null;
-      return signInStays(path) ? null : path;
+      return signInStays(path) || isRecordPart(path) ? null : path;
     }
     if (!this.host.claudeDir) return null;
     for (const [index, folder] of CLAUDE_FOLDERS.entries()) {
@@ -1239,6 +1244,7 @@ export class StandbyStream {
       if (hello.stream === this.stream && hello.seq >= oldest && hello.seq <= this.seq) {
         follower.ack = hello.seq;
         follower.ackAt = hello.at;
+        this.marker.doubt(follower.sent);
         // A copy that took up the change since the record was last touched
         // has no record of kept jobs yet: it is touched again for it.
         if (this.active && this.carries(follower, KEPT_JOBS_RECORD)) {
@@ -1296,6 +1302,10 @@ export class StandbyStream {
       if (entry.kind === "touch") lastTouch.set(entry.path, entry.seq);
       bytes += entry.bytes;
     }
+    if (lastTouch.has(FORMAT_FILE) && (await this.marker.lowered(follower.sent))) {
+      follower.ack = null;
+      return this.fullCopy(follower);
+    }
     bytes = 0;
     const sentNow = new Map<string, Known | null>();
     let last = ack;
@@ -1317,7 +1327,7 @@ export class StandbyStream {
           dbPages: entry.dbPages,
         };
         if (packed.length <= PIECE / 2) {
-          changes.push({ ...base, pages: unpackToWire(packed, entry.pageSize) });
+          changes.push({ ...base, pages: wirePages(packed, entry.pageSize) });
           bytes += packed.length;
         } else {
           const sha256 = await this.sendBlob(follower, packed);
@@ -1327,7 +1337,7 @@ export class StandbyStream {
       }
       if (lastTouch.get(entry.path) !== entry.seq) continue;
       if (!this.carries(follower, entry.path)) continue;
-      const change = await this.fileChange(follower, entry, sentNow);
+      const change = await this.guardedChange(follower, entry, sentNow);
       if (change) {
         changes.push(change);
         bytes += "data" in change && change.data ? change.data.length : 0;
@@ -1350,12 +1360,61 @@ export class StandbyStream {
     }
   }
 
+  /**
+   * A touched file as a change (`fileChange`), or, where that would bring a
+   * compressed conversation to a copy not known to hold the marker, the marker
+   * in its place: a later touch then brings the conversation.
+   */
+  private async guardedChange(
+    follower: Follower,
+    entry: Extract<Entry, { kind: "touch" }>,
+    sentNow: Map<string, Known | null>,
+  ): Promise<StandbyChange | null> {
+    const change = await this.fileChange(follower, entry, sentNow);
+    if (change?.kind !== "file" || !isRecordPacked(change.path)) return change;
+    const { data, known } = await this.marker.guard();
+    const held = sentNow.get(FORMAT_FILE) ?? follower.sent.get(FORMAT_FILE);
+    if (held?.sha256 === known.sha256) return change;
+    sentNow.delete(change.path);
+    sentNow.set(FORMAT_FILE, known);
+    this.changed([entry.path]);
+    const base = { seq: entry.seq, at: entry.at, path: FORMAT_FILE };
+    return this.wholeChange(follower, base, data, known.sha256);
+  }
+
   /** Whether the copy on that computer takes the record's file at `path`. */
   private carries(follower: Follower, path: string): boolean {
     return path !== KEPT_JOBS_RECORD || (this.host.speaksKeptJobs?.(follower.deviceId) ?? false);
   }
 
-  /** What a touched file is now, as a change: gone, added to, or whole. */
+  /**
+   * A touched file that no longer stands. While its conversation stands in
+   * the other form (`followForm`), the copy keeps this one until it has
+   * answered for that one: this change carries the other form, and a later
+   * touch of this path removes it.
+   */
+  private async goneChange(
+    follower: Follower,
+    entry: Extract<Entry, { kind: "touch" }>,
+    sentNow: Map<string, Known | null>,
+  ): Promise<StandbyChange> {
+    const { seq, at, path } = entry;
+    const other = { path, abs: this.abs(path) };
+    const first = followForm(other)
+      ? await this.fileChange(follower, { ...entry, path: other.path }, sentNow)
+      : null;
+    if (first) {
+      this.changed([path]);
+      return first;
+    }
+    sentNow.set(path, null);
+    return { kind: "gone", seq, at, path };
+  }
+
+  /**
+   * What a touched file is now, as a change: gone, added to, or whole. One
+   * that stands and cannot be read fails the order, and the copy keeps its own.
+   */
   private async fileChange(
     follower: Follower,
     entry: Extract<Entry, { kind: "touch" }>,
@@ -1363,15 +1422,9 @@ export class StandbyStream {
   ): Promise<StandbyChange | null> {
     const base = { seq: entry.seq, at: entry.at, path: entry.path };
     const abs = this.abs(entry.path);
-    let size: number;
-    try {
-      const facts = lstatSync(abs);
-      if (!facts.isFile()) throw new Error("not a file");
-      size = facts.size;
-    } catch {
-      sentNow.set(entry.path, null);
-      return { kind: "gone", ...base };
-    }
+    const facts = lstatSync(abs, { throwIfNoEntry: false });
+    if (!facts?.isFile()) return this.goneChange(follower, entry, sentNow);
+    const { size } = facts;
     if (looksLikeDatabase(abs)) {
       let reading = this.readNow.get(entry.path);
       if (!reading) {
@@ -1390,7 +1443,10 @@ export class StandbyStream {
       if (content === null) return { kind: "gone", ...base };
       return this.wholeChange(follower, base, content.data, content.sha256);
     }
-    const before = follower.sent.get(entry.path);
+    // This order may already carry it, for its other form's sake (`goneChange`).
+    const before = sentNow.has(entry.path)
+      ? sentNow.get(entry.path)
+      : follower.sent.get(entry.path);
     if (before && size > before.size && size - before.size <= PIECE / 2) {
       const grown = await this.endings.grown(abs, before, size);
       if (grown) {
@@ -1407,9 +1463,9 @@ export class StandbyStream {
       let data: Buffer;
       try {
         data = await readFile(abs);
-      } catch {
-        sentNow.set(entry.path, null);
-        return { kind: "gone", ...base };
+      } catch (caught) {
+        if (!isGone(abs)) throw caught;
+        return this.goneChange(follower, entry, sentNow);
       }
       const known = this.endings.of(data);
       if (before?.sha256 === known.sha256) return null;
@@ -1423,9 +1479,9 @@ export class StandbyStream {
       try {
         // Avoid clonefile(2) on a watched record file: macOS reports a clone as a change on `abs`, looping forever.
         await copyFile(abs, own, constants.COPYFILE_FICLONE);
-      } catch {
-        sentNow.set(entry.path, null);
-        return { kind: "gone", ...base };
+      } catch (caught) {
+        if (!isGone(abs)) throw caught;
+        return this.goneChange(follower, entry, sentNow);
       }
       const known = await this.endings.ofFile(own);
       if (before?.sha256 === known.sha256) return null;
@@ -1613,19 +1669,8 @@ export class StandbyStream {
           });
           continue;
         }
-        let known: Known;
-        try {
-          const facts = statSync(entry.abs);
-          const kept = this.known.get(entry.path);
-          if (kept && kept.size === facts.size && kept.mtimeMs === facts.mtimeMs) known = kept;
-          else {
-            const read = { ...(await knownFile(entry.abs)), mtimeMs: facts.mtimeMs };
-            this.known.set(entry.path, read);
-            known = read;
-          }
-        } catch {
-          continue;
-        }
+        const known = await standingKnown(entry, this.known);
+        if (!known) continue;
         files.push({
           path: entry.path,
           abs: entry.abs,
@@ -1677,6 +1722,8 @@ export class StandbyStream {
         await sender.settle();
         throw error;
       }
+      // Files cross for as long as an hour or more, in which the first one may have been compressed.
+      await this.marker.standsIn(files);
       const parts = fullParts(files);
       for (const [part, slice] of parts.entries()) {
         const answer = standbyOrders[STANDBY_FULL_ORDER].response.parse(
@@ -1747,55 +1794,6 @@ export class StandbyStream {
     this.suspend();
     this.disposed = true;
   }
-}
-
-/**
- * The most bytes one order of a full copy puts in place, but for a single
- * larger file: a copy whose version is from before `StandbyKeeper` copied off
- * its thread is held for the whole order, and the home drops a computer that
- * misses a ping, 30 seconds apart. The slowest disk measured took 67 MB a second.
- */
-export const FULL_PART_BYTES = 1024 * 1024 * 1024;
-
-/** A full copy's files over its `inf:standby:full` orders, in order; one empty order for no file. */
-export function fullParts<T extends { size: number }>(files: readonly T[]): T[][] {
-  const parts: T[][] = [];
-  let part: T[] = [];
-  let bytes = 0;
-  for (const file of files) {
-    if (
-      part.length >= STANDBY_FILES_PER_ORDER ||
-      (part.length > 0 && bytes + file.size > FULL_PART_BYTES)
-    ) {
-      parts.push(part);
-      part = [];
-      bytes = 0;
-    }
-    part.push(file);
-    bytes += file.size;
-  }
-  parts.push(part);
-  return parts;
-}
-
-/**
- * Whether a file is a database by its name or the files SQLite keeps beside
- * it, without opening it: a plain read of a database file in a process that
- * holds it would drop SQLite's locks there.
- */
-function looksLikeDatabase(abs: string): boolean {
-  if (/\.(db|sqlite|sqlite3)$/.test(abs)) return true;
-  return DATABASE_SIDECARS.some((suffix) => existsSync(`${abs}${suffix}`));
-}
-
-function unpackToWire(packed: Buffer, pageSize: number): { pgno: number; data: string }[] {
-  const pages: { pgno: number; data: string }[] = [];
-  for (let at = 0; at + 4 + pageSize <= packed.length; at += 4 + pageSize)
-    pages.push({
-      pgno: packed.readUInt32BE(at),
-      data: packed.subarray(at + 4, at + 4 + pageSize).toString("base64"),
-    });
-  return pages;
 }
 
 function isFolder(abs: string): boolean {

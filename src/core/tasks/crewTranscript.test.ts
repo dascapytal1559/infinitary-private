@@ -7,6 +7,7 @@ import { servedTextBlocks } from "@shared/servedFrame";
 import { withTail } from "@shared/transcriptTail";
 import { describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
+import { packSession } from "../../../tests/helpers/packedSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { renderDirections } from "../knowledge/directions";
@@ -255,6 +256,15 @@ describe("the Crewmate tab's transcript", () => {
     expect(kinds(lines)).toEqual(["brief", "said", "tool"]);
     expect(ofKind(lines, "tool")[0]).toMatchObject({ name: "read", target: "a.ts" });
     expect(ofKind(lines, "tool")[0]?.result?.preview).toBe("export const a = 1;");
+
+    // INF-1547: a day after the close the file stands compressed, and the tab reads the same,
+    // whichever form its resolver found.
+    const packed = packSession(join(dir, "2026-10-09_pi.jsonl"));
+    const later = new CrewTranscripts({
+      recordDirOf: () => dir,
+      currentSession: () => packed,
+    });
+    expect(later.of(task(), [], false).lines).toEqual(lines);
   });
 
   it("gives a window a short id for a call whose gateway signed 100,000 characters into it, with its result (#1781)", () => {

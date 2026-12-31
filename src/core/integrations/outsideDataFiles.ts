@@ -15,6 +15,7 @@ import {
   scrubText,
   scrubValue,
 } from "../storage/outsideDataScrub";
+import { plainNameOf } from "../storage/packedSessions";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { placeFiles } from "./livePlaces";
 import { namesIn, textFilesUnder } from "./textFiles";
@@ -177,6 +178,7 @@ function isFile(path: string): boolean {
 /** The Claude session ids the app holds copies of in a record folder. */
 export function sessionIdsIn(dir: string): string[] {
   return namesIn(dir)
+    .map(plainNameOf)
     .filter((name) => name.endsWith(".jsonl") && !name.endsWith(".served.jsonl"))
     .map((name) => basename(name, ".jsonl"))
     .filter((id) => SESSION_ID.test(id) && !id.includes("_"));

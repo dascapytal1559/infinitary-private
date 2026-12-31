@@ -1535,7 +1535,7 @@ async function buildServices(
     step,
   });
   workComputers = () => deviceSignIns.deviceIds().map((deviceId) => computerPort.at(deviceId));
-  fork.crewStarted({ homeRouting, placedWork, deviceSignIns, supervisor, tasks });
+  fork.crewStarted({ homeRouting, placedWork, deviceSignIns, supervisor, tasks }, savedOutsideData);
   crewTools.attachComputers((machineId) => computerPort.atMachine(machineId));
   firstmate.startDeliveryAtBoot();
   const homeCredits = startHomeCredits({

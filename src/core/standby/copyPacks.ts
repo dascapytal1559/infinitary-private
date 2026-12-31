@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { constants, mkdirSync, rmSync } from "node:fs";
-import { copyFile, open, readFile } from "node:fs/promises";
+import { copyFile, open, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { HOME_MOVE_ORDERS_IN_FLIGHT } from "@shared/homeMove";
 import {
@@ -11,6 +11,7 @@ import {
   standbyOrders,
 } from "@shared/standby";
 import { Inflight, PACK_BYTES, packBytes } from "../homeMove/packs";
+import { readStanding } from "../storage/packedSessions";
 import { type Known, knownFile, knownOf } from "./known";
 
 /** One file of a full copy: where the home reads it, and what the copy is told it is. */
@@ -30,8 +31,11 @@ export class CopyStopped extends Error {}
  *
  * Each file's size, hash and `known` become those of the bytes that
  * crossed, read once: a small file from one read, a larger one from a
- * staging copy, which nothing writes while it crosses. A file gone since it was
- * listed crosses empty, as the stream's next change of it then says.
+ * staging copy, which nothing writes while it crosses. A conversation that took
+ * its other form since it was listed crosses in that one, under that one's name
+ * (`readStanding`); any other file gone since then crosses empty, as the stream's
+ * next change of it then says. One that stands and cannot be read or staged
+ * fails the full copy, which leaves the copy there as it was.
  *
  * Once the copy is stopped, the next file, order or piece throws
  * `CopyStopped` before it reads or asks anything: what landed after the
@@ -67,25 +71,30 @@ export class CopySender {
       if (file.size >= PACK_BYTES) return this.whole(file, async () => ({ abs: file.abs }));
       return this.small(file, await readFile(file.abs));
     }
-    if (file.size >= PACK_BYTES)
-      return this.whole(file, async () => {
-        const own = join(this.way.dir, "clones", randomUUID());
-        mkdirSync(join(this.way.dir, "clones"), { recursive: true, mode: 0o700 });
-        try {
-          // Avoid clonefile(2) on a watched record file: macOS reports a clone as a change on `file.abs`, seeding a loop.
-          await copyFile(file.abs, own, constants.COPYFILE_FICLONE);
-        } catch {
-          return { abs: null };
-        }
-        return { abs: own, done: () => rmSync(own, { force: true }) };
-      });
-    let bytes: Buffer;
+    if (file.size >= PACK_BYTES) return this.whole(file, () => this.clone(file));
+    const bytes = await readStanding(file, async (abs) =>
+      // A conversation written back since it was listed is many times as long, and no longer small.
+      (await stat(abs)).size < PACK_BYTES ? readFile(abs) : "long",
+    );
+    if (bytes === "long") return this.whole(file, () => this.clone(file));
+    return this.small(file, bytes ?? Buffer.alloc(0));
+  }
+
+  private async clone(file: CopyFile): Promise<{ abs: string | null; done?: () => void }> {
+    const own = join(this.way.dir, "clones", randomUUID());
+    mkdirSync(join(this.way.dir, "clones"), { recursive: true, mode: 0o700 });
+    const done = () => rmSync(own, { force: true });
     try {
-      bytes = await readFile(file.abs);
-    } catch {
-      bytes = Buffer.alloc(0);
+      const copied = await readStanding(file, async (abs) => {
+        // Avoid clonefile(2) on a watched record file: macOS reports a clone as a change on `file.abs`, seeding a loop.
+        await copyFile(abs, own, constants.COPYFILE_FICLONE);
+        return own;
+      });
+      return { abs: copied, done };
+    } catch (caught) {
+      done();
+      throw caught;
     }
-    return this.small(file, bytes);
   }
 
   /** Sends what is left, and answers once every order is answered; throws the first that failed. */
@@ -213,4 +222,33 @@ function crossedAs(file: CopyFile, known: Known): void {
     file.known = known;
   file.size = known.size;
   file.sha256 = known.sha256;
+}
+
+/**
+ * The most bytes one order of a full copy puts in place, but for a single
+ * larger file: a copy whose version is from before `StandbyKeeper` copied off
+ * its thread is held for the whole order, and the home drops a computer that
+ * misses a ping, 30 seconds apart. The slowest disk measured took 67 MB a second.
+ */
+export const FULL_PART_BYTES = 1024 * 1024 * 1024;
+
+/** A full copy's files over its `inf:standby:full` orders, in order; one empty order for no file. */
+export function fullParts<T extends { size: number }>(files: readonly T[]): T[][] {
+  const parts: T[][] = [];
+  let part: T[] = [];
+  let bytes = 0;
+  for (const file of files) {
+    if (
+      part.length >= STANDBY_FILES_PER_ORDER ||
+      (part.length > 0 && bytes + file.size > FULL_PART_BYTES)
+    ) {
+      parts.push(part);
+      part = [];
+      bytes = 0;
+    }
+    part.push(file);
+    bytes += file.size;
+  }
+  parts.push(part);
+  return parts;
 }

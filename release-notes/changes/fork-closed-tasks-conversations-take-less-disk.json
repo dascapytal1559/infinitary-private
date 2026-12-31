@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-closed-tasks-conversations-take-less-disk",
+      "kind": "improvement",
+      "title": "Closed tasks' conversations take less disk",
+      "body": "A day after a task closes, the app now compresses its crewmate's conversation in the background, to about a sixth of its size on a real record. Every word stays, and the task's page, a reopened task and a move read it as before. An older version of the app opens your saved work only after a command writes every conversation back.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

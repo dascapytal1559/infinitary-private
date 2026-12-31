@@ -1,6 +1,7 @@
-import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { expect, it } from "vitest";
+import { appendFileSync, chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { expect, it, vi } from "vitest";
+import { packSession } from "../../../tests/helpers/packedSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { appPathsFor, crewmateSessionsDir } from "../paths";
 import { CardStore } from "../storage/cardStore";
@@ -73,7 +74,7 @@ function home() {
     if (!record) throw new Error("the task is gone");
     return taskReads.taskTime(record).lanes.find((lane) => lane.lane === "working")?.totalMs;
   };
-  return { tasks, ran, session, working, stop: () => taskProtocol.dispose() };
+  return { tasks, taskProtocol, ran, session, working, stop: () => taskProtocol.dispose() };
 }
 
 it("reads a close's whole time ahead on a turn of its own, again only once the session grew", async () => {
@@ -86,5 +87,42 @@ it("reads a close's whole time ahead on a turn of its own, again only once the s
   await tasks.readAheadOfClose("harbour");
   expect(ran.filter((name) => name === "close-ahead")).toHaveLength(2);
   expect(working()).toBe(180_000);
+  stop();
+});
+
+// INF-1547: a day after the close the session stands compressed, and the task's time still counts it.
+it("reads the time ahead of a task whose session is kept compressed", async () => {
+  const { tasks, session, working, stop } = home();
+  packSession(session);
+  const reading = tasks.readAheadOfClose("harbour");
+  // The turn that asks decompresses nothing.
+  expect(existsSync(session)).toBe(false);
+  await reading;
+  expect(existsSync(session)).toBe(true);
+  expect(working()).toBe(120_000);
+  stop();
+});
+
+// INF-1547: a close looks for a compressed session first, and a folder it cannot look in never keeps a task open.
+it("leaves the read to the close when the task's sessions cannot be looked at", () => {
+  const { tasks, session, stop } = home();
+  const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+  chmodSync(dirname(session), 0o000);
+  try {
+    expect(tasks.readAheadOfClose("harbour")).toBeUndefined();
+    expect(warned).toHaveBeenCalledOnce();
+  } finally {
+    chmodSync(dirname(session), 0o700);
+    warned.mockRestore();
+    stop();
+  }
+});
+
+it("has a compressed session's plain file back before the Crewmate tab's read begins", async () => {
+  const { taskProtocol, session, stop } = home();
+  packSession(session);
+  // A paired window names the task, and a folder that is no task's stays as it is.
+  expect(await taskProtocol.ofConversation("./harbour", () => existsSync(session))).toBe(false);
+  expect(await taskProtocol.ofConversation("harbour", () => existsSync(session))).toBe(true);
   stop();
 });

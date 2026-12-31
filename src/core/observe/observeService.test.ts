@@ -1,4 +1,11 @@
-import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
@@ -6,6 +13,7 @@ import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
 import type { BackendId } from "@shared/providers";
 import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it } from "vitest";
+import { packSession } from "../../../tests/helpers/packedSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { AntigravityRecord } from "../antigravity/antigravityRecord";
@@ -946,6 +954,16 @@ describe("ObserveService", () => {
       "usage",
       "compaction",
     ]);
+
+    // Compressed a day after the close (INF-1547), it reads as it did and stays compressed.
+    const packed = packSession(crewFile);
+    await service.list();
+    expect((await service.detail("done1")).turns.map((turn) => turn.kind)).toEqual([
+      "assistant",
+      "usage",
+      "compaction",
+    ]);
+    expect(existsSync(packed)).toBe(true);
   });
 
   it.each(["main", "live crew"])(

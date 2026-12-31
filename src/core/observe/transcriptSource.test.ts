@@ -1,10 +1,11 @@
-import { mkdirSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { packSession } from "../../../tests/helpers/packedSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { encodeClaudeProjectDir, locateClaudeTranscriptAsync } from "../claude/claudeTranscript";
 import type { TaskRecord } from "../storage/taskRecords";
-import { createCrewmateTranscriptResolver } from "./transcriptSource";
+import { createCrewmateTranscriptResolver, piOnlyTranscriptResolver } from "./transcriptSource";
 
 // The walk runs as shipped; the spy only counts its starts and hands the test
 // each one to await.
@@ -48,7 +49,7 @@ function claudeStore() {
     }) as TaskRecord;
   // The client names the session's folder after the worktree as the system resolves it.
   const clientFolder = join(projects, encodeClaudeProjectDir(realpathSync(linked)));
-  return { projects, resolve, task, clientFolder };
+  return { root, projects, resolve, task, clientFolder };
 }
 
 function write(folder: string, sessionId: string): string {
@@ -101,5 +102,34 @@ describe("a Claude crewmate's session file in its account's store", () => {
     expect(walks).toHaveBeenCalledTimes(2);
     expect(await walks.mock.results[1]?.value).toBe(renewed);
     expect(resolve(next).path).toBe(renewed);
+  });
+
+  // INF-1547: the copy that holds more of the session is read, though the app's is kept compressed.
+  it("is read from the app's compressed copy until the client's own file holds more", () => {
+    const { root, resolve, task, clientFolder } = claudeStore();
+    const session = "9c1c2a4e-0000-4000-8000-000000000005";
+    const line = `${JSON.stringify({ type: "user", sessionId: session, message: { role: "user", content: "Chart the harbour." } })}\n`;
+    const copy = write(join(root, "crewmates", "t-packed", "sessions"), session);
+    writeFileSync(copy, line.repeat(20));
+    const packed = packSession(copy);
+    const client = write(clientFolder, session);
+    writeFileSync(client, line.repeat(19));
+    expect(resolve(task("t-packed", session)).path).toBe(packed);
+    writeFileSync(client, line.repeat(21));
+    expect(resolve(task("t-packed", session)).path).toBe(client);
+  });
+
+  // INF-1547: one task's faulty file stops no read of every task.
+  it("is named as its task names it while its folder cannot be looked in", () => {
+    const { root } = claudeStore();
+    const sessions = join(root, "crewmates", "t-faulty", "sessions");
+    const session = write(sessions, "2026-11-02T17-00-00-000Z_pi");
+    const faulty = { sessionFile: session } as TaskRecord;
+    chmodSync(sessions, 0o000);
+    try {
+      expect(piOnlyTranscriptResolver(faulty).path).toBe(session);
+    } finally {
+      chmodSync(sessions, 0o700);
+    }
   });
 });

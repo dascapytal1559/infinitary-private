@@ -12,6 +12,7 @@ import { errorText } from "../personal/errorText";
 import { lstat } from "../plainFs";
 import { removeTreeSync } from "../removeWhole";
 import { removeStaging, SHARED_STAGING, STAGED_FOLDER } from "../session/stagingFolders";
+import { unpackSessionsAhead } from "../storage/packedSessions";
 import { claudeCallsBetween } from "../storage/sessionReader";
 import type { WorkDevices } from "./workDevices";
 
@@ -385,6 +386,8 @@ export class RecordCopy {
    * from what the copy already knows it holds of each session's folder.
    */
   private async held(dir: string): Promise<HeldFile[]> {
+    // That computer names and measures plain files, so a compressed one would be sent whole again.
+    await unpackSessionsAhead(dir);
     if (this.droppedStaged === dir)
       return (await copiedFiles(dir, STAGED_FOLDER))
         .filter((file) => stagedSet(file.name) === undefined)

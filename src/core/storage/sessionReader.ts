@@ -1,15 +1,18 @@
-import {
-  closeSync,
-  existsSync,
-  fstatSync,
-  openSync,
-  readdirSync,
-  readFileSync,
-  readSync,
-  statSync,
-} from "node:fs";
+import { closeSync, fstatSync, openSync, readSync, statSync } from "node:fs";
 import { type FileHandle, open } from "node:fs/promises";
-import { join } from "node:path";
+import {
+  isPacked,
+  LONGEST_HEADER,
+  LONGEST_PACKABLE,
+  LONGEST_PACKED,
+  openedPathsIn,
+  packedLength,
+  packedStart,
+  plainNameOf,
+  plainPathsIn,
+  savedBytes,
+  standingForm,
+} from "./packedSessions.ts";
 import { bytesBetween, leavePicturesInFile, withPictureOf } from "./savedPictures.ts";
 
 /**
@@ -62,7 +65,7 @@ import { bytesBetween, leavePicturesInFile, withPictureOf } from "./savedPicture
  * sidechains, its own injected lines) is not the conversation and is left
  * out.
  *
- * No imports beyond Node's own and `savedPictures.ts`, which has none either:
+ * No imports beyond Node's own, `savedPictures.ts` and `packedSessions.ts`, which have none either:
  * the offline scripts load this file through Node's type stripping.
  */
 
@@ -174,7 +177,7 @@ export function sessionDialectAt(path: string): SessionDialect | null {
 }
 
 export function readSession(path: string): SessionRead {
-  const raw = readFileSync(path, "utf8");
+  const raw = savedBytes(path).toString("utf8");
   if (sessionDialectOf(raw) !== "claude") {
     // A Pi session, or a file no reader recognizes: read as Pi always was.
     const entries = parseLines(raw);
@@ -187,9 +190,9 @@ export function readSession(path: string): SessionRead {
       text: raw,
     };
   }
-  const sidecar = sidecarPathOf(path);
-  const served =
-    sidecar !== path && existsSync(sidecar) ? parseLines(readFileSync(sidecar, "utf8")) : [];
+  const sidecar = sidecarPathOf(plainNameOf(path));
+  const saved = sidecar === path ? null : standingForm(sidecar);
+  const served = saved ? parseLines(savedBytes(saved).toString("utf8")) : [];
   // A session that goes on from a cut copy opens with the lines of the one it
   // was cut from, whose own record holds them (`SessionSidecarRecord`, `cut`).
   const carried = served.find((record) => record.kind === "cut")?.lines;
@@ -309,28 +312,28 @@ export function sessionAssistantLines(
  * rather than a session of its own.
  */
 export function sessionFilesIn(dir: string): string[] {
-  return jsonlFilesIn(dir).filter((file) => {
-    const at = statSync(file);
-    return at.isFile() && !opensAsSidecar(file, at.ino);
-  });
+  return jsonlFilesIn(dir).filter(isSession);
+}
+
+/** `sessionFilesIn` for a reader that changes nothing: each session by the form it stands in, which `readSession` reads. */
+export function standingSessionFilesIn(dir: string): string[] {
+  return plainPathsIn(dir)
+    .flatMap((path) => standingForm(path) ?? [])
+    .filter(isSession);
+}
+
+function isSession(file: string): boolean {
+  const at = statSync(file);
+  return at.isFile() && !opensAsSidecar(file, at.ino);
 }
 
 /**
- * Every `.jsonl` name in a directory, served sidecars included, oldest name first, listed without
- * opening one; none when the directory is missing.
+ * Every `.jsonl` file in a directory, served sidecars included, oldest name first; none when the
+ * directory is missing. One a closed task keeps compressed is written back first
+ * (`packedSessions.ts`), so a pass over many tasks lists them through `plainPathsIn` instead.
  */
 export function jsonlFilesIn(dir: string): string[] {
-  let names: string[];
-  try {
-    names = dir ? readdirSync(dir) : [];
-  } catch (caught) {
-    if ((caught as NodeJS.ErrnoException).code === "ENOENT") return [];
-    throw caught;
-  }
-  return names
-    .filter((name) => name.endsWith(".jsonl"))
-    .map((name) => join(dir, name))
-    .sort();
+  return openedPathsIn(dir);
 }
 
 /**
@@ -840,13 +843,7 @@ const TAIL_CHUNK = 256 * 1024;
  * is passed over, and a torn last line is not a line yet.
  */
 export function sessionOffsetAfter(path: string, since: number): number {
-  let fd: number;
-  try {
-    fd = openSync(path, "r");
-  } catch {
-    return 0;
-  }
-  try {
+  return fromFile(path, 0, (fd) => {
     /** The file's bytes from `bufStart`, read back so far. */
     let bufStart = fstatSync(fd).size;
     let buf = Buffer.alloc(0);
@@ -885,11 +882,7 @@ export function sessionOffsetAfter(path: string, since: number): number {
       lineEnd = lineStart;
       buf = buf.subarray(0, lineEnd - bufStart);
     }
-  } catch {
-    return 0;
-  } finally {
-    closeSync(fd);
-  }
+  });
 }
 
 /**
@@ -910,17 +903,11 @@ export function sessionEntriesBetween(
   const dialect = sessionDialectAt(path);
   const none = { dialect, entries: [], offset: from };
   if (dialect === null) return none;
-  let fd: number;
-  try {
-    fd = openSync(path, "r");
-  } catch {
-    return none;
-  }
   const lines: JsonRecord[] = [];
   let offset = from;
-  try {
+  const done = fromFile(path, false, (fd) => {
     const size = fstatSync(fd).size;
-    if (size <= from) return none;
+    if (size <= from) return false;
     const buffer = Buffer.alloc(size - from);
     const read = readSync(fd, buffer, 0, buffer.length, from);
     for (let start = 0; start < read; ) {
@@ -933,11 +920,9 @@ export function sessionEntriesBetween(
       offset = from + close + 1;
       start = close + 1;
     }
-  } catch {
-    return none;
-  } finally {
-    closeSync(fd);
-  }
+    return true;
+  });
+  if (!done) return none;
   const entries =
     dialect === "claude"
       ? claudeSessionEntries(lines, []).filter((entry) => entry.type !== "session")
@@ -1164,31 +1149,53 @@ function opensAsSidecar(path: string, ino: number): boolean {
   return sidecar;
 }
 
-/** A file's first non-blank line, read only as far as it goes; null when unreadable. */
-function firstLineAt(path: string): string | null {
+/** What `read` makes of the file at `path` while it is open; `unread` when it cannot be read. */
+function fromFile<T>(path: string, unread: T, read: (fd: number) => T): T {
   let fd: number;
   try {
     fd = openSync(path, "r");
   } catch {
-    return null;
+    return unread;
   }
   try {
+    return read(fd);
+  } catch {
+    return unread;
+  } finally {
+    closeSync(fd);
+  }
+}
+
+/** How long a session's file is in its plain form, so either form compares with a file elsewhere; 0 when unreadable. */
+export function sessionLength(path: string): number {
+  return fromFile(path, 0, (fd) => {
+    const { size } = fstatSync(fd);
+    if (!isPacked(path)) return size;
+    if (size > LONGEST_PACKED) return 0;
+    const head = Buffer.alloc(LONGEST_HEADER);
+    readSync(fd, head, 0, head.length, 0);
+    const length = packedLength(head) ?? savedBytes(path).length;
+    return length > LONGEST_PACKABLE ? 0 : length;
+  });
+}
+
+/** A file's first non-blank line, read only as far as it goes; null when unreadable. */
+function firstLineAt(path: string): string | null {
+  return fromFile(path, null, (fd) => {
     let head = Buffer.alloc(0);
     for (let position = 0; ; ) {
       const chunk = Buffer.alloc(FIRST_LINE_CHUNK);
       const read = readSync(fd, chunk, 0, chunk.length, position);
       position += read;
       head = Buffer.concat([head, chunk.subarray(0, read)]);
-      const text = head.toString("utf8");
+      const text = (isPacked(path) ? packedStart(head) : head).toString("utf8");
       const line = firstLineOf(text);
       // The first line is whole once a newline follows it, or the file ends.
       if (read === 0 || (line && text.indexOf("\n", text.indexOf(line)) >= 0)) return line;
+      // Each further piece opens only with every one before it, so a longer line is read from the whole at once.
+      if (isPacked(path)) return firstLineOf(savedBytes(path).toString("utf8"));
     }
-  } catch {
-    return null;
-  } finally {
-    closeSync(fd);
-  }
+  });
 }
 
 function firstLineOf(raw: string): string {

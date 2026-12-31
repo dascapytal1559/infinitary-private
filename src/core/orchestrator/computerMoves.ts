@@ -48,6 +48,7 @@ import {
 import { waitMoveLine } from "../placed/waitingMoves";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { conversationOf } from "../session/tokenFile";
+import { unpackSessionsAhead } from "../storage/packedSessions";
 import type { TaskRecord } from "../storage/taskRecords";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { TaskService } from "../tasks/taskService";
@@ -743,6 +744,8 @@ export class ComputerMoves {
       mkdirSync(dirname(pack), { recursive: true, mode: 0o700 });
       let out: { head: string; branch: string; repoDir: string };
       try {
+        // A task just reopened may keep its conversation compressed, which the other computer does not read.
+        await unpackSessionsAhead(crewmateSessionsDir(this.options.paths, taskId));
         if (away) {
           // What this Mac holds stands in for the working copy out of reach.
           const home = await machines?.homeCopy?.(taskId);

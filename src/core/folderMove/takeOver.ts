@@ -1,10 +1,10 @@
 import { execFile } from "node:child_process";
-import { existsSync, readFileSync, readlinkSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { APP_IDENTITIES, SPELLINGS, type Spelling } from "@shared/codeNames";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { readInstalled, type Service } from "../helper/background";
-import { folderHolder, holderAlive, processAlive, STOPPED_RUN_WAIT_MS } from "../helper/lock";
+import { chromiumHolder, folderHolder, processAlive, STOPPED_RUN_WAIT_MS } from "../helper/lock";
 import { loginAgentFile, sessionAgentFile } from "../helper/runAgent";
 import { hostEnv } from "../hostEnv";
 
@@ -103,29 +103,6 @@ export function olderRunAgent(options: {
 
 /** How often the step reads whether the older copy let go. */
 const READ_EVERY_MS = 100;
-
-/**
- * The process Chromium's single-instance lock in `dir` names, when it is a
- * live process on this computer written since it last started; null
- * otherwise (`holderAlive`).
- */
-export function chromiumHolder(
-  dir: string,
-  hostname: string,
-  alive: (pid: number) => boolean = processAlive,
-): number | null {
-  const lock = join(dir, "SingletonLock");
-  let target: string;
-  try {
-    target = readlinkSync(lock);
-  } catch {
-    return null;
-  }
-  const match = /^(.*)-(\d+)$/.exec(target);
-  if (!match || match[1] !== hostname) return null;
-  const pid = Number(match[2]);
-  return holderAlive(lock, pid, alive) ? pid : null;
-}
 
 /** The process holding the older folder now: a window or a run by its Chromium lock, or its background work by `work/running.lock`. */
 export function olderHolder(

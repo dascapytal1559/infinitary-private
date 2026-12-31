@@ -563,9 +563,81 @@ The report totals by session kind, by task status, and names the candidate set: 
 Counts and bytes only - the tool never prints transcript content.
 Fixture-tested (`tests/measure-session-footprint.test.ts`) in Pi's format and the Claude client's, including a session the client recorded; a MacBook-exported userData runs identically.
 
+A compressed conversation is measured by the bytes it was written in, and each total gives what its files take on the disk beside them (`diskBytes`).
+
 Sessions are never pruned automatically.
-The one automatic rewrite is words from outside (next section), which replaces passages and deletes no file.
+The one automatic change to what they say is words from outside (below), which replaces passages and deletes no file; compressing a closed task's changes no word (next section).
 A scrub of closed crewmate sessions, if the captain asks for one, rewrites tool results and the Claude client's copies of them, images and thinking in place and never deletes a session file.
+
+## Closed conversations, compressed
+
+A day after a task closes, the app compresses each file of its `sessions/` folder without losing a byte, so the record keeps every word in less of the disk.
+Conversations repeat themselves, since each resume and fold carries earlier text again, so 200 MB picked at random from a real record came to 33 MB.
+
+**The form.**
+`<name>.jsonl` becomes `<name>.jsonl.zst` in the same folder: standard Zstandard, with a 128 MB window, of the same bytes, keeping the file's modification time and rights.
+`zstd -d --long=27 <file>` reads one with no Infinitary.
+`src/core/storage/packedSessions.ts` owns the form, and no row, mark or list says which files are compressed.
+The record's format marker says only that some may be, which keeps out an earlier version of the app until every one is written back (`docs/saved-data/compressed-conversations.md`).
+Only regular `.jsonl` files directly in a real task's real `sessions/` folder are, never one reached through a link, one in place of the `crewmates` folder included, and none under 4 KB.
+A reader writes none back through such a link either, or outside the task's own folder.
+Nor is one over 256 MB, since every reader holds a file whole; the longest of 9,639 conversations on one busy record held 164 MB.
+Every reader keeps to the same length, and refuses a compressed file that opens as more and leaves it where it stands.
+The first mate's own conversations stay as they are.
+
+**Reading one.**
+Listing a folder's sessions (`jsonlFilesIn` and `sessionFilesIn` in `src/core/storage/sessionReader.ts`) first writes each compressed file back as it was.
+The compressed one then goes, so the task page, its searches and its pictures read plain files.
+A task page, its Crewmate tab, an agent's read of a task, a reopened task, a move to another computer and a copy from one do that ahead.
+`unpackSessionsAhead` does it off the main thread, and readers that ask at once share one write.
+A file written back stays plain for a day and is then compressed again.
+Where both forms stand, as after a stop partway, readers take the plain one.
+A standby copy can hold an older plain one beside the newer compressed one for a moment,
+so neither goes until the other is seen to hold every word of it (`fullerForm`).
+A takeover starts the first mate from the fuller form of each conversation (`src/core/standby/takeOverForms.ts`),
+and not at all while a file it lists cannot be read,
+or two forms cannot be compared for want of memory.
+Where each form has words of its own, or the compressed one is damaged, both stay and the takeover goes on, since one conversation should keep nobody from their first mate.
+A pass over many tasks never lists them that way, since it would write the whole record back.
+It names files with `plainPathsIn` or `standingSessionFilesIn`, reads them with `savedBytes` or `readSession`, and writes nothing.
+The pass for crew status reports, the development observer, `pnpm measure:sessions` and `pnpm replay:captain` read a compressed file as it stands.
+
+**Words from outside.**
+A file that holds any, due yet or not, stays plain (`SavedOutsideData.holdsWords`), and is compressed once notes stand in their place.
+So the pass for those words (below) reads plain files alone, a piece at a time.
+On one busy record 3 of 4,264 closed conversations held a mark of such words.
+A version that begins to keep a new kind of words writes the compressed files back before it cleans words read before that.
+
+**The pass.**
+`ClosedConversations` (`src/core/tasks/closedConversations.ts`) runs once an hour on the shared ticker over every task closed for at least a day, however long ago.
+The first run that finds a conversation due only marks the record ([saved-data/compressed-conversations.md](saved-data/compressed-conversations.md),
+"Older versions wait"),
+and the backlog begins an hour later,
+with the next.
+For each file it:
+
+1. passes it over while its task is open, has its conversation open, its file changed within the day, or it holds words from outside;
+2. compresses it on a thread of its own into a part file, flushes that, and reads it back from the disk;
+3. compares every byte with the conversation, and stops there when one differs;
+4. looks again that the task is still closed and the file unchanged, gives the part file its name and removes the plain one, with nothing between that look and the removal.
+
+Before each file, the first included, it rests at least as long as the last one took, compressed or failed, so it uses at most half of one processor.
+It starts none while under a tenth of the computer's processor time is idle, and looks again every 30 seconds.
+A file that went ten times slower than usual is what a busy disk looks like: the rest is then at least 30 seconds, and twice as long for each slow file after another, up to 32 minutes.
+A file it cannot read or write and a folder it cannot list stay as they are, are counted, and are tried again in the next hour while the rest go on; the log says so once a pass.
+It reads when the task closed again before each file and again before that file's plain form goes, since a pass over a long backlog lasts days and a task reopened meanwhile may have closed again.
+A quit and a move of the whole record stop it at once and wait until it writes nothing more.
+From then on no reader writes a compressed file back either, one part way through included, so a move's last copy meets no file that comes or goes.
+A part file that a crash leaves is removed an hour later, and the next pass goes on with what is still plain.
+
+**Copies and moves.**
+A standby copy and a move of the first mate's computer carry these files by name in the form they stand in, so a standby computer takes each compressed file once.
+A conversation that cannot be looked at, or whose folder cannot, fails the copy or the move rather than being left out of it.
+No reader opens the compressed form in place of a plain one it cannot look at, which can hold more.
+A task that moves to another computer takes its conversation there plain.
+A computer that only runs work keeps its own copy of a task's sessions as it is.
+
+An older build and the way back are in `docs/saved-data/compressed-conversations.md`.
 
 ## Crew status report files
 

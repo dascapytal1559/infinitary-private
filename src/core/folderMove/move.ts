@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative } from "node:path";
 import { isWordState } from "@shared/wordProfiles";
-import { folderHolder, processAlive } from "../helper/lock";
+import { chromiumHolder, folderHolder, processAlive } from "../helper/lock";
 import { removeTreeSync } from "../removeWhole";
 import { assertSavedDataCompatible } from "../storage/db";
 import {
@@ -47,7 +47,6 @@ import {
   rewriteLinks,
   rewritePathFiles,
 } from "./rewrite";
-import { chromiumHolder } from "./takeOver";
 import {
   compareTrees,
   leftBehind,

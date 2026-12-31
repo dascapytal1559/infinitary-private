@@ -228,6 +228,8 @@ export type CoreServices = {
   stopStartReads: () => Promise<void>;
   /** Ends every question to a container app as the quit begins, so none starts while the rest lets go; `stopGitRoute` waits for those still finishing. */
   stopContainerAsks: () => void;
+  /** Ends the pass that compresses closed tasks' conversations, settling once it writes nothing more. */
+  stopClosedConversations: () => Promise<void>;
   /** Closes the git endpoint and deletes its keys, once the crew's git has stopped (docs/forge.md, "Crew git through the app"). Settles once no question to a container app runs. */
   stopGitRoute: () => Promise<void>;
   corrections?: ReturnType<typeof startCorrections>;

@@ -4,6 +4,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -47,6 +48,19 @@ describe("the copy a run from source keeps before it opens the person's record",
     }
     // A later start keeps no new copy over the first.
     expect(keepRecordBeforeSourceRun(dir, copyFileSync)).toBeNull();
+  });
+
+  // Going back to a copy without the marker would open the record in a build the marker keeps out.
+  it("keeps the earlier copy rather than one without a format marker it could not look at", () => {
+    const dir = installedFolder();
+    const kept = keepRecordBeforeSourceRun(dir, copyFileSync) ?? "";
+    const files = readdirSync(kept).sort();
+    const marker = join(dir, "saved-data-format.json");
+    rmSync(marker);
+    // A link that leads to itself answers every look with an error (ELOOP).
+    symlinkSync(marker, marker);
+    expect(() => keepRecordBeforeSourceRun(dir, copyFileSync)).toThrow("ELOOP");
+    expect(readdirSync(kept).sort()).toEqual(files);
   });
 
   it("copies again after a start that ended partway, keeping nothing it did not finish", () => {

@@ -1,4 +1,13 @@
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decode } from "@toon-format/toon";
@@ -37,6 +46,7 @@ import { TaskService } from "../src/core/tasks/taskService.ts";
 import { TaskTurns } from "../src/core/tasks/taskTurns.ts";
 import { frameServedInput, type ServedSegmentInput } from "../src/shared/servedFrame.ts";
 import { claudeCrewTwin, crewSessionsDir, crewTwinTime, piCrewTwin } from "./helpers/crewTwins.ts";
+import { packSession } from "./helpers/packedSession";
 import { scratchDir } from "./helpers/scratchDirs";
 
 /**
@@ -1465,6 +1475,35 @@ describe("a Claude-served crewmate's record (the session contract's step 6)", ()
       Object.keys(discoverSources({ name: "crew", root, window: inside }).crewmateFiles),
     ).toEqual(["claude-task", "pi-task"]);
     expect(discoverSources({ name: "crew", root, window: after }).crewmateFiles).toEqual({});
+  });
+
+  // INF-1547: a closed task's files are kept compressed, and the harness reads the live record by default.
+  it("reads a crewmate's compressed record by its messages' own times, and changes no file of it", () => {
+    const { root, pi, claude } = userData();
+    const plain = scratchDir("infinitary-replay-crew-plain-");
+    const window = { from: Date.parse(crewTwinTime(1, 0)), to: null };
+    exportFixture(discoverSources({ name: "crew", root, window }), plain);
+    const packed = [pi, claude, sidecarOf(claude)].map((file) => {
+      // Restored from a backup, so its date says nothing of when its messages were written.
+      utimesSync(file, 1_600_000_000, 1_600_000_000);
+      return packSession(file);
+    });
+    const target = scratchDir("infinitary-replay-crew-packed-");
+
+    const sources = discoverSources({ name: "crew", root, window });
+    exportFixture(sources, target);
+
+    expect(sources.crewmateFiles).toEqual({ "claude-task": [packed[1]], "pi-task": [packed[0]] });
+    for (const task of ["claude-task", "pi-task"]) {
+      const written = readdirSync(crewSessionsDir(target, task));
+      expect(written).toEqual(readdirSync(crewSessionsDir(plain, task)));
+      for (const name of written)
+        expect(readFileSync(join(crewSessionsDir(target, task), name), "utf8")).toBe(
+          readFileSync(join(crewSessionsDir(plain, task), name), "utf8"),
+        );
+    }
+    for (const file of [pi, claude, sidecarOf(claude)]) expect(existsSync(file)).toBe(false);
+    for (const file of packed) expect(existsSync(file)).toBe(true);
   });
 
   it("plays the client's own notice as its running turn, and a served steer as a new input", () => {

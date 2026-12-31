@@ -31,9 +31,10 @@
  */
 
 import Database from "better-sqlite3";
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { packedPathOf, plainPathsIn, savedBytes, standingForm } from "../src/core/storage/packedSessions.ts";
 import { defaultUserDataDir } from "./dispatch-corpus/userData.ts";
 
 /**
@@ -227,13 +228,21 @@ export function classifyLine(line: string): ByteBreakdown {
 export type FileFootprint = {
   path: string;
   bytes: number;
+  /** What the conversation takes on the disk: less than `bytes` once it is compressed, and both files while both forms stand. */
+  diskBytes: number;
   lines: number;
   modifiedAt: number;
   classes: ByteBreakdown;
 };
 
 export function measureFile(path: string): FileFootprint {
-  const raw = readFileSync(path, "utf8");
+  const standing = standingForm(path) ?? path;
+  const raw = savedBytes(standing).toString("utf8");
+  const { mtimeMs } = statSync(standing);
+  const diskBytes = [path, packedPathOf(path)].reduce(
+    (sum, form) => sum + (statSync(form, { throwIfNoEntry: false })?.size ?? 0),
+    0,
+  );
   const classes = emptyBreakdown();
   let lines = 0;
   for (const line of raw.split("\n")) {
@@ -243,15 +252,7 @@ export function measureFile(path: string): FileFootprint {
   }
   // Newlines are framing too.
   classes.framing += Math.max(0, bytesOf(raw) - BYTE_CLASSES.reduce((n, key) => n + classes[key], 0));
-  return { path, bytes: bytesOf(raw), lines, modifiedAt: statSync(path).mtimeMs, classes };
-}
-
-function jsonlFilesIn(dir: string): string[] {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir)
-    .filter((name) => name.endsWith(".jsonl"))
-    .sort()
-    .map((name) => join(dir, name));
+  return { path, bytes: bytesOf(raw), diskBytes, lines, modifiedAt: mtimeMs, classes };
 }
 
 export type TaskRowLite = {
@@ -296,6 +297,7 @@ export type CrewmateFootprint = {
   closedDays: number | null;
   files: number;
   bytes: number;
+  diskBytes: number;
   lines: number;
   classes: ByteBreakdown;
 };
@@ -303,6 +305,7 @@ export type CrewmateFootprint = {
 export type FootprintTotals = {
   files: number;
   bytes: number;
+  diskBytes: number;
   lines: number;
   classes: ByteBreakdown;
 };
@@ -340,13 +343,15 @@ export type FootprintReport = {
 function totalsOf(files: FileFootprint[]): FootprintTotals {
   const classes = emptyBreakdown();
   let bytes = 0;
+  let diskBytes = 0;
   let lines = 0;
   for (const file of files) {
     addBreakdown(classes, file.classes);
     bytes += file.bytes;
+    diskBytes += file.diskBytes;
     lines += file.lines;
   }
-  return { files: files.length, bytes, lines, classes };
+  return { files: files.length, bytes, diskBytes, lines, classes };
 }
 
 export type MeasureOptions = {
@@ -367,11 +372,11 @@ export function measureSessionFootprint(options: MeasureOptions): FootprintRepor
 
   const firstmate = totalsOf(
     ["sessions", "claude"].flatMap((dir) =>
-      jsonlFilesIn(join(userData, "firstmate", dir)).map(measureFile),
+      plainPathsIn(join(userData, "firstmate", dir)).map(measureFile),
     ),
   );
   const supervision = totalsOf(
-    jsonlFilesIn(join(userData, "supervision", "sessions")).map(measureFile),
+    plainPathsIn(join(userData, "supervision", "sessions")).map(measureFile),
   );
 
   const crewmatesDir = join(userData, "crewmates");
@@ -383,7 +388,7 @@ export function measureSessionFootprint(options: MeasureOptions): FootprintRepor
         .sort()
     : [];
   for (const taskId of dirs) {
-    const files = jsonlFilesIn(join(crewmatesDir, taskId, "sessions")).map(measureFile);
+    const files = plainPathsIn(join(crewmatesDir, taskId, "sessions")).map(measureFile);
     const totals = totalsOf(files);
     const row = tasks.get(taskId);
     const closedAt = row?.closed_at ?? null;
@@ -395,6 +400,7 @@ export function measureSessionFootprint(options: MeasureOptions): FootprintRepor
       closedDays: closedAt === null ? null : Math.floor((now - closedAt) / DAY_MS),
       files: totals.files,
       bytes: totals.bytes,
+      diskBytes: totals.diskBytes,
       lines: totals.lines,
       classes: totals.classes,
     });
@@ -426,6 +432,10 @@ export function measureSessionFootprint(options: MeasureOptions): FootprintRepor
     totals: {
       files: firstmate.files + supervision.files + crewmates.reduce((n, c) => n + c.files, 0),
       bytes: firstmate.bytes + supervision.bytes + crewmates.reduce((n, c) => n + c.bytes, 0),
+      diskBytes:
+        firstmate.diskBytes +
+        supervision.diskBytes +
+        crewmates.reduce((n, c) => n + c.diskBytes, 0),
       lines: firstmate.lines + supervision.lines + crewmates.reduce((n, c) => n + c.lines, 0),
       classes: allClasses,
     },
@@ -504,7 +514,7 @@ export function summarize(report: FootprintReport): string {
   const { totals, candidates } = report;
   const lines = [
     `sessions under ${report.userData}${report.database ? "" : " (no database found; statuses unknown)"}`,
-    `  ${totals.files} files, ${totals.lines} lines, ${human(totals.bytes)}`,
+    `  ${totals.files} files, ${totals.lines} lines, ${human(totals.bytes)}, ${human(totals.diskBytes)} on the disk`,
     `  firstmate ${human(report.singletons.firstmate.bytes)} · supervision ${human(report.singletons.supervision.bytes)} · crewmates ${human(report.crewmates.reduce((n, c) => n + c.bytes, 0))} across ${report.crewmates.length} tasks`,
     "  by class:",
     ...BYTE_CLASSES.map(

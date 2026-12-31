@@ -1,11 +1,12 @@
-import { existsSync, statSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { TranscriptDialect } from "@shared/observe";
 import type { BackendId } from "@shared/providers";
 import { clientTranscriptAt, locateClaudeTranscriptAsync } from "../claude/claudeTranscript";
 import { recordNameOf } from "../session/session";
 import { tokenFileName } from "../session/tokenFile";
-import { sessionDialectAt } from "../storage/sessionReader";
+import { standingForm } from "../storage/packedSessions";
+import { sessionDialectAt, sessionLength } from "../storage/sessionReader";
 import { SessionRecordStore } from "../storage/sessionRecordStore";
 import type { TaskRecord } from "../storage/taskRecords";
 
@@ -35,7 +36,7 @@ export type CrewmateTranscriptResolver = (task: TaskRecord) => CrewmateTranscrip
 /** The default when no broker is wired: every session file is Pi's. */
 export const piOnlyTranscriptResolver: CrewmateTranscriptResolver = (task) => ({
   backend: "pi",
-  path: task.sessionFile,
+  path: standing(task.sessionFile),
 });
 
 export function createCrewmateTranscriptResolver(deps: {
@@ -59,7 +60,7 @@ export function createCrewmateTranscriptResolver(deps: {
     if (!task.accountId) return piOnlyTranscriptResolver(task);
     const backend = deps.backendOf(task.accountId);
     if (!backend) return { backend: null, path: null };
-    if (backend === "pi") return { backend, path: task.sessionFile };
+    if (backend === "pi") return piOnlyTranscriptResolver(task);
     // The app writes an Antigravity conversation's record itself, in the Pi
     // dialect, under the task's record folder (docs/antigravity-client.md).
     if (backend === "antigravity") {
@@ -74,7 +75,8 @@ export function createCrewmateTranscriptResolver(deps: {
     const client = clientFileOf(task, task.accountId, task.sessionFile);
     // The copy is the client's file up to the session's last copy, so the
     // client's holds more only while a turn's tail waits for the next one.
-    if (copy && client) return { backend, path: sizeOf(client) > sizeOf(copy) ? client : copy };
+    if (copy && client)
+      return { backend, path: sessionLength(client) > sessionLength(copy) ? client : copy };
     return { backend, path: copy ?? client };
   };
 
@@ -127,11 +129,17 @@ type ClientFileSearch = {
   found: string | null;
 };
 
-function sizeOf(path: string): number {
+/** A closed task's file may stand only compressed, and is read as it stands. */
+function standing(path: string | null): string | null {
+  return path && (formAt(path) ?? path);
+}
+
+/** One that cannot be looked at keeps its name: the read of that file tells the failure, never a read of every task. */
+function formAt(path: string): string | null {
   try {
-    return statSync(path).size;
+    return standingForm(path);
   } catch {
-    return 0;
+    return path;
   }
 }
 
@@ -142,14 +150,15 @@ function placedCopyOf(dir: string, token: string | null): string | null {
   const path = token.endsWith(".jsonl")
     ? join(dir, tokenFileName(token))
     : appCopyOf(dir, recordNameOf(token));
-  return path && existsSync(path) ? path : null;
+  return path && formAt(path);
 }
 
 /** The app's copy of a Claude session's transcript in a record dir, once it holds one. */
 function appCopyOf(dir: string, sessionId: string): string | null {
   const store = new SessionRecordStore(dir);
   try {
-    return store.has(sessionId) ? store.transcriptPath(sessionId) : null;
+    const form = standingForm(store.transcriptPath(sessionId));
+    return form && sessionLength(form) > 0 ? form : null;
   } catch {
     // Not a session id the app would have copied under.
     return null;

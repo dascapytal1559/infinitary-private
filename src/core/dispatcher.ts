@@ -28,13 +28,7 @@ import type { RemoteLoginRefusedAnswer } from "@shared/remoteLogin";
 import { opensPullRequest, repoRemovalRefusal } from "@shared/repos";
 import { resolveTakingWork } from "@shared/workComputer";
 import { WORK_SETUP_ONLY } from "@shared/workSetup";
-import {
-  asAView,
-  askedFromAView,
-  askingView,
-  askingViewActor,
-  askingViewLists,
-} from "./askedFromAView";
+import { asAView, askedFromAView, askingViewActor, askingViewLists } from "./askedFromAView";
 import { seatTool } from "./axi/appToolWords";
 import { batchesViewOf } from "./batches/viewSources";
 import { browserPolicyResult, withoutBrowserAttachment } from "./browser/browserPolicy";
@@ -1140,22 +1134,27 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // The task card's Crewmate tab (docs/task-card-tabs.md, "The Crewmate tab").
     // The window on this computer applies a tail itself; a paired view or phone only once its hello lists it.
     "inf:tasks:crewmate": (taskId, held) =>
-      services.taskProtocol.crewmateRead(
-        taskId,
-        held,
-        !askedFromAView() || askingViewLists(CREWMATE_TRANSCRIPT_TAILS),
+      services.taskProtocol.ofConversation(taskId, (crew) =>
+        crew.crewmateRead(
+          taskId,
+          held,
+          !askedFromAView() || askingViewLists(CREWMATE_TRANSCRIPT_TAILS),
+        ),
       ),
 
     "inf:tasks:crewmate:live": (taskId) =>
       services.crewLive.read(taskId, services.supervisor.facts.turnStartedAt(taskId)),
 
-    "inf:tasks:crewmate:result": (taskId, ref) => services.taskProtocol.crewmateResult(taskId, ref),
+    "inf:tasks:crewmate:result": (taskId, ref) =>
+      services.taskProtocol.ofConversation(taskId, (crew) => crew.crewmateResult(taskId, ref)),
 
     "inf:tasks:crewmate:picture": (taskId, ref) =>
-      services.taskProtocol.crewmatePicture(taskId, ref),
+      services.taskProtocol.ofConversation(taskId, (crew) => crew.crewmatePicture(taskId, ref)),
 
     "inf:tasks:secret": (taskId, ask) =>
-      services.taskProtocol.secret(taskId, ask, services.crewLive.writing(taskId)),
+      services.taskProtocol.ofConversation(taskId, (crew) =>
+        crew.secret(taskId, ask, services.crewLive.writing(taskId)),
+      ),
 
     "inf:tasks:search": (query, read) => services.taskProtocol.search(query, read),
     "inf:tasks:keys": (keys) => services.taskProtocol.byKeys(keys),

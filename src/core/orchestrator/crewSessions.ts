@@ -1,5 +1,4 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { isCustomApiProvider } from "@shared/customApi";
 import { COMPUTER, HOME } from "@shared/deviceNames";
 import { isProgressTool } from "@shared/events";
@@ -52,6 +51,7 @@ import {
 } from "../session/session";
 import { isFileToken, tokenFileName } from "../session/tokenFile";
 import { INBOX_ATTEMPT_MAX, type InboxRow } from "../storage/inboxStore";
+import { openable, standingForm, unpackSessionsAhead } from "../storage/packedSessions";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { provisionTaskTemp } from "../tasks/taskTemp";
@@ -226,6 +226,8 @@ export class CrewSessions {
     // A temp directory that already holds files is left on the old policy.
     if (crewmate.machineId === LOCAL_MACHINE_ID) {
       provisionTaskTemp(join(this.core.options.paths.crewmatesDir, task.id));
+      // A task closed for a day may keep its conversation compressed, and a backend resumes a plain file.
+      await unpackSessionsAhead(crewmateSessionsDir(this.core.options.paths, task.id));
     }
     /** Whether the app of the computer it runs on has the change. */
     const lists = (change: ContractChangeName) =>
@@ -697,8 +699,11 @@ export class CrewSessions {
     const named = (dir: string) =>
       isFileToken(token) ? token : join(dir, `${recordNameOf(token)}.jsonl`);
     if (machine === LOCAL_MACHINE_ID) {
-      const path = named(crewmateSessionsDir(this.core.options.paths, taskId));
-      return existsSync(path) ? path : undefined;
+      const dir = crewmateSessionsDir(this.core.options.paths, taskId);
+      const path = named(dir);
+      // A token can name a file anywhere, and only this task's own folder is written in.
+      const opens = dirname(path) === dir ? openable(path) : standingForm(path) === path;
+      return opens ? path : undefined;
     }
     const folders = this.core.options.machines?.folders(machine, taskId);
     return folders ? named(folders.sessions) : undefined;

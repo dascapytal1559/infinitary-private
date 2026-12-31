@@ -619,6 +619,18 @@ describe("words from outside in saved conversations", () => {
     expect(w.reads.filesOf("task-3")).toEqual([]);
   });
 
+  // INF-1547: a file holding such words is not compressed, since an earlier version reads only plain ones.
+  it("are told in a conversation from the day they are read until a note stands in their place", async () => {
+    const w = await world();
+    w.append(w.piFile, w.piTurn("call-1", "On branch main", "git status"));
+    expect(await w.saved.holdsWords(w.piFile)).toBe(false);
+    w.append(w.piFile, w.piTurn("call-2", await w.crewReads("task-1")));
+    expect(await w.saved.holdsWords(w.piFile)).toBe(true);
+    w.clock.now += 31 * DAY;
+    await w.saved.sweep();
+    expect(await w.saved.holdsWords(w.piFile)).toBe(false);
+  });
+
   it("wait for a crewmate still working, and clean its conversation once it pauses", async () => {
     const w = await world();
     w.append(w.piFile, w.piTurn("call-1", await w.crewReads("task-1")));

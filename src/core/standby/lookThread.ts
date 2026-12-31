@@ -11,6 +11,7 @@ import {
   SKIPPED_IN_TASK,
 } from "../homeMove/record";
 import { hostEnv } from "../hostEnv";
+import { PART_PLACE } from "../storage/packedSessions";
 
 /**
  * Where the record lies, as the thread walks it for a copy: `COPIED_ROOTS`, passed in so they are
@@ -25,6 +26,8 @@ export type RecordPlaces = {
   sidecars: readonly string[];
   /** `signInStays`'s own expression. */
   signIns: RegExp;
+  /** `isRecordPart`'s own expression. */
+  parts: RegExp;
 };
 
 export function recordPlaces(userData: string, claudeDir: string | null): RecordPlaces {
@@ -44,6 +47,7 @@ export function recordPlaces(userData: string, claudeDir: string | null): Record
     skippedInTask: [...SKIPPED_IN_TASK],
     sidecars: DATABASE_SIDECARS,
     signIns: SIGN_IN_PLACES,
+    parts: PART_PLACE,
   };
 }
 
@@ -86,7 +90,7 @@ function recordLooks(fs, path, places) {
         return;
       }
       if (facts.isDirectory()) return walk(abs, at);
-      if (!facts.isFile() || places.signIns.test(at)) return;
+      if (!facts.isFile() || places.signIns.test(at) || places.parts.test(at)) return;
       if (places.sidecars.some((suffix) => at.endsWith(suffix))) {
         const base = at.slice(0, at.lastIndexOf("-"));
         if (fs.existsSync(path.join(path.dirname(abs), base.slice(base.lastIndexOf("/") + 1)))) return;

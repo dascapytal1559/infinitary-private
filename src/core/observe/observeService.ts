@@ -1,4 +1,4 @@
-import { readFile, stat } from "node:fs/promises";
+import { stat } from "node:fs/promises";
 import { basename } from "node:path";
 import { setImmediate } from "node:timers/promises";
 import type { FmEvent } from "@shared/events";
@@ -17,6 +17,7 @@ import {
 import { renderSavedAppToolMentions } from "../axi/appToolWords";
 import type { AppDatabase } from "../storage/db";
 import { DecisionStore, type RoutingDecision } from "../storage/decisionStore";
+import { savedBytesAhead } from "../storage/packedSessions";
 import { sessionDialectOf } from "../storage/sessionReader";
 import type { SettingsStore } from "../storage/settingsStore";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -361,7 +362,7 @@ export class ObserveService {
       )
         return cached;
       this.transcriptParses += 1;
-      const raw = await readFile(path, "utf8");
+      const raw = (await savedBytesAhead(path)).toString("utf8");
       const backend = parser === "firstmate" ? (sessionDialectOf(raw) ?? "pi") : parser;
       const lines =
         backend === "claude" ? claudeTranscript(raw, summaryOnly) : sessionJsonl(raw, summaryOnly);

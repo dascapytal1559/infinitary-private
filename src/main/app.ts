@@ -1454,7 +1454,7 @@ export async function startApp(
             : (await import("@core/storage/sourceRunCopy")).keepRecordBeforeSourceRun(dataDir);
           if (kept)
             console.warn(
-              `[data folder] Kept a copy of your saved record from before this run in ${kept}. To go back, quit Infinitary and copy its files back into ${dataDir}.`,
+              `[data folder] Kept a copy of your saved record from before this run in ${kept}. To go back, quit Infinitary, copy its files back into ${dataDir} and run node scripts/unpack-conversations.ts, which writes compressed conversations back for an older app.`,
             );
         } catch (error) {
           console.warn(

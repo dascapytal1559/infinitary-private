@@ -8,6 +8,8 @@ import type { CoreEventSink } from "./events";
 import type { ForgeSignIns } from "./forge/signIns";
 import type { startHomeProjects } from "./homeProjects";
 import type { HostAppInfo } from "./host";
+import type { SavedOutsideData } from "./integrations/savedOutsideData";
+import type { CrewSessions } from "./orchestrator/crewSessions";
 import type { Ticker } from "./orchestrator/ticker";
 import type { AppPaths } from "./paths";
 import { type PhonePushKeys, type PhonePushKeysDeps, phonePushKeys } from "./phonePushKey";
@@ -15,13 +17,19 @@ import { ComputerReadings } from "./placed/computerReadings";
 import { programsListAt } from "./programs/programsList";
 import { homeProgramUpdates } from "./programUpdates/homeProgramUpdates";
 import type { AppDatabase } from "./storage/db";
+import { beginUnpacking } from "./storage/packedSessions";
 import type { SettingsStore } from "./storage/settingsStore";
+import { startClosedConversations } from "./tasks/closedConversations";
 import { BuildChanges, type BuildChangesCards } from "./update/buildChanges";
 import { forkResourcesOf, readForkBuild } from "./update/forkUpdates";
 import type { ProjectGroups } from "./workspace/projectGroups";
 
 type ProjectsArgs = Parameters<typeof startHomeProjects>[0];
 type StartedProjects = Parameters<ProjectsArgs["started"]>[0];
+type ScoreArgs = Omit<Parameters<typeof startHomeAccountScores>[0], "emit" | "now">;
+type ConversationArgs = Pick<Parameters<typeof startClosedConversations>[0], "tasks"> & {
+  supervisor: { sessions: Pick<CrewSessions, "conversationHeld"> };
+};
 
 /**
  * The services only this fork starts (FORK.md), wired here so `services.ts`
@@ -37,12 +45,14 @@ export function startForkHomeServices({
 }: {
   app: HostAppInfo;
   db: AppDatabase;
-  paths: Pick<AppPaths, "advocateMarksFile">;
+  paths: Pick<AppPaths, "advocateMarksFile" | "crewmatesDir" | "userData">;
   settings: SettingsStore;
   emit: CoreEventSink;
   ticker: Pick<Ticker, "now" | "register">;
 }) {
   const { now } = ticker;
+  // Before the start's first read of a conversation: a record opened again in this process is read as before.
+  beginUnpacking(paths.crewmatesDir);
   // A week of each computer's readings, kept from the shared feed's pushes.
   const computerReadings = new ComputerReadings({ db });
   const advocateGuess = new AdvocateGuess({
@@ -56,6 +66,7 @@ export function startForkHomeServices({
   // They read the account pick, so they exist only once routing and the computers' sign-ins do.
   let accountScores: AccountScores | undefined;
   let buildChanges: BuildChanges | undefined;
+  let stopClosedConversations: (() => Promise<void>) | undefined;
   return {
     computerReadings,
     /** The push key the notifier signs with; none until Secrets' keys are built. */
@@ -91,21 +102,31 @@ export function startForkHomeServices({
     ownersChanged: () => projects?.ownersChanged(),
     /**
      * Starts what needs the crew and its cards: each account's score in Settings
-     * (docs/quota.md, "An account's score") and the card of what a build brings.
+     * (docs/quota.md, "An account's score"), the card of what a build brings and the pass that
+     * compresses closed tasks' conversations (docs/saved-data/compressed-conversations.md).
      */
     crewStarted(
-      parts: Omit<Parameters<typeof startHomeAccountScores>[0], "emit" | "now"> & {
-        supervisor: { cards: BuildChangesCards };
-      },
+      parts: ScoreArgs & ConversationArgs & { supervisor: { cards: BuildChangesCards } },
+      savedOutsideData: Pick<SavedOutsideData, "holdsWords">,
     ): void {
+      const { tasks, supervisor } = parts;
       accountScores = startHomeAccountScores({ ...parts, emit, now });
       const resources = forkResourcesOf(app, process.env);
       buildChanges = new BuildChanges({
         build: resources ? readForkBuild(resources, app.userDataDir) : null,
-        cards: parts.supervisor.cards,
+        cards: supervisor.cards,
         now,
       });
       buildChanges.start(ticker);
+      stopClosedConversations = startClosedConversations(
+        {
+          paths,
+          tasks,
+          held: (taskId) => supervisor.sessions.conversationHeld(taskId),
+          holdsOutsideWords: (file) => savedOutsideData.holdsWords(file),
+        },
+        ticker,
+      );
     },
     /** A new allowance reading as pages are sent it. */
     scored: (snapshot: QuotaSnapshotView) => accountScores?.landed(snapshot) ?? snapshot,
@@ -116,11 +137,12 @@ export function startForkHomeServices({
     }: Omit<Parameters<typeof homeProgramUpdates>[0], "releasesOrigin"> & {
       standIns: { programReleasesUrl?: string };
     }) {
-      if (!pushKeys || !projects || !accountScores || !buildChanges)
+      if (!pushKeys || !projects || !accountScores || !buildChanges || !stopClosedConversations)
         throw new Error("The fork's services are not started yet.");
       return {
         buildChanges,
         accountScores,
+        stopClosedConversations,
         phonePushKeys: pushKeys,
         advocateGuess,
         programUpdates: homeProgramUpdates({

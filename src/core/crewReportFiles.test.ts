@@ -1,11 +1,21 @@
-import { chmodSync, mkdirSync, readdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  truncateSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import Database from "better-sqlite3";
 import { beforeEach, describe, expect, it } from "vitest";
+import { packedTooLong, packSession } from "../../tests/helpers/packedSession";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { CrewReportFiles, crewStatusReport } from "./crewReportFiles";
 import { initOverflowDir, MESSAGE_EXCERPT_LIMIT } from "./overflow";
 import { type AppPaths, appPathsFor } from "./paths";
+import { LONGEST_PACKED } from "./storage/packedSessions";
 
 /**
  * The ask (INF-17317): the files crew status readings wrote whose pointer no
@@ -116,6 +126,13 @@ const PLACES: Record<string, (pointer: string) => void> = {
       join(paths.crewmatesDir, "t-footer", "sessions", "agents", "helper.jsonl"),
       answered(pointer),
     ),
+  "closed task's compressed conversation": (pointer) => {
+    // Named by the file it points at, since a compressed file takes no more lines.
+    const named = pointer.slice(-"00000000.txt]".length, -".txt]".length);
+    const session = join(paths.crewmatesDir, "t-closed", "sessions", `${named}.jsonl`);
+    append(session, answered(pointer));
+    packSession(session);
+  },
 };
 
 describe("the files earlier crew status readings wrote", () => {
@@ -136,7 +153,7 @@ describe("the files earlier crew status readings wrote", () => {
     expect(await reportFiles().sweep()).toEqual({
       removed: 2,
       bytes: 2 * REPORT.length,
-      kept: 127,
+      kept: 255,
       refused: 0,
     });
     expect(readdirSync(paths.overflowDir).sort()).toEqual([...kept, ...others].sort());
@@ -166,6 +183,19 @@ describe("the files earlier crew status readings wrote", () => {
     chmodSync(session, 0o600);
     expect(await reportFiles().sweep()).toMatchObject({ removed: 1 });
     expect(readdirSync(paths.overflowDir)).toEqual([]);
+  });
+
+  // A small compressed file can open as more than memory holds.
+  it("removes nothing while a compressed conversation opens as more than any the app compresses", async () => {
+    const { name } = earlierFile(1);
+    const session = join(paths.crewmatesDir, "t-footer", "sessions", "s.jsonl");
+    append(session, "{}\n");
+    const packed = packSession(session);
+    writeFileSync(packed, packedTooLong());
+    await expect(reportFiles().sweep()).rejects.toThrow(/larger than/);
+    truncateSync(packed, LONGEST_PACKED + 1);
+    await expect(reportFiles().sweep()).rejects.toThrow(/is longer than/);
+    expect(readdirSync(paths.overflowDir)).toEqual([name]);
   });
 
   it("reads no conversation again for a file it kept, and judges one an older version writes later", async () => {

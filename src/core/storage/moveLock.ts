@@ -1,7 +1,7 @@
 import { closeSync, openSync, readFileSync, statSync, unlinkSync, writeSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { z } from "zod";
-import { holderAlive, predatesBoot, processAlive } from "../helper/lock";
+import { holderAlive, predatesBoot, processAlive } from "../helper/lock.ts";
 
 /**
  * The lock a one-time move of a data folder holds (a later step writes it).

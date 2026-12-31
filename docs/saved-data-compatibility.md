@@ -44,7 +44,9 @@ So before a run from source first opens the record, and again before any run who
 A build changes how the record is saved when it has a database migration the record or the knowledge collection has not had, or the record has no format marker yet (`formatChangeDue`); a database it cannot read is not one, since the guard refuses it and nothing migrates it, so it never replaces a good copy; a newer copy replaces the older one, so the copy is the record as it stood just before the newest such change.
 A folder with no record yet keeps no copy.
 The copy is made beside its place and moved there whole, so a start that ends partway keeps the older copy and the next start copies again; while a build changes nothing in how the record is saved, no later run from source copies again.
-The run says in its terminal where the copy is and that going back means quitting Infinitary and copying those files back into the folder.
+The run says in its terminal where the copy is and that going back means quitting Infinitary,
+copying those files back into the folder and writing compressed conversations back (`docs/saved-data/compressed-conversations.md`,
+"Going back to an older version").
 A run that cannot keep the copy quits without opening the record.
 A window beside a command's run opens no record of its own and keeps no copy.
 
@@ -53,7 +55,8 @@ A run from source reports the package.json version, which names no release, so i
 
 ## Non-database formats
 
-The closed marker schema is `{ "schemaVersion": 1, "revision": 1 }`.
+The closed marker schema is `{ "schemaVersion": 1, "revision": 1 }`,
+with `"conversations": "compressed"` while closed tasks' conversations may stand compressed (`docs/saved-data/compressed-conversations.md`).
 Missing means supported legacy state.
 Invalid, unreadable, extra-key or unknown revision metadata refuses startup rather than guessing.
 After a successful first database initialization, the app records the current boundary atomically.
@@ -234,7 +237,13 @@ Saved work is protected from stable 0.1.25 onward (`docs/alpha.md`, "Activating 
 
 ## Verification
 
-- `savedDataCompatibility.test.ts`: fresh/current/older migration history, future history, invalid and incompatible format markers, refusal preserving all seeded files, and WAL-only future migrations.
+- `savedDataCompatibility.test.ts`:
+  fresh/current/older migration history,
+  future history,
+  invalid,
+  unreadable and incompatible format markers,
+  refusal preserving all seeded files,
+  and WAL-only future migrations.
 - `core.boot.test.ts`: the real startup entry refuses before account/service state is initialized.
 - `saved-data-refusal.spec.ts`: isolated Electron journeys for future database and incompatible non-database format; each sees the explanation with no normal bridge and verifies protected files unchanged after quit.
   Screenshots go to the run's own results folder.

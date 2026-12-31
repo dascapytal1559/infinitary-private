@@ -21,6 +21,7 @@ import {
   writeFiles,
 } from "../../../tests/helpers/folderTrip";
 import { stepsRead, writeSteps } from "../../../tests/helpers/leftDatabases";
+import { packSession } from "../../../tests/helpers/packedSession";
 import { type Answer, homeCopy, TASK, trip } from "../../../tests/helpers/recordTrip";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
@@ -175,6 +176,21 @@ describe("a placed task's record copied home", () => {
       expect(snapshot(outsideDir)).toEqual(before);
     },
   );
+
+  // INF-1547: that computer names plain files, so one compressed here would come home whole again.
+  it("sends no line again for a conversation the home keeps compressed", async () => {
+    const { sessions, recordDir, copy, sent } = trip(scratchDir("record-trip-packed-"));
+    writeFiles(sessions, ["s1.jsonl"]);
+    await copy.copy();
+    expect(sent).toEqual(["s1.jsonl"]);
+    packSession(join(recordDir, "s1.jsonl"));
+
+    await copy.copy();
+
+    expect(sent).toEqual(["s1.jsonl"]);
+    expect(readdirSync(recordDir)).toEqual(["s1.jsonl"]);
+    expect(readFileSync(join(recordDir, "s1.jsonl"), "utf8")).toBe("content of s1.jsonl\n");
+  });
 
   // Review of part copies-never-follow-links: refused names pushed an order past what one order may name.
   it("names no more than one order may once refused names join a copy holding many staged files", async () => {

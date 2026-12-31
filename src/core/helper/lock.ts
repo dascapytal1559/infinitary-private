@@ -5,6 +5,7 @@ import {
   mkdirSync,
   openSync,
   readFileSync,
+  readlinkSync,
   rmSync,
   writeSync,
 } from "node:fs";
@@ -31,8 +32,11 @@ const LOCK_FILE = "running.lock";
 const heldHere = new Set<string>();
 
 export class FolderBusyError extends Error {
-  constructor(readonly pid: number) {
+  // A field of its own: Node's type stripping, which loads this for an offline script, takes no parameter property.
+  readonly pid: number;
+  constructor(pid: number) {
     super(`Process ${pid} already works from this folder.`);
+    this.pid = pid;
     this.name = "FolderBusyError";
   }
 }
@@ -100,12 +104,64 @@ export function folderHolder(dir: string, alive = processAlive): number | null {
 }
 
 /**
+ * The process Chromium's single-instance lock in `dir` names, when it is a
+ * live process on this computer written since it last started; null
+ * otherwise (`holderAlive`).
+ */
+export function chromiumHolder(
+  dir: string,
+  hostname: string,
+  alive: (pid: number) => boolean = processAlive,
+): number | null {
+  const lock = join(dir, "SingletonLock");
+  let target: string;
+  try {
+    target = readlinkSync(lock);
+  } catch {
+    return null;
+  }
+  return chromiumHolderNamed(lock, target, hostname, alive);
+}
+
+/** `chromiumHolder`, of what the lock was already read to name: a second read could fail, or find another. */
+export function chromiumHolderNamed(
+  lock: string,
+  target: string,
+  hostname: string,
+  alive: (pid: number) => boolean = processAlive,
+): number | null {
+  const match = /^(.*)-(\d+)$/.exec(target);
+  if (!match || match[1] !== hostname) return null;
+  const pid = Number(match[2]);
+  return holderAlive(lock, pid, alive) ? pid : null;
+}
+
+/**
+ * Whether a program holds Windows' lock file: Chromium opens it for writing
+ * and lets others only read it, so opening it for writing fails while it is
+ * held. A file no program holds is opened and closed again, changed in nothing.
+ */
+export function windowsLockHeld(file: string): boolean {
+  let fd: number;
+  try {
+    fd = openSync(file, "r+");
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    return code === "EBUSY" || code === "EPERM" || code === "EACCES";
+  }
+  closeSync(fd);
+  return false;
+}
+
+/**
  * Takes the folder for this process, making it if it is missing, and answers
  * the release. Throws `FolderBusyError` while another live process holds it.
+ * A lock that names no process, or cannot be read, is taken over as one left
+ * behind, which a start needs and `sure` refuses: its holder may be running.
  */
 export function lockFolder(
   dir: string,
-  options: { pid?: number; alive?: (pid: number) => boolean } = {},
+  options: { pid?: number; alive?: (pid: number) => boolean; sure?: boolean } = {},
 ): () => void {
   const pid = options.pid ?? process.pid;
   const alive = options.alive ?? processAlive;
@@ -119,6 +175,8 @@ export function lockFolder(
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
       const holder = holderIn(path);
+      if (holder === null && options.sure)
+        throw new Error(`${path} does not say what works from this folder`);
       if (holder === pid && heldHere.has(path)) throw new FolderBusyError(pid);
       if (holder !== null && holder !== pid && holderAlive(path, holder, alive))
         throw new FolderBusyError(holder);
