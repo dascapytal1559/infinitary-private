@@ -1,7 +1,7 @@
 {
   "github": { "repos": ["OWNER/NAME"] },
   "pools": [{ "label": "fork-phone" }, { "label": "fork-phone-small" }],
-  "order": ["pool:fork-phone-small", "waited:60m", "shortest"],
+  "order": ["pool:fork-phone", "waited:60m", "shortest"],
   "machines": [
     {
       "name": "mini",
