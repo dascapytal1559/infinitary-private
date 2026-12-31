@@ -25,6 +25,7 @@ describe("do not disturb", () => {
   const backup = { title: "The nightly backup finished", seen: false } as const;
   const shop = ready("shop", "The shop is not taking payments", {
     priorityCard: true,
+    level: "urgent",
     seen: false,
   });
   const state = () => useShellStore.getState();
@@ -55,6 +56,36 @@ describe("do not disturb", () => {
     expect(takeCharacterNotice()).toBe(false);
   });
 
+  it("holds back a High card, and lets an Urgent one through", () => {
+    read();
+    const contract = ready("contract", "Sign the venue contract", {
+      highCard: true,
+      level: "high",
+      seen: false,
+    });
+    state().applyCards([contract, photos, recipes]);
+    expect(shownId()).toBe("photos");
+    expect(stackIds()).toEqual(["photos", "recipes"]);
+    state().applyCards([shop, contract, photos, recipes]);
+    expect(shownId()).toBe("shop");
+    expect(stackIds()).toEqual(["shop", "photos", "recipes"]);
+  });
+
+  it("holds back an Urgent card that ended while the read card was typed in", () => {
+    read();
+    const cards = [shop, photos, recipes];
+    const none = () => false;
+    const typed = reconcileStack(state(), cards, none, true).state;
+    const { level: _level, ...rest } = shop;
+    const ended = [
+      { ...rest, actions: [], ended: { by: "firstmate" as const, at: 1_798_000_060_000 } },
+      photos,
+      recipes,
+    ];
+    const after = reconcileStack({ ...state(), ...typed, cards }, ended, none, false).state;
+    expect(shownEntry({ ...state(), ...typed, ...after, cards: ended })?.id).toBe("photos");
+  });
+
   it("shows a revision of the card being read", () => {
     read();
     const revised = { ...photos, body: "<p>Grouped by trip opens in 1.4 s</p>" };
@@ -73,7 +104,7 @@ describe("do not disturb", () => {
     expect(shownId()).toBe("backup");
   });
 
-  it("keeps a priority card waiting while the read card is typed in, then brings it to the front", () => {
+  it("keeps an Urgent card waiting while the read card is typed in, then brings it to the front", () => {
     read();
     const cards = [shop, photos, recipes];
     const none = () => false;

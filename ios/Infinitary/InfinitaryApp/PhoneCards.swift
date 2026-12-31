@@ -711,11 +711,11 @@ struct PhoneCards<Content: View>: View {
     private func leaveDoNotDisturb(toShow id: String) {
         if messageContext.doNotDisturb != nil && id != card?.id { messageContext.leaveDoNotDisturb() }
     }
-    /// What do not disturb reads again at: the row, its marks of priority, and typing in the shown card, which holds a
-    /// priority card off until it ends. An iPad's own keyboard types with none on the screen, so the field's focus says it.
+    /// What do not disturb reads again at: the row, which of its cards are Urgent, and typing in the shown card, which holds an
+    /// Urgent card off until it ends. An iPad's own keyboard types with none on the screen, so the field's focus says it.
     private var quietSigns: [String] {
         guard messageContext.doNotDisturb != nil else { return [] }
-        return onStage(whole).map { ($0.isPriority ? "!" : "") + $0.id } + [String(typesInCard)]
+        return onStage(whole).map { ($0.level == .urgent ? "!" : "") + $0.id } + [String(typesInCard)]
     }
     private var typesInCard: Bool { messageContext.replyFocused || messageContext.panelCardTyping }
     private func noteDoNotDisturb() {

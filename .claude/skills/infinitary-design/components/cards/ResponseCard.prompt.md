@@ -409,7 +409,7 @@ A change of size is a cut: no width tween, no scaled text, no blur.
 An open card carries a moon between Maximize and the minus: an `IconButton` with the outline crescent (Lucide `moon`), labelled `Do not disturb` with its installed key hint (default ⇧⌘D).
 On, the card and the first mate's message box are all the window shows: the card from 16 px under the window's top to the box, 16 px at each side, with no top bar, window buttons, pager, view switch, panels or notices.
 The moon is then lit in `--accent` in Maximize's place, reads `Leave do not disturb`, and has the keyboard's focus.
-Nothing on screen says that a card arrived; a priority card alone comes in front, whole, with the same lit moon.
+Nothing on screen says that a card arrived; an Urgent card alone comes in front, whole, with the same lit moon.
 It is a cut both ways, and the card's earlier size, the pager's dots and its counts come back in one step (`docs/renderer.md`, "Do not disturb").
 A record, a past card, a panel's card and Settings draw no moon, and iPhone and iPad draw it in the same place in the card's head.
 ```jsx

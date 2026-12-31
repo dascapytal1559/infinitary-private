@@ -2,14 +2,15 @@ import Testing
 @testable import InfinitaryKit
 
 /// The ask: "if you get a new card it won't show unless it's urgent. Like there's no indicator that new cards have come
-/// up", so the row holds the read card alone, and only a card marked priority comes in front of it.
+/// up", so the row holds the read card alone, and only an Urgent card comes in front of it.
 struct PhoneDoNotDisturbTests {
-    private func card(_ id: String, _ title: String, priority: Bool = false, holdsPlace: Bool = false) throws -> PhoneCard {
+    private func card(_ id: String, _ title: String, level: String? = nil, holdsPlace: Bool = false) throws -> PhoneCard {
         var value: [String: PhoneJSON] = [
             "id": .string(id), "title": .string(title), "author": .string("crewmate"), "body": .string("<p>\(title)</p>"),
             "actions": .array([]),
         ]
-        if priority { value["priorityCard"] = .bool(true) }
+        if let level { value["level"] = .string(level) }
+        if level == "urgent" { value["priorityCard"] = .bool(true) }
         if holdsPlace { value["holdsPlace"] = .bool(true) }
         return try PhoneCard(.object(value))
     }
@@ -23,9 +24,17 @@ struct PhoneDoNotDisturbTests {
         #expect(after.shown(in: row).map(\.id) == ["trips"])
     }
 
-    @Test func aPriorityCardComesForwardAndItsAnswerBringsTheReadCardBack() throws {
+    @Test func aHighCardWaitsAsANormalOneDoes() throws {
         let trips = try card("trips", "Autumn trips by train")
-        let shop = try card("shop", "The shop is not taking payments", priority: true)
+        let contract = try card("contract", "Sign the venue contract", level: "high")
+        let quiet = PhoneDoNotDisturb(reading: trips, row: [trips])
+        let after = try #require(quiet.noting([contract, trips], typing: false))
+        #expect(after.shown(in: [contract, trips]).map(\.id) == ["trips"])
+    }
+
+    @Test func anUrgentCardComesForwardAndItsAnswerBringsTheReadCardBack() throws {
+        let trips = try card("trips", "Autumn trips by train")
+        let shop = try card("shop", "The shop is not taking payments", level: "urgent")
         let quiet = PhoneDoNotDisturb(reading: trips, row: [trips])
         let during = try #require(quiet.noting([shop, trips], typing: false))
         #expect(during.shown(in: [shop, trips]).map(\.id) == ["shop"])
@@ -33,9 +42,9 @@ struct PhoneDoNotDisturbTests {
         #expect(answered.shown(in: [trips]).map(\.id) == ["trips"])
     }
 
-    @Test func aPriorityCardWaitsForTypingToEnd() throws {
+    @Test func anUrgentCardWaitsForTypingToEnd() throws {
         let trips = try card("trips", "Autumn trips by train")
-        let shop = try card("shop", "The shop is not taking payments", priority: true)
+        let shop = try card("shop", "The shop is not taking payments", level: "urgent")
         let quiet = PhoneDoNotDisturb(reading: trips, row: [trips])
         let typing = try #require(quiet.noting([shop, trips], typing: true))
         #expect(typing.shown(in: [shop, trips]).map(\.id) == ["trips"])
@@ -43,9 +52,9 @@ struct PhoneDoNotDisturbTests {
         #expect(sent.shown(in: [shop, trips]).map(\.id) == ["shop"])
     }
 
-    @Test func aPriorityCardAlreadyOnTheRowStaysBehindTheReadCard() throws {
+    @Test func anUrgentCardAlreadyOnTheRowStaysBehindTheReadCard() throws {
         let trips = try card("trips", "Autumn trips by train")
-        let shop = try card("shop", "The shop is not taking payments", priority: true)
+        let shop = try card("shop", "The shop is not taking payments", level: "urgent")
         let quiet = PhoneDoNotDisturb(reading: trips, row: [shop, trips])
         let after = try #require(quiet.noting([shop, trips], typing: false))
         #expect(after.shown(in: [shop, trips]).map(\.id) == ["trips"])

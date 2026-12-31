@@ -1,5 +1,6 @@
 import { appPanelCardTitleWords } from "@shared/appPanelWords";
-import { type Card, isPriorityCard, onStage, type UnreadKind, unreadKind } from "@shared/cards";
+import { cardLevel } from "@shared/cardLevel";
+import { type Card, onStage, type UnreadKind, unreadKind } from "@shared/cards";
 import type { RestartLock } from "@shared/channels/secrets";
 import type { PanelCardHeight, PanelCardWidth, StoreValue } from "@shared/personal/contracts";
 import type { CardView } from "@shared/preferences";
@@ -579,15 +580,17 @@ export type DoNotDisturb = {
   cardId: string;
   /** The cards on the stack when it began, short of those that left since: any other is held back. */
   here: string[];
-  /** The priority cards that already had their turn: on the stack as it began, or brought forward since. */
+  /** The Urgent cards that already had their turn: on the stack as it began, or brought forward since. */
   known: string[];
-  /** The priority cards standing in front of the read card, the shown one last. */
+  /** The Urgent cards standing in front of the read card, the shown one last. */
   through: string[];
 };
 
-/** The card do not disturb shows: the latest priority card that came through, else the one being read. */
+/** The card do not disturb shows: the latest Urgent card that came through, else the one being read. */
 export const undisturbedCard = (quiet: DoNotDisturb): string =>
   quiet.through.at(-1) ?? quiet.cardId;
+
+const isUrgent = (card: Card): boolean => cardLevel(card) === "urgent";
 
 /** Do not disturb over the shown entry; null unless that is a live card in view. */
 export function beginDoNotDisturb(s: StackState): DoNotDisturb | null {
@@ -597,7 +600,7 @@ export function beginDoNotDisturb(s: StackState): DoNotDisturb | null {
   return {
     cardId: entry.id,
     here: live.map((card) => card.id),
-    known: live.filter(isPriorityCard).map((card) => card.id),
+    known: live.filter(isUrgent).map((card) => card.id),
     through: [],
   };
 }
@@ -609,10 +612,10 @@ export const doNotDisturbStands = (s: StackState & { view: string }): boolean =>
   !listRests(s) &&
   shownEntry(s)?.id === undisturbedCard(s.doNotDisturb);
 
-/** Whether do not disturb holds `card` back: it came since, and is neither priority nor already let through. */
+/** Whether do not disturb holds `card` back: it came since, and is neither Urgent nor already let through. */
 const disturbs = (quiet: DoNotDisturb, card: Card): boolean =>
   card.id !== quiet.cardId &&
-  !isPriorityCard(card) &&
+  !isUrgent(card) &&
   !quiet.here.includes(card.id) &&
   !quiet.through.includes(card.id);
 
@@ -856,7 +859,7 @@ export function reconcileStack(
   // after it, else the one before it (`departureIndex`). Records remain
   // available through paging.
   const stays = shown.findIndex((card) => card.id === active?.id);
-  // A priority card that has not had its turn comes in front of the card
+  // An Urgent card that has not had its turn comes in front of the card
   // being read. One held up by typing in that card still waits for it here,
   // since do not disturb draws no sign that it came.
   const urgent =
@@ -864,7 +867,7 @@ export function reconcileStack(
       ? shown.filter(
           (card) =>
             !isHeldEntry(card) &&
-            isPriorityCard(card) &&
+            isUrgent(card) &&
             card.id !== quiet.cardId &&
             !quiet.known.includes(card.id),
         )

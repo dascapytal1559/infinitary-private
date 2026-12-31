@@ -1384,7 +1384,7 @@ The top bar with the lines under it, the pager, the sidebar and Maximize card go
 The system's own status bar stays, and so does a running call's control.
 The row is then the read card alone (`PhoneDoNotDisturb` in InfinitaryKit, `PhoneCards.stack`).
 A card that arrives waits as new, with no dot, count or notice.
-Only one marked priority comes in front, after any typing in the card ends; once it leaves, the read card is back at the place it was read.
+Only an Urgent one comes in front, after any typing in the card ends; once it leaves, the read card is back at the place it was read.
 It ends on the moon, the key, Escape, Shift-Command-[ or ], the read card leaving, and anything that shows another card, tab or the sidebar.
 The pager, the counts and the saved size come back in that step.
 It belongs to one visit on one device and nothing saves it.
