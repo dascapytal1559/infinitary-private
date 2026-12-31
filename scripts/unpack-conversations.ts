@@ -11,11 +11,23 @@
  * A file that cannot be read back, is reached through a link, or whose plain
  * name something else has stays compressed and is named, as is a task's folder
  * that cannot be listed, and the command then answers exit code 1 and still
- * keeps older versions out. So it does when it cannot list the data folder or
- * its tasks.
+ * keeps older versions out. So it does, with nothing changed, when it cannot
+ * list the data folder or its tasks, when one of the folders it works in is a
+ * link, when it cannot tell whether the app runs, and on a standby copy with a
+ * change still to be finished.
  */
 
-import { accessSync, constants, readdirSync } from "node:fs";
+import {
+  accessSync,
+  closeSync,
+  constants,
+  lstatSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  readlinkSync,
+  rmSync,
+} from "node:fs";
 import { hostname } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -54,6 +66,9 @@ export function unpackConversations(userData: string): Unpacked {
 /** A standby copy's place in the work folder that keeps it (`STANDBY_DIR` and `STANDBY_COPY`, src/core/standby/keeper.ts). */
 const STANDBY_COPY = /[\\/]standby[\\/]copy$/;
 
+/** Beside a standby copy, a change the app finishes at its next start (`REDO_FILE` and `FULL_FILE` there), which can bring a compressed conversation back. */
+const UNFINISHED = ["redo.json", "full.json"];
+
 /**
  * Keeps every version of the app from opening the record, and its background
  * work from changing it, until the answer is called. The app looks for the
@@ -61,18 +76,28 @@ const STANDBY_COPY = /[\\/]standby[\\/]copy$/;
  * no app is missed between the two looks here.
  */
 function keepAppsOut(record: string): () => void {
-  const work = STANDBY_COPY.test(record) ? resolve(record, "../..") : join(record, "work");
+  const standby = STANDBY_COPY.test(record) ? dirname(record) : null;
+  const work = standby ? dirname(standby) : join(record, "work");
   const app = dirname(work);
+  refuseLinks([work, ...(standby ? [standby, record] : []), join(record, "crewmates")]);
   const move = moveLockPathFor(app);
   if (!acquireMoveLock(move)) throw new Error("this folder is being moved or restored already");
   try {
-    if (
-      process.platform === "win32"
-        ? windowsLockHeld(join(app, "lockfile"))
-        : chromiumHolder(app, hostname()) !== null
-    )
-      throw new Error("the app is open: quit it first");
+    refuseOpenApp(app);
+    const running = join(work, "running.lock");
+    if (lockAt(running, (path) => readFileSync(path, "utf8"))?.trim().match(/^[1-9]\d*$/) === null)
+      throw new Error(`${running} does not say what works from this folder`);
     const release = lockFolder(work);
+    try {
+      const left = standby ? UNFINISHED.filter((name) => !isGone(join(standby, name))) : [];
+      if (left.length > 0)
+        throw new Error(
+          "this copy has a change to finish: start the app on this computer once, quit it, then run this again",
+        );
+    } catch (caught) {
+      release();
+      throw caught;
+    }
     return () => {
       release();
       releaseMoveLock(move);
@@ -81,6 +106,34 @@ function keepAppsOut(record: string): () => void {
     releaseMoveLock(move);
     throw caught;
   }
+}
+
+/** Another folder reached through a link in place of one of these is not the record's to lock or to write in. */
+function refuseLinks(folders: string[]): void {
+  for (const folder of folders)
+    if (!isGone(folder) && !lstatSync(folder).isDirectory())
+      throw new Error(`${folder} is not a folder of this record's own`);
+}
+
+/** What a lock says, null for none. The app takes one it cannot read for one left behind; here that failure is thrown, since its holder may run. */
+function lockAt<T>(path: string, read: (path: string) => T): T | null {
+  return isGone(path) ? null : read(path);
+}
+
+function refuseOpenApp(app: string): void {
+  const open = new Error("the app is open: quit it first");
+  if (process.platform === "win32") {
+    const lock = join(app, "lockfile");
+    if (windowsLockHeld(lock)) throw open;
+    lockAt(lock, (path) => closeSync(openSync(path, "r+")));
+    return;
+  }
+  const lock = join(app, "SingletonLock");
+  const named = lockAt(lock, (path) => readlinkSync(path));
+  if (chromiumHolder(app, hostname()) !== null) throw open;
+  // A computer's name can change while the app runs, and a shared disk holds another computer's lock.
+  if (named !== null && !/^\d+$/.test(named.replace(`${hostname()}-`, "")))
+    throw new Error(`${lock} does not say whether the app is open`);
 }
 
 function writeAllBack(userData: string): Unpacked {
@@ -102,12 +155,16 @@ function writeAllBack(userData: string): Unpacked {
     attempt(sessions, () => {
       for (const path of plainPathsIn(sessions))
         attempt(path, () => {
-          if (isGone(packedPathOf(path))) return;
-          // A plain file beside a compressed one is the newer of the two, and stays.
+          const packed = packedPathOf(path);
+          if (isGone(packed)) return;
           const restores = isGone(path) && openable(path);
           if (!isOwnPlain(path)) throw new Error("no plain file of the task's own stands there");
           accessSync(path, constants.R_OK);
           if (restores) done.restored += 1;
+          // A plain file beside a compressed one is the newer of the two, and every reader's: the older one
+          // would be a compressed conversation in a record that says it has none, which no move or copy takes.
+          else if (lstatSync(packed).isFile()) rmSync(packed);
+          else throw new Error("no compressed file of the task's own stands beside it");
         });
     });
   }

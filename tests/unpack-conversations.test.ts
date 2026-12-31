@@ -2,18 +2,23 @@ import {
   chmodSync,
   cpSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { hostname } from "node:os";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it, vi } from "vitest";
 import { unpackConversations } from "../scripts/unpack-conversations.ts";
+import { listRecord } from "../src/core/homeMove/record";
+import { FULL_FILE, REDO_FILE } from "../src/core/standby/keeper";
 import { markCompressed, marksCompressed } from "../src/core/storage/savedDataCompatibility.ts";
 import { packSession } from "./helpers/packedSession";
 import { scratchDir } from "./helpers/scratchDirs";
@@ -114,27 +119,86 @@ it("keeps every version of the app out until its last look over the conversation
 it.each([
   [
     "the app is open",
-    (userData: string) =>
-      symlinkSync(`${hostname()}-${process.pid}`, join(userData, "SingletonLock")),
+    "SingletonLock",
+    (lock: string) => symlinkSync(`${hostname()}-${process.pid}`, lock),
     "the app is open",
   ],
   [
+    // As it reads once this computer's name has changed, or on a disk another computer uses too.
+    "the app's lock names another computer",
+    "SingletonLock",
+    (lock: string) => symlinkSync(`another-computer-${process.pid}`, lock),
+    "does not say whether the app is open",
+  ],
+  [
+    "the app's lock cannot be read",
+    "SingletonLock",
+    (lock: string) => writeFileSync(lock, ""),
+    "EINVAL",
+  ],
+  [
     "its background work runs",
-    (userData: string) => {
-      mkdirSync(join(userData, "work"));
-      // The test runner that started this process: alive, and not this one.
-      writeFileSync(join(userData, "work", "running.lock"), `${process.ppid}\n`);
-    },
+    "work/running.lock",
+    // The test runner that started this process: alive, and not this one.
+    (lock: string) => writeFileSync(lock, `${process.ppid}\n`),
     "already works from this folder",
   ],
-])("changes nothing while %s", (_, hold, refusal) => {
+  [
+    "its background work's lock cannot be read",
+    "work/running.lock",
+    (lock: string) => writeFileSync(lock, `${process.ppid}\n`, { mode: 0o000 }),
+    "EACCES",
+  ],
+  [
+    // The moment between its making and its first bytes.
+    "its background work's lock names no process yet",
+    "work/running.lock",
+    (lock: string) => writeFileSync(lock, ""),
+    "does not say what works from this folder",
+  ],
+])("changes nothing while %s", (_, name, hold, refusal) => {
   const { userData, file, packed } = oneCompressed();
-  hold(userData);
+  mkdirSync(join(userData, "work"));
+  const lock = join(userData, name);
+  hold(lock);
   expect(() => unpackConversations(userData)).toThrow(refusal);
+  expect(lstatSync(lock, { throwIfNoEntry: false })).toBeDefined();
   expect(readdirSync(dirname(file)).map((name) => join(dirname(file), name))).toContain(packed);
   expect(existsSync(file)).toBe(false);
   expect(marksCompressed(userData)).toBe(true);
   expect(existsSync(`${userData}.move-lock`)).toBe(false);
+});
+
+it.each(["work", "crewmates"])(
+  "changes nothing beyond a link that has the name of the record's %s folder",
+  (name) => {
+    const { userData, crewmates, file } = oneCompressed();
+    const outside = join(scratchDir("unpack-outside-"), "theirs");
+    if (name === "crewmates") renameSync(crewmates, outside);
+    else mkdirSync(outside);
+    chmodSync(outside, 0o755);
+    symlinkSync(outside, join(userData, name));
+    const there = readdirSync(outside, { recursive: true, encoding: "utf8" }).sort();
+    expect(() => unpackConversations(userData)).toThrow("not a folder of this record's own");
+    expect(readdirSync(outside, { recursive: true, encoding: "utf8" }).sort()).toEqual(there);
+    expect(statSync(outside).mode & 0o777).toBe(0o755);
+    expect(existsSync(file)).toBe(false);
+    expect(marksCompressed(userData)).toBe(true);
+  },
+);
+
+// The app finishes either at its next start, a full copy's by putting another copy in this one's place.
+it.each([REDO_FILE, FULL_FILE])("restores no standby copy with %s left to finish", (name) => {
+  const { userData, file } = oneCompressed();
+  const standby = join(scratchDir("unpack-unfinished-"), "work", "standby");
+  const copy = join(standby, "copy");
+  cpSync(userData, copy, { recursive: true });
+  writeFileSync(join(standby, name), "{}\n");
+  expect(() => unpackConversations(copy)).toThrow("a change to finish");
+  expect(existsSync(join(copy, relative(userData, file)))).toBe(false);
+  expect(marksCompressed(copy)).toBe(true);
+  rmSync(join(standby, name));
+  expect(unpackConversations(copy)).toEqual({ restored: 1, failed: [] });
 });
 
 it("changes no standby copy while the background work that keeps it runs", () => {
@@ -174,13 +238,16 @@ it.each([
   if (there) expect(readFileSync(outside, "utf8")).toBe("Rain by noon.\n");
 });
 
-it("keeps the plain file a reopened task went on in", () => {
+it("keeps the plain file a reopened task went on in, and leaves a record that can move at once", () => {
   const { userData, file, words } = oneCompressed();
   const more = Buffer.concat([words, Buffer.from("{}\n")]);
   writeFileSync(file, more);
   expect(unpackConversations(userData)).toEqual({ restored: 0, failed: [] });
   expect(marksCompressed(userData)).toBe(false);
   expect(readFileSync(file).equals(more)).toBe(true);
+  const moves = listRecord(userData, null).map(({ path }) => path);
+  const own = relative(userData, file).split(sep).join("/");
+  expect(moves.filter((path) => path.startsWith(own))).toEqual([own]);
 });
 
 it("writes nothing back through a link in a task's folder or in place of one, and names each", () => {
