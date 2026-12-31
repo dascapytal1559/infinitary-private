@@ -91,6 +91,9 @@ Resolve on your own when one side is clearly right:
   Keep each fork migration at its existing slot, append upstream's new migrations after it in upstream's order, and backfill any column whose data previously lived in a fork field.
 - **Published view versions** (`src/shared/sql.ts`): the fork's `v_computer_readings_v1` is an additive view, so `SQL_VIEWS_MINOR` is upstream's minor plus one; when upstream raises its minor, set the fork's to upstream's new minor plus one and add the fork's line after upstream's in `docs/ui-plugins.md`'s version list.
 - **Generated files, catalogs and docs**: resolve hand-edited sources keeping both sides' keys across every catalog language (`docs/i18n.md`), except those upstream deleted (step 9), then run the generators.
+- **Pinned script hashes**: a frame script both sides changed matches neither side's hash, and a stale one blocks every card's body.
+  Compute it anew from the merged text (`FRAME_BRIDGE_SHA256` in `src/shared/plugins/frameScript.ts` and `FRAME_VOTE_AUTHOR_SHA256` in `frameVoteScript.ts`).
+- **The language ledger** (`scripts/languageSites.json`): each entry covers one occurrence, so merge how often a screen lists a finding, never a set of its findings.
 
 Bring to the captain on one decision card only when:
 
