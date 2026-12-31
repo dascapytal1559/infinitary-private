@@ -294,11 +294,14 @@ export function createCatalogDispatch({
       // Several lines share one request, or a request holds the captain's
       // outbound consent: each line changes only its own fields. A window
       // applies only those fields over its own value, so its other fields,
-      // edited there since the read, are never compared here.
+      // edited there since the read, are never compared here. A line that owns one
+      // variant of a union (`kind=<its kind>`) sends a request, never the value
+      // read before it, so nothing compares; its `refuses` keeps the other variants out.
       const fields = ACTIONS[actor.action].fields;
       if (
         fields &&
         !window &&
+        !fields.some((field) => field.startsWith("kind=")) &&
         (channel === "inf:settings:decisions:set" ||
           ACTION_NAMES.filter((name) => ACTIONS[name].change === channel).length > 1)
       ) {
