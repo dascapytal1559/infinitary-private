@@ -28,8 +28,8 @@ const card = (minutes: number): Card => ({
   priority: 30,
   title: TITLE,
   meta: "Search",
-  // A note's field sends from its own arrow here, so only a choice puts buttons beside the facts.
-  actions: [{ id: "keep", label: "Keep the change", default: true }],
+  // A note draws no button here, and only a button that settles or merges the work keeps the facts beside it (`takesTaskFacts`).
+  actions: [{ id: "discard", label: "Discard", effect: { kind: "settle", mode: "discard" } }],
   risk: { declared: MOCK_RISK },
   status: "ready",
   createdAt: 1_798_000_000_000,
