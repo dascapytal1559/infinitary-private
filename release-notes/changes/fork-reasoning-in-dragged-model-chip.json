@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-reasoning-in-dragged-model-chip",
+      "kind": "fix",
+      "title": "Reasoning inside the model chip",
+      "body": "In Settings → Intelligence → Models, a model’s chip keeps its reasoning in it while you drag it to another level.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

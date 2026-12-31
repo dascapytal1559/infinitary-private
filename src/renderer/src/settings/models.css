@@ -235,8 +235,12 @@
   color: var(--fg-3);
 }
 
+/* The resting pill's name is a button, whose line height is normal; this copy's is a span, which
+   would take the page's taller line. Its width is the resting pill's, border included. */
 .fm-models-ghost {
   position: fixed;
+  box-sizing: border-box;
+  line-height: normal;
   z-index: 1000;
   margin: 0;
   pointer-events: none;

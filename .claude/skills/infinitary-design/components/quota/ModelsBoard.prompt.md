@@ -31,7 +31,8 @@ Where a control sits says how far it reaches (captain's pick from the three-way 
   A plain drop on another lane moves the model there; ⌥ held at the drop keeps it at both; a drop on Not in use removes it from every level.
   While a pill is over a lane the lane carries a dashed drop pill saying what the drop will do - "Move to simple tasks", "Also use for simple tasks", "Use for hard tasks", "Stop using for hard and normal tasks", "Already takes normal tasks" - so nothing surprises.
   Only the name drags.
-  The dragged pill stays under the pointer where it was grabbed, at its own width without its reasoning, which stays with the level; the pill it left dims to 35 percent until the drop.
+  The dragged pill stays under the pointer where it was grabbed, at its own width and with the parts it has at rest, its reasoning in the level it left included; the pill it left dims to 35 percent until the drop.
+  The reasoning chosen in a level stays with that level, so once dropped the pill shows the choice of the level it landed on, Auto where none was made.
   Escape cancels.
   Every drag has a click path: the × and Add model, or the panel.
 - **The model panel changes the model as a whole.**

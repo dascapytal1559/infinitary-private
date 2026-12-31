@@ -84,6 +84,60 @@ export function LevelReasoningControl({
   );
 }
 
+/** What one offering is set to in one level, and what it can be set to there. */
+function reasoningPicks(model: SlotModelView, slot: Slot) {
+  const capabilities = model.reasoningCapabilities;
+  const saved = model.reasoning?.[slot];
+  const chosen: ReasoningPick | undefined =
+    saved?.persistent && saved.chosen === "max" ? "persistent" : saved?.chosen;
+  // Persistent follows Max, only where an account's own list offers it (docs/model-lists.md).
+  const offered: ReasoningPick[] = [
+    ...(capabilities?.levels ?? []),
+    ...(capabilities?.persistent ? (["persistent"] as const) : []),
+  ];
+  return { chosen, offered };
+}
+
+/**
+ * The reasoning a model's chip holds in one level, or null where its choices are unknown.
+ * The chip under the pointer in a drag draws it too, inert and so with no `onPick`.
+ */
+export function reasoningSegment(
+  model: SlotModelView,
+  slot: Slot,
+  { saving, onPick }: { saving?: boolean; onPick?: (value: ReasoningPick | null) => void } = {},
+): ReactNode {
+  const { chosen, offered } = reasoningPicks(model, slot);
+  const fixed = model.reasoningCapabilities?.fixed;
+  const unavailable = chosen && !offered.includes(chosen);
+  return offered.length > 0 ? (
+    <ChipSegment>
+      <select
+        aria-label={reasoningLabel(model, slot)}
+        value={chosen ?? ""}
+        aria-busy={saving}
+        onChange={(event) => onPick?.((event.currentTarget.value as ReasoningPick | "") || null)}
+      >
+        <option value="">{REASONING_WORDS.useLevelDefault}</option>
+        {unavailable && (
+          <option value={chosen} disabled>
+            {m.settingsReasoningSavedUnavailable({ reasoning: pickWord(chosen) })}
+          </option>
+        )}
+        {offered.map((level) => (
+          <option key={level} value={level}>
+            {pickWord(level)}
+          </option>
+        ))}
+      </select>
+    </ChipSegment>
+  ) : fixed ? (
+    <ChipSegment>
+      <span>{reasoningWord({ level: fixed })}</span>
+    </ChipSegment>
+  ) : null;
+}
+
 /**
  * One control reaches only this offering in this level.
  * `chip` draws the model's chip around the choice; what a chip has no room for, such as
@@ -103,43 +157,8 @@ export function ReasoningControl({
   const { saving, save, failure } = useReasoningSave<ReasoningPick>((value) =>
     onSave?.(offeringKey(model), slot, value),
   );
-  const capabilities = model.reasoningCapabilities;
-  const saved = model.reasoning?.[slot];
-  const chosen: ReasoningPick | undefined =
-    saved?.persistent && saved.chosen === "max" ? "persistent" : saved?.chosen;
-  // Persistent follows Max, only where an account's own list offers it (docs/model-lists.md).
-  const offered: ReasoningPick[] = [
-    ...(capabilities?.levels ?? []),
-    ...(capabilities?.persistent ? (["persistent"] as const) : []),
-  ];
-  const unavailable = chosen && !offered.includes(chosen);
-  const segment =
-    offered.length > 0 ? (
-      <ChipSegment>
-        <select
-          aria-label={reasoningLabel(model, slot)}
-          value={chosen ?? ""}
-          aria-busy={saving}
-          onChange={(event) => void save((event.currentTarget.value as ReasoningPick | "") || null)}
-        >
-          <option value="">{REASONING_WORDS.useLevelDefault}</option>
-          {unavailable && (
-            <option value={chosen} disabled>
-              {m.settingsReasoningSavedUnavailable({ reasoning: pickWord(chosen) })}
-            </option>
-          )}
-          {offered.map((level) => (
-            <option key={level} value={level}>
-              {pickWord(level)}
-            </option>
-          ))}
-        </select>
-      </ChipSegment>
-    ) : capabilities?.fixed ? (
-      <ChipSegment>
-        <span>{reasoningWord({ level: capabilities.fixed })}</span>
-      </ChipSegment>
-    ) : null;
+  const { chosen, offered } = reasoningPicks(model, slot);
+  const segment = reasoningSegment(model, slot, { saving, onPick: (value) => void save(value) });
   return (
     <span className="fm-models-reasoning-row">
       {chip(segment)}

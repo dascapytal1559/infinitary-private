@@ -25,6 +25,7 @@ import { MODELS_WORDS, removeFromLevelOnly } from "./modelsWords";
 import {
   LevelReasoningControl,
   ReasoningControl,
+  reasoningSegment,
   type SaveLevelReasoning,
 } from "./ReasoningControl";
 import { SpeedControl } from "./SpeedControl";
@@ -284,8 +285,7 @@ export function ModelLevels({
       startY: event.clientY,
       grabX: event.clientX - box.left,
       grabY: event.clientY - box.top,
-      // The dragged pill leaves its reasoning out: that choice stays with the level.
-      width: box.width - (pill.querySelector<HTMLElement>(".fm-chip-segment")?.offsetWidth ?? 0),
+      width: box.width,
       x: event.clientX,
       y: event.clientY,
       dragging: false,
@@ -782,6 +782,7 @@ export function ModelLevels({
             className="fm-models-chip fm-models-ghost"
             data-pinned={isPinned(dragged) ? "" : undefined}
             aria-hidden="true"
+            inert
             style={{
               left: (press.current?.x ?? 0) - (press.current?.grabX ?? 0),
               top: (press.current?.y ?? 0) - (press.current?.grabY ?? 0),
@@ -789,6 +790,7 @@ export function ModelLevels({
             }}
           >
             <span className="fm-models-chip-name">{face(dragged)}</span>
+            {drag.from !== "off" && reasoningSegment(dragged, drag.from)}
             {drag.from !== "off" && <span className="fm-models-chip-x">×</span>}
           </span>,
           document.body,
