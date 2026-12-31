@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "id": "fork-urgent-card-kept-through-another-writer",
+      "kind": "fix",
+      "area": "fork",
+      "title": "An urgent card",
+      "body": "An Urgent card stays Urgent, and first in your stack, when a crewmate rewrites its words.",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "urgent-refused-on-another-authors-card",
+      "reason": "The first mate marking a crewmate's card Urgent while rewriting it is now refused in words to the first mate's model instead of having the mark dropped; the card a person sees is as before."
+    }
+  ]
+}

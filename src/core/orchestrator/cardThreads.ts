@@ -1647,14 +1647,13 @@ function declaredRevision(card: Card, raw: EmittedCardInput): Card {
     },
     card.createdAt,
   );
-  const { pictures: _pictures, width: _width, priorityCard: _priorityCard, ...kept } = card;
+  const { pictures: _pictures, width: _width, ...kept } = card;
   return {
     ...kept,
     title: declared.title,
     body: declared.body,
     actions: declared.actions,
     priority: declared.priority,
-    ...(declared.priorityCard ? { priorityCard: true as const } : {}),
     ...(declared.pictures ? { pictures: declared.pictures } : {}),
     ...(declared.width ? { width: declared.width } : {}),
   };

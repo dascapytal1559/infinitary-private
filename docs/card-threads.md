@@ -79,7 +79,7 @@ saved in its own `cards.priority_card` column,
 keeps the ordinary decision or note `priority` number and sets `holdsPlace`,
 so the card is first in every surface `compareStack` orders and comes forward on arrival.
 `compareStack` puts every marked card before every unmarked one and orders each side by `priority`, so a Not until return that raises an urgent card (`topPriority`) keeps its mark and its place first.
-A revision without `priority` takes the mark away, as it takes `holds_place`.
+Its author's revision without `priority` takes the mark away, as it takes `holds_place`; anyone else's leaves the card its mark ("Shared cards").
 A card saved by a build that stored the mark as the sort number 1,000,000 moves to the column when the column is added (`src/core/storage/priorityCardColumn.ts`).
 Any author may declare `high`,
 which marks the card High instead (`Card.highCard`,
@@ -1147,11 +1147,25 @@ a write naming `reads`,
 a revision or a reply alone,
 from a crewmate or the first mate,
 is refused and writes nothing (`authorOnlyRefusal` in `contributionFields.ts`).
-So is one naming `holds_place` true or `asks_again` (INF-17157):
+So is one naming `holds_place`,
+`high` or `priority` true,
+or `asks_again` (INF-17157):
 `holds_place` is its author's declaration of how the card takes its place,
+`high` and `priority` are its author's marks of how much it asks (`docs/card-authoring.md`,
+"A card's level"),
 and `asks_again` only passes the refusal of a question its own author repeats.
-Its words name the reads and views the card declares, which stay and which a revised body may use, and send a file for the captain to a card of the writer's own.
-`src/core/orchestrator/sharedCards.test.ts` checks it for three writer and author pairs, both writes, an open and a closed card and every subset of the five fields (384 cases).
+Its words name the reads and views the card declares,
+which stay and which a revised body may use,
+send a file for the captain to a card of the writer's own,
+and say that only a card of the first mate's own can be Urgent.
+A revision leaves the card at the level its author gave it,
+Urgent or High.
+`src/core/orchestrator/sharedCards.test.ts` checks both:
+the refusal for three writer and author pairs, both writes, an open and a closed card, and every subset of the five fields other than `high` and `priority`,
+then those two,
+one or both,
+alone and beside all five (456 cases);
+and the kept level for each mark an author can give.
 
 A revision keeps the card's own `answering` mark,
 so one naming it on a card without the mark is refused,
