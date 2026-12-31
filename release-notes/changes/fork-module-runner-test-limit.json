@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-module-runner-test-limit",
+      "reason": "Internal: the offline module runner test's time limit is sized from its measured time on GitHub's Linux machines, so a slow one no longer fails it; test-only, nothing a person sees changes."
+    }
+  ]
+}
