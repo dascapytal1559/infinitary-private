@@ -174,7 +174,12 @@ describe("For this project", () => {
     const services = {
       repos: registry,
       tasks: new TaskService({ db, strict: true }),
-      scheduler: { followRepository: () => {}, moveProject: () => {} },
+      scheduler: {
+        followRepository: () => {},
+        moveProject: () => {},
+        rules: () => [],
+        fileRules: () => [],
+      },
     } as unknown as Parameters<typeof moveRepositories>[0];
     await f.put("release-key");
     const w = await scriptFolder();
