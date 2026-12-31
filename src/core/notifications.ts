@@ -40,8 +40,8 @@ export type CardNotifierOptions = {
   /**
    * The level a card already shown alerts again at when it rises to it: its
    * own (`cardLevel`) on a computer, whose first notice of a Normal card may
-   * have been left out by its setting. A phone passes Urgent alone, since it
-   * heard the card when it arrived.
+   * have been left out by its setting. A phone that picked every card passes
+   * Urgent alone, since it heard the card when it arrived.
    */
   raises?: (card: Card) => CardLevel;
   /**
@@ -79,11 +79,14 @@ export type CardNotice = {
    * goes to the phone at once, not held while someone is at a computer.
    */
   priority?: true;
-  /** A new or newly High card: a computer that shows only Urgent and High cards posts it, with no sound. */
+  /**
+   * A new or newly High card: a computer that shows only Urgent and High cards posts it, with no sound, and an
+   * iPhone on that choice is pushed it once nobody is at a computer, as an ordinary notification.
+   */
   high?: true;
   /**
    * A new card asking to approve a use of a secret: like a priority card it
-   * goes to the phone at once, but it is no priority card, so it is worded,
+   * goes at once to a phone that picked every card, but it is no priority card, so it is worded,
    * sorted and sounded as any other (docs/phone-push.md, "Direct pushes").
    */
   approval?: true;

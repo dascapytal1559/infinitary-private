@@ -189,7 +189,9 @@ export function directPushFetch(options: DirectPushFetchOptions): typeof fetch {
 /**
  * What Apple delivers for a card push or a withdrawal: the words the relay
  * wraps around the sealed text (docs/phone-push.md, "What the relay
- * receives"), with the time-sensitive level on a priority card's alert.
+ * receives"), with the alert's interruption level: a priority card's is
+ * time-sensitive, which a Focus may let through, and every other card's is
+ * active, which Sleep and Do Not Disturb hold silently.
  */
 export function directPayload(sealed: string, withdrawal: boolean, timeSensitive: boolean): string {
   return JSON.stringify(
@@ -201,7 +203,7 @@ export function directPayload(sealed: string, withdrawal: boolean, timeSensitive
             alert: { body: "A card is ready" },
             sound: "default",
             "mutable-content": 1,
-            ...(timeSensitive ? { "interruption-level": "time-sensitive" } : {}),
+            "interruption-level": timeSensitive ? "time-sensitive" : "active",
           },
           sealed,
         },

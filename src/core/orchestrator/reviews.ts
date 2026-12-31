@@ -1002,7 +1002,8 @@ export class Reviews {
    * a wake naming a closed task would be purged with it. Findings and
    * blocked leave the reviewer idle and steerable for a re-review, and
    * the wake refs the review task. What the report asks of the Firstmate
-   * is a wake of its own beside any verdict, and holds nothing.
+   * is a wake of its own beside findings or blocked; a pass waits for its
+   * answer, with the review left open (#2386).
    *
    * The first wake it sends the first mate lists what the turn filed
    * (`filed`), so a second beside it files nothing twice; it answers whether
@@ -1128,10 +1129,9 @@ export class Reviews {
       reviewedAt: at,
     };
     if (verdict === "findings") this.takeBackRead(review, builder);
-    // An ask beside a pass is a wake of its own and holds nothing: a held pass
-    // leaves its builder idle until the first mate has answered the ask.
-    if (verdict === "pass") {
-      if (needsFirstmate) wakeOnAsk(needsFirstmate);
+    // A pass whose report asks for a decision waits for it: the builder would
+    // deliver the change on that pass.
+    if (verdict === "pass" && !needsFirstmate) {
       // INF-2672: whether the builder's live proof is accepted here decides
       // the next step the wake names - prove once, read it, or push.
       this.options.tasks.delivery.recordChangeEvidence(builder.id, facts, {
@@ -1201,6 +1201,7 @@ export class Reviews {
       data: { reviewTaskId: task.id },
     });
     if (needsFirstmate) wakeOnAsk(needsFirstmate, { verdict, head: sha });
+    if (verdict === "pass") return;
     const history = earlierHistory(
       reviewHistory(this.options.tasks, this.options.tasks.get(builder.id) ?? builder),
     );

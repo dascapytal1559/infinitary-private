@@ -474,8 +474,8 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
             disputedReportWakes: ops.length - beforeDispute,
           }),
         );
-        // A typed request for a decision wakes the first mate, and holds back
-        // no verdict: the pass beside it still goes to the builder (INF-273).
+        // A typed request for a decision is not swallowed by routine routing:
+        // the reviewer answers the returned dispute in the turn it started.
         expect(returns()).toHaveLength(2);
         const beforeDecision = ops.length;
         await specs[1]?.onReport?.("The review needs a decision before publishing.", undefined, {
@@ -486,8 +486,8 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
         expect(ops.slice(beforeDecision)).toEqual([
           expect.stringContaining("Choose whether the new requirement belongs in this change"),
         ]);
-        expect(tasks.get(reviewId)?.status).toBe("done");
-        expect(received(builder)).toContain("The review passed. Follow your brief's delivery");
+        expect(tasks.get(reviewId)?.status).toBe("active");
+        expect(received(builder)).not.toContain("The review passed. Follow your brief's delivery");
       } finally {
         repo.dispose();
       }
@@ -495,9 +495,8 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
   );
   // #2386: a review found something its builder should fix and also asked the
   // first mate for an unrelated follow-up; the verdict stayed on the record and
-  // the builder sat idle. In this fork a pass is handed on the same way (FORK.md,
-  // "A review's verdict reaches its builder beside an ask").
-  it("hands on every verdict whose report also asks the first mate", async () => {
+  // the builder sat idle. A clear review that asks for a decision stays held.
+  it("hands on a verdict whose report also asks the first mate, and says when it holds a pass", async () => {
     const repo = gitRepo();
     try {
       const builder = fakeCrewmate();
@@ -558,9 +557,11 @@ describe("the reviewed tier (delivery rigor phase 2)", () => {
       await tick();
       const clear = await reviewWithAsk("The code is clean.", { code: "clear" });
       expect(clear).toEqual([expect.stringContaining(`It asks the first mate to act: ${ask}.`)]);
-      expect(clear[0]).not.toContain("the host has not told the builder");
-      expect(received(builder)).toContain("The review passed. Follow your brief's delivery");
-      expect(tasks.get(reviewId)?.status).toBe("done");
+      expect(clear[0]).toContain(
+        "Its review passed at 0123456, and the host has not told the builder",
+      );
+      expect(received(builder)).not.toContain("The review passed. Follow your brief's delivery");
+      expect(tasks.get(reviewId)?.status).toBe("active");
     } finally {
       repo.dispose();
     }

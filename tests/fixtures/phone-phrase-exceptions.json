@@ -61,12 +61,16 @@
       "phrases": ["phonePushAskLine"]
     },
     {
-      "reason": "The fork's direct iPhone build starts on Urgent cards only, so its notification ask and its Notifications line before notifications are on name urgent cards (FORK.md, Choose which cards notify). Android is pushed through the relay, which sends every card until its person picks, and it shows the pick only once notifications are on.",
+      "reason": "The fork's direct iPhone build starts on Urgent and High cards, so its notification ask and its Notifications line before notifications are on name them (FORK.md, Choose which cards notify). Android is pushed through the relay, which sends every card until its person picks, and it shows the pick only once notifications are on.",
       "phrases": [
         "phonePushAskLinePriority",
         "phonePushAskTitlePriority",
         "phoneSettingsNotificationsNotAskedPriority"
       ]
+    },
+    {
+      "reason": "The fork pushes an iPhone on the narrower choice High cards beside Urgent ones, so its choice and its Notifications line name both (FORK.md, Choose which cards notify). An Android phone on that choice is still pushed Urgent cards only.",
+      "phrases": ["phoneSettingsNotificationsUrgentHigh", "settingsGeneralNotifyUrgentHigh"]
     },
     {
       "reason": "The fork's count of new and updated cards beside the pager is built for the iPhone and iPad only (FORK.md, New and updated cards told apart); the fork leaves upstream's Android app as upstream has it, with one count.",
@@ -259,6 +263,10 @@
     {
       "reason": "The fork reads Decision or Note on every card and drops the Attention label on the iPhone and iPad (FORK.md, One level on every card); the fork leaves upstream's Android app as upstream has it, so its cards still read Attention.",
       "phrases": ["uiCardKindAttention"]
+    },
+    {
+      "reason": "An Android phone on the narrower choice is pushed Urgent cards only, as upstream's app says; the fork's iPhone is pushed High cards too, so its words name both (FORK.md, Choose which cards notify).",
+      "phrases": ["phoneSettingsNotificationsPriority", "settingsGeneralNotifyPriority"]
     },
     {
       "reason": "Android's review model menu says it is reading the models; iOS's system menu draws its own loading row.",

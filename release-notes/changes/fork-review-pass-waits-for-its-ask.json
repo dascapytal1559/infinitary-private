@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-review-pass-waits-for-its-ask",
+      "kind": "fix",
+      "title": "A review's verdict reaches its builder beside an ask",
+      "body": "When a review passes but its reviewer also asks your first mate something, the crewmate that built the change now waits until your first mate has answered, so nothing ships with a question open. Findings to fix still reach it at once.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

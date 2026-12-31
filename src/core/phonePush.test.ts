@@ -177,14 +177,17 @@ describe("PhonePushes", () => {
   });
 
   // Kun's design pass, row 19 (approved by the captain): each phone picks which cards it is pushed.
-  // The captain's ask (INF-1051): "Urgent cards only. Quietest, but a task that needs a secret waits until you look."
-  it("pushes a phone that chose urgent cards only those, no secret approval, and every moment to a phone that chose or named no choice", async () => {
+  // The captain's ask (INF-1486): "normals don't send me notifications, and then high sends me a notification". The
+  // fork leaves Android as upstream has it, so there the narrower choice is still Urgent cards only.
+  it("pushes an iPhone on the narrower choice Urgent and High cards, an Android phone on it Urgent ones only, and every moment to a phone that chose or named no choice", async () => {
+    const iphone = { ...registration(), cards: "priority" as const };
     const chose = { ...androidRegistration(), cards: "priority" as const };
     const every = { ...androidRegistration(), cards: "every" as const };
     const named = registration();
     const relay = relayStandIn();
     const pushes = new PhonePushes({
       targets: () => [
+        { deviceId: "iphone", registration: iphone },
         { deviceId: PHONE, registration: chose },
         { deviceId: "pixel", registration: every },
         { deviceId: "tablet", registration: named },
@@ -205,10 +208,12 @@ describe("PhonePushes", () => {
       title: "Decision",
       body: "Use release-key with deploy.sh",
       approval: true,
+      high: true,
     });
     await pushes.settled();
 
     const keys = new Map([
+      [iphone.grant, ["iphone", iphone.key]],
       [chose.grant, ["phone", chose.key]],
       [every.grant, ["pixel", every.key]],
       [named.grant, ["tablet", named.key]],
@@ -219,6 +224,8 @@ describe("PhonePushes", () => {
       return `${device} ${openAsThePhone(key, sealed).cardId}`;
     });
     expect(opened.sort()).toEqual([
+      "iphone card-secrets-use-one",
+      "iphone card-ship-date",
       "phone card-ship-date",
       "pixel card-launch-week",
       "pixel card-secrets-use-one",

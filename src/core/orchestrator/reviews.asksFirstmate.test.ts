@@ -19,6 +19,8 @@ fakeCrewTimersEachTest();
  * asked the first mate for two other things in the same report; the builder
  * heard nothing and sat idle for 53 minutes, while the crew list went on
  * saying its review was open. Its finding and its ask are the fixture here.
+ * INF-1597: the captain then chose upstream's hold for a pass beside an ask,
+ * "after the first mate answers, so nothing ships with a question open".
  */
 const HEAD = "53719fc0a4be7c1d90a2f0123456789abcdef012";
 const ASK = "File the two archive gaps this review found outside the change";
@@ -79,6 +81,13 @@ async function underReview() {
     reviewerHeard: () => heard(reviewer),
     woken: () => ops.slice(before),
     crewLine: () => supervisor.facts.crewStatus(builderId)[0]?.review,
+    files: (title: string) =>
+      specs[1]?.onFollowup?.({
+        title,
+        goal: "One archive is kept for each export.",
+        why: "A second archive overwrites the first.",
+        priority: "high",
+      }),
     async returns(input: Parameters<typeof typedReview>[2]) {
       await (specs[1] as CrewmateSpec).onReport?.("Read the whole change.", undefined, {
         validation: typedReview(tasks, reviewId, input),
@@ -111,22 +120,28 @@ describe("a reviewer's verdict in a report that also asks the first mate (INF-27
     expect(w.woken()).toEqual([expect.stringContaining(ASK)]);
   });
 
-  it("sends the builder a pass, closes the review and wakes the first mate once, with the ask", async () => {
+  it("keeps a pass from its builder with the review open, and tells the first mate it waits", async () => {
     const w = await underReview();
     await w.returns({ code: "clear" });
-    expect(w.builderHeard()).toContain("The review passed. Follow your brief's delivery");
-    expect(w.tasks.get(w.reviewId)).toMatchObject({ status: "done", closedReason: "finished" });
-    expect(w.woken()).toEqual([expect.stringContaining(ASK)]);
+    expect(w.builderHeard()).not.toContain("The review passed");
+    expect(w.tasks.get(w.reviewId)?.status).toBe("active");
+    expect(w.woken()).toEqual([
+      expect.stringMatching(
+        `${ASK}.*Its review passed at 53719fc, and the host has not told the builder`,
+      ),
+    ]);
     expect(w.crewLine()).toBe("review passed at 53719fc");
   });
 
-  it("wakes the first mate with a blocked verdict beside the ask", async () => {
+  it("wakes the first mate with a blocked verdict beside the ask, and lists a filing once", async () => {
     const w = await underReview();
+    w.files("Refuse a second archive of one export");
     await w.returns({ code: "blocked" });
     expect(w.woken()).toEqual([
       expect.stringContaining(ASK),
       expect.stringContaining("with verdict blocked"),
     ]);
+    expect(w.woken().join("\n").split("Refuse a second archive of one export")).toHaveLength(2);
     expect(w.crewLine()).toBe(`review open (${w.reviewKey}); last returned blocked at 53719fc`);
   });
 });
