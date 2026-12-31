@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import {
   fullerFormAhead,
+  isDamage,
   isRecordPacked,
   packedPathOf,
   plainNameOf,
@@ -14,8 +15,10 @@ import {
  * between the two; readers take the plain one, and a reopened task would go on
  * in it without the later words. The other form is only left off the list,
  * since the arrival places what is listed and clears the rest away. Where
- * neither form holds the other, or one cannot be read, both are listed: one
- * conversation keeps nobody from their first mate, and no word of it is let go.
+ * neither form holds the other, or the compressed one is damaged, both are
+ * listed: one conversation keeps nobody from their first mate, and no word of
+ * it is let go. A read that failed throws instead: another try may tell which
+ * form is whole, and nothing asks again once the first mate has started.
  */
 export async function takeOverForms(
   files: string,
@@ -27,18 +30,16 @@ export async function takeOverForms(
     const plain = plainNameOf(packed);
     if (!isRecordPacked(packed) || !left.has(plain)) continue;
     const at = join(files, ...plain.split("/"));
-    try {
-      const fuller = await fullerFormAhead(at, await savedBytesAhead(packedPathOf(at)));
-      if (!fuller) {
-        // i18n-exempt: a developer log line.
-        log(`took over with both forms of ${plain} as they are: each has words of its own`);
-        continue;
-      }
-      left.delete(fuller === "plain" ? packed : plain);
-    } catch (caught) {
-      // i18n-exempt: a developer log line.
-      log(`took over with both forms of ${plain} as they are: ${String(caught)}`);
-    }
+    let why = "each has words of its own";
+    const words = await savedBytesAhead(packedPathOf(at)).catch((caught: unknown) => {
+      if (!isDamage(caught)) throw caught;
+      why = String(caught);
+      return null;
+    });
+    const fuller = words && (await fullerFormAhead(at, words));
+    if (fuller) left.delete(fuller === "plain" ? packed : plain);
+    // i18n-exempt: a developer log line.
+    else log(`took over with both forms of ${plain} as they are: ${why}`);
   }
   return [...left];
 }

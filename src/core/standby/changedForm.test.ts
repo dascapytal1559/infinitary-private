@@ -109,7 +109,12 @@ vi.mock("node:fs/promises", async (load) => {
   };
   return {
     ...actual,
+    open: async (...asked: Parameters<typeof actual.open>) => {
+      disk.look("open", asked[0]);
+      return actual.open(...asked);
+    },
     readFile: async (...asked: Parameters<typeof actual.readFile>) => {
+      disk.look("readFile", asked[0]);
       await failWhileFull(asked[0]);
       disk.readWhole.push(String(asked[0]));
       const bytes = await actual.readFile(...asked);
@@ -607,12 +612,12 @@ function copyOf(workDir: string): StandbyPeers {
 /**
  * The computer that keeps `workDir` takes over, bringing in the newer copy of
  * `peers` when they are given; answers the record its first mate starts from,
- * which holds what the list of files names and nothing else. The disk fails to
- * look at `unseen` among the files laid out for it.
+ * which holds what the list of files names and nothing else. The disk fails the
+ * call `unseen` names at its path among the files laid out for it.
  */
 async function takeOver(
   workDir: string,
-  { peers, unseen }: { peers?: StandbyPeers; unseen?: string } = {},
+  { peers, unseen }: { peers?: StandbyPeers; unseen?: { call: string; path: string } } = {},
 ): Promise<{ record: string; log: string[] }> {
   const { stream, seq } = readStandbyState(workDir);
   writeFileSync(
@@ -624,7 +629,7 @@ async function takeOver(
   const id = randomUUID();
   const files = join(laid, id, "files");
   const record = join(laid, "record");
-  if (unseen) disk.unseen = { call: "statSync", path: join(files, ...unseen.split("/")) };
+  if (unseen) disk.unseen = { call: unseen.call, path: join(files, ...unseen.path.split("/")) };
   const here = new TakeOverHere({
     workDir,
     own: async () => ({ deviceId: "mac-mini", name: "Mac mini" }),
@@ -744,10 +749,28 @@ describe("a home lost just after it sent a conversation compressed", () => {
     expect(log.join("\n")).toContain(`both forms of ${[...PLACE, NAME].join("/")}`);
   });
 
+  it("still gives the person their first mate where the compressed form is damaged, and keeps both", async () => {
+    const { workDir, copied } = await lost();
+    const packed = join(copied, `${NAME}.zst`);
+    const damaged = readFileSync(packed).subarray(0, 40);
+    writeFileSync(packed, damaged);
+    const { record } = await takeOver(workDir);
+    const sessions = join(record, ...PLACE);
+    expect(readdirSync(sessions).sort()).toEqual([NAME, `${NAME}.zst`]);
+    expect(readFileSync(join(sessions, `${NAME}.zst`)).equals(damaged)).toBe(true);
+  });
+
   // An older app would open a record without its mark, and a list without the conversation loses it.
-  it.each(["saved-data-format.json", [...PLACE, `${NAME}.zst`].join("/")])(
-    "starts no first mate while the disk cannot look at %s among its files, and one from the whole record after",
-    async (unseen) => {
+  // Two forms never compared both stand, and a reopened task goes on in the older one.
+  it.each([
+    ["statSync", "saved-data-format.json"],
+    ["statSync", [...PLACE, `${NAME}.zst`].join("/")],
+    ["readFile", [...PLACE, `${NAME}.zst`].join("/")],
+    ["open", [...PLACE, NAME].join("/")],
+  ])(
+    "starts no first mate while %s fails at %s among its files, and one from the whole record after",
+    async (call, path) => {
+      const unseen = { call, path };
       const { workDir } = await lost();
       await expect(takeOver(workDir, { unseen })).rejects.toThrow("EIO");
       disk.unseen = null;

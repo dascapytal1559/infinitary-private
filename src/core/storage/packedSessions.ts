@@ -193,6 +193,17 @@ export async function savedBytesAhead(path: string): Promise<Buffer> {
   return isPacked(path) ? promisify(decompressed)(bytes, UNPACKING) : bytes;
 }
 
+/**
+ * Whether `savedBytesAhead` read the whole file and its bytes open as no
+ * conversation, as they would on every try, unlike a read that failed.
+ */
+export function isDamage(caught: unknown): boolean {
+  const code = String((caught as NodeJS.ErrnoException)?.code);
+  return (
+    code.startsWith("ZSTD_error_") || code === "Z_BUF_ERROR" || code === "ERR_BUFFER_TOO_LARGE"
+  );
+}
+
 function refuseLonger(path: string, facts: Stats | undefined): void {
   if (facts && facts.size > LONGEST_PACKED)
     throw new Error(`${path} is longer than any conversation is compressed to`);
