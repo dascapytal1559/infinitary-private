@@ -55,6 +55,8 @@ export async function hydratePreferences(): Promise<void> {
   }
   followPhoneLayout((phone) => {
     const shell = useShellStore.getState();
+    // The phone layout draws no moon: left on, it would hold cards back with no sign of it.
+    if (phone) shell.leaveDoNotDisturb();
     shell.setStackOnly(phone);
     // Settings is a view only in the phone layout: a page widened past it writes the view
     // again, for `settingsDoor` to make the card.
