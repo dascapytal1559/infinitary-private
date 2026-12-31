@@ -28,18 +28,21 @@ type StartedProjects = Parameters<ProjectsArgs["started"]>[0];
  * keeps upstream's lines where upstream has them.
  */
 export function startForkHomeServices({
+  app,
   db,
   paths,
   settings,
   emit,
-  now,
+  ticker,
 }: {
+  app: HostAppInfo;
   db: AppDatabase;
   paths: Pick<AppPaths, "advocateMarksFile">;
   settings: SettingsStore;
   emit: CoreEventSink;
-  now: () => number;
+  ticker: Pick<Ticker, "now" | "register">;
 }) {
+  const { now } = ticker;
   // A week of each computer's readings, kept from the shared feed's pushes.
   const computerReadings = new ComputerReadings({ db });
   const advocateGuess = new AdvocateGuess({
@@ -52,6 +55,7 @@ export function startForkHomeServices({
   let projects: StartedProjects | undefined;
   // They read the account pick, so they exist only once routing and the computers' sign-ins do.
   let accountScores: AccountScores | undefined;
+  let buildChanges: BuildChanges | undefined;
   return {
     computerReadings,
     /** The push key the notifier signs with; none until Secrets' keys are built. */
@@ -85,34 +89,35 @@ export function startForkHomeServices({
       },
     }),
     ownersChanged: () => projects?.ownersChanged(),
-    /** Starts each account's score in Settings (docs/quota.md, "An account's score"). */
-    scoreAccounts(parts: Omit<Parameters<typeof startHomeAccountScores>[0], "emit" | "now">): void {
+    /**
+     * Starts what needs the crew and its cards: each account's score in Settings
+     * (docs/quota.md, "An account's score") and the card of what a build brings.
+     */
+    crewStarted(
+      parts: Omit<Parameters<typeof startHomeAccountScores>[0], "emit" | "now"> & {
+        supervisor: { cards: BuildChangesCards };
+      },
+    ): void {
       accountScores = startHomeAccountScores({ ...parts, emit, now });
+      const resources = forkResourcesOf(app, process.env);
+      buildChanges = new BuildChanges({
+        build: resources ? readForkBuild(resources, app.userDataDir) : null,
+        cards: parts.supervisor.cards,
+        now,
+      });
+      buildChanges.start(ticker);
     },
     /** A new allowance reading as pages are sent it. */
     scored: (snapshot: QuotaSnapshotView) => accountScores?.landed(snapshot) ?? snapshot,
     /** The fork's own entries among the services the home hands out. */
     services({
       standIns,
-      app,
-      cards,
-      ticker,
       ...programs
     }: Omit<Parameters<typeof homeProgramUpdates>[0], "releasesOrigin"> & {
-      app: HostAppInfo;
-      cards: BuildChangesCards;
-      ticker: Pick<Ticker, "register">;
       standIns: { programReleasesUrl?: string };
     }) {
-      if (!pushKeys || !projects || !accountScores)
+      if (!pushKeys || !projects || !accountScores || !buildChanges)
         throw new Error("The fork's services are not started yet.");
-      const resources = forkResourcesOf(app, process.env);
-      const buildChanges = new BuildChanges({
-        build: resources ? readForkBuild(resources, app.userDataDir) : null,
-        cards,
-        now,
-      });
-      buildChanges.start(ticker);
       return {
         buildChanges,
         accountScores,

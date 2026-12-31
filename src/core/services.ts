@@ -370,7 +370,7 @@ async function buildServices(
   });
   const activity = new ActivityStore(db);
   let closingResolutionOf: (taskId: string) => CardResolution | undefined = () => undefined;
-  const fork = startForkHomeServices({ db, paths, settings, emit, now: ticker.now });
+  const fork = startForkHomeServices({ app: host.app, db, paths, settings, emit, ticker });
   const knowledge = startHomeKnowledge({
     db,
     paths,
@@ -1535,7 +1535,7 @@ async function buildServices(
     step,
   });
   workComputers = () => deviceSignIns.deviceIds().map((deviceId) => computerPort.at(deviceId));
-  fork.scoreAccounts({ homeRouting, placedWork, deviceSignIns, supervisor, tasks });
+  fork.crewStarted({ homeRouting, placedWork, deviceSignIns, supervisor, tasks });
   crewTools.attachComputers((machineId) => computerPort.atMachine(machineId));
   firstmate.startDeliveryAtBoot();
   const homeCredits = startHomeCredits({
@@ -1774,10 +1774,7 @@ async function buildServices(
     keptRunning,
     leftovers: leftoverPrograms,
     webSearchKeys,
-    ...fork.services({
-      ...{ homeName, devices: () => devices.list(), work: workDevices, own, standIns },
-      ...{ app: host.app, cards: supervisor.cards, ticker },
-    }),
+    ...fork.services({ homeName, devices: () => devices.list(), work: workDevices, own, standIns }),
     ...homeCalls,
     images,
     videos,
