@@ -20,10 +20,12 @@
 
 import {
   closeSync,
+  fstatSync,
   lstatSync,
   openSync,
   readdirSync,
   readlinkSync,
+  readSync,
   realpathSync,
   rmSync,
 } from "node:fs";
@@ -176,7 +178,7 @@ function writeAllBack(userData: string): Unpacked {
           if (!isGone(path)) {
             if (!isOwnPlain(path) || !lstatSync(packed).isFile())
               throw new Error("something else has the name of one of its two forms");
-            const fuller = fullerForm(path, savedBytes(packed));
+            const fuller = fullerOf(path, savedBytes(packed));
             if (!fuller) throw new Error("each of its two forms has words of its own");
             rmSync(fuller === "plain" ? packed : path);
             if (fuller === "plain") return;
@@ -187,6 +189,18 @@ function writeAllBack(userData: string): Unpacked {
     });
   }
   return done;
+}
+
+function fullerOf(path: string, packed: Buffer) {
+  const file = openSync(path, "r");
+  try {
+    const { size } = fstatSync(file);
+    const start = Buffer.alloc(Math.min(size, packed.length));
+    readSync(file, start, 0, start.length, 0);
+    return fullerForm(start, size, packed);
+  } finally {
+    closeSync(file);
+  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

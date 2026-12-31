@@ -12,7 +12,7 @@ import {
   changeForm,
   endUnpacking,
   type FileFacts,
-  fullerForm,
+  fullerFormAhead,
   isGone,
   isOwnSessions,
   isPacked,
@@ -217,7 +217,9 @@ export class ClosedConversations {
       const beside = await standing(packedPathOf(file));
       if (beside && !beside.isFile())
         throw new Error(`${file} has something else under its compressed name`);
-      const fuller = beside ? fullerForm(file, await savedBytesAhead(packedPathOf(file))) : "plain";
+      const fuller = beside
+        ? await fullerFormAhead(file, await savedBytesAhead(packedPathOf(file)))
+        : "plain";
       if (!fuller) throw new Error(`${file} and its compressed form each have words of their own`);
       // Again, since a stop meanwhile has ended the thread for good.
       if (!this.mayPack(id, file)) return;

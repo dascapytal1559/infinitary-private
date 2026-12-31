@@ -1,7 +1,7 @@
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import {
-  fullerForm,
+  fullerFormAhead,
   isRecordPacked,
   packedPathOf,
   plainNameOf,
@@ -28,8 +28,11 @@ export async function takeOverForms(
     if (!isRecordPacked(packed) || !left.has(plain)) continue;
     const at = join(files, ...plain.split("/"));
     try {
-      const fuller = fullerForm(at, await savedBytesAhead(packedPathOf(at)));
-      if (!fuller) throw new Error("each has words of its own");
+      const fuller = await fullerFormAhead(at, await savedBytesAhead(packedPathOf(at)));
+      if (!fuller) {
+        log(`took over with both forms of ${plain} as they are: each has words of its own`);
+        continue;
+      }
       const older = fuller === "plain" ? packed : plain;
       await rm(join(files, ...older.split("/")));
       left.delete(older);

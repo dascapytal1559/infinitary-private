@@ -1,12 +1,8 @@
 import { randomUUID } from "node:crypto";
 import {
-  closeSync,
-  fstatSync,
   lstatSync,
-  openSync,
   readdirSync,
   readFileSync,
-  readSync,
   renameSync,
   rmSync,
   type Stats,
@@ -15,7 +11,7 @@ import {
   utimesSync,
   writeFileSync,
 } from "node:fs";
-import { lstat, readFile, rm, utimes, writeFile } from "node:fs/promises";
+import { lstat, open, readFile, rm, utimes, writeFile } from "node:fs/promises";
 import { dirname, join, sep } from "node:path";
 import { promisify } from "node:util";
 import { constants, zstdDecompress as decompressed, zstdDecompressSync } from "node:zlib";
@@ -259,31 +255,30 @@ export function standingForm(path: string): string | null {
   return isPacked(packed) && factsAt(packed)?.isFile() ? packed : null;
 }
 
-const COMPARED_AT_ONCE = 1024 * 1024;
-
 /**
  * Which of a conversation's two forms holds every word of the other, so only
  * the other may go; null where each has words of its own. The plain one does
  * after a stop partway or a reopened task. A standby copy brings a compressed
  * one before it lets an older plain one go, and may take over between the two.
- * `packed` is what the compressed one opens as; the plain file at `path` is
- * read a piece at a time, since a reopened task's can be of any length.
+ * `packed` is what the compressed one opens as, `size` the plain one's length
+ * and `start` its bytes as far as the two can share them: a reopened task's
+ * can be of any length, so nothing reads it further.
  */
-export function fullerForm(path: string, packed: Buffer): "plain" | "packed" | null {
-  const file = openSync(path, "r");
+export function fullerForm(start: Buffer, size: number, packed: Buffer): "plain" | "packed" | null {
+  if (!start.equals(packed.subarray(0, size))) return null;
+  return size >= packed.length ? "plain" : "packed";
+}
+
+/** `fullerForm` of the plain file at `path`, read away from the main thread. */
+export async function fullerFormAhead(path: string, packed: Buffer) {
+  const file = await open(path, "r");
   try {
-    const { size } = fstatSync(file);
-    const shared = Math.min(size, packed.length);
-    const piece = Buffer.allocUnsafe(Math.min(shared, COMPARED_AT_ONCE));
-    for (let at = 0; at < shared; ) {
-      const read = readSync(file, piece, 0, Math.min(piece.length, shared - at), at);
-      if (read === 0 || !piece.subarray(0, read).equals(packed.subarray(at, at + read)))
-        return null;
-      at += read;
-    }
-    return size >= packed.length ? "plain" : "packed";
+    const { size } = await file.stat();
+    const start = Buffer.alloc(Math.min(size, packed.length));
+    await file.read(start, 0, start.length, 0);
+    return fullerForm(start, size, packed);
   } finally {
-    closeSync(file);
+    await file.close();
   }
 }
 
