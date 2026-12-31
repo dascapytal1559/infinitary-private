@@ -229,7 +229,7 @@ test("every card reads Decision or Note with its level in chevrons, Urgent first
         hasTouch: true,
         isMobile: true,
       });
-      await pairTab(page, tab);
+      await pairTab(launched.app, page, tab);
       for (const title of [PRICE, EXPORT]) {
         await showCard(tab, title);
         await stageAtRest(tab);

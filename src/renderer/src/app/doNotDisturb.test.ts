@@ -1,4 +1,5 @@
 import type { Card } from "@shared/cards";
+import { endedLineOf } from "@shared/endedCard";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { takeCharacterNotice } from "../character/emoteSignal";
 import { reconcileStack, shownEntry, stackOf } from "./stack";
@@ -77,8 +78,12 @@ describe("do not disturb", () => {
     const none = () => false;
     const typed = reconcileStack(state(), cards, none, true).state;
     const { level: _level, ...rest } = shop;
-    const ended = [
-      { ...rest, actions: [], ended: { by: "firstmate" as const, at: 1_798_000_060_000 } },
+    const ended: Card[] = [
+      {
+        ...rest,
+        actions: [],
+        ended: { by: "firstmate", at: 1_798_000_060_000, ...endedLineOf("firstmate") },
+      },
       photos,
       recipes,
     ];
