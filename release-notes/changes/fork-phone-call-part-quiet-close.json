@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-call-part-quiet-close",
+      "reason": "Internal: changes only the iPhone call check's test computer, which no longer closes its stand-in voice in the middle of the check."
+    }
+  ]
+}

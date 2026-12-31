@@ -39,6 +39,9 @@ export async function startPhoneCall(userData: string, firstMate: MockProviderSe
   seedGrokVoicePicked(userData);
   const voice = new VoiceStandIn();
   process.env.INFINITARY_LIVE_VOICE_GROK_URL = await voice.start();
+  // The home's speech detector takes the phone's steady tone for no speech, so a call would close its voice 30 s after
+  // the last words and hear no more of the tone. An hour, as the desktop's launcher sets, ends in no step of the part.
+  process.env.INFINITARY_LIVE_VOICE_QUIET_MS = "3600000";
   let controls: ReturnType<typeof phoneCallControls> | undefined;
   return {
     command: (core: Core, command: string, body: () => Promise<string>) => {
@@ -47,6 +50,7 @@ export async function startPhoneCall(userData: string, firstMate: MockProviderSe
     },
     stop: () => {
       delete process.env.INFINITARY_LIVE_VOICE_GROK_URL;
+      delete process.env.INFINITARY_LIVE_VOICE_QUIET_MS;
       return voice.stop();
     },
   };
