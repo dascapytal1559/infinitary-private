@@ -715,6 +715,8 @@ A reply to the read card and a revision of it draw as ever, and using the messag
 It ends on the moon, its key, an Escape nothing in the card used, and Maximize or restore card.
 It also ends on anything that shows another entry or view: paging, a card finished or put aside, a panel, the conversation, Settings, or a card or record pressed in command search.
 `doNotDisturbStands` reads that from what the stage shows, so each new door ends it without a line of its own.
+A paired browser's page that narrows into the phone layout, such as a tablet turned upright, ends it too (`hydratePreferences`, `app/preferences.ts`), since no moon is drawn there to end it by.
+Widening the page again leaves it off.
 The card's earlier size comes back, and every card held joins the pager, the dots and the counts in that one step.
 Only a live card offers it: a record, a past card, a panel's card, Settings and the page at phone width draw no moon.
 

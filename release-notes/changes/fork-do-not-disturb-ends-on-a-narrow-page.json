@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-do-not-disturb-ends-on-a-narrow-page",
+      "kind": "fix",
+      "title": "Do not disturb",
+      "body": "In a paired browser, do not disturb now ends when the page narrows to a phone's width, such as a tablet turned upright, so new cards and the notices under the message box show again.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -79,7 +79,7 @@ saved in its own `cards.priority_card` column,
 keeps the ordinary decision or note `priority` number and sets `holdsPlace`,
 so the card is first in every surface `compareStack` orders and comes forward on arrival.
 `compareStack` puts every marked card before every unmarked one and orders each side by `priority`, so a Not until return that raises an urgent card (`topPriority`) keeps its mark and its place first.
-A revision without `priority` takes the mark away, as it takes `holds_place`.
+Its author's revision without `priority` takes the mark away, as it takes `holds_place`; anyone else's leaves the card its mark ("Shared cards").
 A card saved by a build that stored the mark as the sort number 1,000,000 moves to the column when the column is added (`src/core/storage/priorityCardColumn.ts`).
 Any author may declare `high`,
 which marks the card High instead (`Card.highCard`,
@@ -701,7 +701,9 @@ A call with no body that names `reads`,
 `validation_request`,
 `holds_place`,
 `width`,
-`asks_again` or `review_task_id` is refused naming them,
+`asks_again`,
+`review_task_id`,
+`high` or `priority` is refused naming them,
 and nothing is written:
 the line leaves the card as it is,
 so they would be dropped with no word,
@@ -714,14 +716,20 @@ INF-16935,
 INF-16945,
 INF-17076,
 INF-17102 and INF-17128).
-None of the last four could act on a line:
+None of the last six could act on a line:
 `holds_place` brings a card forward only when it arrives,
 and a line never moves its card;
 `width` sizes a body the line leaves as it is;
 `asks_again` only lets a decision past the repeated-question refusal,
 while a line asks nothing;
-and `review_task_id` labels the findings a body relays.
-An empty list names nothing, and neither does `holds_place` false, which every card reads as left out, so a call giving one still writes its line.
+`review_task_id` labels the findings a body relays;
+and `high` and `priority` set the level the card is saved with,
+so a line would leave it at its old level and notify nobody.
+An empty list names nothing,
+and neither does `holds_place`,
+`high` or `priority` false,
+which every card reads as left out,
+so a call giving one still writes its line.
 `src/core/pi/cardTool.replyAloneReach.bounded.test.ts` checks it through the tool itself,
 Pi and a command line on every reply alone shape:
 each of the five lists left out,
@@ -735,7 +743,11 @@ wide or full) and `asks_again` (left out or given) with each of the six earlier 
 then `review_task_id` given with each of those nine left out or named;
 then each state of `task_id`,
 `related` and `answering`,
-with `review_task_id` left out or given (17,104 cases a door).
+with `review_task_id` left out or given;
+then each state of `high` and `priority` (left out,
+false or true) with each of `holds_place`,
+`width`,
+`asks_again` and `review_task_id` left out or named (18,128 cases a door).
 `task_id`,
 `related` and `answering` reach the host,
 which knows the card's record:
@@ -1201,11 +1213,25 @@ a write naming `reads`,
 a revision or a reply alone,
 from a crewmate or the first mate,
 is refused and writes nothing (`authorOnlyRefusal` in `contributionFields.ts`).
-So is one naming `holds_place` true or `asks_again` (INF-17157):
+So is one naming `holds_place`,
+`high` or `priority` true,
+or `asks_again` (INF-17157):
 `holds_place` is its author's declaration of how the card takes its place,
+`high` and `priority` are its author's marks of how much it asks (`docs/card-authoring.md`,
+"A card's level"),
 and `asks_again` only passes the refusal of a question its own author repeats.
-Its words name the reads and views the card declares, which stay and which a revised body may use, and send a file for the captain to a card of the writer's own.
-`src/core/orchestrator/sharedCards.test.ts` checks it for three writer and author pairs, both writes, an open and a closed card and every subset of the five fields (384 cases).
+Its words name the reads and views the card declares,
+which stay and which a revised body may use,
+send a file for the captain to a card of the writer's own,
+and say that only a card of the first mate's own can be Urgent.
+A revision leaves the card at the level its author gave it,
+Urgent or High.
+`src/core/orchestrator/sharedCards.test.ts` checks both:
+the refusal for three writer and author pairs, both writes, an open and a closed card, and every subset of the five fields other than `high` and `priority`,
+then those two,
+one or both,
+alone and beside all five (456 cases);
+and the kept level for each mark an author can give.
 
 A revision keeps the card's own `answering` mark,
 so one naming it on a card without the mark is refused,

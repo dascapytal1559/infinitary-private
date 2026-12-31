@@ -478,16 +478,18 @@ export const REPLY_ALONE_REFUSAL =
 
 /**
  * The refusal of a first mate reply alone that names reads, sql, files, actions, required_actions,
- * validation_request, holds_place, width, asks_again or review_task_id. A write with no body adds a
- * line to the thread and leaves the card as it is, so whatever it named would be dropped with no
- * word; a card's reads, views, files, buttons, steps and gap request change only with its body.
- * None of the last four can act on a line either (INF-17102, INF-17128): holds_place brings a card
+ * validation_request, holds_place, width, asks_again, review_task_id, high or priority. A write with
+ * no body adds a line to the thread and leaves the card as it is, so whatever it named would be
+ * dropped with no word; a card's reads, views, files, buttons, steps and gap request change only
+ * with its body.
+ * None of the last six can act on a line either (INF-17102, INF-17128): holds_place brings a card
  * forward only when it arrives, and a line never moves its card; width sizes a body the line leaves
  * as it is; asks_again only lets a decision past the repeated-question refusal, and a line asks
- * nothing; review_task_id labels the findings a body relays.
+ * nothing; review_task_id labels the findings a body relays; high and priority set the level the
+ * card is saved with, so a line would leave it at its old one and notify nobody.
  * An empty list names nothing, so it drops nothing and the line is written: required_actions'
- * description asks for `[]` when there are none, so a reply alone may carry one. holds_place false
- * is the same as leaving it out on every card, so it names nothing either.
+ * description asks for `[]` when there are none, so a reply alone may carry one. holds_place, high
+ * and priority false are the same as leaving them out on every card, so they name nothing either.
  */
 function replyAloneReachRefusal(params: EmitCardParams): string | undefined {
   const named = [
@@ -501,6 +503,8 @@ function replyAloneReachRefusal(params: EmitCardParams): string | undefined {
     params.width !== undefined && "width",
     params.asks_again !== undefined && "asks_again",
     params.review_task_id?.trim() && "review_task_id",
+    params.high === true && "high",
+    params.priority === true && "priority",
   ].filter(Boolean);
   if (named.length === 0) return undefined;
   // i18n-exempt: a refusal served only to the first mate's model
