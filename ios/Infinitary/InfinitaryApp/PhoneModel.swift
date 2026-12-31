@@ -71,8 +71,9 @@ struct AddressJoin: Equatable {
     @ObservationIgnored private var looking: Task<Void, Never>?
     @ObservationIgnored private weak var leavingSession: ReadOnlySession?
     /// Whether the kept computers were read since launch: until then the push record is not told the list, so a wake
-    /// before the first unlock or before the read drops no computer's key.
-    @ObservationIgnored private var restored = false
+    /// before the first unlock or before the read drops no computer's key. Observed, since until then `keptPins` reads
+    /// nothing else, and an empty list changes nothing else.
+    private var restored = false
     /// The kept computers' pins once the list is read, none before, so a launch still reading it forgets nothing kept by pin.
     /// `kept` is set before `restored` in the same step, so watching this sees both.
     var keptPins: Set<String>? { restored ? Set(kept.all.map(\.pin)) : nil }
