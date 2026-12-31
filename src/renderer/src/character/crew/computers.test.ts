@@ -771,6 +771,30 @@ describe("the multi-computer stage (FI3-1519)", () => {
     expect(byThree.a?.x).toBeCloseTo(homeEdge + gap + remoteRadius(3), 6);
   });
 
+  // The captain's report: "mac mini going offline changes the home stage
+  // positioning". Under reduced motion the stage draws only when asked, so a
+  // room measured after a frame waited for the next change to move the groups.
+  it("seats a still stage in its room before a computer goes out of reach, so its going moves nothing", () => {
+    const model = fleet({ a: 3 });
+    let frame = model.update(3016, true);
+    model.subscribe(() => {
+      frame = model.update(3016, true);
+    });
+    const places = () => ({
+      middle: frame.scene?.middle,
+      crew: Object.fromEntries(frame.crew.map(({ id, x, y }) => [id, { x, y }])),
+    });
+    model.setBox(1200, 576);
+    const online = places();
+    expect(Object.keys(online.crew)).toHaveLength(9);
+    model.configure([device("a", { name: "Mac a", inReach: false })]);
+    expect(places()).toEqual(online);
+    model.setBox(1040, 576);
+    const narrower = places();
+    model.configure([device("a", { name: "Mac a" })]);
+    expect(places()).toEqual(narrower);
+  });
+
   // FORK.md's "Project groups hold their wings": a computer cluster keeps the
   // side it sits on, and one whose crew all left rejoins the side holding
   // fewer. Next computers takes every first-page cluster off the page, so

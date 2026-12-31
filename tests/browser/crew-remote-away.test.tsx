@@ -8,7 +8,9 @@ import { openSize, openWindow } from "./window";
  * The stage names a work computer that is being updated, or whose connection
  * is being made, with the word every other surface uses (`awayWord`), in the
  * quiet color of its name; only out of reach for no such reason warns
- * (docs/devices.md, "Updating"; docs/crew-orbits.md).
+ * (docs/devices.md, "Updating"; docs/crew-orbits.md). The picture and the name
+ * over the word stand where they did without it: the ask was that a computer
+ * going offline must not move anything on Home.
  */
 
 const MINI_BASE: DeviceView = {
@@ -28,6 +30,31 @@ const reachable = () => cluster()?.getAttribute("data-computer-reachable") ?? nu
 const away = () => cluster()?.querySelector<HTMLElement>("span + span") ?? null;
 const said = () => away()?.textContent?.toLowerCase() ?? null;
 const color = (el: Element | null | undefined) => (el ? getComputedStyle(el).color : null);
+/** The middle of the computer's picture and of its name, to a tenth of a pixel. */
+const places = () =>
+  ["svg", "span"].map((part) => {
+    const box = cluster()?.querySelector(part)?.getBoundingClientRect();
+    if (!box) return null;
+    return [box.x + box.width / 2, box.y + box.height / 2].map((at) => Math.round(at * 10) / 10);
+  });
+/** `places` once the stage has eased to rest: the same on ten frames running. */
+async function restingPlaces() {
+  let last = "";
+  let held = 0;
+  await expect
+    .poll(
+      async () => {
+        await new Promise((done) => requestAnimationFrame(done));
+        const now = JSON.stringify(places());
+        held = now === last ? held + 1 : 0;
+        last = now;
+        return held >= 10;
+      },
+      { message: "the stage came to rest", interval: 0 },
+    )
+    .toBe(true);
+  return places();
+}
 /** The warn token as the page resolves it, read off a probe so no color is typed here. */
 function warnColor(): string {
   const probe = document.createElement("span");
@@ -71,10 +98,13 @@ test("the stage names a computer being updated, or connecting, by the word every
   listed = [{ ...MINI_BASE, inReach: true }];
   bridge.push("inf:devices", listed);
   await expect.poll(reachable).toBe("true");
+  const inReach = await restingPlaces();
+  expect(inReach, "its picture and name are drawn").not.toContain(null);
 
   listed = [{ ...MINI_BASE }];
   bridge.push("inf:devices", listed);
   await expect.poll(reachable).toBe("false");
   await expect.poll(said, { message: "out of reach" }).toBe(awayWord(false));
   expect(color(away()), "out of reach warns").toBe(warn);
+  expect(await restingPlaces(), "its picture and name stay where they were").toEqual(inReach);
 });

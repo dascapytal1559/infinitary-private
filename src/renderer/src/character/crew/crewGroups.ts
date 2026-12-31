@@ -9,7 +9,8 @@ import type { ProjectOrganization } from "@shared/projectOrganizations";
  * own readings (scripts/generate-phone-scene.ts), read one rule.
  *
  * - A crewmate whose computer is away (out of reach, updating, connecting
- *   or removed) stays in that computer's frozen group, whatever the grouping.
+ *   or removed) stays in that computer's frozen group, by project and with no
+ *   grouping.
  * - With no grouping, every other crewmate sits on the first mate's ring.
  * - By project, the built-in projects, Scratch and the app's own workspace,
  *   always sit with the first mate.
@@ -23,7 +24,9 @@ import type { ProjectOrganization } from "@shared/projectOrganizations";
  * By computer and project (the captain's Design C on INF-675), the same, but
  * a crewmate on another computer sits in that computer's group for its
  * project (`projectGroupOn`), and no project sits with the first mate but the
- * built-in ones: each computer's projects keep their own suns.
+ * built-in ones: each computer's projects keep their own suns. Whether a
+ * computer is away changes nobody's group there, so going offline moves
+ * nothing on Home: its wing already keeps its crew apart.
  */
 
 /** The first mate's own ring, as the stage names it. */
@@ -146,15 +149,14 @@ export function groupPlanOf(
 
 /**
  * By computer and project: a group for each project of the person's own on
- * each computer in reach with its crew, the first mate's computer's first,
- * then the others in the order their crew appear in `crew`. No middle.
+ * each computer with its crew, in reach or not, the first mate's computer's
+ * first, then the others in the order their crew appear in `crew`. No middle.
  */
 function splitPlanOf(input: CrewGroupingInput, crew: readonly GroupCrew[]): GroupPlan {
   const byId = new Map(input.projects.map((project) => [project.id, project]));
   const computers = [HOME_GROUP];
   const held = new Set<string>();
   for (const cm of crew) {
-    if (cm.away) continue;
     const project = byId.get(input.projectOf(cm.id) ?? "");
     if (!project || project.builtIn) continue;
     if (!computers.includes(cm.computer)) computers.push(cm.computer);
@@ -175,7 +177,7 @@ function splitPlanOf(input: CrewGroupingInput, crew: readonly GroupCrew[]): Grou
 
 /** The group a crewmate sits in under `plan`; by project, a project the board does not name keeps its computer. */
 export function groupOf(plan: GroupPlan, input: CrewGroupingInput, cm: GroupCrew): string {
-  if (cm.away) return cm.computer;
+  if (cm.away && !plan.split) return cm.computer;
   if (plan.none) return HOME_GROUP;
   const projectId = input.projectOf(cm.id);
   const project = input.projects.find((p) => p.id === projectId);

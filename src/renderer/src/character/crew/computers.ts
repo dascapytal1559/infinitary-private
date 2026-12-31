@@ -130,6 +130,21 @@ export type ComputerCluster = {
   near: number;
   light: number;
 };
+/** The share of its light a crewmate keeps while its computer is away. */
+const AWAY_LIGHT = 0.45;
+/** What is drawn of a crewmate whose computer is away: its activity is never guessed from old heat. */
+const ACTIVITY_UNKNOWN = {
+  work: 0,
+  wait: undefined,
+  waitArc: undefined,
+  job: undefined,
+  activityUnknown: true,
+  status: "idle",
+  flicker: 0,
+  flash: 0,
+  nudge: 0,
+  streak: undefined,
+} satisfies Partial<OrbitFrame["crew"][number]>;
 /** A cluster's seat, which glides to each new place it is given. */
 type Seat = { glide: SeatGlide; radius: number };
 /** A wing: 1 right, -1 left. */
@@ -212,7 +227,7 @@ export class ComputerOrbits extends CrewOrbit {
   private organizationSeats = new Map<string, OrganizationSeat>();
   private organizationTargets = new Map<string, OrganizationTarget>();
   /** The rings and wings the last frame held, whose names the view has been told to draw. */
-  private announcedRings = "";
+  private announcedRings = "[]";
   private clock: number;
   private pageIndex = 0;
   private positions = new Map<string, ComputerCluster>();
@@ -236,6 +251,8 @@ export class ComputerOrbits extends CrewOrbit {
   private box: SeatBox | null = null;
   /** Set by the stage's first measure: the next frame seats every group where the box puts it. */
   private landing = false;
+  /** Whether the last frame was a settled one, as reduced motion paints. */
+  private still = false;
   /** The project groups of each page, for the groups, radii and box `pagesKey` names (`projectPages`). */
   private pagesOf: { key: string; pages: string[][] } = { key: "", pages: [[]] };
   /** The page's seating, for the seats and room `key` names: every frame asks for it. */
@@ -311,7 +328,13 @@ export class ComputerOrbits extends CrewOrbit {
     // the groups where it puts them instead of gliding them out for a second.
     if (!this.box) this.landing = true;
     this.box = box;
-    if (this.pages !== before) this.bump();
+    // The box is measured after the frame is laid out. A still stage has no
+    // next frame, so while each computer holds a wing it asks for one: left
+    // alone, the next change of any kind, such as a computer going out of
+    // reach, would move every group. By project and with No grouping that
+    // change seats the crew anew anyway, and its frame takes the room.
+    const wings = !this.plan || this.split;
+    if ((this.still && wings) || this.pages !== before) this.bump();
   }
   /** Each crewmate's project for the crew web, at home and in every cluster. */
   override setProjectOf(projects: ReadonlyMap<string, string>): void {
@@ -414,8 +437,8 @@ export class ComputerOrbits extends CrewOrbit {
   }
   /**
    * The group a crewmate sits in: its computer's, while grouping by project
-   * its project's, or with no grouping the first mate's ring, unless its
-   * computer is away (./crewGroups.ts).
+   * its project's, or with no grouping the first mate's ring; for one whose
+   * computer is away, see ./crewGroups.ts.
    * Every seat, route and name reads this; reach reads `computerOf`.
    */
   groupOf(id: string): string {
@@ -431,7 +454,7 @@ export class ComputerOrbits extends CrewOrbit {
     if (this.grouping.projectOf(id) !== undefined) this.named.add(id);
     if (
       this.boardProjectOf(id) === undefined &&
-      !crew.away &&
+      (!crew.away || this.plan.split) &&
       owner !== undefined &&
       this.named.has(id)
     )
@@ -456,7 +479,7 @@ export class ComputerOrbits extends CrewOrbit {
   /**
    * Settles the plan for the roster as it stands and moves each crewmate
    * whose group changed: a new project's crew, the middle project's change,
-   * a computer leaving or regaining reach.
+   * or, except by computer and project, a computer leaving or regaining reach.
    */
   private regroup(): void {
     const ids = this.present();
@@ -473,7 +496,8 @@ export class ComputerOrbits extends CrewOrbit {
     if (this.plan) {
       // A computer keeps its group while it holds crew: away ones, and ones
       // whose project the board does not name yet.
-      const held = this.machines().filter((computer) =>
+      const machines = new Map(this.machines().map((machine) => [machine.id, machine]));
+      const held = [...machines.values()].filter((computer) =>
         this.present().some((id) => this.groupOf(id) === computer.id),
       );
       // A project group whose last crewmate is leaving stays listed, so its
@@ -483,8 +507,8 @@ export class ComputerOrbits extends CrewOrbit {
         if (group.startsWith(PROJECT_GROUP) && this.locals.get(group)?.model.has(id))
           listed.add(group);
       // By computer and project another computer's groups take its wing as
-      // their seat, and its own group (crew away, or whose project is not
-      // named yet) keeps no name: the wing names the computer.
+      // their seat, and its own group (crew whose project is not named yet)
+      // keeps no name: the wing names the computer, and says why it is away.
       const groups = (this.grouping?.projects ?? []).flatMap((project) =>
         [...listed]
           .map((id) => ({ id, ...groupParts(id) }))
@@ -498,7 +522,7 @@ export class ComputerOrbits extends CrewOrbit {
                 ? unitOf(project)
                 : JSON.stringify([unitOf(project), computer]),
             computer,
-            reachable: true,
+            reachable: computer === HOME_COMPUTER || machines.get(computer)?.reachable === true,
           })),
       );
       if (this.plan.split) {
@@ -1062,7 +1086,7 @@ export class ComputerOrbits extends CrewOrbit {
       const reach = seat.sizes.reach.x;
       // A wing of one project group seats it in the middle, where its sun
       // stands, so the name goes under the lowest that group reaches; the
-      // computer's own group (crew away) has no sun, so its name stays there.
+      // computer's own group has no sun, so its name stays there.
       const ringed =
         seat.members.length > 1 || !seat.members.some((id) => id.startsWith(PROJECT_GROUP));
       out.push({
@@ -1454,6 +1478,7 @@ export class ComputerOrbits extends CrewOrbit {
   ): OrbitFrame {
     const dt = Math.min(Math.max(0, now - this.clock) / 1000, 0.05);
     this.clock = now;
+    this.still = settled;
     // A crewmate arriving or gone can change the middle project, and with it others' groups.
     if (
       (this.grouping?.grouping === "project" || this.grouping?.grouping === "computer-project") &&
@@ -1464,15 +1489,26 @@ export class ComputerOrbits extends CrewOrbit {
     const landed = settled || this.landing;
     this.landing = false;
     this.settleSeats(dt, landed);
-    // A frame seats a new ring after the view has read the names for it, so a
-    // change to the set asks the view to read them again.
-    const rings = [...this.organizationSeats.keys()].join();
+    // A frame seats a new ring, or gives a wing its computer's new name or
+    // reach, after the view has read the names, so a change to any of them
+    // asks the view to read them again.
+    const rings = JSON.stringify(
+      [...this.organizationSeats].map(([id, { name, wing }]) => [id, name, wing]),
+    );
     if (rings !== this.announcedRings) {
       this.announcedRings = rings;
       this.bump();
     }
     const clusters = this.clusters();
     this.positions = new Map(clusters.map((c) => [c.id, c]));
+    // By computer and project the first mate's ring holds built-in projects'
+    // crew of every computer, so each is drawn by its own computer's reach
+    // while it circles with that ring.
+    legacy.crew = legacy.crew.map((c) =>
+      this.away(this.computerOf(c.id))
+        ? { ...c, ...ACTIVITY_UNKNOWN, alpha: c.alpha * AWAY_LIGHT }
+        : c,
+    );
     const frames: OrbitFrame[] = [
       {
         ...legacy,
@@ -1538,7 +1574,7 @@ export class ComputerOrbits extends CrewOrbit {
                     ...d,
                     x: d.x + dx,
                     y: d.y + dy,
-                    alpha: d.alpha * 0.45,
+                    alpha: d.alpha * AWAY_LIGHT,
                   })),
                 },
               }
@@ -1577,17 +1613,8 @@ export class ComputerOrbits extends CrewOrbit {
           ...(place && place.light !== 1 ? { groupLight: place.light } : {}),
           ...(!computer.reachable
             ? {
-                work: 0,
-                wait: undefined,
-                waitArc: undefined,
-                job: undefined,
-                activityUnknown: true,
-                status: "idle" as const,
-                alpha: c.alpha * (place?.light ?? 1) * 0.45,
-                flicker: 0,
-                flash: 0,
-                nudge: 0,
-                streak: undefined,
+                ...ACTIVITY_UNKNOWN,
+                alpha: c.alpha * (place?.light ?? 1) * AWAY_LIGHT,
               }
             : {}),
         })),

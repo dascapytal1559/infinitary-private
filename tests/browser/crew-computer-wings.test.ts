@@ -10,11 +10,13 @@ import { openSize, openWindow } from "./window";
  * Group crew animation gains By computer and project, and choosing it, here
  * from the keyboard, seats the other computer's crew in a wing named for that
  * computer, with a sun for each project on each computer that runs it;
- * resting on a sun keeps both of its project's suns lit and dims the rest,
- * and an away computer keeps its wing, named with the away word
- * (docs/crew-orbits.md, "By computer and project"). The captain's ask on
- * INF-678: each computer's name stands in the middle of its orbit with a
- * picture of a computer, and the first mate's computer has no name.
+ * resting on a sun keeps both of its project's suns lit and dims the rest
+ * (docs/crew-orbits.md, "By computer and project"). An away computer keeps its
+ * wing, named with the away word, and every sun and mark in it: the ask was
+ * that a computer going offline must not move or change Home's layout. The
+ * captain's ask on INF-678: each computer's name stands in the middle of its
+ * orbit with a picture of a computer, and the first mate's computer has no
+ * name.
  *
  * INF-897, the captain's ask: "mac mini worker animation also needs groups
  * same way zm4's firstmates animation". Each computer rings the organization
@@ -188,6 +190,17 @@ test("choosing By computer and project from the keyboard seats the Mac mini's cr
     .toEqual({ members: [1, 1, 1], shop: true });
   (document.activeElement as HTMLElement).blur();
 
+  const seated = () => ({
+    suns: [...document.querySelectorAll<HTMLElement>("[data-project-sun]")]
+      .map((sun) => sun.dataset.computerCluster)
+      .sort(),
+    marks: marks()
+      .map((mark) => mark.dataset.organization)
+      .sort(),
+  });
+  const online = seated();
+  expect(online.suns, "Website and Docs on the Mac mini, Website and Shop here").toHaveLength(4);
+  expect(online.marks).toHaveLength(2);
   listed = [{ ...MINI, inReach: false }];
   bridge.push("inf:devices", listed);
   const wing = () => document.querySelector<HTMLElement>('[data-computer-cluster="wing:mini"]');
@@ -196,9 +209,5 @@ test("choosing By computer and project from the keyboard seats the Mac mini's cr
     .toBe("false");
   expect(wing()?.textContent?.toLowerCase()).toContain(awayWord(false).toLowerCase());
   expect(pictured("wing:mini"), "the away wing keeps its picture").toBe(true);
-  await expect
-    .poll(() => marks().map((mark) => mark.dataset.organization), {
-      message: "only this computer keeps its ring while the Mac mini is away",
-    })
-    .toEqual(["organization:github.com/acme-labs"]);
+  expect(seated(), "every sun and mark stays while the Mac mini is away").toEqual(online);
 });

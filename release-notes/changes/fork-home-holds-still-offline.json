@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "fork-home-holds-still-offline",
+      "kind": "fix",
+      "title": "Computer wings with project suns",
+      "body": "When a work computer goes offline or comes back, Home grouped By computer and project now keeps every ring, project and task where it was. Only that computer's crew dim, and its name says it is out of reach.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

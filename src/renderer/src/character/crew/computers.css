@@ -39,6 +39,14 @@
 .fm-computer-name[data-computer-reachable="false"] .fm-computer-picture {
   opacity: 0.45;
 }
+/* The line under the name that says why the computer is away has a blank one
+   over the picture to match, so the pair stays centred on the seat and neither
+   moves as the line comes and goes. */
+.fm-computer-name[data-centered][data-computer-reachable="false"]::before {
+  content: "";
+  display: block;
+  height: 1lh;
+}
 .fm-computer-name .fm-computer-unreachable {
   color: var(--warn);
 }
