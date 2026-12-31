@@ -310,6 +310,7 @@ export const handoverLines = {
     change: "inf:secrets:action",
     current: "inf:secrets:view",
     value: z.strictObject({ ref: secretRefSchema }),
+    // i18n-exempt: the line served to the first mate, never shown to a person
     line: "Offer to forget one saved secret, by its reference from this action's current value, when the captain asks to remove or delete it: app_change puts up one card naming the secret, and only the captain's press on it removes the secret from Secrets. One secret per card. It does not turn the secret off where it was made. Never ask the captain to forget it in Settings instead.",
     toRequest: (v) => [{ kind: "forget", ref: v.ref }],
     readValue: (current) => {
