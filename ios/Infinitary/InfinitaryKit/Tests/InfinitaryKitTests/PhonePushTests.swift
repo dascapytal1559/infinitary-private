@@ -524,7 +524,7 @@ struct PhonePushTests {
     }
 
     /// Kun's design pass, row 19, approved by the captain: each phone picks which cards it is pushed, from the
-    /// computer's three choices, and the fork's iPhone starts on priority cards alone. Only a computer that lists
+    /// computer's three choices, and the fork's iPhone starts on Urgent and High cards. Only a computer that lists
     /// `phone-push-cards` is handed the choice, since an older one's registration refuses a field it does not know.
     @MainActor @Test func handsItsChoiceOfCardsOnlyToAComputerThatListsIt() async throws {
         let outside = Outside()
@@ -569,8 +569,8 @@ struct PhonePushTests {
     }
 
     /// INF-740, from row 19's review: the one-time ask named each new card and reply while the fork's iPhone starts on
-    /// priority cards alone. What the phone says it is pushed is its choice where the computer takes one, and otherwise
-    /// what that computer pushes a phone naming none: priority cards alone to a direct build, every card through the relay.
+    /// Urgent and High cards. What the phone says it is pushed is its choice where the computer takes one, and otherwise
+    /// what that computer pushes a phone naming none: Urgent and High cards to a direct build, every card through the relay.
     @MainActor @Test func saysItIsPushedWhatItsComputerSendsIt() async throws {
         let outside = Outside()
         let direct = outside.pushes(direct: true)
