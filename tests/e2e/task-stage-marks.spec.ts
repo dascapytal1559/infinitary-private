@@ -119,7 +119,7 @@ const LOOKS: readonly Look[] = [
   {
     id: "timer",
     title: "Read the tide gauge",
-    pill: "Build\u2003Working",
+    pill: "Build\u2003Idle",
     stage: "build",
     color: "--fg-2",
     group: "working",
