@@ -4,6 +4,7 @@ import { waitsOnCaptain } from "./stepWaits.ts";
 import { handedStatus, taskStatusOf } from "./taskPresentation";
 import { crewRunning } from "./taskStage.ts";
 import type { TaskView } from "./tasks";
+import { waitsForTime } from "./workPostureWords";
 
 /**
  * The now panel's one rule (task-system design section 10, P4): which

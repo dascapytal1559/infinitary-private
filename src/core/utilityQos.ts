@@ -21,7 +21,9 @@ import { hostPlatform } from "./platform";
  * person's services, which launchd starts as apps at priority 31, answer
  * before crew work at utility's 20. The app's own git comes through
  * `atWorkPriority` (./workPriority.ts), which leaves it at the run's own
- * priority on a separate Mac that runs work.
+ * priority on a separate Mac that runs work, and a batch pass's fetches and
+ * pushes everywhere: they have a time limit, and a busy Mac held them back
+ * past it here (`readRemote`, src/core/batches/stackReplay.ts).
  */
 
 const TASKPOLICY = "/usr/sbin/taskpolicy";

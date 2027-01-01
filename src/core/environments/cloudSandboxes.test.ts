@@ -21,6 +21,8 @@ import { TaskEnvironments } from "./taskEnvironments";
  */
 
 const KEY = "e2b_invented-key-for-tests";
+/** Mid-month in every time zone: hours reserved near a month's end count partly in the next one. */
+const NOW = new Date("2026-06-10T09:00:00Z");
 
 const on = vi.hoisted(() => ({ platform: "darwin" as NodeJS.Platform }));
 vi.mock("../platform", async (importOriginal) => ({
@@ -78,9 +80,7 @@ const none = {
 };
 
 beforeEach(async () => {
-  // A limit counts by the computer's own month, so machines set running in a month's last hours
-  // cost only part of their time in it.
-  vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 5, 15, 12) });
+  vi.useFakeTimers({ toFake: ["Date"], now: NOW });
   stand = await keyedService("e2b", KEY);
   secrets = integrationKeys();
   db = openInMemoryDatabase();

@@ -130,6 +130,7 @@ function world() {
         await deliverRemoval.promise;
       }
       removals.push({ computer, owner: owner(), verified });
+      return {};
     },
   };
   const local = fakeCrewmate();

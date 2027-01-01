@@ -397,12 +397,15 @@ test("ending bounded access makes the next exact read ask again", async () => {
     await completed((await request("second-calendar-read")).request);
     await runFromSearch(app, page, "settings.secrets");
     const end = section.getByRole("button", { name: SECRETS_WORDS.end, exact: true });
+    const reading = section.getByText(SECRETS_WORDS.readingUntil("").trim());
+    await expect(reading).toBeVisible();
     await expect(end).toBeVisible();
     // Tall enough for the whole section in one picture, inside the Settings card.
     await resizeWindow(app, page, { width: 1200, height: 900 });
     await regionShot(section, testInfo.outputPath("bounded-read-active.png"));
     await pressKey(end, "Enter");
-    await expect(end).toHaveCount(0);
+    // The line leaves once the read has ended. The button loses its name as soon as it is pressed.
+    await expect(reading).toHaveCount(0);
     await regionShot(section, testInfo.outputPath("bounded-read-ended.png"));
     expect((await request("after-ending-access")).state).toBe("waiting");
     expect(

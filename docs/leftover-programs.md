@@ -89,7 +89,7 @@ A crewmate's own commits leave no cleanup of git's behind for a close to end:
 git in a task's shell and hooks starts none (`withTaskShell` in `src/core/hostEnv.ts`),
 and the app cleans the project up after its own fetches and merges.
 Ending a repack is safe only while the loose copies of what it packs are still there,
-so the app's cleanup removes none while another git cleans up or repacks in the project (`gitCleansUpIn` in `src/core/workspace/gitCleanup.ts`).
+so the app's cleanup deletes no object because another pack holds it (`src/core/workspace/gitPacking.ts`).
 
 ## A program another app started
 

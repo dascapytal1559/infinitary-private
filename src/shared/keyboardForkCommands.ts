@@ -19,7 +19,7 @@ function chosenByName(label: () => string, words: () => string, risk: CommandRis
   } as const satisfies KeyboardCommand;
 }
 
-export const CARD_COMMANDS = {
+export const FORK_CARD_COMMANDS = {
   // Every card put aside comes back that the project focus lets through, and
   // the card view stays as set.
   "cards.show-all": {

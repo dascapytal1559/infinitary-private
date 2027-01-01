@@ -2,8 +2,8 @@ import { existsSync } from "node:fs";
 import { access, readdir } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import type { LostSave, SavedWorkPage } from "../storage/savedWork";
-import { git, gitFailure, gitFolderOf } from "./git";
-import { gitCleansUpIn } from "./gitCleanup";
+import { git, gitFailure } from "./git";
+import { GC_LOCK, MAINTENANCE_LOCK, maySweepUnnamed } from "./gitCleanup";
 import {
   AWAY_COPY_REF_PREFIX,
   KEPT_REF_PREFIX,
@@ -250,10 +250,16 @@ async function savedWorkFiles(repoDir: string): Promise<Set<string>> {
   );
 }
 
-/** Throws while git cleans up in this repository, whoever started it. */
+/** Throws while git cleans up in this repository, whoever started it; the app's own packing is none of git's. */
 async function refuseDuringCleanup(repoDir: string): Promise<void> {
+  const locks = await git(repoDir, [
+    "rev-parse",
+    "--path-format=absolute",
+    ...[GC_LOCK, MAINTENANCE_LOCK].flatMap((lock) => ["--git-path", lock]),
+  ]);
   // i18n-exempt: a log line
-  if (await gitCleansUpIn(await gitFolderOf(repoDir))) throw new Error("git is cleaning up there");
+  for (const lock of locks.split("\n"))
+    if (await maySweepUnnamed(lock)) throw new Error("git is cleaning up there");
 }
 
 const lines = (all: readonly string[]): string => all.map((line) => `${line}\n`).join("");

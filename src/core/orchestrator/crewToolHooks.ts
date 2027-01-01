@@ -44,6 +44,7 @@ import {
   withoutTaskAllowedBy,
 } from "../secrets/elsewhere";
 import { followCompletions } from "../session/followCompletions";
+import { withMissingFolder } from "../session/missingFolder";
 import {
   type LimitedRequest,
   RequestLimit,
@@ -713,7 +714,11 @@ export class CrewToolHooks {
     this.core.jobEnds.clientClosed(task.id);
     const unsubscribe = await followCompletions(
       session,
-      (event) => {
+      (heard) => {
+        const event =
+          heard.type === "turn_failed" && !task.turn.pause
+            ? withMissingFolder(heard, task.workspace?.cwd, session.controlProfile)
+            : heard;
         if (event.type === "tool_observation") {
           this.core.options.tasks.observeTool(task.id, event, (notice) => {
             const queued = this.core.routeCrewEvent(
@@ -1155,6 +1160,7 @@ export class CrewToolHooks {
         task.lastTurnContextOverflow = event.contextOverflow;
         task.lastTurnWindowTooSmall = event.windowTooSmall;
         task.lastTurnSummaryRefused = event.summaryRefused;
+        task.lastTurnFolderMissing = event.folderMissing;
         task.lastTurnRefused = event.refused;
         task.lastTurnServerReason = event.serverReason;
         task.lastTurnReplyRefused = event.replyRefused;

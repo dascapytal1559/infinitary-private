@@ -14,7 +14,6 @@ import { createLinuxFreshAuthentication, linuxDesktop } from "./linuxFreshAuthen
 import { linuxSealedCustody } from "./linuxSealedCustody";
 import { createLinuxSecretCustody, loadLibsecretApi } from "./linuxSecretCustody";
 import { passwordChoiceIn } from "./passwordChoice";
-import { sessionScreen } from "./sessionScreen";
 import { createWindowsFreshAuthentication, type WindowHandle } from "./windowsFreshAuthentication";
 import { createWindowsHelloSigner, loadWindowsHelloApi } from "./windowsHelloKey";
 import { createWindowsSecretCustody, loadWindowsCustodyApi } from "./windowsSecretCustody";
@@ -83,6 +82,8 @@ export function nativeStandbyLock(input: {
   /** The flavor's own data folder, which keeps a Mac's answer to Never accept this Mac's password. */
   dataDir: string;
   screen?: () => Promise<boolean>;
+  /** Linux only: `sessionScreen`'s reading, made before the run opens a display of its own. */
+  screen: () => Promise<boolean>;
   /** The window a Windows confirmation belongs to; absent in a run with no window. */
   window?: () => WindowHandle | undefined;
 }): StandbyLockHost | undefined {
@@ -104,7 +105,7 @@ export function nativeStandbyLock(input: {
       custody: linuxSealedCustody({
         name,
         standby: true,
-        screen: input.screen ?? sessionScreen(process.env),
+        screen: input.screen,
         keyring: createLinuxSecretCustody(api, { store: name }),
       }),
       authentication,

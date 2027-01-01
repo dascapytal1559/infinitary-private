@@ -20,6 +20,7 @@ import { firstmateIdleReadings, layoutReadings, pressOnNewPicture } from "./jour
 import { processorShare } from "./loadClock";
 import { pageGuardCopies } from "./pageGuardCopies";
 import { pageGuardHolds } from "./pageGuardHolds";
+import { pageGuardLeaves } from "./pageGuardLeaves";
 import { pageGuardCaptures, pageGuardMedia } from "./pageGuardMedia";
 import { pageGuardPasskeys } from "./pageGuardPasskeys";
 import { pageGuardReads } from "./pageGuardReads";
@@ -756,6 +757,7 @@ export const browserCommands = {
   pressOnNewPicture,
   pageGuardCopies,
   pageGuardHolds,
+  pageGuardLeaves,
   pageGuardCaptures,
   pageGuardMedia,
   pageGuardPasskeys,

@@ -332,7 +332,7 @@ function accountRow(
         percentRemaining: meter.percent,
         pace: meter.pace,
         clockPercent: meter.clock,
-        stale,
+        stale: meter.stale,
       });
       return {
         id: meter.id,
@@ -342,7 +342,7 @@ function accountRow(
         bar: look.bar,
         figure: look.figure,
         ...(look.clock !== undefined ? { clock: look.clock } : {}),
-        stale,
+        stale: meter.stale,
         ...(meter.resetText ? { reset: meter.resetText } : {}),
       };
     }),

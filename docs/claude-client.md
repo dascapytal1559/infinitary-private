@@ -28,6 +28,7 @@ No model read it, so a crewmate's turn takes the honest retry with its task open
 A computer that runs work sends the code home on the turn's end (`turn_ended`'s `startShortage`), so its retry goes on the same way.
 Its Activity line says the computer had no room to start the crewmate's program.
 A missing or refused program (`ENOENT`, `EACCES`) is an app error instead: the task stays open and the third same failure stops the retry (`docs/inbox.md`, "An app error").
+Node words a missing working folder as a missing program too, so a crewmate's failed turn reads whether its folder is there (`docs/task-record.md`, "A folder that is away").
 The SDK's custom-process contract delivers plain process exit, unlike its default local adapter's bounded stderr-close delay and built-in stderr tail in exit errors, so a client's exit error carries its code but no stderr tail; diagnostics remain in the host log.
 Task attribution and its limitations are owned by `docs/helper.md`, "Running tasks’ resource use".
 

@@ -7,7 +7,7 @@ import type { RequiredActionStatus } from "./requiredActions.ts";
 import { stepWayBackWords } from "./stepWaits.ts";
 import { crewRunning, type TaskStage, type TaskWho, taskStageOf } from "./taskStage.ts";
 import type { TaskView } from "./tasks";
-import { workPostureLabel } from "./workPostureWords";
+import { waitsForTime, workPostureLabel } from "./workPostureWords";
 
 export type TaskStatus =
   | "backlog"
@@ -340,7 +340,7 @@ function statusSaidOf(task: TaskStatusInput, now: number): StatusSaid {
             ? m.taskStatusWorkInterrupted()
             : m.taskPostureInactive();
   if (
-    task.workPosture?.state === "active" ||
+    (task.workPosture?.state === "active" && !waitsForTime(task.workPosture)) ||
     (!task.workPosture && (task.activity === "running" || task.activity === "starting"))
   ) {
     if (away) return awayReading("working", null);
@@ -351,7 +351,9 @@ function statusSaidOf(task: TaskStatusInput, now: number): StatusSaid {
       ? { ...reading("working", reason), wait }
       : reading("working", reason);
   }
-  if (task.activity === "interrupted") return reading("interrupted", reason);
+  // A task waiting for a time offers no Continue: its wait ends by itself.
+  if (task.activity === "interrupted" && !waitsForTime(task.workPosture))
+    return reading("interrupted", reason);
   if (away) return awayReading("idle", null);
   if (!dependency) return reading("idle", reason);
   const since = waits.length === 1 ? task.blockedSince?.[waits[0] ?? ""] : undefined;

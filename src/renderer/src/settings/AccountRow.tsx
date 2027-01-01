@@ -17,6 +17,7 @@ import type { RowMenuItem } from "../design";
 import { Button, Input, NamesFold, QuotaMicroMeter, RowMenu, StatusDot } from "../design";
 import { useOverflowTitle } from "../design/core/overflowTitle";
 import { useRestLabel } from "../design/core/restLabel";
+import { useMinute } from "../design/core/useMinute";
 import { useHereAs } from "../devices/useFirstMatePlace";
 import {
   AllowanceReaderSheet,
@@ -394,6 +395,8 @@ export function AccountRow({
   const budgetOpen = useBudgetSheet((state) => state.open === account.id);
   // On a computer that runs work, its terminal is not the person's: a row
   // there names that computer's sign-in instead (below).
+  // A limit's reset can pass while the page stays open and nothing new is read.
+  useMinute();
   const view = groupRowView(account, quotaRow, Date.now(), place !== undefined, score);
   // Its words say "this computer" of the computer the account is on.
   if (view.stateText)
@@ -627,7 +630,7 @@ export function AccountRow({
               pace={meter.pace}
               {...(meter.resetText ? { resetText: meter.resetText } : {})}
               {...(meter.clock !== undefined ? { clockPercent: meter.clock } : {})}
-              stale={view.kind === "stale"}
+              stale={meter.stale}
             />
           ))}
           {view.verdict && (

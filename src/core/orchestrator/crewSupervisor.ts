@@ -6,11 +6,14 @@ import { waitingForMaintainers } from "@shared/contributions";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { computerForgeName } from "@shared/deviceSetup";
 import { hasChangeRequests } from "@shared/forge";
+import * as m from "@shared/i18n/messages.generated";
 import { saidPart } from "@shared/i18n/said";
+import { failureOf, SaidError } from "@shared/i18n/saidError";
 import { speedOfferFor } from "@shared/providers";
 import { compareSemver } from "@shared/semver";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
 import type { EffectiveTaskPolicies, TaskPolicyEdits } from "@shared/taskPolicies";
+import { notInPlace } from "../computers/copyClose";
 import { resolveFirstmateCardId } from "../pi/cardTool";
 import type { PlacedHost } from "../placed/crewMachines";
 import type { HoursEnd } from "../placed/hoursEnd";
@@ -32,6 +35,7 @@ import { CardActions } from "./cardActions";
 import { choiceLane, type OwnCardWrite } from "./cardEmit";
 import type { FoldMark } from "./cardFold";
 import { CardService } from "./cardService";
+import { pressedBeforeItReopened } from "./cardSubmissionValue";
 import { CostLimits } from "./costLimits";
 import { CrewBrief } from "./crewBrief";
 import type { CrewCore } from "./crewCore";
@@ -733,9 +737,9 @@ export class CrewSupervisor {
         ...(machines ? { placedStatus: (taskId: string) => machines.workStatus(taskId) } : {}),
         ...(machines?.retireMoved
           ? {
-              retireThere: async (deviceId: string, taskId: string) => {
-                await machines.retireMoved?.(deviceId, taskId, this.now());
-              },
+              retireThere: async (deviceId: string, taskId: string) =>
+                (await machines.retireMoved?.(deviceId, taskId, this.now()))?.stands &&
+                notInPlace({ name: machines.nameOf(deviceId) ?? deviceId }),
             }
           : {}),
         moving: (taskId) => this.moves.isMoving(taskId),
@@ -1552,8 +1556,9 @@ export class CrewSupervisor {
   /**
    * The retention purge control (D-13): the one destructive control. Every
    * task, its worktree, its session JSONL, its cards, lane, timeline and
-   * links go; projects stay. A task folder that refused removal is the
-   * answer's `refusal`, once every task has gone (`removePurgedFolders`).
+   * links go; projects stay. A task folder that refused removal, or a folder
+   * in a copy's place that is not its task's (`folderAtCopy`), is named in
+   * the answer's `refusal`, once every task has gone (`removePurgedFolders`).
    */
   async purgeAllTasks(): Promise<{ purged: number; refusal?: unknown }> {
     const records = this.options.tasks.list();
@@ -1585,13 +1590,17 @@ export class CrewSupervisor {
       this.options.purgedFolders,
     );
     for (const record of records) {
-      if (record.worktreeDir && record.workspaceState !== "removed") {
+      const folder = record.worktreeDir;
+      if (folder && record.workspaceState !== "removed") {
         await this.options.workspace
           .removeTaskWorktree({
             taskId: record.id,
-            cwd: record.worktreeDir,
+            cwd: folder,
             branch: record.branch,
             repoDir: record.repoDir,
+          })
+          .then((left) => {
+            if (left) refusals.push(new SaidError(saidPart("recordFolderNotTaskCopy", { folder })));
           })
           .catch((refused: unknown) => refusals.push(refused));
       }
@@ -1611,7 +1620,10 @@ export class CrewSupervisor {
     this.options.tasks.archive.purge();
     this.cards.scheduleBroadcast();
     this.facts.broadcastCrewCounts();
-    return { purged: records.length, ...(refusals.length > 0 ? { refusal: refusals[0] } : {}) };
+    return {
+      purged: records.length,
+      ...(refusals.length > 0 ? { refusal: failureOf(refusals) } : {}),
+    };
   }
 
   /** The corner only puts a card aside (INF-2794); it never reaches the card's author. */
@@ -1627,6 +1639,9 @@ export class CrewSupervisor {
     // cannot take them is refused, so they stay in the field.
     // Its notes, files and pictures go with them (`choice-attachments.md`).
     const words = this.cardActions.notePress(value);
+    const standing = this.cards.ended.get(cardId) ?? this.cards.shown(cardId);
+    if (standing && pressedBeforeItReopened(standing, submission))
+      throw new Error(m.cardPressedSinceNew());
     // An ended card's one button is Close, which tells nobody (INF-3071): its
     // words go as the reply its field already sends, before it closes.
     if (this.cards.ended.has(cardId)) {
@@ -1646,8 +1661,7 @@ export class CrewSupervisor {
     const closesTask = card !== undefined && this.cards.doneClosesTask(card);
     const pressed = card ? this.cards.pressNote(card, submission) : undefined;
     if (!card || !pressed) {
-      if (words)
-        throw new Error("This card changed before your press went; your words stay in its field.");
+      if (words) throw new Error(card ? m.cardPressedSinceNew() : m.cardPressedClosed());
       return;
     }
     // A read that carries words is told in the same turn as the words.

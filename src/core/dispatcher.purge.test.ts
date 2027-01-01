@@ -5,6 +5,7 @@ import { giveToAnother, takeBack } from "../../tests/helpers/anothersFolders";
 import { fakeHost } from "../../tests/helpers/bootedCore";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { wavHead } from "./call/callSoundFile";
+import { removeLeftStores } from "./homeMove/setAsideTasks";
 import { type Core, startCore } from "./index";
 import { appendOverflow, capWithOverflow, overflowFilePath, withPastedFiles } from "./overflow";
 import { type AppPaths, appPathsFor } from "./paths";
@@ -22,6 +23,8 @@ import { seedTask } from "./tasks/seedTask";
 vi.mock("./utilityQos", async (importOriginal) =>
   (await import("../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
+
+vi.mock("./homeMove/setAsideTasks", { spy: true });
 
 /**
  * The ask (INF-15303): the retention purge, Settings' Purge task data,
@@ -159,14 +162,8 @@ describe("a purge past every set of folders that refuse removal", () => {
     // would take the file `fill` puts there. One that stands before the start shows it is over.
     mkdirSync(paths.firstmateAntigravityDir, { recursive: true });
     core = await startCore(fakeHost(userData).host);
-    await vi.waitFor(
-      () =>
-        expect(
-          existsSync(paths.firstmateAntigravityDir),
-          "the start still has the first mate's old Antigravity folder to remove",
-        ).toBe(false),
-      { timeout: 60_000 },
-    );
+    // The start removes the first mate's old Antigravity folder without waiting for it, and `fill` writes there.
+    await vi.mocked(removeLeftStores).mock.results.at(-1)?.value;
   }, 60_000);
   afterAll(async () => {
     await core?.dispose();
@@ -242,7 +239,7 @@ describe("a purge past every set of folders that refuse removal", () => {
     "refusing: $name",
     async ({ refusing }) => {
       await fill();
-      expect(left()).toEqual([...NAMES, ...Object.keys(REST), ...WITH_BESIDE.map(beside)]);
+      const filled = left();
       const folders = refusing.map((place) => dirname(fileOf(place)));
       const linksEnded = vi.spyOn(core.services.cardLinks, "endWhereCardGone");
       const purge = () =>
@@ -259,6 +256,7 @@ describe("a purge past every set of folders that refuse removal", () => {
       // Before any check, so a set that fails leaves nothing for the next one.
       const again = await purge();
 
+      expect(filled).toEqual([...NAMES, ...Object.keys(REST), ...WITH_BESIDE.map(beside)]);
       expect(stayed).toEqual(refusing);
       expect(ended).toBe(1);
       // Settings shows these words, which name a folder that stayed.
