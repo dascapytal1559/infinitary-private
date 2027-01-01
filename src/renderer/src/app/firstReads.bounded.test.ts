@@ -140,6 +140,9 @@ async function visit(saved: string | null, path: readonly Step[]) {
   let focusNow = saved;
   let canRead = false;
   vi.stubGlobal("window", {
+    // Do Not Disturb follows typing through the window's focus moves.
+    addEventListener: () => {},
+    removeEventListener: () => {},
     infinitary: unanswered({
       cards: { list: () => ask("cards") },
       tasks: { board: () => ask("board") },
