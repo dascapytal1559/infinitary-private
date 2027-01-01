@@ -429,7 +429,12 @@ describe("a copy's lock on a Mac without Touch ID", () => {
     const { nativeStandbyLock } = await import("./nativeSecrets");
     const { StandbyLockKeeper } = await import("../../core/standby/lock");
     const keeper = new StandbyLockKeeper(
-      nativeStandbyLock({ platform: "darwin", flavor: "release", dataDir }),
+      nativeStandbyLock({
+        platform: "darwin",
+        flavor: "release",
+        dataDir,
+        screen: async () => true,
+      }),
       () => undefined,
     );
     const answer = await keeper.answer([
