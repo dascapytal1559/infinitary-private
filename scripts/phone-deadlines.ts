@@ -153,10 +153,30 @@ export function phoneProcessTree(pid: number, reading: string): Process[] {
   return tree;
 }
 
+/** Stops `pid` and every process under it and adds them to `held`, `stopped` once the signal reached one. A process
+ * started between a reading and its parent's stop is in the next reading, so it reads until one shows nothing new. Only
+ * one whose parent also exited in that moment is missed: nothing in a reading ties it to the command any more. */
+async function holdPhoneTree(pid: number, held: Map<number, Process & { stopped: boolean }>, run: Run,
+  signal: (pid: number, signal: NodeJS.Signals) => void): Promise<void> {
+  for (let before = -1; held.size > before;) {
+    before = held.size;
+    const reading = await run("/bin/ps", ["-A", "-o", "pid=,ppid=,stat=,etime=,comm="]);
+    for (const root of [pid, ...held.keys()]) for (const each of phoneProcessTree(root, reading)) {
+      if (held.has(each.pid)) continue;
+      let stopped = true;
+      try { signal(each.pid, "SIGSTOP"); } catch { stopped = false; }
+      held.set(each.pid, { ...each, stopped });
+    }
+  }
+}
+
 /** Keeps what a command past its deadline waited on, then ends it: its processes as `ps` lists them, a sample of each,
  * its simulator's state, and for `swift test` the tests `running` and each process's suspended Swift tasks, in
- * `hung-<name>.txt` and the files beside it in `evidence`. Answers the tests still running and where the rest is. */
-export async function endPhoneHang({ name, pid, evidence, simulator, running, env, run = recordRun(env), end = process.kill }: {
+ * `hung-<name>.txt` and the files beside it in `evidence`. Answers the tests still running and where the rest is.
+ * The processes are stopped first: a sample takes 3 seconds, and `swift test` ended while it was starting left running
+ * what it started in them. A stopped process starts nothing and never exits by itself, so its id stays its own until it is ended,
+ * and `sample` and `swift-inspect` read it as they read a running one. */
+export async function endPhoneHang({ name, pid, evidence, simulator, running, env, run = recordRun(env), signal = process.kill }: {
   name: string;
   pid: number | undefined;
   evidence: string;
@@ -164,37 +184,43 @@ export async function endPhoneHang({ name, pid, evidence, simulator, running, en
   running?: { tests: readonly string[]; suites: readonly string[] };
   env: NodeJS.ProcessEnv;
   run?: Run;
-  end?: (pid: number, signal: NodeJS.Signals) => void;
+  signal?: (pid: number, signal: NodeJS.Signals) => void;
 }): Promise<string> {
   const file = `hung-${name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${Date.now()}`;
-  const tree = pid ? phoneProcessTree(pid, await run("/bin/ps", ["-A", "-o", "pid=,ppid=,stat=,etime=,comm="])) : [];
-  const lines = [`${name} passed its deadline at ${new Date().toISOString()}.`, "", "Its processes (pid, parent, state, running for, program):",
-    ...(tree.length ? tree.map((each) => each.line) : ["none found"])];
-  await Promise.all(tree.map(async ({ pid: each }) => {
-    // A Swift test that waits holds no thread, so a sample cannot show it; its suspended task names the wait.
-    if (running) {
-      const tasks = await run("xcrun", ["swift-inspect", "dump-concurrency", String(each)]);
-      if (/failed:/.test(tasks.split("\n")[0]!)) lines.push(`The tasks of ${each}: ${tasks.split("\n")[0]}`);
-      else await writeFile(join(evidence, `${file}-${each}.tasks.txt`), tasks);
+  const held = new Map<number, Process & { stopped: boolean }>();
+  const passed = `${name} passed its deadline at ${new Date().toISOString()}.`;
+  const lines: string[] = [];
+  try {
+    if (pid) await holdPhoneTree(pid, held, run, signal);
+    await Promise.all([...held.keys()].map(async (each) => {
+      // A Swift test that waits holds no thread, so a sample cannot show it; its suspended task names the wait.
+      if (running) {
+        const tasks = await run("xcrun", ["swift-inspect", "dump-concurrency", String(each)]);
+        if (/failed:/.test(tasks.split("\n")[0]!)) lines.push(`The tasks of ${each}: ${tasks.split("\n")[0]}`);
+        else await writeFile(join(evidence, `${file}-${each}.tasks.txt`), tasks);
+      }
+      const said = await run("/usr/bin/sample", [String(each), "3", "-mayDie", "-file", join(evidence, `${file}-${each}.sample.txt`)]);
+      if (/failed:/.test(said)) lines.push(`The sample of ${each}: ${said.split("\n")[0]}`);
+    }));
+    if (simulator) {
+      const listed = await run("xcrun", ["simctl", "list", "devices", "-j"]);
+      let state = listed.split("\n")[0]!;
+      try {
+        const devices = Object.values((JSON.parse(listed) as { devices: Record<string, { udid: string; state: string }[]> }).devices).flat();
+        state = devices.find((device) => device.udid === simulator)?.state ?? "not listed";
+      } catch { /* the reading's own failure is the state */ }
+      lines.push("", `Its simulator ${simulator}: ${state}`);
     }
-    const said = await run("/usr/bin/sample", [String(each), "3", "-mayDie", "-file", join(evidence, `${file}-${each}.sample.txt`)]);
-    if (/failed:/.test(said)) lines.push(`The sample of ${each}: ${said.split("\n")[0]}`);
-  }));
-  if (simulator) {
-    const listed = await run("xcrun", ["simctl", "list", "devices", "-j"]);
-    let state = listed.split("\n")[0]!;
-    try {
-      const devices = Object.values((JSON.parse(listed) as { devices: Record<string, { udid: string; state: string }[]> }).devices).flat();
-      state = devices.find((device) => device.udid === simulator)?.state ?? "not listed";
-    } catch { /* the reading's own failure is the state */ }
-    lines.push("", `Its simulator ${simulator}: ${state}`);
-  }
-  if (running) lines.push("", "Its tests that started and did not end:", ...(running.tests.length ? running.tests : ["none"]),
-    "", "Its suites still open:", ...(running.suites.length ? running.suites : ["none"]));
-  await writeFile(join(evidence, `${file}.txt`), `${lines.join("\n")}\n`);
-  // The deepest first, so no parent restarts a child it lost.
-  for (const { pid: each } of tree.toReversed()) {
-    try { end(each, "SIGKILL"); } catch { /* it ended on its own */ }
+    if (running) lines.push("", "Its tests that started and did not end:", ...(running.tests.length ? running.tests : ["none"]),
+      "", "Its suites still open:", ...(running.suites.length ? running.suites : ["none"]));
+    // A start already under way when its parent was stopped can show only now.
+    if (pid) await holdPhoneTree(pid, held, run, signal);
+    await writeFile(join(evidence, `${file}.txt`), `${[passed, "", "Its processes (pid, parent, state, running for, program):",
+      ...(held.size ? [...held.values()].map((each) => each.line) : ["none found"]), ...lines].join("\n")}\n`);
+  } finally {
+    for (const each of held.values()) if (each.stopped) {
+      try { signal(each.pid, "SIGKILL"); } catch { /* another program ended it */ }
+    }
   }
   return `${running ? `${runningWords(running)}; ` : ""}what it waited on is in ${file}.txt`;
 }

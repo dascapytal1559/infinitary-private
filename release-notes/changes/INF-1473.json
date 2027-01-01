@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "inf-1473",
+      "reason": "Checks only: when the iPhone check ends a hung command, the programs that command starts while it is sampled now end with it; no app behavior changes."
+    }
+  ]
+}

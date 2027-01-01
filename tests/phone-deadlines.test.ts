@@ -80,6 +80,54 @@ describe("a frozen simulator's command ends at its deadline", () => {
     expect(alive(grandchild!)).toBe(false);
   }, 25_000);
 
+  // INF-1473: a swift test run ended while it was still starting twice left running a program it had started during the
+  // 3-second sample. Each start here is a `tail` on this case's own file, which `ps` can tell from every other program.
+  it("ends the programs a command starts while it is being sampled", async () => {
+    const evidence = scratchDir("phone-deadlines-");
+    const mark = join(evidence, "started-by-the-command");
+    writeFileSync(mark, "");
+    const started = () =>
+      execFileSync("ps", ["-A", "-ww", "-o", "pid=,args="], { encoding: "utf8" })
+        .split("\n")
+        .filter((line) => line.includes(`tail -f ${mark}`))
+        .map((line) => Number.parseInt(line, 10));
+    const child = spawn(
+      process.execPath,
+      [
+        "-e",
+        `const start = () => require("node:child_process").spawn("tail", ["-f", process.argv[1]], { stdio: "ignore" });
+start().once("spawn", () => console.log("started one"));
+setInterval(start, 100);`,
+        mark,
+      ],
+      { env, stdio: ["ignore", "pipe", "pipe"] },
+    );
+    const closed = new Promise<void>((resolve) => child.once("close", () => resolve()));
+    try {
+      await new Promise<void>((resolve) => child.stdout!.once("data", () => resolve()));
+      expect(started()).not.toEqual([]);
+      await endPhoneHang({
+        name: "swift test",
+        pid: child.pid,
+        evidence,
+        env,
+        // Linux has no `sample`, so a one-second wait plays it, the time ten more starts take.
+        run: async (command, args) => {
+          if (command === "/bin/ps") return execFileSync(command, args, { encoding: "utf8" });
+          await new Promise((resolve) => setTimeout(resolve, 1_000));
+          return "";
+        },
+      });
+      await closed;
+      for (let tries = 0; started().length && tries < 100; tries++)
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(started()).toEqual([]);
+    } finally {
+      child.kill("SIGKILL");
+      for (const pid of started()) process.kill(pid, "SIGKILL");
+    }
+  }, 25_000);
+
   // INF-12060: the iPhone panels-files part in run 48717586309 failed when its simulator's screen froze, and its
   // xcodebuild then waited eight minutes on a test program it could not start again, until the part's deadline. The
   // stand-in plays that xcodebuild once every test it selected has ended. 25 s, as the case above.

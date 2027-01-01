@@ -3476,6 +3476,8 @@ since it and its test program otherwise hold up to 64 KiB of output back from a 
 a hung package run's log then holds every line its tests printed,
 the hung test's among them.
 A command past its deadline is ended with every process under it, and the gate keeps what it waited on in `hung-<command>-<time>.txt` beside its log: its processes, a sample of each and its simulator's state.
+The gate stops those processes before it samples them (`holdPhoneTree`),
+so none starts another program in the 3 seconds a sample takes and each one's id stays its own until it is ended.
 For `swift test` it also keeps the tests that started and did not end and the suites still open (`packageTestsRunning` in `scripts/phone-test-plan.ts`), and its failure names up to ten of each.
 It keeps each of its processes' suspended Swift tasks in `hung-swift-test-<time>-<process>.tasks.txt` (`swift-inspect dump-concurrency`):
 a Swift test that waits holds no thread,
