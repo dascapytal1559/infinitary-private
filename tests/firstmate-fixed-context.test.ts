@@ -158,6 +158,18 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
     home: { tool: "emit_card", parameter: "urgent" },
     says: "Marks the card Urgent, which notifies the captain and never wakes them: something they run is down or being harmed now, or someone has access they should not, and the crew cannot fix it without them; or it is news they asked to hear.",
   },
+  {
+    intent: "what reaches the captain",
+    rule: "a narrower rule of theirs for what may wake them decides first",
+    home: { tool: "emit_card", parameter: "priority" },
+    says: "A narrower rule of theirs for what may wake them comes first: what it leaves out is Urgent.",
+  },
+  {
+    intent: "what reaches the captain",
+    rule: "a High card goes ahead of the Normal ones and never notifies, so an approval waits quietly",
+    home: { tool: "emit_card", parameter: "high" },
+    says: "Marks the card High, which goes ahead of their Normal cards and notifies nobody: a quick approval, or a decision that blocks other work.",
+  },
   // INF-14952 part C: a move stays out of the captain's view, so no card offers one for work
   // its crewmate said needs the computer it is on.
   {

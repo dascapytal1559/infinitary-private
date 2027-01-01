@@ -382,6 +382,12 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
     home: { command: "infinitary-card-axi", verb: "emit", flag: "--urgent" },
     says: "Marks the card Urgent, which notifies the captain and never wakes them: something they run is down or being harmed now, or someone has access they should not, and the crew cannot fix it without them; or it is news they asked to hear.",
   },
+  {
+    intent: "what reaches the captain",
+    rule: "a High card goes ahead of the Normal ones and never notifies, so an approval waits quietly",
+    home: { command: "infinitary-card-axi", verb: "emit", flag: "--high" },
+    says: "Marks the card High, which goes ahead of their Normal cards and notifies nobody: a quick approval, or a decision that blocks other work.",
+  },
   // INF-14952 part C: "moving a task should not break continuity of anything. it should be
   // almost not perceivable by the user".
   {

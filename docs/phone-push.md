@@ -141,7 +141,7 @@ Every card and Off (Kun's design pass,
 row 19;
 FORK.md,
 "Choose which cards notify").
-An Android phone's first choice reads Disaster cards only, and sends just those.
+An Android phone's first choice still reads Urgent cards only, its name before there were four levels, and sends Disaster cards alone.
 The phone keeps its pick and shows the three on its Notifications page while its system lets Infinitary notify and its computer lists `phone-push-cards` (`docs/ios.md`, "Card pushes"; `docs/android.md`, "Card alerts").
 A new pick is handed to the computer in reach at once; Off hands null, as notifications turned off in the phone's own settings do.
 Each other computer the phone keeps learns the pick at its next welcome, since a letter carries none.
@@ -307,7 +307,7 @@ Every other phone keeps upstream's relay path, though a Disaster card reaches it
   Every High card, every Normal card and every answered reply is left out.
   One that picked Every card hears every moment ("Each phone's choice").
   A use that joins an approval card already waiting (`docs/secrets.md`, "Uses that wait together") revises that card, so it is not pushed again.
-  Every Secrets card, such as one asking to approve a use, for a value to keep or for a bring, is High, so it goes only to a phone that picked Every card.
+  A Secrets card asking to approve a use, for a value to keep or for a bring is High, so it goes only to a phone that picked Every card.
   An approval's notification names the secret and the program and quotes the requester's reason, never a value, which no card holds.
   Withdrawals go as for any phone, and name only the cards pushed: an approval's goes once it is answered, ends another way or is seen.
   Since the Home Screen widget is told by each push and withdrawal ("What the widget is told"), a direct phone's widget changes only with those while the app is closed.

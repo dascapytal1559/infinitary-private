@@ -1389,7 +1389,7 @@
   "settingsGeneralNotifyDisasterUrgent": "Karty Katastrofa a Naléhavá",
   "settingsGeneralNotifyEvery": "Každá karta",
   "settingsGeneralNotifyOff": "Vypnuto",
-  "settingsGeneralNotifyPriority": "Jen karty Katastrofa",
+  "settingsGeneralNotifyPriority": "Jen naléhavé karty",
   "settingsGeneralNotifyRefused": "macOS blokuje upozornění aplikace Infinitary na tomto počítači. Zapněte „Povolit oznámení“ v Nastavení systému, v části Oznámení, Infinitary.",
   "settingsGeneralNotifyRefusedWindows": "Windows blokuje upozornění aplikace Infinitary na tomto počítači. Zapněte je v Nastavení Windows, v části Systém, Oznámení.",
   "settingsGeneralNotifyUnread": "Aplikace Infinitary nezjistila, zda macOS na tomto počítači zobrazuje její upozornění. Zkontrolujte „Povolit oznámení“ v Nastavení systému, v části Oznámení, Infinitary.",

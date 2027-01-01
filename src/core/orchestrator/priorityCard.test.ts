@@ -195,8 +195,8 @@ describe("a priority card", () => {
   );
 
   it("orders ahead by compareStack alone, so every surface that sorts by it shows it first", () => {
-    const first = { priority: 30, priorityCard: true as const, createdAt: 9 };
-    const urgent = { priority: 40, createdAt: 1 };
+    const first = { actions: [], priority: 15, priorityCard: true as const, createdAt: 9 };
+    const urgent = { actions: decision.actions, priority: 40, createdAt: 1 };
     expect([urgent, first].sort((a, b) => compareStack(a, b))).toEqual([first, urgent]);
   });
 });

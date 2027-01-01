@@ -1447,7 +1447,7 @@
   "settingsGeneralNotifyDisasterUrgent": "البطاقات الكارثية والعاجلة",
   "settingsGeneralNotifyEvery": "كل البطاقات",
   "settingsGeneralNotifyOff": "متوقف",
-  "settingsGeneralNotifyPriority": "البطاقات الكارثية فقط",
+  "settingsGeneralNotifyPriority": "البطاقات العاجلة فقط",
   "settingsGeneralNotifyRefused": "يحظر macOS إشعارات Infinitary على هذا الحاسوب. شغّل «السماح بالإشعارات» في إعدادات النظام، ضمن الإشعارات، Infinitary.",
   "settingsGeneralNotifyRefusedWindows": "يحظر Windows إشعارات Infinitary على هذا الحاسوب. شغّلها في إعدادات Windows، ضمن النظام، الإشعارات.",
   "settingsGeneralNotifyUnread": "تعذّر على Infinitary قراءة ما إذا كان macOS يعرض إشعاراته على هذا الحاسوب. تحقّق من «السماح بالإشعارات» في إعدادات النظام، ضمن الإشعارات، Infinitary.",

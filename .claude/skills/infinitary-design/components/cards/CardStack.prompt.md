@@ -80,7 +80,7 @@ Peeks use the same solid surface at full opacity: depth comes from their offset 
 Each entry drawing owns its peeks, so they share its readiness, fade, movement and retirement; the pager's envelope paints no separate decoration.
 A closed drawing drops away immediately with its peeks even when its successor cannot draw yet.
 
-A Disaster comes before every other card, then decisions before notes; within each kind, a card put back on top first, then Urgent, High and Normal ones, then the app's own before the crew's, then cards about more urgent tasks, then the oldest.
+A Disaster comes before every other card, then decisions before notes; within each kind, Urgent, High and then Normal ones; within each level, a card put back on top first, then the app's own before the crew's, then cards about more urgent tasks, then the oldest.
 Whenever the shown card leaves (close, Put aside, closing action, merge, withdrawal or task closure), reveal the first unread card in that order (the captain's FI3-711 rule), else the card after it, else at the last card the one before it (INF-3155), on the Mac, iPhone and iPad alike; a reply moves nothing.
 A withdrawal of a card the user had seen moves nothing: the card stays in its place, ended, until the user closes it (`ResponseCard.prompt.md`).
 The initial stack restores unread cards from the card owner's saved seen observations, without an arrival pulse or a continuity jump.

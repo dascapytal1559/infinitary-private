@@ -332,11 +332,19 @@ describe("card level compatibility", () => {
     const { frontCard: _mark, level: _level, ...rest } = front;
     const sent = (system: string, changes: string[]) =>
       legacyCardSnapshot([front], cardReadsFor({ protocolVersion: "16.0.0", system, changes }));
-    for (const system of ["ios", "android"]) expect(sent(system, [])).toEqual([rest]);
-    expect(sent("macos", ["card-level"])).toEqual([
-      // A desktop view that lists nothing else is sent no thread fact or work mark either.
-      expect.not.objectContaining({ level: "front" }),
-    ]);
+    // The whole card as a view that knows two levels reads it: any field or value it was never told of fails.
+    const twoLevels = cardSchema
+      .omit({ frontCard: true })
+      .extend({ level: z.enum(["urgent", "high"]).optional() })
+      .strict();
+    for (const [system, changes] of [
+      ["ios", []],
+      ["android", []],
+      ["macos", ["card-level"]],
+    ] as const)
+      expect(
+        (sent(system, [...changes]) as unknown[]).map((each) => twoLevels.parse(each)),
+      ).toEqual([rest]);
     expect(sent("ios", ["card-level-front"])).toEqual([front]);
     expect(sent("macos", ["card-level", "card-level-front"])).toEqual([front]);
   });

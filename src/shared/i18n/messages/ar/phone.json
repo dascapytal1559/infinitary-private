@@ -785,7 +785,7 @@
   "phoneSettingsNotificationsOff": "متوقفة في إعدادات جهاز {device} هذا، لذا لا يرسل إليه {computer} شيئًا.",
   "phoneSettingsNotificationsOn": "مشغّلة. تصل كل بطاقة ورد جديدين من {computer} إلى جهاز {device} هذا وInfinitary مغلق.",
   "phoneSettingsNotificationsOpen": "التغيير في الإعدادات",
-  "phoneSettingsNotificationsPriority": "مشغّلة. تصل كل بطاقة كارثية جديدة من {computer} إلى جهاز {device} هذا وInfinitary مغلق.",
+  "phoneSettingsNotificationsPriority": "مشغّلة. تصل كل بطاقة عاجلة جديدة من {computer} إلى جهاز {device} هذا وInfinitary مغلق.",
   "phoneSettingsNotificationsUpdate": "حدّث Infinitary على {computer} لتصلك هنا إشعارات لكل بطاقة.",
   "phoneSettingsPencilTop": "نقل مربع الرسالة من أجل Apple Pencil",
   "phoneSettingsPencilTopScope": "عند الكتابة بـ Apple Pencil، ينقل جهاز iPad هذا مربع الرسالة إلى الأعلى مع مساحة للكتابة. يعيده الإصبع أو لوحة المفاتيح إلى مكانه. مضبوط على جهاز iPad هذا فقط.",

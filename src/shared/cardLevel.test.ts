@@ -86,7 +86,8 @@ describe("the app's own card", () => {
     expect(URGENT_APP_CARDS.filter((id) => app(id) !== "urgent")).toEqual([]);
     expect(PERMISSION_CARDS.filter((id) => app(id) !== "high")).toEqual([]);
     // No task's rank makes a permission notify.
-    expect(PERMISSION_CARDS.filter((id) => app(id, {}, 0) !== "high")).toEqual([]);
+    for (const rank of [0, 1])
+      expect(PERMISSION_CARDS.filter((id) => app(id, {}, rank) !== "high")).toEqual([]);
     const others = Object.keys(APP_CARD_LEVELS).filter(
       (start) => ![...URGENT_APP_CARDS, ...PERMISSION_CARDS].some((id) => id.startsWith(start)),
     );

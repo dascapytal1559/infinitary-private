@@ -257,7 +257,6 @@ test("every card reads Decision or Note with its level in chevrons, a Disaster f
 
     await test.step("the first mate's marks draw their levels, and only a Disaster, with sound, and an Urgent card notify", async () => {
       await ask(page, LEVELS_NEWS_ASK);
-      // The High card goes up first, so its notice would stand before the other two.
       for (const [title, reads] of [
         [LEVELS_QUICK_TITLE, "Note High 1"],
         [LEVELS_BROKEN_TITLE, "Note Urgent 2"],
@@ -267,12 +266,12 @@ test("every card reads Decision or Note with its level in chevrons, a Disaster f
         await stageAtRest(page);
         expect(await drawn(shownCard(page, title)), title).toBe(reads);
       }
-      // Nothing for the card whose task was made high above, either.
+      // Nothing for the card whose task was made high above, either. The three went up together, so in either order.
       await expect
-        .poll(() => posted(launched.app))
+        .poll(async () => (await posted(launched.app)).sort())
         .toEqual([
-          `Note | ${LEVELS_BROKEN_TITLE} | silent`,
           `Disaster | ${LEVELS_DOWN_TITLE} | sound`,
+          `Note | ${LEVELS_BROKEN_TITLE} | silent`,
         ]);
     });
 
@@ -284,7 +283,7 @@ test("every card reads Decision or Note with its level in chevrons, a Disaster f
         isMobile: true,
       });
       await pairTab(launched.app, page, tab);
-      for (const title of [PRICE, EXPORT]) {
+      for (const title of [PRICE, SIGN_IN, SEARCH, PROJECT, EXPORT]) {
         await showCard(tab, title);
         await stageAtRest(tab);
         expect(await drawn(shownCard(tab, title)), title).toBe(

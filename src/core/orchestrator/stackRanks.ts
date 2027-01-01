@@ -39,7 +39,7 @@ type StackRankReader = {
  * No task, or a task the record does not know, ranks normal.
  *
  * A level is the card's own (`cardLevelOf`), and a run card takes its most
- * pressing row's too: the row's own card is off the stack, so nothing else would
+ * pressing row's when that is higher: the row's own card is off the stack, so nothing else would
  * say so or notify the person. It is Urgent at most, since only a first mate's
  * mark makes a Disaster.
  */
@@ -65,13 +65,13 @@ function stackRanks(
   };
   const levelOf = (card: Card, rank: number): CardLevel => {
     const own = cardLevelOf(card, rank);
-    if (own !== "normal" || !isRunCard(card.id)) return own;
+    if (!isRunCard(card.id)) return own;
     const listed = read.listedIn(card.id).map((id) => {
       const row = read.card(id);
       return row ? cardLevelOf(row, rankOf(row)) : "normal";
     });
-    if (listed.some((level) => level === "disaster" || level === "urgent")) return "urgent";
-    return listed.includes("high") ? "high" : own;
+    const most = [own, ...listed].sort((a, b) => cardLevelRank(a) - cardLevelRank(b))[0] ?? own;
+    return most === "disaster" ? "urgent" : most;
   };
   const known = new Map(
     cards.map((card) => {

@@ -669,8 +669,8 @@ describe("shared cards", () => {
    * crewmate's card, another task's crewmate on a crewmate's card, a
    * crewmate on the first mate's card), a revision or a reply alone, the
    * card open or closed, and the fields the write names: each of the 32
-   * subsets of the five without a level, then each level alone and all three, alone
-   * and beside all five - 480 cases through `CardService.contribute`, the
+   * subsets of the five without a level, then each of the 7 sets of marks, alone
+   * and beside all five - 552 cases through `CardService.contribute`, the
    * door the crewmate's emit_card and the first mate's both write through.
    */
   it("refuses reads, views, files, holds_place, urgent, high, priority and asks_again on another author's card for every writer, write and card state, and the card keeps its own", () => {
@@ -726,12 +726,14 @@ describe("shared cards", () => {
     };
     const MARKS: Field[] = ["high", "front", "priority"];
     const UNLEVELLED: Field[] = FIELDS.filter((field) => !MARKS.includes(field));
-    const LEVELS: Field[][] = [...MARKS.map((mark) => [mark]), MARKS];
-    const subsets = [
-      ...UNLEVELLED.reduce<Field[][]>(
+    const subsetsOf = (fields: Field[]) =>
+      fields.reduce<Field[][]>(
         (all, field) => [...all, ...all.map((set) => [...set, field])],
         [[]],
-      ),
+      );
+    const LEVELS = subsetsOf(MARKS).slice(1);
+    const subsets = [
+      ...subsetsOf(UNLEVELLED),
       ...LEVELS.flatMap((level) => [
         level,
         FIELDS.filter((field) => UNLEVELLED.includes(field) || level.includes(field)),
@@ -741,7 +743,7 @@ describe("shared cards", () => {
     for (const { writer, author } of PAIRS)
       for (const write of ["revision", "reply"] as const)
         for (const state of ["open", "closed"] as const) {
-          // One app for the 40 sets of fields, each on a card of its own: building one
+          // One app for the 46 sets of fields, each on a card of its own: building one
           // runs every migration, and one for each case never finished in CI.
           const f = setup();
           for (const fields of subsets) {
@@ -814,7 +816,7 @@ describe("shared cards", () => {
           f.cards.dispose();
           f.db.close();
         }
-    expect(cases).toBe(480);
+    expect(cases).toBe(552);
   });
 
   // This fork's levels (FORK.md, "An urgent card" and "One level on every
@@ -823,6 +825,7 @@ describe("shared cards", () => {
   it.each([
     { author: "firstmate", mark: { priority: true }, writer: t2, level: "disaster" },
     { author: "firstmate", mark: { high: true }, writer: t2, level: "urgent" },
+    { author: "crewmate", mark: { high: true }, writer: firstmate, level: "urgent" },
     { author: "crewmate", mark: { front: true }, writer: firstmate, level: "high" },
   ] as const)(
     "keeps the $level level the $author gave a card when the $writer.actor revises it",

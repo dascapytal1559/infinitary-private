@@ -9,7 +9,7 @@ What the first mate and a crewmate are now told, each rule in one home:
 
 - `emit_card`'s new `urgent` parameter, for any author: what `high` said before, with the policy's test. A card is Urgent when something the captain runs is down or being harmed now, or someone has access they should not, and the crew cannot fix it without them, or when it is news they asked to hear. A revision without it drops the mark.
 - `emit_card`'s `high`: a card that goes ahead of Normal cards, for a quick approval or a decision that blocks other work, and notifies nobody. A card waiting on the captain is High by itself when its task is high or urgent, as before, and that no longer notifies them.
-- `emit_card`'s `priority`, the first mate's alone: that it marks a Disaster. The test for it is unchanged.
+- `emit_card`'s `priority`, the first mate's alone: that it marks a Disaster. The general test for it is unchanged, and a narrower rule the captain keeps for what may wake them now comes before it: an incident that rule leaves out is Urgent, which notifies and never wakes. No person's own rule is written in.
 - `create_task`'s `priority`, which `update_task` shares: a task is urgent by the test of a Disaster or an Urgent card, and high when it blocks other work. News the captain asked to hear passes the Urgent test now, so it left the words for high.
 - The `notifications` action of the first mate's `app_change`: its narrower choice reads Disaster and Urgent cards, as Settings does.
 
@@ -38,9 +38,10 @@ First mate, removed or altered sentences: 5, the same three of its `emit_card` a
    - Before: Marks the card Urgent, which wakes the captain: pinned first, notified with sound.
    - After: Marks the card a Disaster, which wakes the captain: pinned first, notified with sound.
    - Mark: kept, renamed.
+   - Added after the test: A narrower rule of theirs for what may wake them comes first: what it leaves out is Urgent.
 5. `create_task`'s `priority`
    - Before: 0 urgent (it passes the test of an Urgent card), 1 high (it blocks other work, or is news the captain asked to hear), 2 normal (default, everything else); never use 3 low; P0 to P3 name 0 to 3
    - After: 0 urgent (it passes the test of a Disaster or Urgent card), 1 high (it blocks other work), 2 normal (default, everything else); never use 3 low; P0 to P3 name 0 to 3
    - Mark: kept, and news the captain asked to hear moved to the Urgent test.
 
-Cost: the first mate's fixed context grows by about 50 tokens across three tool parameters, and a crewmate's by about 50 for `urgent` and `high`; both stay within their budgets (`tests/firstmate-fixed-context.test.ts`, `tests/crewmate-fixed-context.test.ts`).
+Cost: the first mate's fixed context grows by about 70 tokens across three tool parameters, and a crewmate's by about 50 for `urgent` and `high`; both stay within their budgets (`tests/firstmate-fixed-context.test.ts`, `tests/crewmate-fixed-context.test.ts`).

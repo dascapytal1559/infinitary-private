@@ -162,7 +162,7 @@ describe("the stack orders each card priority group by task priority", () => {
     cards.dispose();
   });
 
-  it("keeps a note put on top and a Not until return above an urgent task's card", () => {
+  it("keeps a note put on top and a Not until return first among their kind and level alone", () => {
     const { tasks, make } = setup(undefined, now);
     task(tasks, "low", "Rename the settings labels", 3);
     task(tasks, "urgent", "Repair the failing release check", 0);
@@ -171,7 +171,12 @@ describe("the stack orders each card priority group by task priority", () => {
     cards.emitCrewmateCard("urgent", question("Ship the fix today?"), "m");
     cards.putOffs.keep(cards.get(later) as Card, "no", { kind: "word" });
     cards.putOffs.raiseCard(later);
+    // The urgent task makes the other question High (the captain's alert policy), so it stays ahead.
+    expect(titles(cards)).toEqual(["Ship the fix today?", "Keep the old labels?"]);
+    tasks.updateFields("urgent", { priority: 2 }, "firstmate");
     expect(titles(cards)).toEqual(["Keep the old labels?", "Ship the fix today?"]);
+    cards.emitCrewmateCard("urgent", note("The fix is ready"), "m");
+    cards.closeOut({ kind: "crewmate", taskId: "urgent" }, "report");
     cards.addRecordedFirstmateNote({ title: "Welcome aboard", body: "<p>Hi.</p>" }, () => {}, {
       onTop: true,
     });
@@ -179,6 +184,34 @@ describe("the stack orders each card priority group by task priority", () => {
       "Welcome aboard",
       "Keep the old labels?",
       "Ship the fix today?",
+      "The fix is ready",
+    ]);
+    // The app's own note leads the Normal cards, never a High one.
+    tasks.updateFields("urgent", { priority: 1 }, "firstmate");
+    expect(titles(cards)).toEqual([
+      "Ship the fix today?",
+      "Welcome aboard",
+      "Keep the old labels?",
+      "The fix is ready",
+    ]);
+    cards.dispose();
+  });
+
+  // INF-3071: a card its author ends after the captain saw it stays in its place, and it has no buttons by then.
+  it("keeps a decision that ended after the captain saw it among the decisions", () => {
+    const { tasks, make } = setup(undefined, now);
+    task(tasks, "one", "Plan the payments work", 2);
+    task(tasks, "two", "Rename the settings labels", 2);
+    const cards = make();
+    const asked = cards.emitCrewmateCard("one", question("Which payment methods?"), "m");
+    cards.emitCrewmateCard("two", { ...note("The labels are renamed"), high: true }, "m");
+    cards.closeOut({ kind: "crewmate", taskId: "one" }, "report");
+    cards.closeOut({ kind: "crewmate", taskId: "two" }, "report");
+    cards.seen(asked, cards.get(asked)?.offerId as string);
+    cards.close(asked, { kind: "crewmate", taskId: "one" }, "The bank decided it.");
+    expect(cards.ended.stack().map((card) => [card.title, card.actions.length])).toEqual([
+      ["Which payment methods?", 0],
+      ["The labels are renamed", 0],
     ]);
     cards.dispose();
   });

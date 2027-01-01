@@ -268,7 +268,7 @@
       "phrases": ["uiCardKindAttention"]
     },
     {
-      "reason": "An Android phone on the narrower choice is pushed Disaster cards only, as upstream's app pushes its one marked card; the fork's iPhone is pushed Urgent cards too, so its words name both (FORK.md, Choose which cards notify).",
+      "reason": "An Android phone keeps upstream's words, Urgent cards only, for the one marked card its narrower choice is pushed, which the fork now names Disaster; the fork's iPhone is pushed two levels, so its words name both (FORK.md, Choose which cards notify).",
       "phrases": ["phoneSettingsNotificationsPriority", "settingsGeneralNotifyPriority"]
     },
     {

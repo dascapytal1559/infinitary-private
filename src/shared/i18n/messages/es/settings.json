@@ -1360,7 +1360,7 @@
   "settingsGeneralNotifyDisasterUrgent": "Tarjetas de desastre y urgentes",
   "settingsGeneralNotifyEvery": "Todas las tarjetas",
   "settingsGeneralNotifyOff": "Desactivado",
-  "settingsGeneralNotifyPriority": "Solo tarjetas de desastre",
+  "settingsGeneralNotifyPriority": "Solo tarjetas urgentes",
   "settingsGeneralNotifyRefused": "macOS bloquea las notificaciones de Infinitary en esta computadora. Activa Permitir notificaciones en Configuración del Sistema, en Notificaciones, Infinitary.",
   "settingsGeneralNotifyRefusedWindows": "Windows bloquea las notificaciones de Infinitary en esta computadora. Actívalas en Configuración de Windows, en Sistema, Notificaciones.",
   "settingsGeneralNotifyUnread": "Infinitary no pudo leer si macOS muestra sus notificaciones en esta computadora. Revisa Permitir notificaciones en Configuración del Sistema, en Notificaciones, Infinitary.",

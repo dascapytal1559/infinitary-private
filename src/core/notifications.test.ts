@@ -921,8 +921,8 @@ describe("CardNotifier and an ended card", () => {
   });
 
   // The captain's plan for one level on every card: a card that ended asks nothing of them, so it
-  // is Normal, though it keeps its author's urgent mark for its place in the stack.
-  it("says Ended and alerts as Normal for one its author had marked Urgent", () => {
+  // is Normal, though it keeps its author's Disaster mark for its place in the stack.
+  it("says Ended and alerts as Normal for one its author had marked a Disaster", () => {
     const { instance, show } = notifier();
     instance.observe([{ ...card({ id: "charts" }), priorityCard: true, level: "urgent" }]);
     show.mockClear();

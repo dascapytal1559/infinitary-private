@@ -747,7 +747,7 @@
   "phoneSettingsNotificationsOff": "Wyłączone w Ustawieniach urządzenia {device}, więc komputer {computer} nie wysyła na nie żadnych.",
   "phoneSettingsNotificationsOn": "Włączone. Każda nowa karta i odpowiedź z komputera {computer} dociera na urządzenie {device}, gdy aplikacja Infinitary jest zamknięta.",
   "phoneSettingsNotificationsOpen": "Zmień w Ustawieniach",
-  "phoneSettingsNotificationsPriority": "Włączone. Każda nowa karta poziomu Katastrofa z komputera {computer} dociera na urządzenie {device}, gdy aplikacja Infinitary jest zamknięta.",
+  "phoneSettingsNotificationsPriority": "Włączone. Każda nowa pilna karta z komputera {computer} dociera na urządzenie {device}, gdy aplikacja Infinitary jest zamknięta.",
   "phoneSettingsNotificationsUpdate": "Zaktualizuj Infinitary na komputerze {computer}, aby dostawać tu powiadomienie o każdej karcie.",
   "phoneSettingsPencilTop": "Przenoś pole wiadomości dla Apple Pencil",
   "phoneSettingsPencilTopScope": "Przy pracy z Apple Pencil ten iPad przenosi pole wiadomości na górę i zostawia miejsce na pisanie. Palec lub klawiatura przywracają je na miejsce. Ustawiane tylko na tym iPadzie.",

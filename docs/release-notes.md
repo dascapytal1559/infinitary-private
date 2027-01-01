@@ -262,7 +262,10 @@ A run from source on the person's own data records nothing, since its package.js
   Each sits on a mat, a `--line-1` hairline panel on `--bg-1` with 12 px of padding, by inline style like the rest of the note.
   At delivery the host copies each pair through the card-picture check into `crewmates/release-notes/cards` (`RELEASE_NOTES_PICTURE_OWNER`, a reserved owner that is no task), so the note keeps its pictures after the next upgrade replaces this build's files and they open in the picture viewer; a pair that is not both in the catalog and on disk leaves its highlight as text.
 - **Where it goes.**
-  `CardService.addRecordedFirstmateNote(..., { onTop: true })` gives the note a priority one past the highest card on the stack, so it is the stack's top, shown first at launch; a card arriving later sorts as it always does.
+  `CardService.addRecordedFirstmateNote(..., { onTop: true })` gives the note a priority one past the highest card on the stack,
+  so it is first of the stack's Normal cards,
+  behind any Disaster and any Urgent or High decision;
+  a card arriving later sorts as it always does.
   The priority is saved with the card, so a restart restores it on top.
 - **No notification.**
   The note asks nothing of the person, so its arrival makes no notification on any surface: the computer's, a view's, or a push to a paired phone (#656).

@@ -690,7 +690,7 @@
   "phoneSettingsNotificationsOff": "この {device} の設定でオフになっているため、{computer} からは何も送られません。",
   "phoneSettingsNotificationsOn": "オンです。Infinitary を閉じている間も、{computer} からの新しいカードと返信がこの {device} に届きます。",
   "phoneSettingsNotificationsOpen": "設定で変更",
-  "phoneSettingsNotificationsPriority": "オンです。Infinitary を閉じている間も、{computer} からの新しい重大障害カードがこの {device} に届きます。",
+  "phoneSettingsNotificationsPriority": "オンです。Infinitary を閉じている間も、{computer} からの新しい緊急カードがこの {device} に届きます。",
   "phoneSettingsNotificationsUpdate": "ここでカードごとに通知を受け取るには、{computer} の Infinitary をアップデートしてください。",
   "phoneSettingsPencilTop": "Apple Pencil 用にメッセージ欄を移動",
   "phoneSettingsPencilTopScope": "Apple Pencil で書くと、この iPad はメッセージ欄を上部に移動し、書くための余白を空けます。指やキーボードを使うと元に戻ります。この iPad でのみ設定されます。",

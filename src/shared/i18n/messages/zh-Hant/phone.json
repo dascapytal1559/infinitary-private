@@ -690,7 +690,7 @@
   "phoneSettingsNotificationsOff": "已在這台 {device} 的「設定」中關閉，所以 {computer} 不會傳送任何通知給它。",
   "phoneSettingsNotificationsOn": "已開啟。即使 Infinitary 沒有開著，來自 {computer} 的每張新卡片和回覆也會送到這台 {device}。",
   "phoneSettingsNotificationsOpen": "在設定中更改",
-  "phoneSettingsNotificationsPriority": "已開啟。即使 Infinitary 沒有開著，來自 {computer} 的每張新的災難卡片也會送到這台 {device}。",
+  "phoneSettingsNotificationsPriority": "已開啟。即使 Infinitary 沒有開著，來自 {computer} 的每張新的緊急卡片也會送到這台 {device}。",
   "phoneSettingsNotificationsUpdate": "在 {computer} 上更新 Infinitary，才能在這裡收到每張卡片的通知。",
   "phoneSettingsPencilTop": "為 Apple Pencil 移動訊息框",
   "phoneSettingsPencilTopScope": "使用 Apple Pencil 時，這台 iPad 會把訊息框移到頂端並留出書寫空間。用手指或鍵盤時會移回原處。只套用在這台 iPad 上。",

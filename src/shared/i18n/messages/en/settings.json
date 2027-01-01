@@ -1331,7 +1331,7 @@
   "settingsGeneralNotifyDisasterUrgent": "Disaster and Urgent cards",
   "settingsGeneralNotifyEvery": "Every card",
   "settingsGeneralNotifyOff": "Off",
-  "settingsGeneralNotifyPriority": "Disaster cards only",
+  "settingsGeneralNotifyPriority": "Urgent cards only",
   "settingsGeneralNotifyRefused": "macOS is blocking Infinitary's notifications on this computer. Turn on Allow notifications in System Settings, under Notifications, Infinitary.",
   "settingsGeneralNotifyRefusedWindows": "Windows is blocking Infinitary's notifications on this computer. Turn them on in Windows Settings, under System, Notifications.",
   "settingsGeneralNotifyUnread": "Infinitary could not read whether macOS shows its notifications on this computer. Check Allow notifications in System Settings, under Notifications, Infinitary.",

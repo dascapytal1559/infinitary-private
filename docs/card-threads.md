@@ -73,6 +73,8 @@ only by the rule its description gives (`CARD_PARAMS.priority`,
 an outage,
 harm or a break-in happening now that the crew tried and cannot fix without the captain and that cannot wait until morning,
 or something they asked to be woken for.
+A narrower rule of theirs for what may wake them comes first,
+and an incident it leaves out is Urgent.
 The host marks the card `priorityCard: true` (`Card.priorityCard`,
 `src/shared/cards.ts`),
 saved in its own `cards.priority_card` column,
@@ -193,21 +195,24 @@ The author's close-out clears the stamp: the answered card redraws in its place,
 A captain reply's hold is pushed at once rather than in the core's 60 ms push window, so the window always sees the wait that the close-out ends, however fast the author answers.
 A Disaster comes first, then decisions, then notes.
 Inside each kind,
-a card put back on top comes first,
-then the levels in order,
+the levels come in order,
 whoever wrote the card,
+then a card put back on top,
 then the app's own (40 for a decision,
 25 for a note) before an agent's (30 and 15),
 then cards about more urgent work,
 then the oldest (`compareStack`,
 INF-11095).
-So a crewmate's High decision goes ahead of the app's Normal one, and a card returned after "Not until" keeps its place on top: its number is one no card goes up with (`raisedPriority`).
+So a crewmate's High decision goes ahead of the app's Normal one, and a card returned after "Not until" comes first among the cards of its kind and level alone.
 The urgency is the task rank of the work a card asks about (`stackRanks`, `src/core/orchestrator/stackRanks.ts`), 0 urgent to 3 low: a reviewer's finding card ranks by its builder (`reviewedTaskOf`), a first mate decision with no task by the most urgent task its newest emit named in `related` (`cardRelated`), a run card by its most urgent row's task, a host card several tasks share, such as a Secrets use card, by the most urgent task it lists (`TaskService.listedTasks`), and any other card by its own task; no task, or a task the record does not know, ranks normal (2), as the heavy-run line does.
 The core reads each rank from the task's row without composing its record (`rankRow`), so `compareStack` stays a pure function of what it is given, and no card carries its rank: the window, the list view, the overlay, the iPhone, the iPad and the phone widget keep the order the core sends.
 A run card is Urgent when a row it lists is Urgent or a Disaster, and High when one is High, since that row's own card is off the stack (`stackRanks`).
 A task change that moves the order or a card's level, such as a priority change, pushes the stack again, and one that leaves both pushes nothing.
 That is checked once after the current turn's changes are in (`StackOrder`; task writes are frequent, INF-6958).
-The shown card stays shown at its new place, since `reconcileStack` keeps it by id; a Not until return and the first-launch note take a card priority above every band (`topPriority`), so they stay on top whatever the ranks.
+The shown card stays shown at its new place,
+since `reconcileStack` keeps it by id;
+a Not until return and the first-launch note take a card priority above every other (`topPriority`),
+so they stay first at their level whatever the ranks: a return among its own kind, and the first-launch and release notes among the decisions too.
 A click resolves against the version on the stage.
 
 What reads it: the renderer shows a card only when it is on the stage (`visibleCards`) and has no door of its own - a thread message never brings a card forward, and an ordinary card's return is an arrival: onto the stage when nothing else is shown, else without displacing the shown card, unread, with the notice pulse; a replied-under card is also an arrival when its `awaiting` clears, unread unless it is the shown card.
@@ -1257,7 +1262,7 @@ A revision leaves the card at the level its author gave it.
 the refusal for three writer and author pairs, both writes, an open and a closed card, and every subset of the five fields other than `urgent`, `high` and `priority`,
 then those three,
 one or more,
-alone and beside all five (480 cases);
+alone and beside all five (552 cases);
 and the kept level for each mark an author can give.
 
 A revision keeps the card's own `answering` mark,

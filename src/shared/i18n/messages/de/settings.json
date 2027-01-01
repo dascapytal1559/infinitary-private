@@ -1331,7 +1331,7 @@
   "settingsGeneralNotifyDisasterUrgent": "Stufe Katastrophe und Dringend",
   "settingsGeneralNotifyEvery": "Jede Karte",
   "settingsGeneralNotifyOff": "Aus",
-  "settingsGeneralNotifyPriority": "Nur Stufe Katastrophe",
+  "settingsGeneralNotifyPriority": "Nur dringende Karten",
   "settingsGeneralNotifyRefused": "macOS blockiert die Mitteilungen von Infinitary auf diesem Computer. Schalte in den Systemeinstellungen unter Mitteilungen, Infinitary die Option „Mitteilungen erlauben“ ein.",
   "settingsGeneralNotifyRefusedWindows": "Windows blockiert die Mitteilungen von Infinitary auf diesem Computer. Schalte sie in den Windows-Einstellungen unter System, Benachrichtigungen ein.",
   "settingsGeneralNotifyUnread": "Infinitary konnte nicht lesen, ob macOS seine Mitteilungen auf diesem Computer zeigt. Prüfe in den Systemeinstellungen unter Mitteilungen, Infinitary die Option „Mitteilungen erlauben“.",

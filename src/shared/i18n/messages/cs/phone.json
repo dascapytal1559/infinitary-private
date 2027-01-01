@@ -747,7 +747,7 @@
   "phoneSettingsNotificationsOff": "Vypnuto v Nastavení zařízení {device}, takže mu počítač {computer} žádná neposílá.",
   "phoneSettingsNotificationsOn": "Zapnuto. Každá nová karta a odpověď z počítače {computer} dorazí na toto zařízení {device}, i když je aplikace Infinitary zavřená.",
   "phoneSettingsNotificationsOpen": "Změnit v Nastavení",
-  "phoneSettingsNotificationsPriority": "Zapnuto. Každá nová karta úrovně Katastrofa z počítače {computer} dorazí na toto zařízení ({device}), i když je aplikace Infinitary zavřená.",
+  "phoneSettingsNotificationsPriority": "Zapnuto. Každá nová naléhavá karta z počítače {computer} dorazí na toto zařízení ({device}), i když je aplikace Infinitary zavřená.",
   "phoneSettingsNotificationsUpdate": "Upozornění na každou kartu sem začnou chodit po aktualizaci aplikace Infinitary na počítači {computer}.",
   "phoneSettingsPencilTop": "Přesunout pole pro zprávu pro Apple Pencil",
   "phoneSettingsPencilTopScope": "S Apple Pencil přesune tento iPad pole pro zprávu nahoru, kde je místo na psaní. Prst nebo klávesnice ho vrátí zpět. Platí jen pro tento iPad.",

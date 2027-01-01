@@ -1302,7 +1302,7 @@
   "settingsGeneralNotifyDisasterUrgent": "災難和緊急卡片",
   "settingsGeneralNotifyEvery": "所有卡片",
   "settingsGeneralNotifyOff": "關閉",
-  "settingsGeneralNotifyPriority": "僅災難卡片",
+  "settingsGeneralNotifyPriority": "僅緊急卡片",
   "settingsGeneralNotifyRefused": "macOS 正在這台電腦上封鎖 Infinitary 的通知。請到「系統設定」的「通知」›「Infinitary」開啟「允許通知」。",
   "settingsGeneralNotifyRefusedWindows": "Windows 正在這台電腦上封鎖 Infinitary 的通知。請到 Windows「設定」的「系統」›「通知」開啟。",
   "settingsGeneralNotifyUnread": "Infinitary 無法讀取 macOS 是否在這台電腦上顯示它的通知。請到「系統設定」的「通知」›「Infinitary」查看「允許通知」。",

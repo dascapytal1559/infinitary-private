@@ -340,6 +340,22 @@ describe("a run's card and the level of the rows it stands in for", () => {
     expect(look()).toEqual({ level: "urgent", alerts: [RUN_CARD] });
   });
 
+  // The mark decides whether to notify, never a task's rank, so neither hides the other on one card.
+  it("turns Urgent, and notifies once, when an Urgent question joins one about a High task", async () => {
+    for (const priority of [0, 1]) {
+      const h = await crew(2);
+      const look = watched(h);
+      const { taskId } = await h.ask(0, RUN);
+      h.tasks.updateFields(taskId, { priority }, "firstmate");
+      await new Promise((resolve) => setImmediate(resolve));
+      h.supervisor.cards.flushBroadcast();
+      expect(look()).toEqual({ level: "high", alerts: [] });
+      await h.ask(1, RUN, { ...question(1), high: true });
+      expect(look()).toEqual({ level: "urgent", alerts: [RUN_CARD] });
+      expect(look().alerts).toEqual([RUN_CARD]);
+    }
+  });
+
   it("is High for an approval the app asks for on a Normal task, and notifies nobody", async () => {
     const { h } = await readerRound();
     expect(drawnOf(h, "write-ask-comment")).toBeDefined();

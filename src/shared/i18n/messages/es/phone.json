@@ -728,7 +728,7 @@
   "phoneSettingsNotificationsOff": "Desactivadas en los Ajustes de este {device}, así que {computer} no le envía ninguna.",
   "phoneSettingsNotificationsOn": "Activadas. Cada tarjeta y respuesta nuevas de {computer} llegan a este {device} mientras Infinitary está cerrado.",
   "phoneSettingsNotificationsOpen": "Cambiar en Ajustes",
-  "phoneSettingsNotificationsPriority": "Activadas. Cada nueva tarjeta de desastre de {computer} llega a este {device} mientras Infinitary está cerrado.",
+  "phoneSettingsNotificationsPriority": "Activadas. Cada nueva tarjeta urgente de {computer} llega a este {device} mientras Infinitary está cerrado.",
   "phoneSettingsNotificationsUpdate": "Actualiza Infinitary en {computer} para recibir aquí una notificación por cada tarjeta.",
   "phoneSettingsPencilTop": "Mover el cuadro de mensaje para el Apple Pencil",
   "phoneSettingsPencilTopScope": "Con el Apple Pencil, este iPad sube el cuadro de mensaje y le da espacio para escribir. Un dedo o el teclado lo devuelven a su sitio. Solo se aplica en este iPad.",

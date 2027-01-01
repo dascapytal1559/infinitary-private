@@ -2,7 +2,7 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { appCardLevel, checkAppCard, refuseUnlevelledAppCards } from "./appCards";
 import { isPlayableBody, isPreviewBody } from "./cardBodyShape";
 import { LEGACY_CLOSE_CONTROL_IDS } from "./cardLeave";
-import { compareStack, raisedPriority } from "./cardOrder";
+import { compareStack } from "./cardOrder";
 import { opensSettings } from "./cardShellClicks";
 import { takesTaskFacts } from "./cardStanding";
 import {
@@ -575,6 +575,7 @@ describe("stack order", () => {
       ...card,
       id,
       priority,
+      actions: id.includes("ask") ? [{ id: "go", label: "Go ahead" }] : [],
       createdAt,
     });
     const disaster = { ...at("disaster-note", 15, 9), priorityCard: true as const };
@@ -608,15 +609,38 @@ describe("stack order", () => {
     ]);
   });
 
-  // A card returned after "Not until" went on top of the stack before there were levels, and still does.
-  it("keeps a card put back on top ahead of an Urgent one of its kind, at a number no card goes up with", () => {
-    const back = { ...card, id: "back", priority: raisedPriority(30), createdAt: 9 };
-    const urgent = { ...card, id: "urgent", priority: 30, createdAt: 1 };
-    const levelRank = (c: { id: string }) => (c.id === "urgent" ? 1 : 3);
-    expect(
-      [urgent, back].sort((a, b) => compareStack(a, b, () => 2, levelRank)).map((c) => c.id),
-    ).toEqual(["back", "urgent"]);
-    expect([14, 24, 29, 39, 40].map(raisedPriority)).toEqual([16, 26, 31, 41, 41]);
+  // The same words: a card put back on top takes a higher number, and leads only its own kind and level.
+  it("keeps a card put back on top first among its kind and level, and never ahead of a more pressing one or another kind", () => {
+    const at = (id: string, priority: number, actions: Card["actions"]) => ({
+      ...card,
+      id,
+      priority,
+      actions,
+      createdAt: 1,
+    });
+    const asks = [{ id: "go", label: "Go ahead" }];
+    const cards = [
+      { ...at("note-back", 43, []), createdAt: 9 },
+      at("note", 15, []),
+      at("urgent-note", 15, []),
+      { ...at("ask-back", 41, asks), createdAt: 9 },
+      at("app-ask", 40, asks),
+      at("high-ask", 30, asks),
+      { ...at("high-ask-back", 42, asks), createdAt: 9 },
+      at("urgent-ask", 30, asks),
+    ];
+    const levelRank = (c: { id: string }) =>
+      c.id.includes("urgent") ? 1 : c.id.includes("high") ? 2 : 3;
+    expect(cards.sort((a, b) => compareStack(a, b, () => 2, levelRank)).map((c) => c.id)).toEqual([
+      "urgent-ask",
+      "high-ask-back",
+      "high-ask",
+      "ask-back",
+      "app-ask",
+      "urgent-note",
+      "note-back",
+      "note",
+    ]);
   });
 });
 

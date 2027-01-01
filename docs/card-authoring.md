@@ -94,7 +94,7 @@ The words that tell an author when to mark a card are `CARD_PARAMS.priority`, `C
 
 A Disaster comes before every other card.
 Among decisions, and then among notes, Urgent comes first, then High, then Normal, whoever wrote the card (`compareStack`, `src/shared/cardOrder.ts`).
-A card put back on top, such as one returned after "Not until", stays ahead of its kind whatever its level.
+A card put back on top, such as one returned after "Not until", comes first among the cards of its kind and level, never ahead of a more pressing one.
 
 ### An app card's level
 

@@ -312,7 +312,8 @@ describe("a direct card push", () => {
       expect(post?.body).not.toContain(word);
   });
 
-  // The captain's alert policy: an Urgent card notifies silently, and a High one or an ordinary one never does. Apple's "active" sounds as any app's does and passes no Focus, which "time-sensitive" may.
+  // The captain's alert policy: an Urgent card notifies and never wakes, and a High or Normal one does neither. On the iPhone that is an
+  // ordinary notification: it plays the default sound, unlike the silent one on a computer, and passes no Focus, which "time-sensitive" may.
   it("goes for a Disaster and, as an ordinary notification, an Urgent card, never another decision or a reply", async () => {
     const phone = forkPhone();
     const { pushes, client } = sender(() => [phone]);
@@ -832,8 +833,8 @@ describe("the home's notifiers", () => {
   });
 
   // docs/browser-door.md, "Notifications": a paired browser hears the moments a phone hears, the
-  // urgent card that does not wait for the captain to leave the computer among them.
-  it("send a paired browser a priority card at once, while someone is at the computer", () => {
+  // Disaster that does not wait for the captain to leave the computer among them.
+  it("send a paired browser a Disaster at once, while someone is at the computer", () => {
     const heard: string[] = [];
     const someoneHere = new SomeoneHere();
     someoneHere.own(true);
@@ -943,6 +944,40 @@ describe("the home's notifiers", () => {
     broadcast();
     await postsMade();
     expect(sent).toEqual([]);
+  });
+
+  // The same policy: Urgent notifies them once nobody is at a computer; only a Disaster interrupts before.
+  it("hold a stalled task's Urgent card from a phone on the narrower choice while someone is at a computer, and push it once, as an ordinary notification, when they leave", async () => {
+    const phone = forkPhone();
+    const sent: ApnsRequest[] = [];
+    const someoneHere = new SomeoneHere();
+    someoneHere.own(true);
+    const notifier = homeNotifiers(phone, sent, { someoneHere });
+    const { priorityCard: _mark, ...plain } = priorityCard;
+    const stall: Card = {
+      ...plain,
+      id: "card-stall-t1",
+      author: "host",
+      title: "The venue search has stopped",
+      actions: [{ id: "restart", label: "Start it again", default: true }],
+    };
+    const stage = [{ ...stall, ...wireCardLevel(cardLevelOf(stall, NORMAL_TASK)) }];
+    notifier.observe([]);
+    notifier.observe(stage);
+    await postsMade();
+    expect(sent).toEqual([]);
+
+    someoneHere.own(false);
+    await vi.waitFor(() => expect(sent).toHaveLength(1));
+    notifier.observe(stage);
+    await postsMade();
+    expect(
+      sent.map(({ pushType, body }) => {
+        const { aps, sealed } = JSON.parse(body);
+        const { cardId } = openAsThePhone(phone.key, sealed);
+        return { cardId, pushType, level: aps["interruption-level"], sound: aps.sound };
+      }),
+    ).toEqual([{ cardId: stall.id, pushType: "alert", level: "active", sound: "default" }]);
   });
 
   // A Normal or High card sent that phone nothing, so its rise to Urgent is the first the phone hears of it. A
