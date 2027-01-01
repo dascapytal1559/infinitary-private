@@ -71,7 +71,7 @@ import XCTest
         if let level { fields["level"] = .string(level) }
         if workGoesOn { fields["workGoesOn"] = .bool(true) }
         let session = ReadOnlySession(mac: JoinedMac(addresses: [], pin: "kind", deviceID: "kind", name: "Mac"),
-                                      phone: try PhoneIdentity.loadOrCreate())
+                                      phone: nil, sampleHome: nil)
         let card = try PhoneCard(.object(fields))
         return PhoneCardPane(card: card, session: session, bodies: nil, desk: PhoneCardDesk(id: card.id, session: session),
                              onSeen: {}, onRead: {}, onHide: {}, onSent: {},

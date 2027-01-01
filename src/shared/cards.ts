@@ -706,7 +706,7 @@ export const cardSchema = z.strictObject({
   /** Host-validated independent review of this card’s task (INF-63). */
   reviewTaskId: z.string().optional(),
   author: cardAuthorSchema,
-  /** Higher shows first in the stack; the task rank orders one priority (`compareStack`). */
+  /** Higher shows first among cards of one kind and level; the task rank orders one priority (`compareStack`). */
   priority: z.number(),
   /**
    * The first mate marked the card a Disaster (`emit_card`'s `priority`;

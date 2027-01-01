@@ -12,6 +12,7 @@ What the first mate and a crewmate are now told, each rule in one home:
 - `emit_card`'s `priority`, the first mate's alone: that it marks a Disaster. The general test for it is unchanged, and a narrower rule the captain keeps for what may wake them now comes before it: an incident that rule leaves out is Urgent, which notifies and never wakes. No person's own rule is written in.
 - `create_task`'s `priority`, which `update_task` shares: a task is urgent by the test of a Disaster or an Urgent card, and high when it blocks other work. News the captain asked to hear passes the Urgent test now, so it left the words for high.
 - The `notifications` action of the first mate's `app_change`: its narrower choice reads Disaster and Urgent cards, as Settings does.
+- The wake that tells an author their card put off with Not until comes back: the card reaches the captain when the turn ends. It no longer says on top of the stack, since the card is first only among the cards of its kind and level.
 
 The app's own cards take their level from its table, so no agent is told about them.
 A call that still passes `high` for a card that should notify puts up a High card, which notifies nobody.

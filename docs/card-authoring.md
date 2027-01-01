@@ -340,7 +340,12 @@ The next-move check reads that awaited task as begun work through the task that 
 When the rule runs, it raises the card and wakes its author first, so the card comes back with facts as they are now (`PutOffs.raiseCard`): the same card, under its own id, with its body and actions, held off the stage for its author's close-out (`Card.awaiting`), as a new card is.
 Its author hears one `put-off-back` wake naming the card and what came, such as a task's close by its key, and brings its facts up to date with `emit_card` under the same id, or leaves it as it is: a crewmate through its task's lane while its task is open, the first mate on its own card through its inbox.
 That wake moves nothing for the task's other put-offs: it leaves no steer on the task's timeline, as a quiet look leaves none (`docs/report-sort.md`, "The quiet look").
-At the author's close-out, a crewmate's turn end or the first mate's, the card reaches the stage on top of the stack and places the captain gate again, and the app takes no automatic choice on it, since it is no first arrival; the rule then finishes and leaves Automation.
+At the author's close-out,
+a crewmate's turn end or the first mate's,
+the card reaches the stage first among the cards of its kind and level and places the captain gate again,
+and the app takes no automatic choice on it,
+since it is no first arrival;
+the rule then finishes and leaves Automation.
 A card no author can be woken for comes back at once: the app's own cards, a crewmate's card whose task refuses the steer, or the first mate's card while it cannot answer.
 A restart closes every author out, so a card held this way reaches the stage when the app starts again.
 The card comes back with what the captain left on it, as Put aside keeps it (INF-13176's plan, part put-off-keeps-picks; #578 asked that a put-off card keep "the answers they had started").

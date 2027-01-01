@@ -408,7 +408,7 @@ export class PutOffs {
   /**
    * Raise a put-off card again. When its moment came (`wake`), the card's
    * author hears it once and the card waits off the stage for that author's
-   * close-out, so it comes back on top with facts as they are now; a card no
+   * close-out, so it comes back with facts as they are now; a card no
    * author can be woken for comes back at once, as one does whose rule could
    * never run.
    */
