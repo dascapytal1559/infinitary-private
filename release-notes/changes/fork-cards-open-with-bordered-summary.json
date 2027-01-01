@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-cards-open-with-bordered-summary",
+      "kind": "improvement",
+      "title": "Cards that open with a bordered summary",
+      "body": "A card opens with a bordered box holding its summary: what the work is and where it stands, then the answer.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

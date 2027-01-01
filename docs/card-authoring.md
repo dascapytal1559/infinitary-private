@@ -109,6 +109,15 @@ then what the thing it touches does for people,
 how it works today and where the work stands;
 then it gives its answer in one sentence and ends with what happens next,
 who does it and when.
+Those opening sentences are the card's summary,
+in one bordered box at its top: `<p class="inf-panel">`,
+a paragraph and never a `<div>` around paragraphs,
+whose last one keeps its bottom margin and leaves the box uneven.
+A card that is only its summary has no box,
+a merge card built from a saved story keeps its own outline,
+and the app's own cards are written by the app.
+When a second reader's outcome block opens the card, the box comes below it, never inside it.
+No check looks for the box and no card field holds it.
 Anything waiting on the captain - a choice,
 a consent,
 a sign-in,
