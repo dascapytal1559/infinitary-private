@@ -1,6 +1,7 @@
 import { reviewerOverrideWords } from "@shared/holds";
 import { emptyValidation } from "@shared/liveValidation";
 import { describe, expect, it } from "vitest";
+import { deliveryText } from "./briefLines";
 import { FLEET_STARTED_ANSWER_WORDS } from "./crewStartedWords";
 import {
   AFTER_MERGE_DELIVERY_RULE,
@@ -184,7 +185,7 @@ describe("renderIntentBrief", () => {
     ).toContain("Surfaces now: none yet.");
     const project = renderIntentBrief({ goal: "g", userWords: "w" }, "local-only");
     expect(project).toContain(
-      "Delivery: local-only - work merges on a local branch and never leaves the machine.",
+      "Delivery: local-only - work merges on a local branch, with no pull request; its branch leaves the machine only where the project's own instructions push it, such as for its checks, and that push needs no card.",
     );
     expect(project).not.toContain("Workspace:");
     const followup = renderFollowupBrief(
@@ -260,8 +261,21 @@ describe("renderIntentBrief", () => {
     expect(brief).not.toContain("Constraints:");
     expect(brief).not.toContain("Delivery note:");
     expect(brief).toContain(
-      "Delivery: local-only - work merges on a local branch and never leaves the machine.",
+      "Delivery: local-only - work merges on a local branch, with no pull request; its branch leaves the machine only where the project's own instructions push it, such as for its checks, and that push needs no card.",
     );
+  });
+});
+
+describe("deliveryText", () => {
+  // A builder told its local-only work "never leaves the machine" read that beside its limit on
+  // anything others can see and asked before the push its project's own steps make for checks.
+  it("leaves a local-only branch's push for its checks to the project's own instructions", () => {
+    const line = deliveryText("local-only");
+    expect(line).not.toContain("never leaves the machine");
+    expect(line).toContain(
+      "only where the project's own instructions push it, such as for its checks",
+    );
+    expect(line).toContain("that push needs no card");
   });
 });
 

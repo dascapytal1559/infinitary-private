@@ -629,9 +629,7 @@ describe("renderWake", () => {
         },
       }),
     ).toBe(`Host handoff from FI3-9 at 0123456789ab: verdict: pass\n${REVIEW_HANDOFF_NEXT.ship}`);
-    expect(REVIEW_HANDOFF_NEXT.ship).toContain(
-      "A local-only change needs no push or pull request.",
-    );
+    expect(REVIEW_HANDOFF_NEXT.ship).toContain("A local-only change needs no pull request.");
     // INF-5510's plan, piece 1: a finding the reviewer settled without asking
     // reaches the captain on the merge card, whether it came as a fix or
     // only in the passing review's report, and his reply there overturns it.

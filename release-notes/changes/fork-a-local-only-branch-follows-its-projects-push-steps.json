@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-a-local-only-branch-follows-its-projects-push-steps",
+      "kind": "fix",
+      "title": "A local-only branch follows its project's push steps",
+      "body": "A task whose work merges on this computer pushes its branch for its checks when the project's own steps say to, without asking you first.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
