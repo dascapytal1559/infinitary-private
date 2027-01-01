@@ -15,6 +15,7 @@ import {
   workflowValue,
 } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
+import { provideSetsid } from "./helpers/stepShell";
 
 // INF-2267: portable workflow contracts keep the integration cohort and its isolation;
 // native executable and bundle checks remain in the Mac-listed release-contract file.
@@ -89,6 +90,7 @@ describe("budgeted pull-request journey workflow (INF-658)", () => {
       const dir = scratchDir("infinitary-journey-placement-");
       const bin = join(dir, "bin");
       mkdirSync(bin);
+      provideSetsid(bin);
       const commands: Record<string, string> = {
         "xvfb-run": '#!/bin/sh\nshift 3\nexec "$@"\n',
         pnpm: '#!/bin/sh\nprintf "%s\\n" "$*" >> "$COMMAND_LOG"\n',
@@ -159,6 +161,7 @@ describe("budgeted pull-request journey workflow (INF-658)", () => {
       const dir = scratchDir("infinitary-journey-alone-");
       const bin = join(dir, "bin");
       mkdirSync(bin);
+      provideSetsid(bin);
       const commands: Record<string, string> = {
         "xvfb-run": '#!/bin/sh\nshift 3\nexec "$@"\n',
         // The pointer's park answers as on the screen's last pixel.
@@ -549,6 +552,7 @@ describe("explicit manual verification scope (INF-2374)", () => {
     const dir = scratchDir("infinitary-full-linux-failure-");
     const bin = join(dir, "bin");
     mkdirSync(bin);
+    provideSetsid(bin);
     // The virtual display's child fails as a real failed journey would.
     writeFileSync(join(bin, "xvfb-run"), "#!/bin/sh\nexit 17\n", { mode: 0o755 });
     const command = source.jobs["source-desktop"]?.steps?.find((step) =>
