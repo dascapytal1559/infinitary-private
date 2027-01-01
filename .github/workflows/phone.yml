@@ -633,12 +633,12 @@ jobs:
     # INF-5387's plan, piece 2, INF-5546 and INF-6058: a dealt job of at most 20 recorded minutes (INF-6234), a later
     # device's start included, ends its gate near 27.2 minutes on a phone Mac with one simulator, its wait for the wallpaper
     # prewarm included, and sooner on one with two, and setup and evidence upload add up to about 3, so it is stopped
-    # at 34. INF-6039's plan, part 1: in a check of several jobs, job 1 builds the app (0.9 to 1.2 minutes measured,
-    # stopped at 12) and uploads it before its gate, whose own build it then skips, so job 1 gets the build step's 12
-    # minutes more, 46, and its gate's 30 still ends inside it. An undealt job keeps its limit for setup, checks, cleanup
+    # at 34. INF-6039's plan, part 1: in a check of several jobs, the first job to run builds the app (0.9 to 1.2 minutes
+    # measured, stopped at 12) and uploads it before its gate, whose own build it then skips. Any of them may be that
+    # job (INF-1646), so each gets the build step's 12 minutes more, 46, and its gate's 30 still ends inside it. An undealt job keeps its limit for setup, checks, cleanup
     # and evidence upload: 165 minutes for the ordinary pass, and 90 more for each of the two edited-part passes, which
     # ran as jobs of 165 minutes each before INF-2582. The device gate has its own limit.
-    timeout-minutes: ${{ matrix.passes && (matrix.key == 'job-1' && strategy.job-total > 1 && 46 || 34) || 345 }}
+    timeout-minutes: ${{ matrix.passes && (strategy.job-total > 1 && 46 || 34) || 345 }}
     defaults:
       run:
         working-directory: Application Support/firstmate
@@ -801,20 +801,36 @@ jobs:
           path: ${{ runner.temp }}/phone-passes
           key: ${{ format('phone-passes-{0}-{1}-{2}', github.run_id, matrix.key, github.run_attempt) }}
           restore-keys: ${{ format('phone-passes-{0}-{1}-', github.run_id, matrix.key) }}
-      # INF-6039's plan, part 1: a dealt request's first job builds the app for testing in a step of its own and shares
-      # it with the check's other jobs before its gate starts; a later job that finds it skips its own build. The gate
+      # INF-6039's plan, part 1: a dealt request's jobs share one build of the app for testing, which the first of them to
+      # run makes in a step of its own before its gate starts; a later job that finds it skips its own build. The gate
       # uses a shared build only when it was made from this very version, from a checkout with no changes, with the same
       # Xcode, simulator SDK and chip, and its archive is whole (scripts/phone-build.ts); otherwise it builds, as before.
+      # INF-1646: GitHub starts the jobs in any order, so the one that runs first builds, whichever it is. When only job 1
+      # did, a job ahead of it built inside its gate, and run 53084742786's job 6 used 28 of its gate's 30 minutes.
       # Sharing is only a saving: a failed upload or download leaves every job to build for itself.
       # A request dealt into one job shares nothing: its job builds in its gate as before.
+      # A pattern that matches nothing downloads nothing and passes.
+      - name: Fetch the build another job of this check shared
+        if: ${{ steps.scope.outputs.gate == 'true' && matrix.passes && strategy.job-total > 1 }}
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: phone-build-${{ github.run_attempt }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/phone-build
+      - id: shared-build
+        name: See whether a shared build came
+        if: ${{ steps.scope.outputs.gate == 'true' && matrix.passes && strategy.job-total > 1 }}
+        run: if [ -f "$RUNNER_TEMP/phone-build/phone-build.json" ]; then echo 'found=true'; else echo 'found=false'; fi >> "$GITHUB_OUTPUT"
       - name: Build the app once for this check's jobs
-        if: ${{ steps.scope.outputs.gate == 'true' && matrix.passes && matrix.key == 'job-1' && strategy.job-total > 1 }}
+        if: ${{ steps.shared-build.outputs.found == 'false' }}
         timeout-minutes: 12
         run: node scripts/phone-build.ts --out "$RUNNER_TEMP/phone-build" --evidence "$RUNNER_TEMP/phone"
         env:
           INFINITARY_PHONE_PACKAGE_CACHE: ${{ runner.temp }}/swift-packages
+      # Two jobs that start together both build, and GitHub refuses the second upload of the name, which fails nothing.
       - name: Share the build with this check's other jobs
-        if: ${{ steps.scope.outputs.gate == 'true' && matrix.passes && matrix.key == 'job-1' && strategy.job-total > 1 }}
+        if: ${{ steps.shared-build.outputs.found == 'false' }}
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -823,20 +839,11 @@ jobs:
           if-no-files-found: error
           retention-days: 1
           compression-level: 1
-      # A pattern that matches nothing downloads nothing and passes, so a job that starts first builds for itself.
-      - name: Fetch the build this check's first job shared
-        if: ${{ steps.scope.outputs.gate == 'true' && matrix.passes && matrix.key != 'job-1' }}
-        continue-on-error: true
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          pattern: phone-build-${{ github.run_attempt }}
-          merge-multiple: true
-          path: ${{ runner.temp }}/phone-build
       - id: both
         name: Read and recover on iPhone and iPad
         # A dealt job's gate is stopped at 30 minutes, inside its job's 34, so an over-long gate fails the job and its
-        # results, cleanup and evidence upload still run; an undealt job's gate keeps 90 minutes. Job 1 of a check of several
-        # jobs runs its build and upload steps before its gate, so its job keeps 12 minutes more, 46 (INF-6039's plan, part 1).
+        # results, cleanup and evidence upload still run; an undealt job's gate keeps 90 minutes. A job of a check of several
+        # may run the build and upload steps before its gate, so its job keeps 12 minutes more, 46 (INF-6039's plan, part 1).
         timeout-minutes: ${{ matrix.passes && 30 || 90 }}
         if: ${{ steps.scope.outputs.gate == 'true' }}
         run: |

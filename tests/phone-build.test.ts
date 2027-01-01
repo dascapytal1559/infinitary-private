@@ -74,7 +74,7 @@ describe("a shared phone build", () => {
     expect(commands).toEqual([]);
   });
 
-  it("refuses a build of this version whose archive is not the one its first job recorded", async () => {
+  it("refuses a build of this version whose archive is not the one its job recorded", async () => {
     const folder = scratchDir("phone-build-");
     writeFileSync(join(folder, PHONE_BUILD_ARCHIVE), "a download cut short");
     writeFileSync(join(folder, PHONE_BUILD_MANIFEST), JSON.stringify(shared()));

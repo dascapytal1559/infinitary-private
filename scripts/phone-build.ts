@@ -1,9 +1,9 @@
 /**
  * INF-6039's plan, part 1: one phone app build for testing, shared among the jobs of one phone check.
  *
- * A dealt request's first job builds the app for testing in a step of its own (`node scripts/phone-build.ts --out
- * <folder>`) and shares the folder as an artifact of its run; a job of the same check that starts after that looks for
- * it and uses it only when it was built from this very version, from a checkout with no changes, with the same Xcode,
+ * The first of a dealt request's jobs to run, whichever it is, builds the app for testing in a step of its own (`node
+ * scripts/phone-build.ts --out <folder>`) and shares the folder as an artifact of its run; a job of the same check that
+ * starts after that looks for it and uses it only when it was built from this very version, from a checkout with no changes, with the same Xcode,
  * simulator SDK and chip, and its archive is whole (`phoneBuildRefusal`, `useSharedPhoneBuild`). Anything else, a
  * missing build included, and the job builds the app itself, as every job did before.
  */
@@ -128,7 +128,7 @@ export async function keepPhoneBuild(products: string, plan: string, identity: P
 export async function useSharedPhoneBuild(shared: string, products: string, own: PhoneBuildIdentity,
   run: PhoneBuildRun): Promise<{ plan: string } | { refusal: string }> {
   const record = join(shared, PHONE_BUILD_MANIFEST);
-  if (!existsSync(record)) return { refusal: "this check's first job has not shared its build yet" };
+  if (!existsSync(record)) return { refusal: "no job of this check has shared its build yet" };
   let manifest: unknown;
   try { manifest = JSON.parse(readFileSync(record, "utf8")); }
   catch { return { refusal: "its record is unreadable" }; }
@@ -138,14 +138,14 @@ export async function useSharedPhoneBuild(shared: string, products: string, own:
   const archive = join(shared, PHONE_BUILD_ARCHIVE);
   if (!existsSync(archive)) return { refusal: "its archive is missing" };
   const actual = await sha256(archive);
-  if (actual !== expected) return { refusal: `its archive's SHA-256 is ${actual}, not the ${expected} its first job recorded` };
+  if (actual !== expected) return { refusal: `its archive's SHA-256 is ${actual}, not the ${expected} the job that built it recorded` };
   mkdirSync(products, { recursive: true });
   await run("tar", ["-xf", archive, "-C", products]);
   if (!existsSync(join(products, plan))) throw new Error(`The shared build's archive holds no test plan ${plan}`);
   return { plan };
 }
 
-// The first job's own step: build once, as the gate would, and keep the build for the check's other jobs. The
+// The step of the job that builds: build once, as the gate would, and keep the build for the check's other jobs. The
 // build's whole output goes to a log in the evidence folder, as the gate's does; its errors and warnings go to the step.
 async function main() {
   const refusal = ciModeRefusal("phone");

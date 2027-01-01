@@ -1857,12 +1857,13 @@ Each part's live simulator log lives in `phone-simulator-logs`, never in `phone-
 The pictures the journeys took live in the small `phone-pictures` artifact, exported from the result bundles by device and part.
 A failure on any device fails its job and the run, and a complete branch selection or a request with edited-part passes stops at the first failed part ("The phone check on request").
 That gate checks and builds once, starts as many simulators of its device as the phone Mac holds, and runs the phone journey's parts on them, each part with its own test home and a clean app (`docs/ios.md`, "Disposable verification").
-A dealt request's jobs share one build (INF-6039's plan, part 1): its first job builds the app for testing in a step of its own (`node scripts/phone-build.ts`) and uploads it as `phone-build-<attempt>`, named for the run attempt, before its gate starts.
-Each other job downloads that artifact if it is there when the job starts, and its gate uses it in place of its own build only when its record names this job's own commit, a checkout with no changes, the same Xcode, simulator SDK and chip, and its archive's SHA-256 matches (`phoneBuildRefusal`, `useSharedPhoneBuild`).
-Otherwise the gate says why in a notice and builds the app itself, as every job did before, so a job that starts before the first job shared its build, or finds it broken, still runs.
-The archive holds the first job's built products folder whole, its test plan included; a failed upload or download fails nothing, and a job dealt nothing, such as a wait-clock or tool request's, builds in its gate as before.
+A dealt request's jobs share one build (INF-6039's plan, part 1): GitHub starts them in any order, so the first to run, whichever it is, builds the app for testing in a step of its own (`node scripts/phone-build.ts`) and uploads it as `phone-build-<attempt>`, named for the run attempt, before its gate starts.
+Each later job downloads that artifact if it is there when the job starts, and its gate uses it in place of its own build only when its record names this job's own commit, a checkout with no changes, the same Xcode, simulator SDK and chip, and its archive's SHA-256 matches (`phoneBuildRefusal`, `useSharedPhoneBuild`).
+Otherwise the gate says why in a notice and builds the app itself, as every job did before, so a job that finds the shared build broken still runs.
+The archive holds the built products folder whole, its test plan included; a failed upload or download fails nothing, and a job dealt nothing, such as a wait-clock or tool request's, builds in its gate as before.
 A check dealt into one job shares nothing and its job builds in its gate as before.
-When every job starts at once, the first job starts its parts later than it would building in its gate, by its upload's minutes and about a minute more, since its simulators no longer start during the build.
+A job that builds starts its parts later than it would building in its gate, by its upload's minutes and about a minute more, since its simulators no longer start during the build, and that time is outside its gate's limit.
+Jobs that start together each build, and GitHub takes the first upload alone.
 Each placed guest runs simulators of only the devices its job holds.
 
 ### The phone parts a request runs
@@ -1920,11 +1921,11 @@ Desktop journey jobs from different pull requests remain parallel.
 Desktop journeys and native phone gates run directly, without a command lease, so real and virtual Macs can check concurrently.
 The phone workflow keeps its configured concurrency groups; they do not exclude desktop checks or a local phone command.
 A dealt job is stopped at 34 minutes and its gate step at 30, so a gate past its limit fails the job, whose results, cleanup and evidence upload still run.
-The first job of a check dealt into several jobs is stopped at 46 minutes instead, its build step's 12 more, since it builds and uploads the app before its gate.
+A job of a check dealt into several jobs is stopped at 46 minutes instead, its build step's 12 more, since any of them may be the one that builds and uploads the app before its gate.
 Each recorded part time is the part's slowest passing reading on the phone Macs.
 A phone Mac with one simulator runs a job's parts one after another,
 so they take no longer than their record unless one is slower than any reading yet,
-and its gate step also builds the app for up to 3.1 minutes and starts the first part about a minute late.
+and its gate step also builds the app, when it is its check's only job or finds no shared build it can use, for up to 3.1 minutes and starts the first part about a minute late.
 It also starts no part until the simulator's wallpaper prewarm has finished, which on the phone Macs came up to 2.0 minutes after the build ended (`docs/ios.md`, "Disposable verification").
 So a gate of 20 recorded minutes ends near 26.1 minutes there, inside its 30, and sooner on a phone Mac with two simulators.
 The phone release's dealt jobs keep these dealt limits; a job dealt nothing keeps its job's 345 minutes, 165 for setup, the ordinary pass, cleanup and evidence upload and 90 for each of two further passes, and its gate step's 90; there is no command-admission wait.

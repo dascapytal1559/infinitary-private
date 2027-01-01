@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-first-job-builds",
+      "reason": "Whichever job of a phone check runs first builds the app for the others, so no job runs close to its time limit; only how the project is checked changes."
+    }
+  ]
+}

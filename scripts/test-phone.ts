@@ -91,7 +91,7 @@ const { values } = parseArgs({ options: {
   // run exactly as listed; and whether this job leaves the package tests to the request's first job.
   plan: { type: "string" },
   "skip-package-tests": { type: "boolean", default: false },
-  // INF-6039's plan, part 1: the folder a dealt job's check shares its first job's build in (scripts/phone-build.ts);
+  // INF-6039's plan, part 1: the folder a dealt job's check shares one job's build in (scripts/phone-build.ts);
   // the gate uses that build only when it was made from this version with this Xcode, SDK and chip, and builds otherwise.
   "shared-build": { type: "string" },
   // INF-4326: one part on the Mac itself (PHONE_PARTS' `mac`), with the package build the gate's package tests made.
@@ -669,11 +669,11 @@ const everyPartOn = async (starting: Map<string, Promise<Lane>>, xcode: string) 
     hingeHelper.catch(() => {});
   }
   const products = join(root, "DerivedData", "Build", "Products");
-  // INF-6039's plan, part 1: the build this check's first job shared stands in for this job's own only when it was made
+  // INF-6039's plan, part 1: the build another job of this check shared stands in for this job's own only when it was made
   // from this very version with this Xcode, SDK and chip; anything else, and the gate builds as it always has.
   const shared = values["shared-build"]
     ? await useSharedPhoneBuild(values["shared-build"], products, await readPhoneBuildIdentity(run, xcode), run) : undefined;
-  if (shared && "plan" in shared) console.log(`Using the build this check's first job shared, of this version; not building the app here`);
+  if (shared && "plan" in shared) console.log(`Using the build this check's jobs share, of this version; not building the app here`);
   else {
     if (shared) console.log(`::notice::Not using a shared build: ${shared.refusal}. Building the app here.`);
     await run("xcodebuild", phonePackageResolveArguments(join(root, "DerivedData"), packageCache), false, undefined, undefined, packageFetch);

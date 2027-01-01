@@ -1,6 +1,7 @@
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { matchesGlob } from "node:path";
+import { join, matchesGlob } from "node:path";
 import { data, Evaluator, Lexer, Parser } from "@actions/expressions";
 import { describe, expect, it } from "vitest";
 import { importsOf } from "../scripts/affected-journeys";
@@ -16,10 +17,12 @@ import {
   smallPhoneCheck,
 } from "../scripts/affected-phone";
 import { legacyJobName } from "../scripts/ci-job-names.mjs";
+import { PHONE_BUILD_ARCHIVE, PHONE_BUILD_MANIFEST } from "../scripts/phone-build";
 import { AFFECTED_REQUEST_TITLE } from "../scripts/phone-last-pass";
 import { WHOLE_REQUEST_TITLES } from "../scripts/phone-repeat-request";
 import { PHONE_DEVICES, PHONE_PART_TIMES, PHONE_PARTS } from "../scripts/phone-test-plan";
 import { firstTry, workflowString, workflowValue } from "./helpers/releaseWorkflows";
+import { scratchDir } from "./helpers/scratchDirs";
 
 // INF-79 / INF-136: the captain requested a Mac mini lane for phone changes; since INF-2139 it
 // runs on request and in the phone release, never on a pull request.
@@ -184,11 +187,12 @@ function stepsThatRun(
 const RESULTS = "Keep native results and connection readings";
 const SAVE_PACKAGES = "Save the Swift packages from main";
 const KEEP_PASSES = "Keep the passes for a rerun of this job";
-// INF-6039's plan, part 1: a dealt request's first job builds and shares, its other jobs fetch; a call runs none of them.
+// INF-6039's plan, part 1: a dealt request's first job to run builds and shares, its later jobs fetch; a call runs none of them.
 const BUILD_ONCE = "Build the app once for this check's jobs";
 const SHARE_BUILD = "Share the build with this check's other jobs";
-const FETCH_BUILD = "Fetch the build this check's first job shared";
-const SHARED_BUILD_STEPS = [BUILD_ONCE, SHARE_BUILD, FETCH_BUILD];
+const FETCH_BUILD = "Fetch the build another job of this check shared";
+const SEE_BUILD = "See whether a shared build came";
+const SHARED_BUILD_STEPS = [FETCH_BUILD, SEE_BUILD, BUILD_ONCE, SHARE_BUILD];
 // INF-7175: only a dealt job keeps its passes' times for the joined part times, and INF-7181 their work for the joined
 // part work; a call's job keeps its own records.
 const PASS_TIMES = "Keep the passes' times and work for the joined records";
@@ -474,7 +478,8 @@ describe("the native gate on an affected request", () => {
   // and its gate at 30 (INF-6058 raised both about 2 minutes for the wait on the simulator's wallpaper prewarm, and
   // INF-6234's approved plan raised them with the job size from 14 recorded minutes to 20); a call, which runs no further pass, keeps its gate's 90 and its job's limit.
   // INF-6039's plan, part 1, and the captain's answer on its review ("Give the first job 12 more minutes, the build
-  // step's own limit"): job 1 of a check of several jobs builds and uploads before its gate, so its job keeps 46.
+  // step's own limit"): a job that builds and uploads before its gate keeps 46. INF-1646 ("a job must fit its limit with
+  // room to spare whichever one runs first"): any job of a check of several jobs may be the one that builds.
   it("caps an undealt job's gate at ninety minutes and a dealt job's gate at 30, each within its job's limit", () => {
     const limits = (matrix: Plain, strategy: Plain = { "job-total": 1 }) => {
       const contexts = { matrix, strategy };
@@ -502,7 +507,7 @@ describe("the native gate on an affected request", () => {
     for (const job of FULL_JOBS)
       expect(limits(job, { "job-total": FULL_JOBS.length })).toEqual([
         30,
-        job.key === "job-1" ? 34 + build["timeout-minutes"] : 34,
+        34 + build["timeout-minutes"],
       ]);
     // A check dealt into one job builds in its gate, so its job keeps 34.
     expect(limits({ ...FULL_JOBS[0], key: "job-1" })).toEqual([30, 34]);
@@ -984,18 +989,46 @@ describe("the phone check on request", () => {
       ),
     ).toEqual(["every", "ipad", "duo", "iphone"].map((device) => [{ device, key: device }]));
   });
-  // INF-6039's plan, part 1: only a dealt check's jobs share a build, the first job's, within their own run attempt; the
-  // gate then decides whether it may use it (tests/phone-build.test.ts). A job dealt nothing builds in its gate.
-  it("shares the first job's build with the other jobs of its own run attempt, and only in a dealt request", () => {
+  // INF-6039's plan, part 1: only a dealt check's jobs share a build, within their own run attempt; the gate then decides
+  // whether it may use it (tests/phone-build.test.ts). A job dealt nothing builds in its gate. INF-1646 ("a job must fit
+  // its limit with room to spare whichever one runs first"): GitHub starts the jobs in any order, and run 53084742786
+  // started job 6 first, which built inside its gate because only job 1 built before it.
+  it("has whichever job runs first build for the later jobs of its own run attempt, and only in a dealt request", () => {
     const steps = workflow.jobs[NATIVE_JOB].steps as (Step & { with?: Plain })[];
-    const ran = (matrix: Plain, jobs: number) =>
-      names(stepsThatRun(OFF, false, {}, BRANCH_REQUEST, {}, matrix, { "job-total": jobs })).filter(
-        (name) => SHARED_BUILD_STEPS.includes(name),
+    // What the workflow's own step answers in a folder that holds the files a download left.
+    const seen = (files: string[]): Plain => {
+      const temp = scratchDir("infinitary-phone-shared-build-");
+      mkdirSync(join(temp, "phone-build"));
+      for (const file of files) writeFileSync(join(temp, "phone-build", file), "");
+      const output = join(temp, "output");
+      execFileSync(
+        "bash",
+        ["-e", "-c", String(steps.find((step) => step.name === SEE_BUILD)?.run)],
+        {
+          env: { ...process.env, RUNNER_TEMP: temp, GITHUB_OUTPUT: output },
+        },
       );
-    const [first = {}, ...others] = FULL_JOBS;
-    expect(others.length).toBeGreaterThan(0);
-    expect(ran(first, FULL_JOBS.length)).toEqual([BUILD_ONCE, SHARE_BUILD]);
-    for (const job of others) expect(ran(job, FULL_JOBS.length)).toEqual([FETCH_BUILD]);
+      return Object.fromEntries(
+        readFileSync(output, "utf8")
+          .trim()
+          .split("\n")
+          .map((line) => line.split("=")),
+      );
+    };
+    const ran = (matrix: Plain, jobs: number, files: string[] = []) =>
+      names(
+        stepsThatRun(OFF, false, {}, BRANCH_REQUEST, { "shared-build": seen(files) }, matrix, {
+          "job-total": jobs,
+        }),
+      ).filter((name) => SHARED_BUILD_STEPS.includes(name));
+    expect(FULL_JOBS.length).toBeGreaterThan(1);
+    for (const job of FULL_JOBS) {
+      expect(ran(job, FULL_JOBS.length)).toEqual([FETCH_BUILD, SEE_BUILD, BUILD_ONCE, SHARE_BUILD]);
+      expect(ran(job, FULL_JOBS.length, [PHONE_BUILD_MANIFEST, PHONE_BUILD_ARCHIVE])).toEqual([
+        FETCH_BUILD,
+        SEE_BUILD,
+      ]);
+    }
     for (const device of ["every", "ipad", "duo", "iphone"])
       expect(ran({ device, key: device }, 1)).toEqual([]);
     // A request dealt into one job, as any request within 20 recorded minutes is, shares nothing.
