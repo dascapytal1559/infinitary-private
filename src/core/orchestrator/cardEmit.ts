@@ -3,6 +3,7 @@ import { mergeEffectOf, settleEffectOf } from "@shared/cardActionEffects";
 import { cardAnswerLines } from "@shared/cardAnswerLines";
 import { withAppDecline } from "@shared/cardDecline";
 import { NOTE_DONE_ACTION_ID } from "@shared/cardLeave";
+import { CARD_PRIORITY } from "@shared/cardOrder";
 import { MERGE_HELD_MARK } from "@shared/cardStanding";
 import {
   CARD_REPLY_MAX_CHARS,
@@ -52,9 +53,9 @@ export function choiceLane(card: Pick<Card, "id" | "taskId">): string {
   return card.id.startsWith(FIRSTMATE_CARD_PREFIX) ? FIRSTMATE_RECIPIENT : (card.taskId ?? "");
 }
 
-/** A decision (a card with actions) shows before a note; the host's own cards sit above both. */
+/** A decision (a card with actions) shows before a note; the host's own of each kind sit above it at one level. */
 function cardPriority(input: Pick<EmittedCardInput, "actions">): number {
-  return input.actions.length > 0 ? 30 : 15;
+  return input.actions.length > 0 ? CARD_PRIORITY.decision : CARD_PRIORITY.note;
 }
 
 /** A closed card the captain answered with a choice; a record from before `by` was kept counts as theirs. */
@@ -195,8 +196,8 @@ export class CardEmits {
    * A host-presented Firstmate note with its completed answer and caller's
    * durable record in the same commit. No model turn or close-out hold.
    * The stack changes only after all writers have committed successfully.
-   * `onTop` places it above every card on the stack now, where a note
-   * otherwise sorts behind every decision and every older note. The host
+   * `onTop` places it first among the Normal notes on the stack now, where
+   * it otherwise sorts behind every older one (`compareStack`). The host
    * may also present it as taking no reply, or at the width its body was
    * drawn for (the welcome: its picture is the regular card's width).
    * Every note made here is Infinitary's own (`Card.appNote`), so its
@@ -480,6 +481,7 @@ export class CardEmits {
       const changed =
         isPriorityCard(existing) !== isPriorityCard(revised) ||
         existing.highCard !== revised.highCard ||
+        existing.frontCard !== revised.frontCard ||
         existing.title !== revised.title ||
         existing.body !== revised.body ||
         JSON.stringify(existing.actions) !== JSON.stringify(revised.actions) ||
@@ -829,7 +831,9 @@ export function buildEmittedCard(
       ? { priorityCard: true as const }
       : input.high
         ? { highCard: true as const }
-        : {}),
+        : input.front
+          ? { frontCard: true as const }
+          : {}),
     title: input.title,
     meta: context.meta,
     ...(context.model ? { model: context.model } : {}),

@@ -241,7 +241,7 @@ c410730c97	knowledge-in-settings,settings-on-a-card	fix(settings): scroll the Se
 28aa0ab6f6	view-on-your-own-runbooks	test(runbooks): name why the View journey writes its own runbook
 3c3e8b101b	settings-on-a-card	fix(settings): keep the Settings card's tab column still while a section scrolls
 6fd5842a50	finders-hidden-file-leaves-a-runbook-on	fix(runbooks): keep a runbook on when Finder leaves .DS_Store in its folder
-ffc24dd299	a-secret-approval-reaches-every-phone-at-once,card-pushes-straight-from-the-computer-to-the-forks-phone	feat(phone): push a secret approval to the fork's iPhone when it arrives
+ffc24dd299	withdrawn,card-pushes-straight-from-the-computer-to-the-forks-phone	feat(phone): push a secret approval to the fork's iPhone when it arrives
 954cf809aa	the-changed-files-check-and-the-test-choosers-measured-from-the-local-main	fix(checks): measure check:changed from the local main when changes land there
 09bb9ef8d0	line-counts-for-local-only-work	fix(cards): count local-only work from the branch it merges into
 873852d4a2	crew-commands-that-would-log-you-out-or-ask-for-your-password	fix(crew): refuse launchctl and sfltool calls that would log the person out or ask for their password
@@ -554,3 +554,5 @@ b35bb0013e	update-the-programs-the-crew-runs	chore(fork): bundle the phone card 
 47bc76620e	call-sound	fix(settings): move the call sound switch only once the change is confirmed
 d68a05f494	call-sound	fix(calls): fit the kept sound to the newest synced main
 005c886093	call-sound	fix(settings): show the call sound switch at the press
+e859a46973	choose-which-cards-notify,one-level-on-every-card,card-pushes-straight-from-the-computer-to-the-forks-phone,withdrawn	feat(phone): send High cards to the iPhone as ordinary notifications
+8095855706	this-list,checks-by-day,upstream-sync-runbook,withdrawn	docs(fork): give every fork feature an id and correct FORK.md

@@ -224,7 +224,7 @@ export class CardService {
       now: host.now,
       tasks: host.tasks,
       cardStore: host.cardStore,
-      // The same card, back on top: its answer was only put off, so what the
+      // The same card, first among its kind and level: its answer was only put off, so what the
       // captain left on it comes back too, into the opening `put` just made.
       // The captain asked for its return, so Infinitary's own note comes back
       // without its mark and notifies like any card (#656).
@@ -1516,9 +1516,9 @@ export class CardService {
   }
 
   /**
-   * A priority one past the highest on the stack now, so a card given it is
-   * the stack's top after any priority card (`compareStack`). Saved with the
-   * card, so it is still the top after a restart.
+   * A priority past the highest on the stack now, so a card given it leads
+   * the cards of its kind and level (`compareStack`). Saved with the card, so
+   * it still does after a restart.
    */
   private topPriority(floor: number): number {
     let top = floor - 1;

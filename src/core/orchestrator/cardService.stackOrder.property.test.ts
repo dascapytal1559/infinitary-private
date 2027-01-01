@@ -4,19 +4,23 @@ import { setup } from "../../../tests/helpers/cardServiceHarness";
 import { seedTask } from "../tasks/seedTask";
 
 // The captain's ask (INF-11095): "within each card priority group we order by
-// task priority (important first)", as the approved plan writes its rules for
-// the stack the core sends:
-// 1. A card is never ahead of a card with a higher card priority.
-// 2. Inside one card priority group, a card is never ahead of a card about a
+// task priority (important first)", under the kinds and levels that now group
+// the stack the core sends (docs/card-threads.md):
+// 1. A note is never ahead of a decision. No card here is a Disaster, which
+//    goes first whatever its kind.
+// 2. Inside one kind, a card is never ahead of one with a more pressing level;
+//    here that is High, a decision about a task ranked urgent or high.
+// 3. Inside one level, a card is never ahead of a card with a higher card priority.
+// 4. Inside one card priority group, a card is never ahead of a card about a
 //    more urgent task.
-// 3. Cards with the same card priority and task rank go oldest first.
+// 5. Cards with the same card priority and task rank go oldest first.
 // Each case builds a stack on the real card service and task record - crew
 // notes and questions on tasks, the app's own cards with no task, a card on a
 // task the record does not know, a reviewer's finding card and first mate
 // decisions naming tasks - then changes task priorities one at a time, and
 // checks the rules on the snapshot and on the last push after every change.
 // Each card's expected task rank is worked out from the case's own tasks,
-// never read from the code. The fourth rule, that a reorder never changes the
+// never read from the code. A last rule, that a reorder never changes the
 // shown card, is the window's (`stackReorder.bounded.test.ts`).
 
 const CASES = 60;
@@ -47,23 +51,33 @@ const question = (title: string) => ({
 const note = (title: string) => ({ title, body: `<p>${title}</p>`, actions: [] });
 
 type Expected = (card: Card) => number;
+const decides = (card: Card): boolean => card.actions.length > 0;
 
-/** Every pair in the order holds the three rules; the message names the pair that breaks one. */
+/** Every pair in the order holds the five rules; the message names the pair that breaks one. */
 function brokenRule(order: readonly Card[], rank: Expected): string | undefined {
   for (let i = 0; i < order.length; i++)
     for (let j = i + 1; j < order.length; j++) {
       const a = order[i] as Card;
       const b = order[j] as Card;
-      if (b.priority > a.priority) return `1: ${a.title} is ahead of higher ${b.title}`;
+      if (decides(b) !== decides(a)) {
+        if (decides(b)) return `1: the note ${a.title} is ahead of the decision ${b.title}`;
+        continue;
+      }
+      const high = (card: Card) => decides(card) && rank(card) <= 1;
+      if (high(b) !== high(a)) {
+        if (high(b)) return `2: ${a.title} is ahead of High ${b.title}`;
+        continue;
+      }
+      if (b.priority > a.priority) return `3: ${a.title} is ahead of higher ${b.title}`;
       if (b.priority < a.priority) continue;
-      if (rank(b) < rank(a)) return `2: ${a.title} is ahead of more urgent ${b.title}`;
+      if (rank(b) < rank(a)) return `4: ${a.title} is ahead of more urgent ${b.title}`;
       if (rank(b) === rank(a) && b.createdAt < a.createdAt)
-        return `3: ${a.title} is ahead of older ${b.title}`;
+        return `5: ${a.title} is ahead of older ${b.title}`;
     }
   return undefined;
 }
 
-describe("the stack's order by card priority, task rank and age (INF-11095)", () => {
+describe("the stack's order by kind, level, card priority, task rank and age (INF-11095)", () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -71,7 +85,7 @@ describe("the stack's order by card priority, task rank and age (INF-11095)", ()
     vi.useRealTimers();
   });
 
-  it(`holds its three rules on ${CASES} seeded stacks through ${CHANGES} priority changes each`, () => {
+  it(`holds its five rules on ${CASES} seeded stacks through ${CHANGES} priority changes each`, () => {
     const next = random(SEED);
     const pick = <T>(items: readonly T[]): T => items[Math.floor(next() * items.length)] as T;
     for (let run = 0; run < CASES; run++) {

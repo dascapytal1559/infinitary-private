@@ -33,6 +33,7 @@
   "uiCardKindNote": "ملاحظة",
   "uiCardKindTask": "مهمة",
   "uiCardLeaveDoNotDisturb": "الخروج من عدم الإزعاج",
+  "uiCardLevelDisaster": "كارثة",
   "uiCardListAside": {
     "plural": "count",
     "zero": "{count} موضوعة جانبًا",

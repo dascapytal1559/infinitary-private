@@ -7,12 +7,18 @@ import {
 import { useRestLabel } from "./restLabel";
 
 const CHEVRONS = {
+  disaster: ["M4 6.5 8 2.5 12 6.5", "M4 10.5 8 6.5 12 10.5", "M4 14.5 8 10.5 12 14.5"],
   urgent: ["M4 8.5 8 4.5 12 8.5", "M4 12.5 8 8.5 12 12.5"],
   high: ["M4 10 8 6 12 10"],
   low: ["M4 6 8 10 12 6"],
 } as const;
 
-const COLORS = { urgent: "var(--warn)", high: "var(--fg-2)", low: "var(--fg-3)" } as const;
+const COLORS = {
+  disaster: "var(--danger)",
+  urgent: "var(--warn)",
+  high: "var(--fg-2)",
+  low: "var(--fg-3)",
+} as const;
 
 /**
  * A task's priority at a glance (design skill TaskPriorityMark): a 12 px
@@ -51,8 +57,8 @@ export function TaskPriorityMark({
 
 /**
  * A card's level beside its kind chip, in the same chevrons (design skill
- * ResponseCard, "The level"): two up for Urgent, one up for High, nothing for
- * Normal. Its word is its accessible name and shows on rest. A card's head is
+ * ResponseCard, "The level"): three up for a Disaster, two for Urgent, one for
+ * High, nothing for Normal. Its word is its accessible name and shows on rest. A card's head is
  * no control, so there `focusable` makes it a Tab stop as above.
  */
 export function CardLevelMark({
@@ -96,7 +102,7 @@ export function TaskPriorityGlyph({ level }: { level: TaskPriorityLevel }) {
   );
 }
 
-function Chevrons({ level }: { level: TaskPriorityLevel }) {
+function Chevrons({ level }: { level: keyof typeof CHEVRONS }) {
   return (
     <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
       {CHEVRONS[level].map((d) => (

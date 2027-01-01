@@ -348,13 +348,14 @@ public struct PhoneTaskList: Sendable {
 
     /// The level a task's priority mark draws (the Mac's `taskPriorityMarkOf`): urgent, high or low, on open and
     /// active work only; normal (2), any other number and closed work draw nothing. A row from an older Mac without a
-    /// priority draws none.
+    /// priority draws none. A card's level (`PhoneCard.level`) draws as they do and adds `disaster`, which no task has.
     public enum Priority: String, Sendable {
-        case urgent, high, low
+        case disaster, urgent, high, low
 
         /// Its word: the mark's spoken label and the record's Priority value.
         public var word: String {
             switch self {
+            case .disaster: PhoneMessages.`uiCardLevelDisaster`()
             case .urgent: PhoneMessages.`uiTaskPriorityUrgent`()
             case .high: PhoneMessages.`uiTaskPriorityHigh`()
             case .low: PhoneMessages.`uiTaskPriorityLow`()

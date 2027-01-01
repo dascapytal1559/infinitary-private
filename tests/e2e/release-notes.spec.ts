@@ -22,8 +22,8 @@ import { setThemeViaSettings } from "./theme";
 
 /**
  * The startup release note (docs/release-notes.md "The startup note"),
- * offline, in the built app: after an upgrade one ordinary note is on top of
- * the card stack, listing exactly what is new since the version last opened;
+ * offline, in the built app: after an upgrade one ordinary note joins the
+ * card stack behind any decision, listing exactly what is new since the version last opened;
  * a restart brings back the same note, and a closed one never returns; the
  * lead highlight shows its hero picture in the reader's theme. The app is
  * unpackaged, so the catalog comes from INFINITARY_RELEASE_NOTES_DIR and the
@@ -144,7 +144,7 @@ function tracking(userDataDir: string) {
 const stack = (page: Page) =>
   page.evaluate(() => window.infinitary.cards.list()) as Promise<Card[]>;
 
-test("an upgrade puts one release note on top of the stack, a restart keeps it, and a closed one stays closed", async () => {
+test("an upgrade puts one release note on the stack behind an open decision, a restart keeps it, and a closed one stays closed", async () => {
   const userDataDir = scratchDir("infinitary-release-notes-");
   const env = { INFINITARY_RELEASE_NOTES_DIR: notesDir() };
   const projectQuestion = "Which project first?";
@@ -176,23 +176,27 @@ test("an upgrade puts one release note on top of the stack, a restart keeps it, 
   db.close();
 
   let noteId = "";
-  await test.step("the upgrade: the note is the top card, shown first, above the open decision", async () => {
+  await test.step("the upgrade: the open decision is shown first, and the note is the next card", async () => {
     const launched = await launchApp({ userDataDir, withMockProvider: true, env });
     try {
       const cards = await stack(launched.page);
-      const [top, below] = cards;
+      const [first, note] = cards;
       expect(cards).toHaveLength(2);
-      expect(top).toMatchObject({ author: "firstmate", actions: [] });
-      expect(below?.id).toBe("card-fm-open-decision");
-      noteId = top?.id ?? "";
-      await expect(shownCard(launched.page, top?.title ?? "")).toBeVisible();
+      expect(first?.id).toBe("card-fm-open-decision");
+      expect(note).toMatchObject({ author: "firstmate", actions: [] });
+      noteId = note?.id ?? "";
+      await expect(shownCard(launched.page, projectQuestion)).toBeVisible();
       await expect(pagerAt(launched.page, 1, 2)).toBeVisible();
-      const body = cardBody(launched.page, top?.title ?? "");
+      await showCard(launched.page, note?.title ?? "");
+      await expect(pagerAt(launched.page, 2, 2)).toBeVisible();
+      const body = cardBody(launched.page, note?.title ?? "");
       for (const id of NEW_SINCE_EARLIER)
         await expect(body.getByText(titleOf(id), { exact: true }).first()).toBeAttached();
       await expect(body.getByText(titleOf("already-had"))).toHaveCount(0);
       await expect(body.getByRole("region", { name: "Highlights" })).toBeVisible();
-      await launched.page.screenshot({ path: test.info().outputPath("release-note-on-top.png") });
+      await launched.page.screenshot({
+        path: test.info().outputPath("release-note-behind-a-decision.png"),
+      });
     } finally {
       await launched.close();
     }
@@ -208,11 +212,11 @@ test("an upgrade puts one release note on top of the stack, a restart keeps it, 
     );
   });
 
-  await test.step("a restart: the same note, still on top, and no second one", async () => {
+  await test.step("a restart: the same note in the same place, and no second one", async () => {
     const launched = await launchApp({ userDataDir, withMockProvider: true, env });
     try {
       const cards = await stack(launched.page);
-      expect(cards.map((card) => card.id)).toEqual([noteId, "card-fm-open-decision"]);
+      expect(cards.map((card) => card.id)).toEqual(["card-fm-open-decision", noteId]);
       // INF-1879: minus preserves a decision. Explicitly answer this fixture's
       // unrelated question; putting away the release note must still persist.
       await showCard(launched.page, projectQuestion);
@@ -316,7 +320,7 @@ test("a first installation that needs no setup shows no note and records its ver
   expect(saved.deliveries).toEqual({});
 });
 
-test("a profile whose earlier version kept no record gets every change written for it once, on top", async () => {
+test("a profile whose earlier version kept no record gets every change written for it once", async () => {
   const userDataDir = scratchDir("infinitary-release-notes-unrecorded-");
   const env = { INFINITARY_RELEASE_NOTES_DIR: notesDir() };
   // What 0.1.28-alpha.23 left on its first launch after a version with no

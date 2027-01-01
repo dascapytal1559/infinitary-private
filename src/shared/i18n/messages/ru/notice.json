@@ -1,6 +1,6 @@
 {
   "noticeAskInProject": "{ask}\u2003{project}",
-  "noticePriority": "Срочно",
+  "noticePriority": "Катастрофа",
   "noticeReadyToMerge": "Готово к слиянию",
   "noticeReply": "Ответ"
 }

@@ -444,7 +444,7 @@ describe("CardService", () => {
     expect(restored.find((card) => card.id === authored)).not.toHaveProperty("appNote");
   });
 
-  it("places a recorded note on top of the stack when asked, above every card already there, across a restart", () => {
+  it("places a recorded note first among the Normal notes when asked, behind every decision, across a restart", () => {
     let clock = 1000;
     const { make } = setup(openInMemoryDatabase(), () => (clock += 1));
     const cards = make();
@@ -467,15 +467,22 @@ describe("CardService", () => {
       onTop: true,
     });
     expect(order()).toEqual([
-      "Second on top",
-      "First on top",
       "Host attention",
       "A decision",
+      "Second on top",
+      "First on top",
       "Plain note",
     ]);
     // Placement is where it goes now: a card arriving later sorts as it always does.
     cards.addFirstmateCard({ ...decision, title: "A later decision" });
-    expect(order().slice(0, 2)).toEqual(["Second on top", "First on top"]);
+    expect(order()).toEqual([
+      "Host attention",
+      "A decision",
+      "A later decision",
+      "Second on top",
+      "First on top",
+      "Plain note",
+    ]);
     expect(
       make()
         .snapshot()

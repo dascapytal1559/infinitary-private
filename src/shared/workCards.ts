@@ -46,8 +46,10 @@ export const placedCardSchema = z.object({
   sinceSeen: z.string().optional(), // what changed since the captain last saw a merge card for it
   width: z.enum(["wide", "full"]).optional(),
   holdsPlace: z.boolean().optional(),
-  /** Its author marked it High (`card-level.md`); an older home drops it. */
+  /** Its author marked it Urgent, under the name `Card.highCard` keeps (`card-level.md`); an older home drops it. */
   high: z.boolean().optional(),
+  /** Its author marked it High (`card-level-front.md`); an older home drops it. */
+  front: z.boolean().optional(),
   reply: z.string().optional(),
   /** Its reply is a progress note (major 15); an older home drops it. */
   interim: z.boolean().optional(),

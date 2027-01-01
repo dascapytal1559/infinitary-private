@@ -1,6 +1,7 @@
 import { appDeclineOf, withAppDecline } from "@shared/cardDecline";
 import { withFollows } from "@shared/cardFollows";
 import { ANSWER_DONE_LABEL, cardCornerOf, heldAnswerDone, noteDoneOf } from "@shared/cardLeave";
+import { wireCardLevel } from "@shared/cardLevel";
 import {
   type Card,
   type CardAsked,
@@ -95,7 +96,7 @@ export class CardStageView {
         ...shown,
         ...(about ? { asked: about } : {}),
         ...cardHostMarks(this.host.tasks, shown),
-        ...(level === "normal" ? {} : { level }),
+        ...wireCardLevel(level),
         ...(theirs ? { theirs } : {}),
         ...(newVersions ? { newVersions } : {}),
       };

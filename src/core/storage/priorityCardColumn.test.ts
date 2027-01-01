@@ -21,35 +21,39 @@ const earlier: Card = {
   holdsPlace: true,
 };
 
-// The captain's plan for one level on every card: an author's High mark is kept with the card, in the same column.
+// The captain's alert policy names four levels: an author's Urgent or High mark is kept with the card, in the
+// Disaster mark's column.
 describe("a card's mark", () => {
   it("comes back from the record as it was saved, each mark alone", () => {
     const dir = scratchDir("infinitary-card-marks-");
     const db = openDatabase(dir);
     const { holdsPlace: _held, ...plain } = { ...earlier, priority: 15 };
     const saved = new CardStore(db);
-    saved.upsert({ ...plain, id: "card-high", highCard: true });
-    saved.upsert({ ...plain, id: "card-urgent", priorityCard: true });
+    saved.upsert({ ...plain, id: "card-disaster", priorityCard: true });
+    saved.upsert({ ...plain, id: "card-high", frontCard: true });
+    saved.upsert({ ...plain, id: "card-urgent", highCard: true });
     saved.upsert({ ...plain, id: "card-plain" });
-    // A build from before the High mark reads the column's 1 alone as Urgent and any other number as
-    // no mark (docs/saved-data/high-card.md), so a High card must never be saved as 1.
+    // An older build reads 1 as its top mark, 2 as its second and any other number as no mark
+    // (docs/saved-data/high-card.md), so each mark keeps its number and High takes a new one.
     expect(db.prepare("SELECT id, priority_card AS mark FROM cards ORDER BY id").all()).toEqual([
-      { id: "card-high", mark: 2 },
+      { id: "card-disaster", mark: 1 },
+      { id: "card-high", mark: 3 },
       { id: "card-plain", mark: null },
-      { id: "card-urgent", mark: 1 },
+      { id: "card-urgent", mark: 2 },
     ]);
     db.close();
     const reopened = openDatabase(dir);
     try {
       const store = new CardStore(reopened);
-      const marks = ["card-high", "card-urgent", "card-plain"].map((id) => {
+      const marks = ["card-disaster", "card-urgent", "card-high", "card-plain"].map((id) => {
         const card = store.get(id);
-        return [card?.highCard, card?.priorityCard];
+        return [card?.priorityCard, card?.highCard, card?.frontCard];
       });
       expect(marks).toEqual([
-        [true, undefined],
-        [undefined, true],
-        [undefined, undefined],
+        [true, undefined, undefined],
+        [undefined, true, undefined],
+        [undefined, undefined, true],
+        [undefined, undefined, undefined],
       ]);
     } finally {
       reopened.close();

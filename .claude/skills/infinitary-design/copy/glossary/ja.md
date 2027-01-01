@@ -107,6 +107,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Dictation | 音声入力 | macOS Japanese names the feature 音声入力. |
 | dictation key | 音声入力のキー | The key pressed or held to talk; on a call a tap mutes or unmutes. |
 | direction (a standing direction) | 方針 | Kept apart from 指示, which is the Instruction kind. |
+| Disaster card | 重大障害のカード | The card the first mate puts first; only it plays a sound. |
 | discard | 破棄 | Standard for dropping unsaved work. |
 | Done / Got it | 完了 / 了解 | Note card buttons, quoted as 「完了」 and 「了解」 in sentences. |
 | draft (pull request) | ドラフト | GitHub's Japanese interface word. |
@@ -338,7 +339,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | top bar | 上部のバー | The bar across the top of the window. |
 | turn (one answer a model serves) | ターン | 「このターンを担当」. |
 | unsafe data reader | 安全でないデータの読み手 | A crewmate that reads words anyone can write. |
-| urgent card | 緊急カード | The card the first mate puts first; only it plays a sound. |
+| urgent card | 緊急カード | A card that notifies the person with no sound, below a Disaster card. |
 | Usage | 使用量 | Settings section name. |
 | Use on (an account's setting) | 使用先 | Which projects an account may serve; すべてのプロジェクト or 選んだプロジェクト. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | 「Use this client for an AI-powered agent」 | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |

@@ -199,11 +199,17 @@ public struct PhoneCard: Decodable, Identifiable, Sendable, Equatable {
     /// INF-2714: the first mate's own answer, whose head says first mate and names no task, as the Mac's `firstmateOwnCard`.
     public var isFirstmateOwn: Bool { author == "firstmate" && meta == "firstmate" }
     /// The card's level where it is above Normal, as the Mac's `cardLevel`: the computer's own word, or from a computer
-    /// that sends none its urgent mark alone. A past or ended card waits on nobody, so it has none.
+    /// that sends none the first mate's top mark alone. The words keep their names from before there were four levels:
+    /// "urgent" is a Disaster, "high" Urgent and "front" High. A past or ended card waits on nobody, so it has none.
     public var level: PhoneTaskList.Priority? {
         guard !isPast, value["ended"] == .null else { return nil }
-        if value["priorityCard"].flag || value["level"].text == "urgent" { return .urgent }
-        return value["level"].text == "high" ? .high : nil
+        if value["priorityCard"].flag { return .disaster }
+        switch value["level"].text {
+        case "urgent": return .disaster
+        case "high": return .urgent
+        case "front": return .high
+        default: return nil
+        }
     }
     public var reviewTaskId: String? { value["reviewTaskId"].text }
     public var taskID: String? { value["taskId"].text }

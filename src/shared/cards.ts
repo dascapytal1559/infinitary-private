@@ -591,26 +591,6 @@ export function isPriorityCard(card: Pick<Card, "priorityCard">): boolean {
   return card.priorityCard === true;
 }
 
-/**
- * The stack's order, which the core snapshot owns: a priority card first,
- * then card priority, a High card ahead of a Normal one inside it, the
- * passed-in task rank of the work a card asks about (0 first), then oldest.
- */
-export function compareStack<C extends Pick<Card, "priorityCard" | "priority" | "createdAt">>(
-  a: C,
-  b: C,
-  rank: (card: C) => number = () => 0,
-  high: (card: C) => boolean = () => false,
-): number {
-  return (
-    Number(isPriorityCard(b)) - Number(isPriorityCard(a)) ||
-    b.priority - a.priority ||
-    Number(high(b)) - Number(high(a)) ||
-    rank(a) - rank(b) ||
-    a.createdAt - b.createdAt
-  );
-}
-
 export const cardActionSourceSchema = z.enum(["chrome", "frame"]);
 export type CardActionSource = z.infer<typeof cardActionSourceSchema>;
 
@@ -726,21 +706,28 @@ export const cardSchema = z.strictObject({
   /** Host-validated independent review of this card’s task (INF-63). */
   reviewTaskId: z.string().optional(),
   author: cardAuthorSchema,
-  /** Higher shows first in the stack; the task rank orders one priority (`compareStack`). */
+  /** Higher shows first among cards of one kind and level; the task rank orders one priority (`compareStack`). */
   priority: z.number(),
   /**
-   * The first mate marked the card urgent (`emit_card`'s `priority`;
-   * `cards.priority_card`): it sits ahead of every card without it whatever
-   * their `priority`, carries the Urgent chevrons,
+   * The first mate marked the card a Disaster (`emit_card`'s `priority`;
+   * `cards.priority_card` 1): it sits ahead of every card without it whatever
+   * their `priority`, carries the Disaster chevrons,
    * sounds on the Mac and pushes to phones at once. Absent on every other card.
    */
   priorityCard: z.literal(true).optional(),
   /**
-   * Its author marked the card High (`emit_card`'s `high`;
-   * `cards.priority_card`): one reason of several for `level`, which is what a
-   * view reads. Absent on a card marked urgent and on every other.
+   * Its author marked the card Urgent (`emit_card`'s `urgent`;
+   * `cards.priority_card` 2), under the name it had while Urgent was called
+   * High, which older views read: one reason of several for `level`, which is
+   * what a view reads. Absent on a Disaster and on every other.
    */
   highCard: z.literal(true).optional(),
+  /**
+   * Its author marked the card High (`emit_card`'s `high`;
+   * `cards.priority_card` 3): one reason of several for `level`. Absent on a
+   * card with a higher mark and on every other.
+   */
+  frontCard: z.literal(true).optional(),
   title: z.string(),
   meta: z.string(),
   /**
@@ -980,9 +967,11 @@ export const cardSchema = z.strictObject({
    * How urgent the card is (`cardLevelOf`), drawn as chevrons beside its
    * badge; absent on a Normal card. Host-computed on the stage's snapshot
    * from the card, its task's rank and the app's table, never stored on the
-   * row and never an author's (`highCard` is).
+   * row and never an author's (`highCard` and `frontCard` are). Its values keep
+   * the names older views know: "urgent" is a Disaster, "high" Urgent and
+   * "front" High, so read it through `cardLevel` alone.
    */
-  level: z.enum(["urgent", "high"]).optional(),
+  level: z.enum(["urgent", "high", "front"]).optional(),
   /**
    * The shared panels and runbooks this card's own finished work changed since
    * they were last shared (docs/listing-share.md, "Offered when a change is

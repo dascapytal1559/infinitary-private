@@ -103,6 +103,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | Diagnostics (Settings → Sharing) | 診斷 | |
 | dictation / dictation key | 聽寫 / 聽寫鍵 | The key pressed or held to talk; on a call a tap mutes or unmutes. |
 | direction (a standing direction) | 指引 | Kept apart from 指示, which is the Instruction kind. |
+| Disaster card | 災難卡片 | The card the first mate puts first; only it plays a sound. |
 | discard | 捨棄 | Standard in Taiwan software. |
 | Done / Got it | 完成 / 知道了 | The note's two buttons. |
 | drop (a task) | 放棄 | Kept apart from 捨棄 so both words stay distinct. |
@@ -350,7 +351,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | top bar | 頂端列 | The bar across the top of the window. |
 | turn (one answer a model serves) | 一輪 | 「處理這一輪」. |
 | unsafe data reader | 不安全資料讀取者 | A crewmate that reads words anyone can write. |
-| urgent card | 緊急卡片 | The card the first mate puts first; only it plays a sound. |
+| urgent card | 緊急卡片 | A card that notifies the person with no sound, below a Disaster card. |
 | Usage | 用量 | Standard. |
 | usage record (on the Usage page) | 紀錄 | Counter 筆, as in 12 筆紀錄. |
 | Use on (an account's setting) | 用於 | Which projects an account may serve; 所有專案 or 選定的專案. |

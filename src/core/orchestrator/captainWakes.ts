@@ -90,9 +90,9 @@ function renderPutOffBack(
   const moment = putOffMomentWords(facts.moment, timeZone);
   if (facts.to === "firstmate")
     // i18n-exempt: a wake served to the card's author, never shown to a person
-    return `[fm-op] Your card ${card}, which the captain put off, comes back now: ${moment}. It reaches them on top of the stack when this turn ends. First bring its facts up to date with ${seatTool("emit_card")} under the same id, or leave it as it is.`;
+    return `[fm-op] Your card ${card}, which the captain put off, comes back now: ${moment}. It reaches them when this turn ends. First bring its facts up to date with ${seatTool("emit_card")} under the same id, or leave it as it is.`;
   // i18n-exempt: a wake served to the card's author, never shown to a person
-  return `Your card ${card}, which the captain put off, comes back now: ${moment}. It reaches them on top of the stack when your turn ends. First bring its facts up to date with ${appTool("emit_card")} under the same id, or leave it as it is.`;
+  return `Your card ${card}, which the captain put off, comes back now: ${moment}. It reaches them when your turn ends. First bring its facts up to date with ${appTool("emit_card")} under the same id, or leave it as it is.`;
 }
 
 export type CaptainFacts =

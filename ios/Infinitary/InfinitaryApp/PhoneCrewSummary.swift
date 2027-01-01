@@ -604,14 +604,19 @@ struct PhoneTaskMark: View {
     }
 }
 
-/// TaskPriorityMark: a task's priority, or a card's level beside its kind, as a 12-point chevron in the desktop's 16-unit box - two up for urgent in warning,
-/// one up for high in secondary, one down for low in muted. Its word is its spoken label; a row that names the priority
+/// TaskPriorityMark: a task's priority, or a card's level beside its kind, as a 12-point chevron in the desktop's 16-unit box - three up
+/// for a card's Disaster in danger, two up for urgent in warning, one up for high in secondary, one down for low in muted. Its word is its spoken label; a row that names the priority
 /// in its own label hides it.
 struct PhoneTaskPriorityMark: View {
     let level: PhoneTaskList.Priority
 
     var body: some View {
-        let color: Color = level == .urgent ? PhoneTheme.warning : level == .high ? PhoneTheme.secondary : PhoneTheme.muted
+        let color: Color = switch level {
+        case .disaster: PhoneTheme.danger
+        case .urgent: PhoneTheme.warning
+        case .high: PhoneTheme.secondary
+        case .low: PhoneTheme.muted
+        }
         Canvas { context, _ in
             context.scaleBy(x: 0.75, y: 0.75)
             func chevron(_ y: CGFloat, up: Bool) -> Path {
@@ -622,6 +627,8 @@ struct PhoneTaskPriorityMark: View {
             }
             let round = StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round)
             switch level {
+            case .disaster:
+                for y in [2.5, 6.5, 10.5] { context.stroke(chevron(y, up: true), with: .color(color), style: round) }
             case .urgent:
                 context.stroke(chevron(4.5, up: true), with: .color(color), style: round)
                 context.stroke(chevron(8.5, up: true), with: .color(color), style: round)

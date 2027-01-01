@@ -1,16 +1,18 @@
+import { cardLevelOf, wireCardLevel } from "@shared/cardLevel";
 import type { Card } from "@shared/cards";
 import { describe, expect, it } from "vitest";
+import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { startHomeNotifier } from "./homeNotifier";
 import type { HostNotifications } from "./host";
 import { hostCard } from "./orchestrator/hostCards";
 import { ask, fixture, scriptFolder } from "./secrets/settingsTestKit";
-import { openInMemoryDatabase } from "./storage/db";
+import { openDatabase, openInMemoryDatabase } from "./storage/db";
 import { SettingsStore } from "./storage/settingsStore";
 
 /**
- * The captain's ask, with their later plan for one level on every card: a
- * computer notifies for Urgent and High cards, for every card or for none, as
- * Settings chooses, and only an Urgent one plays a sound.
+ * The captain's ask, with their alert policy's levels: a computer notifies for
+ * Disaster and Urgent cards, for every card or for none, as Settings chooses,
+ * and only a Disaster plays a sound.
  */
 describe("which cards this computer notifies for", () => {
   const decision: Card = {
@@ -99,11 +101,11 @@ describe("which cards this computer notifies for", () => {
     };
   }
 
-  it("posts an Urgent card with sound and no Normal one until the person chooses", () => {
+  it("posts a Disaster with sound and no Normal card until the person chooses", () => {
     expect(computer().day()).toEqual([["incident", true]]);
   });
 
-  it("posts every card and answered reply for Every card, with sound for the Urgent card alone", () => {
+  it("posts every card and answered reply for Every card, with sound for the Disaster alone", () => {
     const { settings, day } = computer();
     settings.setNotifications(true, "every");
     expect(day()).toEqual([
@@ -114,31 +116,34 @@ describe("which cards this computer notifies for", () => {
     ]);
   });
 
-  // The captain's plan for one level on every card: Urgent with sound, High without, Normal none.
-  it("posts a High card without sound under Urgent and High cards, and a Normal one never", () => {
+  // The captain's alert policy: a Disaster with sound, Urgent without, High and Normal none.
+  it("posts an Urgent card without sound under Disaster and Urgent cards, and a High or Normal one never", () => {
     const { settings, notifier, posted } = computer();
-    const high: Card = { ...decision, id: "search", level: "high" };
-    const urgent: Card = { ...incident, level: "urgent" };
+    const high: Card = { ...decision, id: "launch", level: "front" };
+    const urgent: Card = { ...decision, id: "search", level: "high" };
+    const disaster: Card = { ...incident, level: "urgent" };
     const arrive = () => {
       posted.length = 0;
       notifier.observe([]);
-      notifier.observe([decision, high, urgent]);
+      notifier.observe([decision, high, urgent, disaster]);
       return [...posted];
     };
     expect(arrive()).toEqual([
       ["search", false],
       ["incident", true],
     ]);
-    // The task behind the shown card goes up to High, so its card does too.
+    // The task behind the shown card goes up, so its card turns High, which is no news. Urgent is.
     posted.length = 0;
-    notifier.observe([{ ...decision, level: "high" }, high, urgent]);
+    notifier.observe([{ ...decision, level: "front" }, high, urgent, disaster]);
+    expect(posted).toEqual([]);
+    notifier.observe([{ ...decision, level: "high" }, high, urgent, disaster]);
     expect(posted).toEqual([["decision", false]]);
     settings.setNotifications(false);
     expect(arrive()).toEqual([]);
   });
 
   // The same plan: a card that ended is Normal, whatever mark its author had put on it.
-  it("posts an ended card that was Urgent under Every card alone, without sound", () => {
+  it("posts an ended card that was a Disaster under Every card alone, without sound", () => {
     const { settings, notifier, posted } = computer();
     const ended: Card = {
       ...incident,
@@ -155,6 +160,9 @@ describe("which cards this computer notifies for", () => {
     expect(arrive()).toEqual([["incident", false]]);
   });
 
+  /** A card with the level the home stamps on it, its task being a Normal one. */
+  const onStage = (card: Card): Card => ({ ...card, ...wireCardLevel(cardLevelOf(card, 2)) });
+
   /** A real secret use's approval card, as the app raises it while a crewmate waits on it. */
   async function approvalCard(): Promise<Card> {
     const secrets = fixture();
@@ -163,12 +171,11 @@ describe("which cards this computer notifies for", () => {
     await ask(secrets, script, "task-dns", "the signed build", ["/bin/sh", script.script]);
     const [raised] = secrets.up();
     if (!raised) throw new Error("The use raised no approval card.");
-    return { ...hostCard(raised), createdAt: 1_797_528_162_254 };
+    return onStage({ ...hostCard(raised), createdAt: 1_797_528_162_254 });
   }
 
-  // A review after a sync found the computer quiet for a secret approval under
-  // its narrower choice, while the phone is pushed one at once (docs/phone-push.md).
-  it("posts a secret approval without sound under Urgent and High cards and under Every card, and nothing when off", async () => {
+  // The captain's alert policy takes the app's permissions out of what notifies.
+  it("posts a secret approval under Every card alone, without sound, and nothing when off", async () => {
     const approval = await approvalCard();
     const { settings, notifier, posted } = computer();
     const arrives = () => {
@@ -177,7 +184,7 @@ describe("which cards this computer notifies for", () => {
       notifier.observe([approval]);
       return [...posted];
     };
-    expect(arrives()).toEqual([[approval.id, false]]);
+    expect(arrives()).toEqual([]);
     settings.setNotifications(true, "every");
     expect(arrives()).toEqual([[approval.id, false]]);
     settings.setNotifications(false);
@@ -185,22 +192,34 @@ describe("which cards this computer notifies for", () => {
   });
 
   // The task's goal: "A paired browser is notified only for the cards the captain's which-cards-notify choice covers."
-  it("sends a paired browser the cards the choice covers, a card that rises into it included", () => {
-    const { settings, notifier, sent } = computer();
-    const high: Card = { ...decision, id: "search", level: "high" };
+  it("sends a paired browser the cards the choice covers, a card that rises into it included", async () => {
+    const approval = await approvalCard();
+    const stall = onStage({
+      ...decision,
+      id: "card-stall-t1",
+      author: "host",
+      actions: [{ id: "restart", label: "Start it again", default: true }],
+    });
+    const { settings, notifier, posted, sent } = computer();
+    const urgent: Card = { ...decision, id: "search", level: "high" };
     const arrive = () => {
       sent.length = 0;
+      posted.length = 0;
       notifier.observe([]);
-      notifier.observe([decision, high, incident]);
+      notifier.observe([decision, urgent, incident, approval, stall]);
       return sent.map(({ cardId }) => cardId).sort();
     };
-    expect(arrive()).toEqual(["incident", "search"]);
-    // The browser was never sent the Normal card, so its rise to High is the first it hears of it.
+    // A stalled task's card is Urgent and a secret approval High, here as on the computer itself.
+    expect(arrive()).toEqual([stall.id, "incident", "search"]);
+    expect(posted).toContainEqual([stall.id, false]);
+    // The browser was never sent the Normal card, so its rise to Urgent is the first it hears of it.
     sent.length = 0;
-    notifier.observe([{ ...decision, level: "high" }, high, incident]);
+    notifier.observe([{ ...decision, level: "front" }, urgent, incident, approval, stall]);
+    expect(sent).toEqual([]);
+    notifier.observe([{ ...decision, level: "high" }, urgent, incident, approval, stall]);
     expect(sent.map(({ cardId }) => cardId)).toEqual(["decision"]);
     settings.setNotifications(true, "every");
-    expect(arrive()).toEqual(["decision", "incident", "search"]);
+    expect(arrive()).toEqual([approval.id, stall.id, "decision", "incident", "search"].sort());
     settings.setNotifications(false);
     expect(arrive()).toEqual([]);
   });
@@ -213,6 +232,24 @@ describe("which cards this computer notifies for", () => {
     expect(sent.map(({ cardId, wanted }) => [cardId, wanted()])).toEqual([["decision", true]]);
     settings.setNotifications(true, "priority");
     expect(sent.map(({ wanted }) => wanted())).toEqual([false]);
+  });
+
+  // The plan keeps every saved choice: the narrower one is saved by the name it had before there were four levels.
+  it("reads the choice an earlier build saved, after a restart, as it was saved", () => {
+    for (const cards of ["priority", "every"] as const) {
+      const dir = scratchDir("infinitary-notify-choice-");
+      const db = openDatabase(dir);
+      const save = db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)");
+      save.run("notifications", "true");
+      save.run("notification-cards", JSON.stringify(cards));
+      db.close();
+      const reopened = openDatabase(dir);
+      try {
+        expect(new SettingsStore(reopened).getNotifications()).toEqual({ enabled: true, cards });
+      } finally {
+        reopened.close();
+      }
+    }
   });
 
   it("keeps a switch turned off before the choice existed off, and posts again once one is picked", () => {

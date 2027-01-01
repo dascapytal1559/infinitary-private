@@ -517,7 +517,7 @@ describe("host cards", () => {
     cards.dispose();
   });
 
-  // Same ask: a new kind of app card is given High or Normal on purpose,
+  // Same ask: a new kind of app card is given Urgent, High or Normal on purpose,
   // so one with no row is refused as a test raises it (`hostCardGoingUp`).
   it("refuses an app card with a button whose kind has no level", () => {
     const { make } = setup();

@@ -53,7 +53,7 @@ struct PhonePushSection: View {
 
     /// The computer's Notify me choices, in its order and words.
     private static let choices: [(choice: PhonePushChoice, label: String)] = [
-        (.priority, PhoneMessages.settingsGeneralNotifyUrgentHigh()),
+        (.priority, PhoneMessages.settingsGeneralNotifyDisasterUrgent()),
         (.every, PhoneMessages.settingsGeneralNotifyEvery()),
         (.off, PhoneMessages.settingsGeneralNotifyOff()),
     ]
@@ -64,7 +64,7 @@ struct PhonePushSection: View {
         case .on where pushes.pushed == .off:
             return PhoneMessages.phoneSettingsNotificationsChosenOff(computer: mac, device: phoneDeviceName)
         case .on where pushes.pushed == .priority:
-            return PhoneMessages.phoneSettingsNotificationsUrgentHigh(computer: mac, device: phoneDeviceName)
+            return PhoneMessages.phoneSettingsNotificationsDisasterUrgent(computer: mac, device: phoneDeviceName)
         case .on: return PhoneMessages.phoneSettingsNotificationsOn(computer: mac, device: phoneDeviceName)
         case .off: return PhoneMessages.phoneSettingsNotificationsOff(computer: mac, device: phoneDeviceName)
         case .notAsked, nil:

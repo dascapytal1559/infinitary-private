@@ -1,4 +1,5 @@
-import { type Card, compareStack, onStage, withoutMergeClosesLine } from "@shared/cards";
+import { compareStack } from "@shared/cardOrder";
+import { type Card, onStage, withoutMergeClosesLine } from "@shared/cards";
 import {
   type CardEnded,
   endedCloseOf,
@@ -268,8 +269,10 @@ export class EndedCards {
     const listed = rows?.size ? snapshot.filter((card) => !rows.has(card.id)) : snapshot;
     const open = listed.map((card) => this.open.drawn?.(card) ?? card);
     if (this.cards.size === 0) return this.withThreadMarks(open);
-    const all = this.withThreadMarks([...open, ...[...this.cards.values()].map(endedView)]);
-    return this.order ? this.order.sort(all) : all.sort(compareStack);
+    // Sorted as they ended: a decision keeps its place among decisions once its buttons are gone.
+    const all = this.withThreadMarks([...open, ...this.cards.values()]);
+    const sorted = this.order ? this.order.sort(all) : all.sort((a, b) => compareStack(a, b));
+    return sorted.map((card) => (this.cards.has(card.id) ? endedView(card) : card));
   }
 
   private withThreadMarks(cards: Card[]): Card[] {

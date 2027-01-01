@@ -31,8 +31,9 @@ export default [
   {
     rule: "what each priority number means",
     home: { tool: "create_task", parameter: "priority" },
-    // The captain's rule: "Rank every task and every card Urgent, High or Normal. Never use Low."
-    says: "0 urgent (it passes the test of an Urgent card), 1 high (it blocks other work, or is news the captain asked to hear), 2 normal (default, everything else); never use 3 low",
+    // The captain's rule: "Rank every task and every card Urgent, High or Normal. Never use Low.", with
+    // their alert policy's High: "Work that blocks other work."
+    says: "0 urgent (it passes the test of a Disaster or Urgent card), 1 high (it blocks other work), 2 normal (default, everything else); never use 3 low",
   },
   {
     rule: "a drop names its reason",

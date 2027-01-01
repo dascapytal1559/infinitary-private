@@ -6,11 +6,11 @@ import type { EmittedCardInput } from "../session/tools";
  * set is refused (docs/card-threads.md, "Shared cards"), on a revision and a
  * reply alike. What a card's script may read is its author's grant, and its
  * author hears what that script chooses; the files it hands the captain are
- * its author's too. holds_place, high and priority are its author's
+ * its author's too. holds_place, urgent, high and priority are its author's
  * declarations of how the card takes its place and how much it asks, and
  * asks_again only passes a refusal its author's own question got. So the card
  * keeps its own, and a write naming any is refused rather than having them
- * dropped with no word. No crewmate may mark a card Urgent, so the refusal of
+ * dropped with no word. No crewmate may mark a card a Disaster, so the refusal of
  * priority says whose card can be, or the first mate would leave the mark to
  * an author who cannot set it.
  */
@@ -20,7 +20,8 @@ export function authorOnlyRefusal(card: Card, raw: EmittedCardInput): string | u
     raw.sql?.length && "sql",
     raw.files?.length && "files",
     raw.holdsPlace && "holds_place",
-    raw.high && "high",
+    raw.high && "urgent",
+    raw.front && "high",
     raw.priority && "priority",
     raw.asksAgain && "asks_again",
   ].filter(Boolean);
@@ -35,7 +36,7 @@ export function authorOnlyRefusal(card: Card, raw: EmittedCardInput): string | u
         : "The card declares no reads or views; a live card goes up as your own."
       : "",
     raw.files?.length ? "A file for the captain goes on a card of your own." : "",
-    raw.priority ? "Only a card of the first mate's own can be Urgent." : "",
+    raw.priority ? "Only a card of the first mate's own can be a Disaster." : "",
   ]
     .filter(Boolean)
     .join(" ");

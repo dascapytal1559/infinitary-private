@@ -90,7 +90,7 @@ async function expectQuiet(page: Page): Promise<void> {
   await expect(promptInput(page)).toBeVisible();
 }
 
-test("do not disturb keeps the read card alone while ordinary cards wait, and lets an urgent one through", async () => {
+test("do not disturb keeps the read card alone while ordinary cards wait, and lets a Disaster through", async () => {
   test.setTimeout(120_000);
   const userDataDir = scratchDir("infinitary-do-not-disturb-");
   seed(userDataDir);
@@ -133,7 +133,7 @@ test("do not disturb keeps the read card alone while ordinary cards wait, and le
     expect(await cardBox(page)).toEqual(before);
     expect(await readingPlace(page)).toBe(600);
 
-    // An urgent one takes the front, and answering it gives the read card back.
+    // A Disaster takes the front, and answering it gives the read card back.
     await askFirstmate(page, SHOP_ASK);
     await expect(shownCard(page, SHOP_TITLE)).toBeVisible();
     await expectQuiet(page);

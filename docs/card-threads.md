@@ -67,32 +67,37 @@ The minimize minus puts the card away and says what stays on rest (`docs/card-au
 An author may declare `holds_place` on `emit_card` (`Card.holdsPlace`): each newly arriving marked card comes forward, including the same stable id raised again as a note after a choice, but a revision or thread answer never undoes the captain's paging away.
 Every choice still closes the card immediately; nothing keeps its page running while its author writes.
 The first mate alone may declare `priority` on `emit_card`,
-which makes an urgent card,
+which makes a Disaster card,
 only by the rule its description gives (`CARD_PARAMS.priority`,
 `src/core/prompts/cardContract.ts`):
 an outage,
 harm or a break-in happening now that the crew tried and cannot fix without the captain and that cannot wait until morning,
 or something they asked to be woken for.
+A narrower rule of theirs for what may wake them comes first,
+and an incident it leaves out is Urgent.
 The host marks the card `priorityCard: true` (`Card.priorityCard`,
 `src/shared/cards.ts`),
 saved in its own `cards.priority_card` column,
 keeps the ordinary decision or note `priority` number and sets `holdsPlace`,
 so the card is first in every surface `compareStack` orders and comes forward on arrival.
-`compareStack` puts every marked card before every unmarked one and orders each side by `priority`, so a Not until return that raises an urgent card (`topPriority`) keeps its mark and its place first.
+`compareStack` puts every marked card before every unmarked one, so a Not until return that raises a Disaster card (`topPriority`) keeps its mark and its place first.
 Its author's revision without `priority` takes the mark away, as it takes `holds_place`; anyone else's leaves the card its mark ("Shared cards").
 A card saved by a build that stored the mark as the sort number 1,000,000 moves to the column when the column is added (`src/core/storage/priorityCardColumn.ts`).
-Any author may declare `high`,
-which marks the card High instead (`Card.highCard`,
-the same column's 2;
+Any author may declare `urgent`,
+which marks the card Urgent instead (`Card.highCard`,
+the same column's 2),
+or `high`,
+which marks it High (`Card.frontCard`,
+its 3;
 `docs/card-authoring.md`,
 "A card's level"):
-it leaves the card in its own group and holds no place,
+each puts the card ahead of the Normal ones of its kind and holds no place,
 a revision without it takes the mark away,
-and a card with both is urgent.
+and a card with several keeps the highest.
 A desktop view whose hello does not list `priority-card-mark` gets the card without the mark, at `EARLIER_PRIORITY_CARD_NUMBER`, which such a view reads as priority, so it still draws the chip and sounds (`legacyCardSnapshot`).
 The desktop card and its list row,
 and the card on the iPhone and iPad,
-draw its level's two chevrons in the warning colour beside its chip,
+draw its level's three chevrons in the danger colour beside its chip,
 which reads Decision or Note as on any card (`CardLevelMark`,
 `src/renderer/src/design/core/TaskPriorityMark.tsx`).
 The card's body and scroll stay the same elements as the thread opens: only the surface's columns change.
@@ -188,15 +193,26 @@ The columns are `cards.awaiting` (migration 52) and `cards.sent_back_at` (migrat
 The optional declaration lives in `cards.holds_place` (migration 77); null means an ordinary arrival, and a revision without it removes it.
 The author's close-out clears the stamp: the answered card redraws in its place, unread unless it is the shown card.
 A captain reply's hold is pushed at once rather than in the core's 60 ms push window, so the window always sees the wait that the close-out ends, however fast the author answers.
-Urgent cards come first, then bands by card priority: the app's decisions (40), an agent's (30), the app's notes (25), an agent's (15).
-Inside a band, High cards come before Normal ones, then cards about more urgent work, then the oldest (`compareStack`, INF-11095).
-So an app's Normal decision stays ahead of a crewmate's High one.
+A Disaster comes first, then decisions, then notes.
+Inside each kind,
+the levels come in order,
+whoever wrote the card,
+then a card put back on top,
+then the app's own (40 for a decision,
+25 for a note) before an agent's (30 and 15),
+then cards about more urgent work,
+then the oldest (`compareStack`,
+INF-11095).
+So a crewmate's High decision goes ahead of the app's Normal one, and a card returned after "Not until" comes first among the cards of its kind and level alone.
 The urgency is the task rank of the work a card asks about (`stackRanks`, `src/core/orchestrator/stackRanks.ts`), 0 urgent to 3 low: a reviewer's finding card ranks by its builder (`reviewedTaskOf`), a first mate decision with no task by the most urgent task its newest emit named in `related` (`cardRelated`), a run card by its most urgent row's task, a host card several tasks share, such as a Secrets use card, by the most urgent task it lists (`TaskService.listedTasks`), and any other card by its own task; no task, or a task the record does not know, ranks normal (2), as the heavy-run line does.
 The core reads each rank from the task's row without composing its record (`rankRow`), so `compareStack` stays a pure function of what it is given, and no card carries its rank: the window, the list view, the overlay, the iPhone, the iPad and the phone widget keep the order the core sends.
-A run card is High when a row it lists is High or Urgent, since that row's own card is off the stack (`stackRanks`).
+A run card is Urgent when a row it lists is Urgent or a Disaster, and High when one is High, since that row's own card is off the stack (`stackRanks`).
 A task change that moves the order or a card's level, such as a priority change, pushes the stack again, and one that leaves both pushes nothing.
 That is checked once after the current turn's changes are in (`StackOrder`; task writes are frequent, INF-6958).
-The shown card stays shown at its new place, since `reconcileStack` keeps it by id; a Not until return and the first-launch note take a card priority above every band (`topPriority`), so they stay on top whatever the ranks.
+The shown card stays shown at its new place,
+since `reconcileStack` keeps it by id;
+a Not until return and the release note take a card priority above every other (`topPriority`),
+so each stays first among the cards of its own kind and level whatever the ranks.
 A click resolves against the version on the stage.
 
 What reads it: the renderer shows a card only when it is on the stage (`visibleCards`) and has no door of its own - a thread message never brings a card forward, and an ordinary card's return is an arrival: onto the stage when nothing else is shown, else without displacing the shown card, unread, with the notice pulse; a replied-under card is also an arrival when its `awaiting` clears, unread unless it is the shown card.
@@ -714,6 +730,7 @@ A call with no body that names `reads`,
 `width`,
 `asks_again`,
 `review_task_id`,
+`urgent`,
 `high` or `priority` is refused naming them,
 and nothing is written:
 the line leaves the card as it is,
@@ -727,17 +744,19 @@ INF-16935,
 INF-16945,
 INF-17076,
 INF-17102 and INF-17128).
-None of the last six could act on a line:
+None of the last seven could act on a line:
 `holds_place` brings a card forward only when it arrives,
 and a line never moves its card;
 `width` sizes a body the line leaves as it is;
 `asks_again` only lets a decision past the repeated-question refusal,
 while a line asks nothing;
 `review_task_id` labels the findings a body relays;
-and `high` and `priority` set the level the card is saved with,
+and `urgent`,
+`high` and `priority` set the level the card is saved with,
 so a line would leave it at its old level and notify nobody.
 An empty list names nothing,
 and neither does `holds_place`,
+`urgent`,
 `high` or `priority` false,
 which every card reads as left out,
 so a call giving one still writes its line.
@@ -755,10 +774,11 @@ then `review_task_id` given with each of those nine left out or named;
 then each state of `task_id`,
 `related` and `answering`,
 with `review_task_id` left out or given;
-then each state of `high` and `priority` (left out,
+then each state of `urgent`,
+`high` and `priority` (left out,
 false or true) with each of `holds_place`,
 `width`,
-`asks_again` and `review_task_id` left out or named (18,128 cases a door).
+`asks_again` and `review_task_id` left out or named (20,432 cases a door).
 `task_id`,
 `related` and `answering` reach the host,
 which knows the card's record:
@@ -1225,23 +1245,24 @@ a revision or a reply alone,
 from a crewmate or the first mate,
 is refused and writes nothing (`authorOnlyRefusal` in `contributionFields.ts`).
 So is one naming `holds_place`,
+`urgent`,
 `high` or `priority` true,
 or `asks_again` (INF-17157):
 `holds_place` is its author's declaration of how the card takes its place,
+`urgent`,
 `high` and `priority` are its author's marks of how much it asks (`docs/card-authoring.md`,
 "A card's level"),
 and `asks_again` only passes the refusal of a question its own author repeats.
 Its words name the reads and views the card declares,
 which stay and which a revised body may use,
 send a file for the captain to a card of the writer's own,
-and say that only a card of the first mate's own can be Urgent.
-A revision leaves the card at the level its author gave it,
-Urgent or High.
+and say that only a card of the first mate's own can be a Disaster.
+A revision leaves the card at the level its author gave it.
 `src/core/orchestrator/sharedCards.test.ts` checks both:
-the refusal for three writer and author pairs, both writes, an open and a closed card, and every subset of the five fields other than `high` and `priority`,
-then those two,
-one or both,
-alone and beside all five (456 cases);
+the refusal for three writer and author pairs, both writes, an open and a closed card, and every subset of the five fields other than `urgent`, `high` and `priority`,
+then those three,
+one or more,
+alone and beside all five (552 cases);
 and the kept level for each mark an author can give.
 
 A revision keeps the card's own `answering` mark,

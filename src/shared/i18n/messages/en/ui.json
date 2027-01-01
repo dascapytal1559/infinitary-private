@@ -33,6 +33,7 @@
   "uiCardKindNote": "Note",
   "uiCardKindTask": "Task",
   "uiCardLeaveDoNotDisturb": "Leave do not disturb",
+  "uiCardLevelDisaster": "Disaster",
   "uiCardListAside": {
     "plural": "count",
     "one": "{count} put aside",

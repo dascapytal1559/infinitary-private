@@ -36,8 +36,8 @@ import {
  * so a key that pages, answers or puts a card aside can be pressed again at
  * once in every preset; the captain's later ask puts the caret in the main
  * message once a key closes the last card. Data: four ordinary first mate
- * cards in a private home, two questions and two notes, one long enough to
- * scroll. Signal: the pager's position, the focused element and its ring,
+ * cards in a private home, three decisions and one note, one decision long
+ * enough to scroll. Signal: the pager's position, the focused element and its ring,
  * and the main message's words. Hidden Electron with the mock provider; no
  * Mac-only resource, sign-in or real data.
  */
@@ -48,7 +48,7 @@ const lines = Array.from(
   (_, i) => `<p>Day ${Math.floor(i / 8) + 1}, reading ${(i % 8) + 1}: high water at the pier.</p>`,
 ).join("");
 
-/** The four cards, oldest first, which is the stack's order at one priority. */
+/** The four cards, oldest first, which is the stack's order at one priority: the three decisions, then the note. */
 const CARDS = [
   {
     id: "harbour",
@@ -59,7 +59,12 @@ const CARDS = [
       { id: "south", label: "South harbour" },
     ],
   },
-  { id: "tides", title: LONG_NOTE, body: lines, actions: [] },
+  {
+    id: "tides",
+    title: LONG_NOTE,
+    body: lines,
+    actions: [{ id: "keep", label: "Keep the tables", default: true }],
+  },
   {
     id: "crew",
     title: "Choose the crew",

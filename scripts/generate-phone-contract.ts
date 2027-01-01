@@ -344,6 +344,8 @@ try {
   const { ADVOCATE_COLORS } = await runner.import<typeof import("../src/shared/plugins/frameAdvocateScript.ts")>(join(REPO_ROOT, "src/shared/plugins/frameAdvocateScript.ts"));
   const advocateGuessPush = "inf:advocate-guess";
   if (!contract.pushes[advocateGuessPush]) throw new Error(`The home pushes no ${advocateGuessPush}`);
+  // The fork's own: an iPhone or iPad lists it, so its home sends it a High card's level.
+  const { CARD_LEVEL_FRONT } = await runner.import<typeof import("../src/core/connection/cardCompatibility.ts")>(join(REPO_ROOT, "src/core/connection/cardCompatibility.ts"));
   const automationSeveralTimesChange = "automation-several-times";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${automationSeveralTimesChange}.md`))) throw new Error(`No contract change ${automationSeveralTimesChange}`);
   // The phone names a rule's id beside its schedule in a preview only to a home that lists it.
@@ -589,6 +591,7 @@ ${Object.entries(browserFacts).map(([name, value]) => `    public static let ${n
     public static let crewGrouping = ${JSON.stringify(crewGroupingChange)}
     public static let crewGroupingNone = ${JSON.stringify(crewGroupingNoneChange)}
     public static let useSavedReset = ${JSON.stringify(useSavedResetChange)}
+    public static let cardLevelFront = ${JSON.stringify(CARD_LEVEL_FRONT)}
     public static let advocateGuess = ${JSON.stringify(ADVOCATE_GUESS_CHANGE)}
     public static let advocateGuessPush = ${JSON.stringify(advocateGuessPush)}
     /// The mark's pink in each mode, as 0xRRGGBB.

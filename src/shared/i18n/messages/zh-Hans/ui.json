@@ -33,6 +33,7 @@
   "uiCardKindNote": "便笺",
   "uiCardKindTask": "任务",
   "uiCardLeaveDoNotDisturb": "退出勿扰模式",
+  "uiCardLevelDisaster": "灾难",
   "uiCardListAside": {
     "plural": "count",
     "other": "已搁置 {count} 张"

@@ -208,7 +208,8 @@ describe("createEmitCardTool", () => {
       "id",
       "width",
       "holds_place",
-      // The captain's plan for one level on every card: any author may mark High.
+      // The captain's alert policy and its approved plan: any author may mark a card Urgent or High.
+      "urgent",
       "high",
       "reply",
       "answering",

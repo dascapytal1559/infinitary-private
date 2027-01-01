@@ -1,4 +1,6 @@
-import { type Card, compareStack, isPriorityCard } from "@shared/cards";
+import { cardLevel } from "@shared/cardLevel";
+import { compareStack } from "@shared/cardOrder";
+import { type Card, isPriorityCard } from "@shared/cards";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setup } from "../../../tests/helpers/cardServiceHarness";
 import { createEmitCardTool } from "../pi/cardTool";
@@ -126,56 +128,75 @@ describe("a priority card", () => {
     expect(cards.get(id)?.holdsPlace).toBeUndefined();
   });
 
-  // The captain's plan for one level on every card: any author may mark a card High.
-  it("keeps any author's High mark on the card until a revision leaves it out, and Urgent over both", () => {
+  // The captain's alert policy and its approved plan: any author may mark a card Urgent or High.
+  it("keeps any author's Urgent or High mark on the card until a revision leaves it out, and only the highest of several", () => {
     const { tasks, make } = setup();
     seedTask(tasks, { id: "t1", title: "Build it", status: "idle" });
     const cards = make();
     const note = { title: "The export is ready", body: "<p>It took 4 minutes.</p>", actions: [] };
     const crew = cards.emitCrewmateCard("t1", { ...note, high: true }, "m");
     const own = cards.addFirstmateCard({ ...note, id: "export", high: true });
-    const both = cards.addFirstmateCard({ ...incident, id: "both", high: true, priority: true });
-    expect(
-      [crew, own, both].map((id) => [cards.get(id)?.highCard, cards.get(id)?.priorityCard]),
-    ).toEqual([
-      [true, undefined],
-      [true, undefined],
-      [undefined, true],
+    const quiet = cards.addFirstmateCard({ ...note, id: "quiet", front: true });
+    const two = cards.addFirstmateCard({ ...note, id: "two", front: true, high: true });
+    const all = { front: true, high: true, priority: true };
+    const top = cards.addFirstmateCard({ ...incident, id: "top", ...all });
+    const marks = (id: string) => {
+      const card = cards.get(id);
+      return [card?.priorityCard, card?.highCard, card?.frontCard];
+    };
+    expect([crew, own, quiet, two, top].map(marks)).toEqual([
+      [undefined, true, undefined],
+      [undefined, true, undefined],
+      [undefined, undefined, true],
+      [undefined, true, undefined],
+      [true, undefined, undefined],
     ]);
-    const levels = () => new Map(cards.snapshot().map((card) => [card.id, card.level]));
-    expect([levels().get(own), levels().get(both)]).toEqual(["high", "urgent"]);
+    const levels = () => new Map(cards.snapshot().map((card) => [card.id, cardLevel(card)]));
+    expect([own, quiet, top].map((id) => levels().get(id))).toEqual(["urgent", "high", "disaster"]);
     cards.addFirstmateCard({ ...note, id: "export" });
     expect(cards.get(own)?.highCard).toBeUndefined();
-    expect(levels().get(own)).toBeUndefined();
+    expect(levels().get(own)).toBe("normal");
+    cards.addFirstmateCard({ ...note, id: "quiet" });
+    expect(levels().get(quiet)).toBe("normal");
   });
 
   // The same plan, through the tool a crewmate calls and over a restart.
-  it("keeps a crewmate's High card through a restart, and drops the mark on its own revision without it", async () => {
-    const { tasks, make } = setup();
-    seedTask(tasks, { id: "t1", title: "Build it", status: "idle" });
-    let cards = make();
-    const tool = piToolOf(
-      createEmitCardTool((card) => cards.emitCrewmateCard("t1", card, "m")),
-    ) as unknown as { execute(id: string, params: object): Promise<unknown> };
-    const note = { id: "export", title: "The export is ready", body: "<p>It took 4 minutes.</p>" };
-    await tool.execute("shown", { ...note, high: true });
-    cards.closeOut({ kind: "crewmate", taskId: "t1" }, "turn-end");
-    const level = () => cards.snapshot().map((card) => [card.title, card.level]);
-    expect(level()).toEqual([[note.title, "high"]]);
+  it.each([
+    { flag: "urgent", marked: "urgent" },
+    { flag: "high", marked: "high" },
+  ])(
+    "keeps a crewmate's card marked $flag through a restart, and drops the mark on its own revision without it",
+    async ({ flag, marked }) => {
+      const { tasks, make } = setup();
+      seedTask(tasks, { id: "t1", title: "Build it", status: "idle" });
+      let cards = make();
+      const tool = piToolOf(
+        createEmitCardTool((card) => cards.emitCrewmateCard("t1", card, "m")),
+      ) as unknown as { execute(id: string, params: object): Promise<unknown> };
+      const note = {
+        id: "export",
+        title: "The export is ready",
+        body: "<p>It took 4 minutes.</p>",
+      };
+      await tool.execute("shown", { ...note, [flag]: true });
+      cards.closeOut({ kind: "crewmate", taskId: "t1" }, "turn-end");
+      const level = () => cards.snapshot().map((card) => [card.title, cardLevel(card)]);
+      expect(level()).toEqual([[note.title, marked]]);
 
-    cards = make();
-    expect(level()).toEqual([[note.title, "high"]]);
+      cards = make();
+      expect(level()).toEqual([[note.title, marked]]);
 
-    await tool.execute("revised", { ...note, body: "<p>It took 5 minutes.</p>" });
-    cards.closeOut({ kind: "crewmate", taskId: "t1" }, "turn-end");
-    expect(level()).toEqual([[note.title, undefined]]);
-    cards = make();
-    expect(level()).toEqual([[note.title, undefined]]);
-  });
+      await tool.execute("revised", { ...note, body: "<p>It took 5 minutes.</p>" });
+      cards.closeOut({ kind: "crewmate", taskId: "t1" }, "turn-end");
+      expect(level()).toEqual([[note.title, "normal"]]);
+      cards = make();
+      expect(level()).toEqual([[note.title, "normal"]]);
+    },
+  );
 
   it("orders ahead by compareStack alone, so every surface that sorts by it shows it first", () => {
-    const first = { priority: 30, priorityCard: true as const, createdAt: 9 };
-    const urgent = { priority: 40, createdAt: 1 };
+    const first = { actions: [], priority: 15, priorityCard: true as const, createdAt: 9 };
+    const urgent = { actions: decision.actions, priority: 40, createdAt: 1 };
     expect([urgent, first].sort((a, b) => compareStack(a, b))).toEqual([first, urgent]);
   });
 });

@@ -79,6 +79,8 @@ function seedDecisions(userDataDir: string): string {
       meta: FIRSTMATE_CARD_META,
       body: "<p>The checklist covers the desktop and website releases.</p>",
       actions: [],
+      // A Disaster leads the stack; any other note waits behind the decisions.
+      priorityCard: true,
       status: "ready",
       priority: 50,
       createdAt: at,

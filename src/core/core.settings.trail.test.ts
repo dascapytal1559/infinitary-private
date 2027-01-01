@@ -823,7 +823,7 @@ describe("the trail a change leaves, driven through the core with no Electron in
       expect(await ask({ cards: "priority" })).toEqual({ enabled: true, cards: "priority" });
       const lines = (await core.dispatch("inf:feed:recent", [])).map((line) => line.text);
       expect(lines).toContain("First mate\u2003notifications on for every card");
-      expect(lines).toContain("First mate\u2003notifications on for Urgent and High cards");
+      expect(lines).toContain("First mate\u2003notifications on for Disaster and Urgent cards");
       const refused = await change.run({ action: "notifications", value: {}, evidence: "asked" });
       expect(refused.text).toContain("Name enabled, cards or both.");
     } finally {

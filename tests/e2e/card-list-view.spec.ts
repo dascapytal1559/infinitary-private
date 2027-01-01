@@ -190,7 +190,9 @@ test("the card list opens a card, goes back, and returns once the card is handle
 // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
 test("a row that shifts under the stationary pointer shows its hover buttons immediately", async ({}) => {
   const userDataDir = scratchDir("infinitary-card-list-hover-");
-  const hoverSeeds = [seeds[0], seeds[4], seeds[1], seeds[2], seeds[3]] as const;
+  // With no Disaster here, notes follow every decision, so the rows that slide under the pointer are all notes.
+  const note = (row: SeedRow): SeedRow => ({ ...row, note: true });
+  const hoverSeeds = [seeds[0], seeds[4], note(seeds[1]), note(seeds[2]), note(seeds[3])] as const;
   seed(userDataDir, hoverSeeds);
   const launched = await launchApp({
     userDataDir,

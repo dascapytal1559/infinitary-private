@@ -103,6 +103,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Diagnostics / Contribution (Sharing) | 진단 / 기여 | The two Sharing switches |
 | dictation / dictation key | 받아쓰기 / 받아쓰기 키 | The key pressed or held to talk; on a call a tap mutes or unmutes. |
 | direction (a standing knowledge entry) | 지침 | Its kinds: instruction 지시, advice 조언 |
+| Disaster card | 재난 카드 | The card the first mate puts first; only it plays a sound. |
 | discard | 폐기, 폐기하다 | |
 | Done / Got it | 완료 / 확인 | |
 | draft | 초안 | |
@@ -333,7 +334,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | top bar | 상단 막대 | The bar across the top of the window. |
 | turn (one answer a model serves) | 차례 | "이번 차례를 맡을 수 없음". |
 | unsafe data reader | 안전하지 않은 데이터 읽기 작업 | A crewmate that reads words anyone can write. |
-| urgent card | 긴급 카드 | The card the first mate puts first; only it plays a sound. |
+| urgent card | 긴급 카드 | A card that notifies the person with no sound, below a Disaster card. |
 | Usage | 사용량 | |
 | Use on (an account's setting) | 사용 범위 | Which projects an account may serve; 모든 프로젝트 or 선택한 프로젝트. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |

@@ -590,7 +590,7 @@ the computers' own rule (`postsNotice`,
 `src/shared/notificationsSetting.ts`;
 `docs/view.md`,
 "Notifications"),
-a card that rises to High or Urgent among them,
+a card that rises to Urgent or Disaster among them,
 and none while the choice is Off.
 They go in the words a computer's notification shows, held as a phone's are while someone is at a computer (`docs/phone-push.md`, "When the computer sends").
 An open page counts as a computer: it says someone is there while it is in front and was touched in the last five minutes (`PagePresence`,

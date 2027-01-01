@@ -200,7 +200,7 @@ const CASES: WordsCases<CrewmateCaptainWakeKind> = {
         },
       },
       words:
-        'Your card "Turn on protected storage?" (card-p), which the captain put off, comes back now: INF-758 closed. It reaches them on top of the stack when your turn ends. First bring its facts up to date with infinitary-card-axi emit under the same id, or leave it as it is.',
+        'Your card "Turn on protected storage?" (card-p), which the captain put off, comes back now: INF-758 closed. It reaches them when your turn ends. First bring its facts up to date with infinitary-card-axi emit under the same id, or leave it as it is.',
     },
     {
       name: "the first mate's own card back at an event (the put-off refresh plan)",
@@ -213,7 +213,7 @@ const CASES: WordsCases<CrewmateCaptainWakeKind> = {
         },
       },
       words:
-        '[fm-op] Your card "Move the line home?" (card-fm-line), which the captain put off, comes back now: "pull_request.closed" came from github. It reaches them on top of the stack when this turn ends. First bring its facts up to date with infinitary-card-axi emit under the same id, or leave it as it is.',
+        '[fm-op] Your card "Move the line home?" (card-fm-line), which the captain put off, comes back now: "pull_request.closed" came from github. It reaches them when this turn ends. First bring its facts up to date with infinitary-card-axi emit under the same id, or leave it as it is.',
     },
   ],
   "thread-reply": [

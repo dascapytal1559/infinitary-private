@@ -33,6 +33,7 @@
   "uiCardKindNote": "Заметка",
   "uiCardKindTask": "Задача",
   "uiCardLeaveDoNotDisturb": "Выключить «Не беспокоить»",
+  "uiCardLevelDisaster": "Катастрофа",
   "uiCardListAside": {
     "plural": "count",
     "one": "{count} в стороне",

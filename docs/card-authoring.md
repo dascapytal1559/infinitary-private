@@ -64,36 +64,49 @@ how urgent any card is, its level says.
 
 ### A card's level
 
-Every card has one level, Urgent, High or Normal,
+Every card has one level, Disaster, Urgent, High or Normal,
 drawn as the task priority chevrons beside its chip:
-two for Urgent, one for High, none for Normal (FORK.md, "One level on every card").
+three for a Disaster, two for Urgent, one for High, none for Normal (FORK.md, "One level on every card").
 `cardLevelOf` (`src/shared/cardLevel.ts`) is the one rule, read when the stack is sent:
 
 | level | which cards | what a computer posts |
 |---|---|---|
-| **Urgent** | its author marked it (`Card.priorityCard`), which only the first mate may | a notification with sound |
-| **High** | its author marked it (`Card.highCard`, any author's `high: true`); or it has a button and its task ranks High or Urgent; or it is an app card with a button whose row says High; or it is a run card listing a card that is High or Urgent | a notification without sound |
+| **Disaster** | its author marked it (`Card.priorityCard`, `priority: true`), which only the first mate may | a notification with sound |
+| **Urgent** | its author marked it (`Card.highCard`, any author's `urgent: true`); or it is an app card with a button whose row says Urgent; or it is a run card listing a card that is Urgent or a Disaster | a notification without sound |
+| **High** | its author marked it (`Card.frontCard`, any author's `high: true`); or it has a button and its task ranks High or Urgent; or it is an app card with a button whose row says High; or it is a run card listing a card that is High | nothing, unless the person chose Every card |
 | **Normal** | every other card, and every ended one | nothing, unless the person chose Every card |
+
+No card notifies for its task's rank alone: that makes it High at most.
 
 The computer sends the level above Normal on the card (`Card.level`),
 and every view reads it through `cardLevel`.
+Two of its values keep the names they had while there were three levels,
+so an older window or phone goes on drawing and notifying them as its own top two:
+`urgent` is a Disaster and `high` is Urgent.
+High is sent as `front`,
+and only to a view whose hello lists `card-level-front`;
+to any other view such a card is Normal.
+The saved marks keep their numbers the same way ([saved-data/high-card.md](saved-data/high-card.md)).
 A card's task is the one its place in the stack already ranks by (`StackOrder`),
 so a task's new priority changes the level of its cards with a button at once.
 A card with no button takes nothing from its task.
-The words that tell an author when to mark a card are `CARD_PARAMS.priority` and `CARD_PARAMS.high` (`src/core/prompts/cardContract.ts`).
+The words that tell an author when to mark a card are `CARD_PARAMS.priority`, `CARD_PARAMS.urgent` and `CARD_PARAMS.high` (`src/core/prompts/cardContract.ts`).
 
-Inside one kind of card, High comes before Normal; an Urgent card comes before every other (`compareStack`, `src/shared/cards.ts`).
+A Disaster comes before every other card.
+Among decisions, and then among notes, Urgent comes first, then High, then Normal, whoever wrote the card (`compareStack`, `src/shared/cardOrder.ts`).
+A card put back on top, such as one returned after "Not until", comes first among the cards of its kind and level, never ahead of a more pressing one.
 
 ### An app card's level
 
 `APP_CARD_LEVELS` (`src/shared/appCards.ts`) gives every kind of app card its level, by the start of its card's id:
 
-- **High:** a sign-in, no allowance left, a stuck, failed or refused task, a paused or failed first mate, a message that got no answer, and a secret or an integration's action a task waits on.
+- **Urgent:** a sign-in, no allowance left, a stuck, failed or refused task, a paused or failed first mate, and a message that got no answer.
+- **High:** a permission: a secret to use, keep or bring in, and an integration's action a task waits on.
 - **Normal:** a change the first mate proposes in Settings, a project, a computer, a plugin or a runbook, an app update, and any other offer.
 
-None is Urgent.
-An app card with a button about a High or Urgent task is High whatever its row says.
-A run card is High when a card it lists is High or Urgent, since that card is off the stack (`stackRanks`).
+None is a Disaster.
+An app card with a button about a High or Urgent task is High where its row says Normal.
+A run card is Urgent when a card it lists is Urgent or a Disaster, and High when one is High, since that card is off the stack (`stackRanks`).
 A new kind of app card chooses its level on purpose: every test refuses one with a button and no row (`checkAppCard`, `tests/helpers/appCardsChoose.ts`), and in the running app it is Normal.
 What the app does with its own cards and the words agents read still go by who wrote the card (`cardPresentation`).
 A phone built before levels reads an app card with a button and no `Card.workGoesOn` as Attention,
@@ -327,7 +340,12 @@ The next-move check reads that awaited task as begun work through the task that 
 When the rule runs, it raises the card and wakes its author first, so the card comes back with facts as they are now (`PutOffs.raiseCard`): the same card, under its own id, with its body and actions, held off the stage for its author's close-out (`Card.awaiting`), as a new card is.
 Its author hears one `put-off-back` wake naming the card and what came, such as a task's close by its key, and brings its facts up to date with `emit_card` under the same id, or leaves it as it is: a crewmate through its task's lane while its task is open, the first mate on its own card through its inbox.
 That wake moves nothing for the task's other put-offs: it leaves no steer on the task's timeline, as a quiet look leaves none (`docs/report-sort.md`, "The quiet look").
-At the author's close-out, a crewmate's turn end or the first mate's, the card reaches the stage on top of the stack and places the captain gate again, and the app takes no automatic choice on it, since it is no first arrival; the rule then finishes and leaves Automation.
+At the author's close-out,
+a crewmate's turn end or the first mate's,
+the card reaches the stage first among the cards of its kind and level and places the captain gate again,
+and the app takes no automatic choice on it,
+since it is no first arrival;
+the rule then finishes and leaves Automation.
 A card no author can be woken for comes back at once: the app's own cards, a crewmate's card whose task refuses the steer, or the first mate's card while it cannot answer.
 A restart closes every author out, so a card held this way reaches the stage when the app starts again.
 The card comes back with what the captain left on it, as Put aside keeps it (INF-13176's plan, part put-off-keeps-picks; #578 asked that a put-off card keep "the answers they had started").

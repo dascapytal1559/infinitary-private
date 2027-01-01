@@ -129,6 +129,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | dictation / dictation key | diktování / klávesa pro diktování | Right ⌥ on a Mac, right Ctrl on Linux and Windows. |
 | direction (a standing knowledge entry) | zásada | Kept apart from its kinds: instruction "pokyn", advice "rada". |
 | Disagreements (Knowledge) | Rozpory | |
+| Disaster card | karta úrovně Katastrofa | The card the first mate puts first; only it plays a sound. |
 | discard | zahodit | |
 | Done / Got it | Hotovo / Rozumím | |
 | drop (a task) | vzdát | "Vzdát úkol", "Vzdáno"; kept apart from discard. |
@@ -379,7 +380,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | turn (one answer a model serves) | kolo | „převzít toto kolo“; kept apart from a run ("běh"). |
 | unsafe data reader | čtenář nebezpečných dat | A crewmate that reads words anyone can write. |
 | Update now | Aktualizovat teď | |
-| urgent card | naléhavá karta | The card the first mate puts first; only it plays a sound. |
+| urgent card | naléhavá karta | A card that notifies the person with no sound, below a Disaster card. |
 | Usage | Využití | |
 | Use on (an account's setting) | Použít pro | Which projects an account may serve; „Všechny projekty“ or „Vybrané projekty“. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | „Use this client for an AI-powered agent“ | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |

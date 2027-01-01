@@ -2,7 +2,7 @@ import Testing
 @testable import InfinitaryKit
 
 /// The ask: "if you get a new card it won't show unless it's urgent. Like there's no indicator that new cards have come
-/// up", so the row holds the read card alone, and only an Urgent card comes in front of it.
+/// up", so the row holds the read card alone, and only a Disaster card comes in front of it.
 struct PhoneDoNotDisturbTests {
     private func card(_ id: String, _ title: String, level: String? = nil, holdsPlace: Bool = false) throws -> PhoneCard {
         var value: [String: PhoneJSON] = [
@@ -24,7 +24,7 @@ struct PhoneDoNotDisturbTests {
         #expect(after.shown(in: row).map(\.id) == ["trips"])
     }
 
-    @Test func aHighCardWaitsAsANormalOneDoes() throws {
+    @Test func anUrgentCardWaitsAsANormalOneDoes() throws {
         let trips = try card("trips", "Autumn trips by train")
         let contract = try card("contract", "Sign the venue contract", level: "high")
         let quiet = PhoneDoNotDisturb(reading: trips, row: [trips])
@@ -32,7 +32,7 @@ struct PhoneDoNotDisturbTests {
         #expect(after.shown(in: [contract, trips]).map(\.id) == ["trips"])
     }
 
-    @Test func anUrgentCardComesForwardAndItsAnswerBringsTheReadCardBack() throws {
+    @Test func aDisasterCardComesForwardAndItsAnswerBringsTheReadCardBack() throws {
         let trips = try card("trips", "Autumn trips by train")
         let shop = try card("shop", "The shop is not taking payments", level: "urgent")
         let quiet = PhoneDoNotDisturb(reading: trips, row: [trips])
@@ -42,7 +42,7 @@ struct PhoneDoNotDisturbTests {
         #expect(answered.shown(in: [trips]).map(\.id) == ["trips"])
     }
 
-    @Test func anUrgentCardWaitsForTypingToEnd() throws {
+    @Test func aDisasterCardWaitsForTypingToEnd() throws {
         let trips = try card("trips", "Autumn trips by train")
         let shop = try card("shop", "The shop is not taking payments", level: "urgent")
         let quiet = PhoneDoNotDisturb(reading: trips, row: [trips])
@@ -52,7 +52,7 @@ struct PhoneDoNotDisturbTests {
         #expect(sent.shown(in: [shop, trips]).map(\.id) == ["shop"])
     }
 
-    @Test func anUrgentCardAlreadyOnTheRowStaysBehindTheReadCard() throws {
+    @Test func aDisasterCardAlreadyOnTheRowStaysBehindTheReadCard() throws {
         let trips = try card("trips", "Autumn trips by train")
         let shop = try card("shop", "The shop is not taking payments", level: "urgent")
         let quiet = PhoneDoNotDisturb(reading: trips, row: [shop, trips])

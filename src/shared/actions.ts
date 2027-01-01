@@ -1523,7 +1523,7 @@ const actionLines = {
         // i18n-exempt: served to the first mate, a model, never shown
         message: "Name enabled, cards or both.",
       }),
-    line: "Choose which cards notify on the captain's computers when asked: cards priority (Urgent and High cards) or every, either of which turns notifications on; enabled false for none. Only an urgent card plays a sound. Phones follow their own setting.",
+    line: "Choose which cards notify on the captain's computers when asked: cards priority (Disaster and Urgent cards) or every, either of which turns notifications on; enabled false for none. Only a Disaster card plays a sound. Phones follow their own setting.",
     toRequest: (v) => withOptional([v.enabled ?? true], v.cards),
     readValue: (c) => {
       const { enabled, cards } = c as NotificationsSetting;
@@ -1535,7 +1535,7 @@ const actionLines = {
         ? "notifications off"
         : v.cards === undefined
           ? "notifications on"
-          : `notifications on for ${v.cards === "every" ? "every card" : "Urgent and High cards"}`,
+          : `notifications on for ${v.cards === "every" ? "every card" : "Disaster and Urgent cards"}`,
   },
   runbook: {
     area: "intelligence",

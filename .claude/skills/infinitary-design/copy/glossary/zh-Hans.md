@@ -106,6 +106,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Diagnostics (Settings → Sharing) | 诊断 | |
 | dictation / dictation key | 听写 / 听写键 | The key pressed or held to talk; on a call a tap mutes or unmutes. |
 | direction (a standing direction) | 指引 | Kept apart from 指示, which is the Instruction kind. |
+| Disaster card | 灾难卡片 | The card the first mate puts first; only it plays a sound. |
 | discard | 丢弃 | |
 | Done / Got it | 完成 / 知道了 | |
 | drop (a task) | 放弃 | |
@@ -342,7 +343,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | top bar | 顶部栏 | The bar across the top of the window. |
 | turn (one answer a model serves) | 一轮 | “处理这一轮”. |
 | unsafe data reader | 不安全数据读取者 | A crewmate that reads words anyone can write. |
-| urgent card | 紧急卡片 | The card the first mate puts first; only it plays a sound. |
+| urgent card | 紧急卡片 | A card that notifies the person with no sound, below a Disaster card. |
 | Usage (the Settings section) | 用量 | |
 | Use on (an account's setting) | 用于 | Which projects an account may serve; 所有项目 or 选定的项目. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |

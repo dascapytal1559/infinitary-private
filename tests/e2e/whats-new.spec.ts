@@ -135,8 +135,8 @@ test("What's new brings the release note back from the Help menu, command search
     const { app, page } = launched;
     await expect(promptInput(page)).toBeVisible();
     const cards = (await page.evaluate(() => window.infinitary.cards.list())) as Card[];
-    const noteId = cards[0]?.id ?? "";
-    expect(cards.map((card) => card.id)).toEqual([noteId, "card-open-decision"]);
+    const noteId = cards[1]?.id ?? "";
+    expect(cards.map((card) => card.id)).toEqual(["card-open-decision", noteId]);
     const pastNote = page.locator(`[data-past-card="${noteId}"]`);
     const search = commandSearch(page);
     // A desktop whose window draws its own controls has no app menu, so no Help menu.
@@ -144,7 +144,6 @@ test("What's new brings the release note back from the Help menu, command search
       await expect.poll(() => helpItem(app)).toEqual({ enabled: true, inHelp: true });
 
     await test.step("with the note open, command search and the Help menu bring it to the front", async () => {
-      await runFromSearch(app, page, "cards.next");
       await expect.poll(() => shownEntryId(page)).toBe("card-open-decision");
       await pressWindowKey(app, "k", ["meta"]);
       await search.field.fill("release notes");
@@ -156,7 +155,7 @@ test("What's new brings the release note back from the Help menu, command search
       await expect(pastNote).toHaveCount(0);
 
       if (HAS_APP_MENU) {
-        await runFromSearch(app, page, "cards.next");
+        await runFromSearch(app, page, "cards.previous");
         await expect.poll(() => shownEntryId(page)).toBe("card-open-decision");
         await chooseHelpItem(app);
         await expect.poll(() => shownEntryId(page)).toBe(noteId);
