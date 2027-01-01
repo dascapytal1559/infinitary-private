@@ -181,20 +181,43 @@ describe("the stack orders each card priority group by task priority", () => {
       onTop: true,
     });
     expect(titles(cards)).toEqual([
-      "Welcome aboard",
       "Keep the old labels?",
       "Ship the fix today?",
-      "The fix is ready",
-    ]);
-    // The app's own note leads the Normal cards, never a High one.
-    tasks.updateFields("urgent", { priority: 1 }, "firstmate");
-    expect(titles(cards)).toEqual([
-      "Ship the fix today?",
       "Welcome aboard",
-      "Keep the old labels?",
       "The fix is ready",
     ]);
     cards.dispose();
+  });
+
+  // The captain's answer: "Sort What's new like any Normal note".
+  it("puts the release note behind decisions and behind Urgent and High notes, whether or not a decision waits", () => {
+    const { tasks, make } = setup(undefined, now);
+    for (const id of ["asks", "urgent", "high", "normal"]) task(tasks, id, `Work on ${id}`, 2);
+    const raise = (decision: boolean) => {
+      const cards = make();
+      const asked = decision && cards.emitCrewmateCard("asks", question("Which theme?"), "m");
+      cards.emitCrewmateCard("normal", note("A Normal note"), "m");
+      cards.emitCrewmateCard("high", { ...note("A High note"), front: true }, "m");
+      cards.emitCrewmateCard("urgent", { ...note("An Urgent note"), high: true }, "m");
+      for (const taskId of ["asks", "normal", "high", "urgent"])
+        cards.closeOut({ kind: "crewmate", taskId }, "report");
+      cards.addRecordedFirstmateNote({ title: "What's new", body: "<p>New.</p>" }, () => {}, {
+        onTop: true,
+      });
+      return { cards, asked };
+    };
+    const notes = ["An Urgent note", "A High note", "What's new", "A Normal note"];
+
+    const { cards, asked } = raise(true);
+    expect(titles(cards)).toEqual(["Which theme?", ...notes]);
+    cards.takeDown(asked as string, "answered");
+    expect(titles(cards)).toEqual(notes);
+    for (const card of cards.snapshot()) cards.takeDown(card.id, "dismissed");
+    cards.dispose();
+
+    const quiet = raise(false);
+    expect(titles(quiet.cards)).toEqual(notes);
+    quiet.cards.dispose();
   });
 
   // INF-3071: a card its author ends after the captain saw it stays in its place, and it has no buttons by then.

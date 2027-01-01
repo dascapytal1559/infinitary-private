@@ -153,8 +153,8 @@ export function startFirstLaunch(options: {
   // build reads the catalog it carries; a dev or e2e run reads one only from
   // INFINITARY_RELEASE_NOTES_DIR, like the update overrides, and otherwise
   // just records its version. After first-run eligibility and before the
-  // window's first card snapshot, a forward upgrade commits its note on top
-  // of the stack with the new baseline. A failed write never holds startup;
+  // window's first card snapshot, a forward upgrade commits its note, first
+  // among the Normal notes, with the new baseline. A failed write never holds startup;
   // the next launch retries. A first installation shows no note: its quiet
   // record waits on the first turn (or an existing welcome card), so setup,
   // turn, and card changes look again.

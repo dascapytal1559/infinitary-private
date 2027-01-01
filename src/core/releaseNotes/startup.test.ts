@@ -108,7 +108,7 @@ const listed = (body: string) =>
   [...body.matchAll(/<li><strong>(.*?)<\/strong>/g)].map((match) => match[1]);
 
 describe("an upgrade", () => {
-  it("commits its note on top of the stack with the answer, baseline and delivery together, then publishes it", () => {
+  it("commits its note first among the notes with the answer, baseline and delivery together, then publishes it", () => {
     const f = setup();
     f.seed("0.1.25");
     f.cards().addFirstmateCard({
@@ -128,7 +128,7 @@ describe("an upgrade", () => {
 
     expect(f.launch("0.1.27")).toBe("delivered");
 
-    const note = f.top();
+    const note = f.releaseNotes()[0];
     expect(note).toMatchObject({
       author: "firstmate",
       actions: [],
@@ -139,7 +139,7 @@ describe("an upgrade", () => {
         .cards()
         .snapshot()
         .map((card) => card.title),
-    ).toEqual(["What’s new in stable 0.1.27", "Which way?", "Earlier note"]);
+    ).toEqual(["Which way?", "What’s new in stable 0.1.27", "Earlier note"]);
     // By area, features first: these fixtures declare none, so all are Other changes.
     expect(listed(note?.body ?? "")).toEqual([
       "Change change-d",
@@ -149,7 +149,7 @@ describe("an upgrade", () => {
     // Everything was written before anything was told.
     expect(atPublish).toEqual({ stored: 3, baseline: "0.1.27" });
     expect(f.published).toHaveLength(1);
-    expect(f.published[0]?.[0]).toBe(note?.id);
+    expect(f.published[0]?.[1]).toBe(note?.id);
     expect(f.tasks.capture.taskForCard(note?.id ?? "")).toMatchObject({
       kind: "question",
       status: "done",
@@ -187,7 +187,7 @@ describe("an upgrade", () => {
     expect(f.releaseNotes()).toHaveLength(1);
   });
 
-  it("is restored on top after a crash, and never reissued by a restart, a close or a reinstall", () => {
+  it("is restored in its place after a crash, and never reissued by a restart, a close or a reinstall", () => {
     const f = setup();
     f.seed("0.1.25");
     f.cards().addFirstmateCard({
@@ -196,15 +196,15 @@ describe("an upgrade", () => {
       actions: [{ id: "go", label: "Go", default: true }],
     });
     f.launch("0.1.27");
-    const id = f.top()?.id;
+    const id = f.releaseNotes()[0]?.id;
     f.restart();
     expect(
       f
         .cards()
         .snapshot()
-        .map((card) => card.id)[0],
-    ).toBe(id);
-    expect(f.cards().snapshot()).toHaveLength(2);
+        .map((card) => card.title),
+    ).toEqual(["An open decision", "What’s new in stable 0.1.27"]);
+    expect(f.releaseNotes().map((card) => card.id)).toEqual([id]);
     expect(f.launch("0.1.27")).toBe("unchanged");
     expect(f.releaseNotes().map((card) => card.id)).toEqual([id]);
 
@@ -378,7 +378,7 @@ describe("a downgrade", () => {
 });
 
 describe("no known version", () => {
-  it("gives an existing profile every recorded change once, on top", () => {
+  it("gives an existing profile every recorded change once", () => {
     const f = setup("legacy");
     f.cards().addFirstmateCard({
       title: "An open decision",
@@ -386,8 +386,8 @@ describe("no known version", () => {
       actions: [{ id: "go", label: "Go", default: true }],
     });
     expect(f.launch("0.1.27")).toBe("delivered");
-    expect(f.top()?.title).toBe("What’s new in stable 0.1.27");
-    const body = f.top()?.body ?? "";
+    expect(f.releaseNotes()[0]?.title).toBe("What’s new in stable 0.1.27");
+    const body = f.releaseNotes()[0]?.body ?? "";
     expect(listed(body)).toEqual([
       "Change change-d",
       "Change change-a",
@@ -402,7 +402,7 @@ describe("no known version", () => {
     });
     expect(f.launch("0.1.27")).toBe("unchanged");
     expect(f.launch("0.1.28-alpha.10")).toBe("delivered");
-    expect(listed(f.top()?.body ?? "")).toEqual(["Change change-e", "Change change-f"]);
+    expect(listed(f.releaseNotes()[0]?.body ?? "")).toEqual(["Change change-e", "Change change-f"]);
   });
 
   it("gives a profile alpha.23 seeded silently every recorded change at its next upgrade", () => {

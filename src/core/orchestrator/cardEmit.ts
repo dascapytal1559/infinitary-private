@@ -196,8 +196,8 @@ export class CardEmits {
    * A host-presented Firstmate note with its completed answer and caller's
    * durable record in the same commit. No model turn or close-out hold.
    * The stack changes only after all writers have committed successfully.
-   * `onTop` places it above every card on the stack now, where a note
-   * otherwise sorts behind every decision and every older note. The host
+   * `onTop` places it first among the Normal notes on the stack now, where
+   * it otherwise sorts behind every older one (`compareStack`). The host
    * may also present it as taking no reply, or at the width its body was
    * drawn for (the welcome: its picture is the regular card's width).
    * Every note made here is Infinitary's own (`Card.appNote`), so its

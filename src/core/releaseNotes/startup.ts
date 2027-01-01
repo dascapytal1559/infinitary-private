@@ -24,7 +24,7 @@ import { starAskDue, withStarAskShown } from "./starAsk";
  * The startup release note (docs/release-notes.md "The startup note"). After
  * saved-data compatibility, migrations, restored cards and first-run
  * eligibility, and before the window's first card snapshot: one ordinary
- * Firstmate note per forward upgrade, placed on top of the stack and
+ * Firstmate note per forward upgrade, placed first among the Normal notes and
  * committed with its baseline and delivery stamp in one transaction. The
  * captain's FI3-608 choices, as revised on FI3-706 and FI3-1164: a legacy
  * profile with no recorded history gets every recorded change once; a first
@@ -76,7 +76,7 @@ export type ReleaseNotesDeps = {
   isOpen: (cardId: string) => boolean;
   catalog: () => CatalogLoad;
   /**
-   * `CardService.addRecordedFirstmateNote`, on top of the stack: commits the
+   * `CardService.addRecordedFirstmateNote`, first among the Normal notes: commits the
    * note, its answer and whatever `record` writes together, then publishes.
    */
   createNote: (

@@ -211,8 +211,8 @@ A task change that moves the order or a card's level, such as a priority change,
 That is checked once after the current turn's changes are in (`StackOrder`; task writes are frequent, INF-6958).
 The shown card stays shown at its new place,
 since `reconcileStack` keeps it by id;
-a Not until return and the first-launch note take a card priority above every other (`topPriority`),
-so they stay first at their level whatever the ranks: a return among its own kind, and the first-launch and release notes among the decisions too.
+a Not until return and the release note take a card priority above every other (`topPriority`),
+so each stays first among the cards of its own kind and level whatever the ranks.
 A click resolves against the version on the stage.
 
 What reads it: the renderer shows a card only when it is on the stage (`visibleCards`) and has no door of its own - a thread message never brings a card forward, and an ordinary card's return is an arrival: onto the stage when nothing else is shown, else without displacing the shown card, unread, with the notice pulse; a replied-under card is also an arrival when its `awaiting` clears, unread unless it is the shown card.
