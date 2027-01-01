@@ -81,7 +81,6 @@ export function nativeStandbyLock(input: {
   flavor: BuildFlavor | undefined;
   /** The flavor's own data folder, which keeps a Mac's answer to Never accept this Mac's password. */
   dataDir: string;
-  screen?: () => Promise<boolean>;
   /** Linux only: `sessionScreen`'s reading, made before the run opens a display of its own. */
   screen: () => Promise<boolean>;
   /** The window a Windows confirmation belongs to; absent in a run with no window. */
