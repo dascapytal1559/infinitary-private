@@ -302,7 +302,7 @@ describe("a direct card push", () => {
       alert: { body: "A card is ready" },
       sound: "default",
       "mutable-content": 1,
-      "interruption-level": "time-sensitive",
+      "interruption-level": "active",
     });
     expect(openAsThePhone(phone.key, body.sealed)).toMatchObject({
       title: NOTICE.title,
@@ -312,9 +312,9 @@ describe("a direct card push", () => {
       expect(post?.body).not.toContain(word);
   });
 
-  // The captain's alert policy: an Urgent card notifies and never wakes, and a High or Normal one does neither. On the iPhone that is an
-  // ordinary notification: it plays the default sound, unlike the silent one on a computer, and passes no Focus, which "time-sensitive" may.
-  it("goes for a Disaster and, as an ordinary notification, an Urgent card, never another decision or a reply", async () => {
+  // The captain's alert policy: Do Not Disturb holds everything, a Disaster included, and a High or Normal card notifies nobody. On the
+  // iPhone a Disaster and an Urgent card are each an ordinary notification: it plays the default sound and passes no Focus.
+  it("goes for a Disaster and an Urgent card, each as an ordinary notification, never another decision or a reply", async () => {
     const phone = forkPhone();
     const { pushes, client } = sender(() => [phone]);
     pushes.send({
@@ -347,7 +347,7 @@ describe("a direct card push", () => {
     });
     // Each push is its own request, so the two may arrive in either order.
     expect(sent.sort((a, b) => a.cardId.localeCompare(b.cardId))).toEqual([
-      { cardId: NOTICE.cardId, level: "time-sensitive", sound: "default" },
+      { cardId: NOTICE.cardId, level: "active", sound: "default" },
       { cardId: "card-task-stalled", level: "active", sound: "default" },
     ]);
   });
@@ -555,9 +555,9 @@ describe("a direct card push", () => {
     for (const post of relayPosts) expect(post.headers.get(PRIORITY_PUSH_HEADER)).toBeNull();
   });
 
-  // The level is the captain's ask: an Urgent card notifies without waking.
+  // The level is the captain's ask: a card notifies and no Focus lets it through, a Disaster's included.
   it("is built to the relay's payload with an ordinary interruption level, so a phone opens either alike", () => {
-    expect(JSON.parse(directPayload("S", false, false))).toEqual({
+    expect(JSON.parse(directPayload("S", false))).toEqual({
       aps: {
         alert: { body: "A card is ready" },
         sound: "default",
@@ -566,7 +566,7 @@ describe("a direct card push", () => {
       },
       sealed: "S",
     });
-    expect(JSON.parse(directPayload("S", true, true))).toEqual({
+    expect(JSON.parse(directPayload("S", true))).toEqual({
       aps: { "content-available": 1 },
       sealed: "S",
     });
@@ -618,7 +618,7 @@ describe("a priority card's push that got no answer", () => {
       hourEnds,
     ]);
     const taken = JSON.parse(received[2]?.body ?? "");
-    expect(taken.aps["interruption-level"]).toBe("time-sensitive");
+    expect(taken.aps["interruption-level"]).toBe("active");
     expect(openAsThePhone(phone.key, taken.sealed).cardId).toBe(NOTICE.cardId);
 
     pushes.observe([{ ...waitingCard, currentUpdateSeen: true }]);

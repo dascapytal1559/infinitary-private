@@ -311,11 +311,9 @@ Every other phone keeps upstream's relay path, though a Disaster card reaches it
   An approval's notification names the secret and the program and quotes the requester's reason, never a value, which no card holds.
   Withdrawals go as for any phone, and name only the cards pushed: an approval's goes once it is answered, ends another way or is seen.
   Since the Home Screen widget is told by each push and withdrawal ("What the widget is told"), a direct phone's widget changes only with those while the app is closed.
-- **Time sensitive.**
-  A Disaster card's alert carries `interruption-level: time-sensitive`,
-  which iOS shows through a Focus that lets such notifications through;
-  the fork's app takes the Time Sensitive Notifications capability for it.
-  Every other alert, an Urgent card's included, carries `active`, an ordinary notification's level: it plays the default sound, and a Focus or Do Not Disturb holds it silently.
+- **Interruption level.**
+  Every alert, a Disaster card's included, carries `interruption-level: active`, an ordinary notification's level: it plays the default sound, and a Focus or Do Not Disturb holds it silently.
+  The fork's app takes the Time Sensitive Notifications capability (`fork/release-phone.sh`), which no alert uses.
   A phone whose Sleep Focus also turns silent mode off sounds whatever that Focus allows, so Infinitary stays out of its allowed apps.
 - **Apple's answers.**
   The transport answers the sender in the relay's words.
@@ -397,7 +395,7 @@ An older phone ignores the field, and an older computer sends none, so its phone
   the relay's words and the card sealed under the phone's key;
   an ordinary decision or reply is never pushed to a phone on Disaster and Urgent cards,
   is pushed to one that picked Every card,
-  a Disaster card's alert carries `time-sensitive` and an Urgent card's `active` with the default sound;
+  a Disaster card's alert and an Urgent card's carry `active` with the default sound;
   an approval card raised by the real Secrets is pushed once nobody is at the computer to a phone that picked Every card,
   as `active` and with no secret's value,
   and withdrawn once it is answered,

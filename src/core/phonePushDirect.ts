@@ -146,7 +146,7 @@ export function directPushFetch(options: DirectPushFetchOptions): typeof fetch {
         environment,
         topic: DIRECT_PUSH_TOPIC,
         pushType: withdrawal ? "background" : "alert",
-        body: directPayload(sealed, withdrawal, priority !== undefined),
+        body: directPayload(sealed, withdrawal),
         expiration: withdrawal ? 0 : Math.floor(expiresAt / 1000),
         ...(id ? { id } : {}),
       });
@@ -189,11 +189,11 @@ export function directPushFetch(options: DirectPushFetchOptions): typeof fetch {
 /**
  * What Apple delivers for a card push or a withdrawal: the words the relay
  * wraps around the sealed text (docs/phone-push.md, "What the relay
- * receives"), with the alert's interruption level: a priority card's is
- * time-sensitive, which a Focus may let through, and every other card's is
- * active, which Sleep and Do Not Disturb hold silently.
+ * receives"), with the alert's interruption level: every card's, a priority
+ * card's included, is active, which a Focus, Do Not Disturb among them,
+ * holds silently.
  */
-export function directPayload(sealed: string, withdrawal: boolean, timeSensitive: boolean): string {
+export function directPayload(sealed: string, withdrawal: boolean): string {
   return JSON.stringify(
     withdrawal
       ? { aps: { "content-available": 1 }, sealed }
@@ -203,7 +203,7 @@ export function directPayload(sealed: string, withdrawal: boolean, timeSensitive
             alert: { body: "A card is ready" },
             sound: "default",
             "mutable-content": 1,
-            "interruption-level": timeSensitive ? "time-sensitive" : "active",
+            "interruption-level": "active",
           },
           sealed,
         },

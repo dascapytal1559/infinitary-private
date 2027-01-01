@@ -126,8 +126,8 @@ const WITHDRAW_PAYLOAD_BYTES = Buffer.byteLength(
 /**
  * What the relay wraps around the sealed text for a card push, less the text
  * itself: the alert with its fallback words (its worker's push route), and
- * the longest interruption level a direct push adds, a priority card's,
- * counted for every card so one fitted notice fits either way.
+ * the interruption level a direct push adds, counted for every card so one
+ * fitted notice fits either way.
  */
 const CARD_PAYLOAD_BYTES = Buffer.byteLength(
   JSON.stringify({
@@ -136,7 +136,7 @@ const CARD_PAYLOAD_BYTES = Buffer.byteLength(
       alert: { body: "A card is ready" },
       sound: "default",
       "mutable-content": 1,
-      "interruption-level": "time-sensitive",
+      "interruption-level": "active",
     },
     sealed: "",
   }),

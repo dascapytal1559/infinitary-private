@@ -2552,7 +2552,7 @@ While Infinitary is closed, the same moments reach the phone as notifications, b
 The fork's TestFlight build is pushed straight from its computer instead of through the relay: it asks the relay for no grant and writes no letter, and hands its computer an ordinary registration with a grant it made itself, which its computer keeps as any phone's and pushes through Apple while it holds an Apple push key (`docs/phone-push.md`, "Direct pushes").
 It starts on Disaster and Urgent cards,
 so its computer pushes it no High or Normal card until the person picks Every card,
-and its entitlements add Time Sensitive Notifications for a Disaster card's push.
+and each card it is pushed, a Disaster card included, is an ordinary notification that a Focus holds.
 The rest of this section describes the relay path, which upstream's build keeps.
 
 The phone shows a notification for each new card and each answered reply while Infinitary is closed there (INF-4774's approved plan, INF-4794).

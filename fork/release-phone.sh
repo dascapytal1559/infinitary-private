@@ -187,7 +187,7 @@ step "renamed $BUNDLE_ID, team ${APPLE_TEAM_ID:-$UPSTREAM_TEAM}; $named parts ke
 
 step "making the build copy push straight from the computer"
 # The fork's relay path cannot reach this app (FORK.md, "The phone app"), so the copy hands its computer the push
-# address with no relay grant, and takes the Time Sensitive Notifications capability a priority card's push needs.
+# address with no relay grant, and takes the Time Sensitive Notifications capability, which no card's push uses.
 kit="$src/ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhonePush.swift"
 perl -pi -e 's/^(\s*public static let direct = )false$/${1}true/' "$kit"
 grep -qE '^\s*public static let direct = true$' "$kit" || die "the phone's direct switch was not found to turn on"

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-focus-holds-a-disasters-iphone-notification",
+      "kind": "fix",
+      "title": "Card pushes straight from the computer to the fork's phone",
+      "body": "A Disaster card's notification on your iPhone no longer comes through Do Not Disturb or another Focus, and still plays its sound when no Focus is on.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
