@@ -7,7 +7,7 @@
  * simulator SDK and chip, and its archive is whole (`phoneBuildRefusal`, `useSharedPhoneBuild`). Anything else, a
  * missing build included, and the job builds the app itself, as every job did before.
  */
-import { execFile, spawn } from "node:child_process";
+import { type ChildProcess, execFile, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -162,11 +162,25 @@ async function main() {
   const home = join(scratch, "home");
   mkdirSync(home);
   const env = { ...process.env, HOME: home, CFFIXED_USER_HOME: home };
+  // A signal's default ending skips the exit hook, and the hook must not remove the folder while a program the build
+  // started still writes in it. So a stop ends the programs the build runs, whose ends then fail it, or the build at once
+  // when it runs none of its own, such as while the bundle check reads the app.
+  const running = new Set<ChildProcess>();
+  let stopped = false;
+  const stoppedBuild = () => new Error("The phone build was stopped");
+  for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => {
+    stopped = true;
+    if (running.size === 0) process.exit(1);
+    for (const child of running) child.kill(signal);
+  });
   const run: PhoneBuildRun = (command, args) => new Promise((resolveRun, reject) => {
-    execFile(command, args, { cwd: root, env, maxBuffer: 64 * 1024 * 1024 }, (error, stdout, stderr) => {
-      if (error) reject(new Error(`${command} ${args.join(" ")} failed: ${error.message}\n${stdout}${stderr}`));
+    const child = execFile(command, args, { cwd: root, env, maxBuffer: 64 * 1024 * 1024 }, (error, stdout, stderr) => {
+      running.delete(child);
+      if (stopped) reject(stoppedBuild());
+      else if (error) reject(new Error(`${command} ${args.join(" ")} failed: ${error.message}\n${stdout}${stderr}`));
       else resolveRun(stdout);
     });
+    running.add(child);
   });
   const xcode = await run("xcodebuild", ["-version"]);
   phoneXcode(xcode);
@@ -183,17 +197,17 @@ async function main() {
   const building = Date.now();
   const status = await new Promise<number | null>((resolveBuild, reject) => {
     const child = spawn("xcodebuild", phoneBuildArguments(derivedData, packageCache), { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] });
-    // A signal's default ending skips the exit hook and leaves Xcode writing in the folder, so a stop ends Xcode, whose
-    // end then fails the build.
-    for (const signal of ["SIGINT", "SIGTERM"] as const) process.once(signal, () => child.kill(signal));
+    running.add(child);
     const file = createWriteStream(log);
     for (const stream of [child.stdout, child.stderr]) {
       stream.pipe(file, { end: false });
       createInterface({ input: stream }).on("line", (line) => { if (/error:|warning:|\*\* .* \*\*/.test(line)) console.log(line); });
     }
     child.once("error", reject);
-    child.once("close", (code) => file.end(() => resolveBuild(code)));
+    // Xcode counts as running until its whole log is written, so a stop then still keeps the log whole.
+    child.once("close", (code) => file.end(() => { running.delete(child); resolveBuild(code); }));
   });
+  if (stopped) throw stoppedBuild();
   if (status !== 0) throw new Error(`The phone app's build for testing failed (${status}); its whole output is in ${log}`);
   console.log(`Built the app for testing in ${((Date.now() - building) / 60_000).toFixed(1)} minutes`);
   const products = join(derivedData, "Build", "Products");

@@ -28,8 +28,11 @@ const FIXTURES = join(import.meta.dirname, "fixtures");
 const PLAN = "Infinitary_Infinitary_iphonesimulator26.4-arm64.xctestrun";
 const LOG = "shared-build-xcodebuild.log";
 
-/** Starts the script over a stand-in Xcode whose build ends with the shell line `ending`. */
-function phoneBuild(ending: string) {
+/**
+ * Starts the script over a stand-in Xcode whose build ends with the shell line `ending`. A `stalled` program, when
+ * named, reads its input, which stays open until the script ends, after writing its process number beside itself.
+ */
+function phoneBuild(ending: string, stalled?: "otool" | "tar") {
   const root = scratchDir("infinitary-fork-phone-build-");
   const [project, bin, temp, out, evidence] = ["project", "bin", "temp", "out", "evidence"].map(
     (name) => join(root, name),
@@ -64,6 +67,7 @@ touch "$app/Infinitary" "$app/Frameworks/libswiftCompatibilitySpan.dylib"
 cp "${root}/plan" "$products/${PLAN}"
 ${ending}`,
   );
+  if (stalled) program(stalled, `echo $$ > "${bin}/${stalled}.pid"; exec cat >/dev/null`);
 
   const build: ChildProcess = spawn(
     process.execPath,
@@ -106,6 +110,10 @@ ${ending}`,
     log: () => (existsSync(join(evidence, LOG)) ? readFileSync(join(evidence, LOG), "utf8") : ""),
     shared: () => (existsSync(out) ? readdirSync(out).sort() : []),
     left: () => readdirSync(temp),
+    stalled: () =>
+      stalled && existsSync(join(bin, `${stalled}.pid`))
+        ? Number(readFileSync(join(bin, `${stalled}.pid`), "utf8"))
+        : 0,
   };
 }
 
@@ -137,6 +145,29 @@ it("a phone build stopped while Xcode builds ends Xcode and leaves only its log"
   const xcode = Number(run.log().match(/\d+/)?.[0]);
   expect(() => process.kill(xcode, 0)).toThrow("ESRCH");
 });
+
+/**
+ * INF-1665: "A stop sent to the iPhone check's shared build job ends it and removes its scratch folder, also after
+ * xcodebuild has exited."
+ * Fixture: the stand-in Xcode's build passes, and the bundle check's `otool` or the keeping step's `tar` runs until
+ * the script ends.
+ * Failure: the stop that ended Xcode only while it built leaves the script waiting on that program, past the case's limit.
+ */
+it.each([
+  { step: "its bundle is checked", stalled: "otool" },
+  { step: "its build is kept", stalled: "tar" },
+] as const)(
+  "a phone build stopped after Xcode, while $step, ends and leaves only its log",
+  async ({ stalled }) => {
+    const run = phoneBuild("echo '** TEST BUILD SUCCEEDED **'", stalled);
+    await expect.poll(run.stalled, { timeout: 4_000 }).toBeGreaterThan(0);
+    run.build.kill("SIGTERM");
+    expect(await run.ended).toBe(1);
+    expect(run.left()).toEqual([]);
+    expect(run.shared()).toEqual([]);
+    expect(run.log()).toBe("** TEST BUILD SUCCEEDED **\n");
+  },
+);
 
 /**
  * INF-1646: "a job must fit its limit with room to spare whichever one runs first."

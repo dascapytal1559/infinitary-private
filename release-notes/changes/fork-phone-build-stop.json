@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-phone-build-stop",
+      "reason": "Internal: the script that builds the phone app once for a phone check now ends and deletes its scratch folder when it is stopped after Xcode has built, as it already did while Xcode built; nothing a person sees in the app changes."
+    }
+  ]
+}
