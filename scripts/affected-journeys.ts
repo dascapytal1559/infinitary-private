@@ -376,6 +376,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
       "src/core/pi/mergeCardFacts.ts",
     ],
     specs: [
+      "advocate-guess.spec.ts",
       "browser-door-page-file.spec.ts",
       "card-threads.spec.ts",
       "file-drop.spec.ts",
@@ -864,6 +865,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     specs: [
       "antigravity-on-computers.spec.ts",
       "browser-door-call.spec.ts",
+      "call-sound.spec.ts",
       "device-setup.spec.ts",
       "live-voice-sample.spec.ts",
       "live-voice-sections.spec.ts",
