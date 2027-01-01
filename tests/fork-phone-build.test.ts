@@ -10,6 +10,8 @@ import {
 } from "node:fs";
 import { delimiter, join } from "node:path";
 import { expect, it } from "vitest";
+import { PHONE_BUILD_ARCHIVE, PHONE_BUILD_MANIFEST } from "../scripts/phone-build";
+import { loadYamlFile } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
 
 /**
@@ -134,4 +136,29 @@ it("a phone build stopped while Xcode builds ends Xcode and leaves only its log"
   expect(run.left()).toEqual([]);
   const xcode = Number(run.log().match(/\d+/)?.[0]);
   expect(() => process.kill(xcode, 0)).toThrow("ESRCH");
+});
+
+/**
+ * INF-1646: "a job must fit its limit with room to spare whichever one runs first."
+ * Fixture: phone.yml's own step, over the folder its download leaves: empty when no job has shared a build, and the two
+ * files `keepPhoneBuild` writes when one has.
+ * Failure: a job that runs first and is told a build came builds inside its testing step, as run 53084742786's job 6 did;
+ * a later job told none came builds again.
+ */
+it.each([
+  { came: "no build", files: [], found: "false" },
+  { came: "a build", files: [PHONE_BUILD_ARCHIVE, PHONE_BUILD_MANIFEST], found: "true" },
+])("a phone job whose download brought $came is told so", ({ files, found }) => {
+  const temp = scratchDir("infinitary-fork-phone-shared-");
+  mkdirSync(join(temp, "phone-build"));
+  for (const file of files) writeFileSync(join(temp, "phone-build", file), "");
+  const output = join(temp, "output");
+  const { jobs } = loadYamlFile(".github/workflows/phone.yml") as {
+    jobs: Record<string, { steps: { id?: string; run?: string }[] }>;
+  };
+  const see = jobs["native-phone"]?.steps.find((step) => step.id === "shared-build")?.run ?? "";
+  execFileSync("bash", ["-e", "-c", see], {
+    env: { ...process.env, RUNNER_TEMP: temp, GITHUB_OUTPUT: output },
+  });
+  expect(readFileSync(output, "utf8")).toBe(`found=${found}\n`);
 });

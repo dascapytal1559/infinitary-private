@@ -1,7 +1,6 @@
-import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join, matchesGlob } from "node:path";
+import { matchesGlob } from "node:path";
 import { data, Evaluator, Lexer, Parser } from "@actions/expressions";
 import { describe, expect, it } from "vitest";
 import { importsOf } from "../scripts/affected-journeys";
@@ -17,12 +16,10 @@ import {
   smallPhoneCheck,
 } from "../scripts/affected-phone";
 import { legacyJobName } from "../scripts/ci-job-names.mjs";
-import { PHONE_BUILD_ARCHIVE, PHONE_BUILD_MANIFEST } from "../scripts/phone-build";
 import { AFFECTED_REQUEST_TITLE } from "../scripts/phone-last-pass";
 import { WHOLE_REQUEST_TITLES } from "../scripts/phone-repeat-request";
 import { PHONE_DEVICES, PHONE_PART_TIMES, PHONE_PARTS } from "../scripts/phone-test-plan";
 import { firstTry, workflowString, workflowValue } from "./helpers/releaseWorkflows";
-import { scratchDir } from "./helpers/scratchDirs";
 
 // INF-79 / INF-136: the captain requested a Mac mini lane for phone changes; since INF-2139 it
 // runs on request and in the phone release, never on a pull request.
@@ -995,39 +992,17 @@ describe("the phone check on request", () => {
   // started job 6 first, which built inside its gate because only job 1 built before it.
   it("has whichever job runs first build for the later jobs of its own run attempt, and only in a dealt request", () => {
     const steps = workflow.jobs[NATIVE_JOB].steps as (Step & { with?: Plain })[];
-    // What the workflow's own step answers in a folder that holds the files a download left.
-    const seen = (files: string[]): Plain => {
-      const temp = scratchDir("infinitary-phone-shared-build-");
-      mkdirSync(join(temp, "phone-build"));
-      for (const file of files) writeFileSync(join(temp, "phone-build", file), "");
-      const output = join(temp, "output");
-      execFileSync(
-        "bash",
-        ["-e", "-c", String(steps.find((step) => step.name === SEE_BUILD)?.run)],
-        {
-          env: { ...process.env, RUNNER_TEMP: temp, GITHUB_OUTPUT: output },
-        },
-      );
-      return Object.fromEntries(
-        readFileSync(output, "utf8")
-          .trim()
-          .split("\n")
-          .map((line) => line.split("=")),
-      );
-    };
-    const ran = (matrix: Plain, jobs: number, files: string[] = []) =>
+    // What the workflow's own step answers is tests/fork-phone-build.test.ts's.
+    const ran = (matrix: Plain, jobs: number, found = "false") =>
       names(
-        stepsThatRun(OFF, false, {}, BRANCH_REQUEST, { "shared-build": seen(files) }, matrix, {
+        stepsThatRun(OFF, false, {}, BRANCH_REQUEST, { "shared-build": { found } }, matrix, {
           "job-total": jobs,
         }),
       ).filter((name) => SHARED_BUILD_STEPS.includes(name));
     expect(FULL_JOBS.length).toBeGreaterThan(1);
     for (const job of FULL_JOBS) {
       expect(ran(job, FULL_JOBS.length)).toEqual([FETCH_BUILD, SEE_BUILD, BUILD_ONCE, SHARE_BUILD]);
-      expect(ran(job, FULL_JOBS.length, [PHONE_BUILD_MANIFEST, PHONE_BUILD_ARCHIVE])).toEqual([
-        FETCH_BUILD,
-        SEE_BUILD,
-      ]);
+      expect(ran(job, FULL_JOBS.length, "true")).toEqual([FETCH_BUILD, SEE_BUILD]);
     }
     for (const device of ["every", "ipad", "duo", "iphone"])
       expect(ran({ device, key: device }, 1)).toEqual([]);
