@@ -25,6 +25,7 @@ function dispatcher(services: object, host: object = {}) {
     services: {
       broadcastEvent: () => {},
       activityRun: () => undefined,
+      quota: { latest: () => undefined },
       ticker: { now: () => Date.UTC(2026, 11, 31) },
       tasks: { capture: { fileOperation: ({ id }: { id: string }) => ({ id }) } },
       ...services,
