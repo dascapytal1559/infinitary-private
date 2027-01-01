@@ -17,11 +17,11 @@
   },
   "keyboard-scrolling": {
     "ipad": 72020,
-    "iphone": 71276
+    "iphone": 74856
   },
   "settings-pages": {
     "ipad": 333838,
-    "iphone": 308258
+    "iphone": 424661
   },
   "settings-community": {
     "ipad": 205726,
@@ -33,7 +33,7 @@
   },
   "panels": {
     "ipad": 251355,
-    "iphone": 216024
+    "iphone": 266143
   },
   "panels-files": {
     "ipad": 127462,
@@ -41,24 +41,24 @@
   },
   "talk-compose": {
     "ipad": 469328,
-    "iphone": 307480
+    "iphone": 309900
   },
   "rest": {
     "ipad": 657219,
-    "iphone": 874724
+    "iphone": 857893
   },
   "fold": {
     "duo": 211341,
-    "iphone": 39089
+    "iphone": 49627
   },
   "join-activity": {
-    "iphone": 124416
+    "iphone": 130744
   },
   "join-away": {
     "iphone": 219123
   },
   "talk-drafts": {
-    "iphone": 245636
+    "iphone": 307603
   },
   "relaunch-first": {
     "iphone": 57734
@@ -79,16 +79,16 @@
     "iphone": 216661
   },
   "pick": {
-    "iphone": 48390
+    "iphone": 51984
   },
   "cards-revise": {
     "iphone": 219472
   },
   "cards-top-bar": {
-    "iphone": 285000
+    "iphone": 298897
   },
   "cards-revised-scroll": {
-    "iphone": 235484
+    "iphone": 308095
   },
   "scene-drift": {
     "iphone": 60000
@@ -103,11 +103,11 @@
     "iphone": 85324
   },
   "cards-notes": {
-    "iphone": 111746
+    "iphone": 140101
   },
   "cards-drafts": {
     "ipad": 119444,
-    "iphone": 129193
+    "iphone": 139587
   },
   "cards-run": {
     "iphone": 80941
@@ -131,13 +131,13 @@
     "iphone": 150000
   },
   "cards-diagram": {
-    "iphone": 82293
+    "iphone": 118454
   },
   "cards-reads": {
     "iphone": 210000
   },
   "keyboard-ways-out": {
-    "iphone": 73775
+    "iphone": 87975
   },
   "body-field": {
     "iphone": 143586
@@ -146,7 +146,7 @@
     "iphone": 136389
   },
   "google": {
-    "iphone": 125439
+    "iphone": 162332
   },
   "languages": {
     "iphone": 154766
@@ -155,10 +155,10 @@
     "iphone": 50270
   },
   "weak-link": {
-    "iphone": 512008
+    "iphone": 515275
   },
   "cards-secret": {
-    "iphone": 66045
+    "iphone": 69008
   },
   "take-over": {
     "iphone": 148605
@@ -168,7 +168,8 @@
     "ipad": 123846
   },
   "move-reach": {
-    "ipad": 96543
+    "ipad": 96543,
+    "iphone": 78980
   },
   "push": {
     "iphone": 84202
@@ -177,7 +178,7 @@
     "iphone": 210000
   },
   "project-filter": {
-    "iphone": 110557,
+    "iphone": 119592,
     "ipad": 133315
   },
   "project-filter-cards": {
@@ -196,7 +197,7 @@
   },
   "tasks-rest": {
     "ipad": 60000,
-    "iphone": 60000
+    "iphone": 79865
   },
   "cards-new": {
     "iphone": 153802,
@@ -211,7 +212,7 @@
     "ipad": 153618
   },
   "task-files": {
-    "iphone": 144454,
+    "iphone": 146737,
     "ipad": 131841
   },
   "task-updates-bottom": {
@@ -224,16 +225,16 @@
     "iphone": 112145
   },
   "task-updates-start": {
-    "iphone": 87843
+    "iphone": 119188
   },
   "task-updates-finish-middle": {
     "iphone": 76432
   },
   "task-updates-open-done": {
-    "iphone": 61493
+    "iphone": 89978
   },
   "task-updates-short": {
-    "iphone": 49588
+    "iphone": 62553
   },
   "task-updates-finish-short": {
     "iphone": 116755
@@ -243,7 +244,7 @@
   },
   "cards-swipe": {
     "ipad": 334316,
-    "iphone": 384033
+    "iphone": 438436
   },
   "call": {
     "ipad": 123102,
@@ -251,7 +252,7 @@
   },
   "big-home": {
     "ipad": 195081,
-    "iphone": 195252
+    "iphone": 245366
   },
   "panels-folded": {
     "ipad": 158269,
