@@ -132,6 +132,13 @@ it("saves a choice only for the opening it was pressed on, for every button and 
         count += 1;
         const where = JSON.stringify({ button, since, hand });
         const { h, cardId, pressed, before, state, press } = await pressLate(button, since, hand);
+        // The fork's rule (FORK.md, "A press on a rewritten card"): the press on a card a newer
+        // version waits behind chooses nothing and brings that version up.
+        if (since === "a revision of the same question") {
+          expect(() => press(), where).toThrow(CardChoiceUnavailableError);
+          expect(h.supervisor.cards.shown(cardId)?.offerId, where).not.toBe(pressed.offerId);
+          continue;
+        }
         if (SINCE[since].stands) {
           press();
           await tick();
@@ -152,11 +159,11 @@ it("saves a choice only for the opening it was pressed on, for every button and 
 });
 
 it("sends a note's words only from the opening they were written on, whichever version its button was pressed on", async () => {
+  // The fork's rule: a newer version waiting refuses the words too, and comes up.
   const revised = await pressLate(NOTES_OWN, "a revision of the same question", "chrome");
-  revised.press("Bring a coat");
-  await tick();
-  expect(revised.h.supervisor.cards.thread(revised.cardId).messages.at(-1)?.text).toBe(
-    "Bring a coat",
+  expect(() => revised.press("Bring a coat")).toThrow(CardChoiceUnavailableError);
+  expect(revised.h.supervisor.cards.shown(revised.cardId)?.offerId).not.toBe(
+    revised.pressed.offerId,
   );
   for (const [since, words] of [
     ["withdrawn before anyone saw it", m.cardPressedClosed()],
