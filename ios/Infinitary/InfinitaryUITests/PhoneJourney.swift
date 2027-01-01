@@ -919,21 +919,25 @@ import XCTest
             throw NSError(domain: "PhoneSecretsConfirmation", code: 1, userInfo: [NSLocalizedDescriptionKey:
                 "The phone did not confirm the use: \(confirmationProblem ?? "No confirmation result")"])
         }
+        // The face is in view before the prompt opens, since its match signal repeats until face-away. iOS can first ask
+        // to let the app use Face ID, so that alert ends the same wait as the confirmation does: one that never comes
+        // costs nothing. INF-1109: the system can also fail to start Face ID. That is a terminal refusal, so the card's
+        // error ends the wait too, and Allow is never retried.
+        let permitted = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["OK"]
+        func confirmWithFace(_ title: String) async throws -> XCTWaiter.Result {
+            _ = try await home("face-in-view")
+            func answered() -> Bool { confirmationRefused() || !cardHeading(title).exists }
+            var ended = waitForPhonePredicate(NSPredicate { _, _ in answered() || permitted.exists }, object: nil, timeout: 30)
+            if ended == .completed, !answered() {
+                tapOnPhone(permitted, repeatDiscarded: false)
+                ended = waitForPhonePredicate(NSPredicate { _, _ in answered() }, object: nil, timeout: 30)
+            }
+            // Stop the owned simulator's face before an assertion can end this test, including a late refusal.
+            _ = try await home("face-away")
+            return ended
+        }
         reveal(allow); tapOnPhone(allow, repeatDiscarded: false)
-        // INF-1109: the system can fail to start Face ID. That is a terminal refusal, not an optional permission
-        // alert still to come. Observe the card's error too, keep the no-send proof, and never retry Allow.
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let permitted = springboard.alerts.buttons["OK"]
-        _ = waitForPhonePredicate(NSPredicate { _, _ in confirmationRefused() || permitted.exists }, object: nil, timeout: 10)
-        try await requireConfirmationNotRefused()
-        if permitted.exists { picture("secrets-face-id-permission"); tapOnPhone(permitted, repeatDiscarded: false) }
-        picture("secrets-face-id")
-        _ = try await home("face-in-view")
-        let confirmationEnded = waitForPhonePredicate(NSPredicate { _, _ in
-            confirmationRefused() || !self.cardHeading(title).exists
-        }, object: nil, timeout: 30)
-        // Stop the owned simulator's face before an assertion can end this test, including a late refusal.
-        _ = try await home("face-away")
+        let confirmationEnded = try await confirmWithFace(title)
         try await requireConfirmationNotRefused()
         guard confirmationEnded == .completed else {
             throw NSError(domain: "PhoneSecretsConfirmation", code: 2, userInfo: [NSLocalizedDescriptionKey:
@@ -980,13 +984,7 @@ import XCTest
         reveal(sharedAllow)
         picture("secrets-shared-card")
         tapOnPhone(sharedAllow, repeatDiscarded: false)
-        _ = waitForPhonePredicate(NSPredicate { _, _ in confirmationRefused() || permitted.exists }, object: nil, timeout: 10)
-        if permitted.exists { tapOnPhone(permitted, repeatDiscarded: false) }
-        _ = try await home("face-in-view")
-        let sharedEnded = waitForPhonePredicate(NSPredicate { _, _ in
-            confirmationRefused() || !self.cardHeading(sharedTitle).exists
-        }, object: nil, timeout: 30)
-        _ = try await home("face-away")
+        let sharedEnded = try await confirmWithFace(sharedTitle)
         XCTAssertNil(confirmationProblem, "The phone did not confirm the shared card: \(confirmationProblem ?? "")")
         XCTAssertEqual(sharedEnded, .completed, app.debugDescription)
         picture("secrets-shared-card-allowed")
@@ -1015,13 +1013,7 @@ import XCTest
         reveal(allowTask)
         picture("secrets-task-card")
         tapOnPhone(allowTask, repeatDiscarded: false)
-        _ = waitForPhonePredicate(NSPredicate { _, _ in confirmationRefused() || permitted.exists }, object: nil, timeout: 10)
-        if permitted.exists { tapOnPhone(permitted, repeatDiscarded: false) }
-        _ = try await home("face-in-view")
-        let seriesEnded = waitForPhonePredicate(NSPredicate { _, _ in
-            confirmationRefused() || !self.cardHeading(seriesTitle).exists
-        }, object: nil, timeout: 30)
-        _ = try await home("face-away")
+        let seriesEnded = try await confirmWithFace(seriesTitle)
         XCTAssertNil(confirmationProblem, "The phone did not confirm Allow for this task: \(confirmationProblem ?? "")")
         XCTAssertEqual(seriesEnded, .completed, app.debugDescription)
         let rest = try await home("secrets-series-rest")
@@ -1047,13 +1039,7 @@ import XCTest
         reveal(keyBring)
         try await appearances("secret-bring-key", showing: keyBring)
         tapOnPhone(keyBring, repeatDiscarded: false)
-        _ = waitForPhonePredicate(NSPredicate { _, _ in confirmationRefused() || permitted.exists }, object: nil, timeout: 10)
-        if permitted.exists { tapOnPhone(permitted, repeatDiscarded: false) }
-        _ = try await home("face-in-view")
-        let keyEnded = waitForPhonePredicate(NSPredicate { _, _ in
-            confirmationRefused() || !self.cardHeading(keyTitle).exists
-        }, object: nil, timeout: 30)
-        _ = try await home("face-away")
+        let keyEnded = try await confirmWithFace(keyTitle)
         XCTAssertNil(confirmationProblem, "The phone did not confirm the bring: \(confirmationProblem ?? "")")
         XCTAssertEqual(keyEnded, .completed, app.debugDescription)
         picture("secret-bring-key-brought")
@@ -1082,13 +1068,7 @@ import XCTest
         reveal(allowGive)
         try await appearances("secrets-give-card", showing: allowGive)
         tapOnPhone(allowGive, repeatDiscarded: false)
-        _ = waitForPhonePredicate(NSPredicate { _, _ in confirmationRefused() || permitted.exists }, object: nil, timeout: 10)
-        if permitted.exists { tapOnPhone(permitted, repeatDiscarded: false) }
-        _ = try await home("face-in-view")
-        let giveEnded = waitForPhonePredicate(NSPredicate { _, _ in
-            confirmationRefused() || !self.cardHeading(giveTitle).exists
-        }, object: nil, timeout: 30)
-        _ = try await home("face-away")
+        let giveEnded = try await confirmWithFace(giveTitle)
         XCTAssertNil(confirmationProblem, "The phone did not confirm the give: \(confirmationProblem ?? "")")
         XCTAssertEqual(giveEnded, .completed, app.debugDescription)
         _ = try await home("secrets-request-ended")
