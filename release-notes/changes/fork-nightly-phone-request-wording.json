@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-nightly-phone-request-wording",
+      "reason": "Internal: the fork's page on its phone lines now names who requests the phone check by hand, a daytime upstream sync and a release with no passing check; nothing a person sees in the app changes."
+    }
+  ]
+}
