@@ -103,13 +103,17 @@ extension PhoneJourney {
         tapOnPhone(app.buttons["call-start"])
         captureOn("Camera on. Microphone off: your call has it")
         picture("capture-call")
-        // The cards read above took "N new" off the pager's pill, and End stands in the room it left, where the pill once
-        // kept every press.
+        // The cards read above took "N new" off the pager's pill. Where the row fits both, End stands in the room it left,
+        // where the pill once kept every press; a 393-point iPhone keeps the pager under the card during a call.
         let end = app.buttons["call-end"], pill = app.descendants(matching: .any).matching(identifier: "card-pager").firstMatch
         XCTAssertFalse(app.buttons["card-new"].exists, "A card is still new: \(app.debugDescription)")
-        XCTAssertEqual(end.frame.midY, pill.frame.midY, accuracy: 4, "End is not beside the pager: \(app.debugDescription)")
+        // In points: the least width docs/ios.md gives a call's box, the pill's two ends, the gap and the screen's two gutters.
+        let row = app.buttons["next-card"].frame.maxX - app.buttons["previous-card"].frame.minX + 200 + 2 * 4 + 8 + 2 * 16
+        let fits = row <= app.frame.width
+        XCTAssertEqual(abs(end.frame.midY - pill.frame.midY) <= 4, fits,
+                       "End and the pager need \(row) points and \(fits ? "stand apart" : "share a row"): \(app.debugDescription)")
         tapOnPhone(end)
-        XCTAssertTrue(end.waitForAbsence(timeout: 10), "A press on End beside the pager was lost: \(app.debugDescription)")
+        XCTAssertTrue(end.waitForAbsence(timeout: 10), "A press on End was lost: \(app.debugDescription)")
         captureOn("Camera on. Microphone off")
         tapOnPhone(app.buttons["capture-microphone"])
         captureOn("Camera and microphone on")
