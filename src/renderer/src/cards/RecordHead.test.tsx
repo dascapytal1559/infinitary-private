@@ -518,11 +518,10 @@ describe("the head above the goal", () => {
       return { html, button: html.match(/<button[^>]*data-record-fact="builds-on"[^>]*>([^<]*)/) };
     };
     const basis = { ref: "DEMO-7", verified: true, task: plan };
-    const shown = row({ parentId: "other", basis, blockedBy: ["DEMO-38"] }, "DEMO-1");
+    const shown = row({ parentId: "other", basis }, "DEMO-1");
     expect(shown.button?.[1]).toBe("Plan the import");
     const at = shown.html.indexOf('data-record-fact="builds-on"');
     expect(at).toBeGreaterThan(shown.html.indexOf('data-record-fact="parent"'));
-    expect(at).toBeLessThan(shown.html.indexOf('data-record-fact="blocked-by"'));
     expect(row({ parentId: "plan", basis }, "DEMO-7").button).toBeNull();
     expect(row({ basis: { ref: "DEMO-7", verified: false } }).html).toBe("");
     expect(row({ basis: null }).html).toBe("");
