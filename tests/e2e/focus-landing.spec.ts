@@ -48,7 +48,7 @@ const lines = Array.from(
   (_, i) => `<p>Day ${Math.floor(i / 8) + 1}, reading ${(i % 8) + 1}: high water at the pier.</p>`,
 ).join("");
 
-/** The four cards, oldest first, which is the stack's order at one priority. */
+/** The four cards, oldest first, which is the stack's order at one priority: the three decisions, then the note. */
 const CARDS = [
   {
     id: "harbour",
@@ -59,7 +59,12 @@ const CARDS = [
       { id: "south", label: "South harbour" },
     ],
   },
-  { id: "tides", title: LONG_NOTE, body: lines, actions: [] },
+  {
+    id: "tides",
+    title: LONG_NOTE,
+    body: lines,
+    actions: [{ id: "keep", label: "Keep the tables", default: true }],
+  },
   {
     id: "crew",
     title: "Choose the crew",

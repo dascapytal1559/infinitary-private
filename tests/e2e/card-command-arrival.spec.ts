@@ -31,7 +31,7 @@ function seedReleaseCards(userDataDir: string): void {
       title: NOTE,
       priority: 30,
       body: "<p>The release checklist is ready for review.</p>",
-      actions: [],
+      actions: [{ id: "reviewed", label: "Reviewed", default: true }],
     });
     store.upsert({
       ...base,

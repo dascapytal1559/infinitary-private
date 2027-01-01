@@ -50,7 +50,13 @@ test("a card prepared off screen shows the picks another window made meanwhile, 
   const home = subscribed(
     await seededHome({
       cards: [
-        { id: "reading", title: READING, body: "<p>Close me.</p>", actions: [] },
+        // A decision too: a note would wait behind the harbour question.
+        {
+          id: "reading",
+          title: READING,
+          body: "<p>Close me.</p>",
+          actions: [{ id: "close", label: "Close it", default: true }],
+        },
         { id: CARD_ID, title: HARBOUR, body: BODY, actions: ACTIONS },
       ],
       drafted: CARD_ID,

@@ -57,7 +57,7 @@ function seedCard(dir: string, title: string) {
       createdAt: Date.now(),
       title,
       body: "<p>Ready when you are.</p>",
-      actions: [],
+      actions: [{ id: "start", label: "Start it", default: true }],
     });
   } finally {
     db.close();
