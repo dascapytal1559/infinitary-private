@@ -121,7 +121,7 @@ struct PhoneKnowledgePage: View {
     @State private var holder = UUID()
 
     private var entry: PhonePanelCardEntry? {
-        panels.knowledge.flatMap { card.state.knowledgePage($0, title: PhoneMessages.panelSettingsKnowledge()) }
+        panels.settingsKnowledge.flatMap { card.state.knowledgePage($0, title: PhoneMessages.panelSettingsKnowledge()) }
     }
 
     var body: some View {

@@ -166,7 +166,7 @@ import SwiftUI
         // A panel that left the computer's list, or whose code is not built, takes its cards with it (`closeCards`).
         cards.keepOnly(panels: Set(all.filter { $0.frame != nil }.map(\.id)))
         syncCardPages()
-        if let knowledge { knowledgeHost?.update(knowledge) } else { closeKnowledge() }
+        if let settingsKnowledge { knowledgeHost?.update(settingsKnowledge) } else { closeKnowledge() }
         // The card Home shows asks for its page only as it comes to show; one shown through a new connection gets it here.
         if let shownCard, cardHosts[shownCard] == nil { _ = cardHost(shownCard) }
         tellStates()
@@ -193,7 +193,7 @@ import SwiftUI
     // MARK: Knowledge in Settings
 
     /// The computer's Knowledge panel, while it serves the panel's browser card view (docs/knowledge.md, "The browser").
-    var knowledge: PhonePanel? {
+    var settingsKnowledge: PhonePanel? {
         app.first { $0.id == "knowledge" && $0.frame != nil && ($0.cardViews ?? []).contains("browser") }
     }
 
@@ -205,7 +205,7 @@ import SwiftUI
     /// on Home; its pointing goes where a panel's does.
     func knowledgePage(_ entry: PhonePanelCardEntry, holder: UUID, keep: @escaping @MainActor (PhoneJSON) -> Void,
                        escaped: @escaping @MainActor () -> Void) -> PanelWebHost? {
-        guard let panel = knowledge else { return nil }
+        guard let panel = settingsKnowledge else { return nil }
         knowledgeHolder = holder
         if let host = knowledgeHost {
             if host.card != entry { host.setCard(entry) }
@@ -327,7 +327,7 @@ import SwiftUI
         case "settings":
             guard let section = payload["section"].text,
                   let place = PhoneSettingsPlace(section: section, item: payload["item"].text) else { return false }
-            if place.section == .knowledge && knowledge == nil { return false }
+            if place.section == .knowledge && settingsKnowledge == nil { return false }
             context.openSettings = place
             return true
         case "task", "record":

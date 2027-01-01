@@ -545,7 +545,7 @@ struct PhoneSettingsSheet: View {
             case .automation: settings?.read == true && settings?.automation != nil
             case .programs: settings?.read == true && settings?.programs != nil
             case .features: settings?.read == true && settings?.features != nil
-            case .knowledge: knowledgePanels?.knowledge != nil
+            case .knowledge: knowledgePanels?.settingsKnowledge != nil
             // Its links need no computer, so out of reach it waits for no reading.
             case .community: settings?.community.page != nil && (settings?.read == true || session.contact != "in-reach")
             case .notifications: !session.isSample && pushes != nil
