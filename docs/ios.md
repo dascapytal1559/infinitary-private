@@ -2742,7 +2742,7 @@ A use that outlasts the page keeps its waiting ring and then its answer under th
 A refusal says where to sign in to Codex if needed; the phone never starts that sign-in.
 A read-only phone, an older home and a computer out of reach or without the use and sign-in flow keep the count as text.
 Its score stands at the right of its name, with "next" above the one a new task gets.
-The row's verdict, such as "empty in 1d 4h", sits under the allowances when it has one.
+The row's verdict, such as "empty now", sits under the allowances when it has one.
 The score is the home's own (`docs/quota.md`, "An account's score"), and VoiceOver reads its full label.
 A row without one, such as a paused account's or one from a computer that sends no scores, keeps its verdict at the right of its name.
 A line at the page's foot says what the numbers are while any row shows one.

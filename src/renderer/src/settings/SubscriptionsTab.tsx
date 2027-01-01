@@ -77,7 +77,7 @@ export { rowView };
  *
  * The honesty rules the meters carry: a combined
  * bound is the effective minimum labeled by its LIMITING window and the
- * runway verdict comes from that scope; a stale row dims and says "as of 3h ago" where the verdict
+ * "empty now" verdict comes from that scope; a stale row dims and says "as of 3h ago" where the verdict
  * would go and derives nothing; only `auth_required` says "sign in again",
  * and it keeps the one inline action; `not_measured` renders the sensor's
  * own detail verbatim; an unread window is "–", never 0. A Claude Keychain

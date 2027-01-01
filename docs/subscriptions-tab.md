@@ -121,16 +121,21 @@ There is no setting for the score and no page listing the rule.
 
 ## Allowance forecasts
 
-The row says nothing while its allowance lasts to its reset; the score says how it stands.
+The row says "empty now" once its allowance is used up, and never estimates when it will run out: the score says how it stands.
 The row's verdict reads only the shared `providerScopes` projection, never a single window's exhaustion timestamp.
 An account-wide scope stays authoritative even when its headroom or runway is unknown; a readable window cannot bypass an unread bounding window.
 When only narrower scopes exist, the row uses the lowest-headroom scope, giving unknown headroom precedence.
-Each scope includes all its own bounds, excludes extra usage, and warns of projected exhaustion only before the limiting window's reset.
+Each scope includes all its own bounds and excludes extra usage.
 A reading that says what the provider does past the allowance adds one line under the meters,
 such as "Extra usage on 12% of your monthly limit used change it on claude.ai" or "Credits:
 15 left change it on chatgpt.com" (`creditsLine`,
 `docs/quota.md` "Credits past the allowance").
 An unknown fact, a row that is not a reading and a provider Infinitary reads no credits for say nothing.
+Credits that are off,
+such as Claude's extra usage or a Codex account with none,
+say nothing either until the account's Keep going on credits switch is on,
+since most people never use them;
+a Claude or Codex row's menu still says so.
 A Codex account with saved resets has a fold under the meters, such as "2 saved resets first expires Jan 14" or "1 saved reset expires Jan 14" (`savedResetsLine`, `docs/quota.md` "Saved resets").
 With no date it says just the count, and with none held or an unknown count there is no line.
 A Claude,
@@ -164,7 +169,7 @@ A run-out card's own Use a saved reset already asks for a use and skips this rev
 Every Codex row's menu also holds "Use saved resets on their own", the account's switch (`autoResetsItem`, `docs/quota.md` "Saved resets on their own"), with "Only when work waits and no account has room" under it.
 Turning it on while Codex is not signed in to the account shows Codex's sign-in under the row first, as Use a saved reset does, and uses nothing.
 On a computer that runs work's own account the item is dim, with a note to update Infinitary there first, until that computer lists the `auto-saved-resets` change; it is a setting chosen now and then, so it adds no command.
-An unknown runway has no verdict, while an already empty scope still reports empty now, and so does an account the home's score reads as spent.
+An unknown runway has no verdict, while an already empty scope reports empty now, and so does an account the home's score reads as spent.
 `SubscriptionsTab.test.ts` owns verdict wording and boundaries; `tests/e2e/subscriptions-instruments.spec.ts` checks that the tab renders the scope projection from an isolated allowance snapshot.
 
 ## The first mate's account and crew work's preferred account

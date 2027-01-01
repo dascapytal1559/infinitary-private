@@ -490,11 +490,9 @@ describe("Subscriptions rowView: scope forecasts", () => {
     }
   });
 
-  it("still warns of exhaustion before reset and an already empty model scope", () => {
-    expect(view([{ ...modelWindow, percentRemaining: 10 }]).verdict).toEqual({
-      text: "empty in 3m",
-      tone: "danger",
-    });
+  // The captain: remove "empty in " estimation.
+  it("says nothing of exhaustion before reset, and empty now for an already empty model scope", () => {
+    expect(view([{ ...modelWindow, percentRemaining: 10 }]).verdict).toBeUndefined();
     expect(view([{ ...modelWindow, percentRemaining: 0 }]).verdict).toEqual({
       text: "empty now",
       tone: "danger",
@@ -513,11 +511,10 @@ describe("Subscriptions rowView: scope forecasts", () => {
         windowSeconds: 3600,
       },
     ]) {
-      for (const percentRemaining of [90, 10]) {
-        const readable = { ...modelWindow, percentRemaining };
-        expect(view([missing, readable]).verdict).toBeUndefined();
-        expect(view([missing, { ...readable, id: "weekly" }]).verdict).toBeUndefined();
+      for (const percentRemaining of [90, 0]) {
+        expect(view([missing, { ...modelWindow, percentRemaining }]).verdict).toBeUndefined();
       }
+      expect(view([missing, { ...modelWindow, id: "weekly" }]).verdict).toBeUndefined();
     }
   });
 
@@ -525,7 +522,7 @@ describe("Subscriptions rowView: scope forecasts", () => {
     expect(
       view([
         { ...modelWindow, id: "session" },
-        { ...modelWindow, percentRemaining: 10 },
+        { ...modelWindow, percentRemaining: 0 },
       ]).verdict,
     ).toBeUndefined();
     expect(
@@ -533,11 +530,11 @@ describe("Subscriptions rowView: scope forecasts", () => {
     ).toBeUndefined();
   });
 
-  it("selects the lowest model scope without ignoring its other bounds", () => {
-    const lower = { ...modelWindow, id: "model:fable", percentRemaining: 10 };
-    expect(view([modelWindow, lower]).verdict).toEqual({ text: "empty in 3m", tone: "danger" });
-    expect(view([lower, modelWindow]).verdict).toEqual({ text: "empty in 3m", tone: "danger" });
-    const unread = { id: "model:fable:1h", label: "Fable" };
+  it("selects the lowest model scope without ignoring another scope's unread bound", () => {
+    const lower = { ...modelWindow, id: "model:fable", percentRemaining: 0 };
+    expect(view([modelWindow, lower]).verdict).toEqual({ text: "empty now", tone: "danger" });
+    expect(view([lower, modelWindow]).verdict).toEqual({ text: "empty now", tone: "danger" });
+    const unread = { id: "model:opus:1h", label: "Opus" };
     expect(view([modelWindow, lower, unread]).verdict).toBeUndefined();
     expect(view([unread, modelWindow, lower]).verdict).toBeUndefined();
   });
@@ -917,8 +914,8 @@ describe("Subscriptions rowView: credits past the allowance (INF-4104 piece 1)",
     ).toBe(
       `${m.settingsSubscriptionsCreditsClaudeInUseUsed({ percent: formatNumber(12) })}\u2003${where("claude.ai")}`,
     );
-    expect(rowView(account, reading("claude", { state: "off" }), now).credits).toBe(
-      `${m.settingsSubscriptionsCreditsClaudeOff()}\u2003${where("claude.ai")}`,
+    expect(rowView(account, reading("claude", { state: "spent" }), now).credits).toBe(
+      `${m.settingsSubscriptionsCreditsClaudeSpent()}\u2003${where("claude.ai")}`,
     );
     const codex = { ...account, providerId: "openai-codex" };
     expect(
@@ -928,6 +925,23 @@ describe("Subscriptions rowView: credits past the allowance (INF-4104 piece 1)",
       `${m.settingsSubscriptionsCreditsCodexBalance({
         balance: formatNumber(32684.7473575, { maximumFractionDigits: 2 }),
       })}\u2003${where("chatgpt.com")}`,
+    );
+  });
+
+  // The captain: "remove extra usage off line as well by default, same as "No credits"".
+  it("says nothing of credits that are off until the account's Keep going on credits switch is on", () => {
+    for (const [provider, providerId] of [
+      ["claude", account.providerId],
+      ["codex", "openai-codex"],
+      ["copilot", "github-copilot"],
+      ["opencode-go", "opencode-go"],
+    ] as const) {
+      const row = reading(provider, { state: "off" });
+      expect(rowView({ ...account, providerId }, row, now).credits, provider).toBeUndefined();
+    }
+    const keepsGoing = { ...account, keepGoingOnCredits: true };
+    expect(rowView(keepsGoing, reading("claude", { state: "off" }), now).credits).toContain(
+      m.settingsSubscriptionsCreditsClaudeOff(),
     );
   });
 
@@ -984,7 +998,6 @@ describe("Subscriptions rowView: credits past the allowance (INF-4104 piece 1)",
     });
 
     it("says what a refusal said and where to change it, and to press Refresh while the switch is on", () => {
-      expect(line(go, { state: "off" })).toBe("Use balance off\u2003change it on opencode.ai");
       expect(line(go, { state: "spent" })).toBe(
         "OpenCode balance or budget used up\u2003change it on opencode.ai",
       );

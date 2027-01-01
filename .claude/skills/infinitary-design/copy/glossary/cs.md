@@ -237,7 +237,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | notification (the system's) | upozornění | macOS and iOS name the setting "Oznámení", which stays as their row's name. |
 | Notifications (the phone's Settings row) | Oznámení | Under This phone; iOS's own Czech name for the setting. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Na vyžádání / Těžká / Běžná / Jednoduchá, Obtížnost | How hard the task is, agreeing with "obtížnost"; "model pro těžké úkoly", never a reasoning word; On demand is the level the person asks for. |
-| on pace (a meter's pace) / empty (an allowance verdict) | podle plánu / vyčerpáno | "vyčerpáno za 2 h", "vyčerpáno teď". |
+| on pace (a meter's pace) / empty (an allowance verdict) | podle plánu / vyčerpáno | "vyčerpáno teď". |
 | on {place} (a host such as GitHub) | ve službě {place} | |
 | one-use code (what connects a browser) | jednorázový kód | |
 | Only this time (secrets approval button) | Jen tentokrát | Gives the secret to one run. |

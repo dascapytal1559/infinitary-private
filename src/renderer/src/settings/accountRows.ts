@@ -9,7 +9,6 @@ import {
   CLAUDE_GATEWAY_LABEL,
 } from "@shared/claudeAccess";
 import { awayWord } from "@shared/devices";
-import { formatDurationShort } from "@shared/durationWords";
 import { FACT_GAP } from "@shared/factGap";
 import { gatewayMayNeedSignIn, gatewayRefusalText, gatewayWayText } from "@shared/gatewayRefusal";
 import { formatTime } from "@shared/i18n/format";
@@ -184,24 +183,6 @@ function rowKind(account: AccountView, row: QuotaProviderView | undefined): RowK
   return row.status;
 }
 
-/** What a forecast says; an allowance that lasts to its reset says nothing. */
-function runwayVerdict(
-  runway: { status: string; projectedExhaustedAtMs?: number },
-  now: number,
-): Verdict | undefined {
-  if (runway.status === "projected_exhaustion" && runway.projectedExhaustedAtMs !== undefined) {
-    return {
-      text: m.settingsSubscriptionsEmptyIn({
-        duration: formatDurationShort(runway.projectedExhaustedAtMs - now),
-      }),
-      tone: "danger",
-    };
-  }
-  if (runway.status === "exhausted_now")
-    return { text: m.settingsSubscriptionsEmptyNow(), tone: "danger" };
-  return undefined;
-}
-
 /**
  * The row's one verdict. A combined bound speaks for all models; a stale
  * row says its age and derives nothing (providerScopes already returns
@@ -223,15 +204,18 @@ function verdictFor(kind: RowKind, row: QuotaProviderView | undefined, now: numb
   const { allModels, scopes } = providerScopes(row, now);
   // An account-wide bound remains authoritative even when it is unknown.
   // Never fall back to a readable window and bypass an unread bound.
-  if (allModels) return runwayVerdict(allModels.runway, now);
   // With only narrower bounds, keep the lowest-headroom scope's verdict.
   // Unknown headroom takes precedence.
-  const lowest = scopes.reduce<(typeof scopes)[number] | undefined>((a, b) => {
-    if (!a || b.effectivePercentRemaining === undefined) return b;
-    if (a.effectivePercentRemaining === undefined) return a;
-    return b.effectivePercentRemaining < a.effectivePercentRemaining ? b : a;
-  }, undefined);
-  return lowest ? runwayVerdict(lowest.runway, now) : undefined;
+  const scope =
+    allModels ??
+    scopes.reduce<(typeof scopes)[number] | undefined>((a, b) => {
+      if (!a || b.effectivePercentRemaining === undefined) return b;
+      if (a.effectivePercentRemaining === undefined) return a;
+      return b.effectivePercentRemaining < a.effectivePercentRemaining ? b : a;
+    }, undefined);
+  return scope?.runway.status === "exhausted_now"
+    ? ({ text: m.settingsSubscriptionsEmptyNow(), tone: "danger" } as Verdict)
+    : undefined;
 }
 
 export function rowView(

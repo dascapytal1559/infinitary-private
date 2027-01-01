@@ -166,7 +166,7 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
   The first mate and crew write their own cards in the words they judge clearest, technical terms included; the table governs the app's own words.
   Never a banned-word list.
 - **The code font** (`--font-mono`, JetBrains Mono) is for what a person reads character by character or lines up in a column: task keys, commands, paths, addresses, ids, keybinds, times and percentages.
-  Words use the reading font (`--font-ui`): menus, status words, names of plans and models, counts said in words, and a sentence that holds a number, such as "empty in 4h 45m".
+  Words use the reading font (`--font-ui`): menus, status words, names of plans and models, counts said in words, and a sentence that holds a number, such as "as of 3h ago".
   Where such a number changes in place and its width would move what stands beside it, as in "4 new", it takes the reading font's own digits of one width (`tabular-nums`, `tnum`).
 - **Facts in one line** are set apart by space, never by a dot, a slash or a bar: a flex `gap` or margin where each fact is its own element, and the em space `FACT_GAP` (`src/shared/factGap.ts`) where they are one text.
   A sentence takes its ordinary punctuation instead, and a name only a screen reader says takes commas.

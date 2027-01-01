@@ -210,7 +210,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | note (a comment pointed at part of a card) | Notiz | The queued comment, "2 Notizen senden"; a note card stays "Hinweis". |
 | Notifications (the phone's Settings row) | Mitteilungen | Under This phone. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Auf Abruf / Schwer / Normal / Einfach, Schwierigkeit | How hard the task is, never a reasoning word; On demand is the level the person asks for. |
-| on pace (a meter's pace) / empty (an allowance verdict) | im Plan / leer | "leer in 2h", "jetzt leer". |
+| on pace (a meter's pace) / empty (an allowance verdict) | im Plan / leer | "jetzt leer". |
 | one-use code (what connects a browser) | Einmalcode | |
 | Only this time (secrets approval button) | Nur dieses Mal | Gives the secret to one run. |
 | Order (the menu that sorts Community's Find) | Reihenfolge | Its choices read as orders or as what comes first, whichever the language's own shops use. |

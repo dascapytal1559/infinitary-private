@@ -87,7 +87,7 @@ function buildQuotaFixture(now: number): QuotaFixtureSnapshot {
             percentRemaining: 9,
             resetText: "resets Fri",
             // 5 of 7 days left with 91% burned: cycle-average burn exhausts
-            // this window long before its reset - the "empty in" verdict.
+            // this window long before its reset.
             pace: "ahead",
             resetsAtMs: now + 5 * 24 * HOUR,
             windowSeconds: 604_800,

@@ -229,7 +229,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | note (a comment pointed at part of a card) | пометка | The queued comment, "Отправить 2 пометки"; a note card stays "заметка". |
 | Notifications (the phone's Settings row) | Уведомления | Under This phone. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | По запросу / Сложная / Обычная / Простая, Сложность | How hard the task is, agreeing with "задача"; never a reasoning word; On demand is the level the person asks for. |
-| on pace (a meter's pace) / empty (an allowance verdict) | в норме / исчерпан | "исчерпан через 2 ч", "исчерпан сейчас". |
+| on pace (a meter's pace) / empty (an allowance verdict) | в норме / исчерпан | "исчерпан сейчас". |
 | one-use code (what connects a browser) | одноразовый код | |
 | Only this time (secrets approval button) | Только в этот раз | Gives the secret to one run. |
 | Order (the menu that sorts Community's Find) | Порядок | Its choices read as orders or as what comes first, whichever the language's own shops use. |

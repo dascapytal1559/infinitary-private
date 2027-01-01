@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "quieter-account-rows",
+      "kind": "improvement",
+      "title": "Quieter account rows in Settings",
+      "body": "In Settings, under Intelligence, an account's row no longer guesses when its allowance will run out, on your computer, iPhone and iPad, and no longer says on your computer that extra usage or credits are off unless the account is set to keep going on them.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

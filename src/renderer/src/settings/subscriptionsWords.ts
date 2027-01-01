@@ -110,8 +110,9 @@ export const CREDITS_SITE: Record<string, string> = {
  * The row's one line about paying past the allowance (docs/quota.md,
  * "Credits past the allowance"): what the provider says, then where to
  * change it, or, while the account's Keep going on credits switch is on,
- * that it keeps going on them. Unknown says nothing, and a provider this
- * build reads no credits for has no line. OpenCode Go differs where only its
+ * that it keeps going on them. Unknown says nothing, credits that are off
+ * say so only while that switch is on, and a provider this build reads no
+ * credits for has no line. OpenCode Go differs where only its
  * answers say what its credits are: with the switch on, not knowing is said,
  * and a refusal says where to change it and to press Refresh, since only
  * that press tries the account again.
@@ -126,6 +127,7 @@ export function creditsLine(
   const learned = learnsCredits(provider);
   const known = credits !== undefined && credits.state !== "unknown";
   if (!known && !(learned && keepsGoing)) return undefined;
+  if (credits?.state === "off" && !keepsGoing) return undefined;
   const fact = known
     ? creditsFact(provider, credits)
     : m.settingsSubscriptionsCreditsOpenCodeUnknown();
@@ -233,10 +235,8 @@ function creditsFact(provider: string, credits: QuotaCreditsView): string | unde
     if (state === "spent") return m.settingsSubscriptionsCreditsOpenCodeSpent();
     return m.settingsSubscriptionsCreditsOpenCodeInUse();
   }
-  if (provider === "copilot") {
-    if (state === "available") return m.settingsSubscriptionsCreditsCopilotAvailable();
-    if (state === "off") return m.settingsSubscriptionsCreditsCopilotOff();
-  }
+  if (provider === "copilot" && state === "available")
+    return m.settingsSubscriptionsCreditsCopilotAvailable();
   return undefined;
 }
 

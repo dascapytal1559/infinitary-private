@@ -221,7 +221,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | note (a comment pointed at part of a card) | uwaga | The queued comment, "Wyślij 2 uwagi"; a note card stays "notatka". |
 | Notifications (the phone's Settings row) | Powiadomienia | Under This phone. |
 | On demand / Hard / Normal / Simple (a task's level), Difficulty | Na żądanie / Trudne / Zwykłe / Proste, Trudność | How hard the task is, agreeing with "zadanie"; never a reasoning word; On demand is the level the person asks for. |
-| on pace (a meter's pace) / empty (an allowance verdict) | w normie / wyczerpany | "wyczerpany za 2 godz.", "wyczerpany teraz". |
+| on pace (a meter's pace) / empty (an allowance verdict) | w normie / wyczerpany | "wyczerpany teraz". |
 | one-use code (what connects a browser) | jednorazowy kod | |
 | Only this time (secrets approval button) | Tylko tym razem | Gives the secret to one run. |
 | Order (the menu that sorts Community's Find) | Kolejność | Its choices read as orders or as what comes first, whichever the language's own shops use. |

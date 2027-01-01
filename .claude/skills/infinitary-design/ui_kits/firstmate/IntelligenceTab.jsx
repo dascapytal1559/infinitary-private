@@ -27,8 +27,8 @@ const providerOf=(name)=>PROVIDERS.find(p=>p.name===name);
 // A window: label, percent left, pace and the linear-pace clock.
 const w=(l,pct,pace,clock)=>({label:l,percentRemaining:pct,pace,clockPercent:clock});
 const START_ACCOUNTS=[
-  {id:"cx1",score:"9.0",next:true,provider:"Codex",label:"Personal",sub:"Plus kun@example.com",enabled:true,pinned:true,windows:[w("session",74,"behind",40),w("weekly",9,"ahead",30)],verdict:{text:"empty in 4h 45m",tone:"danger"}},
-  {id:"cx2",score:"1.4",provider:"Codex",label:"Work #2",sub:"Pro",enabled:true,windows:[w("session",100,"behind",10),w("weekly",38,"ahead",55)],verdict:{text:"empty in 2d 10h",tone:"warn"}},
+  {id:"cx1",score:"9.0",next:true,provider:"Codex",label:"Personal",sub:"Plus kun@example.com",enabled:true,pinned:true,windows:[w("session",74,"behind",40),w("weekly",9,"ahead",30)]},
+  {id:"cx2",score:"1.4",provider:"Codex",label:"Work #2",sub:"Pro",enabled:true,windows:[w("session",100,"behind",10),w("weekly",38,"ahead",55)]},
   {id:"cx3",provider:"Codex",label:"Old team",sub:"Plus",enabled:false,windows:[w("session",100,"unknown"),w("weekly",91,"behind",20)]},
   {id:"gk1",provider:"Grok",label:"Rejected",sub:"subscription",enabled:true,signIn:true},
   {id:"gk2",score:"0.7",provider:"Grok",label:"Team",sub:"SuperGrok Heavy kun@example.com",enabled:true,windows:[w("monthly credits",40,"on_pace",62)]},

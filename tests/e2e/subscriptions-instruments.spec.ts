@@ -21,7 +21,7 @@ import { pressKey, pressWindowKey } from "./windowKeys";
  * The Subscriptions tab in the Instruments direction (captain's pick from
  * the prototype review, 2026-09-05), run against the review's own dataset:
  * ten accounts across the catalog, in every state the quota sensor can
- * produce - a combined-bound reading with a projected-exhaustion verdict,
+ * produce - a combined-bound reading that runs out before its reset,
  * an untriggered window, a paused account, a sign-in the vendor rejected
  * after renewal, Grok's disclosed no-window line, a three-window Claude on
  * pace, a stale last-known-good, a monthly credit window, a rate-limited
@@ -639,7 +639,7 @@ test("Subscriptions renders model-only and incomplete allowance scope projection
     { id: "session", label: "session" },
     { ...model, id: "weekly", label: "weekly" },
   ]);
-  // This scope really does run out before reset, so its warning must survive.
+  // This scope runs out before its reset, which the row leaves to the score.
   setWindows(ID.claudeMax, [{ ...model, percentRemaining: 10 }]);
   const fixtureDir = seedQuotaFixture(scratchDir("infinitary-forecast-fixture-"), fixture);
   const userDataDir = scratchDir("infinitary-forecast-");
@@ -663,18 +663,16 @@ test("Subscriptions renders model-only and incomplete allowance scope projection
     await expect(row(page, ID.codexWork).getByTestId("quota-micro-meter")).toHaveCount(2);
     const snapshot = await page.evaluate(() => window.infinitary.quota.snapshot());
     if (!snapshot) throw new Error("No allowance snapshot");
-    for (const [id, status, tone] of [
-      [ID.codexPersonal, "through_reset", undefined],
-      [ID.codexWork, "unknown", undefined],
-      [ID.claudeMax, "projected_exhaustion", "danger"],
+    for (const [id, status] of [
+      [ID.codexPersonal, "through_reset"],
+      [ID.codexWork, "unknown"],
+      [ID.claudeMax, "projected_exhaustion"],
     ] as const) {
       const provider = snapshot.providers.find((entry) => entry.accountId === id);
       if (!provider) throw new Error(`Missing allowance for ${id}`);
       const scopes = providerScopes(provider, Date.now());
       expect((scopes.allModels ?? scopes.scopes[0])?.runway.status).toBe(status);
-      const verdict = row(page, id).locator("[data-tone]:not([role='img'])");
-      if (tone) await expect(verdict).toHaveAttribute("data-tone", tone);
-      else await expect(verdict).toHaveCount(0);
+      await expect(row(page, id).locator("[data-tone]:not([role='img'])")).toHaveCount(0);
     }
   } finally {
     await app.close();
