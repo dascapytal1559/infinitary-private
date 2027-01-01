@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "bedrock-kept-message-lines-test",
+      "reason": "The Bedrock journey expects one kept-message line for each message the paused first mate kept, since the message that met the lapsed sign-in is kept too when another request on the account meets that sign-in first and pauses the first mate before the message's own turn. No shipped behavior changed."
+    }
+  ]
+}

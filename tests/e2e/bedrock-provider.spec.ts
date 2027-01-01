@@ -279,7 +279,8 @@ test("a connected Bedrock account serves checked Claude models and shows a refus
     await waitForFirstmateIdle(page);
     const beforeExpiry = await expectSpend("not_measured");
     aws.refuse("ExpiredTokenException");
-    await input.fill("Try the lapsed AWS sign-in.");
+    const lapsed = "Try the lapsed AWS sign-in.";
+    await input.fill(lapsed);
     await pressKey(input, "Enter");
     await expect
       .poll(() =>
@@ -298,9 +299,29 @@ test("a connected Bedrock account serves checked Claude models and shows a refus
     await expectSpend("auth_required", beforeExpiry);
     const afterRefusal = aws.calls.length;
     await closeOpenCards(page);
-    await input.fill("Keep this follow-up until I sign in again.");
+    const followUp = "Keep this follow-up until I sign in again.";
+    await input.fill(followUp);
     await pressKey(input, "Enter");
-    await expect(feedLine(page, keptMessageWords(signedOut, "signed_out", name))).toBeVisible();
+    // Another request on the account, such as the reply check on the lapsed
+    // message or a turn on the crewmate's report, can meet the lapsed sign-in
+    // before that message's own turn does and pause the seat first, which
+    // keeps that message too: each kept message writes one line in the same words.
+    const keptWords = keptMessageWords(signedOut, "signed_out", name);
+    const keptAsks = () =>
+      readSavedData(userDataDir, (db) =>
+        db
+          .prepare(
+            "SELECT text FROM captain_asks WHERE json_extract(reply, '$.text') = ? ORDER BY at, rowid",
+          )
+          .pluck()
+          .all(keptWords),
+      );
+    await expect.poll(keptAsks).toContain(followUp);
+    const keptNow = keptAsks();
+    expect([[followUp], [lapsed, followUp]]).toContainEqual(keptNow);
+    const kept = feedLine(page, keptWords);
+    await expect(kept).toHaveCount(keptNow.length);
+    await expect(kept.last()).toBeVisible();
     await waitForFirstmateIdle(page);
     expect(aws.calls).toHaveLength(afterRefusal);
     await launched.close();
