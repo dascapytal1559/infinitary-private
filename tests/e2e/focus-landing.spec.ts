@@ -36,8 +36,8 @@ import {
  * so a key that pages, answers or puts a card aside can be pressed again at
  * once in every preset; the captain's later ask puts the caret in the main
  * message once a key closes the last card. Data: four ordinary first mate
- * cards in a private home, two questions and two notes, one long enough to
- * scroll. Signal: the pager's position, the focused element and its ring,
+ * cards in a private home, three decisions and one note, one decision long
+ * enough to scroll. Signal: the pager's position, the focused element and its ring,
  * and the main message's words. Hidden Electron with the mock provider; no
  * Mac-only resource, sign-in or real data.
  */

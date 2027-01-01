@@ -6,7 +6,8 @@ import { seedTask } from "../tasks/seedTask";
 // The captain's ask (INF-11095): "within each card priority group we order by
 // task priority (important first)", under the kinds and levels that now group
 // the stack the core sends (docs/card-threads.md):
-// 1. A note is never ahead of a decision.
+// 1. A note is never ahead of a decision. No card here is a Disaster, which
+//    goes first whatever its kind.
 // 2. Inside one kind, a card is never ahead of one with a more pressing level;
 //    here that is High, a decision about a task ranked urgent or high.
 // 3. Inside one level, a card is never ahead of a card with a higher card priority.
