@@ -392,9 +392,8 @@ export class TakeOverHere {
       if (!paths.includes(TAKE_OVER_RECORD)) paths.push(TAKE_OVER_RECORD);
       const listed: HomeMoveManifest["files"] = [];
       for (const path of paths) {
-        const found = await stat(at(path)).catch(() => null);
+        const found = await stat(at(path));
         signal.throwIfAborted();
-        if (!found) continue;
         listed.push({ path, size: found.size, sha256: await hashFile(at(path)) });
       }
       const manifest: HomeMoveManifest = {

@@ -141,6 +141,10 @@ vi.mock("node:fs/promises", async (load) => {
       }
       return bytes;
     },
+    stat: async (...asked: Parameters<typeof actual.stat>) => {
+      disk.look("stat", asked[0]);
+      return actual.stat(...asked);
+    },
     copyFile: async (...asked: Parameters<typeof actual.copyFile>) => {
       await failWhileFull(asked[0]);
       return actual.copyFile(...asked);
@@ -799,8 +803,8 @@ describe("a home lost just after it sent a conversation compressed", () => {
   // An older app would open a record without its mark, and a list without the conversation loses it.
   // Two forms never compared both stand, and a reopened task goes on in the older one.
   it.each([
-    ["statSync", "saved-data-format.json"],
-    ["statSync", [...PLACE, `${NAME}.zst`].join("/")],
+    ["stat", "saved-data-format.json"],
+    ["stat", [...PLACE, `${NAME}.zst`].join("/")],
     ["readFile", [...PLACE, `${NAME}.zst`].join("/")],
     ["open", [...PLACE, NAME].join("/")],
   ])(

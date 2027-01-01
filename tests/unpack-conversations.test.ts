@@ -31,6 +31,10 @@ import { scratchDir } from "./helpers/scratchDirs";
  * and checked.
  */
 
+// A setup file loads the lock module through the database before this file mocks node:fs:
+// forgotten here, the command's imports read the mock.
+vi.hoisted(() => vi.resetModules());
+
 /** What runs as a folder is listed, and before a file or a link is opened or read whole. */
 const listing = vi.hoisted(() => ({ of: (_folder: string) => {} }));
 const reading = vi.hoisted(() => ({ of: (_call: string, _path: string) => {} }));
