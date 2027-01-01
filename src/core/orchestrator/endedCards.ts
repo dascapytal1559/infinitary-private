@@ -1,4 +1,5 @@
-import { type Card, compareStack, onStage, withoutMergeClosesLine } from "@shared/cards";
+import { compareStack } from "@shared/cardOrder";
+import { type Card, onStage, withoutMergeClosesLine } from "@shared/cards";
 import {
   type CardEnded,
   endedCloseOf,

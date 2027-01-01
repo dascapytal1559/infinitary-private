@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { cardLevel } from "@shared/cardLevel";
 import { type Card, RISK_DIMENSIONS } from "@shared/cards";
 import { changePresentationSchema } from "@shared/changePresentation";
 import type { SqlViewName } from "@shared/personal/contracts";
@@ -658,8 +659,8 @@ describe("shared cards", () => {
    * Formal verification, bounded check. The rule, from the goal of the
    * follow-up a review of the first mate's card reach filed, INF-17157's
    * for holds_place and asks_again, and this fork's levels (FORK.md, "One
-   * level on every card") for high and priority: a write on another author's
-   * card that names reads, sql, files, holds_place, high, priority or
+   * level on every card") for urgent, high and priority: a write on another
+   * author's card that names reads, sql, files, holds_place, urgent, high, priority or
    * asks_again is refused in words, as the card's other owned fields are,
    * for both authors, and the card keeps its own. Before, the write took
    * only the card's words and dropped the rest with no word.
@@ -668,11 +669,11 @@ describe("shared cards", () => {
    * crewmate's card, another task's crewmate on a crewmate's card, a
    * crewmate on the first mate's card), a revision or a reply alone, the
    * card open or closed, and the fields the write names: each of the 32
-   * subsets of the five without a level, then high, priority and both, alone
-   * and beside all five - 456 cases through `CardService.contribute`, the
+   * subsets of the five without a level, then each level alone and all three, alone
+   * and beside all five - 480 cases through `CardService.contribute`, the
    * door the crewmate's emit_card and the first mate's both write through.
    */
-  it("refuses reads, views, files, holds_place, high, priority and asks_again on another author's card for every writer, write and card state, and the card keeps its own", () => {
+  it("refuses reads, views, files, holds_place, urgent, high, priority and asks_again on another author's card for every writer, write and card state, and the card keeps its own", () => {
     const LOG = "run 1: 12 passed, 0 failed\n";
     const fileOf = (taskId: string, name: string, text: string) => {
       const sha256 = createHash("sha256").update(text).digest("hex");
@@ -691,6 +692,7 @@ describe("shared cards", () => {
       files: [fileOf("t2", "rows.json", '{"rows":[{"week":"Dec 15","tasks":14}]}')],
       holdsPlace: true,
       high: true,
+      front: true,
       priority: true,
       asksAgain: { card: "card-t1-board", why: "The board gained a column." },
     };
@@ -706,6 +708,7 @@ describe("shared cards", () => {
       "files",
       "holdsPlace",
       "high",
+      "front",
       "priority",
       "asksAgain",
     ] as const;
@@ -715,12 +718,15 @@ describe("shared cards", () => {
       sql: "sql",
       files: "files",
       holdsPlace: "holds_place",
-      high: "high",
+      // The marks keep the names they are saved and sent by.
+      high: "urgent",
+      front: "high",
       priority: "priority",
       asksAgain: "asks_again",
     };
-    const UNLEVELLED: Field[] = FIELDS.filter((field) => field !== "high" && field !== "priority");
-    const LEVELS: Field[][] = [["high"], ["priority"], ["high", "priority"]];
+    const MARKS: Field[] = ["high", "front", "priority"];
+    const UNLEVELLED: Field[] = FIELDS.filter((field) => !MARKS.includes(field));
+    const LEVELS: Field[][] = [...MARKS.map((mark) => [mark]), MARKS];
     const subsets = [
       ...UNLEVELLED.reduce<Field[][]>(
         (all, field) => [...all, ...all.map((set) => [...set, field])],
@@ -735,7 +741,7 @@ describe("shared cards", () => {
     for (const { writer, author } of PAIRS)
       for (const write of ["revision", "reply"] as const)
         for (const state of ["open", "closed"] as const) {
-          // One app for the 38 sets of fields, each on a card of its own: building one
+          // One app for the 40 sets of fields, each on a card of its own: building one
           // runs every migration, and one for each case never finished in CI.
           const f = setup();
           for (const fields of subsets) {
@@ -769,10 +775,10 @@ describe("shared cards", () => {
               `${where}: the card keeps its own`,
             ).toEqual(own);
             expect(after.holdsPlace, `${where}: the card's own place`).toBeUndefined();
-            expect([after.highCard, after.priorityCard], `${where}: the card's own level`).toEqual([
-              undefined,
-              undefined,
-            ]);
+            expect(
+              [after.highCard, after.frontCard, after.priorityCard],
+              `${where}: the card's own level`,
+            ).toEqual([undefined, undefined, undefined]);
             if (fields.length > 0) {
               expect(result, where).toMatchObject({
                 effect: "refused",
@@ -785,7 +791,7 @@ describe("shared cards", () => {
                     ? "A file for the captain goes on a card of your own."
                     : "",
                   fields.includes("priority")
-                    ? "Only a card of the first mate's own can be Urgent."
+                    ? "Only a card of the first mate's own can be a Disaster."
                     : "",
                 ]
                   .filter(Boolean)
@@ -808,16 +814,16 @@ describe("shared cards", () => {
           f.cards.dispose();
           f.db.close();
         }
-    expect(cases).toBe(456);
+    expect(cases).toBe(480);
   });
 
   // This fork's levels (FORK.md, "An urgent card" and "One level on every
   // card"): the mark is the card's author's, so another writer's words never
-  // take it away. A crewmate's rewrite of an Urgent card left it unmarked.
+  // take it away. A crewmate's rewrite of a Disaster left it unmarked.
   it.each([
-    { author: "firstmate", mark: { priority: true }, writer: t2, level: "urgent" },
-    { author: "firstmate", mark: { high: true }, writer: t2, level: "high" },
-    { author: "crewmate", mark: { high: true }, writer: firstmate, level: "high" },
+    { author: "firstmate", mark: { priority: true }, writer: t2, level: "disaster" },
+    { author: "firstmate", mark: { high: true }, writer: t2, level: "urgent" },
+    { author: "crewmate", mark: { front: true }, writer: firstmate, level: "high" },
   ] as const)(
     "keeps the $level level the $author gave a card when the $writer.actor revises it",
     ({ author, mark, writer, level }) => {
@@ -837,7 +843,7 @@ describe("shared cards", () => {
         f.cards
           .snapshot()
           .filter((card) => card.id === id)
-          .map((card) => [card.body, card.level]);
+          .map((card) => [card.body, cardLevel(card)]);
       expect(shown()).toEqual([[words.body, level]]);
 
       const body = `<p>The old job host is still installed. Run ${REMOVER}.</p>`;

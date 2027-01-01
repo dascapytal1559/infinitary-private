@@ -52,7 +52,9 @@ for (const theme of ["dark"] as const) {
       await boxLoginItems(app);
       await setThemeViaSettings(page, theme, { close: false });
       const notify = settingRow(page, "notifications");
-      const priorityOnly = notify.getByRole("radio", { name: m.settingsGeneralNotifyUrgentHigh() });
+      const priorityOnly = notify.getByRole("radio", {
+        name: m.settingsGeneralNotifyDisasterUrgent(),
+      });
       const off = notify.getByRole("radio", { name: m.settingsGeneralNotifyOff(), exact: true });
       const login = settingRow(page, "start-at-login");
       const dock = settingRow(page, "show-in-dock");

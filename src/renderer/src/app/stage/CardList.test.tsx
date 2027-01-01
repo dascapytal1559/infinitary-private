@@ -125,10 +125,10 @@ describe("CardList new and updated rows", () => {
 // The captain's plan for one level on every card: a row reads Decision or Note
 // whoever wrote its card, and the chevrons beside the chip say how urgent.
 describe("CardList kind chips and levels", () => {
-  it("draws each row's kind and its card's level, two chevrons for Urgent and one for High", () => {
+  it("draws each row's kind and its card's level, three chevrons for a Disaster, two for Urgent and one for High", () => {
     const entries: Card[] = [
       {
-        ...sampleCard("c-urgent", "The price service is down"),
+        ...sampleCard("c-disaster", "The price service is down"),
         author: "firstmate",
         priorityCard: true,
         level: "urgent",
@@ -139,7 +139,7 @@ describe("CardList kind chips and levels", () => {
         level: "high",
       },
       { ...sampleCard("card-project-change-t1", "Change website?"), author: "host" },
-      { ...sampleCard("c-note", "The export is ready"), actions: [], level: "high" },
+      { ...sampleCard("c-note", "The export is ready"), actions: [], level: "front" },
     ];
     const html = renderToStaticMarkup(
       <CardList
@@ -167,8 +167,8 @@ describe("CardList kind chips and levels", () => {
       return [words, chip, name, color, mark.match(/<path /g)?.length ?? 0];
     };
     expect(rows.map(read)).toEqual([
+      ["Decision", "var(--accent)", "Disaster", "var(--danger)", 3],
       ["Decision", "var(--accent)", "Urgent", "var(--warn)", 2],
-      ["Decision", "var(--accent)", "High", "var(--fg-2)", 1],
       ["Decision", "var(--accent)", undefined, undefined, 0],
       ["Note", "var(--fg-2)", "High", "var(--fg-2)", 1],
     ]);

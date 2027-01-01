@@ -269,7 +269,7 @@ const PRIORITY = Type.Optional(
     minimum: 0,
     maximum: 3,
     description:
-      "0 urgent (it passes the test of an Urgent card), 1 high (it blocks other work, or is news the captain asked to hear), 2 normal (default, everything else); never use 3 low; P0 to P3 name 0 to 3",
+      "0 urgent (it passes the test of a Disaster or Urgent card), 1 high (it blocks other work), 2 normal (default, everything else); never use 3 low; P0 to P3 name 0 to 3",
   }),
 );
 

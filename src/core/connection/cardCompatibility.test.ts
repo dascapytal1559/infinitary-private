@@ -319,6 +319,27 @@ describe("card level compatibility", () => {
       rest,
     );
   });
+
+  // The captain's alert policy names a fourth level. A view that knows two reads a value it was never told of
+  // as a fault, a strict desktop one by refusing every card.
+  it("sends High and its author's mark only to a view that lists the newer change, a phone included", () => {
+    const front = cardSchema.parse({
+      ...card,
+      highCard: undefined,
+      frontCard: true,
+      level: "front",
+    });
+    const { frontCard: _mark, level: _level, ...rest } = front;
+    const sent = (system: string, changes: string[]) =>
+      legacyCardSnapshot([front], cardReadsFor({ protocolVersion: "16.0.0", system, changes }));
+    for (const system of ["ios", "android"]) expect(sent(system, [])).toEqual([rest]);
+    expect(sent("macos", ["card-level"])).toEqual([
+      // A desktop view that lists nothing else is sent no thread fact or work mark either.
+      expect.not.objectContaining({ level: "front" }),
+    ]);
+    expect(sent("ios", ["card-level-front"])).toEqual([front]);
+    expect(sent("macos", ["card-level", "card-level-front"])).toEqual([front]);
+  });
 });
 
 // INF-6265 piece 1 (`card-answered-by-crewmate.md`): an older desktop view

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { isPlayableBody } from "@shared/cardBodyShape";
 import { appDeclineOf } from "@shared/cardDecline";
 import { ANSWER_DONE, ANSWER_DONE_ACTION_ID, GOT_IT } from "@shared/cardLeave";
+import { raisedPriority } from "@shared/cardOrder";
 import type { CardPlace, CardPlaces } from "@shared/cardPlace";
 import {
   asksSideStep,
@@ -1516,14 +1517,14 @@ export class CardService {
   }
 
   /**
-   * A priority one past the highest on the stack now, so a card given it is
-   * the stack's top after any priority card (`compareStack`). Saved with the
+   * A priority past the highest on the stack now, so a card given it is
+   * the stack's top after any Disaster (`compareStack`). Saved with the
    * card, so it is still the top after a restart.
    */
   private topPriority(floor: number): number {
     let top = floor - 1;
     for (const card of this.cards.values()) top = Math.max(top, card.priority);
-    return top + 1;
+    return raisedPriority(top);
   }
 
   /** What the captain left on a put-off card: its ended card still up holds the newer of the two, and `put` closes it. */

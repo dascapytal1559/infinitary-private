@@ -103,6 +103,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Diagnostics (Sharing) | Diagnóstico | The Sharing switch's name, also inside sentences: "enquanto Diagnóstico estiver desligado". |
 | dictation / dictation key | ditado / tecla de ditado | The key pressed or held to talk; on a call, tapped to mute or unmute. |
 | direction (a standing instruction in Knowledge) | diretriz | Feminine; "diretrizes" in the plural. |
+| Disaster card | cartão de desastre | The card the first mate puts first; only it plays a sound. |
 | discard | descartar | |
 | draft | rascunho | As in GitHub's Portuguese docs. |
 | drop (a task) | abandonar | "Abandonada", as the board's lines say. |
@@ -326,7 +327,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Turn on / Turn off | Ativar / Desativar | Also for "Turn on…": "Ativar…". |
 | unmerged work | trabalho não mesclado | What another computer still holds when it is removed: "O trabalho não mesclado dele vem primeiro para este computador". |
 | unsafe data reader | leitor de dados não seguros | A crewmate that reads words anyone can write. |
-| urgent card | cartão urgente | The card the first mate puts first; only it plays a sound. |
+| urgent card | cartão urgente | A card that notifies the person with no sound, below a Disaster card. |
 | Usage (Settings section) | Uso | The section's name only; never for the allowance. |
 | Use on (an account's setting) | Usar em | Which projects an account may serve; “Todos os projetos” or “Projetos escolhidos”. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |

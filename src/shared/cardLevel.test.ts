@@ -1,31 +1,32 @@
 import { describe, expect, it } from "vitest";
 import { APP_CARD_LEVELS } from "./appCards";
-import { cardLevel, cardLevelOf } from "./cardLevel";
+import { CARD_LEVELS, cardLevel, cardLevelOf, wireCardLevel } from "./cardLevel";
 import type { Card } from "./cards";
 
-// The captain's approved plan for one level on every card: Urgent only where
-// the author marked it; High where the author marked it, or the card waits on
-// them and its task ranks High or Urgent, or the app's table says so; Normal
-// for the rest. Low is no level of a card.
+// The captain's alert policy, as the plan they approved for it names four levels: a Disaster only where
+// the first mate marked it; Urgent, which notifies, where the author marked it or the app's table says
+// work is stopped; High, which does not, where the author marked it, for the app's five permissions, and
+// for a card waiting on the person whose task ranks High or Urgent; Normal for the rest.
 const ask: Card["actions"] = [{ id: "go", label: "Go ahead" }];
 const NORMAL_TASK = 2;
 const level = (card: Partial<Card>, taskRank = NORMAL_TASK) =>
   cardLevelOf({ id: "card-harbour-1", author: "crewmate", actions: ask, ...card }, taskRank);
 
 describe("a card's level", () => {
-  it("is Urgent only where its author marked it, whatever its task ranks", () => {
-    expect(level({ author: "firstmate", priorityCard: true })).toBe("urgent");
-    expect(level({ author: "firstmate", priorityCard: true, actions: [] })).toBe("urgent");
-    expect(level({}, 0)).toBe("high");
+  it("is a Disaster only where the first mate marked it, whatever its task ranks", () => {
+    expect(level({ author: "firstmate", priorityCard: true })).toBe("disaster");
+    expect(level({ author: "firstmate", priorityCard: true, actions: [] })).toBe("disaster");
+    expect(level({ highCard: true }, 0)).toBe("urgent");
   });
 
-  it("is High where its author marked it, a note with nothing to choose included", () => {
-    expect(level({ highCard: true })).toBe("high");
-    expect(level({ highCard: true, actions: [] })).toBe("high");
-    expect(level({ highCard: true }, 3)).toBe("high");
+  it("is Urgent or High where its author marked it, a note with nothing to choose included", () => {
+    for (const actions of [ask, []]) {
+      expect(level({ highCard: true, actions }, 3)).toBe("urgent");
+      expect(level({ frontCard: true, actions }, 3)).toBe("high");
+    }
   });
 
-  it("follows the task's rank while the card waits on the person, and never for a note", () => {
+  it("is High by its task's rank alone while the card waits on the person, never Urgent, and never for a note", () => {
     expect([0, 1, 2, 3].map((rank) => level({}, rank))).toEqual([
       "high",
       "high",
@@ -39,14 +40,14 @@ describe("a card's level", () => {
     const ended = { by: "firstmate", at: 1, line: "Fixed without you." } as const;
     expect(level({ author: "firstmate", priorityCard: true, ended }, 0)).toBe("normal");
     expect(level({ highCard: true, ended })).toBe("normal");
+    expect(level({ frontCard: true, ended })).toBe("normal");
   });
 });
 
-// The plan's table of the app's own cards: High is a lost sign-in, no
-// allowance left, the first mate paused or failed and a message that got no
-// answer; and, by the captain's answer "Always High", a secret or integration
-// approval and a stalled task. Every other one is Normal, and none is Urgent.
-const HIGH_APP_CARDS = [
+// The plan's table of the app's own cards: Urgent is a lost sign-in, no allowance left, the first mate
+// paused or failed, a message that got no answer and a stalled task; High is the five permissions, which
+// the policy takes out of what notifies. Every other one is Normal, and none is a Disaster.
+const URGENT_APP_CARDS = [
   "card-fm-flagship-move",
   "card-fm-refused",
   "card-fm-no-headroom",
@@ -68,6 +69,8 @@ const HIGH_APP_CARDS = [
   "card-last-part-t1",
   "card-sandbox-t1",
   "cloud-ask-tides",
+];
+const PERMISSION_CARDS = [
   "card-secrets-use-t1-0",
   "card-secrets-ask-t1",
   "card-secrets-bring-t1",
@@ -79,10 +82,13 @@ describe("the app's own card", () => {
   const app = (id: string, more: Partial<Card> = {}, rank = NORMAL_TASK) =>
     level({ id, author: "host", ...more }, rank);
 
-  it("is High where work is stopped until the person acts, and Normal in every other row", () => {
-    expect(HIGH_APP_CARDS.filter((id) => app(id) !== "high")).toEqual([]);
+  it("is Urgent where work is stopped until the person acts, High for a permission, and Normal in every other row", () => {
+    expect(URGENT_APP_CARDS.filter((id) => app(id) !== "urgent")).toEqual([]);
+    expect(PERMISSION_CARDS.filter((id) => app(id) !== "high")).toEqual([]);
+    // No task's rank makes a permission notify.
+    expect(PERMISSION_CARDS.filter((id) => app(id, {}, 0) !== "high")).toEqual([]);
     const others = Object.keys(APP_CARD_LEVELS).filter(
-      (start) => !HIGH_APP_CARDS.some((id) => id.startsWith(start)),
+      (start) => ![...URGENT_APP_CARDS, ...PERMISSION_CARDS].some((id) => id.startsWith(start)),
     );
     expect(others).toHaveLength(25);
     expect(others.filter((start) => app(`${start}1`) !== "normal")).toEqual([]);
@@ -90,6 +96,7 @@ describe("the app's own card", () => {
 
   it("is High about a High task too, and Normal with nothing to choose", () => {
     expect(app("card-project-change-t1", {}, 1)).toBe("high");
+    expect(app("card-stall-t1", {}, 3)).toBe("urgent");
     expect(app("card-stall-t1", { actions: [] })).toBe("normal");
   });
 
@@ -99,9 +106,19 @@ describe("the app's own card", () => {
 });
 
 describe("the level a view reads", () => {
-  it("is the one the core sent, or for an older home's card its urgent mark alone", () => {
-    expect(cardLevel({ level: "high" })).toBe("high");
-    expect(cardLevel({ priorityCard: true })).toBe("urgent");
+  // Older windows and phones know two values, and must go on reading them as the top two.
+  it("keeps the two values older views know for the top two levels, and gives High its own", () => {
+    expect(CARD_LEVELS.map((each) => wireCardLevel(each).level)).toEqual([
+      "urgent",
+      "high",
+      "front",
+      undefined,
+    ]);
+    expect(CARD_LEVELS.map((each) => cardLevel(wireCardLevel(each)))).toEqual([...CARD_LEVELS]);
+  });
+
+  it("is, for an older home's card, the first mate's top mark alone", () => {
+    expect(cardLevel({ priorityCard: true })).toBe("disaster");
     expect(cardLevel({})).toBe("normal");
   });
 });

@@ -748,14 +748,14 @@ export function cardNotifiers(options: {
     heldWhileHere({
       enabled: () => pushes.any("every"),
       atOnce: goesAtOnce,
-      // It heard the card as it arrived, so only a rise to Urgent is news again.
-      raises: (card) => (isPriorityCard(card) ? "urgent" : "normal"),
+      // It heard the card as it arrived, so only a rise to Disaster is news again.
+      raises: (card) => (isPriorityCard(card) ? "disaster" : "normal"),
       send: (notice) => pushes.send(notice, "every"),
     }),
-    // A phone on the narrower choice was never sent a Normal card, so its rise to High is the first it hears of it.
+    // A phone on the narrower choice was never sent a High or Normal card, so its rise to Urgent is the first it hears of it.
     heldWhileHere({
       enabled: () => pushes.any("priority"),
-      atOnce: (notice) => notice.priority === true,
+      atOnce: goesAtOnce,
       send: (notice) => pushes.send(notice, "priority"),
     }),
   ];
@@ -800,11 +800,10 @@ export function cardNotifiers(options: {
 
 /**
  * Whether a moment goes out even while someone is at a computer, to a paired
- * browser and to a phone that takes every card: a priority card's or a secret
- * approval's, whose crewmate can do nothing until the captain answers.
+ * browser and to a phone: only a Disaster's.
  */
 function goesAtOnce(notice: CardNotice): boolean {
-  return notice.priority === true || notice.approval === true;
+  return notice.priority === true;
 }
 
 /** How often the computer looks for boxes not read in the last day (`LETTER_READ_EVERY_MS`). */

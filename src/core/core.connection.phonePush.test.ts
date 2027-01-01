@@ -1272,7 +1272,7 @@ describe("Infinitary's own notes on an update launch (#656)", () => {
         },
       );
       expect(await phone.invoke("inf:devices:push", [pushes])).toEqual({ kept: true });
-      // Every card, since a computer on Urgent cards only, the default, is quiet
+      // Every card, since a computer on Disaster and Urgent cards, the default, is quiet
       // about any note, What's new included.
       await core.dispatch("inf:settings:notifications:set", [true, "every"]);
       await phone.close();

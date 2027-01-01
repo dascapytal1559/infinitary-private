@@ -46166,6 +46166,10 @@
               "type": "boolean",
               "const": true
             },
+            "frontCard": {
+              "type": "boolean",
+              "const": true
+            },
             "title": {
               "type": "string"
             },
@@ -48507,7 +48511,8 @@
               "type": "string",
               "enum": [
                 "urgent",
-                "high"
+                "high",
+                "front"
               ]
             },
             "newVersions": {
@@ -48998,6 +49003,10 @@
                 "const": true
               },
               "highCard": {
+                "type": "boolean",
+                "const": true
+              },
+              "frontCard": {
                 "type": "boolean",
                 "const": true
               },
@@ -51342,7 +51351,8 @@
                 "type": "string",
                 "enum": [
                   "urgent",
-                  "high"
+                  "high",
+                  "front"
                 ]
               },
               "newVersions": {
@@ -58752,6 +58762,10 @@
                   "type": "boolean",
                   "const": true
                 },
+                "frontCard": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "title": {
                   "type": "string"
                 },
@@ -61093,7 +61107,8 @@
                   "type": "string",
                   "enum": [
                     "urgent",
-                    "high"
+                    "high",
+                    "front"
                   ]
                 },
                 "newVersions": {
@@ -208911,6 +208926,9 @@
                   "high": {
                     "type": "boolean"
                   },
+                  "front": {
+                    "type": "boolean"
+                  },
                   "reply": {
                     "type": "string"
                   },
@@ -233669,6 +233687,10 @@
               "type": "boolean",
               "const": true
             },
+            "frontCard": {
+              "type": "boolean",
+              "const": true
+            },
             "title": {
               "type": "string"
             },
@@ -236010,7 +236032,8 @@
               "type": "string",
               "enum": [
                 "urgent",
-                "high"
+                "high",
+                "front"
               ]
             },
             "newVersions": {

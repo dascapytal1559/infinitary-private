@@ -117,6 +117,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Devices | Urządzenia | |
 | Diagnostics / Contribution (Sharing) | Diagnostyka / Wkład | The two Sharing switches; what Diagnostics sends is "dane diagnostyczne". |
 | direction (a standing knowledge entry) | wytyczna | Kept apart from its kinds: instruction "polecenie", advice "rada". |
+| Disaster card | karta poziomu Katastrofa | The card the first mate puts first; only it plays a sound. |
 | discard | odrzucić | |
 | Done / Got it | Gotowe / Rozumiem | |
 | draft (a pull request or an automation) | wersja robocza | |
@@ -356,7 +357,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | token (a sign-in token a command prints) | token | Only in the custom API form; "tokeny" also for counted model tokens. |
 | turn (a first mate's or crewmate's) | tura | "Krok" stays for a step. |
 | unsafe data reader | czytnik niebezpiecznych danych | A crewmate that reads words anyone can write. |
-| urgent card | pilna karta | The card the first mate puts first; only it plays a sound. |
+| urgent card | pilna karta | A card that notifies the person with no sound, below a Disaster card. |
 | Usage | Użycie | |
 | Use on (an account's projects) | „Używaj w” | The account menu item; its legend is „Gdzie używać konta {account}”. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | „Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |

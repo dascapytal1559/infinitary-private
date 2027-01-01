@@ -57,7 +57,7 @@ describe("do not disturb", () => {
     expect(takeCharacterNotice()).toBe(false);
   });
 
-  it("holds back a High card, and lets an Urgent one through", () => {
+  it("holds back an Urgent card, and lets a Disaster through", () => {
     read();
     const contract = ready("contract", "Sign the venue contract", {
       highCard: true,
@@ -72,7 +72,7 @@ describe("do not disturb", () => {
     expect(stackIds()).toEqual(["shop", "photos", "recipes"]);
   });
 
-  it("holds back an Urgent card that ended while the read card was typed in", () => {
+  it("holds back a Disaster that ended while the read card was typed in", () => {
     read();
     const cards = [shop, photos, recipes];
     const none = () => false;
@@ -109,7 +109,7 @@ describe("do not disturb", () => {
     expect(shownId()).toBe("backup");
   });
 
-  it("keeps an Urgent card waiting while the read card is typed in, then brings it to the front", () => {
+  it("keeps a Disaster waiting while the read card is typed in, then brings it to the front", () => {
     read();
     const cards = [shop, photos, recipes];
     const none = () => false;

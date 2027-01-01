@@ -33,6 +33,7 @@
   "uiCardKindNote": "알림",
   "uiCardKindTask": "작업",
   "uiCardLeaveDoNotDisturb": "방해금지 모드 끝내기",
+  "uiCardLevelDisaster": "재난",
   "uiCardListAside": {
     "plural": "count",
     "other": "치워 둔 카드 {count}개"

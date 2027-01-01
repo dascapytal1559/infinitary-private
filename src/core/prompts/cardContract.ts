@@ -665,8 +665,10 @@ export const CARD_PARAMS = {
   asks_again:
     "Only after a refusal for a question the captain already answered: card names the card it cited, why says what changed.",
   priority:
-    "Marks the card Urgent, which wakes the captain: pinned first, notified with sound. Only when something they run is down or being harmed now, or someone has access they should not; the crew tried and cannot fix it without them; and it cannot wait until morning. Or when they asked to be woken for it. Never otherwise for a passcode, sign-in, approval or finished work. A revision without it unpins.",
-  high: "Marks the card High, which notifies the captain and never wakes them: it waits on them and blocks other work, or it is news they asked to hear. Leave it out otherwise: a card that waits on them is High by itself when its task is high or urgent, and only the first mate's wake test makes one Urgent. Any other card, an unrequested note included, is Normal and notifies nobody. A revision without it drops the mark.",
+    "Marks the card a Disaster, which wakes the captain: pinned first, notified with sound. Only when something they run is down or being harmed now, or someone has access they should not; the crew tried and cannot fix it without them; and it cannot wait until morning. Or when they asked to be woken for it. Never otherwise for a passcode, sign-in, approval or finished work. A revision without it unpins.",
+  urgent:
+    "Marks the card Urgent, which notifies the captain and never wakes them: something they run is down or being harmed now, or someone has access they should not, and the crew cannot fix it without them; or it is news they asked to hear. A revision without it drops the mark.",
+  high: "Marks the card High, which goes ahead of their Normal cards and notifies nobody: a quick approval, or a decision that blocks other work. Leave it out when its task is high or urgent, which makes a card waiting on them High by itself. Any card with no mark and no such task, an unrequested note included, is Normal. A revision without it drops the mark.",
   holds_place:
     "Leave unset unless the card needs continuous attention: true brings it forward on arrival. Choices close at once.",
   reply: "Your short answer in this card's thread, saying what changed where.",

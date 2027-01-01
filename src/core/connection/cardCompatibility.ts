@@ -315,6 +315,8 @@ export const CARD_WRITER_MODEL = contractChange("card-writer-model");
 export const CARD_WORK_GOES_ON = contractChange("card-work-goes-on");
 /** `Card.level` and `Card.highCard` (`card-level.md`). */
 export const CARD_LEVEL = contractChange("card-level");
+/** The `front` level and `Card.frontCard` (`card-level-front.md`). */
+export const CARD_LEVEL_FRONT = contractChange("card-level-front");
 
 /**
  * A past card for its reader, which reads it strictly: one whose hello does not list
@@ -952,6 +954,8 @@ export type CardReads = {
   workGoesOn?: boolean;
   /** Whether the view reads `Card.level` and `Card.highCard` (`CARD_LEVEL`). */
   level?: boolean;
+  /** Whether the view reads the `front` level and `Card.frontCard` (`CARD_LEVEL_FRONT`). */
+  frontLevel?: boolean;
   /** Whether the view reads `hasThread` on a listed card (`CARD_HAS_THREAD`). */
   hasThread?: boolean;
 };
@@ -996,6 +1000,7 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       workGoesOn,
       level,
       highCard,
+      frontCard,
       actions,
       asked,
       appNote,
@@ -1009,8 +1014,11 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       ...(reads.writerModel && modelId !== undefined ? { modelId } : {}),
       ...(reads.writerModel && writtenAt !== undefined ? { writtenAt } : {}),
       ...(reads.workGoesOn && workGoesOn !== undefined ? { workGoesOn } : {}),
-      ...(reads.level && level !== undefined ? { level } : {}),
+      ...(reads.level && level !== undefined && (level !== "front" || reads.frontLevel)
+        ? { level }
+        : {}),
       ...(reads.level && highCard !== undefined ? { highCard } : {}),
+      ...(reads.frontLevel && frontCard !== undefined ? { frontCard } : {}),
       ...(priorityCard === undefined
         ? {}
         : reads.priorityCard
@@ -1080,6 +1088,7 @@ function readsEveryCardField(reads: CardReads): boolean {
     reads.appNote === true &&
     reads.workGoesOn === true &&
     reads.level === true &&
+    reads.frontLevel === true &&
     reads.hasThread === true
   );
 }

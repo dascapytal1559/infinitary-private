@@ -1,9 +1,20 @@
-import { chromium, expect, type Locator, type Page, test } from "@playwright/test";
+import {
+  chromium,
+  type ElectronApplication,
+  expect,
+  type Locator,
+  type Page,
+  test,
+} from "@playwright/test";
 import * as m from "@shared/i18n/messages.generated";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import {
+  STOOD_IN_NOTIFICATIONS,
+  type StoodInNotification,
+} from "../../src/main/host/notificationCenterStandIn";
 import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
 import { conversationView } from "./lastTurn";
@@ -12,19 +23,22 @@ import { pairTab } from "./pairedBrowser";
 import { promptInput } from "./prompt";
 import {
   cardLevels,
+  LEVELS_BROKEN_TITLE,
+  LEVELS_DOWN_TITLE,
   LEVELS_NEWS_ASK,
-  LEVELS_NEWS_TITLE,
+  LEVELS_QUICK_TITLE,
   LEVELS_RAISE_ASK,
   LEVELS_RAISE_TASK,
 } from "./scenarios/cardLevels";
 import { showCard, shownCard, stageAtRest } from "./stack";
 
-// The captain's approved plan for one level on every card: a card reads
-// Decision or Note, the chevrons beside it say Urgent or High, "Urgent first;
-// High ahead of Normal inside its kind", and Attention and the Urgent chip
-// stop being labels. A kind is one of the stack's bands (`cardPriority`): the
-// app's decisions, an agent's, the app's notes, an agent's. So the app's Normal
-// card stays ahead of an agent's High one of the same label.
+// The captain's approved plan for four levels, after their alert policy
+// ("disaster: wake me from sleep", "urgent: send me notification", "high:
+// merely brings the cards to the front"): a card reads Decision or Note, the
+// chevrons beside it say Disaster, Urgent or High, a Disaster comes first, and
+// "Urgent and High sort ahead of every Normal card of their kind", whoever
+// wrote it. A kind is a decision or a note. Only a Disaster and an Urgent card
+// notify, and only a Disaster plays a sound.
 
 type Seed = {
   readonly id: string;
@@ -115,7 +129,7 @@ const listRows = (page: Page) => page.locator("[data-card-list-resting]").getByR
 /** A drawn card's label and its level: the chevrons' name, count and color as the page computes them. */
 async function drawn(card: Locator): Promise<string> {
   const label = await card
-    .getByText(/^(Decision|Note|Attention|Urgent|Priority)$/i)
+    .getByText(/^(Decision|Note|Attention|Disaster|Urgent|Priority)$/i)
     .first()
     .textContent();
   const mark = card.locator("[data-card-level]");
@@ -123,7 +137,8 @@ async function drawn(card: Locator): Promise<string> {
   const { color, wanted } = await mark.evaluate((element) => {
     const level = element.getAttribute("data-card-level");
     const probe = document.createElement("i");
-    probe.style.color = level === "urgent" ? "var(--warn)" : "var(--fg-2)";
+    probe.style.color =
+      level === "disaster" ? "var(--danger)" : level === "urgent" ? "var(--warn)" : "var(--fg-2)";
     element.append(probe);
     const wanted = getComputedStyle(probe).color;
     probe.remove();
@@ -142,26 +157,45 @@ async function ask(page: Page, words: string): Promise<void> {
 }
 
 const DRAWN: readonly (readonly [title: string, reads: string])[] = [
-  [PRICE, "Decision Urgent 2"],
-  [SIGN_IN, "Decision High 1"],
-  [PROJECT, "Decision"],
+  [PRICE, "Decision Disaster 3"],
+  [SIGN_IN, "Decision Urgent 2"],
   [SEARCH, "Decision High 1"],
+  [PROJECT, "Decision"],
   [THEME, "Decision"],
+  [EXPORT, "Note Urgent 2"],
   [MERGED, "Note"],
-  [EXPORT, "Note High 1"],
   // A note about a high task asks nothing, so it takes no level from it.
   [INDEX, "Note"],
 ];
 
+/** What the app posted to its stood-in Notification Center, each as its words and whether it plays a sound. */
+function posted(app: ElectronApplication): Promise<string[]> {
+  return app.evaluate(
+    (_electron, key) =>
+      (
+        (globalThis as Record<symbol, unknown>)[Symbol.for(key)] as
+          | Omit<StoodInNotification, "click">[]
+          | undefined
+      )?.map(
+        ({ title, body, silent }) =>
+          `${title} | ${body.split("\n")[0]} | ${silent ? "silent" : "sound"}`,
+      ) ?? [],
+    STOOD_IN_NOTIFICATIONS.description ?? "",
+  );
+}
+
 // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature.
-test("every card reads Decision or Note with its level in chevrons, Urgent first and High ahead of Normal in its kind, on the desktop and the phone layout", async ({}) => {
+test("every card reads Decision or Note with its level in chevrons, a Disaster first and Urgent and High ahead of Normal in their kind, on the desktop and the phone layout, and only Disaster and Urgent notify", async ({}) => {
   const userDataDir = scratchDir("infinitary-card-levels-");
   seed(userDataDir);
   const launched = await launchApp({
     userDataDir,
     withMockProvider: true,
     scenarios: [cardLevels],
-    env: { INFINITARY_BROWSER_DOOR_PORT: String(await claimedPort()) },
+    env: {
+      INFINITARY_BROWSER_DOOR_PORT: String(await claimedPort()),
+      INFINITARY_NOTIFICATIONS_STAND_IN: "1",
+    },
   });
   const browser = await chromium.launch();
   try {
@@ -201,7 +235,13 @@ test("every card reads Decision or Note with its level in chevrons, Urgent first
       await ask(page, LEVELS_RAISE_ASK);
       // The older of two High decisions about high tasks leads.
       const raised = [...DRAWN];
-      raised.splice(3, 2, [THEME, "Decision High 1"], [SEARCH, "Decision High 1"]);
+      raised.splice(
+        2,
+        3,
+        [THEME, "Decision High 1"],
+        [SEARCH, "Decision High 1"],
+        [PROJECT, "Decision"],
+      );
       await expect
         .poll(
           () =>
@@ -215,11 +255,25 @@ test("every card reads Decision or Note with its level in chevrons, Urgent first
       await listed(raised);
     });
 
-    await test.step("a note the first mate marks High goes up as one", async () => {
+    await test.step("the first mate's marks draw their levels, and only a Disaster, with sound, and an Urgent card notify", async () => {
       await ask(page, LEVELS_NEWS_ASK);
-      await showCard(page, LEVELS_NEWS_TITLE);
-      await stageAtRest(page);
-      expect(await drawn(shownCard(page, LEVELS_NEWS_TITLE))).toBe("Note High 1");
+      // The High card goes up first, so its notice would stand before the other two.
+      for (const [title, reads] of [
+        [LEVELS_QUICK_TITLE, "Note High 1"],
+        [LEVELS_BROKEN_TITLE, "Note Urgent 2"],
+        [LEVELS_DOWN_TITLE, "Note Disaster 3"],
+      ] as const) {
+        await showCard(page, title);
+        await stageAtRest(page);
+        expect(await drawn(shownCard(page, title)), title).toBe(reads);
+      }
+      // Nothing for the card whose task was made high above, either.
+      await expect
+        .poll(() => posted(launched.app))
+        .toEqual([
+          `Note | ${LEVELS_BROKEN_TITLE} | silent`,
+          `Disaster | ${LEVELS_DOWN_TITLE} | sound`,
+        ]);
     });
 
     // Last, since pairing opens Settings, which takes a row in the list.

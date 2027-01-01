@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { CardFile } from "@shared/cardFiles";
+import { CARD_PRIORITY } from "@shared/cardOrder";
 import type { Card } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { said, saidMark } from "@shared/i18n/said";
@@ -145,7 +146,7 @@ export function requiredActionCard(
     id: action.cardId,
     taskId,
     author: "firstmate",
-    priority: 40,
+    priority: CARD_PRIORITY.hostDecision,
     title: first.action.title,
     meta: "Waiting on you",
     status: "ready",

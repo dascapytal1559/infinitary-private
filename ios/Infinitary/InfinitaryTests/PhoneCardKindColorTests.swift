@@ -4,11 +4,13 @@ import XCTest
 @testable import InfinitaryKit
 
 /// The captain's plan for one level on every card: on the phone, as on the computer, a card reads Decision or Note
-/// whoever wrote it, and the chevrons beside it say how urgent: Urgent's in the warning ink and High's in the grey one.
+/// whoever wrote it, and the chevrons beside it say how urgent: a Disaster's
+/// in the danger ink, Urgent's in the warning one and High's in the grey one.
 @MainActor final class PhoneCardKindColorTests: XCTestCase {
     func testTheChevronsNotTheLabelSayHowUrgentACardIs() throws {
-        XCTAssertEqual(try inks(head(author: "firstmate", level: "urgent")), ["warning", "accent"])
-        XCTAssertEqual(try inks(head(author: "host", level: "high")), ["accent", "secondary"])
+        XCTAssertEqual(try inks(head(author: "firstmate", level: "urgent")), ["danger", "accent"])
+        XCTAssertEqual(try inks(head(author: "host", level: "high")), ["warning", "accent"])
+        XCTAssertEqual(try inks(head(author: "host", level: "front")), ["accent", "secondary"])
         XCTAssertEqual(try inks(head(author: "host")), ["accent"])
         XCTAssertTrue(try pixels(head(author: "host")) == pixels(head(author: "crewmate")),
                       "the app's request does not read as a crewmate's decision does")
@@ -19,6 +21,7 @@ import XCTest
         func tile(_ presentation: String, _ level: PhoneTaskList.Priority? = nil) -> some View {
             PhoneConversationTile(id: "card-sign-in", title: "", presentation: presentation, level: level, taskKey: nil) { _ in }
         }
+        XCTAssertEqual(try inks(tile("decision", .disaster)), ["danger", "accent"])
         XCTAssertEqual(try inks(tile("decision", .urgent)), ["warning", "accent"])
         XCTAssertEqual(try inks(tile("decision", .high)), ["accent", "secondary"])
         XCTAssertTrue(try pixels(tile("attention")) == pixels(tile("decision")), "an older computer's Attention is not a decision")
@@ -48,7 +51,7 @@ import XCTest
         let texts = KindTexts()
         let bar = try pane(author: "firstmate", level: "urgent").bar.environment(PhoneMessageContext())
             .environment(\.dynamicTypeSize, .accessibility5).frame(width: Self.narrowest).textRenderer(texts)
-        XCTAssertEqual(try inks(bar, width: Self.narrowest), ["warning", "accent"])
+        XCTAssertEqual(try inks(bar, width: Self.narrowest), ["danger", "accent"])
         XCTAssertEqual(texts.cut, [false], "the kind is cut")
     }
 

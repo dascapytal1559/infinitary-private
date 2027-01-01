@@ -1,6 +1,7 @@
 import { checkAppCard } from "@shared/appCards";
 import { budgetSheetItem } from "@shared/budget";
 import { escapeHtml } from "@shared/cardBodyMarkup";
+import { CARD_PRIORITY } from "@shared/cardOrder";
 import { type Card, type CardAction, FIRSTMATE_CARD_META } from "@shared/cards";
 import {
   CLAUDE_ACCESS_PAUSE_TITLE,
@@ -40,9 +41,8 @@ import type { SeatPauseClass } from "./seat";
  * down.
  */
 
-/** The host's own decisions sit above every agent's card; its notes below every decision. */
-export const HOST_CARD_PRIORITY = 40;
-const HOST_NOTE_PRIORITY = 25;
+/** The host's own decisions sit above every agent's card of their level; its notes below every decision. */
+export const HOST_CARD_PRIORITY = CARD_PRIORITY.hostDecision;
 
 /** The paused seat's cards (W1 S9): the move offer, the refusal, and the rest. */
 export const FIRSTMATE_MOVE_CARD_ID = "card-fm-flagship-move";
@@ -244,7 +244,7 @@ export function hostCard(card: HostCardInput, options: { note?: boolean } = {}):
   return {
     ...card,
     author: "host",
-    priority: options.note ? HOST_NOTE_PRIORITY : HOST_CARD_PRIORITY,
+    priority: options.note ? CARD_PRIORITY.hostNote : HOST_CARD_PRIORITY,
     status: "ready",
   };
 }

@@ -17,6 +17,6 @@ extension ReadOnlySession {
         PhoneContract.liveVoiceSources, PhoneContract.callVoiceMoves, PhoneContract.callVoiceHeldPresses, PhoneContract.callHoldChange,
         PhoneContract.callVoiceCardIds, PhoneContract.callVoiceSections,
         PhoneContract.callBetweenParts, PhoneContract.cardsDelta, PhoneContract.callTurns, PhoneContract.browserDialogs, PhoneContract.callEndLimited,
-        PhoneContract.advocateGuess
+        PhoneContract.advocateGuess, PhoneContract.cardLevelFront
     ]
 }

@@ -816,7 +816,7 @@ The config's API key is restricted to the app's package with the committed debug
 Settings' Notifications says whether alerts are on for the computer shown, offers Turn on or Android's own notification settings for the app, and names a computer whose hello lacks `phone-push-fcm` for an update.
 While alerts are on and the computer lists `phone-push-cards`,
 it also offers the computer's three choices of cards in its own words,
-Urgent cards only,
+Disaster cards only,
 Every card and Off,
 as radio rows,
 and its line names what the pick sends;

@@ -106,19 +106,19 @@ export function phonePushCards(registration: PhonePushRegistration): NotifyCards
 }
 
 /**
- * Whether a phone is pushed this notice. The narrower choice keeps new Urgent
- * and High cards on an iPhone or iPad. An Android phone's reads Urgent cards
- * only, since the fork leaves upstream's app as it is, so a High card is not
- * pushed there (docs/phone-push.md, "Each phone's choice").
+ * Whether a phone is pushed this notice. The narrower choice keeps new Disaster
+ * and Urgent cards on an iPhone or iPad. An Android phone's reads the first
+ * mate's top mark only, since the fork leaves upstream's app as it is, so an
+ * Urgent card is not pushed there (docs/phone-push.md, "Each phone's choice").
  */
 export function phoneTakesNotice(
   registration: PhonePushRegistration,
-  notice: { priority?: boolean; high?: boolean },
+  notice: { priority?: boolean; urgent?: boolean },
 ): boolean {
   return (
     phonePushCards(registration) === "every" ||
     notice.priority === true ||
-    (notice.high === true && registration.service !== "fcm")
+    (notice.urgent === true && registration.service !== "fcm")
   );
 }
 

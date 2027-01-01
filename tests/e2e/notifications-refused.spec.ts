@@ -51,7 +51,7 @@ test("a Mac that refuses notifications is named beside the choice, which leads t
     await expect(refused).toBeVisible();
 
     // From the choice, Tab reaches the button.
-    await focusOn(choice(m.settingsGeneralNotifyUrgentHigh()));
+    await focusOn(choice(m.settingsGeneralNotifyDisasterUrgent()));
     await page.keyboard.press("Tab");
     await expect(openSettings).toBeFocused();
     await page.keyboard.press("Enter");
@@ -75,11 +75,11 @@ test("a Mac that refuses notifications is named beside the choice, which leads t
       const saved = () => page.evaluate(() => window.infinitary.settings.getNotificationCards());
       await focusOn(choice(m.settingsGeneralNotifyEvery()));
       await page.keyboard.press("ArrowLeft");
-      await expect(choice(m.settingsGeneralNotifyUrgentHigh())).toBeChecked();
+      await expect(choice(m.settingsGeneralNotifyDisasterUrgent())).toBeChecked();
       await expect.poll(saved).toEqual({ enabled: true, cards: "priority" });
       // The choice is disabled while it saves, which drops its focus.
-      await expect(choice(m.settingsGeneralNotifyUrgentHigh())).toBeEnabled();
-      await focusOn(choice(m.settingsGeneralNotifyUrgentHigh()));
+      await expect(choice(m.settingsGeneralNotifyDisasterUrgent())).toBeEnabled();
+      await focusOn(choice(m.settingsGeneralNotifyDisasterUrgent()));
       await page.keyboard.press("ArrowRight");
       await expect(choice(m.settingsGeneralNotifyEvery())).toBeChecked();
       await expect.poll(saved).toEqual({ enabled: true, cards: "every" });

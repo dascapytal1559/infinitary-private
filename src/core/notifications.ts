@@ -11,7 +11,6 @@ import { CARD_LEVELS, type CardLevel, cardLevel } from "@shared/cardLevel";
 import { type Card, type CardMessage, cardLabel, isStoryNote, onStage } from "@shared/cards";
 import { endedLineWords } from "@shared/endedCard";
 import * as m from "@shared/i18n/messages.generated";
-import { SECRET_USE_CARD } from "@shared/secrets";
 import { cutText } from "@shared/textCut";
 import { DomUtils, ElementType, parseDocument } from "htmlparser2";
 
@@ -41,7 +40,7 @@ export type CardNotifierOptions = {
    * The level a card already shown alerts again at when it rises to it: its
    * own (`cardLevel`) on a computer, whose first notice of a Normal card may
    * have been left out by its setting. A phone that picked every card passes
-   * Urgent alone, since it heard the card when it arrived.
+   * Disaster alone, since it heard the card when it arrived.
    */
   raises?: (card: Card) => CardLevel;
   /**
@@ -75,21 +74,15 @@ export type CardNotice = {
   body: string;
   cardId: string;
   /**
-   * A new or newly marked priority card: it plays the system sound on a Mac and
+   * A new or newly marked Disaster: it plays the system sound on a Mac and
    * goes to the phone at once, not held while someone is at a computer.
    */
   priority?: true;
   /**
-   * A new or newly High card: a computer that shows only Urgent and High cards posts it, with no sound, and an
+   * A new or newly Urgent card: a computer that shows only Disaster and Urgent cards posts it, with no sound, and an
    * iPhone on that choice is pushed it once nobody is at a computer, as an ordinary notification.
    */
-  high?: true;
-  /**
-   * A new card asking to approve a use of a secret: like a priority card it
-   * goes at once to a phone that picked every card, but it is no priority card, so it is worded,
-   * sorted and sounded as any other (docs/phone-push.md, "Direct pushes").
-   */
-  approval?: true;
+  urgent?: true;
 };
 
 /**
@@ -147,7 +140,9 @@ export class CardNotifier {
       const before = this.seen.get(card.id);
       this.seen.set(card.id, { waiting: card.awaiting !== undefined });
       const shown = before !== undefined || this.away.has(card.id);
-      const level = (this.options.raises ?? cardLevel)(card);
+      const at = (this.options.raises ?? cardLevel)(card);
+      // High notifies nobody, so a rise to it is no news.
+      const level = at === "high" ? "normal" : at;
       const rises =
         CARD_LEVELS.indexOf(level) < CARD_LEVELS.indexOf(this.met.get(card.id) ?? "normal");
       const raised = shown && rises;
@@ -209,7 +204,7 @@ export class CardNotifier {
 
 /**
  * The level a moment alerts at. A reply carries none, and a card that ended
- * keeps its urgent mark for its place in the stack alone (`cardLevel`).
+ * keeps its mark for its place in the stack alone (`cardLevel`).
  */
 function alertLevel(card: Card, kind: CardNotice["kind"]): CardLevel {
   return kind === "card" ? cardLevel(card) : "normal";
@@ -226,15 +221,9 @@ export function noticeFor(
     kind,
     cardId: card.id,
     ...noticeWords(card, kind, facts),
-    ...(level === "urgent" ? { priority: true as const } : {}),
-    ...(level === "high" ? { high: true as const } : {}),
-    ...(kind === "card" && asksForSecretUse(card) ? { approval: true as const } : {}),
+    ...(level === "disaster" ? { priority: true as const } : {}),
+    ...(level === "urgent" ? { urgent: true as const } : {}),
   };
-}
-
-/** Only the app raises a use card, so an agent's card under the same id never counts. */
-function asksForSecretUse(card: Card): boolean {
-  return card.author === "host" && card.id.startsWith(SECRET_USE_CARD);
 }
 
 /** The ask line, the name and the gist, in arrangement A. */
@@ -261,7 +250,7 @@ function noticeWords(
  * card's kind chip.
  */
 function askWord(card: Card, kind: CardNotice["kind"]): string {
-  if (alertLevel(card, kind) === "urgent") return m.noticePriority();
+  if (alertLevel(card, kind) === "disaster") return m.noticePriority();
   if (card.ended) return m.uiCardKindEnded();
   if (card.actions.some((action) => mergeEffectOf(action))) return m.noticeReadyToMerge();
   if (isStoryNote(card)) return m.mergesOnItsOwn();

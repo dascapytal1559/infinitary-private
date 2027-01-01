@@ -215,6 +215,7 @@ function fromRow(row: Row): Card | undefined {
     priority: row.priority,
     ...(row.priority_card === 1 ? { priorityCard: true } : {}),
     ...(row.priority_card === 2 ? { highCard: true } : {}),
+    ...(row.priority_card === 3 ? { frontCard: true } : {}),
     title: row.title,
     meta: row.meta,
     ...(row.model ? { model: row.model } : {}),
@@ -368,7 +369,7 @@ export class CardStore {
             })
           : null,
         card.appNote ? 1 : null,
-        card.priorityCard ? 1 : card.highCard ? 2 : null,
+        card.priorityCard ? 1 : card.highCard ? 2 : card.frontCard ? 3 : null,
         card.modelId ?? null,
       );
   }

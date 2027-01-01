@@ -26,6 +26,7 @@ import {
   CARD_FILE_KIND,
   CARD_HAS_THREAD,
   CARD_LEVEL,
+  CARD_LEVEL_FRONT,
   CARD_LIVE_READS,
   CARD_NOTE_PLACES,
   CARD_THREAD_READ,
@@ -208,6 +209,8 @@ export function cardReadsFor(hello: ViewHello): CardReads {
     appNote: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_APP_NOTE),
     workGoesOn: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_WORK_GOES_ON),
     level: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_LEVEL),
+    // A phone names it too: one without it knows two levels, and could not say what a third is.
+    frontLevel: listsChange(hello.changes, CARD_LEVEL_FRONT),
     // An older desktop reads a card strictly; a phone ignores the field.
     hasThread: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_HAS_THREAD),
   };

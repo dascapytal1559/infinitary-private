@@ -2,6 +2,7 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { appCardLevel, checkAppCard, refuseUnlevelledAppCards } from "./appCards";
 import { isPlayableBody, isPreviewBody } from "./cardBodyShape";
 import { LEGACY_CLOSE_CONTROL_IDS } from "./cardLeave";
+import { compareStack, raisedPriority } from "./cardOrder";
 import { opensSettings } from "./cardShellClicks";
 import { takesTaskFacts } from "./cardStanding";
 import {
@@ -15,7 +16,6 @@ import {
   cardsSnapshotSchema,
   cardTakesReplies,
   cardWord,
-  compareStack,
   HOST_OPS,
   MERGE_CLOSES_WORDS,
   splitMergeClosesLine,
@@ -567,40 +567,56 @@ describe("stack order", () => {
     ]);
   });
 
-  // The captain's plan for one level on every card: "Urgent first; High ahead
-  // of Normal inside its kind".
-  it("puts a High card ahead of a Normal one inside its kind, never ahead of another kind or an urgent card", () => {
-    const highs = ["high-note", "high-ask"];
-    const urgent = { ...card, id: "urgent-note", priority: 15, priorityCard: true as const };
-    const ask = { ...card, id: "ask", priority: 30, createdAt: 1 };
-    const highAsk = { ...card, id: "high-ask", priority: 30, createdAt: 9 };
-    const note = { ...card, id: "note", priority: 15, createdAt: 1 };
-    const highNote = { ...card, id: "high-note", priority: 15, createdAt: 9 };
+  // The captain's alert policy and the plan they approved for it: a Disaster first, and "Urgent and High
+  // sort ahead of every Normal card of their kind", a decision or a note, whoever wrote either. At one
+  // level the app's own (40 and 25) come before an agent's (30 and 15).
+  it("puts an Urgent card, then a High one, ahead of every Normal card of its kind, and never ahead of another kind or a Disaster", () => {
+    const at = (id: string, priority: number, createdAt = 1) => ({
+      ...card,
+      id,
+      priority,
+      createdAt,
+    });
+    const disaster = { ...at("disaster-note", 15, 9), priorityCard: true as const };
+    const cards = [
+      at("note", 15),
+      at("high-note", 15, 9),
+      at("app-note", 25),
+      at("urgent-note", 15, 9),
+      at("ask", 30),
+      at("high-ask", 30, 9),
+      at("app-high-ask", 40, 9),
+      at("app-ask", 40),
+      at("urgent-ask", 30, 9),
+      disaster,
+    ];
+    const levelRank = (c: { id: string }) =>
+      c.id.includes("urgent") ? 1 : c.id.includes("high") ? 2 : 3;
     // Its level leads its task's rank: a High card on a normal task is ahead of a Normal one on a high task.
-    const rank = (c: { id: string }) => (highs.includes(c.id) ? 2 : 1);
-    expect(
-      [note, highNote, ask, highAsk, urgent]
-        .sort((a, b) => compareStack(a, b, rank, (c) => highs.includes(c.id)))
-        .map((c) => c.id),
-    ).toEqual(["urgent-note", "high-ask", "ask", "high-note", "note"]);
+    const rank = (c: { id: string }) => (levelRank(c) < 3 ? 2 : 1);
+    expect(cards.sort((a, b) => compareStack(a, b, rank, levelRank)).map((c) => c.id)).toEqual([
+      "disaster-note",
+      "urgent-ask",
+      "app-high-ask",
+      "high-ask",
+      "app-ask",
+      "ask",
+      "urgent-note",
+      "high-note",
+      "app-note",
+      "note",
+    ]);
   });
 
-  // A kind is a band, its author included: the app's decisions (40) and notes (25) come before an agent's (30, 15).
-  it("keeps the app's Normal card ahead of an agent's High one of the same kind", () => {
-    const at = (id: string, priority: number) => ({ ...card, id, priority, createdAt: 1 });
-    const cards = [at("high-note", 15), at("app-note", 25), at("high-ask", 30), at("app-ask", 40)];
+  // A card returned after "Not until" went on top of the stack before there were levels, and still does.
+  it("keeps a card put back on top ahead of an Urgent one of its kind, at a number no card goes up with", () => {
+    const back = { ...card, id: "back", priority: raisedPriority(30), createdAt: 9 };
+    const urgent = { ...card, id: "urgent", priority: 30, createdAt: 1 };
+    const levelRank = (c: { id: string }) => (c.id === "urgent" ? 1 : 3);
     expect(
-      cards
-        .sort((a, b) =>
-          compareStack(
-            a,
-            b,
-            () => 2,
-            (c) => c.id.startsWith("high"),
-          ),
-        )
-        .map((c) => c.id),
-    ).toEqual(["app-ask", "high-ask", "app-note", "high-note"]);
+      [urgent, back].sort((a, b) => compareStack(a, b, () => 2, levelRank)).map((c) => c.id),
+    ).toEqual(["back", "urgent"]);
+    expect([14, 24, 29, 39, 40].map(raisedPriority)).toEqual([16, 26, 31, 41, 41]);
   });
 });
 

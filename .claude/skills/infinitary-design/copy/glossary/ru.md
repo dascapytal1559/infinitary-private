@@ -119,6 +119,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Diagnostics / Contribution (Sharing) | Диагностика / Вклад | The two Sharing switches; what Diagnostics sends is "диагностические данные". |
 | dictation / dictation key | диктовка / клавиша диктовки | The key pressed or held to talk; on a call, tapped to mute or unmute. |
 | direction (a standing knowledge entry) | указание | Kept apart from its kinds: instruction "инструкция", advice "совет". |
+| Disaster card | карточка уровня «Катастрофа» | The card the first mate puts first; only it plays a sound. |
 | discard | отбросить | |
 | Done / Got it | Готово / Понятно | |
 | drop (a task) | снять | "Снять задачу", "задача снята"; kept apart from discard. |
@@ -364,7 +365,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | top bar | верхняя панель | "на верхней панели". |
 | turn (a first mate's or crewmate's) | ход | "Шаг" stays for a step. |
 | unsafe data reader | читатель небезопасных данных | A crewmate that reads words anyone can write. |
-| urgent card | срочная карточка | The card the first mate puts first; only it plays a sound. |
+| urgent card | срочная карточка | A card that notifies the person with no sound, below a Disaster card. |
 | Usage | Использование | |
 | Use on (an account's projects) | «Использовать в» | The account menu item; its legend is «Где использовать аккаунт {account}». |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | «Use this client for an AI-powered agent» | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |

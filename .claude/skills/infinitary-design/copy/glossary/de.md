@@ -109,6 +109,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Diagnostics / Contribution (Sharing) | Diagnose / Beitrag | The two Sharing switches; what Diagnostics sends is "Diagnosedaten". |
 | dictation / dictation key | Diktat / Diktiertaste | Right ⌥ on a Mac, right Ctrl on Linux and Windows. |
 | direction (a standing knowledge entry) | Vorgabe | Kept apart from its kinds: instruction "Anweisung", advice "Rat" |
+| Disaster card | Karte der Stufe Katastrophe | The card the first mate puts first; only it plays a sound. |
 | discard | verwerfen | |
 | Done / Got it | Fertig / Verstanden | |
 | drop (a task) | aufgeben | Kept apart from discard. |
@@ -336,7 +337,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | top bar | obere Leiste | |
 | turn (one answer a model serves) | Durchgang | „diesen Durchgang übernehmen“; kept apart from a run (Lauf). |
 | unsafe data reader | Leser unsicherer Daten | A crewmate that reads words anyone can write. |
-| urgent card | dringende Karte | The card the first mate puts first; only it plays a sound. |
+| urgent card | dringende Karte | A card that notifies the person with no sound, below a Disaster card. |
 | Usage | Nutzung | |
 | Use on (an account's setting) | Verwenden für | Which projects an account may serve; „Alle Projekte“ or „Ausgewählte Projekte“. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | „Use this client for an AI-powered agent“ | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |

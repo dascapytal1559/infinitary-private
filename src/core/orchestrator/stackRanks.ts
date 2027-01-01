@@ -1,5 +1,6 @@
-import { type CardLevel, cardLevelOf } from "@shared/cardLevel";
-import { type Card, compareStack } from "@shared/cards";
+import { type CardLevel, cardLevelOf, cardLevelRank } from "@shared/cardLevel";
+import { compareStack } from "@shared/cardOrder";
+import type { Card } from "@shared/cards";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
 import type { TaskService } from "../tasks/taskService";
 import type { EndedCards } from "./endedCards";
@@ -23,7 +24,7 @@ type StackRankReader = {
 
 /**
  * Each card's task rank and level. The stack sorts by the rank inside one
- * card priority and level (`compareStack`): the priority of the task the card
+ * level and card priority (`compareStack`): the priority of the task the card
  * asks about, 0 urgent to 3 low, read from each task's row without composing
  * its record.
  *
@@ -37,9 +38,10 @@ type StackRankReader = {
  *
  * No task, or a task the record does not know, ranks normal.
  *
- * A level is the card's own (`cardLevelOf`), and a run card is High too when a
- * row it lists is: the row's own card is off the stack, so nothing else would
- * say so or notify the person.
+ * A level is the card's own (`cardLevelOf`), and a run card takes its most
+ * pressing row's too: the row's own card is off the stack, so nothing else would
+ * say so or notify the person. It is Urgent at most, since only a first mate's
+ * mark makes a Disaster.
  */
 function stackRanks(
   read: StackRankReader,
@@ -64,8 +66,12 @@ function stackRanks(
   const levelOf = (card: Card, rank: number): CardLevel => {
     const own = cardLevelOf(card, rank);
     if (own !== "normal" || !isRunCard(card.id)) return own;
-    const listed = read.listedIn(card.id).map(read.card);
-    return listed.some((row) => row && cardLevelOf(row, rankOf(row)) !== "normal") ? "high" : own;
+    const listed = read.listedIn(card.id).map((id) => {
+      const row = read.card(id);
+      return row ? cardLevelOf(row, rankOf(row)) : "normal";
+    });
+    if (listed.some((level) => level === "disaster" || level === "urgent")) return "urgent";
+    return listed.includes("high") ? "high" : own;
   };
   const known = new Map(
     cards.map((card) => {
@@ -132,7 +138,7 @@ export class StackOrder {
   levelled<C extends Card>(cards: readonly C[]): { card: C; level: CardLevel }[] {
     const { rank, level } = this.read.tasks.readProjection(() => stackRanks(this.read, cards));
     return [...cards]
-      .sort((a, b) => compareStack(a, b, rank, (card) => level(card) === "high"))
+      .sort((a, b) => compareStack(a, b, rank, (card) => cardLevelRank(level(card))))
       .map((card) => ({ card, level: level(card) }));
   }
 

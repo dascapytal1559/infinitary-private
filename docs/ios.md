@@ -1464,7 +1464,7 @@ The top bar with the lines under it, the pager, the sidebar and Maximize card go
 The system's own status bar stays, and so does a running call's control.
 The row is then the read card alone (`PhoneDoNotDisturb` in InfinitaryKit, `PhoneCards.stack`).
 A card that arrives waits as new, with no dot, count or notice.
-Only an Urgent one comes in front, after any typing in the card ends; once it leaves, the read card is back at the place it was read.
+Only a Disaster comes in front, after any typing in the card ends; once it leaves, the read card is back at the place it was read.
 It ends on the moon, the key, Escape, Shift-Command-[ or ], the read card leaving, and anything that shows another card, tab or the sidebar.
 The pager, the counts and the saved size come back in that step.
 It belongs to one visit on one device and nothing saves it.
@@ -2550,9 +2550,9 @@ While Infinitary is closed, the same moments reach the phone as notifications, b
 ## Card pushes
 
 The fork's TestFlight build is pushed straight from its computer instead of through the relay: it asks the relay for no grant and writes no letter, and hands its computer an ordinary registration with a grant it made itself, which its computer keeps as any phone's and pushes through Apple while it holds an Apple push key (`docs/phone-push.md`, "Direct pushes").
-It starts on Urgent and High cards,
-so its computer pushes it no Normal card until the person picks Every card,
-and its entitlements add Time Sensitive Notifications for the urgent card's push.
+It starts on Disaster and Urgent cards,
+so its computer pushes it no High or Normal card until the person picks Every card,
+and its entitlements add Time Sensitive Notifications for a Disaster card's push.
 The rest of this section describes the relay path, which upstream's build keeps.
 
 The phone shows a notification for each new card and each answered reply while Infinitary is closed there (INF-4774's approved plan, INF-4794).
@@ -2560,22 +2560,22 @@ The computer seals each one for this phone alone and posts it to Infinitary's re
 `PhonePushes` (`InfinitaryKit/Sources/InfinitaryKit/PhonePush.swift`) holds the phone's half, and `PhoneAppDelegate` (`InfinitaryApp/PhonePushApp.swift`) hands it what iOS gives the app.
 
 Once after joining a computer whose welcome lists `phone-push`, the phone asks whether to get a notification for each card, saying the computer sends this device one for each new card and reply, that they are end-to-end encrypted so only this device can read them, and that Infinitary Labs and Apple can tell one arrived but never what it says.
-While the phone is pushed Urgent and High cards alone (`PhonePushes.pushed`),
+While the phone is pushed Disaster and Urgent cards alone (`PhonePushes.pushed`),
 as the fork's build is until the person picks Every card,
-the ask names each Urgent or High card instead,
+the ask names each Disaster or Urgent card instead,
 saying the computer sends one for each new one.
 Turn on goes on to iOS's own question; Not now is kept, so the phone does not ask again, and Settings → This phone → Notifications offers Turn on later.
-Until then that page's line says Off and names what Turn on would bring: each new card and reply, or each new Urgent or High card while the phone is pushed those alone.
+Until then that page's line says Off and names what Turn on would bring: each new card and reply, or each new Disaster or Urgent card while the phone is pushed those alone.
 That row says whether notifications are on, or off in the device's own Settings with Change in Settings opening Infinitary's page there; a computer without the change is named for an update, as the Google row does.
 While notifications are on and the computer lists `phone-push-cards`,
 the page also offers the computer's three choices of cards in its own words,
-Urgent and High cards,
+Disaster and Urgent cards,
 Every card and Off,
 as a list of radio rows (`PhoneRadio`),
 and its line names what the pick sends (`docs/phone-push.md`,
 "Each phone's choice").
 The pick is kept in the app's defaults (`phonePushCards`) and handed to the computer in reach at once; Off hands null, and the row on the This phone list then says Off.
-A relay build starts on Every card, the fork's build on Urgent and High cards.
+A relay build starts on Every card, the fork's build on Disaster and Urgent cards.
 
 The phone keeps one record in a push keychain group it shares with its notification part (`PhonePushStore`), apart from the app's own group, so the part reaches no other key the phone keeps, on this device only and readable after the first unlock: a sealing key for each kept computer with its pin and name, its push address and service, the relay's grant and when it last asked for one.
 One push address and grant serve every kept computer, and each computer gets its own sealing key, handed at its welcome, so no computer can open another's pushes (INF-5265).

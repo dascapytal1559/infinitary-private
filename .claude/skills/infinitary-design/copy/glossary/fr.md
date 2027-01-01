@@ -108,6 +108,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Diagnostics (Sharing) | Diagnostics | The Sharing switch's name, kept as one word inside sentences. |
 | dictation / dictation key | dictée / touche de dictée | Right ⌥ on a Mac, right Ctrl on Linux and Windows. |
 | direction (a standing instruction in Knowledge) | consigne | Feminine; a standing instruction, never "direction". |
+| Disaster card | carte Catastrophe | The card the first mate puts first; only it plays a sound. |
 | discard | abandonner | "Abandonnée", "Abandon impossible". |
 | Done / Got it (a note's button) | Terminé / Compris | |
 | drop (a task) | écarter | "Écartée", kept apart from "abandonner" so each English word keeps one French word. |
@@ -336,7 +337,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | turn (one answer a model serves) | tour | « servir ce tour ». |
 | unmerged work | travail non fusionné | What another computer still holds when it is removed: "Son travail non fusionné vient d’abord sur cet ordinateur". |
 | unsafe data reader | lecteur de données non sûres | A crewmate that reads words anyone can write. |
-| urgent card | carte urgente | The card the first mate puts first; only it plays a sound. |
+| urgent card | carte urgente | A card that notifies the person with no sound, below a Disaster card. |
 | Usage (Settings section) | Utilisation | The section's name, as in "Ouvrir Utilisation". |
 | usage record | entrée | One recorded model response in Usage ("entrées avec prix"); "fiche" stays for a task's record and "enregistrement" for a recording. |
 | Use on (an account's setting) | Utiliser pour | Which projects an account may serve; « Tous les projets » or « Projets choisis ». |

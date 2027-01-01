@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-four-card-levels",
+      "kind": "feature",
+      "title": "Four card levels",
+      "body": "A card is now a Disaster, Urgent, High or Normal: a Disaster notifies with sound, Urgent notifies silently on your computer, and High, such as a secret to approve, moves ahead of your Normal cards and sends nothing.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

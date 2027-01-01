@@ -110,6 +110,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Diagnostics / Contribution (Sharing) | التشخيص / المساهمة | The two Sharing switches. |
 | dictation / dictation key | الإملاء / مفتاح الإملاء | Right ⌥ on a Mac, right Ctrl on Linux and Windows. |
 | direction (a standing knowledge entry) | توجيه | Plural "توجيهات"; its kinds are "تعليمة" (instruction) and "نصيحة" (advice). |
+| Disaster card | بطاقة كارثية | The card the first mate puts first; only it plays a sound. |
 | discard | تجاهل | The word Arabic interfaces use for discarding changes; "تم التجاهل" for "Discarded". |
 | drop (a task) | إسقاط | "أُسقطت" for "Dropped". |
 | dropdown (a card question's closed list of options) | قائمة منسدلة | A long list of like names, such as projects, on a card. |
@@ -348,7 +349,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | top bar | الشريط العلوي | |
 | turn (one answer a model serves) | جولة | «خدمة هذه الجولة». |
 | unsafe data reader | قارئ البيانات غير الآمنة | A crewmate that reads words anyone can write. |
-| urgent card | بطاقة عاجلة | The card the first mate puts first; only it plays a sound. |
+| urgent card | بطاقة عاجلة | A card that notifies the person with no sound, below a Disaster card. |
 | Usage | الاستخدام | |
 | Use on (an account's setting) | الاستخدام في | Which projects an account may serve; «كل المشاريع» or «مشاريع مختارة». |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | «Use this client for an AI-powered agent» | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |

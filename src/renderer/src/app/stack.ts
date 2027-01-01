@@ -583,17 +583,17 @@ export type DoNotDisturb = {
   cardId: string;
   /** The cards on the stack when it began, short of those that left since: any other is held back. */
   here: string[];
-  /** The Urgent cards that already had their turn: on the stack as it began, or brought forward since. */
+  /** The Disaster cards that already had their turn: on the stack as it began, or brought forward since. */
   known: string[];
-  /** The Urgent cards standing in front of the read card, the shown one last. */
+  /** The Disaster cards standing in front of the read card, the shown one last. */
   through: string[];
 };
 
-/** The card do not disturb shows: the latest Urgent card that came through, else the one being read. */
+/** The card do not disturb shows: the latest Disaster that came through, else the one being read. */
 export const undisturbedCard = (quiet: DoNotDisturb): string =>
   quiet.through.at(-1) ?? quiet.cardId;
 
-const isUrgent = (card: Card): boolean => cardLevel(card) === "urgent";
+const isDisaster = (card: Card): boolean => cardLevel(card) === "disaster";
 
 /** Do not disturb over the shown entry; null unless that is a live card in view. */
 export function beginDoNotDisturb(s: StackState): DoNotDisturb | null {
@@ -603,7 +603,7 @@ export function beginDoNotDisturb(s: StackState): DoNotDisturb | null {
   return {
     cardId: entry.id,
     here: live.map((card) => card.id),
-    known: live.filter(isUrgent).map((card) => card.id),
+    known: live.filter(isDisaster).map((card) => card.id),
     through: [],
   };
 }
@@ -615,10 +615,10 @@ export const doNotDisturbStands = (s: StackState & { view: string }): boolean =>
   !listRests(s) &&
   shownEntry(s)?.id === undisturbedCard(s.doNotDisturb);
 
-/** Whether do not disturb holds `card` back: it came since, and is neither Urgent nor already let through. */
+/** Whether do not disturb holds `card` back: it came since, and is neither a Disaster nor already let through. */
 const disturbs = (quiet: DoNotDisturb, card: Card): boolean =>
   card.id !== quiet.cardId &&
-  !isUrgent(card) &&
+  !isDisaster(card) &&
   !quiet.here.includes(card.id) &&
   !quiet.through.includes(card.id);
 
@@ -862,33 +862,33 @@ export function reconcileStack(
   // after it, else the one before it (`departureIndex`). Records remain
   // available through paging.
   const stays = shown.findIndex((card) => card.id === active?.id);
-  // An Urgent card that has not had its turn comes in front of the card
+  // A Disaster that has not had its turn comes in front of the card
   // being read. One held up by typing in that card still waits for it here,
   // since do not disturb draws no sign that it came.
-  const urgent =
+  const disasters =
     quiet && !(typing && stays >= 0)
       ? shown.filter(
           (card) =>
             !isHeldEntry(card) &&
-            isUrgent(card) &&
+            isDisaster(card) &&
             card.id !== quiet.cardId &&
             !quiet.known.includes(card.id),
         )
       : [];
   const onStack = (id: string) => shown.some((card) => card.id === id);
-  const urgentIds = urgent.map((card) => card.id);
+  const disasterIds = disasters.map((card) => card.id);
   const nextQuiet: DoNotDisturb | null = quiet && {
     cardId: quiet.cardId,
     here: sameIds(quiet.here, quiet.here.filter(onStack)),
-    known: sameIds(quiet.known, [...quiet.known.filter(onStack), ...urgentIds]),
+    known: sameIds(quiet.known, [...quiet.known.filter(onStack), ...disasterIds]),
     // The stack's first is shown first, so it goes last.
-    through: sameIds(quiet.through, [...quiet.through.filter(onStack), ...urgentIds.reverse()]),
+    through: sameIds(quiet.through, [...quiet.through.filter(onStack), ...disasterIds.reverse()]),
   };
   const undisturbed = nextQuiet
     ? shown.findIndex((card) => card.id === undisturbedCard(nextQuiet))
     : -1;
   let cardIndex =
-    undisturbed >= 0 && (urgent.length > 0 || stays < 0)
+    undisturbed >= 0 && (disasters.length > 0 || stays < 0)
       ? undisturbed
       : stays >= 0
         ? stays

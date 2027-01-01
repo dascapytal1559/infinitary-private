@@ -110,6 +110,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Diagnostics (Sharing) | Chẩn đoán | The Sharing switch's name. |
 | dictation / dictation key | đọc chính tả / phím đọc chính tả | The key pressed or held to talk; on a call, tapped to mute or unmute. |
 | direction (a standing instruction in Knowledge) | chỉ dẫn | A standing instruction in Knowledge. |
+| Disaster card | thẻ thảm họa | The card the first mate puts first; only it plays a sound. |
 | discard | hủy bỏ | "Đã hủy bỏ", "Không thể hủy bỏ". |
 | disk image (.dmg) | ảnh đĩa | macOS's own word. |
 | Done / Got it (a note's button) | Xong / Đã hiểu | |
@@ -356,7 +357,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Turn on / Turn off | Bật / Tắt | |
 | unmerged work | công việc chưa gộp | What another computer still holds when it is removed. |
 | unsafe data reader | trình đọc dữ liệu không tin cậy | A crewmate that reads words anyone can write. |
-| urgent card | thẻ khẩn cấp | The card the first mate puts first; only it plays a sound. |
+| urgent card | thẻ khẩn cấp | A card that notifies the person with no sound, below a Disaster card. |
 | Usage (Settings section) | Sử dụng | The section's name only; never for the allowance. |
 | usage record | mục ghi | One recorded model response in Usage. |
 | Use on (an account's setting) | Dùng cho | Which projects an account may serve; “Tất cả dự án” or “Dự án đã chọn”. |

@@ -1,3 +1,4 @@
+import { CARD_PRIORITY } from "@shared/cardOrder";
 import { type Card, cardWord } from "@shared/cards";
 import { formatDurationShort } from "@shared/durationWords";
 import { reportSummary } from "@shared/feed";
@@ -17,8 +18,6 @@ import type { TypedWake } from "./wakes";
  * The idle ladder's host card for a task it could not move (rung 3); the
  * ladder (`idleLadder.ts`) decides when it goes up and takes it down.
  */
-
-const HOST_CARD_PRIORITY = 40;
 
 /** What the card needs of the ladder's host. */
 export type StallCardHost = {
@@ -139,7 +138,7 @@ export function raiseStallCard(
     id,
     taskId: record.id,
     author: "host",
-    priority: HOST_CARD_PRIORITY,
+    priority: CARD_PRIORITY.hostDecision,
     title: stallCardTitle(record.title, stuckFor),
     // The head leads with the task's key from `taskId`, as on every card
     // about a task (INF-358), and the title names the task: nothing is

@@ -10,5 +10,5 @@ It sits between the status mark and the key: in a board tile's head in its own p
 The crew summary names it as the record does, a Priority cell with its word.
 Nothing sets priority from the window and the mark changes no order: lists already sort by priority.
 `TaskPriorityGlyph` draws a level's chevrons alone, hidden from assistive technology and with no rest label, beside a word that already names it, such as a Tasks group's header under By priority (`../now/NowPanel.prompt.md`, "By priority").
-`CardLevelMark` draws a card's level in the same chevrons beside its chip, two for `urgent` and one for `high`, and nothing for `normal`; a card is never low (`../cards/ResponseCard.prompt.md`, "The level").
+`CardLevelMark` draws a card's level in the same chevrons beside its chip, three up in `--danger` for `disaster`, two in `--warn` for `urgent`, one in `--fg-2` for `high`, and nothing for `normal`; no task is a disaster and a card is never low (`../cards/ResponseCard.prompt.md`, "The level").
 In a card list row every row keeps a slot for it while any row holds a mark, so keys and titles stay in line.

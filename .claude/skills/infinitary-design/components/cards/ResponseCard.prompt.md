@@ -416,7 +416,7 @@ A change of size is a cut: no width tween, no scaled text, no blur.
 An open card carries a moon between Maximize and the minus: an `IconButton` with the outline crescent (Lucide `moon`), labelled `Do not disturb` with its installed key hint (default ⇧⌘D).
 On, the card and the first mate's message box are all the window shows: the card from 16 px under the window's top to the box, 16 px at each side, with no top bar, window buttons, pager, view switch, panels or notices.
 The moon is then lit in `--accent` in Maximize's place, reads `Leave do not disturb`, and has the keyboard's focus.
-Nothing on screen says that a card arrived; an Urgent card alone comes in front, whole, with the same lit moon.
+Nothing on screen says that a card arrived; a Disaster alone comes in front, whole, with the same lit moon.
 It is a cut both ways, and the card's earlier size, the pager's dots and its counts come back in one step (`docs/renderer.md`, "Do not disturb").
 A record, a past card, a panel's card and Settings draw no moon, and iPhone and iPad draw it in the same place in the card's head.
 ```jsx
@@ -432,9 +432,10 @@ A task record supplies its host header and lifecycle footer to the same surface 
 
 ## The level
 
-Every card has one level, Urgent, High or Normal, drawn as the task priority chevrons right after the chip, 6 px from it (`CardLevelMark`, `../core/TaskPriorityMark`): two up in `--warn` for Urgent, one up in `--fg-2` for High, nothing for Normal.
+Every card has one level, Disaster, Urgent, High or Normal, drawn as the task priority chevrons right after the chip, 6 px from it (`CardLevelMark`, `../core/TaskPriorityMark`): three up in `--danger` for a Disaster, two up in `--warn` for Urgent, one up in `--fg-2` for High, nothing for Normal.
+A Disaster wakes the person, Urgent notifies them silently, High only goes ahead of their Normal cards, and Normal waits its turn.
 The mark is the same after the chip on a card's head, in the card list's row, on a waiting card's tile in the conversation, in the phone layout, and on the iPhone and iPad.
-Its word, Urgent or High, is its accessible name and shows on rest; no chip says it, and no chip is red.
+Its word, Disaster, Urgent or High, is its accessible name and shows on rest; no chip says it, and no chip is red.
 It is the card's level and never the task's own priority mark: a card's view draws one chevron mark, and the task's stays in Tasks, on the task's record and on a past card.
 An ended card, a past card and a conversation round show none: nothing waits.
 Which card has which level is `docs/card-authoring.md`, "A card's level".

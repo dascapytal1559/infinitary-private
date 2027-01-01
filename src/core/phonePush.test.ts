@@ -177,9 +177,9 @@ describe("PhonePushes", () => {
   });
 
   // Kun's design pass, row 19 (approved by the captain): each phone picks which cards it is pushed.
-  // The captain's ask (INF-1486): "normals don't send me notifications, and then high sends me a notification". The
-  // fork leaves Android as upstream has it, so there the narrower choice is still Urgent cards only.
-  it("pushes an iPhone on the narrower choice Urgent and High cards, an Android phone on it Urgent ones only, and every moment to a phone that chose or named no choice", async () => {
+  // The captain's alert policy: a Disaster and an Urgent card notify, and a High one never does. The fork leaves
+  // Android as upstream has it, so there the narrower choice is still the first mate's top mark only.
+  it("pushes an iPhone on the narrower choice Disaster and Urgent cards, an Android phone on it Disasters only, and every moment to a phone that chose or named no choice", async () => {
     const iphone = { ...registration(), cards: "priority" as const };
     const chose = { ...androidRegistration(), cards: "priority" as const };
     const every = { ...androidRegistration(), cards: "every" as const };
@@ -204,11 +204,10 @@ describe("PhonePushes", () => {
     pushes.send({ ...NOTICE, cardId: "card-ship-date", priority: true });
     pushes.send({
       kind: "card",
-      cardId: "card-secrets-use-one",
+      cardId: "card-stall-venue",
       title: "Decision",
-      body: "Use release-key with deploy.sh",
-      approval: true,
-      high: true,
+      body: "The venue search has stopped",
+      urgent: true,
     });
     await pushes.settled();
 
@@ -224,16 +223,16 @@ describe("PhonePushes", () => {
       return `${device} ${openAsThePhone(key, sealed).cardId}`;
     });
     expect(opened.sort()).toEqual([
-      "iphone card-secrets-use-one",
       "iphone card-ship-date",
+      "iphone card-stall-venue",
       "phone card-ship-date",
       "pixel card-launch-week",
-      "pixel card-secrets-use-one",
       "pixel card-ship-date",
+      "pixel card-stall-venue",
       "pixel card-venue-answer",
       "tablet card-launch-week",
-      "tablet card-secrets-use-one",
       "tablet card-ship-date",
+      "tablet card-stall-venue",
       "tablet card-venue-answer",
     ]);
   });
@@ -1350,9 +1349,8 @@ describe("the phone sender beside a window that has the focus", () => {
     expect(pushed()).toEqual(["card-fm-claude-reset-confirm"]);
   });
 
-  // The captain's plan for one level on every card leaves which cards push a phone as they were: a card that
-  // becomes High after the phone heard of it, as its task's priority goes up, is no news there.
-  it("pushes a card once to a phone when it later becomes High", () => {
+  // A card that becomes Urgent after a phone on Every card heard of it is no news there.
+  it("pushes a card once to a phone when it later becomes Urgent", () => {
     const { someoneHere, arrive, raise, pushed } = focusedNotifiers();
     someoneHere.own(false);
     arrive("card-search");

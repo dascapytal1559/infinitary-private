@@ -58,8 +58,10 @@ export type EmittedCard = {
   width?: "wide" | "full";
   /** Replies stay shown and arrivals come forward; every choice still closes. */
   holdsPlace?: boolean;
-  /** Its author marked it High (`Card.highCard`). */
+  /** Its author marked it Urgent (`Card.highCard`). */
   high?: boolean;
+  /** Its author marked it High (`Card.frontCard`). */
+  front?: boolean;
   /** The short answer to the captain's reply in this card's thread, posted beside a revision. */
   reply?: string;
   /**

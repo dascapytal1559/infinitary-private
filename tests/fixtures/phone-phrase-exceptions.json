@@ -61,7 +61,7 @@
       "phrases": ["phonePushAskLine"]
     },
     {
-      "reason": "The fork's direct iPhone build starts on Urgent and High cards, so its notification ask and its Notifications line before notifications are on name them (FORK.md, Choose which cards notify). Android is pushed through the relay, which sends every card until its person picks, and it shows the pick only once notifications are on.",
+      "reason": "The fork's direct iPhone build starts on Disaster and Urgent cards, so its notification ask and its Notifications line before notifications are on name them (FORK.md, Choose which cards notify). Android is pushed through the relay, which sends every card until its person picks, and it shows the pick only once notifications are on.",
       "phrases": [
         "phonePushAskLinePriority",
         "phonePushAskTitlePriority",
@@ -69,8 +69,12 @@
       ]
     },
     {
-      "reason": "The fork pushes an iPhone on the narrower choice High cards beside Urgent ones, so its choice and its Notifications line name both (FORK.md, Choose which cards notify). An Android phone on that choice is still pushed Urgent cards only.",
-      "phrases": ["phoneSettingsNotificationsUrgentHigh", "settingsGeneralNotifyUrgentHigh"]
+      "reason": "The fork pushes an iPhone on the narrower choice Urgent cards beside Disaster ones, so its choice and its Notifications line name both (FORK.md, Choose which cards notify). An Android phone on that choice is still pushed Disaster cards only.",
+      "phrases": ["phoneSettingsNotificationsDisasterUrgent", "settingsGeneralNotifyDisasterUrgent"]
+    },
+    {
+      "reason": "The fork reads four levels on a card on the iPhone and iPad, and the top one is named Disaster (FORK.md, One level on every card); the fork leaves upstream's Android app as upstream has it, with no level on a card.",
+      "phrases": ["uiCardLevelDisaster"]
     },
     {
       "reason": "The fork's count of new and updated cards beside the pager is built for the iPhone and iPad only (FORK.md, New and updated cards told apart); the fork leaves upstream's Android app as upstream has it, with one count.",
@@ -264,7 +268,7 @@
       "phrases": ["uiCardKindAttention"]
     },
     {
-      "reason": "An Android phone on the narrower choice is pushed Urgent cards only, as upstream's app says; the fork's iPhone is pushed High cards too, so its words name both (FORK.md, Choose which cards notify).",
+      "reason": "An Android phone on the narrower choice is pushed Disaster cards only, as upstream's app pushes its one marked card; the fork's iPhone is pushed Urgent cards too, so its words name both (FORK.md, Choose which cards notify).",
       "phrases": ["phoneSettingsNotificationsPriority", "settingsGeneralNotifyPriority"]
     },
     {

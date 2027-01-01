@@ -234,7 +234,7 @@ describe("what the captain left on a card its crewmate withdrew", () => {
   });
 
   // The captain's plan for one level on every card: an ended card waits for nothing, so it asks at no level.
-  it("draws an Urgent card kept only for its unsent words as Normal once it ended, words and all", async () => {
+  it("draws a Disaster card kept only for its unsent words as Normal once it ended, words and all", async () => {
     const h = await surveyUp();
     const { cards } = h.supervisor;
     const id = cards.addFirstmateCard({
@@ -254,7 +254,7 @@ describe("what the captain left on a card its crewmate withdrew", () => {
       const entry = cards.ended.stack().find((each) => each.id === id);
       return entry && { ended: entry.ended !== undefined, level: cardLevel(entry) };
     };
-    expect(drawn()).toEqual({ ended: false, level: "urgent" });
+    expect(drawn()).toEqual({ ended: false, level: "disaster" });
     cards.close(id, { kind: "firstmate" });
     expect(drawn()).toEqual({ ended: true, level: "normal" });
     expect(h.cardDrafts.of(id).words).toBe(WORDS);

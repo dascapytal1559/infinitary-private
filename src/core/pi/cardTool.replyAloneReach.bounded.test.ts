@@ -11,9 +11,9 @@ import { piToolOf } from "./toolSpec";
  * The rule, from INF-16935 (filed from INF-16754's report) for reads, sql and files, from
  * INF-16945 for actions, from INF-17076 for required_actions and validation_request, from
  * INF-17102 for holds_place, width and asks_again, from this fork's levels (FORK.md, "One level on
- * every card") for high and priority, and from INF-17128 for the rest: a first mate emit_card with
+ * every card") for urgent, high and priority, and from INF-17128 for the rest: a first mate emit_card with
  * no body that names reads, sql, files, actions, required_actions, validation_request, holds_place,
- * width, asks_again, review_task_id, high or priority is refused in words naming them and writes
+ * width, asks_again, review_task_id, urgent, high or priority is refused in words naming them and writes
  * nothing, instead of writing only the thread line and dropping them with no word. One that names
  * none writes its line, and hands the host the task_id, related and answering it names, which the
  * host carries out, refuses or says did nothing (`firstmateLine.bounded.test.ts`).
@@ -25,8 +25,8 @@ import { piToolOf } from "./toolSpec";
  * out), with each of the six earlier fields left out or naming entries (64). Then review_task_id
  * given, with each of those nine fields left out or named (512). Then task_id left out, blank or
  * given, related left out, empty or naming tasks, and answering left out, false or true (26
- * combinations past all three left out), with review_task_id left out or given. Then high left out,
- * false or true and priority left out, false or true (8 combinations past both left out), with each
+ * combinations past all three left out), with review_task_id left out or given. Then urgent, high and priority each
+ * left out, false or true (26 combinations past all three left out), with each
  * of holds_place, width, asks_again and review_task_id left out or named (16). Each is sent
  * on every reply alone shape - answers_message or not, and no mark, signs_off, settles or
  * puts_off - through each door a first mate calls emit_card by: the shared argument check Claude,
@@ -56,6 +56,7 @@ type Case = {
   taskId: TaskId;
   related: Reach;
   answering: Answering;
+  urgent: LevelMark;
   high: LevelMark;
   priority: LevelMark;
   answersMessage: boolean;
@@ -118,8 +119,8 @@ type Earlier = Pick<
 type Later = Pick<Case, "holdsPlace" | "width" | "asksAgain">;
 /** The fields the host reads against the card, with the one refused beside them. */
 type Named = Pick<Case, "reviewTaskId" | "taskId" | "related" | "answering">;
-/** The two marks that set the card's level. */
-type Level = Pick<Case, "high" | "priority">;
+/** The three marks that set the card's level. */
+type Level = Pick<Case, "urgent" | "high" | "priority">;
 
 const LEFT_OUT: Later = { holdsPlace: "absent", width: "absent", asksAgain: false };
 const NAMES_NONE: Named = {
@@ -128,7 +129,7 @@ const NAMES_NONE: Named = {
   related: "absent",
   answering: "absent",
 };
-const UNMARKED: Level = { high: "absent", priority: "absent" };
+const UNMARKED: Level = { urgent: "absent", high: "absent", priority: "absent" };
 
 /** Each state of the six earlier fields whose lists take `reach`. */
 function earlierStates(reach: readonly Reach[]): Earlier[] {
@@ -166,12 +167,14 @@ function namedStates(): Named[] {
   return out;
 }
 
-/** Each state of high and priority but the one that leaves both out. */
+/** Each state of urgent, high and priority but the one that leaves all three out. */
 function levelStates(): Level[] {
   const out: Level[] = [];
-  for (const high of ["absent", "false", "true"] as const)
-    for (const priority of ["absent", "false", "true"] as const)
-      if (high !== "absent" || priority !== "absent") out.push({ high, priority });
+  for (const urgent of ["absent", "false", "true"] as const)
+    for (const high of ["absent", "false", "true"] as const)
+      for (const priority of ["absent", "false", "true"] as const)
+        if (urgent !== "absent" || high !== "absent" || priority !== "absent")
+          out.push({ urgent, high, priority });
   return out;
 }
 
@@ -253,6 +256,7 @@ function argsOf(c: Case): Record<string, unknown> {
     ...(c.taskId === "absent" ? {} : { task_id: c.taskId === "blank" ? " " : TASK_ID }),
     ...(related ? { related } : {}),
     ...(c.answering === "absent" ? {} : { answering: c.answering === "true" }),
+    ...(c.urgent === "absent" ? {} : { urgent: c.urgent === "true" }),
     ...(c.high === "absent" ? {} : { high: c.high === "true" }),
     ...(c.priority === "absent" ? {} : { priority: c.priority === "true" }),
     ...(c.answersMessage ? { answers_message: ASKED } : {}),
@@ -290,6 +294,8 @@ function lineOf(c: Case): string {
     ...repeated("--related", c.related, RELATED),
     ...(c.answering === "true" ? ["--answering"] : []),
     ...(c.answering === "false" ? ["--no-answering"] : []),
+    ...(c.urgent === "true" ? ["--urgent"] : []),
+    ...(c.urgent === "false" ? ["--no-urgent"] : []),
     ...(c.high === "true" ? ["--high"] : []),
     ...(c.high === "false" ? ["--no-high"] : []),
     ...(c.priority === "true" ? ["--priority"] : []),
@@ -314,6 +320,7 @@ function namedOf(c: Case): string[] {
     ...(c.width === "absent" ? [] : ["width"]),
     ...(c.asksAgain ? ["asks_again"] : []),
     ...(c.reviewTaskId ? ["review_task_id"] : []),
+    ...(c.urgent === "true" ? ["urgent"] : []),
     ...(c.high === "true" ? ["high"] : []),
     ...(c.priority === "true" ? ["priority"] : []),
   ];
@@ -379,9 +386,9 @@ async function outcome(
 
 describe("the first mate's emit_card without a body", () => {
   for (const [name, door] of Object.entries(DOORS)) {
-    it(`refuses reads, sql, files, actions, required_actions, validation_request, holds_place, width, asks_again, review_task_id, high or priority in words, and writes its line with the task_id, related and answering it names otherwise, through ${name}`, async () => {
+    it(`refuses reads, sql, files, actions, required_actions, validation_request, holds_place, width, asks_again, review_task_id, urgent, high or priority in words, and writes its line with the task_id, related and answering it names otherwise, through ${name}`, async () => {
       const all = cases();
-      expect(all).toHaveLength((486 + 17 * 64 + 512 + 26 * 2 + 8 * 16) * 8);
+      expect(all).toHaveLength((486 + 17 * 64 + 512 + 26 * 2 + 26 * 16) * 8);
       const host = firstmateEmitCard();
       const call = door(host.tool);
       for (const c of all) {

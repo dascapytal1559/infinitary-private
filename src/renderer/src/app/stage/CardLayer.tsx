@@ -391,7 +391,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   }>(openingSize);
   // Do not disturb (docs/renderer.md, "Do not disturb"): the shown live card
   // and the message box take the whole window. The size it covers is kept for
-  // the card being read, past an Urgent card that came through and past a
+  // the card being read, past a Disaster that came through and past a
   // message to the first mate, whose focus request restores a maximized card.
   const takesQuiet =
     card !== undefined && !isHeldEntry(card) && !phone && !listing && !isCardOverlayPage();

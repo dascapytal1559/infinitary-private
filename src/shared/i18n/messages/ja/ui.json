@@ -33,6 +33,7 @@
   "uiCardKindNote": "お知らせ",
   "uiCardKindTask": "タスク",
   "uiCardLeaveDoNotDisturb": "おやすみモードを終了",
+  "uiCardLevelDisaster": "重大障害",
   "uiCardListAside": {
     "plural": "count",
     "other": "脇に置いたカード {count}枚"

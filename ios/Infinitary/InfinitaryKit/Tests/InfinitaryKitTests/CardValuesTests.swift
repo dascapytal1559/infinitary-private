@@ -120,10 +120,11 @@ struct CardValuesTests {
         #expect(try !card("Release the alpha").isFirstmateOwn)
     }
 
-    /// The captain's report on a real priority card: "when I opened the card, it does not say priority", and their plan
-    /// for one level on every card. The computer sends the level; one on an older build sends `priorityCard` alone. A Not
+    /// The captain's report on a real priority card: "when I opened the card, it does not say priority", and their
+    /// alert policy's four levels. The computer sends the level under names older phones know; one on an older build sends
+    /// `priorityCard` alone. A Not
     /// until return raised above every other card, and an ordinary decision, are Normal; so is a card that ended.
-    @Test func aCardsLevelIsTheComputersOrItsUrgentMark() throws {
+    @Test func aCardsLevelIsTheComputersOrItsTopMark() throws {
         func card(_ priority: Double, marked: Bool = false, level: String? = nil, ended: Bool = false) throws -> PhoneCard {
             var fields: [String: PhoneJSON] = [
                 "id": .string("card-incident"), "title": .string("The harbour lights are out"), "author": .string("firstmate"),
@@ -135,9 +136,10 @@ struct CardValuesTests {
             if ended { fields["ended"] = .object(["by": .string("firstmate"), "at": .number(1)]) }
             return try PhoneCard(.object(fields))
         }
-        #expect(try card(30, marked: true, level: "urgent").level == .urgent)
-        #expect(try card(30, marked: true).level == .urgent)
-        #expect(try card(30, level: "high").level == .high)
+        #expect(try card(30, marked: true, level: "urgent").level == .disaster)
+        #expect(try card(30, marked: true).level == .disaster)
+        #expect(try card(30, level: "high").level == .urgent)
+        #expect(try card(30, level: "front").level == .high)
         #expect(try card(41).level == nil)
         #expect(try card(30).level == nil)
         #expect(try card(30, marked: true, ended: true).level == nil)

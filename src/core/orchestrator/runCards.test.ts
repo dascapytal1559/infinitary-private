@@ -10,6 +10,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { DECLINE_ACTION_ID } from "@shared/cardLeave";
+import { cardLevel } from "@shared/cardLevel";
 import { cardWindowLength } from "@shared/cardSize";
 import {
   CARD_ANSWER_NAME_MAX,
@@ -308,40 +309,41 @@ describe("a run's card", () => {
   });
 });
 
-// The captain's plan for one level on every card: the card blocking other work, and the app's
-// approval, are High and notify them. A run card stands in for the rows it takes off the stack.
+// The captain's alert policy: an Urgent card notifies them, and the app's approval is High and does not.
+// A run card stands in for the rows it takes off the stack.
 describe("a run's card and the level of the rows it stands in for", () => {
-  /** The run card's level now, and which of its arrivals or changes alerted as High. */
+  /** The run card's level now, and which of its arrivals or changes alerted as Urgent. */
   function watched(h: Harness) {
     const alerts: string[] = [];
     const notifier = new CardNotifier({
       enabled: () => true,
       focused: () => false,
-      show: (notice) => void (notice.high && alerts.push(notice.cardId ?? "")),
+      show: (notice) => void (notice.urgent && alerts.push(notice.cardId ?? "")),
     });
     notifier.observe([]);
     return () => {
       const cards = h.cards();
       notifier.observe(cards);
-      return { level: runCardOf(cards)?.level, alerts };
+      const run = runCardOf(cards);
+      return { level: run && cardLevel(run), alerts };
     };
   }
 
-  it("turns High, and notifies once, when a High question joins its Normal ones", async () => {
+  it("turns Urgent, and notifies once, when an Urgent question joins its Normal ones", async () => {
     const h = await crew(3);
     const look = watched(h);
     await h.ask(0, RUN);
-    expect(look()).toEqual({ level: undefined, alerts: [] });
+    expect(look()).toEqual({ level: "normal", alerts: [] });
     await h.ask(1, RUN, { ...question(1), high: true });
-    expect(look()).toEqual({ level: "high", alerts: [RUN_CARD] });
+    expect(look()).toEqual({ level: "urgent", alerts: [RUN_CARD] });
     await h.ask(2, RUN);
-    expect(look()).toEqual({ level: "high", alerts: [RUN_CARD] });
+    expect(look()).toEqual({ level: "urgent", alerts: [RUN_CARD] });
   });
 
-  it("is High for an approval the app asks for on a Normal task", async () => {
+  it("is High for an approval the app asks for on a Normal task, and notifies nobody", async () => {
     const { h } = await readerRound();
     expect(drawnOf(h, "write-ask-comment")).toBeDefined();
-    expect(watched(h)()).toEqual({ level: "high", alerts: [RUN_CARD] });
+    expect(watched(h)()).toEqual({ level: "high", alerts: [] });
   });
 });
 

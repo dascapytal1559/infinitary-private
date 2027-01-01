@@ -148,30 +148,32 @@ describe("CardNotifier", () => {
     expect(wordOf("card-project-change-t1")).toBe("Decision");
   });
 
-  // The same plan: High notifies and never wakes. A card can become High after it was shown, as its
-  // task's priority goes up, and the setting may have left out its first showing.
-  it("marks a new or newly High card High, once a card and never as urgent, and an urgent one again", () => {
+  // The captain's alert policy: Urgent notifies silently and High not at all. A card can become Urgent after
+  // it was shown, and the setting may have left out its first showing.
+  it("marks a new or newly Urgent card Urgent, once a card and never as a Disaster, a Disaster again, and a High one never", () => {
     const { instance, show } = notifier();
     const shown = card({ id: "card-search" });
-    const high = { ...shown, level: "high" as const };
-    const urgent = { ...shown, level: "urgent" as const, priorityCard: true as const };
+    const high = { ...shown, level: "front" as const };
+    const urgent = { ...shown, level: "high" as const };
+    const disaster = { ...shown, level: "urgent" as const, priorityCard: true as const };
     instance.observe([]);
-    for (const next of [shown, high, shown, high, urgent, high, urgent]) instance.observe([next]);
-    expect(show.mock.calls.map(([notice]) => [notice.high, notice.priority])).toEqual([
+    for (const next of [shown, high, urgent, shown, urgent, disaster, urgent, disaster])
+      instance.observe([next]);
+    expect(show.mock.calls.map(([notice]) => [notice.urgent, notice.priority])).toEqual([
       [undefined, undefined],
       [true, undefined],
       [undefined, true],
     ]);
   });
 
-  // The captain's ask: an urgent card's notification reads Urgent and plays the system sound; every other stays silent.
-  it("words a new urgent card as Urgent and marks it for the system sound, not its reply", () => {
+  // The captain's alert policy: a Disaster's notification says so and plays the system sound; every other stays silent.
+  it("words a new Disaster card as Disaster and marks it for the system sound, not its reply", () => {
     const { instance, show } = notifier();
     instance.observe([]);
     instance.observe([card({ id: "p1", priorityCard: true, title: "Engine down" })]);
     expect(show).toHaveBeenCalledWith({
       kind: "card",
-      title: "Urgent",
+      title: "Disaster",
       body: "Engine down\nFirst line. Second line.",
       cardId: "p1",
       priority: true,

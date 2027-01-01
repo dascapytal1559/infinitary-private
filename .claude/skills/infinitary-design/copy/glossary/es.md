@@ -104,6 +104,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Diagnostics (Sharing) | Diagnósticos | The Sharing switch's name, also inside sentences: "cuando Diagnósticos está desactivado". |
 | dictation / dictation key | dictado / tecla de dictado | Right ⌥ on a Mac, right Ctrl on Linux and Windows. |
 | direction (a standing instruction in Knowledge) | directriz | Feminine; "directrices" in the plural. |
+| Disaster card | tarjeta de desastre | The card the first mate puts first; only it plays a sound. |
 | discard | descartar | "Descartada". |
 | Done / Got it | Hecho / Entendido | |
 | draft (a pull request) | borrador | As in GitHub's Spanish docs. |
@@ -332,7 +333,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Turn on… / Turn on | Activar… / Activar | "Activar…" opens the review whose button is "Activar"; "Turn off" is "Desactivar". |
 | unmerged work | trabajo sin fusionar | What another computer still holds when it is removed: "Su trabajo sin fusionar viene primero a esta computadora". |
 | unsafe data reader | lector de datos no seguros | A crewmate that reads words anyone can write. |
-| urgent card | tarjeta urgente | The card the first mate puts first; only it plays a sound. |
+| urgent card | tarjeta urgente | A card that notifies the person with no sound, below a Disaster card. |
 | Usage | Uso | |
 | Use on (an account's setting) | Usar en | Which projects an account may serve; «Todos los proyectos» or «Proyectos elegidos». |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | «Use this client for an AI-powered agent» | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |

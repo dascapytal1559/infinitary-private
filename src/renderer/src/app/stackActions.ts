@@ -406,7 +406,7 @@ export function undisturbed<
 /**
  * Ends do not disturb once the stage shows another view or entry than it was
  * turned on for (`doNotDisturbStands`), whichever action moved it, and brings
- * an Urgent card that waited for typing to end to the front once it has.
+ * a Disaster that waited for typing to end to the front once it has.
  */
 export function followDoNotDisturb(
   get: ShellGet,

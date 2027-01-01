@@ -706,7 +706,7 @@ The window itself never goes full screen and draws opaque meanwhile, so nothing 
 
 Which card is read is `DoNotDisturb` (`app/stack.ts`), window memory beside the stack that nothing saves, so a restart shows every card.
 `reconcileStack` holds back what arrives as the project focus does (`heldBackCardIds`): no pager, count, dot or notice says a card came, and it stays new.
-Only an Urgent card (`cardLevel`, `src/shared/cardLevel.ts`) comes in front of the read one.
+Only a Disaster card (`cardLevel`, `src/shared/cardLevel.ts`) comes in front of the read one.
 Once it leaves, the read card is back where it was, still undisturbed.
 One that comes while a field in the card has the caret waits until that typing ends.
 A card that would take the stage by itself (`holdsPlace`), an attention card, a sign-in and a secret's approval wait like any other.
