@@ -322,7 +322,7 @@ It uses the fork updater's own build, save, installer, record copy and way back 
 - **When it stops.**
   It installs nothing, and says why, when `main` moves off the confirmed commit, another build or install is started, the build fails, or 90 minutes pass; work that did not end in time is named.
   `main` is read every 15 seconds and once more after the work is saved, right before the installer gets the build.
-  The phone's Cancel restart ends it at any point before that, and the computer's own once the build is ready and work is waited for.
+  Cancel restart on the device that asked ends it at any point before that, and the computer's own once the build is ready and work is waited for.
 - **What survives.**
   The run is kept in a file beside the builds, not in the saved data an install may put back, so the next app reads how it ended.
   The new version has 3 minutes to finish its start (`FORK.md`, "Updating itself", "The swap").

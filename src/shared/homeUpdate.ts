@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type UpdateStatus, updateLetGoSchema } from "./update";
+import { forkUpdateSchema, type UpdateStatus, updateLetGoSchema } from "./update";
 import { UPDATE_PROBLEMS, updateWorded } from "./updateWords";
 
 /**
@@ -235,6 +235,12 @@ export const homeUpdateSchema = z.object({
   followers: z.array(homeFollowerSchema).max(HOME_FOLLOWERS_MAX).optional(),
   /** Restart to latest, where the home's copy offers it (`home-restart-to-latest.md`). */
   restart: homeRestartSchema.optional(),
+  /**
+   * Beside `restart`, where the home's build stands against its local main
+   * and upstream, as its own window draws it (`home-update-timeline.md`);
+   * absent while main could not be read.
+   */
+  fork: forkUpdateSchema.optional(),
 });
 export type HomeUpdate = z.infer<typeof homeUpdateSchema>;
 

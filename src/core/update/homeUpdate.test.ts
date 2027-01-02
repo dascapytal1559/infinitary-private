@@ -347,6 +347,50 @@ describe("a Mac whose first mate a command started", () => {
     expect(setChannel).toHaveBeenCalledTimes(1);
   });
 
+  // The ask: a window on another computer shows the commits Restart to latest would bring. The
+  // window beside the first mate may be a copy of another build, whose timeline is not the home's.
+  it("tells its own fork build's timeline, and another copy's window none", async () => {
+    const timeline = (commit: string): UpdateStatus["fork"] => ({
+      running: { commit, at: 1 },
+      main: { commit: "5ee0fee", at: 2 },
+      built: null,
+      behind: 20,
+      unbuilt: 20,
+      building: false,
+      failed: false,
+      newOnMain: [],
+      upstream: null,
+    });
+    const mac = updater(macStatus({ fork: timeline("92a4399"), checkedAt: 5_000 }));
+    const checkNow = vi.fn(mac.updates.checkNow);
+    const window: UpdatingWindow = {
+      ...besideWindow(false).window,
+      open: () => true,
+      ask: async () => macStatus({ fork: timeline("0000000"), checkedAt: 1_000 }),
+    };
+    const restart = { running: "a".repeat(40), main: "b".repeat(40), ahead: true };
+    const toLatest = {
+      state: () => restart,
+      underWay: () => false,
+      offer: async () => ({ offer: null, problem: null }),
+      start: () => ({ started: false, problem: null }),
+    } satisfies UpdateChecker["toLatest"];
+    const home = createHomeUpdates({
+      updates: { ...mac.updates, checkNow, toLatest },
+      window,
+      stops,
+    });
+    expect(await home.status()).toMatchObject({
+      restart,
+      checkedAt: 5_000,
+      fork: { running: { commit: "92a4399" }, behind: 20 },
+    });
+    await home.check();
+    expect(checkNow).toHaveBeenCalledOnce();
+    const plain = createHomeUpdates({ updates: mac.updates, window, stops });
+    expect(await plain.status()).not.toHaveProperty("fork");
+  });
+
   it("says the update did not start when the window never opens", async () => {
     const mac = updater(macStatus());
     const { window, ask } = besideWindow(false);

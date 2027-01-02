@@ -763,7 +763,23 @@ A view shows it only where the home's status carries `restart`,
 and never sends `inf:home-update:install` in its place,
 since that installs whatever build is kept,
 one made from an older commit included.
-The desktop's own row does not show it.
+
+That home's status also carries `fork`, the timeline its own update notice draws (the `home-update-timeline` contract change).
+Where it is there,
+the row and the top-right notice draw that same graph in place of the line:
+Running,
+the kept build,
+local `main` and upstream,
+with the "+N" counts,
+each opening its commits on hover and focus (`ForkStepPart`,
+`src/renderer/src/app/ForkUpdatePart.tsx`).
+A pressed count asks that computer for the card of those changes (`inf:build-changes:show`) and brings Home to the front.
+The graph's one button is Restart to latest, at local `main`; Update is never offered beside it (`homeForkStep`, `src/renderer/src/app/homeForkStep.ts`).
+In the row it asks once, in the phone's words, under the graph: the commit, whether that computer still builds it, and what it pauses and stops.
+In the notice it opens the row, which asks.
+The line under the graph follows the confirmed run to its end, with Cancel restart until that computer's installer has the build.
+Out of reach, both say so and draw no graph, except while that computer restarts.
+A home that sends no timeline shows the line and buttons below.
 
 Updating the first mate's computer is the way every other computer gets a new version, since each follows it ("Following the home's version"; `docs/devices.md`, "Updating by itself"), so on a computer that controls another it leads the update area at the end of Settings → General, and this computer has no update of its own there.
 The first row is "Infinitary on Mac mini" with a First mate tag, the version it runs, where its update stands, and Check for updates beside a filled Update on its title line (`HomeUpdateRow`, words in `src/renderer/src/settings/homeUpdateWords.ts`); a section that waits for that computer's update shows the same row under its words.

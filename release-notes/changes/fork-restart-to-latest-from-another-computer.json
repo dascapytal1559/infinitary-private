@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-restart-to-latest-from-another-computer",
+      "kind": "improvement",
+      "title": "Restart to latest from a phone",
+      "body": "On a computer that controls your first mate's computer, the update notice and Settings show how many commits are waiting there, and Restart to latest brings them in.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

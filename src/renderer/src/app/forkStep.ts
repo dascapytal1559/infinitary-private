@@ -15,8 +15,11 @@ import type { UpdateStepAction, UpdateStepPresses } from "./updateStep";
 
 export type ForkStepAction = Extract<UpdateStepAction, "build" | "install" | "later" | "check">;
 
+/** `latest` is Restart to latest, which only a window on another computer draws (./homeForkStep.ts). */
+export type ForkPartAction = ForkStepAction | "latest";
+
 export type ForkStepButton = {
-  action: ForkStepAction;
+  action: ForkPartAction;
   label: string;
   /** The button reads this, unavailable, while its request runs. */
   pending?: string;

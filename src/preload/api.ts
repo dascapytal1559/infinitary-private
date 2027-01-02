@@ -988,6 +988,14 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
           readableRequest("inf:home-update:channel", () =>
             invoke("inf:home-update:channel", channel),
           ),
+        restartOffer: () =>
+          readableRequest("inf:home-update:restart-offer", () =>
+            invoke("inf:home-update:restart-offer"),
+          ),
+        restart: (asked) =>
+          readableRequest("inf:home-update:restart", () =>
+            invoke("inf:home-update:restart", asked),
+          ),
       },
       showChanges: (ask) => invoke("inf:build-changes:show", ask),
       programs: {

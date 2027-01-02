@@ -15,7 +15,14 @@ import {
   mergePath,
   upstreamBadgeX,
 } from "./forkGraph";
-import { type ForkStepAction, type ForkStepButton, forkMoment, forkStep } from "./forkStep";
+import {
+  type ForkPartAction,
+  type ForkStep,
+  type ForkStepAction,
+  type ForkStepButton,
+  forkMoment,
+  forkStep,
+} from "./forkStep";
 import { useCommandKeys } from "./keyHints";
 import { showBuildChanges } from "./showBuildChanges";
 import { runUpdateStep } from "./UpdateStepView";
@@ -326,7 +333,7 @@ function newOnMainAsk(fork: ForkUpdate): BuildChangesAsk {
 
 type PointButton = { button: ForkStepButton; variant: "primary" | "secondary" };
 
-/** Where each of the step's buttons sits: Build at local main, Restart and Cancel restart at the kept build (else main). */
+/** Where each of the step's buttons sits: Build and Restart to latest at local main, Restart and Cancel restart at the kept build (else main). */
 function buttonsAt(
   points: Point[],
   step: { primary?: ForkStepButton | undefined; secondary?: ForkStepButton | undefined },
@@ -335,7 +342,8 @@ function buttonsAt(
   const placed: PointButton[][] = points.map(() => []);
   const put = (button: ForkStepButton | undefined, variant: PointButton["variant"]) => {
     if (!button || button.action === "check") return;
-    const index = button.action === "build" || at("built") === -1 ? at("main") : at("built");
+    const atMain = button.action === "build" || button.action === "latest" || at("built") === -1;
+    const index = atMain ? at("main") : at("built");
     placed[index]?.push({ button, variant });
   };
   put(step.secondary, "secondary");
@@ -343,7 +351,7 @@ function buttonsAt(
   return placed;
 }
 
-const SHORT_LABEL: Partial<Record<ForkStepAction, () => string>> = {
+const SHORT_LABEL: Partial<Record<ForkPartAction, () => string>> = {
   build: () => m.updateForkBuild(),
   install: () => UPDATE_WORDS.ready,
 };
@@ -354,6 +362,7 @@ function Graph({
   lit,
   step,
   cutout,
+  laterByKey,
   onAction,
   onShowChanges,
   checked,
@@ -363,7 +372,8 @@ function Graph({
   lit: string;
   step: { primary?: ForkStepButton | undefined; secondary?: ForkStepButton | undefined };
   cutout: string;
-  onAction: (action: ForkStepAction) => void;
+  laterByKey: boolean;
+  onAction: (action: ForkPartAction) => void;
   onShowChanges: (ask: BuildChangesAsk) => Promise<void>;
   /** When main was last read and Check for updates, at the left of the buttons' row. */
   checked: React.ReactNode;
@@ -593,6 +603,8 @@ function Graph({
         data-update-actions=""
         style={{
           display: "grid",
+          // Never wider than the part: a wider column would overflow to the left in a right-to-left language and take the buttons with it.
+          gridTemplateColumns: "minmax(0, 1fr)",
           alignItems: "center",
           justifyItems: "left",
           marginTop: 3,
@@ -622,6 +634,7 @@ function Graph({
                   variant={variant}
                   onAction={onAction}
                   shortLabel={SHORT_LABEL[button.action]?.()}
+                  laterByKey={laterByKey}
                 />
               ))}
             </div>
@@ -768,12 +781,15 @@ function StepButton({
   variant,
   onAction,
   shortLabel,
+  laterByKey,
 }: {
   button: ForkStepButton;
   variant: PointButton["variant"];
-  onAction: (action: ForkStepAction) => void;
+  onAction: (action: ForkPartAction) => void;
   /** What a button at its commit reads; the full label stays its accessible name. */
   shortLabel?: string | undefined;
+  /** The Update later command presses this Cancel restart, so it shows that command's keys. */
+  laterByKey: boolean;
 }) {
   const laterKeys = useCommandKeys("updates.later");
   return (
@@ -782,7 +798,7 @@ function StepButton({
       size="sm"
       data-update-action={button.action}
       {...(shortLabel ? { "aria-label": button.label } : {})}
-      {...(button.action === "later" ? laterKeys : {})}
+      {...(button.action === "later" && laterByKey ? laterKeys : {})}
       {...(button.pending ? { pending: true, pendingLabel: button.pending } : {})}
       onClick={(event) => {
         // Cancel restart takes Restart's place, so a double-click on Restart
@@ -802,22 +818,19 @@ export function ForkUpdatePart({
   now: given,
   onAction = (action) => void runUpdateStep(action),
   onShowChanges = showBuildChanges,
-  cutout = "var(--bg-2)",
+  cutout,
 }: {
   status: UpdateStatus;
   presses?: Omit<UpdateStepPresses, "now">;
   now?: number;
   onAction?: (action: ForkStepAction) => void;
   onShowChanges?: (ask: BuildChangesAsk) => Promise<void>;
-  /** The surface the part sits on, which the graph's dots cut their rings from. */
   cutout?: string;
 }) {
   const minute = useMinute();
   const now = given ?? minute;
   const step = forkStep(status, { ...presses, now });
-  const checkKeys = useCommandKeys("updates.check");
   if (!step) return null;
-  const { fork } = step;
   // Below the graph, a line says what is happening only while something is.
   const active =
     step.state === "building" ||
@@ -827,12 +840,55 @@ export function ForkUpdatePart({
     step.state === "resuming" ||
     step.problem ||
     presses.later !== null;
+  return (
+    <ForkStepPart
+      step={{ ...step, active }}
+      checkedAt={status.checkedAt}
+      checking={presses.checking}
+      checkOff={presses.checking || step.fork.building}
+      now={now}
+      onAction={(action) => {
+        if (action !== "latest") onAction(action);
+      }}
+      onShowChanges={onShowChanges}
+      {...(cutout ? { cutout } : {})}
+      laterByKey
+    />
+  );
+}
+
+/** The graph with one step's buttons and, while `active`, its line: this computer's own, or the first mate's computer's from afar. */
+export function ForkStepPart({
+  step,
+  checkedAt,
+  checking,
+  checkOff,
+  now,
+  onAction,
+  onShowChanges,
+  cutout = "var(--bg-2)",
+  laterByKey = false,
+}: {
+  step: ForkStep & { fork: ForkUpdate; active: boolean };
+  checkedAt: number | undefined;
+  checking: boolean;
+  /** Check for updates cannot be pressed now. */
+  checkOff: boolean;
+  now: number;
+  onAction: (action: ForkPartAction) => void;
+  onShowChanges: (ask: BuildChangesAsk) => Promise<void>;
+  /** The surface the part sits on, which the graph's dots cut their rings from. */
+  cutout?: string;
+  laterByKey?: boolean;
+}) {
+  const checkKeys = useCommandKeys("updates.check");
+  const { fork, active } = step;
   const checked =
-    presses.checking && !fork.building
+    checking && !fork.building
       ? UPDATE_WORDS.checking
-      : status.checkedAt === undefined
+      : checkedAt === undefined
         ? null
-        : m.updateForkChecked({ time: forkMoment(status.checkedAt, now) });
+        : m.updateForkChecked({ time: forkMoment(checkedAt, now) });
   return (
     <div
       data-update-step={step.state}
@@ -845,6 +901,7 @@ export function ForkUpdatePart({
         lit={fork.built && fork.unbuilt === 0 ? "built" : fork.behind > 0 ? "main" : "running"}
         step={step}
         cutout={cutout}
+        laterByKey={laterByKey}
         onAction={onAction}
         onShowChanges={onShowChanges}
         checked={
@@ -865,7 +922,7 @@ export function ForkUpdatePart({
               size={22}
               data-update-action="check"
               data-update-check=""
-              disabled={presses.checking || fork.building}
+              disabled={checkOff}
               {...checkKeys}
               onClick={() => onAction("check")}
             >

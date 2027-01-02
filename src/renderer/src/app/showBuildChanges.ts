@@ -9,12 +9,15 @@ import { setUpdateNoticeOpen, useUpdateState } from "./updateState";
  * event puts the card in front. The panel stays until the answer, so a press
  * nothing could answer says so where it was pressed.
  */
-export async function showBuildChanges(ask: BuildChangesAsk): Promise<void> {
-  useUpdateState.setState({ problem: null });
+export async function showBuildChanges(
+  ask: BuildChangesAsk,
+  say: (problem: string | null) => void = (problem) => useUpdateState.setState({ problem }),
+): Promise<void> {
+  say(null);
   try {
     await window.infinitary.update.showChanges(ask);
   } catch {
-    useUpdateState.setState({ problem: m.updateForkChangesFailed() });
+    say(m.updateForkChangesFailed());
     return;
   }
   setUpdateNoticeOpen(false);
