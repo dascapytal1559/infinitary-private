@@ -12,6 +12,7 @@ import {
 } from "./captainWakes";
 import { crewHoldWays, idleStallWays } from "./holds";
 import {
+  checkBackNudgeText,
   IDLE_ANSWER_NUDGE_TEXT,
   IDLE_NUDGE_TEXT,
   IDLE_STEP_NUDGE_TEXT,
@@ -140,6 +141,22 @@ describe("renderWake", () => {
     expect(renderWake(idleNudge(true, note))).toBe(IDLE_THREAD_NUDGE_TEXT);
   });
 
+  // INF-1576: past a check-back's bound the plain nudge said the crewmate
+  // stopped with nothing running, and it blamed an app update for it.
+  it("names the check-back past its bound, its due time and the two-hour rule in the nudge (INF-1576)", () => {
+    const back = { waitingFor: "the vendor's sandbox to reset", dueMs: 695 * 60_000 };
+    const nudge = idleNudge(false, undefined, false, [], false, false, undefined, back);
+    expect(renderWake(nudge)).toBe(checkBackNudgeText(back));
+    expect(renderWake(nudge)).toBe(
+      `Your check-back "the vendor's sandbox to reset" is due in 11h 35m. With nothing of yours running, a check-back counts as your task moving for its first 2 hours only; those have passed, so the first mate has been told and may hold your task until then. If you still wait for it, report again with check_back for the time left and end your turn; otherwise either finish with your report and merge card, as your instructions say, or say what blocks you.`,
+    );
+    // The captain's words in a thread come first: that nudge carries no check-back.
+    expect(idleNudge(true, undefined, false, [], false, false, undefined, back).facts).toEqual({
+      kind: "idle-nudge",
+      thread: true,
+    });
+  });
+
   // INF-1732: an answer task's crewmate is asked for the finished flag, the
   // fallback that closes it, never a completion card its brief forbids.
   it("asks an answer task for finished, with the step's and the thread's words outranking it (INF-1732)", () => {
@@ -169,6 +186,10 @@ describe("renderWake", () => {
       idleNudge(false, undefined, true),
       idleNudge(false, undefined, false, [], true),
       idleNudge(false, undefined, false, [], false, false, stop),
+      idleNudge(false, undefined, false, [], false, false, undefined, {
+        waitingFor: "the release to publish",
+        dueMs: 60_000,
+      }),
     ];
     expect(forms.filter((nudge) => !isIdleNudge(renderWake(nudge)))).toEqual([]);
     const card = { id: "card-t1-answer", title: "The answer" };

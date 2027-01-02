@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-a-check-back-past-two-hours-says-so-in-its-nudge",
+      "reason": "Changes only what a crewmate is told when its check-back passes the 2-hour bound with nothing running: the nudge names the check-back instead of saying it stopped. The app's wakes, holds and timing are unchanged."
+    }
+  ]
+}
