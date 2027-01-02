@@ -41,8 +41,9 @@ const OTHER_MOUSE_UP = 26;
  * macOS already delivers to this app, in any of its windows, and asks for no
  * permission, where a system-wide hook would ask for Input Monitoring
  * (docs/architecture.md, D-10). It hands every event on unchanged. Windows'
- * mouse messages carry no button past the fifth, and Linux hands the app none
- * without a system-wide hook, so only a Mac hears them.
+ * mouse messages carry no button past the fifth, and Chromium on Linux turns
+ * each one into back or forward or drops it, so reaching one there would take
+ * a system-wide hook: only a Mac hears them.
  */
 const macMouseButtons: MouseButtonPresses = (heard) => {
   if (hostPlatform() !== "darwin") return false;

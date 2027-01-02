@@ -1185,7 +1185,11 @@ const actionLines = {
   },
   dictation: {
     fields: ["enabled", "key", "mouseButton"],
-    sets: (value) => Object.keys(value),
+    // A key named alone dictates in place of a saved mouse button, on a window too.
+    sets: (value) =>
+      value.key !== undefined && value.mouseButton === undefined
+        ? [...Object.keys(value), "mouseButton"]
+        : Object.keys(value),
     area: "general",
     tier: "own-words",
     change: "inf:settings:dictation:set",

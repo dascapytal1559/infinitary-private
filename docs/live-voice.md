@@ -282,7 +282,11 @@ The turns stay in the first mate's computer's memory for the call and go with it
 ### Mute
 
 Muting stops sending the person's voice; the first mate can still speak, and the call goes on.
-Mute is the control in the row or the chip, the command `call.mute`, or a tap of the dictation key unless it is right Option on a call with Hold.
+Mute is the control in the row or the chip,
+the command `call.mute`,
+or a tap of the dictation key,
+or of the mouse button that dictates in its place (`docs/composer.md` "Voice"),
+unless it is right Option on a call with Hold.
 Holding a dictation key that mutes opens the microphone until it comes up;
 a key that also holds shortcuts opens it only once the press is clearly a hold,
 and another key pressed with it makes it that key's shortcut (`src/renderer/src/call/callKey.ts`).

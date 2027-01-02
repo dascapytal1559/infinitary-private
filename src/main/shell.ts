@@ -553,7 +553,7 @@ export class Shell {
         dictationHandlers(
           mode.dictation,
           host?.voice,
-          host ?? { packaged: true },
+          { packaged: host?.packaged ?? true, platform: hostPlatform() },
           this.options.broadcast,
         ),
         channel,

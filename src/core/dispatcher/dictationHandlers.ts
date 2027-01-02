@@ -28,7 +28,7 @@ export function isDictationChannel(channel: CoreInvokeChannel): channel is Local
 export function dictationHandlers(
   local: ComputerDictation,
   voice: HostCapabilities["voice"],
-  app: Pick<HostAppInfo, "packaged">,
+  app: Pick<HostAppInfo, "packaged" | "platform">,
   emit: CoreEventSink,
 ): LocalHandlers {
   return {
@@ -56,6 +56,11 @@ export function dictationHandlers(
     },
     "inf:settings:dictation:get": async () => (await local.read()).choice,
     "inf:settings:dictation:set": async (setting) => {
+      // Only AppKit's monitor hears a mouse button past the fifth (src/main/dictationMouse.ts).
+      if (setting.mouseButton !== undefined && app.platform !== "darwin")
+        throw new Error(
+          "Only a Mac dictates with a mouse button; choose a key (AltRight, MetaRight or ControlRight) here.",
+        );
       await local.set(setting);
       emit("inf:settings:dictation", setting);
       return setting;

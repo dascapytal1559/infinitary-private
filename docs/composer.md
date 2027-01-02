@@ -479,7 +479,12 @@ so the main process hears them with an AppKit local monitor and tells the focuse
 `src/main/dictationMouse.ts`,
 `inf:keyboard:mouse-button`).
 The monitor sees only the events macOS already delivers to the app, hands each on unchanged and asks for no permission.
-Only a Mac offers one: on Windows a mouse message names no button past the fifth, and the fourth and fifth are back and forward on every system.
+Only a Mac offers one:
+on Windows a mouse message names no button past the fifth,
+and on Linux Chromium turns each button past the third into back or forward or drops it (`GetEventFlagsForButton` in its `ui/events/x/events_x_utils.cc`),
+so reaching one there would take a system-wide hook,
+which D-10 rules out;
+the fourth and fifth are back and forward on every system.
 The hint follows the saved key or mouse button: "type, or press/hold mouse button 6 to talk".
 A tap of the key starts talking and the next press stops it; a hold talks until it is released (`followDictationKey`, `src/renderer/src/app/dictationKey.ts`).
 Right ⌥ starts talking the moment it goes down, and so does a saved mouse button, to which every key is another key.
@@ -490,7 +495,7 @@ A key the window takes before the page, such as ⌘L or a size key, never reache
 The window losing focus ends a press too, so a right ⌘+Tab to another app records nothing.
 An update waits while a dictation records or becomes words, and until those words are sent or cleared (`docs/alpha.md`, "Words not yet sent").
 Off disables the picker but keeps its key, leaves key events alone, and changes the hint to "message your first mate".
-The computer keeps the key, switch and whether it has already asked for microphone access in `dictation.json` beside `models/` (`ComputerDictation`).
+The computer keeps the key, the mouse button that dictates in its place, the switch and whether it has already asked for microphone access in `dictation.json` beside `models/` (`ComputerDictation`).
 Its local core keeps them while running, even beside a command or while the window shows another first mate; with no local core the shell keeps them itself.
 Off discards capture and pending transcription,
 ends the speech model wherever it runs (the voice helper or the window's worker) so a pass still running frees the graphics card or processor,
