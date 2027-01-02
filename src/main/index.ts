@@ -49,7 +49,12 @@ installMainProcessErrorHandlers();
 keepFaultSignalsFatal();
 
 // Before any mode below starts a program (../core/programDescriptors.ts).
-giveProgramsOnlyTheirDescriptors();
+const { app: electronApp } = await import("electron");
+giveProgramsOnlyTheirDescriptors({
+  packaged: electronApp.isPackaged,
+  resourcesDir: process.resourcesPath,
+  appDir: electronApp.getAppPath(),
+});
 
 // Every mode below, the app, its windowless run and the work mode included,
 // makes its TLS contexts after this line, and each reads the default when it

@@ -9,6 +9,7 @@ import {
   buildFseventsdRestartHelper,
   buildGraphicsUseHelper,
   buildLoadSupervisor,
+  buildProgramDescriptors,
   buildTaskKeeper,
 } from "./scripts/build-load-supervisor";
 import { bundleCatalogFencePlugin } from "./scripts/bundle-catalog-fence";
@@ -142,6 +143,7 @@ export default defineConfig({
           buildFolderWatchHelper();
           buildGraphicsUseHelper();
           buildTaskKeeper();
+          buildProgramDescriptors();
         },
       },
       bundledPackagesPlugin(__dirname),

@@ -38,6 +38,7 @@ export const DESKTOP_BUILD: readonly string[] = [
   "scripts/folder-watch.c",
   "scripts/graphics-use.c",
   "scripts/task-keeper.c",
+  "scripts/program-descriptors.c",
   "scripts/bundled-packages.ts",
   "scripts/ascii-source.ts",
   "scripts/minify-main.ts",

@@ -1,4 +1,5 @@
 import {
+  ChildProcess,
   exec,
   execFile,
   execFileSync,
@@ -9,10 +10,11 @@ import {
   spawnSync,
 } from "node:child_process";
 import { readdirSync, readFileSync, readlinkSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import koffi from "koffi";
 import { beforeAll, describe, expect, it } from "vitest";
+import { buildProgramDescriptors } from "../../scripts/build-load-supervisor";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { descriptorMarker, giveProgramsOnlyTheirDescriptors } from "./programDescriptors";
 import { startProgram } from "./programThread";
@@ -24,6 +26,8 @@ import { startProgram } from "./programThread";
  * a file, both ends of a pipe and both of a socket pair, none of them told to
  * close as a program takes over.
  */
+
+const repoRoot = resolve(__dirname, "../..");
 
 const LIST = "ls -l /proc/self/fd";
 const [LS, ...LS_WORDS] = LIST.split(" ") as [string, ...string[]];
@@ -76,8 +80,11 @@ describe.runIf(process.platform === "linux")("a program the app starts on Linux"
     execFileSync: () => execFileSync(LS, LS_WORDS, { encoding: "utf8" }),
   };
   const held = (listing: string) => app.names.filter((name) => listing.includes(name));
+  /** What Chromium's other threads do at the moment Node starts a program. */
+  let asNodeStarts: (() => void) | undefined;
 
   beforeAll(async () => {
+    buildProgramDescriptors();
     const dir = scratchDir("infinitary-descriptors-");
     script = join(dir, "forked.cjs");
     writeFileSync(script, FORKED);
@@ -85,8 +92,15 @@ describe.runIf(process.platform === "linux")("a program the app starts on Linux"
     // The fixture is what the rule is about: with no rule, each way hands all of them on.
     for (const [way, list] of Object.entries(ways))
       expect(held(await list()), way).toEqual(app.names);
-    giveProgramsOnlyTheirDescriptors();
-  });
+    // Beneath the rule, which readies each start before this runs.
+    const node = ChildProcess.prototype as unknown as { spawn: (...words: unknown[]) => unknown };
+    const starting = node.spawn;
+    node.spawn = function (this: ChildProcess, ...words: unknown[]) {
+      asNodeStarts?.();
+      return starting.apply(this, words);
+    };
+    giveProgramsOnlyTheirDescriptors({ packaged: false, resourcesDir: "", appDir: repoRoot });
+  }, 60_000);
 
   it.each(Object.keys(ways))("holds none of the app's own through %s", async (way) => {
     // Opened after the rule began, as the app opens files all the while it runs.
@@ -94,6 +108,17 @@ describe.runIf(process.platform === "linux")("a program the app starts on Linux"
     const listing = (await ways[way]?.()) ?? "";
     expect(listing).toContain("0 -> ");
     expect([...app.names, ...later.names].filter((name) => listing.includes(name))).toEqual([]);
+  });
+
+  it("holds none that another thread opens as it starts", async () => {
+    let opened: ReturnType<typeof openAsChromium> | undefined;
+    asNodeStarts = () => {
+      asNodeStarts = undefined;
+      opened = openAsChromium(scratchDir("infinitary-descriptors-"));
+    };
+    const listing = await outputOf(spawn(LS, LS_WORDS));
+    expect(listing).toContain("0 -> ");
+    expect(opened?.names.filter((name) => listing.includes(name))).toEqual([]);
   });
 
   it("holds none of them when the programs' thread starts it", async () => {

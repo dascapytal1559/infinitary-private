@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "programs-started-on-linux-hold-none-of-the-apps-files",
+      "kind": "fix",
+      "title": "Programs started on Linux hold none of the app's files",
+      "body": "On Linux, a program Infinitary starts, an approved Secrets run included, now gets none of Infinitary's own files, connections or channels even when Infinitary opens one at the very moment the program starts.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

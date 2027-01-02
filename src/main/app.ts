@@ -315,7 +315,11 @@ export async function startApp(
   } = {},
 ): Promise<void> {
   // On already where ./index.ts started this; the isolated Secrets start comes straight here.
-  giveProgramsOnlyTheirDescriptors();
+  giveProgramsOnlyTheirDescriptors({
+    packaged: app.isPackaged,
+    resourcesDir: process.resourcesPath,
+    appDir: app.getAppPath(),
+  });
   const windowless = run !== null;
   const options = run ? runOptions(run.args) : {};
   if (!options) {
