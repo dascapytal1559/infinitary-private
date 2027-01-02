@@ -1010,6 +1010,16 @@ An open card's code may use the camera and microphone with a website's own calls
 `docs/live-prototype-security.md`,
 "Camera and microphone").
 The card page has an address of its own for that, `CardCapture.address`, which nothing fetches: WebKit gives a page without one no `navigator.mediaDevices`.
+A card is in front,
+for its ask,
+its devices and the View menu's Allow and Not now,
+only while its body sits in the card's own pane,
+shown,
+open and at rest (`CardWebSlot.front`):
+a body loading behind the edge beside the shown card,
+beside Settings or another card,
+never is,
+and its page hears so.
 When the row comes or goes the body moves,
 and WebKit may keep telling VoiceOver and a UI test where the body's controls were,
 so `CardWebHost.bodyMoved` has the page lay out again once the body settles.
@@ -2703,11 +2713,22 @@ Settings is one card on Home, above the first mate's message box, so the box sta
 The gear, Command-Comma, Command-I and the reach line, a panel's `openSettings` and the Knowledge panel's links each put it up at the front of Home, showing Home from any tab, and a later ask moves the same card to the page asked; there is never a second one (`PhoneSettingsCard`, `PhoneSettingsCardModel`, `PhoneSettingsCardPane`).
 The gear and Command-Comma bring the card back where it was, and pressed while it is already in front they go to its list; Command-I and the reach line open Your computer.
 It fills the stage as a panel's card does, with the card's own title row (above); the pager pages to it and past it like any card, it carries no decision, so a throw decides nothing, and the computer never hears of it.
-The minus and Shift-Command-M take it off Home, and it keeps its section, the pages open in it, its side and each page's scroll place for as long as the app runs, never saved or sent to the computer.
+The minus and Shift-Command-M take it off Home and bring back the card shown as it last came to the front,
+as closing the desktop's Settings does,
+unless none was shown or it has gone,
+when the row's own rule picks one.
+It keeps its section, the pages open in it, its side and each page's scroll place for as long as the app runs, never saved or sent to the computer.
 Typing in the message box shrinks the card to the room above the box and the keyboard; a field on one of its pages, such as a project's own cost amount, lifts the card above the keyboard while the message box and pager step aside, as a panel card's field does.
 An iPad on its side shows it on the stage beside the sidebar with Maximize card, as any card.
 System dialogs, such as Leave and Forget on Your computer, Add another computer's ways, a sign-in's browser and Tailscale's, present over it; Leave, Forget and a chosen way take the card off Home.
-`PhoneSettingsCardTests` holds the one card, its doors and its kept place; the settings-pages part sees it on Home with the box, typing, a page's field, the minus and the gear's return at the kept scroll place, and an iPad's side layout.
+`PhoneSettingsCardTests` holds the one card,
+its doors and its kept place;
+the settings-pages part sees it on Home with the box,
+typing,
+a page's field,
+the minus and the gear's return at the kept scroll place,
+and an iPad's side layout;
+the cards-capture part sees the card it opened over wait beside it out of front and come back as it goes.
 
 ## Knowledge in Settings
 

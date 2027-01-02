@@ -31,11 +31,12 @@ import SwiftUI
     var rowSeen = false
     var shows: Bool { asking != nil || on != nil || shut != nil }
 
-    private let card: String
+    let card: String
     @ObservationIgnored private weak var view: WKWebView?
     @ObservationIgnored private var cut: () -> Void = {}
-    /// The card is the shown one, open, on screen and at rest, as its pane says.
-    @ObservationIgnored private var paneFront = false
+    /// The card is the shown one, open and at rest, as the place its body's view sits in says: the card's own pane, and
+    /// never the edge beside the shown card that the body loads behind, beside Settings or another card.
+    private var placedFront: Bool { (view?.superview as? CardWebSlot)?.front == true }
     @ObservationIgnored private var front = false
     /// WebKit's permission ask is granted only while this stands: from the page's `capture-begin` to its end.
     @ObservationIgnored private var allowed: (id: Int, kinds: Kinds)?
@@ -121,12 +122,10 @@ import SwiftUI
 
     // MARK: what turns it off
 
-    func pane(front: Bool) { paneFront = front; look() }
-
     /// Whether the card is in front with nothing over it. A sheet or a full screen over the card has no word of its own
     /// to the card under it, so this is read again while the card asks or captures, and until what covers it goes.
     func look() {
-        let now = paneFront && view?.window != nil && !covered
+        let now = placedFront && view?.window != nil && !covered
         defer { keepLooking() }
         guard now != front else { return }
         front = now
@@ -145,7 +144,7 @@ import SwiftUI
         }
     }
     private func keepLooking() {
-        let needed = asking != nil || on != nil || (paneFront && !front && PhoneCaptures.shared.awake)
+        let needed = asking != nil || on != nil || (placedFront && !front && PhoneCaptures.shared.awake)
         guard needed != (looking != nil) else { return }
         looking?.cancel(); looking = nil
         guard needed else { return }

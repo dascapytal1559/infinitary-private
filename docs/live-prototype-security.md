@@ -490,6 +490,8 @@ A card may ask as it loads: a desktop card's code runs once the host has said wh
 A phone also runs the code of the cards loaded beside the shown one,
 so there an ask made before the body was ever in front waits until it is,
 and is refused if the body is revised or closed first (`ios/Infinitary/CardRuntime/cardCapture.ts`).
+A body loaded beside the shown card, Settings included, is never in front there,
+so the View menu's Allow and Not now never reach it (`CardWebSlot.front`).
 A document no host answers is refused at once.
 
 **The frame holds no device.**
