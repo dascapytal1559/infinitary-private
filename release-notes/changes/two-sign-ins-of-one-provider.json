@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "two-sign-ins-of-one-provider",
+      "kind": "fix",
+      "title": "Two sign-ins of one provider at once",
+      "body": "In Settings, under Intelligence, signing in or using a saved reset on a second Codex account no longer removes the first account's sign-in link, paste box and Cancel while its own sign-in still waits on the browser.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

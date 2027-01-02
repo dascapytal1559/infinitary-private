@@ -164,6 +164,8 @@ when it needs one,
 shows its link and asks for the address the browser ended on under the row;
 a refusal stays under the row,
 and the feed says what the use came to (`docs/codex-client.md`).
+Two accounts of one provider can sign in on this computer at once, such as two Codex accounts using saved resets:
+each keeps its link, paste box and Cancel under its own row until its own use or sign-in ends.
 On another computer the menu item and confirmation are dim with the update note until that computer supports the use and sign-in flow.
 A run-out card's own Use a saved reset already asks for a use and skips this review.
 Every Codex row's menu also holds "Use saved resets on their own", the account's switch (`autoResetsItem`, `docs/quota.md` "Saved resets on their own"), with "Only when work waits and no account has room" under it.

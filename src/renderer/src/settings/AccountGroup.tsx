@@ -145,7 +145,7 @@ export function AccountGroup({
   signInNames,
   flows,
   busyProviderId,
-  busyAccountId = null,
+  busyAccountIds = [],
   actions,
   errors,
   place,
@@ -169,8 +169,8 @@ export function AccountGroup({
   signInNames?: readonly PanelSignInName[] | undefined;
   flows: readonly SignInView[];
   busyProviderId: string | null;
-  /** The account whose sign-in is starting, before its step has anything to show. */
-  busyAccountId?: string | null;
+  /** The accounts whose sign-ins are starting, before their steps have anything to show. */
+  busyAccountIds?: readonly string[];
   actions: AccountActions;
   /** Why an edit was not made, by its account's id. */
   errors?: Readonly<Record<string, string>> | undefined;
@@ -352,7 +352,7 @@ export function AccountGroup({
               hasModels={more.hasModels ?? false}
               renaming={renaming === account.id}
               signingIn={
-                busyAccountId === account.id ||
+                busyAccountIds.includes(account.id) ||
                 flows.some((flow) => flow.accountId === account.id && !flow.ended)
               }
               refreshing={more.refreshing ?? false}
