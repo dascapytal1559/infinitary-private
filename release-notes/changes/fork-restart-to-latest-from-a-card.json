@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-restart-to-latest-from-a-card",
+      "kind": "improvement",
+      "title": "Restart to latest from a phone",
+      "body": "Ask your first mate to build and restart Infinitary on its own computer, and it puts up a card naming the commit and the work it stops. Your press on that card, in any window or on your phone, starts Restart to latest.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -490,11 +490,11 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   ],
   "inf:home-update:restart-offer": [
     "consent",
-    "The captain's own Restart to latest on a paired phone or computer, which reads what its confirmation would cover; a model cannot press it",
+    "The captain's own Restart to latest on a paired phone or computer, or the app's own card asking it, which reads what its confirmation would cover; a model cannot press it",
   ],
   "inf:home-update:restart": [
     "consent",
-    "The captain's one confirmation, on a paired phone or computer, of a restart to one named commit; a model cannot grant it, and it grants no later one",
+    "The captain's one confirmation, on a paired phone or computer or by their press on the app's own card, of a restart to one named commit; a model cannot grant it, and it grants no later one",
   ],
   "inf:home-update:channel": [
     "consent",

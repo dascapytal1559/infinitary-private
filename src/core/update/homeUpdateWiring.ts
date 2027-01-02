@@ -121,10 +121,15 @@ export function dispatcherHomeUpdates({ services, host, emit, ownWindow }: CoreD
     "inf:home-update:install": () => homeUpdates.install(askingViewName()),
     "inf:home-update:later": () => homeUpdates.later(),
     "inf:home-update:restart-offer": () => homeUpdates.restartOffer(askingView()),
-    // Only a device on this computer's own list confirms: nothing asked from inside this
-    // computer, an agent's request among it, has a name here.
-    "inf:home-update:restart": (asked: HomeRestartRequest) =>
-      homeUpdates.restart(asked, askingViewName()),
+    // Only a device on this computer's own list confirms, or the captain's press on the
+    // app's own card (`pressed`, which no request carries): nothing else asked from
+    // inside this computer, an agent's request among it, has a name here.
+    "inf:home-update:restart": (asked: HomeRestartRequest, pressed?: true) =>
+      homeUpdates.restart(
+        asked,
+        askingViewName() ??
+          (pressed ? (services.devices.names.own() ?? services.ownComputerName) : undefined),
+      ),
     "inf:update:later": () =>
       services.updateChecker.later?.() ?? services.updateChecker.getStatus(),
     "inf:update:password-free-off": () =>

@@ -64,6 +64,7 @@ export const APP_CARD_LEVELS: Readonly<Record<string, "urgent" | "high" | "norma
   "app-standby-keep-": "normal",
   "app-kept-job-forget-": "normal",
   "app-secret-forget-": "normal",
+  "app-home-restart": "normal",
   "card-project-change-": "normal",
   "card-project-setup-": "normal",
   "card-project-contribution-": "normal",

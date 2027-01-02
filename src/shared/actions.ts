@@ -1670,6 +1670,13 @@ export type ActionActor =
        */
       forgets?: CardSecret;
       /**
+       * The captain's press on the app's card that restarts the first mate's
+       * computer to latest (FORK.md, "Updating itself"), which confirms it as a
+       * paired device's own confirmation does. Only that press sets it: a
+       * request that could send it would confirm without the captain.
+       */
+      restarts?: true;
+      /**
        * A window's own setting a panel changed on the captain's press in
        * another computer's window (docs/ui-plugins.md, "Changing settings"):
        * that computer's window, the line, and its value as read there. Set

@@ -307,7 +307,13 @@ It uses the fork updater's own build, save, installer, record copy and way back 
 
 - **What is confirmed.**
   The offer reads `main` now and names one commit, the tasks whose turns pause and the background jobs that stop.
-  It lasts 10 minutes, starts one run, and only a paired view may confirm it: a crewmate, the first mate and a file on disk cannot.
+  It lasts 10 minutes,
+  starts one run,
+  and only a paired view may confirm it,
+  or the captain's press on the app's card the first mate puts up when asked,
+  which reads a fresh offer at the press (`home-restart`):
+  a crewmate,
+  the first mate and a file on disk cannot.
 - **The build.**
   A kept build of that exact commit is used and a build of it under way is joined; otherwise the computer builds it while the app works on.
   A build of any other commit is never used.

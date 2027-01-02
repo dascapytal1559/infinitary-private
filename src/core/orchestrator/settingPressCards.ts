@@ -1,9 +1,18 @@
 import { ACTIONS } from "@shared/actions";
 import { type Card, FIRSTMATE_CARD_META } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
-import { cardWordsMark, englishOf, type Said, said, saidMark, wordSaid } from "@shared/i18n/said";
+import {
+  cardWordsMark,
+  englishOf,
+  type Said,
+  said,
+  saidMark,
+  saidWords,
+  wordSaid,
+} from "@shared/i18n/said";
 import {
   CHANGE_SETTING_OP,
+  type HomeRestartToOffer,
   isSettingPress,
   type SecretToForget,
   type SettingPressArg,
@@ -52,7 +61,9 @@ function parsedArg(raw: string | undefined): SettingPressArg | undefined {
  * step that makes the change, since a queued change can wait behind another.
  * A secret's facts answer too late for the first of those: before its card
  * closes only the reading its press carries is checked against the card, and
- * Secrets reads them again in the write that forgets it.
+ * Secrets reads them again in the write that forgets it. Restart to latest is
+ * read as its card is written and again at the press, which confirms the
+ * offer it reads then only while it says what the card said.
  */
 export class SettingPressCards {
   private dispatch: CoreDispatch | undefined;
@@ -170,9 +181,29 @@ export class SettingPressCards {
   private async readNow<Change extends Pick<SettingPressArg, "action" | "value">>(
     change: Change,
   ): Promise<Change> {
+    if (change.action === "home-restart") return { ...change, value: await this.restartNow() };
     if (change.action !== "secret-forget") return change;
     const ref = change.value.ref as string;
     return { ...change, value: { ref, secret: await this.secretToForget(ref) } };
+  }
+
+  /** Restart to latest as this computer offers it now: each reading mints a confirmation of its own. */
+  private async restartNow(): Promise<HomeRestartToOffer> {
+    const none = m.viewHomeUpdateAtComputer();
+    if (!this.dispatch) return { offer: null, problem: none };
+    const { offer, problem } = await this.dispatch("inf:home-update:restart-offer", [], {
+      kind: "captain",
+      ...askingViewActor(),
+    });
+    if (!offer) return { offer: null, problem: problem ?? none };
+    return {
+      offer: offer.id,
+      target: offer.target,
+      running: offer.running,
+      built: offer.built,
+      tasks: offer.stops.tasks.length,
+      jobs: offer.stops.jobs,
+    };
   }
 
   /** The offer as the facts stand now, when it is the one the card was drawn from. */
@@ -231,6 +262,22 @@ export class SettingPressCards {
             stillStands: (secret) => void this.stillStands({ ...arg, value: { ref, secret } }),
           },
         });
+        return undefined;
+      }
+      case "home-restart": {
+        // The card may outlast the confirmation it was drawn from, so the press confirms one read now.
+        const home = await this.restartNow();
+        this.stillStands({ ...arg, value: home });
+        if (home.offer === null) throw new SettingMoved();
+        const { offer, target, running } = home;
+        const answer = await dispatch("inf:home-update:restart", [{ offer, target, running }], {
+          ...actor,
+          restarts: true,
+        });
+        if (!answer.started)
+          throw new SettingRefused(
+            saidWords({ en: answer.problem ?? m.viewHomeUpdateAtComputer() }),
+          );
         return undefined;
       }
     }

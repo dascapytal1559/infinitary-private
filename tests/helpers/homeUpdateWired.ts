@@ -65,7 +65,7 @@ export function wiredHomeUpdates(
       openExternal: async () => {},
     } as unknown as Parameters<typeof startHomeUpdateChecker>[0]["host"],
     crew: {
-      supervisor: { updates: {} },
+      supervisor: { updates: { resumingAfterUpdate: () => [] } },
       awake: { backgroundMoved: () => {}, followUpdate: () => {} },
     } as unknown as Parameters<typeof startHomeUpdateChecker>[0]["crew"],
     policy: {
