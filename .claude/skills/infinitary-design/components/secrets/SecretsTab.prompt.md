@@ -37,7 +37,8 @@ Pressing Asks you asks the same way, with "Ask before Map tiles is used?", Keep 
 Where the choice cannot change, both pills stay, `off`, and their note says why.
 While an administrator's policy turns Always allowed off, a secret saved at it keeps that pill lit and shows no warning, since each use asks.
 Copy value asks for fresh system confirmation on each press, then puts the value on this computer's clipboard; it never shows the value on the page.
-In a paired window it is off unless the window is an enrolled Mac with Touch ID and its home supports signed copy; Use history then names the Mac.
+In a paired window it is off unless the home supports signed copy and the window is an enrolled computer that can confirm now: a Mac with Touch ID or its password (Touch ID alone where it never accepts its password), or a Windows PC with Windows Hello.
+Use history then names that computer.
 Where this computer cannot confirm, it is off, with a note saying so.
 After a copy, the opened row ends with one muted line, Copied.
 It leaves the clipboard at 3:04:05 PM., with the seconds, beside a small secondary Clear now; on Linux the line adds that a clipboard history tool may still keep it.

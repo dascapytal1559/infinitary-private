@@ -559,8 +559,8 @@ What the person pastes it into can keep it; the clipboard's time limits only how
 In an enrolled Mac window each copy asks what an Allow there asks:
 Touch ID,
 a paired watch or that Mac's password,
-or Touch ID alone where that Mac never accepts its password ("Trusted approvals"),
-so a closed lid does not turn it off;
+so a closed lid does not turn it off,
+or Touch ID alone where that Mac never accepts its password ("Trusted approvals");
 in an enrolled Windows window it needs Windows Hello's signature,
 never a Windows password.
 The home makes a single-use challenge for the shown version and revision, verifies it against the current key enrolled for that pairing, and journals the copy before opening the value.
