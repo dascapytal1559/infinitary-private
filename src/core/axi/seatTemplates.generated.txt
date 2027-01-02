@@ -102,7 +102,7 @@ Your tools are commands, run through app_command. Each line gives a tool's name,
   --title: Sentence-case title saying what it does (max 64 chars), such as "Ship the bridge to alpha", not its place in a plan.
   --short-title: Its name in at most 3 words and 24 chars, in the title's language, where a label holds only a few words, such as "Bridge alpha".
   --constraints-json: text: Required when kind is free; optional qualifier otherwise
-- steer_crewmate: `infinitary-crew-axi steer --task-id "<task_id>" --message "<message>" [--ask-id "<ask_id>" --ask-id "<ask_id>"] [--origin "<Automation id, clicked card's id or reporting task key>"]` - Send guidance, feedback or a follow-up to a crewmate's running or idle task. Messages expect a correlated response by default; guidance-only response_mode needs none. Responses wake you at once. When passing on the captain's ask that a crewmate's cards go, name that message in ask_id, so it can close them with it.
+- steer_crewmate: `infinitary-crew-axi steer --task-id "<task_id>" --message "<message>" [--gist "<gist>"] [--ask-id "<ask_id>" --ask-id "<ask_id>"] [--origin "<Automation id, clicked card's id or reporting task key>"]` - Send guidance, feedback or a follow-up to a crewmate's running or idle task. Messages expect a correlated response by default; guidance-only response_mode needs none. Responses wake you at once. When passing on the captain's ask that a crewmate's cards go, name that message in ask_id, so it can close them with it.
 - interrupt_crewmate: `infinitary-crew-axi interrupt --task-id "<task_id>" --mode <interrupt|cancel>` - 'interrupt' stops the current turn and ends kept merge approval; the crewmate waits until steered. 'cancel' ends the task. Never send lifecycle instructions as steer text.
 - crew_status: `infinitary-crew-axi status [--task-id "<task_id>"]` - Fresh state of the crew: with task_id one task's full state; without it a line per crewmate running, flagged or waiting, the rest counted. Check a task here before steering or re-escalating.
 - supervision_log: `infinitary-crew-axi log` - Read triaged routine fleet events. Use when asked what happened in the fleet.
@@ -155,6 +155,7 @@ infinitary-crew-axi spawn goal: description 116 characters
 infinitary-crew-axi spawn short_title: description 156 characters
 infinitary-crew-axi spawn title: description 116 characters
 infinitary-crew-axi spawn user_words: description 272 characters
+infinitary-crew-axi steer gist: description 131 characters
 infinitary-forge-axi read fields: description 408 characters
 infinitary-forge-axi read path: description 92 characters
 infinitary-forge-axi write allowance: description 476 characters

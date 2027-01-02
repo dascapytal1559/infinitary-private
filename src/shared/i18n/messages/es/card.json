@@ -1262,6 +1262,20 @@
   "cardThreadNewCount": "nuevos: {count}",
   "cardThreadNoAnswer": "sin respuesta",
   "cardThreadNoComment": "Sin comentarios",
+  "cardThreadPassedOn": "Tu primer oficial transmitió tu mensaje a este tripulante.",
+  "cardThreadPassedOnGist": "Tu primer oficial transmitió tu mensaje: {gist}",
+  "cardThreadPassedOnSeveral": {
+    "plural": "count",
+    "one": "Tu primer oficial transmitió {count} de tus mensajes a este tripulante.",
+    "many": "Tu primer oficial transmitió {count} de tus mensajes a este tripulante.",
+    "other": "Tu primer oficial transmitió {count} de tus mensajes a este tripulante."
+  },
+  "cardThreadPassedOnSeveralGist": {
+    "plural": "count",
+    "one": "Tu primer oficial transmitió {count} de tus mensajes: {gist}",
+    "many": "Tu primer oficial transmitió {count} de tus mensajes: {gist}",
+    "other": "Tu primer oficial transmitió {count} de tus mensajes: {gist}"
+  },
   "cardThreadReplyField": "Responder a esta tarjeta",
   "cardThreadRevisedBy": "Revisada por {label}",
   "cardThreadRevisedByAfterClose": "Revisada por {label} después de cerrarse la tarjeta",

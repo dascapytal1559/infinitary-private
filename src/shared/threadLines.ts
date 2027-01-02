@@ -194,3 +194,17 @@ export function startedLineWords(key: string, queued: boolean): string {
     ? `Your first mate filed ${key} from your reply here. It starts when its wait ends.`
     : `Your first mate started ${key} from your reply here.`;
 }
+
+/**
+ * The line saying the first mate passed on `count` of the captain's messages
+ * to a task's crewmate, in the card's thread and beside the task's record.
+ * `gist` is the first mate's own few words on what they said, shown as
+ * written; without one the line says only that it was passed on.
+ */
+export function passedOnSaid(count: number, gist?: string): Said {
+  if (count > 1)
+    return gist
+      ? said("cardThreadPassedOnSeveralGist", { count, gist })
+      : said("cardThreadPassedOnSeveral", { count });
+  return gist ? said("cardThreadPassedOnGist", { gist }) : said("cardThreadPassedOn");
+}

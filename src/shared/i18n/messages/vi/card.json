@@ -1148,6 +1148,16 @@
   "cardThreadNewCount": "{count} mới",
   "cardThreadNoAnswer": "chưa trả lời",
   "cardThreadNoComment": "Không có nhận xét",
+  "cardThreadPassedOn": "Thuyền phó của bạn đã chuyển tiếp tin nhắn của bạn cho thủy thủ này.",
+  "cardThreadPassedOnGist": "Thuyền phó của bạn đã chuyển tiếp tin nhắn của bạn: {gist}",
+  "cardThreadPassedOnSeveral": {
+    "plural": "count",
+    "other": "Thuyền phó của bạn đã chuyển tiếp {count} tin nhắn của bạn cho thủy thủ này."
+  },
+  "cardThreadPassedOnSeveralGist": {
+    "plural": "count",
+    "other": "Thuyền phó của bạn đã chuyển tiếp {count} tin nhắn của bạn: {gist}"
+  },
   "cardThreadReplyField": "Trả lời thẻ này",
   "cardThreadRevisedBy": "Sửa lại bởi {label}",
   "cardThreadRevisedByAfterClose": "Sửa lại bởi {label}, sau khi thẻ đã đóng",

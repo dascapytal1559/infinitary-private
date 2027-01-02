@@ -1205,6 +1205,18 @@
   "cardThreadNewCount": "{count} neu",
   "cardThreadNoAnswer": "keine Antwort",
   "cardThreadNoComment": "Kein Kommentar",
+  "cardThreadPassedOn": "Dein erster Offizier hat deine Nachricht an dieses Crewmitglied weitergegeben.",
+  "cardThreadPassedOnGist": "Dein erster Offizier hat deine Nachricht weitergegeben: {gist}",
+  "cardThreadPassedOnSeveral": {
+    "plural": "count",
+    "one": "Dein erster Offizier hat {count} deiner Nachrichten an dieses Crewmitglied weitergegeben.",
+    "other": "Dein erster Offizier hat {count} deiner Nachrichten an dieses Crewmitglied weitergegeben."
+  },
+  "cardThreadPassedOnSeveralGist": {
+    "plural": "count",
+    "one": "Dein erster Offizier hat {count} deiner Nachrichten weitergegeben: {gist}",
+    "other": "Dein erster Offizier hat {count} deiner Nachrichten weitergegeben: {gist}"
+  },
   "cardThreadReplyField": "Auf diese Karte antworten",
   "cardThreadRevisedBy": "Überarbeitet von {label}",
   "cardThreadRevisedByAfterClose": "Überarbeitet von {label}, nachdem die Karte geschlossen wurde",

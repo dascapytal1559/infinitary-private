@@ -1205,6 +1205,18 @@
   "cardThreadNewCount": "{count} new",
   "cardThreadNoAnswer": "no answer",
   "cardThreadNoComment": "No comment",
+  "cardThreadPassedOn": "Your first mate passed on your message to this crewmate.",
+  "cardThreadPassedOnGist": "Your first mate passed on your message: {gist}",
+  "cardThreadPassedOnSeveral": {
+    "plural": "count",
+    "one": "Your first mate passed on {count} of your messages to this crewmate.",
+    "other": "Your first mate passed on {count} of your messages to this crewmate."
+  },
+  "cardThreadPassedOnSeveralGist": {
+    "plural": "count",
+    "one": "Your first mate passed on {count} of your messages: {gist}",
+    "other": "Your first mate passed on {count} of your messages: {gist}"
+  },
   "cardThreadReplyField": "Reply to this card",
   "cardThreadRevisedBy": "Revised by {label}",
   "cardThreadRevisedByAfterClose": "Revised by {label}, after the card closed",

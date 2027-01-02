@@ -488,15 +488,19 @@ export class TaskEventStore {
       .run(eventId);
   }
 
-  /** A steer naming a message is recorded on the task: the refused mark leaves its `ask` event. */
-  clearAskRefused(eventId: number): void {
+  /**
+   * A steer naming a message is recorded on the task: the refused mark leaves
+   * its `ask` event, which keeps when it was passed on and the steer's gist.
+   */
+  markAskPassed(eventId: number, passed: { at: number; gist?: string }): void {
     this.db
       .prepare(
         // i18n-exempt: SQL, never shown to a person
-        `UPDATE task_events SET data_json = json_remove(data_json, '$.refused')
+        `UPDATE task_events
+         SET data_json = json_set(json_remove(data_json, '$.refused'), '$.passed', json(?))
          WHERE id = ? AND kind = 'ask' AND json_valid(data_json)`,
       )
-      .run(eventId);
+      .run(JSON.stringify(passed), eventId);
   }
 
   /**

@@ -1319,6 +1319,22 @@
   "cardThreadNewCount": "новых: {count}",
   "cardThreadNoAnswer": "нет ответа",
   "cardThreadNoComment": "Без комментария",
+  "cardThreadPassedOn": "Ваш старпом передал ваше сообщение этому члену экипажа.",
+  "cardThreadPassedOnGist": "Ваш старпом передал ваше сообщение: {gist}",
+  "cardThreadPassedOnSeveral": {
+    "plural": "count",
+    "one": "Ваш старпом передал {count} ваше сообщение этому члену экипажа.",
+    "few": "Ваш старпом передал {count} ваших сообщения этому члену экипажа.",
+    "many": "Ваш старпом передал {count} ваших сообщений этому члену экипажа.",
+    "other": "Ваш старпом передал {count} вашего сообщения этому члену экипажа."
+  },
+  "cardThreadPassedOnSeveralGist": {
+    "plural": "count",
+    "one": "Ваш старпом передал {count} ваше сообщение: {gist}",
+    "few": "Ваш старпом передал {count} ваших сообщения: {gist}",
+    "many": "Ваш старпом передал {count} ваших сообщений: {gist}",
+    "other": "Ваш старпом передал {count} вашего сообщения: {gist}"
+  },
   "cardThreadReplyField": "Ответить на эту карточку",
   "cardThreadRevisedBy": "Изменено: {label}",
   "cardThreadRevisedByAfterClose": "Изменено: {label}, после закрытия карточки",

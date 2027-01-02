@@ -154,7 +154,7 @@ export const SEAT_COMMANDS = [
       showsWhenNeeded: ["user_words", "repo_id", "personal_ui", ...SOURCE_FIELDS],
       rulesUnder: BRIEF_RULES,
     },
-    steer: { tool: "steer_crewmate", showsWhenNeeded: SOURCE_FIELDS },
+    steer: { tool: "steer_crewmate", showsWhenNeeded: [...SOURCE_FIELDS, "gist"] },
     interrupt: "interrupt_crewmate",
     status: { tool: "crew_status", showsWhenNeeded: ["task_id"] },
     log: "supervision_log",

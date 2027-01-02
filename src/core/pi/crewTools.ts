@@ -277,6 +277,7 @@ export type CrewDelegate = NamedWords & {
     taskId: string,
     message: string,
     response?: import("@shared/crewResponses").AskedResponsePolicy,
+    gist?: string,
   ): Promise<SteerDelivery>;
   /** What holds a task's lane now (`CrewFacts.laneHold`), for a kept message's answer. */
   laneHold?(taskId: string): LaneHold | undefined;
@@ -295,6 +296,7 @@ export type CrewDelegate = NamedWords & {
     taskId: string,
     message: string,
     response?: import("@shared/crewResponses").AskedResponsePolicy,
+    gist?: string,
   ): Promise<void>;
   /**
    * Answers `approvalEnded` when the stop ended a kept merge approval that stood before it, and
@@ -950,6 +952,13 @@ export function createCrewTools(delegate: CrewDelegate) {
     parameters: Type.Object({
       task_id: Type.String(),
       message: Type.String(),
+      gist: Type.Optional(
+        Type.String({
+          // i18n-exempt: tool text served only to a model
+          description:
+            "With ask_id, roughly what the captain said in a few words: their own words in quotes when short and plain, else a short paraphrase.",
+        }),
+      ),
       // Its default and guidance-only behavior are in the tool description.
       response_mode: Type.Optional(stringEnum(["expected", "guidance-only"])),
       response_context: Type.Optional(
@@ -987,8 +996,9 @@ export function createCrewTools(delegate: CrewDelegate) {
       };
       const taskId = delegate.taskId?.(params.task_id) ?? params.task_id;
       const from = params.files_from?.trim();
+      const gist = params.gist?.trim() ? [params.gist.trim()] : [];
       if (from && delegate.steerAfterFiles) {
-        await delegate.steerAfterFiles(from, taskId, params.message, response);
+        await delegate.steerAfterFiles(from, taskId, params.message, response, ...gist);
         return {
           text: `Task ${params.task_id} has your message, recorded; its crewmate reads it as soon as the files from ${from} are handed over, verified, once the task has started if it has not yet. You hear an [fm-op] only if the files do not arrive. Do not resend.`,
         };
@@ -1000,6 +1010,7 @@ export function createCrewTools(delegate: CrewDelegate) {
         taskId,
         handed ? `${params.message}\n\n${handed}` : params.message,
         response,
+        ...gist,
       );
       // A queued steer is reported as queued. The crewmate this task runs on
       // cannot take guidance mid-turn, so saying "steered" would tell the

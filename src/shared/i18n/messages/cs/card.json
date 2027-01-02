@@ -1319,6 +1319,22 @@
   "cardThreadNewCount": "Nové: {count}",
   "cardThreadNoAnswer": "bez odpovědi",
   "cardThreadNoComment": "Bez komentáře",
+  "cardThreadPassedOn": "Váš první důstojník předal vaši zprávu tomuto členovi posádky.",
+  "cardThreadPassedOnGist": "Váš první důstojník předal vaši zprávu: {gist}",
+  "cardThreadPassedOnSeveral": {
+    "plural": "count",
+    "one": "Váš první důstojník předal {count} vaši zprávu tomuto členovi posádky.",
+    "few": "Váš první důstojník předal {count} vaše zprávy tomuto členovi posádky.",
+    "many": "Váš první důstojník předal {count} vaší zprávy tomuto členovi posádky.",
+    "other": "Váš první důstojník předal {count} vašich zpráv tomuto členovi posádky."
+  },
+  "cardThreadPassedOnSeveralGist": {
+    "plural": "count",
+    "one": "Váš první důstojník předal {count} vaši zprávu: {gist}",
+    "few": "Váš první důstojník předal {count} vaše zprávy: {gist}",
+    "many": "Váš první důstojník předal {count} vaší zprávy: {gist}",
+    "other": "Váš první důstojník předal {count} vašich zpráv: {gist}"
+  },
   "cardThreadReplyField": "Odpovědět na tuto kartu",
   "cardThreadRevisedBy": "Autor úpravy: {label}",
   "cardThreadRevisedByAfterClose": "Autor úpravy: {label}, po zavření karty",

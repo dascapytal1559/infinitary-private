@@ -1433,6 +1433,26 @@
   "cardThreadNewCount": "{count} جديدة",
   "cardThreadNoAnswer": "بلا إجابة",
   "cardThreadNoComment": "بلا تعليق",
+  "cardThreadPassedOn": "نقل نائب القبطان رسالتك إلى فرد الطاقم هذا.",
+  "cardThreadPassedOnGist": "نقل نائب القبطان رسالتك: {gist}",
+  "cardThreadPassedOnSeveral": {
+    "plural": "count",
+    "zero": "نقل نائب القبطان {count} من رسائلك إلى فرد الطاقم هذا.",
+    "one": "نقل نائب القبطان {count} من رسائلك إلى فرد الطاقم هذا.",
+    "two": "نقل نائب القبطان {count} من رسائلك إلى فرد الطاقم هذا.",
+    "few": "نقل نائب القبطان {count} من رسائلك إلى فرد الطاقم هذا.",
+    "many": "نقل نائب القبطان {count} من رسائلك إلى فرد الطاقم هذا.",
+    "other": "نقل نائب القبطان {count} من رسائلك إلى فرد الطاقم هذا."
+  },
+  "cardThreadPassedOnSeveralGist": {
+    "plural": "count",
+    "zero": "نقل نائب القبطان {count} من رسائلك: {gist}",
+    "one": "نقل نائب القبطان {count} من رسائلك: {gist}",
+    "two": "نقل نائب القبطان {count} من رسائلك: {gist}",
+    "few": "نقل نائب القبطان {count} من رسائلك: {gist}",
+    "many": "نقل نائب القبطان {count} من رسائلك: {gist}",
+    "other": "نقل نائب القبطان {count} من رسائلك: {gist}"
+  },
   "cardThreadReplyField": "الرد على هذه البطاقة",
   "cardThreadRevisedBy": "عدّلها {label}",
   "cardThreadRevisedByAfterClose": "عدّلها {label} بعد إغلاق البطاقة",

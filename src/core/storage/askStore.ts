@@ -46,6 +46,9 @@ export type AskAttachedVia =
   | "host:carried"
   | typeof FEEDBACK_FROM_APP_VIA;
 
+/** How a message the first mate's steer names attaches to its task. */
+export const ASK_STEERED_VIA = "tool:steer_crewmate";
+
 /** How a /feedback message the app started its own task for attaches to it. */
 export const FEEDBACK_FROM_APP_VIA = "host:feedback";
 

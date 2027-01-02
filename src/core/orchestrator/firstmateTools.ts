@@ -235,7 +235,10 @@ export function buildFirstmateTools(
       .actionAsks()
       .slice(1)
       .map((ask) => ask.id);
-  const steerSource = (response?: import("@shared/crewResponses").AskedResponsePolicy) => ({
+  const steerSource = (
+    response?: import("@shared/crewResponses").AskedResponsePolicy,
+    gist?: string,
+  ) => ({
     via: "tool" as const,
     decision: host.decisions.current() ?? null,
     response: {
@@ -252,6 +255,7 @@ export function buildFirstmateTools(
     ...steeredPictures(host.asks),
     ...(host.asks.actionFiles().length ? { attachedFiles: host.asks.actionFiles() } : {}),
     asks: host.asks.actionAsks().map((ask) => ask.id),
+    ...(gist ? { gist } : {}),
   });
   const steered = (taskId: string) => {
     host.turn.delivered = true;
@@ -357,11 +361,11 @@ export function buildFirstmateTools(
     // messages attach marked refused, and only the steer's record on the
     // task's lane clears the mark, so a refused one never sends their
     // pictures by the task's later brief.
-    steerCrewmate: async (taskId, message, response) => {
+    steerCrewmate: async (taskId, message, response, gist) => {
       host.asks.attach(taskId, "steer_crewmate", undefined, steerTie(response), true);
       // The answer waits for the message's record, never its delivery (INF-3060).
       const delivery = await supervisor.steer.steerCrewmate(taskId, message, "firstmate", {
-        ...steerSource(response),
+        ...steerSource(response, gist),
         behind: true,
       });
       steered(taskId);
@@ -371,9 +375,10 @@ export function buildFirstmateTools(
     handFiles: (fromTask, toTask) => supervisor.sessions.handFiles(fromTask, toTask),
     // The hand-over's checks answer now; its copy and the steer after it go
     // on behind the answer, read from this turn as it stands (INF-3060).
-    steerAfterFiles: async (fromTask, taskId, message, response) => {
+    steerAfterFiles: async (fromTask, taskId, message, response, gist) => {
       host.asks.attach(taskId, "steer_crewmate", undefined, steerTie(response), true);
-      await supervisor.steer.steerAfterFiles(fromTask, taskId, message, steerSource(response));
+      const source = steerSource(response, gist);
+      await supervisor.steer.steerAfterFiles(fromTask, taskId, message, source);
       steered(taskId);
     },
     interruptCrewmate: async (taskId, mode, closingSentence) => {

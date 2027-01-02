@@ -33,6 +33,16 @@ export function threadLineData(fact: Said, to: string) {
   return { thread: 1, threadWords: modelSwitchThreadWords(fact, to) };
 }
 
+/** A task's open cards whose replies its crewmate answers, by id. */
+export function crewmateAnsweredCards(
+  cards: { values(): Iterable<Card> },
+  taskId: string,
+): string[] {
+  return [...cards.values()]
+    .filter((card) => card.taskId === taskId && cardAnswerer(card) === "crewmate")
+    .map((card) => card.id);
+}
+
 /**
  * A started task's model changed (`TaskPlacement.recordMove`, through each
  * of its callers, or `CrewServing.recordServedModel`): one host line in
@@ -51,9 +61,7 @@ export function writeModelSwitchLines(
   fact: Said,
 ): void {
   if (move.from === offeringKey(move.to)) return;
-  const ids = [...cards.values()]
-    .filter((card) => card.taskId === taskId && cardAnswerer(card) === "crewmate")
-    .map((card) => card.id);
+  const ids = crewmateAnsweredCards(cards, taskId);
   if (ids.length === 0) return;
   const text = modelSwitchThreadWords(fact, move.toName);
   for (const id of ids) cards.addMessage(id, "host", text);

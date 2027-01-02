@@ -1262,6 +1262,20 @@
   "cardThreadNewCount": "{count} novas",
   "cardThreadNoAnswer": "sem resposta",
   "cardThreadNoComment": "Sem comentário",
+  "cardThreadPassedOn": "Seu imediato repassou sua mensagem a este tripulante.",
+  "cardThreadPassedOnGist": "Seu imediato repassou sua mensagem: {gist}",
+  "cardThreadPassedOnSeveral": {
+    "plural": "count",
+    "one": "Seu imediato repassou {count} das suas mensagens a este tripulante.",
+    "many": "Seu imediato repassou {count} das suas mensagens a este tripulante.",
+    "other": "Seu imediato repassou {count} das suas mensagens a este tripulante."
+  },
+  "cardThreadPassedOnSeveralGist": {
+    "plural": "count",
+    "one": "Seu imediato repassou {count} das suas mensagens: {gist}",
+    "many": "Seu imediato repassou {count} das suas mensagens: {gist}",
+    "other": "Seu imediato repassou {count} das suas mensagens: {gist}"
+  },
   "cardThreadReplyField": "Responder a este cartão",
   "cardThreadRevisedBy": "Revisado por {label}",
   "cardThreadRevisedByAfterClose": "Revisado por {label}, depois que o cartão foi fechado",

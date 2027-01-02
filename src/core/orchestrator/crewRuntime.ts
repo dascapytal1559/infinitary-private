@@ -109,6 +109,8 @@ export type SteerSource = {
     asks: readonly string[];
     /** How many of their pictures' saved copies could not be read, said on its row as not arrived. */
     gone?: number;
+    /** Roughly what the messages said, in the first mate's few words (steer_crewmate's `gist`). */
+    gist?: string;
   };
 };
 

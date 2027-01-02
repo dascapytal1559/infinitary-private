@@ -49,6 +49,7 @@ import { isCaptainGuidance } from "./mergeAuthorization";
 import { crewmateFiles, filesRefusal, pictureHost, pictureSetRefusal } from "./messageHandover";
 import { folderGone, folderGoneText } from "./missingFolder";
 import type { CardAuthorLane } from "./namedTaskWakes";
+import { namedMessages, writePassedOnLines } from "./passedOnThreads";
 import { HANDOVER_UPDATE_REFUSED, handOverFiles, handOverMore } from "./pictureHandover";
 import { markNoticesRead } from "./priorityNotice";
 import { foldersBlock } from "./promptContext";
@@ -338,6 +339,8 @@ export class CrewSteer {
       asks?: readonly string[];
       /** How many of those messages' pictures were left out because their saved copy could not be read. */
       gone?: number;
+      /** Roughly what those messages said, in the first mate's few words. */
+      gist?: string;
       /** First mate tool messages expect answers; host/captain steers do not. */
       response?: AskedResponsePolicy;
       /**
@@ -449,9 +452,7 @@ export class CrewSteer {
       ...(source.panel ? { panel: source.panel } : {}),
       ...(source.captainWords ? { captainWords: true } : {}),
       ...(source.files?.length ? { files: sentFilesOf(source.files) } : {}),
-      ...(source.asks?.length
-        ? { named: { asks: source.asks, ...(source.gone ? { gone: source.gone } : {}) } }
-        : {}),
+      ...namedMessages(source),
     };
     return this.steerInternal(
       taskId,
@@ -978,6 +979,7 @@ export class CrewSteer {
       sentByHost ||
       this.core.facts.stopHolds(taskId, typeof body === "string" ? undefined : body.facts);
     let recovered = false;
+    let passed: readonly string[] = [];
     const enqueue = (): number => {
       if (this.core.restarts.observing(taskId)) {
         this.core.restarts.recordRestartOutcome(
@@ -997,7 +999,7 @@ export class CrewSteer {
         const putBack: number[] = [];
         // The messages' pictures join the task in the transaction that writes
         // the steer's row, so a write that fails leaves them off it.
-        if (given.named) this.core.options.tasks.capture.acceptAsks(taskId, given.named.asks);
+        if (given.named) passed = this.core.options.tasks.capture.acceptAsks(taskId, given.named);
         // The requests this message cancels are gone before the rows it puts back are weighed:
         // their block no longer rides a prompt beside those rows (`CrewFacts.guidanceUnfit`).
         for (const id of response?.cancel ?? []) this.core.options.inbox.cancelResponse(id);
@@ -1066,6 +1068,7 @@ export class CrewSteer {
       // A host steer to a task in the backlog waits there; any other send takes its turn.
       if (!(waits && this.core.facts.inBacklog(taskId))) this.core.facts.admit(taskId, id);
       onRecorded?.(id, durable);
+      writePassedOnLines(this.core.cards, taskId, passed.length, given.named?.gist);
       return id;
     };
     const recordMessage = (): number => {
@@ -1546,6 +1549,7 @@ export class CrewSteer {
         ...(source.pictures?.length ? { pictures: [...source.pictures] } : {}),
         ...(source.files?.length ? { files: [...source.files] } : {}),
         ...(source.handoff ? { handoff: source.handoff } : {}),
+        ...(source.named?.gist ? { gist: source.named.gist } : {}),
       });
     } catch (caught) {
       console.warn("[crew] steer capture failed:", caught);

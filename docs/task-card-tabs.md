@@ -288,10 +288,14 @@ It is not a button, and a folded or closed thread has none.
 - the captain's lines and button presses under this task's cards, and the answers under them;
 - the lines typed in the Crewmate tab or in this thread's box, and the crewmate's answers to them;
 - one app line for each change of the task's model, whoever made it, Claude's safeguards included, worded as a card thread's line (`docs/card-threads.md`, "A change of model").
-  The timeline note of the change carries it (`threadLineData`), so it is written once however many cards are open, and an account switch on the same model has none.
+  The timeline note of the change carries it (`threadLineData`), so it is written once however many cards are open, and an account switch on the same model has none;
+- one app line for each message to the first mate that it passed on to this crewmate, with its gist (`docs/card-threads.md`, "A message passed on").
 
 A day line stands before each day's first row, and a card's tile before the first row said under it, which a press opens.
-Commands, reports and the other lines the app or the first mate sent the crewmate stay in the Crewmate tab, Info and Timeline, and messages to the first mate stay in the conversation.
+Commands,
+reports and the other lines the app or the first mate sent the crewmate stay in the Crewmate tab,
+Info and Timeline,
+and the full words of messages to the first mate stay in the conversation.
 
 The box sends a typed line exactly as the Crewmate tab's does (above).
 The crewmate answers it once with its `reply` tool, naming `task` in place of a card (`TASK_THREAD_REPLY_ID`): no card's thread holds that answer,

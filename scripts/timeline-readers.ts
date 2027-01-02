@@ -73,6 +73,7 @@ export const LASTING_KEYS: Readonly<Record<string, Keeps>> = {
   refused: "ask",
   starts: "ask",
   first: "ask",
+  passed: "ask",
   body: "answered",
   cardId: "card_resolved",
   choice: "status",

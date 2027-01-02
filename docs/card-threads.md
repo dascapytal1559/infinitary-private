@@ -903,6 +903,19 @@ a switch still waiting for the crewmate's turn to end shows only on the task rec
 "Switching a started task to another model").
 The iPhone and iPad draw it as they draw every host line.
 
+## A message passed on
+
+When the first mate's `steer_crewmate` names messages of the captain's and the steer's row commits,
+held or queued rows included,
+each of the task's open cards whose replies its crewmate answers gets one host line in its thread (`writePassedOnLines`, `src/core/orchestrator/passedOnThreads.ts`).
+It says what the captain's message was, roughly, in the first mate's few words (the tool's `gist`): "Your first mate passed on your message: “columns on phones too”".
+Several messages in one steer write one line with their count, and a steer without a gist says only that the message was passed on.
+A refused steer, a message that crewmate was already given and an ended card get no line,
+and a message taken back later keeps its line.
+The line brings no card forward and sends no alert.
+The message's `ask` event keeps when it was passed on and the gist (`data.passed`, `TaskCapture.acceptAsks`), and the steer's `steered` event keeps the gist too.
+The thread beside the task's record shows one line per message from there (`docs/task-card-tabs.md`, "The thread beside a record").
+
 ## The settle hand-off, with no classifier
 
 "merge it", "land it", "discard it" typed under a crewmate's card is not the crewmate's to run, and **nothing in the host reads those words**.

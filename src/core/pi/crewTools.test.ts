@@ -577,6 +577,15 @@ describe("crew tools", () => {
     expect(delegate.steerCrewmate).toHaveBeenLastCalledWith("ab12", "For context only.", {
       mode: "guidance-only",
     });
+    await byName
+      .get("steer_crewmate")
+      ?.execute("t3", { task_id: "ab12", message: "go blue", gist: " “blue, please” " });
+    expect(delegate.steerCrewmate).toHaveBeenLastCalledWith(
+      "ab12",
+      "go blue",
+      { mode: "expected" },
+      "“blue, please”",
+    );
 
     const failing = toolset({
       steerCrewmate: vi.fn(async () => {

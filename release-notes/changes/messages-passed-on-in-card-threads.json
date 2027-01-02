@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "messages-passed-on-in-card-threads",
+      "kind": "feature",
+      "area": "fork",
+      "title": "Messages passed on, in card threads",
+      "body": "When your first mate passes your message on to a crewmate, the threads of that crewmate's open cards and the thread beside its task's record say so, with roughly what you said.",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

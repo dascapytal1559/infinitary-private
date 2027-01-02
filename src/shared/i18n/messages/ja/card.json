@@ -1148,6 +1148,16 @@
   "cardThreadNewCount": "{count}件の新着",
   "cardThreadNoAnswer": "回答なし",
   "cardThreadNoComment": "コメントなし",
+  "cardThreadPassedOn": "一等航海士があなたのメッセージをこの乗組員に伝えました。",
+  "cardThreadPassedOnGist": "一等航海士があなたのメッセージを伝えました：{gist}",
+  "cardThreadPassedOnSeveral": {
+    "plural": "count",
+    "other": "一等航海士があなたのメッセージ{count}件をこの乗組員に伝えました。"
+  },
+  "cardThreadPassedOnSeveralGist": {
+    "plural": "count",
+    "other": "一等航海士があなたのメッセージ{count}件を伝えました：{gist}"
+  },
   "cardThreadReplyField": "このカードに返信",
   "cardThreadRevisedBy": "{label} が改訂",
   "cardThreadRevisedByAfterClose": "{label} が改訂（カードを閉じた後）",

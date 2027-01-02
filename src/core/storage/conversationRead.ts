@@ -12,13 +12,15 @@ import {
   newerRound,
 } from "@shared/conversation";
 import { INTERRUPT_FIRSTMATE_OP } from "@shared/hostOps";
+import { saidLine } from "@shared/i18n/said";
 import { CREWMATE_TAB_VIA } from "@shared/provenance";
 import type { TaskThreadLine, TaskThreadPage, TaskThreadRequest } from "@shared/taskThread";
+import { passedOnSaid } from "@shared/threadLines";
 import { THROUGH_THE_COMMAND, THROUGH_THE_VOICE } from "@shared/through";
 import { z } from "zod";
 import { redactObserveText } from "../observe/redact";
 import { parseDeliveryFacts } from "../orchestrator/answerDelivery";
-import { askReceipt, replyOf, shownAsk } from "./askStore";
+import { ASK_STEERED_VIA, askReceipt, replyOf, shownAsk } from "./askStore";
 import { attachmentsOf, MESSAGE_COLUMNS, type MessageRow, messageOf } from "./cardThreadRows";
 import type { AppDatabase } from "./db";
 import { closingGotIt, gotItReversed } from "./noteReturnRead";
@@ -438,8 +440,9 @@ function cardRef(db: AppDatabase, id: string): ConversationCard | null {
  *
  * A card line by the host, and an author's line no line of the captain's
  * came before on that card, are no part of what the two said to each other.
- * The one line of the app's here is the task's change of model, read from its
- * record: the card lines saying it are written once per open card.
+ * The app's own lines here are read from the task's record, since the card
+ * lines saying the same are written once per open card: its change of model,
+ * and each message to the first mate that was passed on to its crewmate.
  */
 // i18n-exempt: SQL, never shown to a person
 const THREAD_LINES_FROM = `FROM card_messages AS m JOIN cards AS c ON c.id = m.card_id
@@ -459,6 +462,17 @@ const THREAD_EVENTS_FROM = `FROM task_events WHERE task_id = ?
     OR (kind IN ('replied', 'note')
       AND CASE WHEN json_valid(data_json) THEN json_extract(data_json, '$.thread') END = 1))`;
 
+/**
+ * The messages a recorded steer gave the task (`TaskCapture.askReached`), each
+ * when it was passed on: one saved before the mark kept that time reads at its
+ * attachment, which the same steer made.
+ */
+// i18n-exempt: SQL, never shown to a person
+const THREAD_PASSED_FROM = `FROM task_events WHERE task_id = ? AND kind = 'ask'
+  AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.refused') IS NOT 'true'
+    AND (json_type(data_json, '$.passed') = 'object'
+      OR json_extract(data_json, '$.via') = '${ASK_STEERED_VIA}') END`;
+
 // i18n-exempt: SQL, never shown to a person
 const THREAD_LINES = `SELECT * FROM (SELECT 'm:' || printf('%019d', m.id) AS key, m.id AS seq, ${MESSAGE_COLUMNS}
   ${THREAD_LINES_FROM}) WHERE ${BEFORE} ORDER BY at DESC, seq DESC LIMIT ?`;
@@ -472,8 +486,13 @@ const THREAD_EVENTS = `SELECT * FROM (SELECT 'e:' || printf('%019d', id) AS key,
   data_json ${THREAD_EVENTS_FROM}) WHERE ${BEFORE} ORDER BY at DESC, seq DESC LIMIT ?`;
 
 // i18n-exempt: SQL, never shown to a person
+const THREAD_PASSED = `SELECT * FROM (SELECT 'p:' || printf('%019d', id) AS key, id AS seq,
+  COALESCE(json_extract(data_json, '$.passed.at'), at) AS at, json_extract(data_json, '$.passed.gist') AS gist
+  ${THREAD_PASSED_FROM}) WHERE ${BEFORE} ORDER BY at DESC, seq DESC LIMIT ?`;
+
+// i18n-exempt: SQL, never shown to a person
 const THREAD_TOTAL = `SELECT (SELECT COUNT(*) ${THREAD_LINES_FROM}) + (SELECT COUNT(*) ${THREAD_ACTIONS_FROM})
-  + (SELECT COUNT(*) ${THREAD_EVENTS_FROM}) AS total`;
+  + (SELECT COUNT(*) ${THREAD_EVENTS_FROM}) + (SELECT COUNT(*) ${THREAD_PASSED_FROM}) AS total`;
 
 type ThreadEventRow = Keyed & {
   seq: number;
@@ -483,10 +502,13 @@ type ThreadEventRow = Keyed & {
   data_json: string | null;
 };
 
+type PassedRow = Keyed & { seq: number; gist: string | null };
+
 type ThreadPending =
   | { source: "line"; row: Keyed & MessageRow & { seq: number } }
   | { source: "action"; row: ActionRow }
-  | { source: "event"; row: ThreadEventRow };
+  | { source: "event"; row: ThreadEventRow }
+  | { source: "passed"; row: PassedRow };
 
 export function readTaskThread(db: AppDatabase, request: TaskThreadRequest): TaskThreadPage {
   const limit = request.limit ?? CONVERSATION_PAGE_DEFAULT;
@@ -504,6 +526,10 @@ export function readTaskThread(db: AppDatabase, request: TaskThreadRequest): Tas
       source: "event" as const,
       row,
     })),
+    ...(prepared(db, THREAD_PASSED).all(...args) as PassedRow[]).map((row) => ({
+      source: "passed" as const,
+      row,
+    })),
   ];
   all.sort((a, b) => newerRound({ at: a.row.at, id: a.row.key }, { at: b.row.at, id: b.row.key }));
   const cards = new Map<string, ConversationCard | null>();
@@ -512,6 +538,7 @@ export function readTaskThread(db: AppDatabase, request: TaskThreadRequest): Tas
     return cards.get(id) ?? null;
   };
   const { total } = prepared(db, THREAD_TOTAL).get(
+    request.taskId,
     request.taskId,
     request.taskId,
     request.taskId,
@@ -524,7 +551,7 @@ export function readTaskThread(db: AppDatabase, request: TaskThreadRequest): Tas
 }
 
 /**
- * A number for the renderer's keys, unique across the three records and
+ * A number for the renderer's keys, unique across the four records and
  * ascending with time; the records' own row numbers collide with each other.
  */
 function threadLineId(at: number, seq: number, source: number): number {
@@ -569,13 +596,17 @@ function threadLineOf(
       ...(card ? { card } : {}),
     };
   }
-  const { row } = item;
   const base = {
-    id: threadLineId(at, row.seq, 2),
+    id: threadLineId(at, item.row.seq, item.source === "passed" ? 3 : 2),
     // No card: the id of the reply box these lines were typed in (`pageQueue`).
     cardId: `page:${taskId}`,
     at,
   };
+  if (item.source === "passed") {
+    const line = saidLine(passedOnSaid(1, item.row.gist ?? undefined));
+    return { key, message: { ...base, who: "host", ...line } };
+  }
+  const { row } = item;
   if (row.kind === "replied") {
     return { key, message: { ...base, who: "crewmate", text: row.text } };
   }

@@ -1262,6 +1262,20 @@
   "cardThreadNewCount": "{count} nouveaux",
   "cardThreadNoAnswer": "aucune réponse",
   "cardThreadNoComment": "Aucun commentaire",
+  "cardThreadPassedOn": "Votre second a transmis votre message à cet équipier.",
+  "cardThreadPassedOnGist": "Votre second a transmis votre message : {gist}",
+  "cardThreadPassedOnSeveral": {
+    "plural": "count",
+    "one": "Votre second a transmis {count} de vos messages à cet équipier.",
+    "many": "Votre second a transmis {count} de vos messages à cet équipier.",
+    "other": "Votre second a transmis {count} de vos messages à cet équipier."
+  },
+  "cardThreadPassedOnSeveralGist": {
+    "plural": "count",
+    "one": "Votre second a transmis {count} de vos messages : {gist}",
+    "many": "Votre second a transmis {count} de vos messages : {gist}",
+    "other": "Votre second a transmis {count} de vos messages : {gist}"
+  },
   "cardThreadReplyField": "Répondre à cette carte",
   "cardThreadRevisedBy": "Révisée par {label}",
   "cardThreadRevisedByAfterClose": "Révisée par {label}, après la fermeture de la carte",

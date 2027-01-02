@@ -1319,6 +1319,22 @@
   "cardThreadNewCount": "nowe: {count}",
   "cardThreadNoAnswer": "brak odpowiedzi",
   "cardThreadNoComment": "Bez komentarza",
+  "cardThreadPassedOn": "Twój pierwszy oficer przekazał twoją wiadomość temu członkowi załogi.",
+  "cardThreadPassedOnGist": "Twój pierwszy oficer przekazał twoją wiadomość: {gist}",
+  "cardThreadPassedOnSeveral": {
+    "plural": "count",
+    "one": "Twój pierwszy oficer przekazał {count} twoją wiadomość temu członkowi załogi.",
+    "few": "Twój pierwszy oficer przekazał {count} twoje wiadomości temu członkowi załogi.",
+    "many": "Twój pierwszy oficer przekazał {count} twoich wiadomości temu członkowi załogi.",
+    "other": "Twój pierwszy oficer przekazał {count} twojej wiadomości temu członkowi załogi."
+  },
+  "cardThreadPassedOnSeveralGist": {
+    "plural": "count",
+    "one": "Twój pierwszy oficer przekazał {count} twoją wiadomość: {gist}",
+    "few": "Twój pierwszy oficer przekazał {count} twoje wiadomości: {gist}",
+    "many": "Twój pierwszy oficer przekazał {count} twoich wiadomości: {gist}",
+    "other": "Twój pierwszy oficer przekazał {count} twojej wiadomości: {gist}"
+  },
   "cardThreadReplyField": "Odpowiedz na tę kartę",
   "cardThreadRevisedBy": "Autor zmian: {label}",
   "cardThreadRevisedByAfterClose": "Autor zmian: {label}, po zamknięciu karty",

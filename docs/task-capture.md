@@ -434,6 +434,7 @@ Whatever task the message attaches to, by a tool or by the fallback, holds its p
 The exception is a steer's messages, which attach marked `refused` before the steer's checks.
 Being attached keeps them about the task; it does not make their pictures eligible for the brief.
 Only the steer's record on the task's lane clears the mark (`TaskCapture.acceptAsks`, in the transaction that writes the row, so a failed write leaves the mark), so a message whose steers were all refused never reaches the task.
+The same write marks the message passed on, with the time and the steer's gist (`docs/card-threads.md`, "A message passed on").
 Another tool attaching the same message never clears it, since those tools attach before their own checks.
 The `tasks` query by key lists them by name and copy (`pictures`).
 

@@ -262,6 +262,8 @@ export const steerEventDataSchema = z.object({
   typed: z.string().optional(),
   /** A review handoff's typed facts, when the host sent one. */
   handoff: reviewHandoffDataSchema.optional(),
+  /** Roughly what the captain's messages it passed on said, in the first mate's few words. */
+  gist: z.string().optional(),
 });
 export type SteerEventData = z.infer<typeof steerEventDataSchema>;
 

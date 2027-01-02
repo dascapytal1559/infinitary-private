@@ -31,6 +31,7 @@ import {
 import type { MessageFile } from "../overflow";
 import { readSentPicture } from "../sentPictures";
 import {
+  ASK_STEERED_VIA,
   type AskAttachedVia,
   type AskImage,
   type AskRecord,
@@ -141,6 +142,16 @@ export type FileDecisionInput = {
   /** The tasks the card named (`cardRelated`). */
   related?: readonly string[];
 };
+
+/** How a message attaches to the task it started or filed: that task's brief already carries it. */
+const WITH_THE_WORK: readonly unknown[] = ["tool:spawn_crewmate", "tool:create_task"];
+
+/** Whether a task's crewmate was given the message of this `ask` event already. */
+function givenBefore({ data }: TaskEvent): boolean {
+  if (data?.passed) return true;
+  if (data?.refused === true) return false;
+  return data?.via === ASK_STEERED_VIA || WITH_THE_WORK.includes(data?.via);
+}
 
 /**
  * The capture side (design section 6): the `captain_asks` rows each turn
@@ -1030,7 +1041,7 @@ export class TaskCapture {
       const already = this.writer.events.askEvent(taskId, askId);
       // A steer to a task the message is tied to - "carry on" after its
       // answer - passes guidance on and leaves the tie as it is.
-      if (already?.data?.tie === true && via === "tool:steer_crewmate") return false;
+      if (already?.data?.tie === true && via === ASK_STEERED_VIA) return false;
       if (already) {
         // A tie becomes work once an action for the message takes effect there.
         if (!tie && already.data?.tie === true) this.writer.events.clearAskTie(already.id);
@@ -1069,15 +1080,26 @@ export class TaskCapture {
    * an earlier steer's attachment left clears, so their pictures join the
    * task's (`pictures`). Only an accepted steer clears it; another tool's
    * attachment, made before its own checks, never does.
+   *
+   * Each message the task had not been given yet is marked passed on, with
+   * the steer's gist, which the thread beside the record reads
+   * (`readTaskThread`). Answers those messages: one passed on again, or
+   * whose work the task is, is left out.
    */
-  acceptAsks(taskId: string, askIds: readonly string[]): void {
-    const run = this.writer.write(() => {
-      for (const askId of askIds) {
+  acceptAsks(taskId: string, named: { asks: readonly string[]; gist?: string }): string[] {
+    const at = this.writer.now();
+    const run = this.writer.write(() =>
+      [...new Set(named.asks)].filter((askId) => {
         const event = this.writer.events.askEvent(taskId, askId);
-        if (event?.data?.refused === true) this.writer.events.clearAskRefused(event.id);
-      }
-    });
-    run();
+        if (!event || givenBefore(event)) return false;
+        this.writer.events.markAskPassed(event.id, {
+          at,
+          ...(named.gist ? { gist: named.gist } : {}),
+        });
+        return true;
+      }),
+    );
+    return run();
   }
 
   /** Whether a message was passed to a task: an `ask` event there that no refused steer left. */
@@ -1094,7 +1116,7 @@ export class TaskCapture {
   tieRequest(askId: string, taskId: string, requestId: string): void {
     const run = this.writer.write(() => {
       if (!this.writer.events.askEvent(taskId, askId))
-        this.attachAsk(askId, taskId, "tool:steer_crewmate", undefined, true);
+        this.attachAsk(askId, taskId, ASK_STEERED_VIA, undefined, true);
       const event = this.writer.events.askEvent(taskId, askId);
       if (event) this.writer.events.addAskRequest(event.id, requestId);
     });

@@ -1148,6 +1148,16 @@
   "cardThreadNewCount": "{count} 条新消息",
   "cardThreadNoAnswer": "未回答",
   "cardThreadNoComment": "没有评论",
+  "cardThreadPassedOn": "你的大副把你的消息转达给了这位船员。",
+  "cardThreadPassedOnGist": "你的大副转达了你的消息：{gist}",
+  "cardThreadPassedOnSeveral": {
+    "plural": "count",
+    "other": "你的大副把你的 {count} 条消息转达给了这位船员。"
+  },
+  "cardThreadPassedOnSeveralGist": {
+    "plural": "count",
+    "other": "你的大副转达了你的 {count} 条消息：{gist}"
+  },
   "cardThreadReplyField": "回复这张卡片",
   "cardThreadRevisedBy": "由 {label} 修改",
   "cardThreadRevisedByAfterClose": "由 {label} 在卡片关闭后修改",
