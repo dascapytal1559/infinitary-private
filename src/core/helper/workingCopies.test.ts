@@ -628,6 +628,40 @@ describe("the working copies a computer that runs work keeps", () => {
     expect(await git(later.dir, ["rev-parse", "HEAD"])).toBe(newer);
   });
 
+  it("moves the clone's default branch up to the origin's on each start, only as a fast-forward and never while a working copy has it checked out", async () => {
+    const { origin, seed, main } = await project();
+    const { dataDir, copies } = computer();
+    const early = await copies.prepare("t-early", { origin });
+    const clone = join(dataDir, "repos", readdirSync(join(dataDir, "repos"))[0] ?? "");
+    const clonedMain = () => git(clone, ["rev-parse", "refs/heads/main"]);
+    const pushed = async (file: string) => {
+      writeFileSync(join(seed, file), `${file}\n`);
+      const sha = await commitAll(seed, `feat: add ${file}`);
+      await git(seed, ["push", "--quiet", "origin", "HEAD:main"]);
+      return sha;
+    };
+    expect(await clonedMain()).toBe(main);
+
+    const footer = await pushed("footer.html");
+    await copies.prepare("t-footer", { origin });
+    expect(await clonedMain()).toBe(footer);
+
+    await git(early.dir, ["checkout", "--quiet", "main"]);
+    const header = await pushed("header.html");
+    expect(
+      await git((await copies.prepare("t-header", { origin })).dir, ["rev-parse", "HEAD"]),
+    ).toBe(header);
+    expect(await clonedMain()).toBe(footer);
+    expect(await git(early.dir, ["rev-parse", "HEAD"])).toBe(footer);
+
+    writeFileSync(join(early.dir, "notes.md"), "merged here\n");
+    const mergedHere = await commitAll(early.dir, "docs: a note merged here");
+    await git(early.dir, ["checkout", "--quiet", "fm/task-t-early"]);
+    await pushed("nav.html");
+    await copies.prepare("t-nav", { origin });
+    expect(await clonedMain()).toBe(mergedHere);
+  });
+
   // Outside request #1928: the project's copies were deleted on a computer
   // that runs work while its app ran, and every later task there failed to
   // start with ENOENT until that app restarted, since the clone it
