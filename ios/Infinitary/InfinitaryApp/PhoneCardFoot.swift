@@ -205,10 +205,11 @@ extension PhoneCardPane {
                     ForEach(Array(footerOrder.filter { !savesFromBack($0) }.enumerated()), id: \.offset) { _, action in
                         let lit = armed(action)
                         let guess = advocateMark(on: action)
-                        let guessed = guess?.words(counted: guess?.fields.isEmpty == true) ?? ""
+                        let counted = guess.map(advocateCounted) ?? false
+                        let guessed = guess?.words(counted: counted) ?? ""
                         if !card.isPast, session.cardDrafts.takesReviewModels, PhoneReviewModels.offers(action) {
                             reviewChoice(action, armed: lit, keys: shown && back == showsBack, guessed: guessed)
-                                .overlay(alignment: .topTrailing) { if let guess { PhoneAdvocateButtonMark(mark: guess) } }
+                                .overlay(alignment: .topTrailing) { if let guess { PhoneAdvocateButtonMark(mark: guess, counted: counted) } }
                         } else {
                             Button { if !endsTypingInstead() { choose(action) } } label: {
                                 HStack(spacing: 6) {
@@ -218,7 +219,7 @@ extension PhoneCardPane {
                             }
                             .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : footerKind(action), chosen: chosenID == action["id"], armed: lit))
                             .disabled(card.isPast || host.changing || !session.canChange || !choicesDrawn || carry.holds || bringsNothing(action))
-                            .overlay(alignment: .topTrailing) { if let guess { PhoneAdvocateButtonMark(mark: guess) } }
+                            .overlay(alignment: .topTrailing) { if let guess { PhoneAdvocateButtonMark(mark: guess, counted: counted) } }
                             .accessibilityValue([lit ? PhoneMessages.uiCallArmed() : chosenID == action["id"] ? PhoneMessages.phoneCardsChosen() : "",
                                                  guessed].filter { !$0.isEmpty }.joined(separator: ", "))
                             .accessibilityHint(card.follows(of: action) ?? "")

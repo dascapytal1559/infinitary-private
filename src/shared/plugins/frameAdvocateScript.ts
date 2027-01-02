@@ -11,12 +11,16 @@ export const ADVOCATE_COLORS = { dark: "#ff8fc8", light: "#b8297a" } as const;
  */
 export const FRAME_ADVOCATE_SCRIPT = `  // While the switch is on every choice keeps the mark's room, so a guess that lands late moves nothing.
   var advocate = { on: false, mark: null };
+  // Whether a mark here carries the card's percent, as the host last heard it, so its guessed button carries the
+  // percent when none does; null until the body has drawn the mark it was last handed.
+  var advocateTold = null;
   function hearAdvocate(data) {
     var mark = data.mark;
     advocate = {
       on: data.on === true,
       mark: mark && Array.isArray(mark.fields) && typeof mark.percent === "number" ? mark : null
     };
+    advocateTold = null;
     if (!form.on) return;
     tagRecommendations();
     ownDrawing();
@@ -150,6 +154,10 @@ export const FRAME_ADVOCATE_SCRIPT = `  // While the switch is on every choice k
       var twin = Array.from(control.labels || []).map(function (owner) { return owner.querySelector("[data-inf-advocate-room]"); }).find(Boolean);
       drawAdvocateMark(slot, control, advocateGuesses(control, control.value), Boolean(twin && twin.hasAttribute("data-inf-advocate-percent")));
     });
+    if (advocate.on && counted !== advocateTold) {
+      advocateTold = counted;
+      post({ type: "advocate-drawn", percent: counted });
+    }
     var at = advocateLabel.at;
     if (at && (!at.isConnected || at.getAttribute("aria-label") !== advocateLabel.say)) leaveAdvocate();
   }

@@ -237,6 +237,8 @@ type BodyProps = {
   onQuestionSend?: () => void;
   /** Whether focus rests on one of the body's questions, for Chat's key hint. */
   onAsking?: (asking: boolean) => void;
+  /** Whether one of the body's advocate marks carries the card's percent, for its guessed button. */
+  onAdvocateDrawn?: (percent: boolean) => void;
   /**
    * Filled with the frame's fresh reading of its form, for the footer click
    * that sends it; undefined when the frame cannot give one.
@@ -842,6 +844,7 @@ function cardFrameSpec(
         }
       : {}),
     ...(props.onAsking ? { onAsking: (asking) => props.onAsking?.(asking === true) } : {}),
+    ...(props.onAdvocateDrawn ? { onAdvocateDrawn: props.onAdvocateDrawn } : {}),
     // The body's own Enter or Shift+Enter on a question moved its focus: the
     // card brings that question into view, or past the last one goes on
     // to the card's buttons. The body's script can post the same message,

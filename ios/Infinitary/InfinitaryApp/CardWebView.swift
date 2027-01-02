@@ -355,11 +355,15 @@ import SwiftUI
     /// The advocate's mark for this version of the card (docs/card-authoring.md, "The advocate's mark"), taken as the Private
     /// sites list is: with the mount, then on each change.
     @ObservationIgnored private var sentAdvocate: PhoneJSON = .null
+    /// Whether one of the body's marks carries the card's percent, as the body said of the mark it was last handed; nil
+    /// until it says, so the guessed footer button carries the percent when none does.
+    private(set) var advocateInBody: Bool?
     private var advocate: PhoneJSON { part == .body ? session.advocateGuess?.frameValue(for: card) ?? .null : .null }
     func updateAdvocate() {
         let value = advocate
         guard value != sentAdvocate else { return }
         sentAdvocate = value
+        advocateInBody = nil
         guard mounted, let view, let sent = try? value.foundation else { return }
         view.callAsyncJavaScript("window.phoneCard?.advocate(value)", arguments: ["value": sent], in: nil, in: .page, completionHandler: nil)
     }
@@ -580,6 +584,7 @@ import SwiftUI
             "handsKeys": .bool(true)])
         sentSites = session.privateSites
         sentAdvocate = advocate
+        advocateInBody = nil
         if part == .body, case .object(var fields) = input {
             if votes { fields["votes"] = .bool(true) }
             fields["directions"] = .bool(true)
@@ -672,6 +677,9 @@ import SwiftUI
             onSound?(payload); replyHandler(true, nil)
         case "questioned":
             if part == .body { onQuestioned?(Self.questionStep(payload["where"])) }
+            replyHandler(true, nil)
+        case "advocate-drawn":
+            if part == .body, case .bool(let percent) = payload["percent"] { advocateInBody = percent }
             replyHandler(true, nil)
         case "expand":
             // INF-3881: the part's place is its own small JSON; a card opens its cover, a cover keeps it for Done.

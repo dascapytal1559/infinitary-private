@@ -6,6 +6,8 @@ import SwiftUI
 /// It lies over the button's corner, takes no touch and moves nothing; the button's own value reads it out.
 struct PhoneAdvocateButtonMark: View {
     let mark: PhoneAdvocateMark
+    /// Whether it carries the card's percent (`PhoneCardPane.advocateCounted`).
+    let counted: Bool
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -23,8 +25,6 @@ struct PhoneAdvocateButtonMark: View {
         .allowsHitTesting(false).accessibilityHidden(true)
     }
 
-    private var counted: Bool { mark.fields.isEmpty }
-
     static func color(dark: Bool) -> Color {
         let value = dark ? PhoneContract.advocateDark : PhoneContract.advocateLight
         return Color(red: Double(value >> 16 & 0xFF) / 255, green: Double(value >> 8 & 0xFF) / 255, blue: Double(value & 0xFF) / 255)
@@ -37,6 +37,10 @@ extension PhoneCardPane {
         guard let mark = session.advocateGuess?.mark(for: card), let id = action["id"].text, mark.action == id else { return nil }
         return mark
     }
+
+    /// Whether a guessed button carries the card's percent: it does when no mark in the body does, as the body said of the
+    /// mark it was last handed. Until the body says, a mark with guessed options counts on them.
+    func advocateCounted(_ mark: PhoneAdvocateMark) -> Bool { host.advocateInBody.map { !$0 } ?? mark.fields.isEmpty }
 }
 
 /// Appearance's Advocate's guess: the one switch every window and phone shares, saved on the computer, so it shows only

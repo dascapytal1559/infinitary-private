@@ -38,11 +38,15 @@ const drawn = () =>
   );
 
 test("the phone's card page draws the mark it was mounted with, follows a change and drops it when the switch goes off", async () => {
+  // What the body said, each time, of whether one of its marks carries the card's percent.
+  const carried: boolean[] = [];
   window.webkit = {
     messageHandlers: {
       cardHost: {
         postMessage: async (message) => {
-          const asked = message as { type: string; scripts?: string[] };
+          const asked = message as { type: string; scripts?: string[]; percent?: boolean };
+          if (asked.type === "advocate-drawn" && asked.percent !== undefined)
+            carried.push(asked.percent);
           return asked.type === "hash" ? Promise.all((asked.scripts ?? []).map(scriptHash)) : null;
         },
       },
@@ -63,10 +67,20 @@ test("the phone's card page draws the mark it was mounted with, follows a change
   await expect
     .poll(drawn)
     .toEqual({ rooms: 2, marks: [["both", "86%", "Your advocate's guess, 86% sure"]] });
+  await expect.poll(() => carried.at(-1)).toBe(true);
 
   // Another version of the card reached the phone, with no guess of its own yet.
   window.phoneCard.advocate({ on: true, mark: null });
   await expect.poll(drawn).toEqual({ rooms: 2, marks: [] });
+
+  // A guess whose field names no option here: the phone's button carries its percent instead.
+  const told = carried.length;
+  window.phoneCard.advocate({
+    on: true,
+    mark: { ...MARK, fields: [{ field: "scope", value: "everything" }] },
+  });
+  await expect.poll(() => carried.slice(told)).toEqual([false]);
+  expect(await drawn()).toEqual({ rooms: 2, marks: [] });
 
   window.phoneCard.advocate({ on: false, mark: null });
   await expect.poll(drawn).toEqual({ rooms: 0, marks: [] });

@@ -5,7 +5,7 @@ import {
   advocateMarkWords,
 } from "@shared/advocateGuess";
 import type { FrameAdvocate } from "@shared/plugins/bridge";
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { create } from "zustand";
 import { type ReadRound, windowReads } from "../plugins/reads/oneTime";
 
@@ -66,13 +66,25 @@ export type CardAdvocate = {
   /** What the card's body draws. */
   body: FrameAdvocate;
   mark?: AdvocateMark;
+  /** Whether the guessed footer button carries the card's percent: it does when no mark in the body does. */
+  counted: boolean;
+  /** Takes the body's word on whether one of its marks carries the percent. */
+  drawn: (percent: boolean) => void;
 };
 
 /** The advocate's mark for this exact version of a card, live or past. */
 export function useCardAdvocate(cardId: string, offerId: string | undefined): CardAdvocate {
   const view = useAdvocateGuess();
   const mark = view ? advocateMarkFor(view, cardId, offerId) : undefined;
+  const guessed = mark ? JSON.stringify(mark) : "";
+  // The body's word stands for the mark it was handed; until it speaks of this one, a mark with
+  // guessed options counts on them.
+  const [heard, setHeard] = useState<{ guessed: string; percent: boolean }>();
+  const drawn = useCallback((percent: boolean) => setHeard({ guessed, percent }), [guessed]);
+  const inBody = heard?.guessed === guessed ? heard.percent : Boolean(mark?.fields.length);
   return {
+    counted: !inBody,
+    drawn,
     body: {
       on: view?.on ?? false,
       mark: mark?.fields.length

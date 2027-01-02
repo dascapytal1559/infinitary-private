@@ -715,6 +715,17 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
   }),
   /** Whether focus in the frame rests on a named question. */
   z.object({ fm: fmMarker, type: z.literal("asking"), document: z.string(), asking: z.boolean() }),
+  /**
+   * Whether one of the body's advocate marks carries the card's percent, once it has drawn the mark it
+   * was handed and on each change, so the guessed footer button carries it when none does
+   * (docs/card-authoring.md, "The advocate's mark").
+   */
+  z.object({
+    fm: fmMarker,
+    type: z.literal("advocate-drawn"),
+    document: z.string(),
+    percent: z.boolean(),
+  }),
   /** An Escape nothing in a card body used: the body asks to be left for its card. */
   z.object({ fm: fmMarker, type: z.literal("escape"), document: z.string() }),
   z.object({

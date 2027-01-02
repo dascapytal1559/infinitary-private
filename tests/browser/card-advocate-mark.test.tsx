@@ -179,6 +179,12 @@ test("a guess it is not sure of is a ring that says so, and one on a button alon
   await expect.poll(drawn).toEqual([]);
 });
 
+test("a guess whose fields name no option in the body carries its percent on its button", async () => {
+  guess({ offerId, fields: [{ field: "scope", value: "everything" }] });
+  await expect.poll(buttonMarks).toEqual([[true, "86%", "Your advocate's guess, 86% sure"]]);
+  expect(await drawn()).toEqual([]);
+});
+
 test("only the version guessed is marked, and turning the switch off takes every mark and its room away", async () => {
   guess({ offerId });
   await expect.poll(async () => (await drawn()).length).toBe(4);

@@ -2706,7 +2706,13 @@ The mark only shows a guess: it never presses, picks, fills in, reorders or hold
   on a charted option's own mark too,
   and on a line under a select with the guessed option's words.
   On a footer button it lies over the top corner (`AdvocateButtonMark`; `PhoneAdvocateButtonMark` on the iPhone).
-  Every guessed option has its own mark, while the percent, which is for the whole card, shows once: on the first guessed option, or on the button when the body has none.
+  Every guessed option has its own mark,
+  while the percent,
+  which is for the whole card,
+  shows once:
+  on the first guessed option,
+  or on the button when the body has none,
+  as the body tells its host once it has drawn the mark (`advocate-drawn`).
   It reads out in words, which the app's label shows on a computer, on the pointer's rest and on the keyboard's focus of the choice or button that holds it (`docs/keyboard.md`, "Facts shown on rest").
   On a past card, whose choices take no focus, each mark is a Tab stop of its own, and a guessed button is marked off rather than disabled.
 - **Its room.**

@@ -11,10 +11,13 @@ import type { CSSProperties } from "react";
  */
 export function AdvocateButtonMark({
   mark,
+  counted,
   actionId,
   theme,
 }: {
   mark: AdvocateMark | undefined;
+  /** Whether it carries the card's percent, since no mark in the body does (`useCardAdvocate`). */
+  counted: boolean;
   actionId: string;
   theme: "dark" | "light";
 }) {
@@ -32,7 +35,7 @@ export function AdvocateButtonMark({
         gap: 5,
         boxSizing: "border-box",
         height: 16,
-        padding: counted(mark) ? "0 6px" : "0 3px",
+        padding: counted ? "0 6px" : "0 3px",
         borderRadius: "var(--radius-pill)",
         background: "var(--bg-2)",
         border: "1px solid var(--line-2)",
@@ -55,24 +58,20 @@ export function AdvocateButtonMark({
           background: mark.notSure ? "none" : "currentColor",
         }}
       />
-      {counted(mark) && `${mark.percent}%`}
+      {counted && `${mark.percent}%`}
     </span>
   );
-}
-
-/** Whether the button carries the card's percent, since no option in the body does. */
-function counted(mark: AdvocateMark): boolean {
-  return mark.fields.length === 0;
 }
 
 /** What a button says on rest and as its description: its own `note`, then the mark's words. */
 export function advocateNote(
   note: string | undefined,
   mark: AdvocateMark | undefined,
+  counted: boolean,
   actionId: string,
 ): string | undefined {
   if (mark?.action !== actionId) return note;
-  const words = advocateMarkWords(mark, counted(mark));
+  const words = advocateMarkWords(mark, counted);
   return note ? `${note}${FACT_GAP}${words}` : words;
 }
 

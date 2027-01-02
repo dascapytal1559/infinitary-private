@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-advocates-guess-marks-recover",
+      "kind": "fix",
+      "title": "Advocate's guess",
+      "body": "With Advocate's guess on, new guesses keep arriving after the app loses its watch on the guesses file, and a guess that names no option shown on the card puts its percent on the guessed button, on the computer and the iPhone.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
