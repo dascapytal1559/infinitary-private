@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-back-to-backlog-stays-while-a-start-compares",
+      "kind": "fix",
+      "title": "Back to backlog stays while a start compares computers",
+      "body": "A queued task you move back to the backlog now stays there with Start, even when the app was still choosing a computer for it, instead of going back in the queue and starting by itself later.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

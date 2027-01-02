@@ -43,12 +43,16 @@ export class CloudHolds {
 
   constructor(private readonly core: CrewCore) {}
 
-  async held(before: TaskRecord, ignoreAsk: boolean): Promise<boolean> {
+  /**
+   * `moved` is the start's own check that the record changed as it reads
+   * it (`QueuedStarts.dispatchOnce`).
+   */
+  async held(before: TaskRecord, ignoreAsk: boolean, moved: () => boolean): Promise<boolean> {
     const refused = await this.core.options.environments?.refusal(CLOUD, before.id);
     if (!refused) return false;
     const now = this.core.options.tasks.get(before.id);
-    // Moved off the cloud, closed or started meanwhile: the start reads it afresh.
-    if (now?.status !== "open" || !this.core.placement.inCloud(now)) return false;
+    // Moved off the cloud, closed, started or otherwise changed meanwhile: the start reads it afresh.
+    if (now?.status !== "open" || !this.core.placement.inCloud(now) || moved()) return false;
     this.wait(before, placementCloudWait(refused), ignoreAsk);
     this.refresh();
     return true;
