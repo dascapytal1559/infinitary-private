@@ -168,16 +168,14 @@ export function candidateFrameBytes(
     (bare ? 0 : (core.options.machines?.frameRoom?.(core.facts.machineOf(taskId), channel) ?? 0));
   if (bare || steersNow(core, taskId)) return frame("inf:session:steer", lines, [id], undefined);
   const task = core.tasks.get(taskId);
-  const leading = core.sessions.withStandingNow(
-    taskId,
-    dueLaneRows(core.options.inbox, taskId, core.now()).filter(
-      (other) => other.facts?.kind === "conversation-restart" && other.id !== id,
-    ),
+  const restarts = dueLaneRows(core.options.inbox, taskId, core.now()).filter(
+    (other) => other.facts?.kind === "conversation-restart" && other.id !== id,
   );
+  const leading = core.sessions.withStandingNow(taskId, restarts);
   const report = core.options.tasks.turns.keptReport(taskId);
   const notesBack = notesBackToTell(core, taskId);
   const lane = core.facts.inBacklog(taskId) ? `${BACKLOG_STEER_LINE}\n\n${lines}` : lines;
-  const ids = [...leading.map((other) => other.id), id];
+  const ids = [...restarts.map((other) => other.id), id];
   const fold = task?.session
     ? core.sessions.foldToTell(task)
     : core.sessions.foldToTellOnOpen(taskId);

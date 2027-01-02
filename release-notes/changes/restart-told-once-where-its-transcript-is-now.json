@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-restart-told-once-where-its-transcript-is-now",
+      "kind": "fix",
+      "title": "A restart is told once, where its transcript is now",
+      "body": "A task reopened before its new conversation took a turn, as after a move or a restart, no longer says its earlier conversation could not be reopened, and its crewmate is told once why it restarted, with the earlier conversation's file where it is kept now.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

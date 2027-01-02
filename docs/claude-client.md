@@ -563,7 +563,13 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     A crew task read looks the same way (`src/core/observe/transcriptSource.ts`): it checks the folders the client names after the worktree, its real path's included, and walks the project folders for a session under any other name once per session and account folder, after the read, so a task whose file is gone never walks them again.
     Beside it, `<id>.served.jsonl` stamps the contract (version, prompt, instructions, tools shas) and each prompt's acknowledged uuids (`docs/provenance-capture.md`).
     A resume reads the client's own transcript; an id it has none for (a crash before the first turn, or the client's 30-day sweep) starts fresh under a new id, and the app's copy of the old session stays.
-    A crewmate's session that opens under another id than the one it was asked to resume, with no renewal to say why, is carried as one that could not be reopened (`CrewSessions.openCrewmate`).
+    A crewmate's session that opens under another id than the one it was asked to resume,
+    with no renewal to say why,
+    is carried as one that could not be reopened (`CrewSessions.openCrewmate`),
+    unless a restart still waits on its lane:
+    then the conversation asked for took no turn,
+    nothing was lost,
+    and the record only names the new id (`CrewSessions.carryRestart`).
     The Settings purge removes that copy with the rest of the first mate's transcripts (`docs/task-retention.md`); the client's own file is not the app's to delete.
   - **Not the SDK's session store.**
     `Options.sessionStore` (`@alpha`) mirrors fine, but resuming from it makes the SDK itself read the person's Claude credential (`security find-generic-password` on the default Keychain item, or `.credentials.json`), write it into a temporary config dir without its refresh token, and run the client there - the app never reads a provider token, and a client without its refresh token cannot renew mid-session.
@@ -689,7 +695,15 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The turn that brings the crewmate back serves that wake first, so the reason rides the same message, and a quit before that turn ends clean still delivers it.
   After the brief, that turn serves the task's Already allowed list and policies as they stand when it is composed, never queued with the wake, so a yes given or taken back since the brief reaches the new conversation (`CrewSessions.withStandingNow`; `docs/delivery-rigor.md`, "What the captain already allowed").
   The goal as it stands and what the crewmate was told since its brief ride the same turn, read the same way (`docs/delivery-rigor.md`, "What a new conversation is told again").
+  So does where the earlier transcript is saved,
+  read from the wake's earlier conversation on the computer the task runs on now,
+  so it follows a hand-over or a move that carried the task's folders since the wake was queued;
+  a Pi conversation's file is found by its name in the task's sessions folder.
+  The wake's saved path serves only when neither finds it.
   A conversation that could not be reopened at all is carried the same way.
+  One that took no turn since a restart that still waits is carried by that restart alone,
+  with no note and no second wake,
+  and an unopenable wake queued beside an older one is left out of the turn and handled with it.
   So is a repair of an approved change whose builder rested (`repair`, `docs/forge.md` "A repair of an approved change"): its wake also names the approved version, that the saved story stands, and the `conflictRepair` rules that keep or end the approval.
   A conversation on a computer that runs work is carried the same way whether the home opens it there or reopens it after that computer restarted (`docs/helper.md`, "That computer restarts").
   `claudeProjectResources.integration.test.ts` holds this on the SDK's own client, boxed, with a working copy under the box's HOME.
