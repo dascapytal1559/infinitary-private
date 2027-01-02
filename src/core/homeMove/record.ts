@@ -19,12 +19,7 @@ import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { DATABASE_SIDECARS, SQLITE_HEADER } from "../files/heldTogether";
 import { TASK_SEARCH_FILE } from "../paths";
 import { removeTreeSync } from "../removeWhole";
-import {
-  followForm,
-  isRecordPacked,
-  isRecordPart,
-  mayMissConversation,
-} from "../storage/packedSessions";
+import { followForm, isRecordPacked, isRecordPart } from "../storage/packedSessions";
 import { FORMAT_FILE, marksCompressed } from "../storage/savedDataCompatibility";
 import { KEPT_INDEX_DIR, KEPT_LEFTOVERS_FILE } from "../tasks/leftBehind";
 import { STOPS_FILE_NAME } from "../tasks/taskStops";
@@ -258,7 +253,8 @@ function toRecordPath(path: string): string {
  * database, a sign-in (`signInStays`) and a conversation's part file
  * (`isRecordPart`). A compressed conversation with no format marker listed
  * before it that says so fails the walk: a build that reads none would open
- * a record made from it. With `kinds` false it reads only
+ * a record made from it. So does a file or folder that stands but cannot be
+ * looked at (`foundNothing`). With `kinds` false it reads only
  * each file's size, opening none, for the Ready list, and calls every file a
  * plain one.
  */
@@ -334,8 +330,7 @@ function* recordEntries(
     try {
       facts = lstatSync(abs);
     } catch (caught) {
-      const missing = (caught as NodeJS.ErrnoException).code === "ENOENT";
-      if (mayMissConversation(path, caught) || (path === FORMAT_FILE && !missing)) throw caught;
+      if (!foundNothing(caught)) throw caught;
       // A walk in turns can find a conversation in one form and measure it once it has taken the other.
       const file = { path, abs };
       if (followForm(file)) yield* add(file.abs, file.path);
@@ -366,7 +361,7 @@ function* recordEntries(
     try {
       entries = readdirSync(dir, { withFileTypes: true });
     } catch (caught) {
-      if (mayMissConversation(path, caught)) throw caught;
+      if (!foundNothing(caught)) throw caught;
       return;
     }
     for (const entry of entries) {
@@ -381,8 +376,18 @@ function* recordEntries(
   if (claudeDir)
     for (const [index, folder] of CLAUDE_FOLDERS.entries()) {
       const dir = join(claudeDir, "projects", encodeClaudeProjectDir(join(userData, folder)));
-      if (existsSync(dir)) yield* walk(dir, `${CLAUDE_PREFIX}/${index}`);
+      yield* walk(dir, `${CLAUDE_PREFIX}/${index}`);
     }
+}
+
+/**
+ * Whether a look at the record that failed with `caught` found nothing there.
+ * Any other failure, such as the disk's or a missing right, may hide a file
+ * that stands, which a copy or a new home made from the list would lack.
+ */
+function foundNothing(caught: unknown): boolean {
+  const { code } = caught as NodeJS.ErrnoException;
+  return code === "ENOENT" || code === "ENOTDIR";
 }
 
 /** Where a record path lands on the destination: in its data folder, or Claude's own folder. */

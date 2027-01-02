@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-copies-and-moves-keep-files-they-cannot-read",
+      "kind": "fix",
+      "area": "fork",
+      "title": "Copies and moves keep files they cannot read",
+      "body": "When the computer running your first mate cannot read a file of your saved work, such as a database on a full disk, a copy kept on another computer now keeps the file it has and tries again, and a move stops, instead of leaving the file out.",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

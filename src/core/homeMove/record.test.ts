@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
-import { createReadStream, mkdirSync, type ReadStream, writeFileSync } from "node:fs";
+import { chmodSync, createReadStream, mkdirSync, type ReadStream, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { recordLooksHere, recordPlaces } from "../standby/lookThread";
 import { keptJobsFile } from "../tasks/keptJobs";
 import { keepLeftovers } from "../tasks/leftBehind";
@@ -55,6 +56,34 @@ describe("the record a move carries", () => {
       `panel-files/reports/${"a".repeat(64)}.file`,
       "panel-files/reports/kept.json",
     ]);
+  });
+});
+
+/**
+ * A move or a full standby copy is made from this list, so a file it leaves
+ * out is taken from the new home or the copy: only one that went may be.
+ */
+describe("a record that cannot be looked at", () => {
+  it.runIf(process.platform !== "win32" && process.getuid?.() !== 0).each([
+    { what: "a folder that cannot be listed", shut: "data/knowledge/notes", mode: 0o000 },
+    { what: "a file that cannot be looked at", shut: "data/knowledge/notes", mode: 0o400 },
+    { what: "a Claude folder that cannot be reached", shut: "claude/projects", mode: 0o000 },
+  ])("fails its list where $what stands", ({ shut, mode }) => {
+    const root = scratchDir("infinitary-record-shut-");
+    const userData = join(root, "data");
+    mkdirSync(join(userData, "knowledge", "notes"), { recursive: true });
+    writeFileSync(join(userData, "knowledge", "notes", "tea.md"), "the captain likes tea");
+    const claudeDir = join(root, "claude");
+    const conversations = join(claudeDir, "projects", encodeClaudeProjectDir(userData));
+    mkdirSync(conversations, { recursive: true });
+    writeFileSync(join(conversations, "one.jsonl"), '{"type":"user"}\n');
+    expect(listRecord(userData, claudeDir, { kinds: false })).toHaveLength(2);
+    chmodSync(join(root, ...shut.split("/")), mode);
+    try {
+      expect(() => listRecord(userData, claudeDir, { kinds: false })).toThrow("EACCES");
+    } finally {
+      chmodSync(join(root, ...shut.split("/")), 0o700);
+    }
   });
 });
 

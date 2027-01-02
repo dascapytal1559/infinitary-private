@@ -72,7 +72,10 @@ export type SeenFile = [path: string, facts: { size: number; mtimeMs: number } |
  * (`new Worker(..., { eval: true })`), as `src/core/helper/outboxWriter.ts`
  * keeps its writer: the app's main bundle has no built file of its own for
  * a thread. Its walk is `recordEntries`'s in `src/core/homeMove/record.ts`
- * with kinds off; `lookThread.test.ts` holds the two to the same files.
+ * with kinds off; `lookThread.test.ts` holds the two to the same files. It
+ * passes over what it cannot look at, where that walk fails: a file that
+ * then reads as gone is looked at again on the main thread before any copy
+ * hears it went (`fileChange` in `stream.ts`).
  */
 const CORE = `
 function recordLooks(fs, path, places) {

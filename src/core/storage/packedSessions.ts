@@ -42,9 +42,6 @@ const PART_NAME = /\.jsonl(?:\.zst)?\.[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12
 /** A file directly in a task's sessions folder, by its place in the record: only there does a conversation change form. */
 const IN_SESSIONS = /^crewmates\/[^/]+\/sessions\/[^/]+$/;
 
-/** A task's folder of conversations, what it stands in, and each file directly in it. */
-const TO_CONVERSATION = /^crewmates(?:\/[^/]+(?:\/sessions(?:\/[^/]+)?)?)?$/;
-
 /** A part file's place in the record. The same name anywhere else is some other file's, and is the record's. */
 export const PART_PLACE = new RegExp(`${IN_SESSIONS.source.slice(0, -1)}${PART_NAME.source}`);
 
@@ -144,16 +141,6 @@ export function followForm(file: { path: string; abs: string }): boolean {
 /** Whether nothing stands at `path`; what cannot be looked at throws, since it may stand. */
 export function isGone(path: string): boolean {
   return factsAt(path) === undefined;
-}
-
-/**
- * Whether a look at `path` in the record that failed with `caught` may have
- * missed a conversation that stands. A list of the record that left one out
- * would take it from the copy made by that list.
- */
-export function mayMissConversation(path: string, caught: unknown): boolean {
-  const { code } = caught as NodeJS.ErrnoException;
-  return TO_CONVERSATION.test(path) && code !== "ENOENT" && code !== "ENOTDIR";
 }
 
 /** A form changes at most once a day by itself, so a file missing this often is missing for another reason. */
