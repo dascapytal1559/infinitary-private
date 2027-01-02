@@ -435,8 +435,8 @@ export function SubscriptionsTab() {
   };
 
   const dropParts = useCallback((drop: (part: SignInPart) => boolean) => {
-    setPrompts((current) => withoutParts(current, drop));
-    setNotices((current) => withoutParts(current, drop));
+    setPrompts((current) => withoutParts<AuthPromptView>(current, drop));
+    setNotices((current) => withoutParts<AuthNotice>(current, drop));
   }, []);
   /** An add ended: its provider's steps go, apart from a row's own sign-in still running. */
   const dropAddParts = useCallback(
