@@ -26,8 +26,9 @@ import { writePrivate } from "../devices/identity";
 import { handedOver, readNames } from "../devices/pairingNames";
 import { type FolderWatcher, watchFolder } from "../folderWatch";
 import { arriveNeeds } from "../homeMove/arrivingState";
-import { hashFile, KEPT_JOBS_RECORD } from "../homeMove/record";
+import { hashFile, KEPT_JOBS_RECORD, SCHEDULER_RECORD } from "../homeMove/record";
 import type { WorkLeft } from "../homeMove/startedWork";
+import { handSwitchesOver } from "../placed/schedulerSwitches";
 import { privateCopyApart } from "../storage/privateCopyApart";
 import { readStandbyHome, readStandbyState, STANDBY_COPY, STANDBY_DIR } from "./keeper";
 import { takeOverForms } from "./takeOverForms";
@@ -375,6 +376,7 @@ export class TakeOverHere {
       const wayBack = await wayBackOf(at(RETURNING_RECORD));
       keepCopiesBut(at(STANDBYS_RECORD), own.deviceId, wayBack);
       takeOwnName(at(NAMES_RECORD), own.deviceId, wayBack);
+      await handSwitchesOver(at(SCHEDULER_RECORD), own.deviceId, wayBack ?? undefined);
       // The old home's jobs and stops stay its own, as a move's stop leaves them.
       paths = await takeOverKept(files, paths, { computer: wayBack, name: home.name });
       const takeOver: StandbyTakeOver = {

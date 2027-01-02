@@ -168,6 +168,16 @@ export type OutgoingHost = {
   ) => { deviceId: string; key: string; cert: string };
   removeMovedHome: (deviceId: string) => void;
   /**
+   * Each computer's System resource scheduler switch (`SchedulerSwitches`):
+   * at the stop the destination's becomes this home's own and this home's
+   * own goes to the entry `addMovedHome` made, written before the record
+   * crosses, and a move that does not finish takes this home's own back.
+   */
+  scheduler?: {
+    handOver: (destinationId: string, movedId: string) => Promise<void>;
+    takeBack: (movedId: string) => void;
+  };
+  /**
    * The home's record of kept jobs (`KeptJobs`): at the stop the jobs this
    * computer runs itself are named under the entry `addMovedHome` made, and
    * a move that does not finish names them its own again
@@ -968,6 +978,7 @@ export class OutgoingHomeMove {
       this.host.keptJobs?.leave(movedHome.deviceId);
       this.host.moveLeftoverNotes?.(null, movedHome.deviceId);
       this.host.leaveBehind?.(movedHome.deviceId, running.leave);
+      await this.host.scheduler?.handOver(running.to, movedHome.deviceId);
       await this.host.sealSignIns?.().catch(() => {});
       if (typeof running.secrets === "object")
         running.secrets.sealed = await (
@@ -1264,7 +1275,7 @@ export class OutgoingHomeMove {
     }
   }
 
-  /** A move that did not finish: the entry `addMovedHome` made goes, and the kept jobs and close reports named under it are this computer's again. */
+  /** A move that did not finish: the entry `addMovedHome` made goes, and the kept jobs, close reports and scheduler switch named under it are this computer's again. */
   private takeBackMovedHome(deviceId: string): void {
     // A list that cannot be written must not stop the rest of the undo,
     // which starts the first mate here again.
@@ -1280,6 +1291,13 @@ export class OutgoingHomeMove {
     } catch (caught) {
       console.warn(
         `[home-move] the close reports stay named under the entry this move made: ${String(caught)}`,
+      );
+    }
+    try {
+      this.host.scheduler?.takeBack(deviceId);
+    } catch (caught) {
+      console.warn(
+        `[home-move] the scheduler switches stay handed to the new home: ${String(caught)}`,
       );
     }
     this.host.removeMovedHome(deviceId);

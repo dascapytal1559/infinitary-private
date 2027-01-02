@@ -1,7 +1,8 @@
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { chmodSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { crossesInMove, landingOf, listRecord } from "../homeMove/record";
 import { SCHEDULER_FILE, SchedulerSwitches } from "./schedulerSwitches";
 
 // The captain's ask (INF-16387's approved plan): "make that off by default, and give a
@@ -60,6 +61,25 @@ describe("the System resource scheduler switches", () => {
     await switches.written();
     const again = await open(folder);
     expect([again.isOn(null), again.isOn("mini")]).toEqual([true, false]);
+  });
+
+  // A move gives each computer a new id: the old home's own switch goes to the entry it adds for
+  // itself, and the destination's becomes the new home's own.
+  it("reads both computers' switches on after a move that carried them on", async () => {
+    const oldHome = scratchDir("scheduler-old-home-");
+    const switches = await open(oldHome, { computers: ["mini"] });
+    await switches.set(null, true);
+    await switches.set("mini", true);
+    await switches.handOver("mini", "old-home");
+
+    const newHome = scratchDir("scheduler-new-home-");
+    for (const entry of listRecord(oldHome, null).filter(({ path }) => crossesInMove(path))) {
+      const landing = landingOf(entry.path, newHome, join(newHome, ".claude")) as string;
+      mkdirSync(dirname(landing), { recursive: true });
+      copyFileSync(entry.abs, landing);
+    }
+    const arrived = await open(newHome, { homeBusy: false });
+    expect([arrived.isOn(null), arrived.isOn("old-home")]).toEqual([true, true]);
   });
 
   it("grants the load command on an older computer only while its switch is on", async () => {

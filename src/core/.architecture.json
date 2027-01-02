@@ -2590,6 +2590,11 @@
     },
     {
       "from": "standby",
+      "to": "placed",
+      "why": "hands each computer's System resource scheduler switch to the new home in a takeover"
+    },
+    {
+      "from": "standby",
       "to": "other computers",
       "why": "reaches each other computer that keeps a copy"
     },

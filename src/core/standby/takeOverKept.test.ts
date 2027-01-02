@@ -7,6 +7,8 @@ import type { TaskStopsFile } from "@shared/leftoverPrograms";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createKeyIdentity } from "../devices/identity";
+import { SCHEDULER_RECORD } from "../homeMove/record";
+import { SchedulerSwitches } from "../placed/schedulerSwitches";
 import { readKeptJobs } from "../tasks/keptJobs";
 import { readStopsLeftWith } from "../tasks/stopsLeftWith";
 import { STANDBY_COPY, STANDBY_DIR } from "./keeper";
@@ -281,5 +283,27 @@ describe("a takeover from a kept copy", () => {
     expect(await keptLeftOutToTell(files)).toBeNull();
     // Its stops still run nowhere here.
     expect((await readStopsLeftWith(join(files, "crewmates", "t1")))[0]?.computer).toBeNull();
+  });
+});
+
+describe("a takeover's System resource scheduler switches", () => {
+  // The takeover gives each computer a new id, as a move does: the old home's own switch goes to
+  // its way back, and the switch of the computer that took over becomes the new home's own.
+  it("reads both computers' switches on after a takeover from a copy that kept them on", async () => {
+    const { workDir, copy } = keptCopy(true);
+    const kept = join(copy, ...SCHEDULER_RECORD.split("/"));
+    mkdirSync(join(kept, ".."), { recursive: true });
+    writeFileSync(
+      kept,
+      `${JSON.stringify({ version: 1, on: { home: true, [OWN]: true }, undecided: [] })}\n`,
+    );
+    const files = await takeOver(workDir);
+
+    const switches = await SchedulerSwitches.open({
+      path: join(files, ...SCHEDULER_RECORD.split("/")),
+      homeBusy: () => false,
+      computers: () => [],
+    });
+    expect([switches.isOn(null), switches.isOn(WAY_BACK)]).toEqual([true, true]);
   });
 });

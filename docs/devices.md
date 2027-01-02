@@ -1386,6 +1386,7 @@ the personal workspace and the files its panels kept,
 the kept copies of the person's turned-on hooks ([hooks](hooks.md)),
 the first mate's own folders,
 the record of kept jobs,
+each computer's System resource scheduler switch ([heavy runs](heavy-runs.md), "When the scheduler is off"),
 the device list with this home's key,
 and the first mate's Claude conversations,
 which land in Claude's own folder there.

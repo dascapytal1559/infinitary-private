@@ -48,19 +48,28 @@ export const ARRIVING_FILES = "files";
 export const KEPT_JOBS_RECORD = "kept/jobs.json";
 
 /**
+ * Each computer's System resource scheduler switch (`SchedulerSwitches`),
+ * which the home hands over before the record crosses in a move, and a copy
+ * on the record it lays out to take over (`switchesHandedOver`).
+ */
+export const SCHEDULER_RECORD = "load/scheduler.json";
+
+/**
  * The record a home move carries (docs/devices.md, "Moving the first
  * mate"): the first mate's own data - its database and knowledge, the
  * crew's conversations, cards, evidence and kept answers, integrations'
  * settings, plugins, the personal workspace and the files its panels kept
  * (a panel's store names them), the first mate's and the
- * supervision's conversations, attachments, the record of kept jobs, the
- * sound of the person's calls - and
+ * supervision's conversations, attachments, the record of kept jobs, each
+ * computer's System resource scheduler switch, the sound of the person's
+ * calls - and
  * the home's identity and device list, so every device trusts the new home
  * with no new link.
  *
  * What belongs to the computer stays: sign-ins (`auth/`, `accounts/`,
  * `forges/`, `web-sign-ins/`), working copies and project folders, caches,
- * doors, locks, logs, the computer's own SSH key and the hosts it checked,
+ * doors, locks, logs, the rest of its heavy-run line's `load` folder, the
+ * computer's own SSH key and the hosts it checked,
  * where devices last reached it, Secrets (sealed by this computer's own
  * keychain), and the browser's own files. Only the copy of the Secrets sealed
  * to each confirmed computer's own lock goes, with the list of those locks
@@ -105,6 +114,7 @@ export const RECORD_ROOTS = [
   "devices/returning.json",
   "sign-in-again.json",
   KEPT_JOBS_RECORD,
+  SCHEDULER_RECORD,
   "kept/left-out.json",
   "calls",
 ] as const;
