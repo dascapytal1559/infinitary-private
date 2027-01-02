@@ -193,7 +193,7 @@ struct PhoneCards<Content: View>: View {
         }
         .onChange(of: card?.value["width"].text, initial: true) { _, width in messageContext.cardWidth = width }
         .onChange(of: card?.id) { old, shown in
-            if shown == PhoneCard.settingsCardID, let old, old != shown { settingsOver = old }
+            if shown == PhoneCard.settingsCardID, old != shown { settingsOver = old }
         }
         .onChange(of: stack.map(\.id), initial: true) { _, ids in
             if ids.isEmpty && CharacterCues.clearedByPress(known.previous) { CharacterCues.fidgetOnNextSight() } // The last-card fidget.

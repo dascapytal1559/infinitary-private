@@ -2715,7 +2715,7 @@ The gear and Command-Comma bring the card back where it was, and pressed while i
 It fills the stage as a panel's card does, with the card's own title row (above); the pager pages to it and past it like any card, it carries no decision, so a throw decides nothing, and the computer never hears of it.
 The minus and Shift-Command-M take it off Home and bring back the card shown as it last came to the front,
 as closing the desktop's Settings does,
-unless that card has gone,
+unless none was shown or it has gone,
 when the row's own rule picks one.
 It keeps its section, the pages open in it, its side and each page's scroll place for as long as the app runs, never saved or sent to the computer.
 Typing in the message box shrinks the card to the room above the box and the keyboard; a field on one of its pages, such as a project's own cost amount, lifts the card above the keyboard while the message box and pager step aside, as a panel card's field does.
