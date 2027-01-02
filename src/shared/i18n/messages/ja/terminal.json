@@ -1,5 +1,5 @@
 {
-  "terminalStepClose": "結果はステップのカードに送られました。このウインドウを閉じるには Return キーを押してください。",
+  "terminalStepClose": "結果はステップのカードに送られました。終了するには Return キーを押してください。",
   "terminalStepCommand": "実行されるとおりのコマンド:",
   "terminalStepExited": "完了。終了ステータス:",
   "terminalStepFolder": "フォルダー: {folder}",

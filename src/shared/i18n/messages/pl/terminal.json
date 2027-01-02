@@ -1,5 +1,5 @@
 {
-  "terminalStepClose": "Wynik trafił na kartę tego kroku. Naciśnij Return, aby zamknąć to okno.",
+  "terminalStepClose": "Wynik trafił na kartę tego kroku. Naciśnij Return, aby zakończyć.",
   "terminalStepCommand": "Polecenie, dokładnie w takiej postaci, w jakiej zostanie uruchomione:",
   "terminalStepExited": "Gotowe. Kod zakończenia:",
   "terminalStepFolder": "Folder: {folder}",

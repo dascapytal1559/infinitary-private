@@ -1,5 +1,5 @@
 {
-  "terminalStepClose": "Kết quả đã gửi tới thẻ của bước. Nhấn Return để đóng cửa sổ này.",
+  "terminalStepClose": "Kết quả đã gửi tới thẻ của bước. Nhấn Return để kết thúc.",
   "terminalStepCommand": "Lệnh, đúng như sẽ chạy:",
   "terminalStepExited": "Xong. Mã trạng thái thoát:",
   "terminalStepFolder": "Thư mục: {folder}",

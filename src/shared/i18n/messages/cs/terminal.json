@@ -1,5 +1,5 @@
 {
-  "terminalStepClose": "Výsledek je na kartě kroku. Toto okno zavřete stisknutím klávesy Return.",
+  "terminalStepClose": "Výsledek je na kartě kroku. Dokončete stisknutím klávesy Return.",
   "terminalStepCommand": "Příkaz přesně tak, jak se spustí:",
   "terminalStepExited": "Hotovo. Návratový kód:",
   "terminalStepFolder": "Složka: {folder}",
