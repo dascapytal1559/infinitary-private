@@ -341,7 +341,8 @@ test("a finishing card shown for one pull request merges that one once another i
     await pressKey(hideRecord(page), "Enter");
     await expect(recordDrawings(page, taskId)).toHaveCount(0);
 
-    await pressKey(finish.getByRole("button", { name: MERGE, exact: true }), "Enter");
+    // The steer's passed-on line opened the thread, which holds the card's buttons.
+    await pressKey(cardSurface(page).getByRole("button", { name: MERGE, exact: true }), "Enter");
     // The click approves the pull request its card was shown for (INF-2746:
     // "a single task can request many merges"), so the release merges; the
     // task stays open while its own pull request is open.
