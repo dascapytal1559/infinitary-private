@@ -90,10 +90,10 @@ sign-in or device,
 the captain's press on the app's card makes the change itself,
 so nobody opens Settings to press again (`SettingPressCards`,
 `src/core/orchestrator/settingPressCards.ts`).
-Five lines work this way: `device-ability` (Can control and Can take work),
+Six lines work this way: `device-ability` (Can control and Can take work),
 `device-scheduler` (a computer's System resource scheduler),
 `standby-keep` (start keeping a copy),
-`kept-job-forget` and `secret-forget` (remove one saved secret).
+`kept-job-forget`, `secret-forget` (remove one saved secret) and, in a build of the fork, `home-restart` (Restart to latest of the first mate's own computer, `FORK.md`, "Updating itself").
 
 - One owner,
   `settingOffer` (`src/core/orchestrator/settingPressWords.ts`),
@@ -111,6 +111,10 @@ Five lines work this way: `device-ability` (Can control and Can take work),
   What is kept now is read where the secret is forgotten:
   in Secrets' own write, with no other write in between,
   which forgets only the version and revision the card named ([secrets.md](../docs/secrets.md), "Forgetting a secret from a card").
+- Restart to latest asks the home for its offer as the card is written and again in the press's step,
+  since a card can outlast the 10 minutes one offer lasts.
+  The press confirms the offer read then only while it names the card's commits, the same number of background jobs and whether tasks run,
+  and it confirms as a paired device does: the captain's actor carries `restarts`, which no request can send ([alpha.md](../docs/alpha.md), "Restart to latest").
 - The button is the host operation `change-setting`,
   which `HostOps.checkSettingPress` runs only on the app's own card and only for the captain's own press:
   a card's script,

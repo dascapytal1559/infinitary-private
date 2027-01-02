@@ -12,6 +12,7 @@ export const SETTING_PRESS_ACTIONS = [
   "standby-keep",
   "kept-job-forget",
   "secret-forget",
+  "home-restart",
 ] as const;
 export type SettingPressAction = (typeof SETTING_PRESS_ACTIONS)[number];
 
@@ -31,6 +32,22 @@ export const settingPressArgSchema = z.strictObject({
   stands: z.string().min(1).max(64),
 });
 export type SettingPressArg = z.infer<typeof settingPressArgSchema>;
+
+/**
+ * Restart to latest as the home offers it, read as its card is written and
+ * again at the press (FORK.md, "Updating itself"): the confirmation's id, the
+ * commits it names and what it stops, or why the home offers none.
+ */
+export type HomeRestartToOffer =
+  | {
+      offer: string;
+      target: string;
+      running: string;
+      built: boolean;
+      tasks: number;
+      jobs: number;
+    }
+  | { offer: null; problem: string };
 
 /**
  * A saved secret as the card asking to forget it reads it: never its value. The

@@ -5,6 +5,7 @@ import { offersAddressChange, offersHomeMove } from "./deviceActs";
 import { COMPUTER, HERE, HOME } from "./deviceNames";
 import { GITHUB_HOST } from "./deviceSetup";
 import { type DeviceView, deviceRunsWork, deviceWords } from "./devices";
+import type { HomeUpdate } from "./homeUpdate";
 import { inLanguage } from "./i18n/current.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 import * as m from "./i18n/messages.generated.ts";
@@ -301,6 +302,41 @@ export const handoverLines = {
     // Forget writes its own Activity line, the one place still naming a job that may run.
     trailOf: () => null,
     done: () => "forgot a kept job",
+  },
+  // Restart to latest of the first mate's own computer (FORK.md, "Updating itself"): the
+  // card's press is the one confirmation, as a paired phone's or computer's own is.
+  "home-restart": {
+    area: "general",
+    tier: "hands",
+    proposes: "when-asked",
+    // The press confirms through the card (`SettingPressCards`); no request of the first mate's starts it.
+    change: null,
+    current: "inf:home-update:status",
+    value: z.strictObject({}),
+    line: `Offer to build ${HERE.this}'s local main and restart Infinitary to it (Restart to latest) when the captain asks: app_change puts up one card naming the commit and the work it stops, and only the captain's press on it starts it. ${HERE.This} then builds that commit, waits until running work can stop without being cut, saves it and restarts by itself, and installs nothing if main moves first. ahead says main is past the running commit; run says how a restart under way or just ended stands. Only where this copy offers it (offered true).`,
+    toRequest: () => [],
+    readValue: (current) => {
+      const restart = (current as HomeUpdate).restart;
+      if (!restart) return { offered: false };
+      const { run } = restart;
+      return {
+        offered: true,
+        running: restart.running.slice(0, 7),
+        main: restart.main?.slice(0, 7) ?? null,
+        ahead: restart.ahead,
+        ...(run
+          ? {
+              run: {
+                state: run.state,
+                target: run.target.slice(0, 7),
+                ...(run.problem ? { problem: run.problem } : {}),
+              },
+            }
+          : {}),
+      };
+    },
+    // No request of the first mate's changes it, so no Activity line says this.
+    done: () => englishOf(saidPart("viewHomeRestartButton")),
   },
   "secret-forget": {
     // One variant of Settings' secret request; the rest stay the captain's.

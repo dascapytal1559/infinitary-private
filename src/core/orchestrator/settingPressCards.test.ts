@@ -34,6 +34,11 @@ type State = {
   waiting: number;
   removeFailed: boolean;
   secret: SecretToForget;
+  /** The commit Restart to latest offers, or null where the home offers none. */
+  main: string | null;
+  tasks: number;
+  jobs: number;
+  built: boolean;
 };
 const SECRET: Extract<SecretToForget, { state: "here" }> = {
   state: "here",
@@ -59,7 +64,29 @@ const USUAL: State = {
   waiting: 0,
   removeFailed: true,
   secret: SECRET,
+  main: "c0ffee".padEnd(40, "0"),
+  tasks: 0,
+  jobs: 0,
+  built: false,
 };
+const RUNNING = "b".repeat(40);
+
+/** Restart to latest as the home offers it in this state, its id named by its commit. */
+const restartOffer = (s: State) => ({
+  offer:
+    s.main === null
+      ? null
+      : {
+          id: `offer-${s.main}`,
+          target: s.main,
+          running: RUNNING,
+          built: s.built,
+          stops: { tasks: Array.from({ length: s.tasks }, (_, i) => `Task ${i}`), jobs: s.jobs },
+          expiresAt: 1,
+          waitMinutes: 90,
+        },
+  problem: s.main === null ? "main is at the running commit." : null,
+});
 
 const KIND = { both: "mac", controls: "view", works: "work" } as const;
 
@@ -123,6 +150,7 @@ type Change = {
   channel: string;
   args: readonly unknown[];
   forgets?: Pick<CardSecret, "version" | "revision">;
+  restarts?: true;
 };
 
 function desk(first: State) {
@@ -141,17 +169,23 @@ function desk(first: State) {
     (async (
       channel: string,
       args: readonly unknown[],
-      { stillStands, forgets }: Extract<ActionActor, { kind: "captain" }>,
+      { stillStands, forgets, restarts }: Extract<ActionActor, { kind: "captain" }>,
     ) => {
       // The change waited in line behind another, which moved the facts.
       if (beforeStep) state = beforeStep;
+      if (channel === "inf:home-update:restart-offer") return restartOffer(state);
       stillStands?.();
       // Secrets reads what it keeps in the write that forgets.
       forgets?.stillStands(state.secret);
       if (fails) throw fails;
       const named = forgets && { version: forgets.version, revision: forgets.revision };
-      changes.push({ channel, args, ...(named ? { forgets: named } : {}) });
-      return { ok: true, text: "" };
+      changes.push({
+        channel,
+        args,
+        ...(named ? { forgets: named } : {}),
+        ...(restarts ? { restarts } : {}),
+      });
+      return { ok: true, text: "", started: true, problem: null };
     }) as unknown as CoreDispatch,
     () => state.copiesOpen,
   );
@@ -327,6 +361,25 @@ const CASES: Case[] = [
       ...(secret.state === "here"
         ? { forgets: { version: secret.version, revision: secret.revision } }
         : {}),
+    }),
+  },
+  {
+    // The captain's ask to have the first mate's computer built and restarted from where they sit,
+    // settled as this card: its press confirms the commit and the jobs it stops, as read at the press.
+    action: "home-restart",
+    value: {},
+    states: everyState({
+      main: [USUAL.main, "d0d0".padEnd(40, "0"), null],
+      tasks: [0, 2],
+      jobs: [0, 1, 3],
+      built: YES_NO,
+    }),
+    settable: (s) => s.main !== null,
+    said: (s) => [s.main, s.tasks > 0, s.jobs],
+    change: ({ main }) => ({
+      channel: "inf:home-update:restart",
+      args: [{ offer: `offer-${main}`, target: main, running: RUNNING }],
+      restarts: true,
     }),
   },
 ];

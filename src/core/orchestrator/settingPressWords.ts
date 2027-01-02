@@ -8,9 +8,9 @@ import {
   deviceRunsWork,
 } from "@shared/devices";
 import { lastSwitch } from "@shared/firstMateRoles";
-import { type Said, said } from "@shared/i18n/said";
+import { type Said, said, saidWords } from "@shared/i18n/said";
 import type { KeptJobView } from "@shared/keptJobs";
-import type { SecretToForget, SettingPressAction } from "@shared/settingPress";
+import type { HomeRestartToOffer, SecretToForget, SettingPressAction } from "@shared/settingPress";
 import { runsForAnotherFirstmate } from "@shared/sshConnection";
 
 /**
@@ -254,6 +254,38 @@ function secretOffer(facts: SettingFacts, value: Record<string, unknown>): Setti
 }
 
 /**
+ * Restart to latest as the phone asks it (`homeRestartConfirm`), naming the
+ * first mate's computer since the card shows on every device.
+ */
+function restartOffer(facts: SettingFacts, value: Record<string, unknown>): SettingOffer {
+  const home = value as HomeRestartToOffer;
+  if (home.offer === null) return refuse(saidWords({ en: home.problem }));
+  const name = facts.homeName();
+  const title = said("viewHomeRestartConfirmTitle", { name, commit: home.target.slice(0, 7) });
+  return offer("app-home-restart", [home.target, home.running], {
+    title,
+    paragraphs: [
+      home.built
+        ? said("viewHomeRestartConfirmBuilt")
+        : said("viewHomeRestartConfirmBuilds", { name }),
+      home.tasks > 0
+        ? said("viewHomeRestartConfirmTasks", { count: home.tasks })
+        : said("viewHomeUpdateConfirmNoTasks"),
+      ...(home.jobs > 0
+        ? [
+            said("settingsHomeUpdateStopsJobs", { count: home.jobs }),
+            said("viewHomeRestartConfirmLater"),
+          ]
+        : []),
+    ],
+    label: said("viewHomeRestartButton"),
+    danger: false,
+    // The commits and the jobs it stops are what the press confirms; a build that finished meanwhile is not.
+    holds: [title, home.tasks > 0, home.jobs],
+  });
+}
+
+/**
  * A setting's card as the home's facts stand now, or `SettingRefused` where
  * Settings would refuse the change. The one owner of these cards' words,
  * refusals and what a press must find unchanged: the ask, the check before the
@@ -275,5 +307,7 @@ export function settingOffer(
       return forgetOffer(facts, value);
     case "secret-forget":
       return secretOffer(facts, value);
+    case "home-restart":
+      return restartOffer(facts, value);
   }
 }

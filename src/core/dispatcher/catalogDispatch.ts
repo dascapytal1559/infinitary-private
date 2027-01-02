@@ -78,7 +78,8 @@ export type CoreHandlers = {
  * which `heardDirection` checked before the actor carried them. The first
  * mate's own Start now also wakes it when it fails (docs/forge.md, "Batch
  * controls"); the captain's shows on the panel alone. The secret a press on
- * its own card forgets comes from the actor too, so no request can claim one.
+ * its own card forgets comes from the actor too, so no request can claim one,
+ * and so does a press on the card that restarts this computer to latest.
  */
 export function heardFromActor<A extends readonly unknown[]>(
   channel: string,
@@ -89,6 +90,8 @@ export function heardFromActor<A extends readonly unknown[]>(
     return [...args, true] as unknown as A;
   if (channel === "inf:secrets:action" && actor.kind === "captain" && actor.forgets)
     return [...args, actor.forgets] as unknown as A;
+  if (channel === "inf:home-update:restart" && actor.kind === "captain" && actor.restarts)
+    return [...args, true] as unknown as A;
   if (channel !== "inf:knowledge:direction:set") return args;
   const { heard: _claimed, ...change } = args[0] as KnowledgeDirectionChange;
   const heard: KnowledgeDirectionHeard | undefined =

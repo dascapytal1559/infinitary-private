@@ -91,7 +91,7 @@ describe("the app's own card", () => {
     const others = Object.keys(APP_CARD_LEVELS).filter(
       (start) => ![...URGENT_APP_CARDS, ...PERMISSION_CARDS].some((id) => id.startsWith(start)),
     );
-    expect(others).toHaveLength(25);
+    expect(others).toHaveLength(26);
     expect(others.filter((start) => app(`${start}1`) !== "normal")).toEqual([]);
   });
 

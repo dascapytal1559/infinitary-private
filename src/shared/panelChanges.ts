@@ -213,6 +213,10 @@ export const PANEL_CHANGES = {
   "device-forge-sign-in": ["credential", "Signs another computer in to GitHub"],
   "keep-home": ["other-computer", "Chooses which of two first mates keeps the record"],
   "kept-job-forget": ["destructive", "Forgets a kept job whose remove did not finish"],
+  "home-restart": [
+    "consent",
+    "Restarts the first mate's computer to its local main; only the captain's own press starts it",
+  ],
   "secret-forget": ["destructive", "Forgetting a secret deletes it"],
   "secrets-page": ["credential", "Secrets stay in Settings → Secrets"],
   "show-task": ["crew-only", "A panel opens a task's record through its own pointing"],

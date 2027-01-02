@@ -193,3 +193,61 @@ it("forgets a secret at once only for its card's own press, never for what a req
     );
   await expect.poll(async () => (await lines()).length).toBe(1);
 });
+
+/**
+ * The captain's ask that they can have the first mate's own computer built and restarted
+ * to latest from where they sit, settled as the app's card whose press alone starts it:
+ * the press confirms in the captain's name, and no request can claim it.
+ */
+it("restarts this computer to latest by its card's press, and by no request", async () => {
+  const updates = core.services.updateChecker;
+  const had = updates.toLatest;
+  const running = "b".repeat(40);
+  const main = "a".repeat(40);
+  let minted = 0;
+  const started: { offer: string; target: string; from: string }[] = [];
+  updates.toLatest = {
+    state: () => ({ running, main, ahead: true }),
+    underWay: () => false,
+    offer: async () => ({
+      offer: {
+        id: `offer-${++minted}`,
+        target: main,
+        running,
+        built: false,
+        stops: { tasks: [], jobs: 0 },
+        expiresAt: Date.now() + 600_000,
+        waitMinutes: 30,
+      },
+      problem: null,
+    }),
+    start: (asked, from) => {
+      started.push({ offer: asked.offer, target: asked.target, from });
+      return { started: true, problem: null };
+    },
+  };
+  try {
+    const { offer } = await core.dispatch("inf:home-update:restart-offer", []);
+    const asked = { offer: offer?.id ?? "", target: main, running };
+    expect((await core.dispatch("inf:home-update:restart", [asked])).started).toBe(false);
+    await expect(
+      core.dispatch("inf:home-update:restart", [asked, true] as never, { kind: "captain" }),
+    ).rejects.toThrow("malformed request");
+
+    const { cardId } = await core.services.settingPress.propose("home-restart", {});
+    const card = core.services.supervisor.cards.snapshot().find((each) => each.id === cardId);
+    const button = card?.actions.find((action) => action.default);
+    expect(card?.title).toContain("aaaaaaa");
+    core.services.supervisor.cardActions.act(cardId, button?.id ?? "");
+    await expect.poll(() => started.length).toBe(1);
+    expect(started).toEqual([
+      {
+        offer: `offer-${minted}`,
+        target: main,
+        from: core.services.devices.names.own() ?? core.services.ownComputerName,
+      },
+    ]);
+  } finally {
+    updates.toLatest = had;
+  }
+});

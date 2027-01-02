@@ -184,6 +184,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "project-file-apply": { unreadable: "read" },
   "kept-job-remove": { unreadable: "read" },
   "kept-job-forget": { unreadable: "read" },
+  "home-restart": { unreadable: "act" },
   "secret-forget": { unreadable: "names" },
   "ambient-away": { unreadable: "later" },
   "crew-grouping": { unreadable: "later" },
