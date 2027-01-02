@@ -252,7 +252,7 @@ export class CrewTurns {
     // was queued after the message it rides.
     const leading = this.core.sessions.claimConversationRestart(task.id, inboxIds);
     let laneIds = inboxIds;
-    let ids = [...leading.map((row) => row.id), ...laneIds];
+    let ids = [...leading.ids, ...laneIds];
     this.beginTurn(task, ids);
     // A report the last turn made before it stopped short is named here,
     // after a renewed conversation's reason, so the crewmate checks and
@@ -294,7 +294,7 @@ export class CrewTurns {
     ) =>
       composePrompt(this.core, task.id, {
         label: task.key || task.id,
-        ...(leading.length > 0 ? { leading: laneTurnText(leading) } : {}),
+        ...(leading.served.length > 0 ? { leading: laneTurnText(leading.served) } : {}),
         ...(kept !== undefined ? { kept } : {}),
         ...(notesBack ? { notesBack: notesBack.text } : {}),
         ...(fold !== undefined ? { fold } : {}),

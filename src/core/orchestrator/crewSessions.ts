@@ -458,6 +458,13 @@ export class CrewSessions {
     movedTo?: string,
   ): void {
     const renewal = session.takeRenewal();
+    // The conversation it asked for took no turn while a restart still waits, so its client kept
+    // nothing to reopen and nothing was lost: that restart already says why, with the brief and
+    // where the conversation holding the work is saved. The record names the one opened now.
+    if (!renewal && unopenable && !movedTo && this.restartsOnLane(task.id).length > 0) {
+      this.recordCrewSession(task, session, "unopenable", machine);
+      return;
+    }
     if (renewal) {
       const line = crewmateRenewedNote(renewal);
       this.core.options.tasks.note(task.id, line.text, {
@@ -752,13 +759,43 @@ export class CrewSessions {
   }
 
   /**
+   * The restarts on the task's lane that no conversation has read: waiting, or
+   * claimed by the delivery under way. Each says why the conversation after it
+   * replaced an earlier one and where the one holding the work is saved, and,
+   * since a turn that serves it acks it once it ends clean, that the
+   * conversation opened since took no turn.
+   */
+  private restartsOnLane(taskId: string): InboxRow[] {
+    const inbox = this.core.options.inbox;
+    return [...inbox.allFor(taskId), ...inbox.inFlight(taskId)].filter(
+      (row) => row.facts?.kind === "conversation-restart",
+    );
+  }
+
+  /**
+   * Where a restart's earlier conversation is saved now: a hand-over or a
+   * move may have carried the task's folders since the restart was queued,
+   * and a Pi conversation's file keeps its name in the task's sessions folder
+   * here. Another computer's answer names its own folder already.
+   */
+  private savedNow(taskId: string, machine: string, token: string): string | undefined {
+    const saved = this.savedConversation(taskId, machine, token);
+    if (saved || !isFileToken(token)) return saved;
+    const dir = crewmateSessionsDir(this.core.options.paths, taskId);
+    return this.savedConversation(taskId, machine, join(dir, tokenFileName(token)));
+  }
+
+  /**
    * `rows` as the turn composed now serves them: each restart's row with the
    * task's list and policies (`restartStanding`), its goal and what it was
-   * told since its brief (`restartTold`) read at this moment, so the
-   * conversation that replaced the earlier one reads them after its brief.
+   * told since its brief (`restartTold`) read at this moment, and where its
+   * earlier conversation is saved now, so the conversation that replaced the
+   * earlier one reads them after its brief. An unopenable restart with an
+   * older one beside it is left out: it named a conversation that took no
+   * turn, and the older one says it all; its row is handled with the rest.
    * The copies are never written back.
    */
-  withStandingNow<Row extends Pick<InboxRow, "facts">>(
+  withStandingNow<Row extends Pick<InboxRow, "facts" | "id">>(
     taskId: string,
     rows: readonly Row[],
   ): Row[] {
@@ -768,8 +805,20 @@ export class CrewSessions {
     // No conversation has read these: a waiting one arrives by itself, and the
     // first mate was woken to send one set aside again.
     const unread = [...inbox.allFor(taskId), ...inbox.inFlight(taskId)];
+    const restarts = [...rows, ...this.restartsOnLane(taskId)].filter(
+      (row) => row.facts?.kind === "conversation-restart",
+    );
+    const machine = this.core.facts.machineOf(taskId);
+    const served = rows.flatMap((row) => {
+      const facts = row.facts;
+      if (facts?.kind !== "conversation-restart") return [row];
+      if (facts.restart.changed === "unopenable" && restarts.some((other) => other.id < row.id))
+        return [];
+      const earlier = this.savedNow(taskId, machine, facts.restart.from) ?? facts.earlier;
+      return [earlier === facts.earlier ? row : { ...row, facts: { ...facts, earlier } }];
+    });
     return rowsWithStanding(
-      rows,
+      served,
       restartStanding(tasks, record),
       restartTold(tasks, record, new Set(unread.map((row) => row.id))),
     );
@@ -777,16 +826,21 @@ export class CrewSessions {
 
   /**
    * A renewed conversation's reason still waiting on the lane, claimed for
-   * the turn about to start so it rides that turn and a clean end acks it.
+   * the turn about to start so it rides that turn and a clean end acks it:
+   * every row claimed, and those the turn serves (`withStandingNow`).
    */
-  claimConversationRestart(taskId: string, already: readonly number[]): InboxRow[] {
+  claimConversationRestart(
+    taskId: string,
+    already: readonly number[],
+  ): { ids: number[]; served: InboxRow[] } {
     const claimed = new Set(already);
     const leading = dueLaneRows(this.core.options.inbox, taskId, this.core.now()).filter(
       (row) => row.facts?.kind === "conversation-restart" && !claimed.has(row.id),
     );
-    if (leading.length === 0) return [];
-    this.core.options.inbox.markDelivered(leading.map((row) => row.id));
-    return this.withStandingNow(taskId, leading);
+    if (leading.length === 0) return { ids: [], served: [] };
+    const ids = leading.map((row) => row.id);
+    this.core.options.inbox.markDelivered(ids);
+    return { ids, served: this.withStandingNow(taskId, leading) };
   }
 
   async cleanupFailedSpawn(task: TaskRuntime): Promise<void> {
@@ -1319,9 +1373,7 @@ export class CrewSessions {
     this.endIfLetGo(task);
     this.acceptOpened(session);
     // One restart still waiting on the lane already says it.
-    const told = this.core.options.inbox
-      .allFor(record.id)
-      .some((row) => row.facts?.kind === "conversation-restart");
+    const told = this.restartsOnLane(record.id).length > 0;
     if (unsaved && !told)
       this.carryRestart(
         task,
