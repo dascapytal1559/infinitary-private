@@ -1,3 +1,4 @@
+import { noCheckRan } from "@shared/checkSnapshot";
 import { said } from "@shared/i18n/said";
 import { allowanceResetOf, type ForgeCheckState } from "../forge";
 import type { InboxStore } from "../storage/inboxStore";
@@ -122,11 +123,11 @@ export class MainCheckWatcher {
     }
     const sha = read.sha;
     this.retryAfter.delete(repoId);
-    // Captain F5: absence and incomplete/running readings are not final results.
+    // Captain F5: absence (no check, or only skipped ones) and incomplete/running readings are not final results.
     if (
       read.complete === false ||
       read.problem ||
-      read.items.length === 0 ||
+      noCheckRan(read.items) ||
       read.items.some((item) => item.state === "pending")
     )
       return;

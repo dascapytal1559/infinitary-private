@@ -256,6 +256,30 @@ describe("a main failure's wake (INF-833 Fix 4)", () => {
     }
   });
 
+  // A commit whose only run skipped, such as a workflow that reruns unplaced jobs, ran no check to judge.
+  it("wakes nobody for a commit whose checks all skipped, and wakes once a check there finishes", async () => {
+    const { db, waiters, steers, answer, poll } = setup();
+    try {
+      const skipped = { name: "rerun-unplaced-jobs", state: "skipped" } as const;
+      answer({ kind: "read", sha: MAIN, complete: true, items: [skipped] });
+      await poll();
+      await poll();
+      expect(steers).toEqual([]);
+      answer({
+        kind: "read",
+        sha: MAIN,
+        complete: true,
+        items: [skipped, { name: CHECK, state: "failure" }],
+      });
+      await poll();
+      expect(steers.map((entry) => entry.taskId).sort()).toEqual(
+        waiters.map((task) => task.id).sort(),
+      );
+    } finally {
+      db.close();
+    }
+  });
+
   it("a failed or unsupported read of the default branch wakes nobody", async () => {
     const { db, steers, reads, answer, poll } = setup();
     const at = 1_700_000_060_000;

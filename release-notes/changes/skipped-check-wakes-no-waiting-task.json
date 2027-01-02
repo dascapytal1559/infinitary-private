@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "skipped-check-wakes-no-waiting-task",
+      "kind": "fix",
+      "title": "A skipped check wakes no waiting task",
+      "body": "A task waiting for other work or for its turn to merge is no longer woken each time the project's main branch reports only checks that were skipped, so its record no longer fills with the same \"still waiting\" report. A check there that fails, or one it waits for that finishes, still wakes it.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

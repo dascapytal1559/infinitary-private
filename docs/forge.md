@@ -5268,6 +5268,7 @@ A pull request held because a check also fails on the branch work goes into, the
 The standing baseline diagnoses name the checks, and so does the recorded default-branch run of each check that fails at the change's current version while a merge card stands at that version (`TaskDelivery.mainChecks` and `completionOffers`; `standingBaselineChecks` in `src/core/tasks/dependencyWaits.ts`), so a merge card that says a check fails on main too is watched without a diagnosis, and a crewmate still driving its checks hears no wake about main.
 On the check watch's tick, one read per project asks the forge for the checks of the branch work goes into, the working branch when the project sets one (`Forge.branchChecks`, `ChangeChecks.readDefaultBranchChecks`).
 A reading wakes nobody until it is final: an incomplete reading, a read problem, no checks or any pending check sends nothing (`MainCheckWatcher`, `src/core/orchestrator/mainCheckWake.ts`).
+Nor does a commit whose checks all skipped, since no check ran there (`noCheckRan`); a later finished run at that commit still wakes each waiting task.
 Each waiting task then hears one `main-check-observed` steer per commit, through the ordinary steer path, naming the commit and each check's state; the host declares no readiness, and the crewmate judges whether the reading clears its wait.
 The inbox records `main-check-finished:<sha>`, so a restart does not send that commit's wake twice, and a later commit's finished reading does.
 The named task's close still resumes the crewmate.
