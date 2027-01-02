@@ -11,16 +11,19 @@ import { openSize, openWindow } from "./window";
 
 type Use = ReturnType<typeof deferred<{ outcome: "used"; left: number }>>;
 
+const REFUSED = "Codex stopped before it answered.";
+
 /**
- * Two Codex accounts on this computer: one waits for its browser sign-in
- * while a saved reset on the other starts, asks a sign-in of its own and
- * ends. The first keeps its link, its paste box and its Cancel until its own
- * sign-in ends, and its Cancel answers its own paste box.
+ * Codex accounts on this computer: one waits for its browser sign-in while a
+ * saved reset on another starts, asks a sign-in of its own and ends. The first
+ * keeps its link, its paste box and its Cancel until its own sign-in ends, and
+ * its Cancel answers its own paste box. Each account that ended in words keeps
+ * them under its own row: another's Cancel, start or refusal takes none away.
  */
 test("a second Codex account's saved reset leaves the first account's sign-in under its row", async () => {
   await openSize();
   const bridge = fakeBridge(freshHome());
-  const accounts: AccountView[] = ["Personal", "Work"].map((label, i) => ({
+  const accounts: AccountView[] = ["Personal", "Work", "Spare"].map((label, i) => ({
     id: `acct_${i}`,
     providerId: "openai-codex",
     kind: "subscription_oauth",
@@ -90,8 +93,15 @@ test("a second Codex account's saved reset leaves the first account's sign-in un
     link: panelOf(i)?.querySelector("[data-sign-in-url]")?.textContent ?? null,
     pasteBox: Boolean(panelOf(i)?.querySelector("input")),
     cancel: cancelOf(i) !== undefined,
+    refused: panelOf(i)?.textContent?.includes(REFUSED) ?? false,
   });
-  const waiting = (i: number) => ({ link: signInOf(i)[0].url, pasteBox: true, cancel: true });
+  const waiting = (i: number) => ({
+    link: signInOf(i)[0].url,
+    pasteBox: true,
+    cancel: true,
+    refused: false,
+  });
+  const refused = { link: null, pasteBox: false, cancel: false, refused: true };
 
   // Section: the first account's use signs Codex in and waits on its browser.
   await startUse(0);
@@ -102,16 +112,30 @@ test("a second Codex account's saved reset leaves the first account's sign-in un
   await expect.poll(() => stepOf(1)).toEqual(waiting(1));
   expect.soft(stepOf(0)).toEqual(waiting(0));
 
-  // Section: the second account's use ends; only its own sign-in goes.
-  uses[1]?.reject(new Error("Codex stopped before it answered."));
-  await expect.poll(() => stepOf(1).link).toBeNull();
+  // Section: the second account's use ends in words; only its own sign-in goes.
+  uses[1]?.reject(new Error(REFUSED));
+  await expect.poll(() => stepOf(1)).toEqual(refused);
   expect.soft(stepOf(0)).toEqual(waiting(0));
 
-  // Section: the first account's Cancel answers its own paste box.
+  // Section: a third account's use starts beside the first; the second's words stay.
+  await startUse(2);
+  await expect.poll(() => stepOf(2)).toEqual(waiting(2));
+  expect.soft(stepOf(1)).toEqual(refused);
+
+  // Section: the first account's Cancel answers its own paste box; the others' steps stay.
   await userEvent.click(cancelOf(0) as HTMLButtonElement);
   await expect.poll(() => bridge.requests("inf:auth:prompt-reply")).toEqual([["paste_0", null]]);
+  expect.soft([stepOf(1), stepOf(2)]).toEqual([refused, waiting(2)]);
+
+  // Section: the third account's use ends in words after that Cancel; both refusals stay.
+  uses[2]?.reject(new Error(REFUSED));
+  await expect.poll(() => stepOf(2)).toEqual(refused);
+  expect.soft(stepOf(1)).toEqual(refused);
+
+  // Section: the first account's use ends; its link goes and the others' words stay.
   uses[0]?.resolve({ outcome: "used", left: 0 });
   await expect.poll(() => stepOf(0).link).toBeNull();
+  expect.soft([stepOf(1), stepOf(2)]).toEqual([refused, refused]);
 });
 
 /** The panel under an account's row, where its sign-in step and its refusals sit. */

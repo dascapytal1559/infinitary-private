@@ -57,6 +57,8 @@ let notice: AuthNotice | null = null;
 let prompt: AuthPromptView | null = null;
 /** The latest notice of each provider's last sign-in, kept after it ends to say how it ended. */
 const lastNotices = new Map<string, AuthNotice>();
+/** The same, of each account's own last sign-in, so two accounts of one provider keep theirs apart. */
+const lastAccountNotices = new Map<string, AuthNotice>();
 const listeners = new Set<() => void>();
 let listening = false;
 
@@ -70,6 +72,7 @@ function ensure(): void {
   listening = true;
   window.infinitary.auth.onNotice((incoming) => {
     lastNotices.set(incoming.providerId, incoming);
+    if (incoming.accountId) lastAccountNotices.set(incoming.accountId, incoming);
     waitingForStep.delete(incoming.providerId);
     if (flights.size === 0) return;
     notice = incoming;
@@ -117,15 +120,15 @@ export function answeredSignInPrompt(promptId: string): void {
   emit();
 }
 
-/** The last notice `providerId`'s latest sign-in sent, after it ended too. */
-export function lastSignInNotice(providerId: string): AuthNotice | null {
+/** The last notice `providerId`'s latest sign-in sent, or `accountId`'s own, after it ended too. */
+export function lastSignInNotice(providerId: string, accountId?: string): AuthNotice | null {
   ensure();
-  return lastNotices.get(providerId) ?? null;
+  return (accountId ? lastAccountNotices.get(accountId) : lastNotices.get(providerId)) ?? null;
 }
 
-/** A sign-in of `providerId` starts that is not an add (Sign in again): its old notice is gone. */
-export function forgetSignInNotice(providerId: string): void {
-  lastNotices.delete(providerId);
+/** `accountId`'s own sign-in starts again (Sign in again, a saved reset): its old notice is gone. */
+export function forgetSignInNotice(accountId: string): void {
+  lastAccountNotices.delete(accountId);
 }
 
 export function subscribeSignInFlight(listener: () => void): () => void {
