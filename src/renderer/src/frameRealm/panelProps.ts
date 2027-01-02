@@ -190,9 +190,12 @@ function framePoint(
         .action("point.peekTask", peek)
         .catch((error: unknown) => warn("point.peekTask:", error));
     },
-    showCard: async (cardId) => {
+    showCard: async (cardId, options) => {
       need("showCard");
-      return answer("point.showCard", { cardId });
+      return answer(
+        "point.showCard",
+        options?.also === undefined ? { cardId } : { cardId, also: options.also },
+      );
     },
     aim: async (taskId) => {
       need("aim");

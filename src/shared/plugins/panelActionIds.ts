@@ -37,6 +37,15 @@ export const panelDraftSchema = z
   .max(PANEL_DRAFT_MAX)
   .refine((text) => text.trim().length > 0 && !/[\r\n]/.test(text));
 
+/**
+ * What `point.showCard` carries: the card to bring forward, and the cards to open with it on the same press (`also`),
+ * each by the id the board or the view gave.
+ */
+export const panelShowCardSchema = z.strictObject({
+  cardId: z.string().min(1).max(128),
+  also: z.array(z.string().min(1).max(128)).optional(),
+});
+
 /** A feed reader's rest, independent of task-board pointing. */
 export const PANEL_LINE_PEEK_ACTION = "point.peekLine";
 

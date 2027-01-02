@@ -344,11 +344,18 @@ import SwiftUI
             return true
         case "card":
             guard let id = payload["cardId"].text else { return false }
-            if session.openStack.contains(where: { $0.id == id }) { context.showOnHome = id; return true }
             // INF-1309: a card put aside comes back first, as on the computer. An iPhone's panels are its one list of them.
-            guard !PhoneTab.workInBar, session.canChange,
-                  session.cards.contains(where: { $0.id == id && $0.minimized && !$0.isPast }) else { return false }
-            context.openCard(id, in: session)
+            let restores = !PhoneTab.workInBar && session.canChange
+            let aside = Set(session.cards.filter { $0.minimized && !$0.isPast }.map(\.id))
+            let onStack = session.openStack.contains(where: { $0.id == id })
+            guard onStack || (restores && aside.contains(id)) else { return false }
+            // The cards a panel opens with it on the same press (`also`) come back from aside too, as on the computer.
+            if restores {
+                for other in Set(payload["also"].list.compactMap(\.text)) where other != id && aside.contains(other) {
+                    Task { try? await session.change(.bringBack(card: other), .minimize, [.string(other), .bool(false)]) }
+                }
+            }
+            if onStack { context.showOnHome = id } else { context.openCard(id, in: session) }
             return true
         default:
             return false

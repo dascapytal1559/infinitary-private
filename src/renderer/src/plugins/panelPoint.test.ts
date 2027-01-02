@@ -1,8 +1,9 @@
 import { MERGE_HELD_MARK } from "@shared/cardStanding";
 import type { Card } from "@shared/cards";
+import type { PanelPoint } from "@shared/personal/contracts";
 import type { TaskBoard } from "@shared/tasks";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { shownCard } from "../app/stack";
+import { shownCard, shownEntry } from "../app/stack";
 import { useShellStore } from "../app/store";
 
 /**
@@ -39,7 +40,7 @@ vi.mock("../app/projectFocus", async (importOriginal) => ({
 const opened = vi.fn(async (_value: { taskId: string; cardId?: string }) => {});
 vi.mock("./point/openTask", () => ({ openTask: (value: never) => opened(value) }));
 
-const { panelPoint, panelViewKey, panelViewOf } = await import("./panelPoint");
+const { framePointAction, panelPoint, panelViewKey, panelViewOf } = await import("./panelPoint");
 const { panelPeekBox, taskPeek } = await import("./point/taskPeek");
 const { pluginHost } = await import("./host");
 
@@ -197,13 +198,105 @@ describe("point", () => {
     expect(picked).toHaveBeenLastCalledWith(null);
   });
 
-  it("brings forward only a waiting card the board names, from a click or key", async () => {
+  it("brings forward only a card the board or the view names, from a click or key", async () => {
+    const real = shell().focusCard;
+    onTestFinished(() => useShellStore.setState({ focusCard: real }));
     const focusCard = vi.fn(() => true);
     useShellStore.setState({ focusCard } as never);
     await expect(panelPoint("desk", page(true)).showCard("card-other")).resolves.toBe(false);
     await expect(panelPoint("desk", page(false)).showCard("card-decide")).resolves.toBe(false);
     await expect(panelPoint("desk", page(true)).showCard("card-decide")).resolves.toBe(true);
     expect(focusCard).toHaveBeenCalledTimes(1);
+    await expect(
+      panelPoint("desk", page(true)).showCard("card-decide", { also: [""] }),
+    ).rejects.toThrow("point.showCard:");
+  });
+
+  // Intent: "A panel's point.showCard brings the named open card forward, on the stack or put
+  // aside, whatever its task's state, and a panel can open several cards on one press with the
+  // one it names in front."
+  describe("any open card, and several on one press", () => {
+    const note = (id: string, createdAt: number, extra: Partial<Card> = {}): Card => ({
+      id,
+      taskId: "t-open",
+      author: "crewmate",
+      title: `Title of ${id}`,
+      meta: "crewmate",
+      body: "",
+      actions: [],
+      priority: 0,
+      createdAt,
+      status: "ready",
+      ...extra,
+    });
+    const stub = (cards: Card[], answerMs = 0) => {
+      const minimize = vi.fn(
+        (_id: string, _minimized: boolean) =>
+          new Promise<void>((settle) => setTimeout(settle, answerMs)),
+      );
+      const list = vi.fn(async () => cards.map((card) => ({ ...card, minimized: false })));
+      vi.stubGlobal("window", { infinitary: { cards: { minimize, list } } });
+      onTestFinished(() => {
+        vi.unstubAllGlobals();
+      });
+      shell().applyCards(cards);
+      return minimize;
+    };
+
+    it("brings forward an older note of a task no card waits on, on the stack or put aside", async () => {
+      const minimize = stub([
+        note("older", 1),
+        note("newer", 2),
+        note("aside", 3, { minimized: true }),
+      ]);
+      await expect(panelPoint("desk", page(true)).showCard("older")).resolves.toBe(true);
+      expect(shell().cardFocusTarget).toBe("older");
+      expect(shownEntry(shell())?.id).toBe("older");
+      await expect(panelPoint("desk", page(true)).showCard("aside")).resolves.toBe(true);
+      expect(minimize).toHaveBeenCalledWith("aside", false);
+      await vi.waitFor(() => expect(shownEntry(shell())?.id).toBe("aside"));
+    });
+
+    it("brings back the others put aside on the one press, and the named card ends in front", async () => {
+      const cards = [
+        note("first", 1),
+        note("second", 2, { minimized: true }),
+        note("third", 3, { minimized: true }),
+        note("kept", 4),
+      ];
+      // A slow home: each answer takes 120 ms, past the 80 ms where a press per card went wrong.
+      const minimize = stub(cards, 120);
+      useShellStore.setState({ cardIndex: 1, cardFocusTarget: null });
+      expect(shownEntry(shell())?.id).toBe("kept");
+      const gate = vi.fn(async () => true);
+      const shown = panelPoint("desk", { ...page(true), gate }).showCard("first", {
+        also: ["second", "third", "kept", "gone"],
+      });
+      await expect(shown).resolves.toBe(true);
+      expect(gate).toHaveBeenCalledTimes(1);
+      expect(minimize.mock.calls).toEqual([
+        ["second", false],
+        ["third", false],
+      ]);
+      await vi.waitFor(() => expect(shell().cardFocusTarget).toBe("first"));
+      expect(shownEntry(shell())?.id).toBe("first");
+      expect(
+        shell()
+          .cards.filter((card) => !card.minimized)
+          .map((card) => card.id),
+      ).toEqual(["first", "second", "third", "kept"]);
+    });
+
+    it("hands a frame's also to the same one call", async () => {
+      const showCard = vi.fn(async () => true);
+      const act = framePointAction({ showCard } as unknown as PanelPoint);
+      await act("point.showCard", { cardId: "first", also: ["second"] });
+      await act("point.showCard", { cardId: "first" });
+      expect(showCard.mock.calls).toEqual([
+        ["first", { also: ["second"] }],
+        ["first", undefined],
+      ]);
+    });
   });
 
   it("aims the turn from a card view at a task the board lists, and lets go", async () => {

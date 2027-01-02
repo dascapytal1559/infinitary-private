@@ -260,9 +260,10 @@ export type StackSlice = {
    * Brings a stacked card to the front; false when it is not on the stack.
    * It takes focus once it appears unless the captain began a press since
    * `since`, his presses counted when the pointing began (app/presses.ts):
-   * by default, now.
+   * by default, now. The cards of `along` put aside come back with it in the
+   * same press, and it comes to the front once they are back.
    */
-  focusCard: (cardId: string, since?: number) => boolean;
+  focusCard: (cardId: string, since?: number, along?: readonly string[]) => boolean;
   /** The captain dragged a card's edge; null returns it to the width the host decided. */
   dragCard: (cardId: string, width: number | null) => void;
   /** Holds back, or lets back, the cards the project focus names as it moves (docs/project-focus.md). */
@@ -590,8 +591,16 @@ function asideCards(s: AsideState, held: boolean): Card[] {
   return s.cards.filter((card) => card.minimized && onStage(card) && holds(card) === held);
 }
 
-/** Brings `back` back on the first mate's computer, which saves it for every computer and phone. */
-function bringBackCards(set: ShellSet, get: ShellGet, back: readonly Card[]): void {
+/**
+ * Brings `back` back on the first mate's computer, which saves it for every computer and phone,
+ * then `settled`: at once when the window draws them back, else once the home has.
+ */
+function bringBackCards(
+  set: ShellSet,
+  get: ShellGet,
+  back: readonly Card[],
+  settled?: () => void,
+): void {
   if (back.length === 0) return;
   const ids = new Set(back.map((card) => card.id));
   const brought: Promise<boolean>[] = [];
@@ -599,9 +608,12 @@ function bringBackCards(set: ShellSet, get: ShellGet, back: readonly Card[]): vo
     for (const id of ids) brought.push(bringBack(set, id));
   });
   // Several cards come back at once, so the list view rests on its list again.
-  const rest = () => {
-    if (get().cardView === "list" && stackOf(get()).length >= LIST_LEAST) set({ listOpen: false });
-  };
+  const rest =
+    settled ??
+    (() => {
+      if (get().cardView === "list" && stackOf(get()).length >= LIST_LEAST)
+        set({ listOpen: false });
+    });
   if (get().cards.some((card) => ids.has(card.id) && !card.minimized)) rest();
   else
     void Promise.all(brought)
@@ -974,11 +986,24 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       forgetReadingPlace(pastReadingPlaceId(cardId));
       set((s) => closeHeld(s, (record) => "pastCardId" in record && record.pastCardId === cardId));
     },
-    focusCard: (cardId, since = pressesSoFar()) => {
+    focusCard: (cardId, since = pressesSoFar(), along = []) => {
       // Pointing at any card but the one do not disturb shows ends it, before
       // the project focus's own hold is asked about that card.
       if (shownEntry(get())?.id !== cardId) get().leaveDoNotDisturb();
-      const minimized = get().cards.find((card) => card.id === cardId)?.minimized;
+      const named = get().cards.find((card) => card.id === cardId);
+      const back =
+        named && along.length > 0 && !changesOff(get().thisMac)
+          ? get().cards.filter(
+              (card) => card.minimized && (card.id === cardId || along.includes(card.id)),
+            )
+          : [];
+      if (back.some((card) => card.id !== cardId)) {
+        // They come back together and this one comes forward once they are back, so it ends in front.
+        get().leaveDoNotDisturb();
+        bringBackCards(set, get, back, () => get().focusCard(cardId, since));
+        return true;
+      }
+      const minimized = named?.minimized;
       if (minimized) {
         if (changesOff(get().thisMac)) return false;
         restoreCard(get, set, cardId, () => get().focusCard(cardId, since));
