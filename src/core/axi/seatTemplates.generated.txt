@@ -155,7 +155,7 @@ infinitary-crew-axi spawn goal: description 116 characters
 infinitary-crew-axi spawn short_title: description 156 characters
 infinitary-crew-axi spawn title: description 116 characters
 infinitary-crew-axi spawn user_words: description 272 characters
-infinitary-crew-axi steer gist: description 131 characters
+infinitary-crew-axi steer gist: description 118 characters
 infinitary-forge-axi read fields: description 408 characters
 infinitary-forge-axi read path: description 92 characters
 infinitary-forge-axi write allowance: description 476 characters

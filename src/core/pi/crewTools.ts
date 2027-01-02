@@ -956,7 +956,7 @@ export function createCrewTools(delegate: CrewDelegate) {
         Type.String({
           // i18n-exempt: tool text served only to a model
           description:
-            "With ask_id, roughly what the captain said in a few words: their own words in quotes when short and plain, else a short paraphrase.",
+            "Roughly what the captain said in a few words: their own words in quotes when short and plain, else a short paraphrase.",
         }),
       ),
       // Its default and guidance-only behavior are in the tool description.
