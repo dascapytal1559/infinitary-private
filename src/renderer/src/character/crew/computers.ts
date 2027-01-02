@@ -85,6 +85,12 @@ export const CLUSTER_LAYOUT = {
   glyphPx: 13,
   /** A cluster's name sits this far under its edge, px. */
   labelPx: 20,
+  /**
+   * The first mate's computer's name sits this far under the first mate's
+   * middle, px: just past its body, 0.27 of its 300 px at the largest its
+   * expressions draw it, as another computer's name sits under its picture.
+   */
+  homeNamePx: 100,
   /** Room for that name between stacked clusters, on top of the gap, px. */
   stackPx: 22,
   /** Clear air the scene keeps from the room's sides, px... */
@@ -1060,10 +1066,12 @@ export class ComputerOrbits extends CrewOrbit {
     const out: ComputerCluster[] = [];
     if (home) {
       const radius = formationRadius(super.present().length);
-      // By computer and project the first mate's computer's name, where it
-      // shows, sits under its whole ring of projects.
-      const ring = this.split && this.path ? this.path.down.x * RING_REACH.y : 0;
-      const labelY = Math.max(224, ring + this.ringWidest() + CLUSTER_LAYOUT.labelPx);
+      // The first mate's computer's name, where it shows, sits under the
+      // first mate (the captain: "name goes to below center icon, like zm4
+      // is"); By project the middle project's name sits under its formation.
+      const labelY = this.byProject
+        ? Math.max(224, this.ringWidest() + CLUSTER_LAYOUT.labelPx)
+        : CLUSTER_LAYOUT.homeNamePx;
       out.push({ ...home, x: 0, y: 0, labelY, radius, near: 0.5, light: 1 });
     }
     for (const peer of peers) {

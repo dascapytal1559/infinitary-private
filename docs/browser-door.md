@@ -516,7 +516,7 @@ A message with many pictures or long files leaves the page in parts, packed by t
 
 ## Watched pages and calls
 
-The page keeps two rules of a window over a connection with the desktop program's own code:
+The page keeps three rules of a window over a connection with the desktop program's own code:
 
 - **A task's browser.**
   Its pictures come to the window that watches it,
@@ -531,6 +531,10 @@ The page keeps two rules of a window over a connection with the desktop program'
   which gives the microphone back and says The call dropped (`CallsOverLink`,
   `src/main/callsHere.ts`;
   `tests/e2e/browser-door-call.spec.ts`).
+- **The first mate's computer's name.**
+  The page reads it again on each change of that computer's list of devices,
+  so every place the window names the computer follows a rename there before the next welcome (`HomeRenamed`,
+  `src/main/view/homeRenamed.ts`).
 
 ## Frames
 

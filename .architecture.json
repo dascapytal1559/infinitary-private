@@ -458,7 +458,7 @@
     {
       "from": "browser page",
       "to": "main",
-      "why": "keeps a window's watched pages and calls over its connection by the same code"
+      "why": "keeps a window's watched pages, its calls and the first mate's computer's name over its connection by the same code"
     },
     {
       "from": "browser page",

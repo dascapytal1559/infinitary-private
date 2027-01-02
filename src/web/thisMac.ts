@@ -50,6 +50,8 @@ export type BrowserStanding = {
   behind: boolean;
   /** The sign-in there whose return is pasted in Settings, since a page cannot listen for it. */
   signIn: string | null;
+  /** The first mate's computer's name after a rename there, until the next welcome (`HomeRenamed`). */
+  renamed?: string | null;
 };
 
 /** The first mate's computer as the browser's window reads it, as `viewBackend.ts` says it on a computer. */
@@ -61,7 +63,7 @@ export function browserThisMac(at: BrowserStanding): ViewMac {
   const said: ViewMac = {
     role: "view",
     deviceId: at.browserId,
-    name: welcome?.name ?? at.hostname,
+    name: at.renamed ?? welcome?.name ?? at.hostname,
     address: at.host,
     joinedAt: 0,
     contact: at.contact,
