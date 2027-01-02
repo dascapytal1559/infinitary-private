@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-phone-interrupt-stays-when-you-speak-again",
+      "kind": "fix",
+      "title": "Interrupt on the first mate's line on iPhone and iPad",
+      "body": "When you speak again during a call while your first mate still works, the cross that interrupts it now stays above the message box on iPhone and iPad.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

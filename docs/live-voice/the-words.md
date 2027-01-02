@@ -76,6 +76,14 @@ above their message box and in their Conversation (`PhoneCallTurns.swift` and `P
 - The voice's words follow the phone's own playback, so they stop where the phone's sound was cut (`PhoneCallPlayback` in each app).
   Android reports what its audio track has played, not what a Bluetooth speaker has sounded, so words there can lead the sound by the speaker's own delay.
 - While the first mate writes, a phone's line stays at Working until the answer is recorded, since the phones hear no words of an answer so far.
+- On an iPhone or iPad,
+  the newest exchange's line also says Working… with the cross that interrupts (`PhoneMateMark`) whenever the first mate works and the exchange has nothing else to say,
+  so the cross stays when the person speaks again before the last request is answered,
+  and Working… can stand under words that are not yet a request.
+  The desktop app leaves that line empty until the exchange has a request,
+  since ⌃C and command search interrupt there (`docs/composer.md`,
+  "Interrupting your first mate"),
+  and a phone may have no keyboard.
 - A first mate's computer that sends no turns keeps the phone's captions: one exchange from its `words` pushes, which goes with the call.
 
 `scripts/generate-phone-call-turns.ts` runs the first mate's computer's turn rule and the window's drawing over every order of up to three steps of a call,

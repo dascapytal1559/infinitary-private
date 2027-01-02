@@ -360,7 +360,8 @@ struct MessageComposer: View {
             case .answer(let text): return .words(text, arriving: false)
             case .said(let text, let arriving): return .words(text, arriving: arriving)
             case .working: return .working
-            case nil: return live.captions && busy ? .working : nil
+            // Words said again before an answer: the newest exchange keeps the cross (docs/live-voice/the-words.md).
+            case nil: return busy ? .working : nil
             }
         }
         if busy { return .working }

@@ -78,6 +78,7 @@ extension PhoneJourney {
         try await callFromKeys()
         try await callFromAnEmptyHome()
         try await callInArabicAtTwiceTheTextSize()
+        try await callInterruptsWhileSpeakingAgain()
         try await callHeldWhileLocked()
         try await callBeforeHold()
         try await callWithoutTheMicrophone()
@@ -589,6 +590,39 @@ extension PhoneJourney {
         callPicture("call-turn-arabic-large-settled")
         try await callReads("The voice is closed") { $0.opened == 10 && $0.closed == 10 }
         try await relaunch(englishPhone)
+    }
+
+    /// Words said after a pause, while the first mate still works on the last request, open an exchange with nothing of the
+    /// first mate's in it yet, and only the newest exchange carries the button: it says Working… and its cross interrupts
+    /// (docs/live-voice/the-words.md, "On the phones").
+    /// Data: the test home's mock first mate, which never answers these words the first time (`hangsOnce`).
+    private func callInterruptsWhileSpeakingAgain() async throws {
+        let asked = "What is left on the release branch?", again = "And one more thing"
+        tapOnPhone(callStart)
+        callIsOn()
+        try await callWrites(asked, item: "turn-1", settled: true)
+        _ = try await home("call-ask", body: asked)
+        callYou("Said on a call, \(asked)", exactly: true)
+        let interrupt = app.buttons["interrupt-first-mate"]
+        XCTAssertTrue(interrupt.waitForPresence(timeout: 15), "A spoken request's turn offers Interrupt: \(app.debugDescription)")
+        // The pause ends the exchange; its request is still open.
+        let open = try await readPhoneUntil(20, interval: 1, read: { try await self.home("call-state", method: "GET")["turnOpen"] as? Bool }, until: { $0 == false })
+        XCTAssertEqual(open, false, "The request's exchange still takes words")
+        try await callWrites(again, item: "turn-2", settled: true)
+        callYou("Said on a call, \(again)", exactly: true)
+        callPicture("call-speaking-again")
+        callLine("Working")
+        XCTAssertTrue(interrupt.waitForPresence(timeout: 10), "The newest exchange offers Interrupt: \(app.debugDescription)")
+        // The mark turns, so the tap waits on the words beside it instead.
+        waitForSteadyTarget(app.descendants(matching: .any).matching(identifier: "last-turn-reply").firstMatch)
+        tapOnPhone(interrupt, orbiting: true)
+        XCTAssertTrue(app.buttons["try-again"].waitForPresence(timeout: 15), "The interrupted request offers Try again: \(app.debugDescription)")
+        XCTAssertTrue(interrupt.waitForAbsence(timeout: 10), "The button leaves with its turn")
+        callIsOn()
+        callYou("Said on a call, \(again)", exactly: true)
+        picture("call-interrupted")
+        tapOnPhone(app.buttons["call-end"])
+        callIsOver()
     }
 
     /// A home that offers calls but not Hold keeps the ordinary row and chip, even with a capable voice.
