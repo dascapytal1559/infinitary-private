@@ -104,6 +104,7 @@
     "src/main/callsHere.ts",
     "src/main/attendance.ts",
     "src/main/view/browserWatches.ts",
+    "src/main/view/homeRenamed.ts",
     // How a request past half a frame goes in parts, which the browser door's page packs too.
     "src/core/connection/stagedText.ts",
     // Which plain http links a card may open, which the browser door's page asks too.

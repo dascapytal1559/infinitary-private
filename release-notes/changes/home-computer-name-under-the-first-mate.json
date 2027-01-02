@@ -1,0 +1,25 @@
+{
+  "entries": [
+    {
+      "id": "fork-home-computer-name-under-the-first-mate",
+      "kind": "fix",
+      "area": "fork",
+      "title": "Computer wings with project suns",
+      "body": "In a window on another computer, the first mate's computer's name now stands just under the first mate, as each other computer's name stands under its picture, instead of under the whole ring where the message box could cover it.",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    },
+    {
+      "id": "fork-window-names-a-renamed-first-mates-computer",
+      "kind": "fix",
+      "area": "fork",
+      "title": "A window names a renamed first mate's computer at once",
+      "body": "A window on another computer or in a browser shows a new name you give the first mate's computer at once, instead of its old name until it next connects.",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

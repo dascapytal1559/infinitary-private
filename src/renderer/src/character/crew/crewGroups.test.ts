@@ -1404,19 +1404,28 @@ describe("the stage grouped by computer and then project", () => {
 
   // Review of INF-678's build: the captain asked to drop the This computer
   // name only, so a window on another computer keeps naming the first mate's
-  // computer, under its ring while a wing shows, as before the change.
-  it("names the first mate's computer in a window on another computer, and not as This computer", () => {
+  // computer. It stands under the first mate, as another computer's name
+  // stands under its picture (the captain: "name goes to below center icon,
+  // like zm4 is"), never under the ring, where the message box covered it.
+  it("names the first mate's computer under the first mate in a window on another computer, and not as This computer", () => {
     const names = (model: ComputerOrbits) => {
       model.update(0, true);
       return model.labeled().map((c) => c.name);
     };
+    const home = (model: ComputerOrbits) => {
+      const cluster = model.labeled().find((c) => c.id === HOME_COMPUTER);
+      return cluster && { x: cluster.x, labelY: cluster.labelY, centered: cluster.centered };
+    };
+    const underFirstMate = { x: 0, labelY: CLUSTER_LAYOUT.homeNamePx, centered: undefined };
     const here = stage(["web-home", "web-studio"], null, byComputerProject());
     expect(names(here)).not.toContain("This computer");
     const view = stage(["web-home", "web-studio"], null, byComputerProject());
     view.configure([device("studio"), device("away-mac", { inReach: false })], "Office Mac");
     expect(names(view)).toContain("Office Mac");
+    expect(home(view), "By computer and project").toEqual(underFirstMate);
     view.setGrouping(null);
     expect(names(view)).toEqual(["Office Mac", "Computer studio"]);
+    expect(home(view), "By computer").toEqual(underFirstMate);
   });
 
   // Review of INF-678's build: a page holds five seats on the ring and five

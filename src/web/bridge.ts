@@ -17,6 +17,7 @@ import { desktopConventions, IN_BROWSER_ATTRIBUTE, PLATFORM_ATTRIBUTE } from "@s
 import { WINDOW_ASK_LIVE } from "@shared/windowAsks";
 import { CallsOverLink } from "../main/callsHere";
 import { BrowserWatches, isBrowserWatchChannel } from "../main/view/browserWatches";
+import { HomeRenamed } from "../main/view/homeRenamed";
 import { createApi } from "../preload/api";
 import { showBlockedPage } from "./blockedPage";
 import { forgetKey, keepKey, keptKey, newKeys, publicKeyText } from "./browserKey";
@@ -173,7 +174,13 @@ async function start(): Promise<void> {
       linkBack,
       behind,
       signIn: pages.waiting(),
+      renamed: renamed.name(),
     });
+  const renamed = new HomeRenamed(
+    () => link.invoke("inf:devices:own-name", []),
+    () => thisMac().name,
+    () => push("inf:devices:this-mac", thisMac()),
+  );
   const blocked = (url: string) => void showBlockedPage(url);
   const pages = new HomePages({
     blocked,
@@ -198,6 +205,7 @@ async function start(): Promise<void> {
       if (channel === "inf:browser:frame") return watches.show(payload);
       if (channel === "inf:call:live") return calls.heard(payload);
       if (channel === "inf:call:now") calls.heardNow(payload);
+      if (channel === "inf:devices") renamed.listChanged();
       if (channel !== WINDOW_ASK_LIVE) {
         if (!replayedPointing(channel, payload, replayed)) push(channel, payload);
         return;
@@ -222,6 +230,7 @@ async function start(): Promise<void> {
         Object.assign(globalThis, { [BROWSER_FRAME_BASE_GLOBAL]: base });
         heardAt = Date.now();
         welcomes++;
+        renamed.welcomed();
         if (said.catchUp === "reload") {
           caughtUp++;
           pages.startOver();

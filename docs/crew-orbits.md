@@ -175,6 +175,14 @@ a still stage takes a room that changed with its next change.
 With one other computer seated on the page, its cluster stands where the room is shared evenly: the gap between its formation and the home formation is as wide as the room beyond each, past the scene's 24 px of clear air, and never narrower than its usual seat, and the scene keeps the middle of the two at the room's middle instead of the first mate (`ComputerOrbits.spread`, `OrbitFrame.scene.middle`; the captain on INF-747: "two computer orbits spread out on both sides to make max use of the stage").
 The iPhone, iPad and Android scenes keep the first mate in the middle and the usual seat.
 A computer's name stands in its cluster's middle under a small wireframe computer, 44 by 23 px, drawn in the name's quiet color with a dot of accent light (`ComputerPicture`), so its crew orbit something (the captain on INF-678: "It just feels odd that it circles nothing"); both follow the seat at every scene scale, and an away computer's picture dims.
+In a window on another computer,
+the first mate's computer's name stands 100 px under the first mate's middle,
+just past its body,
+By computer and By computer and project (`CLUSTER_LAYOUT.homeNamePx`;
+the captain:
+"name goes to below center icon,
+like zm4 is");
+By project the middle project's name stands under the first mate's formation.
 The iPhone, iPad and Android scenes keep each name under its cluster, the first mate's computer's name and half-size orbits: the captain chose to keep the picture, the centred name and the wider small orbits on the desktop only, in every grouping.
 A project's group shows its sun in its middle instead, and its name 20 px under its edge ("Project suns" below).
 
@@ -388,7 +396,14 @@ By computer and project (the captain's Design C on INF-675: computer wings with 
   stacked within a side.
   The ring round the first mate keeps each side the room its widest wing takes (`SeatRoom.aside`), so the whole scene still fits the room.
   With one other computer's wing, the ring keeps half that room on each side, so the ring and the wing together fill the room, their middle at its middle ("Seats" above).
-  A wing of two or more groups draws its ring's line (`computerRings`), and the computer's picture and name stand in its middle, `wing:` and the computer's id; a wing of one project group seats it in the middle, where its sun stands, so the name goes 20 px under its reach; in a window on another computer, the first mate's computer's name stands under its ring while any wing shows.
+  A wing of two or more groups draws its ring's line (`computerRings`),
+  and the computer's picture and name stand in its middle,
+  `wing:` and the computer's id;
+  a wing of one project group seats it in the middle,
+  where its sun stands,
+  so the name goes 20 px under its reach;
+  in a window on another computer,
+  the first mate's computer's name stands under the first mate while any wing shows ("Multiple work computers").
 - Inside a wing,
   two or more projects of one group with crew on that computer share a ring of their own,
   as they do By project ("Project groups"),

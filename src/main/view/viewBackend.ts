@@ -101,6 +101,7 @@ import { crewTranscriptArgsFor } from "./crewTranscriptHeld";
 import { HeardCards } from "./heardCards";
 import { HomePages } from "./homePages";
 import { HomePictures } from "./homePictures";
+import { HomeRenamed } from "./homeRenamed";
 import { signInRequestForHome } from "./legacySignInChannels";
 import { MacApprover } from "./macApprover";
 import { namedHere, namedHereError } from "./namedHere";
@@ -411,6 +412,12 @@ export class ViewBackend {
   private readonly follows: AppFollowsHome;
   /** The version the first mate's computer last said it runs, kept while it is out of reach. */
   private homeSaid: string | null = null;
+  /** The first mate's computer's name after a rename there, until the next welcome. */
+  private readonly renamed = new HomeRenamed(
+    () => this.link.invoke("inf:devices:own-name", []),
+    () => this.homeName(),
+    () => this.changed(),
+  );
   /** The window shows another first mate (`ViewBackendOptions.background`). */
   private background: boolean;
   private readonly waits: FollowedWaits | undefined;
@@ -576,6 +583,7 @@ export class ViewBackend {
       // (docs/windows.md, "Joining another computer"). Every welcome tells all
       // of it again, so one that cannot be kept is kept at the next.
       onWelcome: (said) => {
+        this.renamed.welcomed();
         try {
           this.joined.heard({
             ...(said.routes ? { routes: said.routes } : {}),
@@ -811,14 +819,16 @@ export class ViewBackend {
   }
 
   /**
-   * The other Mac's name: as it says it, as it was saved when this Mac
-   * joined, as its welcome told this computer's work, or its address. A
+   * The other Mac's name: as it answered after a rename there, as it says it,
+   * as it was saved when this Mac joined, as its welcome told this
+   * computer's work, or its address. A
    * window refused for Can control is never welcomed, so it learns the name
    * only from its work, once that work was let in (docs/view.md, "A computer
    * that cannot control").
    */
   private homeName(): string {
     return (
+      this.renamed.name() ??
       this.link.state().name ??
       this.joined.read()?.name ??
       this.record.name ??
@@ -1354,6 +1364,7 @@ export class ViewBackend {
       ? { inReach: row.inReach === true, ...(parsed.success ? { workSetup: parsed.data } : {}) }
       : null;
     this.changed();
+    this.renamed.listChanged();
   }
 
   /** A first mate there that is known, from its welcome, not to have such an addition. */

@@ -1128,6 +1128,9 @@ The person can give any device on the list, and this computer, a name of their o
 - **Where it shows.**
   A device's view carries the chosen name as `name` and its own name as `ownName`, only while the two differ, so every place that names a device names it by the chosen one: Settings -> Devices, the feed, cards, the first mate's computers, Runs on and the files command.
   This computer's chosen name is read on each use, so its welcome and every place that names it follow a rename without a restart.
+  A window on another computer or in a browser reads it again with `inf:devices:own-name` on each change of the list,
+  so every place there that names this computer follows a rename before the next welcome (`HomeRenamed`,
+  `src/main/view/homeRenamed.ts`).
 - **Both names select it.**
   Runs on (`resolveWorkComputer`), the first mate's window lookups and the files command (`docs/files.md`) take the chosen name or the device's own, in any case (`deviceNamed`).
   In the files command and a crewmate's list of the captain's computers, the second word for another user on this Mac is that user, never this Mac's name, which selects the home there (`ownPlaceWord`); its sign-in words name it by the chosen name too (`signInPlace`).
