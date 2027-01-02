@@ -178,8 +178,15 @@ export type RemoteDecision = {
   signature: string;
 };
 
-/** The nonce a remote decision over this request signs, or null where no device may sign one. */
-export type ChallengeNonce = (request: string, digest: string, expires: number) => string | null;
+/**
+ * The nonce a remote decision over this request signs, with the expiry its
+ * challenge keeps, or null where no device may sign one.
+ */
+export type ChallengeNonce = (
+  request: string,
+  digest: string,
+  expires: number,
+) => { nonce: string; expires: number } | null;
 
 export type DecisionFields = {
   home: string;

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { Card } from "@shared/cards";
 import { SECRET_BRING_CARD_WORDS, secretBringRows } from "@shared/secretBring";
 import { SECRET_DEVICE_WORDS } from "@shared/secrets";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { asAView } from "../askedFromAView";
@@ -13,6 +13,7 @@ import { decisionMessage } from "./approvals";
 import { type SecretBringEnded, type SecretBringRequest, SecretBrings } from "./bring";
 import { SECRET_BRING_WORDS } from "./commandWords";
 import { ProtectedSecrets } from "./protected";
+import { SECRET_REQUEST_LIFETIME_MS } from "./requests";
 import { SecretsSettings } from "./settings";
 
 // Intent: INF-7282's approved plan, part 2 (option B, the captain's choice:
@@ -184,6 +185,35 @@ describe("a bring that hands a kept key to its program, approved where it is pre
         (await h.settings.view()).history.filter((one) => one.secrets.includes("unlock")),
       ).toMatchObject([{ approval: "remote", device: DEVICE, state: "completed" }]);
       expect((await h.settings.approvals(DEVICE)).brings).toEqual([]);
+    },
+  );
+
+  it(
+    "takes a signed Bring pressed more than a request lifetime after its card went up",
+    BUDGET,
+    async () => {
+      // Before the owners start, so each reads the clock the test moves.
+      vi.useFakeTimers({ toFake: ["Date"] });
+      try {
+        const h = home();
+        await h.enroll();
+        const { pass, ran } = await h.keyBring();
+        // A bring waits for the captain however long; its challenge is fresh when the phone reads it.
+        vi.setSystemTime(Date.now() + 2 * SECRET_REQUEST_LIFETIME_MS);
+        await h.settings.approvals(DEVICE);
+        // A later read inside that lifetime gets the same challenge, with the expiry it keeps.
+        vi.setSystemTime(Date.now() + SECRET_REQUEST_LIFETIME_MS / 5);
+        const decision = await h.signed();
+        expect(
+          await asAView(() => h.brings.bringInto({ pass, picked: ["s1"], decision }), {
+            view: "paired-phone",
+          }),
+        ).toEqual({ brought: true });
+        expect(ran()).toBe(true);
+        expect(h.heard).toMatchObject([{ state: "kept", secrets: [{ name: "login" }] }]);
+      } finally {
+        vi.useRealTimers();
+      }
     },
   );
 

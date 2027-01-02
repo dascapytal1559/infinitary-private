@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-a-brings-card-waits-for-an-answer",
+      "kind": "fix",
+      "title": "A bring's card waits for an answer",
+      "body": "The Secrets card a crewmate raises to bring secrets in from another tool now stays until you answer it, instead of closing after five minutes.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

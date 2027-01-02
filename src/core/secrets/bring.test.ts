@@ -53,6 +53,7 @@ async function fixture(
     file?: string;
     lifetimeMs?: number;
     confirm?: () => Promise<boolean>;
+    taskOpen?: (task: string) => boolean;
   } = {},
 ) {
   const dir = scratchDir("secret-brings-");
@@ -83,7 +84,7 @@ async function fixture(
       brought: (task, ended) => {
         heard.push({ task, ended });
       },
-      taskOpen: () => true,
+      taskOpen: options.taskOpen ?? (() => true),
       taskTitle: () => "Deploy the staging site",
       ...(options.file ? { file: options.file } : {}),
       ...(options.lifetimeMs ? { lifetimeMs: options.lifetimeMs } : {}),
@@ -472,39 +473,91 @@ describe("bringing secrets from another tool", () => {
     ).toEqual({ bring: "av", state: "unavailable", help: SECRET_BRING_WORDS.notOffered });
   });
 
-  it("ends on Don't bring, on cancel and at expiry, and after a restart", BUDGET, async () => {
-    const file = join(scratchDir("secret-brings-book-"), "secret-brings.json");
-    const f = await fixture({ file, lifetimeMs: 60_000 });
+  it(
+    "waits until Don't bring, a cancel or its task's close, lets a held read go after a lifetime, and ends after a restart",
+    BUDGET,
+    async () => {
+      const file = join(scratchDir("secret-brings-book-"), "secret-brings.json");
+      const f = await fixture({ file, lifetimeMs: 60_000 });
+      const av = tool(f.project, "av", `printf 'A=${MARKER}\\0'`);
+      const ask = (id: string) =>
+        f.command.bring(bring({ run: [av] }, { secrets: [{ name: "A" }] }, id));
+
+      await ask("dont");
+      await f.press("Don't bring");
+      expect(f.heard.at(-1)?.ended).toEqual({ bring: "dont", state: "not-brought" });
+
+      await ask("cancelled");
+      const heard = f.heard.length;
+      expect(f.command.cancelBring("cancelled")).toBe(true);
+      expect(f.command.bringStatus("cancelled")).toMatchObject({ state: "withdrawn" });
+      // The canceller hears its own answer; the inbox gets nothing more.
+      expect(f.heard).toHaveLength(heard);
+
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      await ask("waits");
+      const withdrawn = f.withdrawn.length;
+      vi.advanceTimersByTime(60_001);
+      // A bring waits for the captain however long, as a task's use does.
+      expect(f.command.bringStatus("waits")).toEqual({ bring: "waits", state: "waiting" });
+      expect(f.withdrawn).toHaveLength(withdrawn);
+      const told = f.heard.length;
+      f.brings.taskClosed("task-a");
+      expect(f.command.bringStatus("waits")).toEqual({
+        bring: "waits",
+        state: "withdrawn",
+        why: SECRET_BRING_WORDS.closed,
+      });
+      expect(f.withdrawn).toHaveLength(withdrawn + 1);
+      // The closed task takes no more turns, so its inbox gets nothing.
+      expect(f.heard).toHaveLength(told);
+
+      // The values a read holds for the captain's picks go after one lifetime.
+      const env = join(f.project, ".env");
+      writeFileSync(env, `API_KEY=${MARKER}\n`);
+      await f.command.bring({
+        id: "held",
+        reason: "Keep the project's .env keys in Secrets",
+        from: { tool: ".env file", source: { file: env }, reads: "lines" },
+      });
+      await f.press("Read it");
+      vi.advanceTimersByTime(60_001);
+      expect(f.heard.at(-1)?.ended).toEqual({ bring: "held", state: "expired" });
+      vi.useRealTimers();
+
+      await ask("restart");
+      const { pass } = f.offer();
+      expect(readFileSync(file, "utf8")).not.toContain(MARKER);
+      const after = f.make();
+      after.resume();
+      expect(f.heard.at(-1)?.ended).toEqual({ bring: "restart", state: "expired" });
+      // The pass from before the restart is spent with its process.
+      expect(await after.bringInto({ pass, picked: [] })).toMatchObject({ brought: false });
+      expect(await f.owner.metadata()).toEqual([]);
+    },
+  );
+
+  it("never raises its card again for a task that closed during a press", BUDGET, async () => {
+    let open = true;
+    const f = await fixture({ taskOpen: () => open });
     const av = tool(f.project, "av", `printf 'A=${MARKER}\\0'`);
-    const ask = (id: string) =>
-      f.command.bring(bring({ run: [av] }, { secrets: [{ name: "A" }] }, id));
-
-    await ask("dont");
-    await f.press("Don't bring");
-    expect(f.heard.at(-1)?.ended).toEqual({ bring: "dont", state: "not-brought" });
-
-    await ask("cancelled");
-    const heard = f.heard.length;
-    expect(f.command.cancelBring("cancelled")).toBe(true);
-    expect(f.command.bringStatus("cancelled")).toMatchObject({ state: "withdrawn" });
-    // The canceller hears its own answer; the inbox gets nothing more.
-    expect(f.heard).toHaveLength(heard);
-
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    await ask("expires");
-    vi.advanceTimersByTime(60_001);
-    expect(f.heard.at(-1)?.ended).toEqual({ bring: "expires", state: "expired" });
-    vi.useRealTimers();
-
-    await ask("restart");
-    const { pass } = f.offer();
-    expect(readFileSync(file, "utf8")).not.toContain(MARKER);
-    const after = f.make();
-    after.resume();
-    expect(f.heard.at(-1)?.ended).toEqual({ bring: "restart", state: "expired" });
-    // The pass from before the restart is spent with its process.
-    expect(await after.bringInto({ pass, picked: [] })).toMatchObject({ brought: false });
-    expect(await f.owner.metadata()).toEqual([]);
+    await f.command.bring(bring({ run: [av] }, { secrets: [{ name: "A" }] }));
+    const { pass, rows } = f.offer();
+    const raised = f.cards.length;
+    // The task closes while the press records its run, and the record fails.
+    vi.spyOn(f.owner, "journalBring").mockImplementationOnce(async () => {
+      open = false;
+      throw new Error("The journal is not reachable.");
+    });
+    expect(await f.brings.bringInto({ pass, picked: [rows[0]?.id ?? ""] })).toMatchObject({
+      brought: false,
+    });
+    expect(f.cards).toHaveLength(raised);
+    expect(f.command.bringStatus("av")).toEqual({
+      bring: "av",
+      state: "withdrawn",
+      why: SECRET_BRING_WORDS.closed,
+    });
   });
 });
 
