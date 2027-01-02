@@ -25,6 +25,7 @@ import { INTEGRATIONS_WORDS } from "../../src/shared/integrations";
 import { CLAUDE_PROVIDER_ID } from "../../src/shared/providers";
 import type { AccountSpend } from "../../src/shared/quota";
 import { type DeviceSignIns, signInPlace } from "../../src/shared/signIns";
+import { loadClock } from "../helpers/budgets";
 import { signInsGitSends } from "../helpers/gitUpstream";
 import { scratchDir } from "../helpers/scratchDirs";
 import type { ScriptedCall } from "../helpers/scriptedCalls";
@@ -61,6 +62,7 @@ import {
   COMPUTER_ENTERPRISE,
   claudeUsage,
   closeHomeAndComputer,
+  computersNow,
   homeAndComputer,
   openIntelligence,
   PLACE,
@@ -179,6 +181,24 @@ async function ask(page: Page, action: string, value: unknown) {
   await input.press("Enter");
 }
 
+/** One call the computer made to Claude's client: when it started and, once it answered, when and how. */
+type ClientCall = { args: string; started: number; ended?: number; code?: number | null };
+
+/** `run`, writing each call it answers into `calls`. */
+function timed(
+  calls: ClientCall[],
+  run: NonNullable<ClaudeAuthBackendOptions["run"]>,
+): NonNullable<ClaudeAuthBackendOptions["run"]> {
+  return async (args, folder, options) => {
+    const call: ClientCall = { args: args.join(" "), started: Math.round(performance.now()) };
+    calls.push(call);
+    const ran = await run(args, folder, options);
+    call.ended = Math.round(performance.now());
+    call.code = ran.code;
+    return ran;
+  };
+}
+
 /**
  * Claude's client on the computer, as a script that prints what Claude Code
  * 2.1.288 prints with no terminal and waits for the code on stdin. Its store
@@ -189,6 +209,7 @@ async function ask(page: Page, action: string, value: unknown) {
  */
 function scriptedClaude(terminalSignedIn = false, organization?: string) {
   const seen = { browser: [] as unknown[], pasted: [] as unknown[], logouts: [] as string[] };
+  const calls: ClientCall[] = [];
   // Nested, so each account's own folder beside it stays in this scratch folder.
   const terminal = join(scratchDir("infinitary-e2e-computer-claude-"), "terminal");
   mkdirSync(terminal, { mode: 0o700 });
@@ -209,7 +230,7 @@ function scriptedClaude(terminalSignedIn = false, organization?: string) {
   const options: ClaudeAuthBackendOptions = {
     available: () => true,
     configDir: () => terminal,
-    run: async (args, folder, run) => {
+    run: timed(calls, async (args, folder, run) => {
       if (args[0] === "auth" && args[1] === "login") {
         seen.browser.push(run?.env?.BROWSER);
         run?.onStdout?.(`If the browser didn't open, visit: ${CLAUDE_CODE_PAGE}\n`);
@@ -227,11 +248,12 @@ function scriptedClaude(terminalSignedIn = false, organization?: string) {
         return { code: 0, stdout: "", stderr: "" };
       }
       return { code: 0, stdout: JSON.stringify({ loggedIn: signedIn.has(folder) }), stderr: "" };
-    },
+    }),
   };
   return {
     options,
     seen,
+    calls,
     /** Whether the terminal's own login is still signed in. */
     terminalSignedIn: () => signedIn.has(terminal),
     /** How many accounts' own folders hold a login now. */
@@ -242,16 +264,63 @@ function scriptedClaude(terminalSignedIn = false, organization?: string) {
   };
 }
 
-/** Claude's row there, signed in with the code its link shows pasted back. */
-async function signInClaudeThere(page: Page, deviceId: string) {
+/**
+ * Claude's row there, signed in with the code its link shows pasted back.
+ * A row that does not come keeps the sign-in's state with the failure
+ * (`keepSignInState`), before the test's end stops the computer.
+ */
+async function signInClaudeThere(
+  page: Page,
+  deviceId: string,
+  claude: ReturnType<typeof scriptedClaude>,
+) {
   const group = page.locator(`[data-device-sign-ins="${deviceId}"]`);
   await group.locator('[data-connect-provider="anthropic-claude"]').click();
   const aside = group.locator('[data-sign-in-step="anthropic-claude"]');
   await aside.getByLabel(`The code for ${PLACE.who}`).fill(CLAUDE_CODE);
   await aside.getByRole("button", { name: `Send to ${PLACE.who}`, exact: true }).click();
+  const sent = { wall: performance.now(), load: loadClock?.now() };
   const row = group.locator('[data-account-row]:has-text("Claude")');
-  await expect(row).toHaveCount(1);
+  try {
+    await expect(row).toHaveCount(1);
+  } catch (error) {
+    await keepSignInState(page, deviceId, claude, sent);
+    throw error;
+  }
   return row;
+}
+
+/**
+ * Attaches where a Claude sign-in there stands: how long since its code was
+ * sent, on the wall clock and on the load clock the wait ran on; what the home
+ * says of that computer's sign-ins; that computer's contact and log; and each
+ * call it made to Claude's client.
+ */
+async function keepSignInState(
+  page: Page,
+  deviceId: string,
+  claude: ReturnType<typeof scriptedClaude>,
+  sent: { wall: number; load: number | undefined },
+): Promise<void> {
+  const since = {
+    wallMs: Math.round(performance.now() - sent.wall),
+    loadMs: loadClock && sent.load !== undefined ? Math.round(loadClock.now() - sent.load) : null,
+  };
+  const home = await page
+    .evaluate(() => window.infinitary.devices.signIns())
+    .then((devices) => devices.find((device) => device.deviceId === deviceId) ?? null)
+    .catch((failed: unknown) => String(failed));
+  const state = {
+    sentAt: Math.round(sent.wall),
+    since,
+    home,
+    computer: computersNow(),
+    client: { calls: claude.calls, seen: claude.seen },
+  };
+  await test.info().attach("claude-sign-in-there", {
+    contentType: "application/json",
+    body: JSON.stringify(state, null, 2),
+  });
 }
 
 let github: GitHubStub | undefined;
@@ -454,7 +523,7 @@ test("a computer's Claude row says why its allowance is not read there when macO
     keychain: saved.keychain,
   });
   await openIntelligence(page, deviceId);
-  const claudeRow = await signInClaudeThere(page, deviceId);
+  const claudeRow = await signInClaudeThere(page, deviceId, claude);
 
   // Never "reading" with no end: the row says why, and offers no Retry that
   // would have to ask on a screen nobody may be at: its one button is its menu.
@@ -491,7 +560,7 @@ test("a computer already signed in to Claude signs a new account in with a code 
     keychain: saved.keychain,
   });
   await openIntelligence(page, deviceId);
-  const claudeRow = await signInClaudeThere(page, deviceId);
+  const claudeRow = await signInClaudeThere(page, deviceId, claude);
   await expect(claudeRow).toContainText(m.settingsSubscriptionsClaudeOwnLogin());
   await page.keyboard.press("Escape");
   await expect(
@@ -591,7 +660,7 @@ test("a computer's own Claude account keeps going on credits, turned on by keys 
     keychain: saved.keychain,
   });
   await openIntelligence(page, deviceId);
-  const claudeRow = await signInClaudeThere(page, deviceId);
+  const claudeRow = await signInClaudeThere(page, deviceId, claude);
   await expect(claudeRow).toContainText(
     m.settingsSubscriptionsCreditsClaudeAvailableUsed({ percent: String(CLAUDE_CREDITS_USED) }),
   );
@@ -673,7 +742,7 @@ test("a computer's Claude row checks for new models there while a session uses t
     },
   });
   await openIntelligence(page, deviceId);
-  const claudeRow = await signInClaudeThere(page, deviceId);
+  const claudeRow = await signInClaudeThere(page, deviceId, claude);
   await expect.poll(() => listed.folders.length, { timeout: 25_000 }).toBeGreaterThanOrEqual(1);
   const accountId = await claudeRow.getAttribute("data-account-row");
   if (!accountId) throw new Error("the Claude row there names no account");

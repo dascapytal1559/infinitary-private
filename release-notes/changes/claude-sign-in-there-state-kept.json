@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "claude-sign-in-there-state-kept",
+      "reason": "The computer sign-in journey keeps the Claude sign-in's state on the home and on that computer when its account row does not come, before the test's end stops the computer. No shipped behavior changed."
+    }
+  ]
+}

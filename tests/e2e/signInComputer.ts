@@ -149,6 +149,16 @@ const allowance: QuotaHttp = async (url, init) => {
 let restoreFetch: (() => void) | undefined;
 const runs: HelperRun[] = [];
 const apps: LaunchedApp[] = [];
+/** What each computer running here logged, with when on this process's clock. */
+const logged: { at: number; line: string }[] = [];
+
+/**
+ * Where each computer running here stands: its contact with the home and its
+ * latest log lines, read at a failure before the stop takes them away.
+ */
+export function computersNow(): { contact: string[]; log: typeof logged } {
+  return { contact: runs.map((run) => run.state().contact), log: logged.slice(-40) };
+}
 
 /**
  * Stops each computer and closes each home `homeAndComputer` started, then
@@ -159,6 +169,7 @@ const apps: LaunchedApp[] = [];
 export async function closeHomeAndComputer(github?: GitHubStub): Promise<void> {
   claudeUsage.spent = false;
   await Promise.all(runs.splice(0).map((run) => run.stop()));
+  logged.length = 0;
   await catalogRefreshesSettled();
   for (const app of apps.splice(0)) await app.close();
   restoreFetch?.();
@@ -233,7 +244,7 @@ export async function homeAndComputer(
     dataDir,
     say: () => {},
     retryMs: [50],
-    log: () => {},
+    log: (line) => logged.push({ at: Math.round(performance.now()), line }),
     // Every git it starts reaches GitHub through its own endpoint, with its own sign-in.
     gitHelper: HELPER,
     ...(options.changes ? { changes: options.changes } : {}),
