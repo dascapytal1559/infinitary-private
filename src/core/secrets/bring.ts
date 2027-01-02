@@ -422,8 +422,6 @@ export class SecretBrings {
   private readonly unlocks = new Map<string, PreparedBringUnlock>();
   private readonly ended = new Map<string, SecretBringEnded>();
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
-  /** Until when an approving device's challenge for each bring's kept keys stays good (`window`). */
-  private readonly windows = new Map<string, number>();
   /** Brings whose press is running: a second press does nothing. */
   private readonly running = new Set<string>();
   /** Presses waiting on the computer that runs work each bring's source is on. */
@@ -856,14 +854,17 @@ export class SecretBrings {
       if (!bring?.unlocks || this.running.has(key)) continue;
       const pass = [...this.offers].find(([, one]) => one.key === key && one.kind === "bring")?.[0];
       if (!pass) continue;
-      const expires = this.window(key);
+      // A waiting bring has no end of its own: a challenge asked now stays good a
+      // lifetime, and the expiry the device signs is its challenge's own, as a use's is.
+      const expires = this.now() + this.lifetime;
+      const challenge = nonce(prepared.request, prepared.use.digest, expires);
       found.push({
         card: bringCardId(bring.task, bring.id),
         pass,
         request: prepared.request,
         digest: prepared.use.digest,
-        expires,
-        nonce: nonce(prepared.request, prepared.use.digest, expires),
+        expires: challenge?.expires ?? expires,
+        nonce: challenge?.nonce ?? null,
         recipient: prepared.described.facts.executable.path,
         secrets: bring.unlocks.map((one) => one.label),
       });
@@ -872,22 +873,10 @@ export class SecretBrings {
   }
 
   /**
-   * A waiting bring has no end of its own, so the challenge a device signs
-   * for its kept keys gets a lifetime from when it is read, and the same one
-   * until it lapses, as a task's use's does (`SecretRequests.pending`).
-   */
-  private window(key: string): number {
-    const kept = this.windows.get(key);
-    if (kept !== undefined && this.now() < kept) return kept;
-    const next = this.now() + this.lifetime;
-    this.windows.set(key, next);
-    return next;
-  }
-
-  /**
    * The task closed: each bring it still waits on ends withdrawn, as its
-   * waiting uses do, and a press already running ends by itself. Nobody is
-   * told, since the task takes no more turns; `status` reads how it ended.
+   * waiting uses do. Nobody is told, since the task takes no more turns;
+   * `status` reads how it ended. A press already running ends the bring, or
+   * finds the task closed where it would raise the card again.
    */
   taskClosed(task: string): void {
     for (const bring of this.book.all())
@@ -1049,7 +1038,7 @@ export class SecretBrings {
       this.book.put(next);
       // The values a read holds wait one lifetime, then go.
       this.arm(bring.key);
-      this.raise(next, SECRET_BRING_CARD_WORDS.found(rows.length));
+      if (this.taskStillOpen(next)) this.raise(next, SECRET_BRING_CARD_WORDS.found(rows.length));
     } finally {
       this.running.delete(bring.key);
     }
@@ -1303,9 +1292,9 @@ export class SecretBrings {
     }
   }
 
-  /** A press that could not start: the card stays, with new passes and why. */
+  /** A press that could not start: the card stays, with new passes and why, while its task is open. */
   private reraise(bring: WaitingBring, notice: string): void {
-    if (this.book.get(bring.key)) this.raise(bring, notice);
+    if (this.book.get(bring.key) && this.taskStillOpen(bring)) this.raise(bring, notice);
   }
 
   /** The bring ended: its passes stop working, held values are zero-filled, its card goes and its asker hears once. */
@@ -1335,7 +1324,6 @@ export class SecretBrings {
     }
     clearTimeout(this.timers.get(key));
     this.timers.delete(key);
-    this.windows.delete(key);
     const held = this.held.get(key);
     if (held) zeroFill(held.values());
     this.held.delete(key);

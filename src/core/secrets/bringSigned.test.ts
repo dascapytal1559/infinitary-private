@@ -200,6 +200,9 @@ describe("a bring that hands a kept key to its program, approved where it is pre
         const { pass, ran } = await h.keyBring();
         // A bring waits for the captain however long; its challenge is fresh when the phone reads it.
         vi.setSystemTime(Date.now() + 2 * SECRET_REQUEST_LIFETIME_MS);
+        await h.settings.approvals(DEVICE);
+        // A later read inside that lifetime gets the same challenge, with the expiry it keeps.
+        vi.setSystemTime(Date.now() + SECRET_REQUEST_LIFETIME_MS / 5);
         const decision = await h.signed();
         expect(
           await asAView(() => h.brings.bringInto({ pass, picked: ["s1"], decision }), {

@@ -53,6 +53,7 @@ async function fixture(
     file?: string;
     lifetimeMs?: number;
     confirm?: () => Promise<boolean>;
+    taskOpen?: (task: string) => boolean;
   } = {},
 ) {
   const dir = scratchDir("secret-brings-");
@@ -83,7 +84,7 @@ async function fixture(
       brought: (task, ended) => {
         heard.push({ task, ended });
       },
-      taskOpen: () => true,
+      taskOpen: options.taskOpen ?? (() => true),
       taskTitle: () => "Deploy the staging site",
       ...(options.file ? { file: options.file } : {}),
       ...(options.lifetimeMs ? { lifetimeMs: options.lifetimeMs } : {}),
@@ -535,6 +536,29 @@ describe("bringing secrets from another tool", () => {
       expect(await f.owner.metadata()).toEqual([]);
     },
   );
+
+  it("never raises its card again for a task that closed during a press", BUDGET, async () => {
+    let open = true;
+    const f = await fixture({ taskOpen: () => open });
+    const av = tool(f.project, "av", `printf 'A=${MARKER}\\0'`);
+    await f.command.bring(bring({ run: [av] }, { secrets: [{ name: "A" }] }));
+    const { pass, rows } = f.offer();
+    const raised = f.cards.length;
+    // The task closes while the press records its run, and the record fails.
+    vi.spyOn(f.owner, "journalBring").mockImplementationOnce(async () => {
+      open = false;
+      throw new Error("The journal is not reachable.");
+    });
+    expect(await f.brings.bringInto({ pass, picked: [rows[0]?.id ?? ""] })).toMatchObject({
+      brought: false,
+    });
+    expect(f.cards).toHaveLength(raised);
+    expect(f.command.bringStatus("av")).toEqual({
+      bring: "av",
+      state: "withdrawn",
+      why: SECRET_BRING_WORDS.closed,
+    });
+  });
 });
 
 describe("named JSON bring with a kept unlock key", () => {

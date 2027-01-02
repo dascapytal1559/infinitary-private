@@ -97,8 +97,10 @@ export class SecretRemoteDecisions {
     const authority = owner?.protected.authority();
     const enrolled = authority?.devices.find((one) => one.device === device);
     const saved = owner ? await savedIdentities(owner) : [];
-    const nonceFor: ChallengeNonce = (request, digest, expires) =>
-      (enrolled && owner?.protected.challenge(request, digest, expires)?.nonce) || null;
+    const nonceFor: ChallengeNonce = (request, digest, expires) => {
+      const challenge = enrolled ? owner?.protected.challenge(request, digest, expires) : undefined;
+      return challenge ? { nonce: challenge.nonce, expires: challenge.expires } : null;
+    };
     const waiting = owner
       ? owner.requests.receipts().flatMap((receipt) => {
           const pending = owner.requests.pending(receipt.request);
