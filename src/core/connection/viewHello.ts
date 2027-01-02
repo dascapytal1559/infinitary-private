@@ -39,6 +39,7 @@ import {
   CLOUD_UNREAD,
   COLOR_THEME,
   COMPUTER_AWAKE,
+  COMPUTER_PICTURES,
   COMPUTER_RESTARTING,
   COMPUTER_TAILNET,
   COMPUTER_UPDATING,
@@ -284,6 +285,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, LOAD_SCHEDULER) ? [] : ["scheduler"]),
     // A computer's work hours, which an older view's strict device list and own names cannot read.
     ...(listsChange(hello.changes, COMPUTER_WORK_HOURS) ? [] : ["workHours"]),
+    // A computer's picture, which an older view's strict device list cannot read.
+    ...(listsChange(hello.changes, COMPUTER_PICTURES) ? [] : ["picture"]),
     // A work service that could not join its home, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, WORK_JOINS_HOME) ? [] : ["joinFailed"]),
     // A device's own name under the one the person chose, which an older view's strict device list cannot read.

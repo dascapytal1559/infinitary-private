@@ -63,6 +63,7 @@ export const SETTINGS_CHANGE_PRESSES = {
   "inf:devices:set-ability": SAVED_VIEW,
   "inf:devices:set-scheduler": SAVED_VIEW,
   "inf:devices:set-hours": SAVED_VIEW,
+  "inf:devices:set-picture": CREW,
   "inf:devices:remove": SAVED_VIEW,
   "inf:devices:keep": SAVED_VIEW,
   "inf:devices:added-address:remove": HOME_ASKS,

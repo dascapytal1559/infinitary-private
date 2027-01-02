@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { writePrivate } from "./identity";
 import type { PairingHours } from "./pairingHours";
 import type { PairingNames } from "./pairingNames";
+import type { PairingPictures } from "./pairingPictures";
 import {
   type Entry,
   RETURNING_FILE,
@@ -27,6 +28,7 @@ export type WayBackHost = {
   names: Pick<PairingNames, "handOver" | "takeBack">;
   /** The work hours, handed over and taken back beside the names. */
   hours: Pick<PairingHours, "handOver" | "takeBack">;
+  pictures: Pick<PairingPictures, "handOver" | "takeBack">;
 };
 
 /**
@@ -103,6 +105,7 @@ export class PairingWayBack {
     const made = this.host.addOwnEntry(name);
     this.host.names.handOver(destinationId, made.deviceId);
     this.host.hours.handOver(destinationId, made.deviceId);
+    this.host.pictures.handOver(destinationId, made.deviceId);
     return made;
   }
 
@@ -111,6 +114,7 @@ export class PairingWayBack {
     if (!this.host.entries().some((entry) => entry.id === deviceId)) return;
     this.host.names.takeBack(deviceId);
     this.host.hours.takeBack(deviceId);
+    this.host.pictures.takeBack(deviceId);
     this.host.removeOwnEntry(deviceId);
   }
 

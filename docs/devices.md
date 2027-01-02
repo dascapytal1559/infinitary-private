@@ -2901,9 +2901,12 @@ where each paired iPhone's and Android phone's cards are pushed (`docs/phone-pus
 each device's true kind and its Can control and Can take work switches,
 kept only for a device whose switches the captain ever turned (above,
 "What a computer can do");
-and `work-hours.json`,
+`work-hours.json`,
 each computer's hours for work the app places on its own (above,
-"Work hours").
+"Work hours");
+and `pictures.json`,
+the picture chosen for a computer (`docs/crew-orbits.md`, "A computer's picture").
+A `pictures.json` that cannot be read is never written over, and until it can be every computer shows the box.
 A `systems.json` that cannot be read is never written over, and until it can be every device reads as a computer.
 A `pushes.json` or `push-fcm.json` that cannot be read is never written over, and until it can be no phone's cards are pushed.
 The list writes the narrower kind a device's switches leave it (`narrowedKind`): a Mac whose control is off is saved as `work`, and one whose take work alone is off as `view`, so an older app reading the list, or this one with `abilities.json` lost, never admits a controller the switches refuse.

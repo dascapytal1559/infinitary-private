@@ -175,6 +175,7 @@ a still stage takes a room that changed with its next change.
 With one other computer seated on the page, its cluster stands where the room is shared evenly: the gap between its formation and the home formation is as wide as the room beyond each, past the scene's 24 px of clear air, and never narrower than its usual seat, and the scene keeps the middle of the two at the room's middle instead of the first mate (`ComputerOrbits.spread`, `OrbitFrame.scene.middle`; the captain on INF-747: "two computer orbits spread out on both sides to make max use of the stage").
 The iPhone, iPad and Android scenes keep the first mate in the middle and the usual seat.
 A computer's name stands in its cluster's middle under a small wireframe computer, 44 by 23 px, drawn in the name's quiet color with a dot of accent light (`ComputerPicture`), so its crew orbit something (the captain on INF-678: "It just feels odd that it circles nothing"); both follow the seat at every scene scale, and an away computer's picture dims.
+A computer with a picture of its own shows that in the box's place ("A computer's picture" below).
 In a window on another computer,
 the first mate's computer's name stands 100 px under the first mate's middle,
 just past its body,
@@ -476,6 +477,29 @@ A project without an icon shows its key on a tile on the home page, on the deskt
 The tile is the picture's own 30 px square, and its letters shrink to fit it: one or two are 14 px, three 11 px and four 8.5 px at -0.06em, each smaller still when a wide set such as `WWW` would come within 4 px of the border (`ProjectIcon`, `PhoneSceneSuns.picture`; the captain's "smaller text to accommodate the same size icon").
 Settings → Projects' tiles, which sit beside the printed key, keep the project's initial, as a phone does for a home that sends no key.
 `projectIcons.test.ts` holds the setting and the reading, and `tests/browser/crew-project-keys.test.ts` the key inside the home page's square tile, as `PhoneCrewGroupsTests` and `PhoneProjectLabelsTest` do on the phones.
+
+## A computer's picture
+
+A computer that runs work may have a picture of its own,
+kept like a project's icon ("Project suns",
+"The icon"):
+chosen from a PNG,
+JPEG,
+WebP or SVG of at most 5 MB,
+drawn to a square PNG of at most 256 px and named by its content hash (`drawIconPicture` in `iconPicture.ts`).
+The first mate sets or clears one with `app_change`'s `device-picture` only when asked,
+from the whole path of a picture on its own computer,
+so a computer shows the box until someone asks for a picture.
+The first mate's own computer takes none, since the first mate stands in the middle of its crew.
+The home keeps the pictures in `pictures.json` beside the device list (`PairingPictures`; `docs/devices.md`, "The saved list"), and a removed computer's picture goes with it.
+The computer's row carries the hash as `picture` and `inf:devices:picture` reads the picture by it, so a window on any paired computer reads it once and keeps it.
+
+On the desktop the picture is 52 px wide, at most 52 px high, in the middle of the computer's crew above its name (`ComputerPicture`).
+Its clear edges are trimmed first, so a wide picture sits as close above the name as the box does.
+It is the same picture in light and dark themes, with no outline, and it dims with an away computer as the box does.
+Until it has been read, and when it cannot be, the computer shows the box.
+The iPhone, iPad and Android scenes show the name alone.
+`computerPictures.test.ts` holds the setting, the reading and the move to another computer, and `tests/browser/crew-computer-wings.test.ts` the picture in a wing.
 
 ## Visible seats
 

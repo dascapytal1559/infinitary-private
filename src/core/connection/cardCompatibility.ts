@@ -122,6 +122,8 @@ export const COMPUTER_RESTARTING = contractChange("computer-restarting");
 
 /** The hours a computer takes work the app places, on its row and the home's own names (`computer-work-hours.md`). */
 export const COMPUTER_WORK_HOURS = contractChange("computer-work-hours");
+/** The picture chosen for a computer, on its row (`computer-pictures.md`). */
+export const COMPUTER_PICTURES = contractChange("computer-pictures");
 /** A computer's line about staying awake while it works, on its row and the home's own names (`computer-awake.md`). */
 export const COMPUTER_AWAKE = contractChange("computer-awake");
 
@@ -233,6 +235,7 @@ export const REMOTE_ALLOW_LIST = contractChange("remote-allow-list");
 const POLICY_FIXED_UNREAD = "abilityFixedPolicy";
 
 const DEVICE_FIELDS = [
+  "picture",
   "awake",
   "scheduler",
   "keepsOwnCopy",
@@ -570,7 +573,7 @@ function withoutLinkSaid(links: unknown): unknown {
  * so are a device's `updateWork` (`work-update-saving`), `updating`
  * (`computer-updating`), `restarting` (`computer-restarting`) and
  * `systemPackage` (`system-package-hello`), `ownName` (`device-saved-names`), `phoneTailscale`
- * (`phone-tailscale`), `packageOrder`, `packageLine`
+ * (`phone-tailscale`), `picture` (`computer-pictures`), `packageOrder`, `packageLine`
  * and `packageLineUbuntu` (`package-install-order`) on the device list, and an update question's
  * `line` (`package-install-order`) and a password question's `continues` (`update-save-limit`),
  * whose answer then saves as Update does. A browser's `tailscaleCaller`

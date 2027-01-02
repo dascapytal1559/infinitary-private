@@ -1,9 +1,7 @@
-import { createHash } from "node:crypto";
-import { lstat, readFile, realpath } from "node:fs/promises";
 import { resolve } from "node:path";
-import { PROJECT_ICON_MAX_BYTES, projectIconTypeOf } from "@shared/projectIcon";
 import type { MediaProbe } from "../pi/cardImages";
 import type { ProjectStore } from "../storage/projectStore";
+import { drawIconPicture, largestPicture, pictureFile } from "./iconPicture";
 import type { RepoRegistry } from "./repoRegistry";
 
 /** What an icon is chosen from: the bytes themselves, or a file on the first mate's computer. */
@@ -43,9 +41,8 @@ export class ProjectIcons {
       "data" in source
         ? Buffer.from(source.data, "base64")
         : await this.fileBytes(projectId, source.path);
-    const png = await this.draw(bytes);
-    const hash = createHash("sha256").update(png).digest("hex");
-    this.options.projects.icons.set(projectId, { hash, png });
+    const icon = await drawIconPicture(bytes, this.options.probe, "icon");
+    this.options.projects.icons.set(projectId, icon);
     this.options.changed();
     return { ...named, cleared: false };
   }
@@ -61,29 +58,10 @@ export class ProjectIcons {
   /** A path as given when absolute, else the first repository folder that holds it. */
   private async fileBytes(projectId: string, path: string): Promise<Buffer> {
     const tried = this.folders(projectId).map((folder) => resolve(folder, path));
-    for (const each of tried.length > 0 ? tried : [resolve(path)]) {
-      const file = await realpath(each).catch(() => null);
-      if (!file) continue;
-      const stat = await lstat(file);
-      if (!stat.isFile()) continue;
-      if (stat.size > PROJECT_ICON_MAX_BYTES) break;
-      return readFile(file);
-    }
+    const bytes = await pictureFile(tried.length > 0 ? tried : [resolve(path)]);
+    if (bytes) return bytes;
     throw new Error(
-      `No picture of at most ${PROJECT_ICON_MAX_BYTES / 1024 / 1024} MB at ${path}. Give a path in the project's repository, or the whole path of an attached picture.`,
+      `No picture of at most ${largestPicture()} at ${path}. Give a path in the project's repository, or the whole path of an attached picture.`,
     );
-  }
-
-  private async draw(bytes: Buffer): Promise<Buffer> {
-    const contentType = bytes.length <= PROJECT_ICON_MAX_BYTES ? projectIconTypeOf(bytes) : null;
-    if (!contentType)
-      throw new Error(
-        `An icon is a PNG, JPEG, WebP or SVG picture of at most ${PROJECT_ICON_MAX_BYTES / 1024 / 1024} MB.`,
-      );
-    if (!this.options.probe) throw new Error("This computer cannot read pictures.");
-    const drawn = await this.options.probe({ bytes, contentType });
-    if (!drawn.ok || !drawn.png)
-      throw new Error(`The icon was not set: ${drawn.ok ? "no picture was drawn" : drawn.reason}.`);
-    return drawn.png;
   }
 }

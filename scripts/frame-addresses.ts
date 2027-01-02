@@ -79,6 +79,16 @@ export const NOT_FRAME_ADDRESSES: ReadonlyArray<{ file: string; loads: string; w
     why: "a data: copy of a project's icon the core read",
   },
   {
+    file: `${WINDOW}/character/crew/computerPicture.tsx`,
+    loads: "url",
+    why: "decodes a data: copy of a computer's picture the core read, to trim its clear edges",
+  },
+  {
+    file: `${WINDOW}/character/crew/computerPicture.tsx`,
+    loads: "read.picture",
+    why: "a data: copy of a computer's picture the core read, its clear edges trimmed here",
+  },
+  {
     file: `${WINDOW}/settings/ForkTab.tsx`,
     loads: "src",
     why: "a picture the build bundles with the window's own files",

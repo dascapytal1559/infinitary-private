@@ -700,6 +700,13 @@ export const deviceViewSchema = z.strictObject({
    */
   workHours: workHoursSchema.optional(),
   /**
+   * The content hash of the picture chosen for a computer
+   * (docs/crew-orbits.md, "A computer's picture"), which
+   * `inf:devices:picture` reads; absent while it has none. A view that does
+   * not list `computer-pictures` is sent the row without it.
+   */
+  picture: z.string().min(1).max(64).optional(),
+  /**
    * The macOS user a computer that runs work runs as, as it said when it
    * joined; absent for a view.
    */

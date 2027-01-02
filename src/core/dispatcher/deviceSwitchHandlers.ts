@@ -8,8 +8,10 @@ type DeviceSwitchHandlers = {
     CoreInvokeChannel,
     | "inf:devices:hours"
     | "inf:devices:own-name"
+    | "inf:devices:picture"
     | "inf:devices:set-ability"
     | "inf:devices:set-hours"
+    | "inf:devices:set-picture"
     | "inf:devices:set-scheduler"
   >]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
 };
@@ -40,6 +42,9 @@ export function deviceSwitchHandlers(services: CoreServices): DeviceSwitchHandle
     "inf:devices:set-ability": (deviceId, ability, on) =>
       setDeviceAbility(services, deviceId, ability, on, askingView()),
     "inf:devices:set-hours": (target, hours) => services.devices.setHours(target, hours),
+    "inf:devices:picture": (hash) => services.devices.pictures.read(hash),
+    "inf:devices:set-picture": (deviceId, source) =>
+      services.computerPictures.set(deviceId, source?.path ?? null),
     "inf:devices:set-scheduler": (computerId, on, startWaiting) =>
       setDeviceScheduler(services, computerId, on, startWaiting === true, askingView()),
   };

@@ -1147,6 +1147,11 @@ export class ComputerOrbits extends CrewOrbit {
     );
     return named.some((cluster) => cluster.id !== HOME_COMPUTER) ? named : [];
   }
+  /** The hash of the picture chosen for the computer whose cluster or wing this is. */
+  pictureOf(cluster: string): string | undefined {
+    const id = cluster.startsWith(WING) ? cluster.slice(WING.length) : cluster;
+    return this.devices.find((device) => device.id === id)?.picture;
+  }
   /** The project groups that show their sun, each at its seat as it stands. */
   suns(): Array<ProjectSun & { name: string }> {
     return this.labeled()

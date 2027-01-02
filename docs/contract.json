@@ -23855,6 +23855,11 @@
                 "windows"
               ]
             },
+            "picture": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
             "user": {
               "type": "string",
               "minLength": 1,
@@ -24624,6 +24629,11 @@
                   "zone",
                   "windows"
                 ]
+              },
+              "picture": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
               },
               "user": {
                 "type": "string",
@@ -25863,6 +25873,11 @@
                   "zone",
                   "windows"
                 ]
+              },
+              "picture": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
               },
               "user": {
                 "type": "string",
@@ -27820,6 +27835,97 @@
         ]
       }
     },
+    "inf:devices:picture": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "png": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "png"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "inf:devices:set-picture": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "cleared": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "cleared"
+        ]
+      }
+    },
     "inf:devices:hours": {
       "effect": "read",
       "reach": "views",
@@ -28020,6 +28126,11 @@
                     "zone",
                     "windows"
                   ]
+                },
+                "picture": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
                 },
                 "user": {
                   "type": "string",
@@ -30554,6 +30665,11 @@
               "windows"
             ]
           },
+          "picture": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
           "user": {
             "type": "string",
             "minLength": 1,
@@ -31426,6 +31542,11 @@
               "windows"
             ]
           },
+          "picture": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
           "user": {
             "type": "string",
             "minLength": 1,
@@ -32086,6 +32207,11 @@
               "zone",
               "windows"
             ]
+          },
+          "picture": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
           },
           "user": {
             "type": "string",
@@ -33103,6 +33229,11 @@
                   "zone",
                   "windows"
                 ]
+              },
+              "picture": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
               },
               "user": {
                 "type": "string",
@@ -252374,6 +252505,11 @@
                 "zone",
                 "windows"
               ]
+            },
+            "picture": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
             },
             "user": {
               "type": "string",

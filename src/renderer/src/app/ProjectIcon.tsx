@@ -1,24 +1,9 @@
 import { projectInitial } from "@shared/projectIcon";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { pictureCache } from "./pictureCache";
 import "./ProjectIcon.css";
 
-// A hash names one picture for good, so each is read once per window.
-const pictures = new Map<string, Promise<string | null>>();
-
-function pictureOf(hash: string): Promise<string | null> {
-  const known = pictures.get(hash);
-  if (known) return known;
-  const read = window.infinitary.projects.icon(hash).then(
-    (icon) => (icon ? `data:image/png;base64,${icon.png}` : null),
-    () => null,
-  );
-  pictures.set(hash, read);
-  // A read that found nothing (an older home, a lost connection) is asked again.
-  void read.then((picture) => {
-    if (picture === null) pictures.delete(hash);
-  });
-  return read;
-}
+const pictureOf = pictureCache((hash) => window.infinitary.projects.icon(hash));
 
 /** A tile's letters at 30 px, by how many there are, and the air they keep inside its border each side. */
 const TILE = { px: 30, borderPx: 1, clearPx: 4, letterPx: [14, 14, 11, 8.5] } as const;

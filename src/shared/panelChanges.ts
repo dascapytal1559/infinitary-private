@@ -54,6 +54,10 @@ export const PANEL_CHANGES = {
   "device-remove": ["destructive", "Removes a computer and the work it holds"],
   "device-rename": true,
   "device-hours": true,
+  "device-picture": [
+    "not-a-setting",
+    "Takes a picture file from the computer; the first mate sets one when asked",
+  ],
   "device-ability": [
     "consent",
     "Decides whether another computer may control your first mate or take work",

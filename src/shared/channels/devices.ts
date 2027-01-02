@@ -432,6 +432,26 @@ export const deviceChannels = {
     request: z.tuple([z.string().min(1).max(64), workHoursSchema.nullable()]),
     response: okSchema,
   },
+  // A computer's picture (docs/crew-orbits.md, "A computer's picture",
+  // `computer-pictures.md`): read by the hash its row carries, and set from a
+  // file on the first mate's computer or cleared with null.
+  "inf:devices:picture": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64)]),
+    response: z.object({ png: z.string() }).nullable(),
+  },
+  "inf:devices:set-picture": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([
+      z.string().min(1).max(64),
+      z.strictObject({ path: z.string().min(1) }).nullable(),
+    ]),
+    response: z.object({ id: z.string(), name: z.string(), cleared: z.boolean() }),
+  },
   // Every computer's hours for work the app places on its own: this
   // computer's, which the device list leaves out, and each listed computer
   // with its own, as the first mate reads them before device-hours.

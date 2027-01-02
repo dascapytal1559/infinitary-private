@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-a-picture-for-a-computer",
+      "kind": "feature",
+      "title": "Computer wings with project suns",
+      "body": "Ask your first mate to give one of your other computers a picture, such as a photo of it, and it shows in the middle of that computer's crew on Home in place of the small drawn box.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

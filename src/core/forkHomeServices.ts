@@ -4,6 +4,8 @@ import { ApnsClient } from "./apnsClient";
 import type { CallSounds } from "./call/callSounds";
 import type { AccountScores } from "./computers/accountScores";
 import { startHomeAccountScores } from "./computers/homeAccountScores";
+import { ComputerPictures } from "./devices/computerPictures";
+import type { DevicePairing } from "./devices/pairing";
 import type { CoreEventSink } from "./events";
 import type { ForgeSignIns } from "./forge/signIns";
 import type { startHomeProjects } from "./homeProjects";
@@ -133,8 +135,12 @@ export function startForkHomeServices({
     /** The fork's own entries among the services the home hands out. */
     services({
       standIns,
+      devices,
+      host,
       ...programs
-    }: Omit<Parameters<typeof homeProgramUpdates>[0], "releasesOrigin"> & {
+    }: Omit<Parameters<typeof homeProgramUpdates>[0], "releasesOrigin" | "devices"> & {
+      devices: DevicePairing;
+      host: { mediaProbe?: ProjectsArgs["probe"] };
       standIns: { programReleasesUrl?: string };
     }) {
       if (!pushKeys || !projects || !accountScores || !buildChanges || !stopClosedConversations)
@@ -145,8 +151,10 @@ export function startForkHomeServices({
         stopClosedConversations,
         phonePushKeys: pushKeys,
         advocateGuess,
+        computerPictures: new ComputerPictures({ devices, probe: host.mediaProbe }),
         programUpdates: homeProgramUpdates({
           ...programs,
+          devices: () => devices.list(),
           releasesOrigin: standIns.programReleasesUrl,
         }),
         programs: programsListAt(),

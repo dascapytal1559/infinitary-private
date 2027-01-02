@@ -21,6 +21,10 @@ import { openSize, openWindow } from "./window";
  * INF-897, the captain's ask: "mac mini worker animation also needs groups
  * same way zm4's firstmates animation". Each computer rings the organization
  * whose two projects it runs, and Tab to a wing's mark lights those projects.
+ *
+ * INF-1714: a computer with a chosen picture shows it in the box's place, close
+ * above its name, and clearing it brings the box back (docs/crew-orbits.md, "A
+ * computer's picture").
  */
 
 const MINI: DeviceView = {
@@ -210,4 +214,29 @@ test("choosing By computer and project from the keyboard seats the Mac mini's cr
   expect(wing()?.textContent?.toLowerCase()).toContain(awayWord(false).toLowerCase());
   expect(pictured("wing:mini"), "the away wing keeps its picture").toBe(true);
   expect(seated(), "every sun and mark stays while the Mac mini is away").toEqual(online);
+
+  // A square picture, as the home keeps it: a wide laptop with clear room above and below.
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const pen = canvas.getContext("2d");
+  if (!pen) throw new Error("no canvas");
+  pen.fillStyle = "tomato";
+  pen.fillRect(0, 51, 256, 154);
+  const png = canvas.toDataURL("image/png").split(",")[1] ?? "";
+  bridge.answer("inf:devices:picture", () => ({ png }));
+  listed = [{ ...MINI, picture: "a".repeat(64) }];
+  bridge.push("inf:devices", listed);
+  const photo = () => {
+    const box = wing()?.querySelector("img")?.getBoundingClientRect();
+    return box && { width: Math.round(box.width), height: Math.round(box.height) };
+  };
+  await expect
+    .poll(photo, { message: "the chosen picture, its clear edges trimmed" })
+    .toEqual({ width: 52, height: 31 });
+  expect(pictured("wing:mini"), "the picture takes the box's place").toBe(false);
+  expect(named("wing:mini")).toBe("Mac mini");
+  listed = [MINI];
+  bridge.push("inf:devices", listed);
+  await expect.poll(() => pictured("wing:mini"), { message: "the box is back" }).toBe(true);
+  expect(photo()).toBeUndefined();
 });

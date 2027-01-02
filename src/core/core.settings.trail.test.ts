@@ -926,4 +926,33 @@ describe("the trail a change leaves, driven through the core with no Electron in
       setHours.mockRestore();
     }
   });
+
+  it("gives a computer a picture from a file and clears it when the captain asks (INF-1714)", async () => {
+    const change = createAppTools({
+      dispatch: core.dispatch,
+      actor: () => ({ kind: "firstmate", wake: "captain" }),
+    }).find((tool) => tool.name === "app_change");
+    if (!change) throw new Error("Missing app_change");
+    const operations = () => core.services.tasks.list().filter((task) => task.kind === "operation");
+    const before = new Set(operations().map((task) => task.id));
+    const set = vi
+      .spyOn(core.services.computerPictures, "set")
+      .mockImplementation(async (id, path) => ({ id, name: "Mac mini", cleared: path === null }));
+    onTestFinished(() => set.mockRestore());
+    const ask = (file: string | null) =>
+      change.run({
+        action: "device-picture",
+        value: { deviceId: "mini", file },
+        evidence: "Please.",
+      });
+    await ask("/pictures/mini.png");
+    expect(set).toHaveBeenLastCalledWith("mini", "/pictures/mini.png");
+    expect(
+      operations()
+        .filter((task) => !before.has(task.id))
+        .map((task) => task.title),
+    ).toEqual(["Set the picture of Mac mini"]);
+    await ask(null);
+    expect(set).toHaveBeenLastCalledWith("mini", null);
+  });
 });

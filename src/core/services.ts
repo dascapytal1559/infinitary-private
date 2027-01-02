@@ -1779,7 +1779,7 @@ async function buildServices(
     leftovers: leftoverPrograms,
     webSearchKeys,
     cloudSandboxes: cloud,
-    ...fork.services({ homeName, devices: () => devices.list(), work: workDevices, own, standIns }),
+    ...fork.services({ homeName, devices, host, work: workDevices, own, standIns }),
     ...homeCalls,
     images,
     videos,

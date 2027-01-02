@@ -78,6 +78,7 @@ import { PairingHours } from "./pairingHours";
 import { OWN_COMPUTER, PairingNames } from "./pairingNames";
 import type { DevicePairingOptions, Link } from "./pairingOptions";
 import { PairingPackageUpdate } from "./pairingPackageUpdate";
+import { PairingPictures, refuseOwnComputer } from "./pairingPictures";
 import { type LetterTaken, PairingPushRecords, type PhoneLetterBox } from "./pairingPushRecords";
 import {
   type Entry,
@@ -90,6 +91,7 @@ import {
   type ReturningIdentity,
   reachedFileSchema,
   readSaved,
+  type SavedPicture,
   SEEN_FILE,
   SOURCE_ALLOWED_FILE,
   type SshCleanup,
@@ -207,6 +209,8 @@ export class DevicePairing implements PairedDevices {
   readonly names: PairingNames;
   /** The hours each computer takes work the app places (docs/devices.md, "Work hours"). */
   readonly hours: PairingHours;
+  /** The picture chosen for each computer (docs/crew-orbits.md, "A computer's picture"). */
+  readonly pictures: PairingPictures;
   /** What the captain allows each device (docs/devices.md, "What a computer can do"). */
   private readonly abilities: PairingAbilities;
   /** null when the saved list cannot be read: then nobody is admitted and nothing is written. */
@@ -252,6 +256,7 @@ export class DevicePairing implements PairedDevices {
     );
     this.names = new PairingNames(this.dir, write, problem);
     this.hours = new PairingHours(this.dir, write, problem);
+    this.pictures = new PairingPictures(this.dir, write, problem);
     this.farewells = new PairingFarewells(this.dir, () => this.now(), write, problem);
     this.sshRecords = new PairingSshRecords(this.dir, () => this.now(), write, problem);
     this.systems = new PairingSystems(this.dir, write, problem);
@@ -264,6 +269,7 @@ export class DevicePairing implements PairedDevices {
       removeOwnEntry: (deviceId) => this.removeOwnEntry(deviceId),
       names: this.names,
       hours: this.hours,
+      pictures: this.pictures,
     });
     this.abilities = new PairingAbilities(this.dir, write, problem);
     this.hostTrust = new PairingHostTrust(this.dir, write, problem);
@@ -576,6 +582,7 @@ export class DevicePairing implements PairedDevices {
     this.systems.forget(deviceId);
     this.names.forget(deviceId);
     this.hours.forget(deviceId);
+    this.pictures.forget(deviceId);
     this.abilities.forget(deviceId);
     this.added.forget(deviceId);
     this.phonePushRecords.remove(deviceId);
@@ -1367,6 +1374,28 @@ export class DevicePairing implements PairedDevices {
     return { ok: true };
   }
 
+  /**
+   * The name of the listed computer that may take a picture, refusing any
+   * other id: only a computer that runs work has crew around its picture.
+   */
+  picturedName(deviceId: string): string {
+    this.refuseWhileUnreadable();
+    refuseOwnComputer(deviceId);
+    const entry = this.entries.find((each) => each.id === deviceId);
+    if (!entry || !deviceRunsWork(entry.kind))
+      throw new Error(
+        `No computer that runs work has that id. Look with ${seatTool("app_state")}.`,
+      );
+    return this.names.shown({ id: entry.id, name: entry.name }).name;
+  }
+
+  /** Sets or clears (null) a computer's picture, already drawn. */
+  setPicture(deviceId: string, picture: SavedPicture | null): void {
+    this.picturedName(deviceId);
+    this.pictures.set(deviceId, picture);
+    this.changed();
+  }
+
   /** A Mac on the list for this home itself, with a key made here. */
   private addOwnEntry(name: string): ReturningIdentity {
     if (this.unreadable) throw new Error(this.unreadable);
@@ -1505,6 +1534,7 @@ export class DevicePairing implements PairedDevices {
     return {
       ...this.names.shown(view),
       ...(this.hours.of(entry.id) ? { workHours: this.hours.of(entry.id) } : {}),
+      ...(this.pictures.hashOf(entry.id) ? { picture: this.pictures.hashOf(entry.id) } : {}),
       ...(remoteLogin ? { remoteLogin } : {}),
       ...(packageUpdateAt && this.rememberedHost(packageUpdateAt) ? { packageUpdateAt } : {}),
       ...(said?.system ? { system: said.system } : {}),

@@ -385,6 +385,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       pushKey: () => invoke("inf:devices:push-key"),
       setPushKey: (key) => invoke("inf:devices:push-key:set", key),
       removePushKey: () => invoke("inf:devices:push-key:remove"),
+      picture: (hash) => invoke("inf:devices:picture", hash),
       list: () => invoke("inf:devices:list"),
       invite: (request) =>
         readableRequest("inf:devices:invite", () => invoke("inf:devices:invite", request)),

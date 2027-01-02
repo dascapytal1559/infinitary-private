@@ -1262,7 +1262,7 @@ export function CrewOrbit({
             data-centered={cluster.centered}
             style={{ left: 0, top: 0, transform: clusterNameTransform(cluster, extent) }}
           >
-            {cluster.centered && <ComputerPicture />}
+            {cluster.centered && <ComputerPicture hash={computers?.pictureOf(cluster.id)} />}
             <span>{cluster.name}</span>
             {!cluster.reachable &&
               (cluster.away ? (

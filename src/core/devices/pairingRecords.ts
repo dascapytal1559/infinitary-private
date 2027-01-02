@@ -217,6 +217,26 @@ export const workHoursFileSchema = z.strictObject({
 export type WorkHoursFile = z.infer<typeof workHoursFileSchema>;
 
 /**
+ * The picture chosen for each computer (docs/crew-orbits.md, "A computer's
+ * picture"): a square PNG in base64 and its content hash, one per device id,
+ * and `own` for the first mate's own computer, which a move brings. A file of
+ * its own beside the list, so a list an older app reads is still the list it
+ * knows.
+ */
+export const PICTURES_FILE = "pictures.json";
+const savedPictureSchema = z.strictObject({
+  hash: z.string().min(1).max(64),
+  png: z.string().min(1),
+});
+export type SavedPicture = z.infer<typeof savedPictureSchema>;
+export const picturesFileSchema = z.strictObject({
+  version: z.literal(1),
+  devices: z.record(z.string().min(1).max(64), savedPictureSchema),
+  own: savedPictureSchema.optional(),
+});
+export type PicturesFile = z.infer<typeof picturesFileSchema>;
+
+/**
  * What the captain allows each device (docs/devices.md, "What a computer can
  * do"): for each device whose switches changed, its true kind - the list
  * keeps the narrower one (`narrowedKind`, `src/shared/deviceAbilities.ts`) -

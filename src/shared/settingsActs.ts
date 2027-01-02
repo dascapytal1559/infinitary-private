@@ -371,6 +371,35 @@ export const settingsActs = {
       return name ? `renamed ${which} to ${name}` : `${which} goes by its own name again`;
     },
   },
+  // The picture in the middle of a computer's crew on the home page
+  // (docs/crew-orbits.md, "A computer's picture").
+  "device-picture": {
+    area: "general",
+    tier: "asked",
+    change: "inf:devices:set-picture",
+    current: "inf:devices:list",
+    value: z.strictObject({
+      deviceId: z.string().min(1).max(64),
+      file: z.string().trim().min(1).nullable(),
+    }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Set or clear the picture a computer shows above its name in the middle of its crew on the desktop home page, in place of the drawn box (deviceId from the current devices that run work, never the first mate's own computer, which shows none): file is the whole path on the first mate's computer of a PNG, JPEG, WebP or SVG picture, best cut out on a transparent ground, and null clears it. Do it only when the captain asks, from the picture they name or chose.",
+    toRequest: (v) => [v.deviceId, v.file === null ? null : { path: v.file as string }],
+    readValue: (current) => ({
+      devices: (current as DeviceView[])
+        .filter((device) => deviceRunsWork(device.kind))
+        .map(({ id, name, picture }) => ({ id, name, hasPicture: picture !== undefined })),
+    }),
+    // A line is written only when whether the computer has a picture changed,
+    // as a project's icon writes one.
+    trailOf: ([deviceId], result, before) => {
+      const answer = result as { name: string; cleared: boolean };
+      const had = deviceOf(before, deviceId)?.picture !== undefined;
+      return had === answer.cleared ? answer : null;
+    },
+    // i18n-exempt: activity trail line matching sibling actions
+    done: (v) => `${v.cleared ? "Cleared" : "Set"} the picture of ${v.name as string}`,
+  },
   // The hours a computer takes work the app places on its own
   // (docs/devices.md, "Work hours"), from the captain's words in any form.
   "device-hours": {

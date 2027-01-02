@@ -49,6 +49,7 @@ import type { startTaskTagger } from "./decisions/taskTagger";
 import type { HomeAnnouncement } from "./devices/announce";
 import type { CaptainPlaces } from "./devices/captainPlaces";
 import type { CardAdds } from "./devices/cardAdds";
+import type { ComputerPictures } from "./devices/computerPictures";
 import type { Computers } from "./devices/computers";
 import type { DeviceSignIns } from "./devices/deviceSignIns";
 import type { FarBuild } from "./devices/farBuilds";
@@ -338,6 +339,7 @@ export type CoreServices = {
   /** The one look, per project, for files of the team queue the app once shipped. */
   teamQueueLeft: TeamQueueLeft;
   projectIcons: ProjectIcons;
+  computerPictures: ComputerPictures;
   projectGroups: ProjectGroups;
   /** The captain's own batches of approved changes, one line and one open batch per project. */
   batches: Batches;

@@ -34,6 +34,8 @@ export type ForkAppApi = {
 };
 
 export type ForkDevicesApi = {
+  /** A computer's picture by the hash its row carries, a base64 PNG; null when the home has none. */
+  picture: (hash: string) => Promise<{ png: string } | null>;
   /** The Apple push key behind direct phone pushes; write-only, no answer carries it (docs/phone-push.md). */
   pushKey: () => Promise<PhonePushKeyView>;
   setPushKey: (key: PhonePushKeySet) => Promise<PhonePushKeyView>;
