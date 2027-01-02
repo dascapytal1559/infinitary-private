@@ -2062,7 +2062,7 @@ the mark grows from 16 to 20 points and holds a still cross inside its turning h
 It always shows then, since a finger cannot rest on a line, and VoiceOver reads it as Interrupt your first mate.
 Its target is 46 points, which leaves 44 in a half-height sheet, since iOS draws one at about 96%.
 It ends where the line's words begin, so a tap on the words still opens the Conversation and a tap on the mark never does.
-When two lines work, as in a call, only the newest carries it.
+When two lines work, as in a call, only the newest carries it, and a call's newest exchange says Working… for it even before it holds a request (`docs/live-voice/the-words.md`, "On the phones").
 Upright the message box holds no such button,
 since one there reads as a stop for the captain's own microphone,
 and a strip that is not drawn,
