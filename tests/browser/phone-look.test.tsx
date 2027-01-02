@@ -1,4 +1,4 @@
-import { themeRule, workOutTheme } from "@shared/colorThemes";
+import { contrast, themeRule, workOutTheme } from "@shared/colorThemes";
 import { expect, onTestFinished, test } from "vitest";
 import "../../src/renderer/src/design/styles.css";
 import "../../src/renderer/src/phone/phone.css";
@@ -10,8 +10,12 @@ import "../../src/renderer/src/phone/settings/settings.css";
  * look takes the lines away. This holds for the phone layout a phone's browser
  * draws, whose sheets came beside the look without seeing it.
  *
+ * In Light, every small word the Settings pages draw, their notes, captions,
+ * labels and account facts among them, reads at least 4.5:1 on the surface
+ * under it (settings.css, `--settings-quiet-fg`).
+ *
  * Data: an own theme asking square corners and no lines, the look a person
- * gets from "square corners, no lines".
+ * gets from "square corners, no lines"; Light, with a Settings page's words.
  * Layer: the phone layout's own two sheets over the window's, on elements in
  * the shape its components draw.
  * Platform prerequisites: none.
@@ -80,4 +84,61 @@ test("a look with no lines keeps the amount field's and an unused seat's outline
   const seat = draw(`<div class="phone-account"><span class="phone-seat"></span></div>`);
   const stop = getComputedStyle(seat.querySelector(".phone-seat") as Element, "::after");
   expect(stop.borderTopColor, ".phone-seat::after").toBe(outline);
+});
+
+/** A computed `rgb()` color as `#rrggbb`. */
+function hex(color: string): string {
+  const [r, g, b] = (color.match(/[\d.]+/g) ?? []).map(Number);
+  return `#${[r, g, b].map((v) => (v as number).toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** The first painted surface under an element, up to the page. */
+function ground(element: Element): string {
+  for (let at: Element | null = element; at; at = at.parentElement) {
+    const fill = getComputedStyle(at).backgroundColor;
+    if (!/^rgba\(.*,\s*0\)$|^transparent$/.test(fill)) return hex(fill);
+  }
+  throw new Error("Nothing under the words is painted");
+}
+
+test("in Light, a Settings page's small words read at least 4.5:1 on what they sit on", () => {
+  document.documentElement.setAttribute("data-phone", "");
+  document.body.dataset.theme = "light";
+  onTestFinished(() => {
+    document.documentElement.removeAttribute("data-phone");
+    delete document.body.dataset.theme;
+  });
+  const settings = draw(`<div class="phone-settings">
+    <div class="phone-list"><button class="phone-row"><span class="phone-row-words"><span>Intelligence</span><small>3 accounts</small></span></button></div>
+    <div class="phone-summary"><span>3 accounts</span><small>as of 9:41</small></div>
+    <section class="phone-group">
+      <h2 class="phone-label">Studio Mac</h2>
+      <p class="phone-note">The crew takes these accounts in order.</p>
+      <ul class="phone-list"><li class="phone-account"><div class="phone-account-facts">
+        <div class="phone-account-meters"><p>Personal · Pro</p>
+          <div class="phone-meter"><span>weekly</span><span class="phone-meter-bar"></span><span class="phone-meter-figure">12%</span><small>resets Jan 14</small></div>
+        </div>
+        <p class="phone-note">2 saved resets · first expires Jan 14</p>
+        <p class="phone-account-sign-in">Sign in again on Studio Mac.</p>
+      </div></li></ul>
+    </section>
+    <div class="phone-heading"><h3>Theme</h3><p>Kept in this browser.</p></div>
+    <p class="phone-path">~/Projects/harbour</p>
+    <p class="phone-usage-label">This week</p>
+    <div class="phone-total"><span>Tokens</span><strong>1.2M</strong><small>since Monday</small></div>
+    <div class="phone-counts"><div><span>Tasks</span><strong>12</strong><small>3 today</small></div></div>
+    <div class="phone-days-ends"><span>Mon</span><small class="phone-days-peak">Peak 240K</small></div>
+    <ul class="phone-list"><li class="phone-run"><p>Nightly sweep</p><small>Ran at 3:00</small></li></ul>
+    <dl class="phone-facts"><div><dt>Runs</dt><dd>Every night</dd></div></dl>
+  </div>`);
+  const words = [...settings.querySelectorAll("*")].filter((element) =>
+    [...element.childNodes].some(
+      (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+    ),
+  );
+  expect(words.length).toBeGreaterThan(20);
+  for (const element of words) {
+    const drawn = contrast(hex(getComputedStyle(element).color), ground(element));
+    expect(drawn, element.textContent ?? "").toBeGreaterThanOrEqual(4.5);
+  }
 });

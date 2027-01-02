@@ -390,7 +390,7 @@ html[data-phone] body {
 /* Lists */
 .phone-label {
   margin: var(--space-4) 0 var(--space-2);
-  color: var(--fg-3);
+  color: var(--settings-quiet-fg, var(--fg-3));
   font-size: var(--text-sm);
   font-weight: 500;
 }
@@ -439,7 +439,7 @@ button.phone-row:active {
 .phone-row-words small,
 .phone-row-words dd {
   margin: 0;
-  color: var(--fg-3);
+  color: var(--settings-quiet-fg, var(--fg-3));
   font-size: var(--text-sm);
 }
 .phone-risk-rows dt {
