@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-md-role-wording",
+      "reason": "Internal: how the fork is documented. FORK.md names the first mate's computer by its role; nothing a person sees or does changes."
+    }
+  ]
+}
