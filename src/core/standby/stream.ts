@@ -1456,15 +1456,12 @@ export class StandbyStream {
     if (looksLikeDatabase(abs)) {
       let reading = this.readNow.get(entry.path);
       if (!reading) {
-        reading = this.contentOf(entry.path).then((content) =>
-          content
-            ? {
-                data: content.data,
-                sha256: createHash("sha256").update(content.data).digest("hex"),
-              }
-            : null,
+        const read = this.contentOf(entry.path).then((data) =>
+          data ? { data, sha256: createHash("sha256").update(data).digest("hex") } : null,
         );
-        this.readNow.set(entry.path, reading);
+        read.catch(() => this.readNow.get(entry.path) === read && this.readNow.delete(entry.path));
+        this.readNow.set(entry.path, read);
+        reading = read;
       }
       const content = await reading;
       sentNow.set(entry.path, null);
@@ -1538,17 +1535,13 @@ export class StandbyStream {
    * A file of the record as it is now, or null when it is gone. A database
    * is read through its own backup, in this process: SQLite keeps its locks
    * across its own handles, while a plain read of the database file here
-   * would drop them.
+   * would drop them. One SQLite says is none, or damaged, never backs up, so
+   * it crosses as its bytes. Any other failure, such as a full disk, is
+   * thrown: the copy keeps the file it has until the order is asked again.
    */
-  private async contentOf(path: string): Promise<{ data: Buffer; database: boolean } | null> {
+  private async contentOf(path: string): Promise<Buffer | null> {
     const abs = this.abs(path);
-    let facts: ReturnType<typeof lstatSync>;
-    try {
-      facts = lstatSync(abs);
-    } catch {
-      return null;
-    }
-    if (!facts.isFile()) return null;
+    if (!lstatSync(abs, { throwIfNoEntry: false })?.isFile()) return null;
     if (looksLikeDatabase(abs)) {
       const copy = join(this.host.stagingDir, "db", `${randomUUID()}`);
       mkdirSync(dirname(copy), { recursive: true, mode: 0o700 });
@@ -1559,17 +1552,19 @@ export class StandbyStream {
         } finally {
           db.close();
         }
-        return { data: readFileSync(copy), database: true };
-      } catch {
-        return null;
+        return readFileSync(copy);
+      } catch (caught) {
+        if (isGone(abs)) return null;
+        if (!neverBacksUp(caught)) throw caught;
       } finally {
         await rm(copy, { force: true });
       }
     }
     try {
-      return { data: readFileSync(abs), database: false };
-    } catch {
-      return null;
+      return readFileSync(abs);
+    } catch (caught) {
+      if (isGone(abs)) return null;
+      throw caught;
     }
   }
 
@@ -1649,7 +1644,7 @@ export class StandbyStream {
       try {
         for (const db of this.host.pagesDatabases()) {
           const abs = this.abs(db.path);
-          if (!existsSync(abs)) continue;
+          if (!statSync(abs, { throwIfNoEntry: false })) continue;
           pinned.push({ path: db.path, reader: pinRead(abs) });
         }
         for (const each of pinned) {
@@ -1684,15 +1679,15 @@ export class StandbyStream {
       for (const entry of listed) {
         going();
         if (looksLikeDatabase(entry.abs)) {
-          const content = await this.contentOf(entry.path);
-          if (!content) continue;
+          const data = await this.contentOf(entry.path);
+          if (!data) continue;
           const abs = join(dir, `${files.length}.file`);
-          writeFileSync(abs, content.data, { mode: 0o600 });
+          writeFileSync(abs, data, { mode: 0o600 });
           files.push({
             path: entry.path,
             abs,
-            size: content.data.length,
-            sha256: createHash("sha256").update(content.data).digest("hex"),
+            size: data.length,
+            sha256: createHash("sha256").update(data).digest("hex"),
             database: true,
           });
           continue;
@@ -1822,6 +1817,11 @@ export class StandbyStream {
     this.suspend();
     this.disposed = true;
   }
+}
+
+/** SQLite's answer for a file that is no database, or a damaged one, which no backup of it will change. */
+function neverBacksUp(caught: unknown): boolean {
+  return /^SQLITE_(?:NOTADB|CORRUPT)/.test(String((caught as { code?: unknown }).code));
 }
 
 function isFolder(abs: string): boolean {

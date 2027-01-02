@@ -1404,6 +1404,12 @@ Up to `HOME_MOVE_ORDERS_IN_FLIGHT`, 8, orders are on their way at once, so the r
 A small file is read once and hashed from the bytes that cross; a larger one crosses from its clone in `home-moving/`, copied where the disk cannot clone, and a database from its own consistent copy, taken with SQLite's backup, each deleted once it crossed: the list names the size and SHA-256 of the bytes that crossed, so a file still written after the stop's walk, such as a setting an integration saves late, arrives whole as it was read.
 The record first crosses while the first mate still works; a file written while it crossed crosses again at the stop.
 Both passes walk the record in turns (`walkRecordInTurns`), each file opened to tell a database, so neither holds up the connection the files cross on, into the move's list, a small SQLite file in `home-moving/<move>/` (`MoveList`): neither side holds the record's list of files in memory, so a record of a million files moves as one of a thousand does.
+A file or folder of the record that stands but cannot be looked at,
+such as one the disk fails to read or one without the right to,
+fails the walk,
+and with it the move or the full standby copy made from it,
+rather than being left out as if it had gone (`recordEntries`,
+`src/core/homeMove/record.ts`).
 A file whose size and time are those it last crossed at keeps what it crossed as, and crosses again only when it changed.
 The move panel's copy row says where the copy stands once for each order answered.
 
@@ -1970,11 +1976,13 @@ so each file's size and SHA-256 are those of the bytes that crossed,
 which the full copy then names;
 a file gone since it was listed crosses empty,
 and the stream's next change of it says it went.
-A file other than a database that stands but cannot be read,
+A file that stands but cannot be read,
 or copied because the home's disk is full,
 fails the full copy or the change instead (`readStanding`,
 `src/core/storage/packedSessions.ts`):
 the copy keeps what it has, the home logs why, and the order is asked again as any that fails.
+So does a database SQLite cannot back up, and the order asked again backs it up again (`contentOf`, `src/core/standby/stream.ts`).
+A file named as a database that SQLite says is none, or damaged, never backs up, so it crosses as its bytes.
 A closed task's conversation that was compressed or written back since it was listed crosses in the form it has now (`followForm`, `docs/task-retention.md`, "Closed conversations, compressed").
 A copy keeps the form that went until it has answered for the one that came, so a takeover at any moment opens the conversation, and a part file never crosses.
 A copy never holds a compressed one without the format marker that keeps out versions that cannot read it (`docs/saved-data/compressed-conversations.md`, "Older versions wait").
