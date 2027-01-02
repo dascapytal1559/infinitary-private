@@ -28,7 +28,9 @@ function homeWithCopy() {
   const userData = scratchDir("infinitary-other-databases-home-");
   const workDir = scratchDir("infinitary-other-databases-there-");
   const db = openDatabase(userData);
-  onTestFinished(() => db.close());
+  onTestFinished(() => {
+    db.close();
+  });
   const keeper = new StandbyKeeper({ workDir, log: () => {} });
   let views: StandbyView[] = [];
   const stream = new StandbyStream({
@@ -84,7 +86,9 @@ it("keeps the copy's database while the home cannot back it up, and sends it onc
   const abs = join(userData, ...path.split("/"));
   mkdirSync(dirname(abs), { recursive: true });
   const store = new Database(abs);
-  onTestFinished(() => store.close());
+  onTestFinished(() => {
+    store.close();
+  });
   store.exec("CREATE TABLE notes (text TEXT)");
   store.prepare("INSERT INTO notes VALUES (?)").run("first");
   // As SQLite answers a backup when the home's disk is full.
