@@ -514,6 +514,8 @@ describe("ipc contract", () => {
       // INF-3547's accepted plan, piece 2: a movement key handed to the frame holding focus.
       "inf:keyboard:move",
       "inf:keyboard:taken",
+      // A mouse button past the fifth, which only a Mac's main process hears (docs/composer.md, "Voice").
+      "inf:keyboard:mouse-button",
       "inf:keyboard:keymap",
       "inf:keyboard:recorded",
       "inf:keyboard:reminders",
