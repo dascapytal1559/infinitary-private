@@ -133,9 +133,10 @@ Each value left out keeps what the app draws without it, so a theme of colors al
   and `--accent`,
   `--hot`,
   `--danger`,
-  `--captain` and `--idle` 3:1 on a card's `--bg-2`.
-  What moved is listed in `moved`, except `--idle`, which is no color the person gave.
-  Dark and Light hold `--idle` to the same floor by the values they keep in `colors.css`.
+  `--captain`,
+  `--idle` and `--slot-low` 3:1 on a card's `--bg-2`.
+  What moved is listed in `moved`, except `--idle` and `--slot-low`, which are no colors the person gave.
+  Dark and Light hold `--idle` and `--slot-low` to the same floor by the values they keep in `colors.css`.
 - **Distances.**
   `--accent` and `--hot`, and `--accent` and `--danger`, stay at least 0.12 apart in OKLab, and `--hot` and `--danger` at least 0.06 (`APART`), so a working crewmate never looks idle and an error never looks like a link.
   A theme that misses one lists it in `faults`, and a built-in theme has none.
@@ -148,8 +149,8 @@ Each value left out keeps what the app draws without it, so a theme of colors al
 - **The wash.**
   `--material-tint` is the theme's background, so the Mac's wash shows it at the strength the person chose.
 
-`src/shared/colorThemes.test.ts` holds each built-in theme to typed values and to every floor and distance, and Dark and Light to the grey's,
-and `src/shared/colorThemes.property.test.ts` holds the hover fill's and the grey's floors over seeded themes of any six colors and the look's floors over seeded looks on them.
+`src/shared/colorThemes.test.ts` holds each built-in theme to typed values and to every floor and distance, and Dark and Light to the two greys',
+and `src/shared/colorThemes.property.test.ts` holds the hover fill's and the two greys' floors over seeded themes of any six colors and the look's floors over seeded looks on them.
 
 ## Where the choice lives
 

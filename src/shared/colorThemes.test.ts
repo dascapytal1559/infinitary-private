@@ -236,18 +236,19 @@ describe("the built-in themes", () => {
     });
   }
 
-  // The fork's approved status plan: the grey reaches the floor the other status colors hold, in
-  // every look, moved only as far as the floor needs; and marks told by accent against grey stay
-  // as far apart as the nearest look was then.
-  const LOOKS: [string, Record<string, string>][] = [
-    ["dark", shippedTokens("dark")],
-    ["light", shippedTokens("light")],
-    ...BUILT_IN_THEME_IDS.map((id): [string, Record<string, string>] => [
+  // The fork's approved status plan: the grey and the low intelligence level reach the floor the
+  // other status colors hold, in every look, moved only as far as the floor needs; and marks told
+  // by accent against grey stay as far apart as the nearest look was then.
+  const LOOKS: [string, Record<string, string>, "dark" | "light"][] = [
+    ["dark", shippedTokens("dark"), "dark"],
+    ["light", shippedTokens("light"), "light"],
+    ...BUILT_IN_THEME_IDS.map((id): [string, Record<string, string>, "dark" | "light"] => [
       id,
       builtInTheme(id).tokens,
+      builtInTheme(id).base,
     ]),
   ];
-  for (const [look, t] of LOOKS) {
+  for (const [look, t, base] of LOOKS) {
     it(`draws ${look}'s grey status color at 3:1 and its accent apart from both greys`, () => {
       const at = (name: string) => t[name] ?? "";
       const grey = contrast(at("--idle"), at("--bg-2"));
@@ -256,6 +257,13 @@ describe("the built-in themes", () => {
       if (look !== "dark") expect(grey).toBeLessThan(3.05);
       expect(colorDistance(at("--accent"), at("--fg-2"))).toBeGreaterThanOrEqual(0.077);
       expect(colorDistance(at("--accent"), at("--fg-3"))).toBeGreaterThanOrEqual(0.0869);
+    });
+
+    it(`draws ${look}'s low intelligence level at 3:1`, () => {
+      const low = contrast(t["--slot-low"] ?? "", t["--bg-2"] ?? "");
+      expect(low).toBeGreaterThanOrEqual(3);
+      // Only the light looks' low level fell short of the floor; each dark look's keeps its value.
+      if (base === "light") expect(low).toBeLessThan(3.05);
     });
   }
 

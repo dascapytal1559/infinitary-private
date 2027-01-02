@@ -222,7 +222,7 @@ export const FLOORS = {
   text: 7,
   quietText: 4.5,
   faintText: 3,
-  /** Accent, hot, danger, captain and idle, on the card surface. */
+  /** Accent, hot, danger, captain, idle and the low intelligence level, on the card surface. */
   state: 3,
   onAccent: 4.5,
   /** What a look may not hide: field outlines, the focus ring and the scroll bar, on every surface. */
@@ -497,14 +497,19 @@ export function workOutTheme(seed: ThemeSeed, asked?: ThemeLook): WorkedOutTheme
     luminance(onAccent) < luminance(accentStrong),
   ).color;
   const line = fromLch(dark ? { L: 0.777, C: 0.113, H: hue } : { L: 0.323, C: 0.076, H: hue });
-  // Not listed in `moved`, as --accent-hover is not: it is no color the person gave.
+  // Not listed in `moved`, as --accent-hover is not: they are no colors the person gave.
   const idle = lift(
     fromLch({ L: dark ? 0.519 : 0.672, C: 0.04, H: hue }),
     bg2,
     FLOORS.state,
     dark,
   ).color;
-  const slotLow = fromLch({ L: dark ? 0.663 : 0.672, C: 0.034, H: hue });
+  const slotLow = lift(
+    fromLch({ L: dark ? 0.663 : 0.672, C: 0.034, H: hue }),
+    bg2,
+    FLOORS.state,
+    dark,
+  ).color;
   const wireDim = fromLch({ L: dark ? 0.5 : 0.744, C: a.C * (dark ? 0.8 : 0.5), H: a.H });
   // i18n-exempt: a theme author's report, never in the window
   if (colorDistance(accent, hot) < APART.accentHot)

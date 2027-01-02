@@ -38,11 +38,12 @@ describe("words on a hovered accent fill, in any theme", () => {
 });
 
 // Rule (the fork's approved status plan; docs/themes.md, "Working out the tokens"): the grey status
-// color reads at least 3:1 on a card, as the other status colors do, in any theme the app accepts.
+// color and the low intelligence level read at least 3:1 on a card, as the other status colors do,
+// in any theme the app accepts.
 const GREY_SEED = 0x3e1d;
 
-describe("the grey status color, in any theme", () => {
-  it(`reads at least 3:1 on a card, over ${CASES} seeded themes`, () => {
+describe("the grey status color and the low intelligence level, in any theme", () => {
+  it(`read at least 3:1 on a card, over ${CASES} seeded themes`, () => {
     const next = seededRandom(GREY_SEED);
     let accepted = 0;
     for (let i = 0; i < CASES; i++) {
@@ -50,10 +51,11 @@ describe("the grey status color, in any theme", () => {
       const { tokens, faults } = workOutTheme(seed);
       if (faults.length > 0) continue;
       accepted += 1;
-      expect(
-        contrast(tokens["--idle"] as string, tokens["--bg-2"] as string),
-        JSON.stringify(seed),
-      ).toBeGreaterThanOrEqual(3);
+      for (const grey of ["--idle", "--slot-low"])
+        expect(
+          contrast(tokens[grey] as string, tokens["--bg-2"] as string),
+          `${grey} ${JSON.stringify(seed)}`,
+        ).toBeGreaterThanOrEqual(3);
     }
     // Enough seeded themes are accepted that the rule is tried on them, not skipped.
     expect(accepted).toBeGreaterThan(CASES / 20);
