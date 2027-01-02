@@ -1,12 +1,16 @@
-import type { HomeUpdate } from "@shared/homeUpdate";
+import type { HomeRestartOffer, HomeUpdate } from "@shared/homeUpdate";
 import * as m from "@shared/i18n/messages.generated";
 import { UPDATE_WORDS, versionLabel } from "@shared/updateWords";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ForkStepPart } from "../app/ForkUpdatePart";
+import { homeForkStep } from "../app/homeForkStep";
 import {
+  cancelHomeRestart,
   checkHomeUpdate,
   heardHomeUpdate,
   installHomeVersion,
   readHomeUpdate,
+  showHomeChanges,
   useHomeUpdateState,
 } from "../app/homeUpdateState";
 import { useShellStore } from "../app/store";
@@ -18,10 +22,12 @@ import type { ViewMac } from "../devices/viewWords";
 import {
   type HomeUpdateJobsBy,
   homeFollowerView,
+  homeRestartConfirm,
+  homeRestartRun,
   homeUpdateAboutToRestart,
   homeUpdateConfirm,
+  homeUpdateMoves,
   homeUpdateOffersUpdate,
-  homeUpdateUnderWay,
   homeUpdateView,
 } from "./homeUpdateWords";
 import { PasswordFreeLine } from "./PasswordFreeLine";
@@ -32,12 +38,15 @@ import { SETTINGS_QUIET_TEXT, SettingRow } from "./settingRows";
 const READ_EVERY_MS = 3_000;
 /** How long a home restarting for its update has to answer before the row says it has not come back. */
 const BACK_WITHIN_MS = 3 * 60_000;
+/** The same after Restart to latest, whose installer may still be at work: the phone's `patienceToLatest`. */
+const BACK_FROM_LATEST_WITHIN_MS = 6 * 60_000;
 
-/** What command search's Update the first mate's computer focuses: Update, or the row's first button while there is none. */
-export const HOME_UPDATE_ROW =
-  "[data-home-update-primary]:not([disabled]), [data-home-update]:not(:has([data-home-update-primary])) button:not([disabled])";
+const GRAPH_BUTTON =
+  "[data-home-update] [data-update-action]:not([data-update-check]):not([disabled])";
+/** What command search's Update the first mate's computer focuses: Update, Restart to latest in the fork's graph, or the row's first button while there is none. */
+export const HOME_UPDATE_ROW = `[data-home-update-primary]:not([disabled]), ${GRAPH_BUTTON}, [data-home-update]:not(:has([data-home-update-primary], [data-update-action]:not([data-update-check]))) button:not([disabled]):not([data-fork-span] *)`;
 /** Its Check for updates, which the Check for updates command presses on a window that controls another. */
-export const HOME_UPDATE_CHECK = "[data-home-update-check]";
+export const HOME_UPDATE_CHECK = "[data-home-update-check], [data-home-update] [data-update-check]";
 
 const TONE_COLOR = {
   plain: SETTINGS_QUIET_TEXT,
@@ -64,6 +73,8 @@ const DOT_COLOR = {
  * running work, the computers that follow and that nothing undoes it from
  * here. Under it, every computer that follows that computer's version, with
  * its version and step (the captain's pick "A row for every computer").
+ * A build of the fork there draws the fork's graph in the line's place, and
+ * its Restart to latest asks once under it in the phone's words.
  */
 export function HomeUpdateRow({ mac, checks }: { mac: ViewMac; checks: boolean }) {
   const update = useHomeUpdateState((state) => state.update);
@@ -71,6 +82,9 @@ export function HomeUpdateRow({ mac, checks }: { mac: ViewMac; checks: boolean }
   const checkFailed = useHomeUpdateState((state) => state.checkFailed);
   const now = useMinute();
   const [armed, setArmed] = useState(false);
+  /** What a pressed Restart to latest would cover, while it waits for the one confirmation. */
+  const [offer, setOffer] = useState<HomeRestartOffer["offer"]>(null);
+  const graphProblem = useHomeUpdateState((state) => state.graphProblem);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   /** When the home stopped answering just as it was about to restart. */
@@ -95,11 +109,55 @@ export function HomeUpdateRow({ mac, checks }: { mac: ViewMac; checks: boolean }
 
   // Update reads the release source there again first, so the confirmation names the version it installs.
   const arm = async () => {
+    if (update?.fork) return await armLatest();
     setBusy(true);
     if (checks) await checkHomeUpdate();
     const fresh = await read();
     setBusy(false);
     if (fresh && homeUpdateOffersUpdate(fresh)) setArmed(true);
+  };
+
+  const hear = (next: HomeUpdate) => {
+    last.current = next;
+    heardHomeUpdate(next);
+  };
+
+  // That computer reads its main again for the offer, so the confirmation names the commit it installs.
+  const armLatest = async () => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      const answer = await window.infinitary.update.home.restartOffer();
+      hear(answer.home);
+      setOffer(answer.offer);
+      setProblem(answer.problem);
+    } catch (caught) {
+      setProblem(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confirmLatest = async (asked: NonNullable<HomeRestartOffer["offer"]>) => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      const answer = await window.infinitary.update.home.restart({
+        offer: asked.id,
+        target: asked.target,
+        running: asked.running,
+      });
+      hear(answer.home);
+      setProblem(answer.problem);
+    } catch (caught) {
+      // A lost answer may still have been taken: the run carries the offer's own id.
+      const fresh = await read();
+      if (fresh?.restart?.run?.id !== asked.id)
+        setProblem(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setBusy(false);
+      setOffer(null);
+    }
   };
 
   // The notice's Update opened Settings here: the row asks first, as its own Update does.
@@ -116,7 +174,7 @@ export function HomeUpdateRow({ mac, checks }: { mac: ViewMac; checks: boolean }
     if (inReach) void read();
   }, [read, inReach]);
 
-  const moving = homeUpdateUnderWay(update) || restartingSince !== null;
+  const moving = homeUpdateMoves(update) || restartingSince !== null;
   const following = (update?.followers ?? []).some((follower) =>
     ["behind", "getting", "waiting", "restarting"].includes(follower.step),
   );
@@ -126,29 +184,38 @@ export function HomeUpdateRow({ mac, checks }: { mac: ViewMac; checks: boolean }
     return () => clearInterval(timer);
   }, [moving, following, read]);
 
+  const backWithin = homeRestartRun(update) ? BACK_FROM_LATEST_WITHIN_MS : BACK_WITHIN_MS;
   useEffect(() => {
     if (restartingSince === null) return;
     const timer = setTimeout(
       () => setNotBack(true),
-      Math.max(0, restartingSince + BACK_WITHIN_MS - Date.now()),
+      Math.max(0, restartingSince + backWithin - Date.now()),
     );
     return () => clearTimeout(timer);
-  }, [restartingSince]);
+  }, [restartingSince, backWithin]);
 
   // Arming moves focus to the confirming Update, so Enter twice is the whole journey.
+  const asked = armed || offer !== null;
   useEffect(() => {
-    if (!armed) return;
+    if (!asked) return;
     const confirm = row.current?.querySelector<HTMLButtonElement>("[data-home-update-confirm]");
     if (confirm) focusWithRing(confirm);
-  }, [armed]);
+  }, [asked]);
+
+  // Not now puts Restart to latest back in the graph, and focus with it.
+  const declined = useRef(false);
+  useEffect(() => {
+    if (offer || !declined.current) return;
+    declined.current = false;
+    const again = row.current?.querySelector<HTMLButtonElement>(GRAPH_BUTTON);
+    if (again) focusWithRing(again);
+  }, [offer]);
 
   const press = async (ask: () => Promise<HomeUpdate>) => {
     setBusy(true);
     setProblem(null);
     try {
-      const next = await ask();
-      last.current = next;
-      heardHomeUpdate(next);
+      hear(await ask());
     } catch (caught) {
       setProblem(caught instanceof Error ? caught.message : String(caught));
     } finally {
@@ -159,9 +226,26 @@ export function HomeUpdateRow({ mac, checks }: { mac: ViewMac; checks: boolean }
 
   if (!update) return null;
   const name = mac.name;
-  const confirm = armed && inReach ? homeUpdateConfirm(update, name) : null;
+  const confirm = !inReach
+    ? null
+    : offer && !homeUpdateMoves(update)
+      ? homeRestartConfirm(offer, name)
+      : armed
+        ? homeUpdateConfirm(update, name)
+        : null;
   const view = homeUpdateView(update, { name, inReach, checks, checking, checkFailed, now });
   const restarting = restartingSince !== null;
+  // Out of reach, the line says so: a graph of what it was would read as how it stands.
+  const graph =
+    inReach || restarting
+      ? homeForkStep(update, {
+          name,
+          checkFailed,
+          away: notBack ? "not-back" : restarting ? "restarting" : undefined,
+          pressed: busy,
+          confirming: confirm !== null,
+        })
+      : null;
   const line = notBack
     ? m.viewHomeUpdateNotBack({ name })
     : restarting
@@ -177,7 +261,15 @@ export function HomeUpdateRow({ mac, checks }: { mac: ViewMac; checks: boolean }
   if (!restarting && confirm) {
     answer = (
       <>
-        <Button variant="ghost" size="sm" onClick={() => setArmed(false)}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            declined.current = offer !== null;
+            setOffer(null);
+            setArmed(false);
+          }}
+        >
           {m.viewHomeUpdateNotNow()}
         </Button>
         <Button
@@ -185,13 +277,17 @@ export function HomeUpdateRow({ mac, checks }: { mac: ViewMac; checks: boolean }
           size="sm"
           data-home-update-confirm=""
           pending={busy}
-          onClick={() => void press(() => window.infinitary.update.home.install())}
+          onClick={() =>
+            void (offer
+              ? confirmLatest(offer)
+              : press(() => window.infinitary.update.home.install()))
+          }
         >
-          {m.viewHomeUpdateButton({ name })}
+          {offer ? m.viewHomeRestartButton() : m.viewHomeUpdateButton({ name })}
         </Button>
       </>
     );
-  } else if (!restarting) {
+  } else if (!restarting && !graph) {
     const check = view.check;
     const primary = view.primary;
     control = (
@@ -236,18 +332,41 @@ export function HomeUpdateRow({ mac, checks }: { mac: ViewMac; checks: boolean }
         description={m.settingsVersionRunning({ name: versionLabel(update.version) })}
         detail={
           <>
-            <div
-              role="status"
-              data-home-update-line=""
-              style={{
-                marginTop: "var(--space-2)",
-                fontSize: "var(--text-sm)",
-                color: TONE_COLOR[tone],
-              }}
-            >
-              {line}
-            </div>
-            {!confirm && !restarting && view.percent !== undefined && (
+            {graph && (
+              <div style={{ marginTop: "var(--space-2)", maxWidth: 520 }}>
+                <ForkStepPart
+                  step={graph}
+                  checkedAt={update.checkedAt}
+                  checking={checking}
+                  checkOff={checking || restarting}
+                  now={now}
+                  onAction={(action) => {
+                    if (action === "check") void checkHomeUpdate();
+                    else if (action === "latest") void armLatest();
+                    else if (action === "later") {
+                      setBusy(true);
+                      void cancelHomeRestart().finally(() => setBusy(false));
+                    }
+                  }}
+                  onShowChanges={showHomeChanges}
+                  cutout="var(--settings-solid-bg-1, var(--bg-1))"
+                />
+              </div>
+            )}
+            {(!graph || confirm) && (
+              <div
+                role="status"
+                data-home-update-line=""
+                style={{
+                  marginTop: "var(--space-2)",
+                  fontSize: "var(--text-sm)",
+                  color: TONE_COLOR[tone],
+                }}
+              >
+                {line}
+              </div>
+            )}
+            {!graph && !confirm && !restarting && view.percent !== undefined && (
               <progress
                 aria-label={UPDATE_WORDS.progress}
                 value={view.percent}
@@ -288,7 +407,7 @@ export function HomeUpdateRow({ mac, checks }: { mac: ViewMac; checks: boolean }
                   {answer}
                 </div>
               </>
-            ) : update.step === "saving" && update.waitingFor.length > 0 ? (
+            ) : !graph && update.step === "saving" && update.waitingFor.length > 0 ? (
               <StopsList
                 label={m.settingsHomeUpdateStopsTasksLabel()}
                 tasks={update.waitingFor}
@@ -312,7 +431,7 @@ export function HomeUpdateRow({ mac, checks }: { mac: ViewMac; checks: boolean }
           )
         }
         controlOnTitle
-        error={problem}
+        error={problem ?? (graph ? graphProblem : null)}
       />
     </div>
   );

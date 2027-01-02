@@ -1,4 +1,10 @@
-import type { HomeFollower, HomeUpdate } from "@shared/homeUpdate";
+import {
+  HOME_RESTART_CANCELS,
+  type HomeFollower,
+  type HomeRestartOffer,
+  type HomeRestartRun,
+  type HomeUpdate,
+} from "@shared/homeUpdate";
 import { formatList, formatNumber, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { updateChannelSchema } from "@shared/update";
@@ -24,13 +30,31 @@ export function homeUpdateUnderWay(update: HomeUpdate | null): boolean {
   );
 }
 
+/** A confirmed Restart to latest that has not ended (`HOME_RESTART_STATES`). */
+export function homeRestartRun(update: HomeUpdate | null): HomeRestartRun | null {
+  const run = update?.restart?.run;
+  const states: readonly string[] = [...HOME_RESTART_CANCELS, "restarting"];
+  return run && states.includes(run.state) ? run : null;
+}
+
+/** The home's update or a Restart to latest moves on by itself, so a view reads again every few seconds. */
+export function homeUpdateMoves(update: HomeUpdate | null): boolean {
+  return homeUpdateUnderWay(update) || homeRestartRun(update) !== null;
+}
+
 /** The steps after which the home quits to replace its copy: an unanswered read is the restart. */
 export function homeUpdateAboutToRestart(update: HomeUpdate | null): boolean {
+  const run = homeRestartRun(update);
+  if (run) return run.state === "saving" || run.state === "restarting";
   return update?.step === "saving" || update?.step === "restarting";
 }
 
-/** Update starts the offered version: a newer one is offered, or the last try failed and it still is. */
+/**
+ * Update starts the offered version: a newer one is offered, or the last try failed and it still is.
+ * Never beside the fork's timeline: the build kept there may be older than its main, which Restart to latest takes.
+ */
 export function homeUpdateOffersUpdate(update: HomeUpdate | null): boolean {
+  if (update?.fork) return false;
   return update?.offered != null && (update.step === "offered" || update.step === "failed");
 }
 
@@ -130,6 +154,28 @@ export function homeUpdateConfirm(
   return {
     title: m.viewHomeUpdateConfirmTitle({ name, version: update.offered ?? update.version }),
     lines,
+    list: tasks.length > 0 || jobsBy.length > 0 ? { tasks, jobsBy } : null,
+  };
+}
+
+/** What Restart to latest confirms against, in the phone's words and order (`PhoneRestartToLatest.swift`). */
+export function homeRestartConfirm(
+  offer: NonNullable<HomeRestartOffer["offer"]>,
+  name: string,
+): ReturnType<typeof homeUpdateConfirm> {
+  const { tasks, jobs, jobsBy = [] } = offer.stops;
+  return {
+    title: m.viewHomeRestartConfirmTitle({ name, commit: offer.target.slice(0, 7) }),
+    lines: [
+      offer.built ? m.viewHomeRestartConfirmBuilt() : m.viewHomeRestartConfirmBuilds({ name }),
+      tasks.length > 0
+        ? m.viewHomeRestartConfirmTasks({ count: tasks.length })
+        : m.viewHomeUpdateConfirmNoTasks(),
+      ...(jobs > 0
+        ? [`${m.settingsHomeUpdateStopsJobs({ count: jobs })} ${m.viewHomeRestartConfirmLater()}`]
+        : []),
+      m.viewHomeRestartConfirmAway({ minutes: formatNumber(offer.waitMinutes) }),
+    ],
     list: tasks.length > 0 || jobsBy.length > 0 ? { tasks, jobsBy } : null,
   };
 }
@@ -372,8 +418,9 @@ export function homeNoticeParts(
 ): { home: boolean; here: HomeFollower | null } {
   if (!update || !inReach) return { home: false, here: null };
   return {
-    home:
-      homeUpdateOffersUpdate(update) || homeUpdateUnderWay(update) || update.step === "elsewhere",
+    home: update.fork
+      ? update.restart?.ahead === true || homeUpdateMoves(update)
+      : homeUpdateOffersUpdate(update) || homeUpdateUnderWay(update) || update.step === "elsewhere",
     here: hereNeedsYou(update),
   };
 }

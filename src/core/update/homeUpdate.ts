@@ -163,7 +163,10 @@ export function createHomeUpdates(options: HomeUpdatesOptions): {
   /** The open window is from before it took a channel change, so none is made from afar. */
   const windowTooOld = () => window?.open() === true && !window.checks();
 
-  const said = (status: UpdateStatus, asker?: string): HomeUpdate => {
+  const said = async (status: UpdateStatus, asker?: string): Promise<HomeUpdate> => {
+    // The window beside may run another build, so a build of the fork tells its own timeline.
+    const { toLatest } = options.updates;
+    const timeline = toLatest && (window ? await options.updates.getStatus() : status);
     const install = status.install;
     const fromAfar = install !== undefined && !install.asksPassword;
     const at = homeUpdateOf(status, options.stops(), {
@@ -185,7 +188,11 @@ export function createHomeUpdates(options: HomeUpdatesOptions): {
         : {}),
       ...(followers ? { followers } : {}),
       ...(windowTooOld() ? { channelChoice: false } : {}),
-      ...(options.updates.toLatest ? { restart: options.updates.toLatest.state() } : {}),
+      ...(toLatest ? { restart: toLatest.state() } : {}),
+      ...(timeline?.fork ? { fork: timeline.fork } : {}),
+      ...(timeline?.fork && timeline.checkedAt !== undefined
+        ? { checkedAt: timeline.checkedAt }
+        : {}),
     };
   };
 
@@ -205,7 +212,7 @@ export function createHomeUpdates(options: HomeUpdatesOptions): {
   };
 
   const install = async (from?: string): Promise<HomeUpdate> => {
-    const before = said(await read());
+    const before = await said(await read());
     // Only what the Version row here offers, and nothing twice.
     if (before.step !== "offered" && before.step !== "failed") return before;
     if (before.offered === null) return before;
@@ -247,7 +254,10 @@ export function createHomeUpdates(options: HomeUpdatesOptions): {
   // An open window installs the copy from its own reading of the releases and the channel, so it
   // is the one asked: a check or a channel change made only here would leave it offering the old.
   const check = async (asker?: string): Promise<HomeUpdate> => {
-    if (window?.open() && window.checks()) return said(await window.ask("check"), asker);
+    if (window?.open() && window.checks()) {
+      if (options.updates.toLatest) await options.updates.checkNow();
+      return said(await window.ask("check"), asker);
+    }
     const checked = await options.updates.checkNow();
     return window ? said(checked, asker) : status(asker);
   };

@@ -91,7 +91,12 @@ import type { GenerationSettingsApi } from "./generationSettings";
 import type { SecretAsk, ShownSecret } from "./hiddenSecrets";
 import type { HomeAtAnswer, HomeAtOptions } from "./homeAt";
 import type { HomeMoveProgress, HomeMoveReady } from "./homeMove";
-import type { HomeUpdate } from "./homeUpdate";
+import type {
+  HomeRestartAnswer,
+  HomeRestartOffer,
+  HomeRestartRequest,
+  HomeUpdate,
+} from "./homeUpdate";
 import type { HookFileText, HooksChange, HooksView } from "./hooks";
 import type { AppInfo, InvokeResponse, RecordedKey } from "./ipc";
 import type { JoinAtAnswer, JoinAtOptions, SetUpHere, SetUpReads } from "./joinByAddress";
@@ -1355,6 +1360,10 @@ export type FirstmateApi = SignInsApi & {
       check: () => Promise<HomeUpdate>;
       /** Sets the first mate's computer's update channel, which every computer follows. */
       setChannel: (channel: UpdateChannel) => Promise<HomeUpdate>;
+      /** What one confirmation of Restart to latest there would cover (`home-restart-to-latest.md`). */
+      restartOffer: () => Promise<HomeRestartOffer>;
+      /** The person's one confirmation of that offer. */
+      restart: (asked: HomeRestartRequest) => Promise<HomeRestartAnswer>;
     };
   };
   /** The release notes the app showed (docs/release-notes.md "Reading a note again"). */

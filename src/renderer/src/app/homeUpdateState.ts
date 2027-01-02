@@ -1,3 +1,4 @@
+import type { BuildChangesAsk } from "@shared/buildChanges";
 import { homeFollowersOf } from "@shared/homeFollowers";
 import type { HomeUpdate } from "@shared/homeUpdate";
 import type { ThisMac } from "@shared/thisMac";
@@ -5,6 +6,7 @@ import type { UpdateChannel } from "@shared/update";
 import { useEffect } from "react";
 import { create } from "zustand";
 import { isView, type ViewMac } from "../devices/viewWords";
+import { showBuildChanges } from "./showBuildChanges";
 
 /**
  * The first mate's computer's update as a window that controls it reads it
@@ -20,6 +22,8 @@ type State = {
   checkFailed: boolean;
   /** The notice's Update was pressed: the row in Settings, once drawn, reads again and asks first. */
   armPending: boolean;
+  /** What a press in the fork's graph could not do, in words: a "+N" that brought no card up, or Cancel restart. */
+  graphProblem: string | null;
 };
 
 export const useHomeUpdateState = create<State>(() => ({
@@ -27,6 +31,7 @@ export const useHomeUpdateState = create<State>(() => ({
   checking: false,
   checkFailed: false,
   armPending: false,
+  graphProblem: null,
 }));
 
 /**
@@ -38,7 +43,23 @@ export function homeLeads(thisMac: ThisMac | null): thisMac is ViewMac {
   return isView(thisMac) && thisMac.homeUpdates === true && thisMac.homeUpdateChecks === true;
 }
 
-/** The notice's Update: the row in Settings asks first, as its own Update does. */
+/** "+N" pressed in that computer's graph: the card is that computer's, so it comes to the front here too. */
+export const showHomeChanges = (ask: BuildChangesAsk): Promise<void> =>
+  showBuildChanges(ask, (graphProblem) => useHomeUpdateState.setState({ graphProblem }));
+
+/** Cancel restart pressed in that computer's graph. */
+export async function cancelHomeRestart(): Promise<void> {
+  useHomeUpdateState.setState({ graphProblem: null });
+  try {
+    heardHomeUpdate(await window.infinitary.update.home.later());
+  } catch (caught) {
+    useHomeUpdateState.setState({
+      graphProblem: caught instanceof Error ? caught.message : String(caught),
+    });
+  }
+}
+
+/** The notice's Update or Restart to latest: the row in Settings asks first, as its own Update does. */
 export function askHomeUpdate(): void {
   useHomeUpdateState.setState({ armPending: true });
 }
@@ -109,7 +130,7 @@ export function heardHomeUpdate(update: HomeUpdate): void {
 export function checkHomeUpdate(): Promise<void> {
   if (pressed) return pressed;
   const before = useHomeUpdateState.getState().update?.checkedAt;
-  useHomeUpdateState.setState({ checking: true, checkFailed: false });
+  useHomeUpdateState.setState({ checking: true, checkFailed: false, graphProblem: null });
   pressed = (async () => {
     try {
       heardHomeUpdate(await window.infinitary.update.home.check());

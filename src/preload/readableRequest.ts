@@ -343,6 +343,8 @@ export const REQUEST_COPY = {
   "inf:devices:tailscale:set": SETTING_SAVE,
   "inf:devices:tailscale:logout": SETTING_SAVE,
   "inf:home-update:install": { fallback: m.settingsDevicesUpdateFailed(), prefix: "" },
+  "inf:home-update:restart-offer": { fallback: m.updateSourceNotAsked(), prefix: "" },
+  "inf:home-update:restart": { fallback: m.updateSourceNotAsked(), prefix: "" },
   "inf:home-update:later": { fallback: m.devicesUpdateLaterFailed(), prefix: "" },
   "inf:projects:tag-check": SETTING_SAVE,
   "inf:app:reset": SETTING_SAVE,
