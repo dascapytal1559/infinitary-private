@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-a-star-set-elsewhere-stays-shown",
+      "kind": "fix",
+      "title": "Stars on the fork's features",
+      "body": "A feature starred on another computer or a phone while you star one in Settings → Features now stays starred instead of losing its star when yours is saved.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

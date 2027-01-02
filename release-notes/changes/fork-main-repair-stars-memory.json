@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "fork-main-repair-stars-memory",
-      "reason": "Internal: two checks that failed on main pass again. The stars journey finds a starred feature by its exact name, and the unit test workers turn off one guess of V8's that let parsed files pile up past a test file's share of memory, as upstream does. The app does not change."
+      "reason": "Internal: two checks that failed on main pass again. The stars journey finds a starred feature by its exact name, and the unit test workers turn off one guess of V8's that let parsed files pile up past a test file's share of memory, as upstream does."
     }
   ]
 }

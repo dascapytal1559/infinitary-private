@@ -11,6 +11,7 @@ import { type ForkPictures, forkPictures } from "@shared/forkPictures";
 import * as m from "@shared/i18n/messages.generated";
 import { useCallback, useEffect, useState } from "react";
 import { IconButton, StarGlyph } from "../design";
+import { newestAnswers } from "../devices/useFollowAdded";
 import { AskAboutThis, EntryHead, type ListEntry, ListPage, useOpenEntry } from "./ListPage";
 import { SettingError } from "./settingRows";
 
@@ -45,12 +46,15 @@ type Stars = {
 function useForkStars(): Stars {
   const [starred, setStarred] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // A star's answer waits until it is saved, so a read sent after it can answer first.
+  const [answerTo] = useState(() => newestAnswers<string[]>(setStarred));
   const read = useCallback(() => {
+    const take = answerTo();
     void window.infinitary.settings
       .forkFeatures()
-      .then((areas) => setStarred(starredIn(areas)))
+      .then((areas) => take(starredIn(areas)))
       .catch(() => {});
-  }, []);
+  }, [answerTo]);
   useEffect(() => {
     read();
     return window.infinitary.plugins.db.onChange(({ extensionId }) => {
@@ -61,9 +65,10 @@ function useForkStars(): Stars {
     const on = !starred.includes(name);
     setError(null);
     setStarred((now) => (on ? [...now, name] : now.filter((one) => one !== name)));
+    const take = answerTo();
     window.infinitary.settings
       .setForkStar(name, on)
-      .then((areas) => setStarred(starredIn(areas)))
+      .then((areas) => take(starredIn(areas)))
       .catch((caught: unknown) => {
         setError(caught instanceof Error ? caught.message : String(caught));
         read();
