@@ -54,7 +54,7 @@ test("a star set on an open feature marks its row, lists it in the overview, and
         other,
       );
       await expect(
-        page.getByRole("list", { name: m.settingsForkStarred() }).getByText(other),
+        page.getByRole("list", { name: m.settingsForkStarred() }).getByText(other, { exact: true }),
       ).toBeVisible();
       await expect(rows(page).nth(2).locator("[data-list-end]")).toBeVisible();
       await page.evaluate(
