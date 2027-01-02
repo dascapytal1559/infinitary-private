@@ -130,6 +130,14 @@ import Observation
     public private(set) var resetAnswers: [String: PhoneIntelligencePage.StateLine] = [:]
     public func clearResetAnswer(_ key: String) { resetAnswers[key] = nil }
 
+    /// Leaving Intelligence with these computers' accounts shown: an answer under an account that opens no review, its
+    /// last reset used or use no longer allowed, has been seen and goes, since no next review would take it away.
+    public func leftIntelligence(showing groups: [String]) {
+        for group in intelligence?.groups ?? [] where groups.contains(group.id) {
+            for row in group.rows where !canUseSavedReset || row.resets == nil { resetAnswers[row.resetKey(in: group.id)] = nil }
+        }
+    }
+
     public var canUseSavedReset: Bool { canChange && session.homeUsesSavedReset }
 
     private struct ResetAnswer: Decodable, Sendable {
@@ -160,7 +168,8 @@ import Observation
             var args: [Any] = [row.id]
             if let device = resets.deviceId { args.append(["deviceId": device]) }
             do {
-                let result = try await self.session.request(.useSavedReset, args: args, as: ResetAnswer.self)
+                // Each of Codex's steps may take the computer a minute, past the wait that ends a connection.
+                let result = try await self.session.request(.useSavedReset, args: args, as: ResetAnswer.self, waits: false)
                 self.resetAnswers[key] = .init(text: result.line(row.name), danger: false)
                 await self.readIntelligence()
             } catch PhoneError.refused(let reason) {

@@ -11,6 +11,8 @@ import Testing
         private let access: String, supported: Bool
         private let lock = NSLock()
         private var sent: [PhoneJSON] = []
+        /// The saved resets the reading counts, none once one is used.
+        private var available = 2
         var requests: [PhoneJSON] { lock.withLock { sent } }
         let held = AsyncStream<Int>.makeStream()
 
@@ -33,7 +35,7 @@ import Testing
                                           "kind": "subscription_oauth", "enabled": true, "connected": true, "pinned": false, "createdAt": 1]
             let reading: [String: Any] = ["provider": "codex", "label": "Codex", "accountId": "acct_personal", "status": "ok",
                                           "stale": false, "windows": [["id": "weekly", "label": "weekly", "percentRemaining": 12]],
-                                          "savedResets": ["available": 2, "applicable": 1]]
+                                          "savedResets": ["available": lock.withLock { available }, "applicable": 1]]
             let quota: [String: Any] = ["providers": [reading], "fetchedAt": 1_798_000_000_000, "generatedAt": "2026-12-23T13:46:40Z"]
             let answer: Any
             switch frame["channel"] as? String {
@@ -51,7 +53,8 @@ import Testing
                 let args = try PhoneJSON.read(frame["args"] ?? NSNull())
                 let first = lock.withLock { sent.append(args); return sent.count == 1 }
                 if first && supported && access == "full" { held.continuation.yield(id); return }
-                answer = ["outcome": "used", "left": 1]
+                lock.withLock { available = 0 }
+                answer = ["outcome": "used", "left": 0]
             default: return try await socket.send(message)
             }
             try say(["t": "result", "id": id, "ok": true, "value": answer])
@@ -98,6 +101,8 @@ import Testing
             var pending = computer.held.stream.makeAsyncIterator()
             let id = try #require(await pending.next())
             #expect(settings.changing.contains(key))
+            // Codex may take the computer a minute for each step, so the use never counts as an answer that is late.
+            #expect(!session.awaitsAnswer)
             await settings.useSavedReset(other, in: "builder")
             let remote = PhoneJSON.array([.string("acct_personal"), .object(["deviceId": .string("builder")])])
             #expect(computer.requests == [remote])
@@ -107,9 +112,17 @@ import Testing
             #expect(!settings.changing.contains(key))
             let refusal = try #require(settings.resetAnswers[key])
             #expect(refusal.danger && refusal.text.contains(panel.computer))
+            settings.leftIntelligence(showing: ["home", "builder"])
+            #expect(settings.resetAnswers[key] == refusal)
             await settings.useSavedReset(own, in: "home")
             #expect(computer.requests == [remote, .array([.string("acct_personal")])])
-            #expect(settings.resetAnswers[own.resetKey(in: "home")]?.danger == false)
+            let used = own.resetKey(in: "home")
+            #expect(settings.resetAnswers[used]?.danger == false)
+            #expect(settings.resetAnswers[key] == refusal)
+            // With the last reset used no review is left to take an answer away, so leaving the computer shown does.
+            #expect(settings.intelligence?.groups.allSatisfy { $0.rows.allSatisfy { $0.resets == nil } } == true)
+            settings.leftIntelligence(showing: ["home"])
+            #expect(settings.resetAnswers[used] == nil)
             #expect(settings.resetAnswers[key] == refusal)
             settings.clearResetAnswer(key)
             #expect(settings.resetAnswers[key] == nil)

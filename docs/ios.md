@@ -2788,7 +2788,9 @@ On a writable connection to a home that lists `use-saved-reset`, the count opens
 The keyboard stays on the count when it opens; Down or Tab reaches Use a saved reset, then Cancel.
 Escape closes the review first.
 Only Use sends `inf:accounts:use-saved-reset`, once while the row waits, naming the account and, for another computer, its device id.
+Each of Codex's steps may take the computer a minute, so the phone does not count a slow answer as a computer that stopped answering (`request(_:waits:)`).
 A use that outlasts the page keeps its waiting ring and then its answer under that account until the next review.
+An account that opens no review, its last reset used, keeps its answer until the person leaves Intelligence with that computer's accounts shown (`leftIntelligence`).
 A refusal says where to sign in to Codex if needed; the phone never starts that sign-in.
 A read-only phone, an older home and a computer out of reach or without the use and sign-in flow keep the count as text.
 Its score stands at the right of its name, with "next" above the one a new task gets.
