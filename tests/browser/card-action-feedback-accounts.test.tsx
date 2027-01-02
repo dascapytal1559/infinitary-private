@@ -16,7 +16,8 @@ import { openSize, openWindow } from "./window";
  * hands it a handler's rejection, wrapped in the remote method's name. A
  * refused attempt, and a refused allowance reading after it, leave no
  * rejection unhandled in the window. One window with one disconnected
- * account: Connect Codex first, then the account's Sign in.
+ * account: Connect Codex first, then the account's Sign in, each refusal
+ * read beside its own step.
  */
 
 const ACCOUNT_ID = "acct_settings_feedback";
@@ -49,10 +50,19 @@ function holdRefusal(bridge: FakeBridge, channel: InvokeChannel, name: string, m
   return probe;
 }
 
-const feedback = () => document.querySelector<HTMLElement>('[data-settings-error="sign-in"]');
+const REFUSAL = '[data-settings-error="sign-in"]';
+type Feedback = () => HTMLElement | null;
+/** The refusal under the Add account foot, outside every account's row. */
+const addFeedback: Feedback = () =>
+  [...document.querySelectorAll<HTMLElement>(REFUSAL)].find(
+    (refusal) => !refusal.closest("[data-account-block]"),
+  ) ?? null;
+/** The refusal under the account's own row. */
+const rowFeedback: Feedback = () =>
+  document.querySelector<HTMLElement>(`[data-account-block="${ACCOUNT_ID}"] ${REFUSAL}`);
 
 /** The boundary promise: a useful reason survives, transport diagnostics do not. */
-async function expectReadable(reason: string): Promise<void> {
+async function expectReadable(feedback: Feedback, reason: string): Promise<void> {
   await expect.poll(() => feedback()?.textContent ?? "").toContain(reason);
   await expect.element(feedback() as HTMLElement).toBeVisible();
   expect(feedback()?.textContent).not.toMatch(TRANSPORT);
@@ -109,7 +119,11 @@ test("account connection and sign-in failures keep readable reasons and retryabl
   await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
   await userEvent.click(page.getByRole("tab", { name: "Intelligence", exact: true }));
   const controls = [
-    ["inf:accounts:add", () => page.getByRole("button", { name: "Connect Codex", exact: true })],
+    [
+      "inf:accounts:add",
+      () => page.getByRole("button", { name: "Connect Codex", exact: true }),
+      addFeedback,
+    ],
     [
       "inf:accounts:sign-in",
       () =>
@@ -118,9 +132,10 @@ test("account connection and sign-in failures keep readable reasons and retryabl
             document.querySelector(`[data-account-row="${ACCOUNT_ID}"]`) as HTMLElement,
           )
           .getByRole("button", { name: "Sign in", exact: true }),
+      rowFeedback,
     ],
   ] as const;
-  for (const [channel, control] of controls) {
+  for (const [channel, control, feedback] of controls) {
     // Each attempt's end asks the core to read the allowance again; it reads
     // what it read at boot until the last section refuses it.
     bridge.answer("inf:quota:refresh", reading);
@@ -131,13 +146,13 @@ test("account connection and sign-in failures keep readable reasons and retryabl
     await userEvent.click(control());
     await expect.poll(() => held.calls).toBe(1);
     held.refuse();
-    await expectReadable(REQUEST_REASON);
+    await expectReadable(feedback, REQUEST_REASON);
     await expect.element(control()).toBeEnabled();
     await userEvent.click(control());
     await expect.poll(() => held.calls).toBe(2);
     await expect.poll(feedback).toBeNull();
     held.refuse();
-    await expectReadable(REQUEST_REASON);
+    await expectReadable(feedback, REQUEST_REASON);
     await expect.element(control()).toBeEnabled();
 
     // Section: a refusal with no reason reads the request's own fallback.
@@ -145,7 +160,7 @@ test("account connection and sign-in failures keep readable reasons and retryabl
     await userEvent.click(control());
     await expect.poll(() => held.calls).toBe(1);
     held.refuse();
-    await expectReadable(REQUEST_COPY[channel].fallback);
+    await expectReadable(feedback, REQUEST_COPY[channel].fallback);
     await expect.element(control()).toBeEnabled();
 
     // Section: the allowance reading after a refused attempt is refused too;
@@ -155,7 +170,7 @@ test("account connection and sign-in failures keep readable reasons and retryabl
     await userEvent.click(control());
     await expect.poll(() => held.calls).toBe(1);
     held.refuse();
-    await expectReadable(REQUEST_REASON);
+    await expectReadable(feedback, REQUEST_REASON);
     await expect.element(control()).toBeEnabled();
     await expect.poll(() => readings.calls).toBe(1);
   }

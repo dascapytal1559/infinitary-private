@@ -109,7 +109,7 @@ function mountGroup(actions: AccountActions, providers: ProviderView[] = PROVIDE
         quotaRow={() => undefined}
         flows={flows}
         busyProviderId={null}
-        busyAccountId={busyAccountId}
+        busyAccountIds={busyAccountId ? [busyAccountId] : []}
         actions={actions}
         foot={{ providers }}
       />,

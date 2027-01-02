@@ -237,6 +237,23 @@ const KEY = rowAt("", "key");
 /** No accounts read yet, as one value so the list's readers keep their identity. */
 const NO_ACCOUNTS: AccountView[] = [];
 
+/**
+ * Which of this computer's sign-ins a notice or a question belongs to: two
+ * accounts of one provider can sign in at once, each under its own row.
+ */
+type SignInPart = { providerId: string; accountId?: string | undefined };
+/** How a sign-in ended when it did not end signed in. */
+type EndedSignIn = { providerId: string; accountId?: string; expired: boolean; text: string };
+const signInKey = (part: SignInPart) => `${part.providerId}:${part.accountId ?? ""}`;
+
+/** The sign-ins' notices or questions, keyed by `signInKey`, without those `drop` picks. */
+function withoutParts<T extends SignInPart>(
+  parts: Readonly<Record<string, T>>,
+  drop: (part: T) => boolean,
+): Record<string, T> {
+  return Object.fromEntries(Object.entries(parts).filter(([, part]) => !drop(part)));
+}
+
 /** Which plan accounts are on: the Web search list reads its rows again when this changes. */
 function webSearchAccountsKey(accounts: readonly AccountView[]): string {
   return accounts
@@ -316,24 +333,23 @@ export function SubscriptionsTab() {
   const { refresh: refreshSeatAccount } = accountSave;
   const [seatModel, setSeatModel] = useState<PiModelRefView | null>(null);
   const [busyProvider, setBusyProvider] = useState<string | null>(null);
-  const [busyAccount, setBusyAccount] = useState<string | null>(null);
-  const [prompt, setPrompt] = useState<AuthPromptView | null>(null);
+  // How many sign-ins or saved reset uses each account's row started that
+  // still run: each ends on its own, leaving every other row's running.
+  const rowRuns = useRef(new Map<string, number>());
+  const [busyAccounts, setBusyAccounts] = useState<readonly string[]>([]);
+  const [prompts, setPrompts] = useState<Record<string, AuthPromptView>>({});
   const [notices, setNotices] = useState<Record<string, AuthNotice>>({});
   // A new account to rename at once, unless its sign-in named it.
   const [inviteRename, setInviteRename] = useState<string | null>(null);
   const [modelsOpen, setModelsOpen] = useState(true);
   const [modelsFocus, setModelsFocus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // How a sign-in ended when it did not end signed in: its words, or a code
-  // that expired, beside the step it belongs to - the row signing in again,
-  // or the "Add account" foot (INF-838). The person's own Cancel says nothing.
-  const [signInEnded, setSignInEnded] = useState<{
-    providerId: string;
-    accountId?: string;
-    expired: boolean;
-    text: string;
-  } | null>(null);
-  const cancelled = useRef(false);
+  // How each sign-in ended when it did not end signed in, by `signInKey`: its
+  // words, or a code that expired, beside the step it belongs to - the row
+  // signing in again, or the "Add account" foot (INF-838). The person's own
+  // Cancel says nothing, so `cancelled` keeps the sign-ins they cancelled.
+  const [signInEnded, setSignInEnded] = useState<Record<string, EndedSignIn>>({});
+  const cancelled = useRef(new Set<string>());
   const restart = useRef<{ provider: ProviderView; host: string | undefined } | null>(null);
   const [enterpriseHost, setEnterpriseHost] = useState<string | undefined>(undefined);
   const [refreshing, setRefreshing] = useState(false);
@@ -391,9 +407,11 @@ export function SubscriptionsTab() {
       void refreshAccounts();
       void refreshSlots();
     });
-    const offPrompt = window.infinitary.auth.onPrompt(setPrompt);
+    const offPrompt = window.infinitary.auth.onPrompt((asked) => {
+      setPrompts((current) => ({ ...current, [signInKey(asked)]: asked }));
+    });
     const offNotice = window.infinitary.auth.onNotice((notice) => {
-      setNotices((current) => ({ ...current, [notice.providerId]: notice }));
+      setNotices((current) => ({ ...current, [signInKey(notice)]: notice }));
     });
     // A Firstmate model change takes an account of its provider with it.
     const offModels = window.infinitary.models.onChanged(refresh);
@@ -414,33 +432,79 @@ export function SubscriptionsTab() {
     );
   };
 
-  const clearAuthFlow = useCallback((providerId: string) => {
-    setPrompt(null);
-    setNotices((current) => {
-      const next = { ...current };
-      delete next[providerId];
-      return next;
-    });
+  const dropParts = useCallback((drop: (part: SignInPart) => boolean) => {
+    setPrompts((current) => withoutParts<AuthPromptView>(current, drop));
+    setNotices((current) => withoutParts<AuthNotice>(current, drop));
   }, []);
+  /** An add ended: its provider's steps go, apart from a row's own sign-in still running. */
+  const dropAddParts = useCallback(
+    (providerId: string) =>
+      dropParts(
+        (part) =>
+          part.providerId === providerId &&
+          !(part.accountId !== undefined && rowRuns.current.has(part.accountId)),
+      ),
+    [dropParts],
+  );
+  /** A sign-in starts again, or the person closed how it ended: its last ending goes. */
+  const forgetEnded = useCallback((part: SignInPart) => {
+    const key = signInKey(part);
+    setSignInEnded((current) => withoutParts(current, (ending) => signInKey(ending) === key));
+  }, []);
+  /** A row's own sign-in or saved reset use starts. */
+  const rowStarts = useCallback(
+    (account: AccountView) => {
+      const part = { providerId: account.providerId, accountId: account.id };
+      rowRuns.current.set(account.id, (rowRuns.current.get(account.id) ?? 0) + 1);
+      setBusyAccounts([...rowRuns.current.keys()]);
+      forgetEnded(part);
+      cancelled.current.delete(signInKey(part));
+      forgetSignInNotice(account.id);
+    },
+    [forgetEnded],
+  );
+  /** Whose sign-in a step is: its row's own while the row runs one, otherwise the add's. */
+  const ownerKey = (part: SignInPart) =>
+    signInKey(
+      part.accountId !== undefined && rowRuns.current.has(part.accountId)
+        ? part
+        : { providerId: part.providerId },
+    );
+  /** It ended: its row's steps go once nothing else the row started still runs. */
+  const rowEnds = useCallback(
+    (account: AccountView) => {
+      const left = (rowRuns.current.get(account.id) ?? 1) - 1;
+      if (left > 0) {
+        rowRuns.current.set(account.id, left);
+        return;
+      }
+      rowRuns.current.delete(account.id);
+      setBusyAccounts([...rowRuns.current.keys()]);
+      dropParts((part) => part.accountId === account.id);
+    },
+    [dropParts],
+  );
 
   // Reads only a ref and setters, so it never changes.
   const ended = useCallback(
     (providerId: string, accountId: string | undefined, caught: unknown) => {
-      if (cancelled.current) return;
-      setSignInEnded({
+      const key = signInKey({ providerId, accountId });
+      if (cancelled.current.has(key)) return;
+      const ending: EndedSignIn = {
         providerId,
         ...(accountId ? { accountId } : {}),
-        expired: codeRanOut(lastSignInNotice(providerId), Date.now()),
+        expired: codeRanOut(lastSignInNotice(providerId, accountId), Date.now()),
         text: caught instanceof Error ? caught.message : String(caught),
-      });
+      };
+      setSignInEnded((current) => ({ ...current, [key]: ending }));
     },
     [],
   );
   const startAdd = (provider: ProviderView, type: "oauth" | "api_key", host?: string) => {
     setBusyProvider(provider.id);
-    setSignInEnded(null);
+    forgetEnded({ providerId: provider.id });
     setEnterpriseHost(host);
-    cancelled.current = false;
+    cancelled.current.delete(signInKey({ providerId: provider.id }));
     void runAccountAdd(provider.id, () =>
       addWithAccountUseQuestion(() =>
         window.infinitary.accounts.add(
@@ -461,7 +525,7 @@ export function SubscriptionsTab() {
       .catch((caught) => ended(provider.id, undefined, caught))
       .finally(() => {
         setBusyProvider(null);
-        clearAuthFlow(provider.id);
+        dropAddParts(provider.id);
         refresh();
         // Same as signIn: ask the sensor now rather than wait for the tick,
         // so a sensed row leaves "reading…" once the first pass lands.
@@ -471,43 +535,41 @@ export function SubscriptionsTab() {
         if (next) startAdd(next.provider, "oauth", next.host);
       });
   };
-  const cancelSignIn = () => {
-    cancelled.current = true;
+  const cancelSignIn = (flow: SignInPart) => {
+    cancelled.current.add(ownerKey(flow));
     return window.infinitary.auth.cancel().catch(() => {});
   };
 
   // Leaving this tab used to drop the busy flag while the sign-in kept
   // running. Coming back joins that sign-in instead of starting another.
   useEffect(() => {
-    let sawFlight = false;
+    let sawFlight: string | null = null;
     const apply = () => {
       const running = runningAdd();
       if (running) {
-        sawFlight = true;
+        sawFlight = running.providerId;
         setBusyProvider(running.providerId);
         const notice = running.notice;
         if (notice) {
-          setNotices((current) => ({ ...current, [notice.providerId]: notice }));
+          setNotices((current) => ({ ...current, [signInKey(notice)]: notice }));
         }
-        if (running.prompt) setPrompt(running.prompt);
+        const asked = running.prompt;
+        if (asked) setPrompts((current) => ({ ...current, [signInKey(asked)]: asked }));
         return;
       }
-      if (!sawFlight) return;
-      sawFlight = false;
+      if (sawFlight === null) return;
+      const providerId = sawFlight;
+      sawFlight = null;
       setBusyProvider(null);
-      setPrompt(null);
-      setNotices({});
+      dropAddParts(providerId);
     };
     apply();
     return subscribeSignInFlight(apply);
-  }, []);
+  }, [dropAddParts]);
 
   const signIn = useCallback(
     (account: AccountView, options?: { another: true }) => {
-      setBusyAccount(account.id);
-      setSignInEnded(null);
-      cancelled.current = false;
-      forgetSignInNotice(account.providerId);
+      rowStarts(account);
       void window.infinitary.accounts
         .signIn(account.id, options)
         .then(() => {
@@ -515,15 +577,14 @@ export function SubscriptionsTab() {
         })
         .catch((caught) => ended(account.providerId, account.id, caught))
         .finally(() => {
-          setBusyAccount(null);
-          clearAuthFlow(account.providerId);
+          rowEnds(account);
           refresh();
           // The sensor's verdict on the old credential stands until it reads
           // the new one; ask now rather than at the next tick.
           askSensorNow(setSnapshot);
         });
     },
-    [refresh, clearAuthFlow, ended],
+    [refresh, rowStarts, rowEnds, ended],
   );
 
   /**
@@ -534,20 +595,16 @@ export function SubscriptionsTab() {
    */
   const applySavedReset = useCallback(
     (account: AccountView) => {
-      setBusyAccount(account.id);
-      setSignInEnded(null);
-      cancelled.current = false;
-      forgetSignInNotice(account.providerId);
+      rowStarts(account);
       return window.infinitary.accounts
         .redeemSavedReset(account.id, { signIn: true })
         .catch((caught) => ended(account.providerId, account.id, caught))
         .finally(() => {
-          setBusyAccount(null);
-          clearAuthFlow(account.providerId);
+          rowEnds(account);
           askSensorNow(setSnapshot);
         });
     },
-    [clearAuthFlow, ended],
+    [rowStarts, rowEnds, ended],
   );
 
   /** One edit of an account, then what follows from it: the providers, the models and Decisions. */
@@ -576,20 +633,16 @@ export function SubscriptionsTab() {
         );
         return;
       }
-      setBusyAccount(account.id);
-      setSignInEnded(null);
-      cancelled.current = false;
-      forgetSignInNotice(account.providerId);
+      rowStarts(account);
       void window.infinitary.accounts
         .setUseSavedResets(account.id, true, { signIn: true })
         .catch((caught) => ended(account.providerId, account.id, caught))
         .finally(() => {
-          setBusyAccount(null);
-          clearAuthFlow(account.providerId);
+          rowEnds(account);
           void refresh();
         });
     },
-    [clearAuthFlow, editAccount, ended, refresh],
+    [rowStarts, rowEnds, editAccount, ended, refresh],
   );
 
   // A run-out card's Use saved resets on their own lands here with this Mac's account.
@@ -665,53 +718,56 @@ export function SubscriptionsTab() {
 
   const useOnProjects = useUseOnProjects();
 
-  const answerPrompt = (value: string | null) => {
-    if (!prompt) return;
-    if (value === null) cancelled.current = true;
-    void window.infinitary.auth.replyPrompt(prompt.promptId, value);
-    answeredSignInPrompt(prompt.promptId);
-    setPrompt(null);
+  const answerPrompt = (asked: AuthPromptView | undefined, value: string | null) => {
+    if (!asked) return;
+    if (value === null) cancelled.current.add(ownerKey(asked));
+    void window.infinitary.auth.replyPrompt(asked.promptId, value);
+    answeredSignInPrompt(asked.promptId);
+    setPrompts((current) => withoutParts(current, (part) => part.promptId === asked.promptId));
   };
 
   const providerOf = (id: string) => providers.find((provider) => provider.id === id);
   const accountOf = (id: string | undefined) => accounts.find((account) => account.id === id);
-  // This computer's own sign-in, under whatever started it: the row signing
-  // in again, or the Add account foot while the account is not listed yet
-  // (its id is minted before the row exists).
+  // This computer's own sign-ins, each under whatever started it: the row
+  // signing in again, or the Add account foot while the account is not listed
+  // yet (its id is minted before the row exists).
   const flows: SignInView[] = [
-    ...new Set([...Object.keys(notices), ...(prompt ? [prompt.providerId] : [])]),
-  ].map((providerId) => {
-    const notice = notices[providerId];
-    const asked = prompt?.providerId === providerId ? prompt : undefined;
-    const accountId = asked?.accountId ?? notice?.accountId;
-    return {
-      key: `${providerId}:${asked?.promptId ?? ""}`,
-      providerId,
-      ...(accountId ? { accountId } : {}),
-      ...(notice ? { notice } : {}),
-      ...(asked ? { prompt: asked } : {}),
-    };
+    ...new Set([...Object.keys(notices), ...Object.keys(prompts)]),
+  ].flatMap((key) => {
+    const notice = notices[key];
+    const asked = prompts[key];
+    const part = asked ?? notice;
+    if (!part) return [];
+    return [
+      {
+        key: `${key}:${asked?.promptId ?? ""}`,
+        providerId: part.providerId,
+        ...(part.accountId ? { accountId: part.accountId } : {}),
+        ...(notice ? { notice } : {}),
+        ...(asked ? { prompt: asked } : {}),
+      },
+    ];
   });
-  if (signInEnded)
+  for (const [key, ending] of Object.entries(signInEnded))
     flows.push({
-      key: `${signInEnded.providerId}:ended`,
-      providerId: signInEnded.providerId,
-      ...(signInEnded.accountId ? { accountId: signInEnded.accountId } : {}),
+      key: `${key}:ended`,
+      providerId: ending.providerId,
+      ...(ending.accountId ? { accountId: ending.accountId } : {}),
       ended: {
         outcome: "failed",
-        error: signInEnded.text,
-        ...(signInEnded.expired ? { expired: true } : {}),
+        error: ending.text,
+        ...(ending.expired ? { expired: true } : {}),
       },
     });
   const actions: AccountActions = {
     signIn: async (account, options) => signIn(account, options),
     add: async (provider, type) => {
-      setSignInEnded(null);
+      forgetEnded({ providerId: provider.id });
       startAdd(provider, type);
     },
-    answer: (_flow, value) => answerPrompt(value),
-    cancel: (flow) => (flow.prompt ? answerPrompt(null) : cancelSignIn()),
-    close: () => setSignInEnded(null),
+    answer: (flow, value) => answerPrompt(flow.prompt, value),
+    cancel: (flow) => (flow.prompt ? answerPrompt(flow.prompt, null) : cancelSignIn(flow)),
+    close: (flow) => forgetEnded(flow),
     newCode: async (flow) => {
       const account = accountOf(flow.accountId);
       const provider = providerOf(flow.providerId);
@@ -790,7 +846,7 @@ export function SubscriptionsTab() {
         ...(enterpriseHost ? { host: enterpriseHost } : {}),
         onUse: (host: string | null) => {
           restart.current = { provider, host: host ?? undefined };
-          cancelSignIn();
+          cancelSignIn(flow);
         },
       };
     },
@@ -885,7 +941,7 @@ export function SubscriptionsTab() {
                   signInNames={snapshot?.panelSignInNames}
                   flows={flows}
                   busyProviderId={busyProvider}
-                  busyAccountId={busyAccount}
+                  busyAccountIds={busyAccounts}
                   actions={actions}
                   errors={accountsSave.errors}
                   extras={(account) => ({
