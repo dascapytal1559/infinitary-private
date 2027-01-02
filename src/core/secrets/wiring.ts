@@ -292,7 +292,7 @@ export function startSecrets(options: {
       ? secretBrings.decide(offer)
       : secrets.decide(offer, "card", undefined, answers),
   );
-  // A closed task's waiting asks and its allowances end (docs/secrets.md, "Allow for this task").
+  // A closed task's waiting asks, brings and allowances end (docs/secrets.md, "Allow for this task").
   const closed = new Set<string>();
   tasks.onChange(({ taskIds }) => {
     for (const task of taskIds) {
@@ -300,6 +300,7 @@ export function startSecrets(options: {
       else if (!closed.has(task)) {
         closed.add(task);
         void secrets.taskClosed(task);
+        secretBrings.taskClosed(task);
       }
     }
   });

@@ -271,8 +271,8 @@ export interface SecretsBackend {
 /**
  * How long one confirmation stays good once it is asked for, also used for a
  * Settings rule proposal. A use a task asked for waits for the captain without
- * it (docs/secrets.md, "Trusted approvals"); one no task asked for still ends
- * once this passes.
+ * it (docs/secrets.md, "Trusted approvals"), as a bring does; one no task asked
+ * for still ends once this passes.
  */
 export const SECRET_REQUEST_LIFETIME_MS = 300_000;
 

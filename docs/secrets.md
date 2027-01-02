@@ -748,9 +748,22 @@ Only the named command receives the supplied keys; it is not sandboxed and must 
 The key-use journal names the approved program and the input references, not values.
 A source that prints more than 8 MiB is stopped and keeps nothing, and one that ends with an error ends the bring `failed` with only its exit code or signal.
 The readers (`bringReaders.ts`) parse the output's bytes, and each ticked value goes straight into the protected owner as Add secret does, checking a replaced secret's exact version.
-Every Infinitary buffer that held output or a value is filled with zeros once the press ends; a read held for the captain's picks is filled with zeros on Don't bring, at expiry or when the bring ends any other way, and nothing is held across a restart.
+Every Infinitary buffer that held output or a value is filled with zeros once the press ends;
+a read held for the captain's picks is filled with zeros on Don't bring,
+once it has waited the request lifetime,
+which ends the bring `expired`,
+or when the bring ends any other way,
+and nothing is held across a restart.
 A waiting bring is kept in `<userData>/secret-brings.json`, which holds the bound source, names, places and the reason and never a value, so a restart ends it `expired` and tells its asker.
-A bring waits the request lifetime from its card, and again after a read.
+Otherwise a bring waits for the captain however long,
+as a task's use does:
+until they answer its card,
+its asker cancels it or its task closes,
+which ends it `withdrawn` with nobody told (`SecretBrings.taskClosed`).
+A bring that hands kept keys to its program has no end of its own either,
+so each confirmation of its keys gets the request lifetime from when it is asked,
+and an approving device's challenge the same from when it is read,
+as a use's does.
 
 When the bring ends, its asker hears once through its inbox (`secrets-bring-ended`): each secret's name, place and outcome (kept with its reference and version, skipped, not-found, empty, too-large, not-text or changed), or that it was not brought, failed with its exit code, changed, expired or withdrawn; never a value.
 The journal records each run or read of a bring's source, Read it included, as a use whose `requested` line names the tool (`brought`) and the references it would keep, and Settings → Secrets → Use history shows it as brought from that tool.
