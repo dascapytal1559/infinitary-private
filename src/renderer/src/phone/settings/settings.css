@@ -4,6 +4,12 @@
   flex-direction: column;
   gap: var(--space-5);
 }
+/* Light's faint grey reads 3.9:1 on the page and 4.2:1 on a list, under the 4.5:1 small words need,
+   so quiet text here lifts from --fg-3 to --fg-2, as Settings does on the glass
+   (docs/translucent-window.md). Dark's reads 5.3:1 and stays. */
+[data-theme="light"] .phone-settings {
+  --settings-quiet-fg: var(--fg-2);
+}
 .phone-group {
   display: flex;
   flex-direction: column;
@@ -19,7 +25,7 @@
 }
 .phone-note {
   margin: 0;
-  color: var(--fg-3);
+  color: var(--settings-quiet-fg, var(--fg-3));
   font-size: var(--text-sm);
   line-height: var(--leading-body);
   overflow-wrap: anywhere;
@@ -63,13 +69,13 @@
   font-weight: 400;
 }
 .phone-heading p {
-  color: var(--fg-3);
+  color: var(--settings-quiet-fg, var(--fg-3));
   font-size: var(--text-sm);
   line-height: var(--leading-body);
 }
 .phone-heading .phone-path,
 .phone-path {
-  color: var(--fg-3);
+  color: var(--settings-quiet-fg, var(--fg-3));
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
@@ -248,7 +254,7 @@
 }
 .phone-summary > small {
   flex: none;
-  color: var(--fg-3);
+  color: var(--settings-quiet-fg, var(--fg-3));
   font-size: var(--text-xs);
 }
 
@@ -311,7 +317,7 @@
 .phone-account-meters > p,
 .phone-account-sign-in {
   margin: 0;
-  color: var(--fg-3);
+  color: var(--settings-quiet-fg, var(--fg-3));
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
@@ -357,12 +363,12 @@
   font-family: var(--font-mono);
 }
 .phone-meter > span:first-child {
-  color: var(--fg-3);
+  color: var(--settings-quiet-fg, var(--fg-3));
   overflow-wrap: anywhere;
 }
 .phone-meter > small {
   grid-column: 2 / -1;
-  color: var(--fg-3);
+  color: var(--settings-quiet-fg, var(--fg-3));
   font-size: var(--text-xs);
 }
 .phone-meter-bar {
@@ -387,7 +393,7 @@
 
 /* Usage */
 .phone-usage-label {
-  color: var(--fg-3);
+  color: var(--settings-quiet-fg, var(--fg-3));
   font-size: var(--text-sm);
 }
 .phone-total,
@@ -403,7 +409,7 @@
 .phone-counts small,
 .phone-days-ends,
 .phone-days-peak {
-  color: var(--fg-3);
+  color: var(--settings-quiet-fg, var(--fg-3));
   font-size: var(--text-xs);
 }
 .phone-total > strong {
@@ -466,7 +472,7 @@
   font-size: var(--text-sm);
 }
 .phone-run > small {
-  color: var(--fg-3);
+  color: var(--settings-quiet-fg, var(--fg-3));
   font-size: var(--text-sm);
 }
 .phone-run summary {
@@ -482,7 +488,7 @@
   font-size: var(--text-sm);
 }
 .phone-facts dt {
-  color: var(--fg-3);
+  color: var(--settings-quiet-fg, var(--fg-3));
 }
 .phone-facts dd {
   margin: 2px 0 0;

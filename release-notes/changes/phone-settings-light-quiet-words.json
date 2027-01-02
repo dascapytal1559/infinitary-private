@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-phone-settings-light-quiet-words",
+      "kind": "fix",
+      "title": "Readable small words in a phone browser's Settings",
+      "body": "In the light theme, the notes, captions, labels and account details on a phone browser's Settings pages are now a darker grey, so they are easier to read.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
