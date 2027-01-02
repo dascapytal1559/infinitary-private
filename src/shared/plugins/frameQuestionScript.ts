@@ -91,9 +91,7 @@ export const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (
     if (keyboard) control.focus({ preventScroll: true });
     resize();
     requestAnimationFrame(function () {
-      document.querySelectorAll("[data-inf-revision-highlight]").forEach(function (el) { el.removeAttribute("data-inf-revision-highlight"); });
-      box.setAttribute("data-inf-revision-highlight", "");
-      setTimeout(function () { box.removeAttribute("data-inf-revision-highlight"); }, 1000);
+      lightPart(box);
       var rect = box.getBoundingClientRect();
       answer.top = Math.max(0, rect.top + window.scrollY);
       answer.height = rect.height;

@@ -25,7 +25,7 @@ import {
   ANNOTATION_TITLE,
   ANNOTATION_WORDS,
 } from "../fixtures/cardAnnotations";
-import { cardBody, cardBodyElement } from "./frames";
+import { cardBody, cardBodyElement, keepLights } from "./frames";
 import { launchApp } from "./launch";
 import { type Rect, within } from "./layout";
 import { readInMain } from "./mainProcess";
@@ -316,6 +316,7 @@ for (const author of ["crewmate", "firstmate"] as const) {
       const said = thread.locator(`[data-thread-message="${author}"]`);
       await expect(said).toBeVisible();
       await expect(said).toContainText(ANNOTATION_ACK);
+      const lights = await keepLights(cardBody(a.page, ANNOTATION_TITLE));
       await thread.getByRole("button", { name: new RegExp(`^${POINTED_AT} text`) }).click();
       expect(
         await cardBody(a.page, ANNOTATION_TITLE)
@@ -323,17 +324,7 @@ for (const author of ["crewmate", "firstmate"] as const) {
           .first()
           .getAttribute("data-inf-revision-highlight"),
       ).toBeNull();
-      await expect
-        .poll(() =>
-          cardBody(a.page, ANNOTATION_TITLE)
-            .locator("body")
-            .evaluate(() =>
-              Array.from(CSS.highlights.get("inf-point-reveal") ?? []).map((range) =>
-                range.toString(),
-              ),
-            ),
-        )
-        .toEqual([ANNOTATION_RANGE]);
+      await expect.poll(lights.words).toEqual([ANNOTATION_RANGE]);
       // The popover's modified Enter sends a range across two parts with no comment.
       await focusOn(cardBodyElement(a.page, ANNOTATION_TITLE));
       const paragraphs = cardBody(a.page, ANNOTATION_TITLE).locator("p");
