@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-panels-bring-any-open-card-forward",
+      "reason": "Internal: a panel's point.showCard now brings forward any card its view lists, and can bring several back on one press with the named one in front; nothing the app itself shows changes until a panel uses it."
+    }
+  ]
+}

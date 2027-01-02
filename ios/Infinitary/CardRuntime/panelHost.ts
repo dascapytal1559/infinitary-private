@@ -21,6 +21,7 @@ import {
   PANEL_LINE_PEEK_ACTION,
   PANEL_OPEN_SETTINGS_ACTION,
   panelDraftSchema,
+  panelShowCardSchema,
 } from "../../../src/shared/plugins/panelActionIds";
 import { PANEL_DRAFT_MAX } from "../../../src/shared/personal/contracts";
 import { PANEL_KEPT_FILE_ID } from "../../../src/shared/personal/keptFiles";
@@ -277,9 +278,12 @@ async function onPointAction(id: string, value: unknown): Promise<unknown> {
     case "point.openRecord":
       if (typeof arg?.taskId !== "string" || !(await pressed())) return false;
       return native({ type: "point", op: id === "point.openTask" ? "task" : "record", taskId: arg.taskId });
-    case "point.showCard":
-      if (typeof arg?.cardId !== "string" || !(await pressed())) return false;
-      return native({ type: "point", op: "card", cardId: arg.cardId });
+    case "point.showCard": {
+      const parsed = panelShowCardSchema.safeParse(value);
+      if (!parsed.success || !(await pressed())) return false;
+      const { cardId, also } = parsed.data;
+      return native({ type: "point", op: "card", cardId, ...(also ? { also } : {}) });
+    }
     case "point.showAllCards":
       if (!pressed()) return false;
       return native({ type: "point", op: "showAll" });

@@ -6,6 +6,7 @@ import {
   PANEL_DRAFT_ACTION,
   PANEL_OPEN_SETTINGS_ACTION,
   panelDraftSchema,
+  panelShowCardSchema,
 } from "@shared/plugins/panelActionIds";
 import { settingsShowSchema } from "@shared/settingsShow";
 import { useMemo } from "react";
@@ -28,10 +29,11 @@ import { boardOnScreen, feedOnScreen, searchedTask, searchedTaskByKey } from "./
  * piece 3; docs/ui-plugins.md "A panel's cards"): what any panel that
  * reads `tasks.board` gets as `PanelProps.point`, in either realm, and the
  * view the app pushes into it (`PanelProps.view`). A panel names a task or
- * a card only by an id a read gave it - the board, or for a panel that
- * reads `tasks.search` the closed work a search found - and the host
- * checks that against what it presented; a gesture changes nothing in the
- * app's record - it opens, brings forward, rests or aims.
+ * a card only by an id a read gave it - the board, the cards its view
+ * lists, or for a panel that reads `tasks.search` the closed work a search
+ * found - and the host checks that against what it presented; a gesture
+ * changes nothing in the app's record - it opens, brings forward, rests or
+ * aims.
  *
  * Opening, bringing a card forward, aiming and focusing on a project
  * (`focusProject`, the top bar's project pill, docs/project-focus.md) move
@@ -110,6 +112,25 @@ function listedFor(reads: readonly string[]) {
   return (taskId: string) =>
     boardOnScreen()?.tasks.find((task) => task.id === taskId) ??
     (searches ? searchedTask(taskId) : undefined);
+}
+
+/** The cards the view lists (`PanelView`): the stack's, in its order, and those put aside. */
+function viewCardIds(s: ShellState): { stackCardIds: string[]; putAsideCardIds: string[] } {
+  return {
+    stackCardIds: visibleCards(s.cards, s.heldBackCardIds).map((card) => card.id),
+    putAsideCardIds: s.cards.flatMap((card) => (card.minimized && onStage(card) ? [card.id] : [])),
+  };
+}
+
+/** Whether the host presented a card: one the view lists, or a task's waiting card the board names. */
+function presentedCard(s: ShellState): (cardId: string) => boolean {
+  const { stackCardIds, putAsideCardIds } = viewCardIds(s);
+  const ids = new Set([...stackCardIds, ...putAsideCardIds]);
+  for (const task of boardOnScreen()?.tasks ?? []) {
+    if (task.waitingCardId) ids.add(task.waitingCardId);
+    if (task.minimizedCardId) ids.add(task.minimizedCardId);
+  }
+  return (cardId) => ids.has(cardId);
 }
 
 function idOf(call: string, value: unknown): string {
@@ -197,17 +218,23 @@ export function panelPoint(panel: string, page: PointPage): PanelPoint {
           : { taskId, box, page: where, pageFrame: frame },
       );
     },
-    showCard: async (cardId) => {
+    showCard: async (cardId, options) => {
       need("showCard");
       const since = pressesSoFar();
       hearFrameOut(page.frame());
-      const id = z.string().min(1).max(128).safeParse(cardId);
-      if (!id.success) throw new Error("point.showCard: name the card by its waitingCardId");
-      const waits = boardOnScreen()?.tasks.some(
-        (task) => task.waitingCardId === id.data || task.minimizedCardId === id.data,
+      const parsed = panelShowCardSchema.safeParse(
+        options === undefined ? { cardId } : { cardId, also: options?.also },
       );
-      if (!waits || !(await page.gate())) return false;
-      return useShellStore.getState().focusCard(id.data, since);
+      if (!parsed.success) {
+        throw new Error(
+          "point.showCard: name the card, and any in also, by the ids the board or the view gave",
+        );
+      }
+      const presented = presentedCard(useShellStore.getState());
+      // A card in also that left the view since the captain pressed opens nothing.
+      const also = (parsed.data.also ?? []).filter(presented);
+      if (!presented(parsed.data.cardId) || !(await page.gate())) return false;
+      return useShellStore.getState().focusCard(parsed.data.cardId, since, also);
     },
     aim: async (taskId) => {
       need("aim");
@@ -311,6 +338,7 @@ export function framePointAction(
     const arg = value as {
       taskId?: unknown;
       cardId?: unknown;
+      also?: unknown;
       text?: unknown;
       section?: unknown;
       item?: unknown;
@@ -327,7 +355,10 @@ export function framePointAction(
         point.peekTask(value as never);
         return undefined;
       case "point.showCard":
-        return point.showCard(arg?.cardId as string);
+        return point.showCard(
+          arg?.cardId as string,
+          arg?.also === undefined ? undefined : { also: arg.also as string[] },
+        );
       case "point.aim":
         return point.aim((arg?.taskId ?? null) as string | null);
       case "point.showAllCards":
@@ -380,12 +411,9 @@ export function panelViewKey(
     shown?.crewmateTaskId ??
     shown?.panelCard?.aim ??
     null;
-  const stackCardIds = visibleCards(s.cards, s.heldBackCardIds).map((card) => card.id);
+  const { stackCardIds, putAsideCardIds } = viewCardIds(s);
   // From the stack's cards: `unreadCardIds` alone also keeps cards the project focus holds off it.
   const newCardIds = stackCardIds.filter((id) => s.unreadCardIds.includes(id));
-  const putAsideCardIds = s.cards.flatMap((card) =>
-    card.minimized && onStage(card) ? [card.id] : [],
-  );
   return JSON.stringify([
     openTaskIds,
     shownTaskId,

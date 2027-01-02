@@ -877,7 +877,26 @@ A panel that reads `tasks.board` gets `PanelProps.point` (`src/renderer/src/plug
 - `peekTask({ taskId, box, part? } | null)` rests on a task: `part: "project"` rests on a task key's project part and opens the summary of the project the window reads for that task (#311), never one the page names; the box is in the page's own pixels, the host adds where the page's frame currently sits, and the crew summary opens beside the panel on its rail, as a Tasks row's does, or on the stack beside the box itself, as the task board's tiles' always have (`PanelPeek` in `plugins/point/taskPeek.ts`, drawn by `PeekSummary` as `[data-point-summary]`).
   A frame resizing after the page reports its row repositions the summary from those page coordinates, so a shorter row moving into Backlog keeps its hairline.
   A page the window draws outside its panel's rail and cards, as Settings → Knowledge draws the Knowledge browser, names its own place (`at`), and the summary opens beside the box there.
-- `showCard(cardId)` brings a task's waiting card forward, by the `waitingCardId` the read gave, and answers whether it came forward.
+- `showCard(cardId, { also }?)` brings an open card forward,
+  whatever its task's state:
+  one on the stack,
+  one put aside,
+  which comes back,
+  or a task's waiting card,
+  by the id the board or the view gave (`waitingCardId`,
+  `view.stackCardIds`,
+  `view.putAsideCardIds`),
+  and answers whether it came forward.
+  `also` opens more of those cards on the same press:
+  the ones put aside come back onto the stack together,
+  and the named card comes forward once they are back,
+  so it ends in front (`focusCard`'s `along`,
+  `src/renderer/src/app/stackActions.ts`).
+  One call passes the gate once,
+  so a card that comes back and takes the keyboard cannot turn away the press for the rest,
+  as a call per card would;
+  an id the view no longer lists is left out,
+  and the stack orders the cards behind the named one as it orders any.
 - `aim(taskId | null)`, in a card view only, aims the captain's next message: while that card is the shown entry, `submit` sends its aim as the turn's task, as a shown record does (`PanelCardEntry.aim`).
 - `draft(text)` starts the captain's next message: one line of at most 500 characters at the head of the main message field, the keyboard there and the caret after it, what the captain had typed kept after it (`beginDraft`, as the Create panel slot starts one); nothing is sent until the captain sends it.
   It names nothing of the app's, so every panel has it, whatever it reads (`PANEL_DRAFT_ACTION`); it answers false while the message field is held, a recording for one.
@@ -897,7 +916,13 @@ A panel that reads `tasks.board` gets `PanelProps.point` (`src/renderer/src/plug
   It counts only from the captain's own click or key.
   The phone brings every card put aside back the same way, on the iPhone and Android, and has no card list to open.
 
-The host checks every id against the board it presented (`boardOnScreen`): a task or a card the board does not list does nothing - except a closed task the panel's own `tasks.search` found, which it may open and point at, so a board's Find reaches done and dropped work.
+The host checks every id against what it presented,
+the board (`boardOnScreen`) and,
+for a card,
+the cards the view lists:
+a task or a card neither lists does nothing - except a closed task the panel's own `tasks.search` found,
+which it may open and point at,
+so a board's Find reaches done and dropped work.
 Opening, bringing forward, aiming, focusing a project, showing every card and drafting move the captain's focus or the captain's words, so they count only from the captain's own click or key in that page - the window's own gesture for a panel of the captain's own (`windowGesture`), the frame holding the window's focus for one from elsewhere - and answer false otherwise; resting, and letting go of an aim with `aim(null)`, need no click.
 `PanelProps.view` is what the captain has open, pushed in for a panel that reads the board: `openTaskIds` (the records on the stack), `shownTaskId` (the task of the shown entry - a record, a task's browser, the board's selected tile, or a card's aim), `litTaskId` (the task a rest anywhere in the window lights, or null; `plugins/point/litTask.ts`, `docs/crew-orbits.md` "The lit task") and `focusedProjectId` (the project the window is focused on, or null for every project; `docs/project-focus.md`).
 It also lists card ids, never a card's title or words:

@@ -994,10 +994,14 @@ export type PanelPoint = {
   /** Rest on a line returned by feed.recent; the host checks the recorded line. */
   peekLine: (peek: { line: PanelFeedLine; box: PanelBox } | null) => void;
   /**
-   * Brings a task's waiting card forward on the stack, by the
-   * `waitingCardId` the read gave; answers whether it came forward.
+   * Brings an open card forward on the stack, whatever its task's state: one
+   * on the stack, one put aside, which comes back, or a task's waiting card,
+   * by the id the board or the view gave (`waitingCardId`,
+   * `view.stackCardIds`, `view.putAsideCardIds`); answers whether it came
+   * forward. `also` opens more of those cards on the same press: the ones put
+   * aside come back onto the stack with it, and it ends in front.
    */
-  showCard: (cardId: string) => Promise<boolean>;
+  showCard: (cardId: string, options?: { also?: string[] }) => Promise<boolean>;
   /**
    * In a card view: while this card is the one on screen, the captain's
    * next message is about this task, as it is about a task whose record is

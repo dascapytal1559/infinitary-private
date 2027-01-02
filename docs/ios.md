@@ -1940,7 +1940,8 @@ read as the card page reads one (`personPress`):
 `openRecord` opens its record,
 and `showCard` brings one of the computer's cards forward on Home,
 one put aside too on an iPhone,
-whose panels are its one list of them (INF-1309);
+whose panels are its one list of them (INF-1309),
+and there brings back on the same tap the cards put aside that its `also` names;
 the phone keeps no pointer rest,
 aim or project focus,
 so those answer nothing.
