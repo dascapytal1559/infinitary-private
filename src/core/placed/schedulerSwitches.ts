@@ -21,6 +21,60 @@ const schedulerFileSchema = z.strictObject({
 type SchedulerFile = z.infer<typeof schedulerFileSchema>;
 
 /**
+ * The switches a new home reads once the first mate moved or a copy took
+ * over (docs/heavy-runs.md, "When the scheduler is off"), as names are
+ * handed over (`handedOver` in `../devices/pairingNames.ts`): the new home's
+ * entry's switch becomes its own, and the old home's own goes to the entry
+ * the old home keeps on the list, when there is one. A switch still waiting
+ * for its first answer keeps waiting under its new name.
+ */
+export function switchesHandedOver(
+  file: SchedulerFile,
+  newHomeId: string,
+  oldHomeId: string | undefined,
+): SchedulerFile {
+  const { [SCHEDULER_HOME]: oldOwn, ...on } = file.on;
+  const waits = (id: string) => file.undecided.includes(id);
+  const undecided = file.undecided.filter((id) => id !== SCHEDULER_HOME && id !== oldHomeId);
+  if (oldHomeId !== undefined) {
+    delete on[oldHomeId];
+    if (oldOwn !== undefined) on[oldHomeId] = oldOwn;
+    if (waits(SCHEDULER_HOME)) undecided.push(oldHomeId);
+  }
+  // The new home's entry stays, as names keep theirs, so a move taken back finds that computer's switch.
+  const own = file.on[newHomeId];
+  if (own !== undefined) on[SCHEDULER_HOME] = own;
+  if (waits(newHomeId)) undecided.push(SCHEDULER_HOME);
+  return { version: 1, on, undecided };
+}
+
+/**
+ * Hands over the switches in the file at `path`, on a record a copy lays out
+ * to take over (`TakeOverHere`). A missing file stays missing, and one that
+ * cannot be read is left as it is, as the home that wrote it would.
+ */
+export async function handSwitchesOver(
+  path: string,
+  newHomeId: string,
+  oldHomeId: string | undefined,
+): Promise<void> {
+  let read: SchedulerFile;
+  try {
+    read = schedulerFileSchema.parse(JSON.parse(await readFile(path, "utf8")));
+  } catch {
+    return;
+  }
+  await writeWhole(path, switchesHandedOver(read, newHomeId, oldHomeId));
+}
+
+async function writeWhole(path: string, file: SchedulerFile): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+  const temp = `${path}.tmp`;
+  await writeFile(temp, `${JSON.stringify(file, null, 2)}\n`);
+  await rename(temp, path);
+}
+
+/**
  * The System resource scheduler switch of each computer that runs work
  * (docs/heavy-runs.md, "When the scheduler is off"), kept on the first mate's
  * computer and set only by the captain's click. Off when never set.
@@ -30,7 +84,9 @@ type SchedulerFile = z.infer<typeof schedulerFileSchema>;
  * recorded, when its line holds a run then, and every computer that already
  * ran work keeps its line until the first line answer this home hears from it
  * decides the same way. A fresh install has no runs and no computers, so
- * everything reads off.
+ * everything reads off. A home handed a switch that still waits, by a move or
+ * a takeover (`switchesHandedOver`), decides it at its next open by its own
+ * line, as at the update.
  *
  * Every change holds in memory at once, so the line reads it on its next
  * claim; the file follows through `written`, one write at a time, each
@@ -60,7 +116,14 @@ export class SchedulerSwitches {
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") unreadable = true;
     }
-    if (read) return new SchedulerSwitches(options.path, read, false);
+    if (read) {
+      const switches = new SchedulerSwitches(options.path, read, false);
+      if (switches.undecided(SCHEDULER_HOME)) {
+        switches.heard(SCHEDULER_HOME, options.homeBusy());
+        await switches.written().catch(() => undefined);
+      }
+      return switches;
+    }
     const switches = new SchedulerSwitches(
       options.path,
       {
@@ -134,6 +197,32 @@ export class SchedulerSwitches {
   }
 
   /**
+   * Before the record crosses in a move (`switchesHandedOver`): the
+   * destination's switch becomes the home's own and the home's own goes to
+   * the entry it adds for itself, settled once the file holds it.
+   */
+  async handOver(destinationId: string, movedId: string): Promise<void> {
+    if (this.unreadable) return;
+    this.file = switchesHandedOver(this.file, destinationId, movedId);
+    this.save();
+    await this.written();
+  }
+
+  /** A move that did not finish: the home's own switch comes back from the entry it took back. */
+  takeBack(movedId: string): void {
+    if (this.unreadable) return;
+    const { [movedId]: own, [SCHEDULER_HOME]: _handed, ...on } = this.file.on;
+    const undecided = this.file.undecided.filter((id) => id !== SCHEDULER_HOME && id !== movedId);
+    if (this.file.undecided.includes(movedId)) undecided.push(SCHEDULER_HOME);
+    this.file = {
+      version: 1,
+      on: own === undefined ? on : { ...on, [SCHEDULER_HOME]: own },
+      undecided,
+    };
+    this.save();
+  }
+
+  /**
    * Whether a task on the computer gets the load command. A computer older than
    * the switch never hears it and keeps its line, so it gets the command only
    * while its switch is on; one that hears it gets the command for cancel either way.
@@ -153,14 +242,7 @@ export class SchedulerSwitches {
 
   private save(): void {
     // A failed write was already answered to the one who awaited it; the next one writes the whole file again.
-    this.writing = this.writing
-      .catch(() => undefined)
-      .then(async () => {
-        await mkdir(dirname(this.path), { recursive: true });
-        const temp = `${this.path}.tmp`;
-        await writeFile(temp, `${JSON.stringify(this.file, null, 2)}\n`);
-        await rename(temp, this.path);
-      });
+    this.writing = this.writing.catch(() => undefined).then(() => writeWhole(this.path, this.file));
     this.writing.catch((error) =>
       console.warn("[load] the System resource scheduler's file was not written:", error),
     );

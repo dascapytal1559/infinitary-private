@@ -297,6 +297,18 @@ The first mate's computer decides its own at its first open of that version from
 Until it decides, the home sends that computer no `scheduler`, so its line stays as it was.
 A computer added later starts off.
 
+The switches cross when the first mate moves and stream to each computer that keeps a copy (`RECORD_ROOTS`, [Devices](devices.md), "What crosses"), and each reads the same on the new home as before.
+Before the record crosses,
+the destination's switch becomes the new home's own and the old home's own goes to the window it adds for itself (`switchesHandedOver`),
+as chosen names do ([Devices](devices.md),
+"A name the person chooses");
+a move that does not finish takes that back.
+A copy that takes over makes the same swap on the record it lays out, giving the old home's own to its way back (`TakeOverHere`).
+A switch handed over while it still waits for its first answer keeps waiting under its new id,
+and a new home handed its own that way decides it at its first open,
+from its own saved holds,
+as at the update.
+
 ## Capacity and pressure
 
 Admission consumes the existing completed resource sample, not another CPU sampling loop.

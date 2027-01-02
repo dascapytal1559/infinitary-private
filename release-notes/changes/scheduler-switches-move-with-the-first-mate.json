@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "scheduler-switches-move-with-the-first-mate",
+      "kind": "fix",
+      "title": "Scheduler switches move with the first mate",
+      "body": "Each computer's System resource scheduler switch in Settings → Devices now reads the same after your first mate moves to another computer, or another computer takes over, as it did before.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

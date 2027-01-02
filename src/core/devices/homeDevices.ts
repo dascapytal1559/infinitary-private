@@ -165,6 +165,14 @@ export type HomeDevices = {
     canTurn: () => boolean;
     /** How many runs wait in a computer's line now, as `set` counts them. */
     waiting: (computerId: string | null) => number;
+    /**
+     * Before the record crosses in a move: `destinationId`'s switch becomes
+     * this computer's own and this computer's own goes to `movedId`, the
+     * entry it adds for itself; settled once the file holds it.
+     */
+    handOver: (destinationId: string, movedId: string) => Promise<void>;
+    /** A move that did not finish: this computer's own switch comes back from `movedId`. */
+    takeBack: (movedId: string) => void;
   };
   /** Stops the crew memory watch the line reads on Linux and Windows (`startCrewWatch`); the home calls it as it quits. */
   stopCrewWatch: () => void;
@@ -985,6 +993,12 @@ export async function startHomeDevices(options: {
       else void computerLoads.refresh(computerId, true);
       devicesChanged();
       return { ok: true };
+    },
+    handOver: (destinationId, movedId) => switches.handOver(destinationId, movedId),
+    takeBack: (movedId) => {
+      switches.takeBack(movedId);
+      loadLine.reconsider();
+      devicesChanged();
     },
   };
   return {

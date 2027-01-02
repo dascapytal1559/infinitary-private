@@ -285,6 +285,7 @@ export function outgoingHomeMove(
     homeKey: () => services.devices.identity().pin,
     addMovedHome: (name, destinationId) => services.devices.addMovedHome(name, destinationId),
     removeMovedHome: (deviceId) => services.devices.removeMovedHome(deviceId),
+    scheduler: services.loadScheduler,
     keptJobs: services.leftovers.keptJobs,
     moveLeftoverNotes: (from, to) => services.tasks.moveLeftoverNotes(from, to),
     leaveBehind: (deviceId, leave) =>
