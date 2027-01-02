@@ -1666,12 +1666,16 @@ ask for their password or end processes by name (`docs/agents-reach.md`,
 
 **The descriptors every child holds** are the ones its start names: its standard streams and any it is given.
 A Mac and Windows see to that by themselves; on Linux Node closes only what it opened itself, and Chromium opens files, sockets and pipes in the same process.
-So on Linux the main entry has every start of a program mark the process's descriptors above 2 to close as the program takes over (`giveProgramsOnlyTheirDescriptors`,
+So on Linux the main entry has every start of a program mark the descriptors above 2 to close as the program takes over (`giveProgramsOnlyTheirDescriptors`,
 `src/core/programDescriptors.ts`),
-in one `close_range` call,
-or one by one on a system older than that call.
+in the copy of the process the program starts in:
+a library in the app's `load-bin` (`scripts/program-descriptors.c`) registers a handler that the system runs in each copy `fork()` makes,
+and it marks them there, in one `close_range` call or one by one on a system older than that call, for a start the starting thread armed.
+A copy holds only the descriptors the process had as it was made and runs no other thread,
+so one that another thread opens at that moment is marked in it or is not in it at all.
+Where the library cannot load, the app logs `[program-descriptors] marking before each start` and marks them in the process itself right before each start,
+where a descriptor another thread opens between the mark and the start can still pass.
 It stands in Node's own start, so a library's starts are covered too, and a thread that starts programs takes the rule for itself, as the programs' thread does (`descriptorsForThread`).
-A descriptor another thread opens between the mark and the start can still pass.
 A program left running holds none of an AppImage's mount, so its files go as the app quits; the keeper holds its own in memory for that (`docs/helper/leftover-parent.md`).
 
 **One clock** (the primitives review's P5): the orchestrator runs on one `Ticker` (`src/core/orchestrator/ticker.ts`) - one interval and one injectable `now` that `createServices` also hands to the task record, the inbox store (its grace, backoff and dedupe arithmetic), the supervisor with its idle ladder, the job manager (the `startedAt` the job bound reads), the first mate's drains, the CI service and the scheduler.

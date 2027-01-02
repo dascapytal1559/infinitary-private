@@ -15,6 +15,8 @@ import { fileURLToPath } from "node:url";
 
 /** The name `src/core/taskPrograms.ts` starts it by. */
 const TASK_KEEPER = "infinitary-keeper";
+/** The name `src/core/programDescriptors.ts` loads it by. */
+const PROGRAM_DESCRIPTORS = "infinitary-program-descriptors.so";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -23,7 +25,13 @@ export function compileLoadSupervisor(out: string, universal = false): void {
   compileNative("scripts/load-supervisor.c", out, universal, []);
 }
 
-function compileNative(source: string, out: string, universal: boolean, frameworks: string[]): void {
+function compileNative(
+  source: string,
+  out: string,
+  universal: boolean,
+  frameworks: string[],
+  kind: string[] = [],
+): void {
   mkdirSync(dirname(out), { recursive: true });
   const minimum = /^\s+minimumSystemVersion:\s*"([\d.]+)"/m.exec(
     readFileSync(resolve(root, "electron-builder.yml"), "utf8"),
@@ -38,7 +46,7 @@ function compileNative(source: string, out: string, universal: boolean, framewor
   const scratch = mkdtempSync(join(tmpdir(), "native-helper-build-"));
   try {
     const result = spawnSync(command, [
-      ...flags, ...frameworks.flatMap((name) => ["-framework", name]), "-O2", "-Wall", "-Wextra", "-Werror", "-o", out,
+      ...flags, ...frameworks.flatMap((name) => ["-framework", name]), ...kind, "-O2", "-Wall", "-Wextra", "-Werror", "-o", out,
       resolve(root, source),
     ], { encoding: "utf8", env: { ...process.env, TMPDIR: scratch } });
     if (result.status !== 0)
@@ -92,11 +100,26 @@ export function buildTaskKeeper(): void {
   buildNative("scripts/task-keeper.c", TASK_KEEPER, false);
 }
 
+/**
+ * The library the app loads on Linux so that each program it starts holds only
+ * what its start names (scripts/program-descriptors.c). `-pthread` brings
+ * `pthread_atfork` from where a C library before 2.34 keeps it.
+ */
+export function buildProgramDescriptors(): void {
+  if (process.platform !== "linux") return;
+  buildNative("scripts/program-descriptors.c", PROGRAM_DESCRIPTORS, false, [], [
+    "-shared",
+    "-fPIC",
+    "-pthread",
+  ]);
+}
+
 function buildNative(
   source: string,
   name: string,
   universal: boolean,
   frameworks: string[] = [],
+  kind: string[] = [],
 ): void {
   const out = resolve(root, "vendor/load-bin", name);
   const stamp = `${out}.source`;
@@ -108,7 +131,7 @@ function buildNative(
   if (existsSync(out) && existsSync(stamp) && readFileSync(stamp, "utf8") === want) return;
   const partial = `${out}.${process.pid}.partial`;
   try {
-    compileNative(source, partial, universal, frameworks);
+    compileNative(source, partial, universal, frameworks, kind);
     renameSync(partial, out);
     writeFileSync(stamp, want);
   } finally {
