@@ -154,6 +154,11 @@ const CREWMATE_WAKES: WakeFacts[] = [
     answer: true,
   },
   {
+    kind: "idle-nudge",
+    thread: false,
+    checkBack: { waitingFor: "the release to publish", dueMs: 60_000 },
+  },
+  {
     kind: "dependency-closed",
     dependency: { key: "INF-7", title: "Audit files", program: true },
     closed: "done",

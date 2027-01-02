@@ -11,6 +11,8 @@ import { crewHoldWays, idleStallWays } from "./holds";
 import { newestCard } from "./idleCardFacts";
 import type { IdleLadderHost } from "./idleLadder";
 import { idleNudge, type WakeNote } from "./idleWakes";
+import { JOB_BOUND_MS } from "./jobBound";
+import { checkBackPastBound } from "./jobWakes";
 import { stoppedKeptMerge } from "./keptMergeStop";
 import type { IdleTurn } from "./reportSort";
 import { wakeBuiltOn } from "./reportWakes";
@@ -75,6 +77,7 @@ export type RungsHost = Pick<
   | "notifyOp"
   | "recordSort"
   | "steer"
+  | "hasRunningJobs"
 >;
 
 /**
@@ -364,6 +367,12 @@ export class IdleRungs {
   private nudge(record: TaskRecord, now: number, threadUnanswered: boolean): void {
     const note = threadUnanswered ? undefined : this.noteFor(record.id);
     const waiting = threadUnanswered ? this.host.threadsAwaitingAuthor(record.id) : [];
+    const back = record.delivery?.checkBack;
+    const running = this.host.hasRunningJobs?.(record.id) === true;
+    const bound =
+      back && checkBackPastBound(record, running, now, JOB_BOUND_MS)
+        ? { waitingFor: back.waitingFor, dueMs: back.until - now }
+        : undefined;
     const nudge = idleNudge(
       threadUnanswered,
       note,
@@ -372,6 +381,7 @@ export class IdleRungs {
       deliversAnswer(record),
       waiting.some((card) => this.host.ownMergeCard?.(card.id) !== undefined),
       stoppedKeptMerge(record.delivery),
+      bound,
     );
     this.host.tasks.turns.recordRecovery(record.id, { rung: 1, count: 0, at: now });
     this.host.recordSort(

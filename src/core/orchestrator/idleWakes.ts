@@ -18,6 +18,7 @@ import { CAPTAIN_WAIT_WORDS } from "../prompts/captainWait";
 import { type UnstartedReview, unstartedReviewWords } from "./carefulReview";
 import { type HeldMergeFact, heldMergeWords } from "./heldMergeWake";
 import { type HoldRefusal, type HoldWay, renderHold } from "./holds";
+import { JOB_BOUND_MS } from "./jobBound";
 import type { KeptMergeStop } from "./keptMergeStop";
 import {
   builtOnText,
@@ -47,6 +48,8 @@ export type IdleFacts =
       merge?: true;
       /** Where the task's kept merge stopped, when the nudge is not about a thread (`keptMergeStop`, INF-12323). */
       stop?: KeptMergeStop;
+      /** Its crewmate's own check-back, past the bound a check-back with nothing running counts (`checkBackPastBound`). */
+      checkBack?: BoundCheckBack;
     }
   | {
       /** Rung 2 (and its repeat): an idle crewmate nobody is moving. */
@@ -227,14 +230,32 @@ const IDLE_NOTE_OPENING = "You stopped with nothing running, and the note ";
 // i18n-exempt: served to the crewmate, never shown to a person
 const IDLE_THREAD_OPENING = "The captain wrote under your ";
 
+/** How the nudge after a check-back's bound begins (`checkBackNudgeText`). */
+// i18n-exempt: served to the crewmate, never shown to a person
+const CHECK_BACK_OPENING = "Your check-back ";
+
+/** A crewmate's own check-back past its bound: what it waits for, and how long until its time. */
+export type BoundCheckBack = { waitingFor: string; dueMs: number };
+
+/**
+ * The nudge once a check-back with nothing running has counted as the task
+ * moving for `JOB_BOUND_MS`: told only that it stopped with nothing running,
+ * crewmates blamed an app update or a keep-ready turn for a check-back that
+ * still stood.
+ */
+export function checkBackNudgeText(back: BoundCheckBack): string {
+  // i18n-exempt: served to the crewmate, never shown to a person
+  return `${CHECK_BACK_OPENING}"${back.waitingFor}" is due in ${formatDurationShort(back.dueMs)}. With nothing of yours running, a check-back counts as your task moving for its first ${JOB_BOUND_MS / 3_600_000} hours only; those have passed, so the first mate has been told and may hold your task until then. If you still wait for it, report again with check_back for the time left and end your turn; otherwise either finish with your report and merge card, as your instructions say, or say what blocks you.`;
+}
+
 /**
  * Whether a crewmate's served words are the ladder's nudge, in any of its
  * forms (`IDLE_WORDS["idle-nudge"]`): the replay plays a nudge its
  * recording never saw as a silent turn.
  */
 export function isIdleNudge(text: string): boolean {
-  return [IDLE_OPENING, IDLE_NOTE_OPENING, IDLE_THREAD_OPENING].some((opening) =>
-    text.startsWith(opening),
+  return [IDLE_OPENING, IDLE_NOTE_OPENING, IDLE_THREAD_OPENING, CHECK_BACK_OPENING].some(
+    (opening) => text.startsWith(opening),
   );
 }
 
@@ -491,11 +512,13 @@ export function idleNudge(
   answer = false,
   merge = false,
   stop?: KeptMergeStop,
+  checkBack?: BoundCheckBack,
 ): TypedWake {
   return {
     facts: {
       kind: "idle-nudge",
       thread,
+      ...(checkBack && !thread && !note && !step && !answer && !stop ? { checkBack } : {}),
       ...(thread && waiting.length > 0 ? { waiting: [...waiting] } : {}),
       ...(thread && merge ? { merge: true as const } : {}),
       ...(note && !thread ? { note } : {}),
@@ -558,6 +581,7 @@ export const IDLE_WORDS: KindWords<IdleFacts> = {
     const stop = facts.stop ? ` ${keptMergeStopWords(facts.stop)}` : "";
     if (facts.step) return `${IDLE_STEP_NUDGE_TEXT}${stop}`;
     if (facts.answer) return `${IDLE_ANSWER_NUDGE_TEXT}${stop}`;
+    if (facts.checkBack) return checkBackNudgeText(facts.checkBack);
     // A change already approved owes no merge card: the stop says what it owes instead.
     return facts.stop ? `${IDLE_OPENING}${stop}` : IDLE_NUDGE_TEXT;
   },

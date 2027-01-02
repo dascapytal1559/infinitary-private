@@ -37,6 +37,7 @@ import { TaskProtocol } from "../tasks/taskProtocol";
 import { TIMELINE_CAP } from "../tasks/timelineCompaction";
 import { SUPERVISOR_STEER } from "./crewRuntime";
 import {
+  checkBackNudgeText,
   IDLE_ANSWER_NUDGE_TEXT,
   IDLE_NUDGE_TEXT,
   IDLE_STEP_NUDGE_TEXT,
@@ -511,6 +512,8 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
     // climbs, and its nudge starts a turn, which ends every wait the task
     // held (docs/report-sort.md): the timer's former time sends nothing. A
     // timer still standing at its time is steered (the case above at 150).
+    // The nudge names the check-back and the bound, never that the crewmate
+    // stopped: crewmates told only that blamed an update for it.
     it("INF-7775 B: a timer with nothing running past two hours is named to the first mate once, the ladder climbs, and the nudge's turn ends the timer", async () => {
       const h = await stopped();
       clock.now += 1;
@@ -522,7 +525,11 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
       await endTurn(h.crewmate, h.taskId);
       const reportedAt = clock.now;
       const bound = () => h.ops.filter((op) => op.includes("own check-back"));
-      const nudges = () => h.crewmate.promptCalls.filter((prompt) => prompt === IDLE_NUDGE_TEXT);
+      const nudge = checkBackNudgeText({
+        waitingFor: "the vendor's sandbox to reset",
+        dueMs: minutes(60),
+      });
+      const nudges = () => h.crewmate.promptCalls.filter((prompt) => prompt === nudge);
       const steers = () =>
         h.crewmate.promptCalls.filter((prompt) =>
           prompt.includes("The time this task was waiting for has come"),
