@@ -41,7 +41,7 @@ import { writeArtifact } from "../workspace/artifacts";
 import { keepAwayCopies, letGoOf } from "../workspace/awayCopies";
 import { bundleRef, commitOf, sha256Of, takeBundle } from "../workspace/bundles";
 import { changeFileStats } from "../workspace/changeFileStats";
-import { seededReviewBase } from "../workspace/changeReading";
+import { isAncestor, seededReviewBase } from "../workspace/changeReading";
 import { cloneProject, objectFormatOf, originAnswers } from "../workspace/clone";
 import { copyKeeper } from "../workspace/copyKeeper";
 import {
@@ -55,6 +55,7 @@ import {
   git,
   inheritWorktreeRemotes,
   renamedFrom,
+  taskRemoteName,
   unpushedPast,
 } from "../workspace/git";
 import { mayBeInside } from "../workspace/insideCopy";
@@ -111,6 +112,40 @@ function existingParent(dir: string): string {
   let at = dir;
   while (!existsSync(at) && dirname(at) !== at) at = dirname(at);
   return at;
+}
+
+/**
+ * Whether a working copy of `repoDir` has `ref` checked out, whose files
+ * moving the branch would change under that copy.
+ */
+async function checkedOut(repoDir: string, ref: string): Promise<boolean> {
+  const listed = await git(repoDir, ["worktree", "list", "--porcelain"]);
+  // i18n-exempt: a line of git's worktree list, not words a person reads.
+  return listed.split("\n").includes(`branch ${ref}`);
+}
+
+/**
+ * A clone sets its default branch once, at the commit it was cloned at, so
+ * each task start that fetched `origin`'s (`base`, read through `origin` or
+ * the task's own remote of the same address) moves it up to that commit, as
+ * `seedBranch` moves the branch of a project the home keeps on itself: only
+ * as a fast-forward, so a commit merged here first is never dropped, and
+ * never while a working copy has it checked out (`checkedOut`).
+ */
+async function followOrigin(
+  repoDir: string,
+  base: DispatchBase,
+  taskBranch: string,
+): Promise<void> {
+  if (base.fetch !== "fetched") return;
+  const branch = await git(repoDir, ["symbolic-ref", "--quiet", "--short", "HEAD"]);
+  const fetched = ["origin", taskRemoteName(taskBranch)].map((remote) => `${remote}/${branch}`);
+  if (!fetched.includes(base.ref)) return;
+  const ref = `refs/heads/${branch}`;
+  const at = await commitOf(repoDir, ref);
+  if (!at || at === base.sha || !(await isAncestor(repoDir, at, base.sha))) return;
+  if (await checkedOut(repoDir, ref)) return;
+  await git(repoDir, ["update-ref", ref, base.sha, at]);
 }
 
 function checkPushOrigin(project: { origin: string; pushOrigin?: string } | undefined): void {
@@ -617,6 +652,10 @@ export class WorkingCopies {
         branch,
         workingBranch,
       );
+      if (repo && project && !source && made.acquired)
+        await followOrigin(repo.dir, made.acquired.base, made.branch).catch((caught) =>
+          console.warn("[working-copies] the clone's default branch stays where it was:", caught),
+        );
       const host = project ? forgeOf(project.origin).host : null;
       if (made.branch)
         await this.noteBranch(task, {
@@ -745,9 +784,8 @@ export class WorkingCopies {
    */
   private async seedBranch(repoDir: string, branch: string, sha: string): Promise<void> {
     const ref = `refs/heads/${branch}`;
-    const listed = await git(repoDir, ["worktree", "list", "--porcelain"]).catch(() => "");
-    // i18n-exempt: a line of git's worktree list, not words a person reads.
-    if (!listed.split("\n").includes(`branch ${ref}`)) await git(repoDir, ["update-ref", ref, sha]);
+    if (!(await checkedOut(repoDir, ref).catch(() => false)))
+      await git(repoDir, ["update-ref", ref, sha]);
     if (!(await git(repoDir, ["rev-parse", "--verify", "--quiet", "HEAD"]).catch(() => "")))
       await git(repoDir, ["symbolic-ref", "HEAD", ref]);
   }

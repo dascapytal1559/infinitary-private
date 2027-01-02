@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-work-clone-follows-main",
+      "reason": "Internal: a work computer's clone of a project now moves its default branch up to the commit each task start fetched, when that is a fast-forward and no working copy there has it checked out; tasks there already started from that fetched commit, so nothing a person sees in the app changes."
+    }
+  ]
+}
