@@ -3,6 +3,7 @@ import { ACTIONS } from "@shared/actions";
 import { PANELS_WORDS } from "../../src/renderer/src/settings/panelsWords";
 import { scratchDir } from "../helpers/scratchDirs";
 import { type LaunchedApp, launchApp } from "./launch";
+import { atRest } from "./layout";
 import { savedArrangement } from "./panelLayout";
 import { seedClockPanels } from "./personalFixtures";
 import { expectRailsDrawn, feedLine } from "./rails";
@@ -99,10 +100,14 @@ test("panels arrange from Settings → Panels by keys and from their headers on 
       const tabs = page.locator('[role="tablist"][aria-orientation="vertical"]');
       const panels = tabs.locator('[data-settings-tab="panels"]');
       const keyboard = tabs.locator('[data-settings-tab="keyboard"]');
+      const tabpanel = page.locator('[role="tabpanel"]');
+      // The Settings card rises and grows into place as it arrives, and boxes
+      // read one after another during that motion disagree.
+      for (const part of [panels, keyboard, tabpanel]) await atRest(part);
       const [above, below, section] = await Promise.all([
         panels.boundingBox(),
         keyboard.boundingBox(),
-        page.locator('[role="tabpanel"]').boundingBox(),
+        tabpanel.boundingBox(),
       ]);
       if (!above || !below || !section) throw new Error("Settings drew no tabs");
       expect(below.y).toBeGreaterThanOrEqual(above.y + above.height);

@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "settings-tabs-measured-at-rest",
+      "reason": "The panels journey measures the Settings tabs only once the Settings card has finished arriving, so boxes read during its arrival no longer disagree. No shipped behavior changed."
+    }
+  ]
+}
