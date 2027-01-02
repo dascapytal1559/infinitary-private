@@ -70,16 +70,15 @@ test("a Mac that refuses notifications is named beside the choice, which leads t
     });
 
     // The captain's plan for one level on every card keeps two choices beside
-    // Off, and every feature works from the keyboard (docs/keyboard.md).
+    // Off, and every feature works from the keyboard (docs/keyboard.md): the
+    // choice keeps the keyboard through its save, so the next arrow key works at once.
     await test.step("an arrow key changes which cards notify, and the change is saved", async () => {
       const saved = () => page.evaluate(() => window.infinitary.settings.getNotificationCards());
       await focusOn(choice(m.settingsGeneralNotifyEvery()));
       await page.keyboard.press("ArrowLeft");
       await expect(choice(m.settingsGeneralNotifyDisasterUrgent())).toBeChecked();
       await expect.poll(saved).toEqual({ enabled: true, cards: "priority" });
-      // The choice is disabled while it saves, which drops its focus.
-      await expect(choice(m.settingsGeneralNotifyDisasterUrgent())).toBeEnabled();
-      await focusOn(choice(m.settingsGeneralNotifyDisasterUrgent()));
+      await expect(choice(m.settingsGeneralNotifyDisasterUrgent())).toBeFocused();
       await page.keyboard.press("ArrowRight");
       await expect(choice(m.settingsGeneralNotifyEvery())).toBeChecked();
       await expect.poll(saved).toEqual({ enabled: true, cards: "every" });
