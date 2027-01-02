@@ -861,9 +861,11 @@ export const FRAME_BASE_STYLE = `
   [data-inf-tradeoff-chart="radar"] > [data-inf-tradeoff-pick] {
     display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2);
   }
-  [data-inf-tradeoff-chart="radar"] svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+  /* Only the chart's own radar drawing: a picture inside an option's words
+     keeps the size and type its author gave it. */
+  [data-inf-tradeoff-chart="radar"] > [data-inf-tradeoff-pick] > svg { display: block; max-width: 100%; height: auto; overflow: visible; }
   [data-inf-tradeoff-chart="radar"] :is(p, [data-inf-tradeoff-pick] > div) { margin: 0; align-self: stretch; }
-  [data-inf-tradeoff-chart] text {
+  [data-inf-tradeoff-chart="radar"] > [data-inf-tradeoff-pick] > svg text {
     font-family: var(--font-ui); font-size: 11px; fill: var(--fg-3);
   }
   [data-inf-tradeoff-grid] { fill: none; stroke: var(--line-1); }

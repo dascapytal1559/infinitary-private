@@ -1103,6 +1103,7 @@ A `<small>` right after the title starts a line of its own, since the style an a
 The title ends there also inside elements the author wrapped both in, such as `<span>Title<small>Description</small></span>`, on the chart and on an option's own row.
 Inside such an element, a `<small>` in bold or italic words, or with more words after it that are not another `<small>`, is a note and stays in the title.
 The mark's title is drawn in the primary text color (`--fg-1`) and the rest of its words, its description, muted (`--fg-3`), whether or not the author marked them `inf-muted`.
+A picture in the mark's words, such as a small inline `<svg>`, keeps the size and type the card's own style gives it: the chart's picture and text rules reach only its own radar drawing.
 Each mark's ring takes its control's shape: round for a radio, and a box with 3px corners for a checkbox (`data-inf-tradeoff-ring="box"`), which fills with the accent and a check when picked, so a question that lets the captain pick several still reads that way on the chart.
 A press on an option's mark picks the question's own option, and the mark shows it picked (`FRAME_TAG_SCRIPT`); the option's own control stays the keyboard's way to reach and pick it, its mark drawing the focus, so the chart adds no stop to the Tab order and is hidden from screen readers, which read the controls and the table.
 Under Vim or tmux keys, the card cursor treats a mark's words as its option: `{`, `}` and 1 to 9 land on them, and Space and Enter pick the option (`docs/keyboard.md`, "Selecting words by keys").
