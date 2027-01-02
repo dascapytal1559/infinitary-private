@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-home-character-first-frame-after-a-stall",
+      "kind": "fix",
+      "title": "The home character's first frame after a stall",
+      "body": "The first mate on Home no longer freezes on its first frame when the Mac was busy for a few seconds as it appeared.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

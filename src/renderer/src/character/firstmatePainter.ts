@@ -656,7 +656,7 @@ export function drawFrame(
     sim.bgRgb = fmRgb(sim.bg || "#05070d");
     sim.lastRead = real;
   }
-  const dt = Math.min((now - sim.last) / 1000, 0.05);
+  const dt = Math.min(Math.max(0, now - sim.last) / 1000, 0.05);
   sim.last = now;
   const eyeDt = Math.min(Math.max(0, real - sim.lastReal) / 1000, 0.05);
   sim.lastReal = real;
