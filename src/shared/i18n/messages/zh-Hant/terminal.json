@@ -1,5 +1,5 @@
 {
-  "terminalStepClose": "結果已傳送到步驟的卡片。按 Return 鍵關閉此視窗。",
+  "terminalStepClose": "結果已傳送到步驟的卡片。按 Return 鍵結束。",
   "terminalStepCommand": "指令，與將要執行的完全一致：",
   "terminalStepExited": "完成。結束狀態：",
   "terminalStepFolder": "資料夾：{folder}",

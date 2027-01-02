@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-run-in-terminals-last-line",
+      "kind": "fix",
+      "title": "Run in Terminal's last line",
+      "body": "After a step's command runs in your terminal, the last line now says to press Return to finish, since the Mac's Terminal keeps its window open after Return.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

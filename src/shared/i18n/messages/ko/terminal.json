@@ -1,5 +1,5 @@
 {
-  "terminalStepClose": "결과는 단계 카드로 보냈어요. 이 창을 닫으려면 Return 키를 누르세요.",
+  "terminalStepClose": "결과는 단계 카드로 보냈어요. 끝내려면 Return 키를 누르세요.",
   "terminalStepCommand": "실행될 명령 그대로:",
   "terminalStepExited": "완료. 종료 상태:",
   "terminalStepFolder": "폴더: {folder}",

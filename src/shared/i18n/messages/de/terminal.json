@@ -1,5 +1,5 @@
 {
-  "terminalStepClose": "Das Ergebnis ging an die Karte des Schritts. Drücke Return, um dieses Fenster zu schließen.",
+  "terminalStepClose": "Das Ergebnis ging an die Karte des Schritts. Drücke Return, um abzuschließen.",
   "terminalStepCommand": "Der Befehl, genau so, wie er ausgeführt wird:",
   "terminalStepExited": "Fertig. Exit-Status:",
   "terminalStepFolder": "Ordner: {folder}",

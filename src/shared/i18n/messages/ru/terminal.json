@@ -1,5 +1,5 @@
 {
-  "terminalStepClose": "Результат отправлен на карточку шага. Нажмите Return, чтобы закрыть это окно.",
+  "terminalStepClose": "Результат отправлен на карточку шага. Нажмите Return, чтобы завершить.",
   "terminalStepCommand": "Команда — ровно так, как она выполнится:",
   "terminalStepExited": "Готово. Код завершения:",
   "terminalStepFolder": "Папка: {folder}",

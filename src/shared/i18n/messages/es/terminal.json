@@ -1,5 +1,5 @@
 {
-  "terminalStepClose": "Su resultado se envió a la tarjeta del paso. Pulsa Return para cerrar esta ventana.",
+  "terminalStepClose": "Su resultado se envió a la tarjeta del paso. Pulsa Return para terminar.",
   "terminalStepCommand": "El comando, exactamente como se ejecutará:",
   "terminalStepExited": "Listo. Estado de salida:",
   "terminalStepFolder": "Carpeta: {folder}",
