@@ -7,6 +7,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { buildLoadSupervisor } from "../../../scripts/build-load-supervisor";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
+import { loadGroupExists } from "./loadGroup";
 
 vi.setConfig({ testTimeout: 35_000 });
 
@@ -147,7 +148,7 @@ describe("the load wrapper's started signal", () => {
     child.stderr.on("data", (chunk) => {
       errors += chunk;
     });
-    const ended = once(child, "exit").then(([code]) => code as number | null);
+    const ended = once(child, "close").then(([code]) => code as number | null);
     const pid = child.pid;
     if (pid === undefined) throw new Error("the wrapper did not start");
     let stopped = false;
@@ -221,7 +222,7 @@ describe("the load wrapper's status after an outside signal", () => {
     child.stderr.on("data", (chunk) => {
       errors += chunk;
     });
-    const ended = once(child, "exit").then(([code]) => code as number | null);
+    const ended = once(child, "close").then(([code]) => code as number | null);
     return {
       child,
       mark,
@@ -318,5 +319,68 @@ describe("the load wrapper's status after an outside signal", () => {
       run.child.stdin.end();
       await run.ended;
     }
+  });
+});
+
+/**
+ * A cancelled run ended only by the kill five seconds after its first signal, once in a branch
+ * check's Linux tests. Its launch receipt's request can lose a stop that reaches it between its
+ * fork and its exec, where the trap it was forked with takes the signal; the group then lived
+ * until the app answered: 14 of 8,566 runs cancelled at once on Linux, with the app slow to answer.
+ * Fixture: the real receipt worker, and the real launcher with a stand-in for curl alone, each
+ * stopped by itself as the supervisor and the worker stop them. A stand-in request loses its first
+ * stop, and a stand-in curl every one it can, in place of a gap too short to aim at.
+ * Failure: the stopped script still waits for its request.
+ */
+describe("a launch receipt stopped as its request starts", () => {
+  async function endsOnceStopped(argv: string[], asked: string, env: NodeJS.ProcessEnv = {}) {
+    const [program = "", ...args] = argv;
+    const child = spawn(program, args, { detached: true, env: hostEnv(env), stdio: "ignore" });
+    const ended = once(child, "exit");
+    try {
+      await expect.poll(() => existsSync(asked), { timeout: 10_000 }).toBe(true);
+      child.kill("SIGTERM");
+      await expect
+        .poll(() => child.exitCode !== null || child.signalCode !== null, { timeout: 5_000 })
+        .toBe(true);
+    } finally {
+      if (child.pid !== undefined && loadGroupExists(child.pid))
+        process.kill(-child.pid, "SIGKILL");
+      await ended;
+    }
+  }
+
+  it("stops a request that lost the worker's first signal", async () => {
+    const dir = scratchDir("infinitary-receipt-lost-");
+    const asked = join(dir, "asked");
+    cpSync(join(bin, "infinitary-load-run"), join(dir, "infinitary-load-run"));
+    writeFileSync(
+      join(dir, "infinitary-load-axi"),
+      `trap '[ -z "$lost" ] || exit 1; lost=1' TERM\n: > "${asked}"\nwhile :; do sleep 0.05; done\n`,
+    );
+    await endsOnceStopped(
+      ["/bin/bash", join(dir, "infinitary-load-run"), "_receipt", "hold", "1", `${process.pid}`],
+      asked,
+      { TMPDIR: dir },
+    );
+  });
+
+  it("stops a curl that lost the launcher's signal", async () => {
+    const dir = scratchDir("infinitary-receipt-curl-");
+    const asked = join(dir, "asked");
+    const key = join(dir, "key");
+    writeFileSync(key, "x-stand-in: 1\n", { mode: 0o600 });
+    writeFileSync(join(dir, "curl"), `#!/bin/sh\ntrap '' TERM\n: > "${asked}"\nexec sleep 60\n`, {
+      mode: 0o755,
+    });
+    const real = readFileSync(join(bin, "infinitary-load-axi"), "utf8");
+    const launcher = real.replace("\ncurl=/usr/bin/curl\n", `\ncurl='${join(dir, "curl")}'\n`);
+    expect(launcher).not.toBe(real);
+    writeFileSync(join(dir, "infinitary-load-axi"), launcher);
+    await endsOnceStopped(
+      ["/bin/sh", join(dir, "infinitary-load-axi"), "receipt", "--hold", "hold"],
+      asked,
+      { TMPDIR: dir, INFINITARY_AXI_ADDRESS: "127.0.0.1:9", INFINITARY_AXI_KEY: key },
+    );
   });
 });

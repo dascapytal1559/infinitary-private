@@ -20,7 +20,13 @@ if [ "${1:-}" = _receipt ]; then
   canceled=
   finish_receipt() {
     trap '' TERM INT HUP
-    if [ -n "$request" ]; then kill "$request" 2>/dev/null; wait "$request" 2>/dev/null; fi
+    # A signal that reaches the request between its fork and its exec runs this
+    # shell's trap in the fork and is lost, so it is sent until the request has
+    # ended. Otherwise a cancelled run's group lives until the app answers it.
+    if [ -n "$request" ]; then
+      while kill "$request" 2>/dev/null; do sleep 0.01; done
+      wait "$request" 2>/dev/null
+    fi
     [ -z "$answerFile" ] || rm -f "$answerFile"
     exit 0
   }

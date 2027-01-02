@@ -176,7 +176,7 @@ it("gives a started run the app's end killed its place back, and a finished one 
   const first = await open();
   first.line.observe(reading, null);
   const finished = run(first.shell("F"), dir, quick);
-  await once(finished.child, "exit");
+  await once(finished.child, "close");
   expect(finished.output()).toContain("ran");
   await expect.poll(() => first.line.snapshot().runs).toEqual([]);
 

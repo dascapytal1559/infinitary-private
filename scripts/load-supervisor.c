@@ -59,12 +59,13 @@ int main(int argc, char **argv) {
   sigemptyset(&action.sa_mask);
   for (unsigned i = 0; i < sizeof(signals) / sizeof(signals[0]); i++)
     sigaction(signals[i], &action, NULL);
-  sigprocmask(SIG_SETMASK, &old, NULL);
 
+  /* Still blocked, so the reporter cannot lose a stop to the handler it is born with. */
   pid_t reporter = fork();
   if (reporter == 0) {
     for (unsigned i = 0; i < sizeof(signals) / sizeof(signals[0]); i++)
       signal(signals[i], SIG_DFL);
+    sigprocmask(SIG_SETMASK, &old, NULL);
     /* Bookkeeping never owns the caller's streams and must not keep them open. */
     FILE *null = fopen("/dev/null", "r+");
     if (!null) _exit(1);
@@ -78,6 +79,7 @@ int main(int argc, char **argv) {
     execlp("bash", "bash", argv[1], "_receipt", argv[2], leader, pid, (char *)NULL);
     _exit(1);
   }
+  sigprocmask(SIG_SETMASK, &old, NULL);
   /* Keep the payload's PID unreusable until receipt pursuit has stopped. A
    * zombie is explicitly refused by the host's live-process receipt check. */
   siginfo_t ended = {0};

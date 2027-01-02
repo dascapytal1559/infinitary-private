@@ -258,6 +258,11 @@ the same as a waiting run's claims) the worker stops asking and the charge stays
 a timeout or an interrupted answer starts the count again,
 and a refused key or receipt ends the asking at once.
 Only that receipt repeats after launch, never admission or payload creation.
+A stop can reach a request or its curl between the fork and the exec, where the trap it was forked with takes the signal and it is lost.
+So the worker signals its request until it has ended,
+the launcher kills its curl outright,
+and the supervisor forks the worker with signals blocked:
+a cancelled run's group never waits for the app's answer.
 The worker stops on payload exit and cancels its pending transport or cadence wait; an unverified short-lived payload leaves the startup charge while its group remains.
 Both operations carry stable operation identities and clear the shell cap and shell ID, avoiding unrelated kept answers without changing command or transport bounds.
 A timeout is an unknown outcome, not evidence that the host did nothing.
