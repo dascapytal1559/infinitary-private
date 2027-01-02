@@ -13,6 +13,7 @@
   "uiCallMute": "ミュート",
   "uiCallMuted": "ミュート中",
   "uiCallMutedKey": "ミュート中、右 {key} でマイクが入ります",
+  "uiCallMutedMouse": "ミュート中、マウスボタン {number} でマイクが入ります",
   "uiCallOtherDevice": "{device} で通話中です",
   "uiCallOtherDeviceUnnamed": "別のデバイスで通話中です",
   "uiCallRelease": "メッセージの保留を解除",

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-mouse-button-dictation",
+      "kind": "feature",
+      "title": "Mouse button dictation",
+      "body": "On a Mac, hold a mouse button past the fifth, such as mouse button 6, to talk instead of the dictation key: click the key in Settings → General and press the mouse button.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

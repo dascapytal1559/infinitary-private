@@ -13,6 +13,7 @@
   "uiCallMute": "음소거",
   "uiCallMuted": "음소거됨",
   "uiCallMutedKey": "음소거됨, 오른쪽 {key} 키로 마이크 켜기",
+  "uiCallMutedMouse": "음소거됨, 마우스 {number}번 버튼으로 마이크 켜기",
   "uiCallOtherDevice": "{device}에서 통화 중이에요",
   "uiCallOtherDeviceUnnamed": "다른 기기에서 통화 중이에요",
   "uiCallRelease": "내 메시지 보류 해제",

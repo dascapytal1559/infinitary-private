@@ -327,6 +327,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       onCommand: (listener) => subscribe("inf:keyboard:command", listener),
       onMove: (listener) => subscribe("inf:keyboard:move", listener),
       onTaken: (listener) => subscribe("inf:keyboard:taken", () => listener()),
+      onMouseButton: (listener) => subscribe("inf:keyboard:mouse-button", listener),
       run: (command) => invoke("inf:keyboard:run", command),
       keymap: () => invoke("inf:keyboard:keymap"),
       onKeymap: (listener) => subscribe("inf:keyboard:keymap", listener),

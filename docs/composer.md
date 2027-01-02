@@ -471,9 +471,18 @@ The computer at the microphone downloads, warms and runs its own speech model, e
 No dictation audio crosses that connection; a field takes the words as it takes typing.
 Dictation defaults on with right ⌥ on a Mac and right Ctrl on Linux and Windows, where right Alt types accented letters.
 Click the key and press right ⌥, right ⌘ or right ⌃ (right Alt, right Super or right Ctrl on Linux and Windows); Esc cancels.
-The hint follows the saved key.
+On a Mac the picker also takes a mouse button past the fifth, such as mouse button 6, which then dictates in place of the key and names itself on the button ("mouse button 6").
+The key stays saved beside it, and a key pressed in the picker dictates again in its place.
+Chromium hands a page no mouse button past the fifth,
+over its own document or any frame,
+so the main process hears them with an AppKit local monitor and tells the focused window's page of each press and release (`followDictationMouse`,
+`src/main/dictationMouse.ts`,
+`inf:keyboard:mouse-button`).
+The monitor sees only the events macOS already delivers to the app, hands each on unchanged and asks for no permission.
+Only a Mac offers one: on Windows a mouse message names no button past the fifth, and the fourth and fifth are back and forward on every system.
+The hint follows the saved key or mouse button: "type, or press/hold mouse button 6 to talk".
 A tap of the key starts talking and the next press stops it; a hold talks until it is released (`followDictationKey`, `src/renderer/src/app/dictationKey.ts`).
-Right ⌥ starts talking the moment it goes down.
+Right ⌥ starts talking the moment it goes down, and so does a saved mouse button, to which every key is another key.
 Right ⌘ and right ⌃ also hold shortcuts, so their press starts nothing until it is a tap, released within a quarter of a second, or a hold, held that long on its own.
 Another key pressed with one of them before then is that key's shortcut, and it runs with nothing recording: right ⌘+L goes to the main message, right ⌘+Enter sends, right ⌃+U deletes back to the start of the line.
 Another key pressed once a hold has started talking drops what the hold recorded, then does its own work; Escape drops it as it always does.

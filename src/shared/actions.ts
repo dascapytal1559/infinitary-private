@@ -30,7 +30,12 @@ import {
   userDisplayName,
 } from "./devices";
 import { offerParts, packageRouteSaid } from "./deviceUpdateNudge";
-import { type DictationKey, type DictationSettings, dictationKeySchema } from "./dictation";
+import {
+  type DictationKey,
+  type DictationSettings,
+  dictationKeySchema,
+  dictationMouseButtonSchema,
+} from "./dictation";
 import { FONT_SLOTS, type FontChoices, type FontSlot, fontFamilySchema } from "./fonts";
 import { hostOfAddress, kindByName } from "./forge";
 import { hostOfSignInKey } from "./forgeAccounts";
@@ -1179,29 +1184,46 @@ const actionLines = {
     done: (v) => `panels ${v.enabled ? "on" : "off"}`,
   },
   dictation: {
-    fields: ["enabled", "key"],
+    fields: ["enabled", "key", "mouseButton"],
     sets: (value) => Object.keys(value),
     area: "general",
     tier: "own-words",
     change: "inf:settings:dictation:set",
     current: "inf:settings:dictation:get",
     value: z
-      .strictObject({ enabled: z.boolean().optional(), key: dictationKeySchema.optional() })
-      .refine((v) => v.enabled !== undefined || v.key !== undefined, {
-        message: "dictation needs enabled or key",
-      }),
-    line: "Turn hold-to-talk dictation on or off, or choose its key (AltRight, MetaRight or ControlRight: the right-hand Option, Command or Control on a Mac), on the captain's typed words.",
-    toRequest: (v, c) => [
-      {
-        enabled: (v.enabled as boolean | undefined) ?? (c as DictationSettings).enabled,
-        key: (v.key as DictationKey | undefined) ?? (c as DictationSettings).key,
-      },
-    ],
-    readValue: (c) => ({
-      enabled: (c as DictationSettings).enabled,
-      key: (c as DictationSettings).key,
-    }),
-    done: (v) => `dictation ${v.enabled ? "on" : "off"}, ${v.key}`,
+      .strictObject({
+        enabled: z.boolean().optional(),
+        key: dictationKeySchema.optional(),
+        mouseButton: dictationMouseButtonSchema.nullable().optional(),
+      })
+      .refine(
+        (v) => v.enabled !== undefined || v.key !== undefined || v.mouseButton !== undefined,
+        {
+          message: "dictation needs enabled, key or mouseButton",
+        },
+      ),
+    line: "Turn hold-to-talk dictation on or off, or choose what dictates: a key (AltRight, MetaRight or ControlRight: the right-hand Option, Command or Control on a Mac), or on a Mac a mouse button from 6 up (mouseButton, counted from the left button as 1; null goes back to the key), on the captain's typed words.",
+    toRequest: (v, c) => {
+      const current = c as DictationSettings;
+      // A key named alone dictates in place of the mouse button.
+      const mouseButton =
+        v.mouseButton === null || (v.key !== undefined && v.mouseButton === undefined)
+          ? undefined
+          : ((v.mouseButton as number | undefined) ?? current.mouseButton);
+      return [
+        {
+          enabled: (v.enabled as boolean | undefined) ?? current.enabled,
+          key: (v.key as DictationKey | undefined) ?? current.key,
+          ...(mouseButton === undefined ? {} : { mouseButton }),
+        },
+      ];
+    },
+    readValue: (c) => {
+      const { enabled, key, mouseButton } = c as DictationSettings;
+      return { enabled, key, ...(mouseButton === undefined ? {} : { mouseButton }) };
+    },
+    done: (v) =>
+      `dictation ${v.enabled ? "on" : "off"}, ${typeof v.mouseButton === "number" ? `mouse button ${v.mouseButton}` : v.key}`,
   },
   "firstmate-model": {
     area: "intelligence",

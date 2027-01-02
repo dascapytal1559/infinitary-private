@@ -13,6 +13,7 @@
   "uiCallMute": "Tắt tiếng",
   "uiCallMuted": "Đã tắt tiếng",
   "uiCallMutedKey": "Đã tắt tiếng, phím {key} phải mở micro",
+  "uiCallMutedMouse": "Đã tắt tiếng, nút chuột {number} mở micro",
   "uiCallOtherDevice": "Đang có cuộc gọi trên {device}",
   "uiCallOtherDeviceUnnamed": "Đang có cuộc gọi trên thiết bị khác",
   "uiCallRelease": "Thả tin nhắn của tôi",

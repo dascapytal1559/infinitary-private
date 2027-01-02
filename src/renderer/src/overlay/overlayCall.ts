@@ -1,4 +1,8 @@
-import { dictationKeyHoldsShortcuts } from "@shared/dictation";
+import {
+  dictationKeyCode,
+  dictationKeyHoldsShortcuts,
+  type MouseButtonPress,
+} from "@shared/dictation";
 import { shownEntry } from "../app/stack";
 import { useShellStore } from "../app/store";
 import {
@@ -110,7 +114,9 @@ function followCallKey(): () => void {
   const keyOf = (event: KeyboardEvent) => {
     if (event.code === "AltRight" && canHoldMessage()) return "AltRight";
     const dictation = useShellStore.getState().dictation;
-    return dictation?.enabled === true && event.code === dictation.key ? dictation.key : null;
+    return dictation?.enabled === true && event.code === dictationKeyCode(dictation)
+      ? dictation.key
+      : null;
   };
   const down = (event: KeyboardEvent) => {
     const key = keyOf(event);
@@ -129,13 +135,22 @@ function followCallKey(): () => void {
     event.preventDefault();
     callKey.up();
   };
+  // A saved mouse button holds no shortcuts, as right ⌥ holds none.
+  const mouse = ({ button, down: pressed }: MouseButtonPress) => {
+    const dictation = useShellStore.getState().dictation;
+    if (dictation?.enabled !== true || button !== dictation.mouseButton) return;
+    if (pressed && anyCallOn()) callKey.down(false);
+    else if (!pressed && callKey.pressed) callKey.up();
+  };
   const elsewhere = () => callKey.drop();
   window.addEventListener("keydown", down, true);
   window.addEventListener("keyup", up);
   window.addEventListener("blur", elsewhere);
   const stopTaken = window.infinitary.keyboard.onTaken(elsewhere);
+  const stopMouse = window.infinitary.keyboard.onMouseButton(mouse);
   return () => {
     callKey.drop();
+    stopMouse();
     window.removeEventListener("keydown", down, true);
     window.removeEventListener("keyup", up);
     window.removeEventListener("blur", elsewhere);

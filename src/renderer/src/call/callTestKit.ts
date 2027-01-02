@@ -215,7 +215,7 @@ export function stubCallStage(): void {
   });
   const page = Object.assign(new EventTarget(), {
     infinitary: {
-      keyboard: { onTaken: () => () => {} },
+      keyboard: { onTaken: () => () => {}, onMouseButton: () => () => {} },
       voice: {
         onCall: (listener: (live: CallLive) => void) => {
           const { listeners } = stage.computer;

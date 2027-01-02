@@ -13,6 +13,7 @@
   "uiCallMute": "Couper le micro",
   "uiCallMuted": "Micro coupé",
   "uiCallMutedKey": "Micro coupé, {key} droite ouvre le micro",
+  "uiCallMutedMouse": "Micro coupé, le bouton {number} de la souris ouvre le micro",
   "uiCallOtherDevice": "Un appel est en cours sur {device}",
   "uiCallOtherDeviceUnnamed": "Un appel est en cours sur un autre appareil",
   "uiCallRelease": "Libérer mon message",

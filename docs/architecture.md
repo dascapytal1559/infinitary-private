@@ -973,8 +973,18 @@ Persistence:
   A longer hold ends on release.
   Right ⌘ and right ⌃ also hold shortcuts, so their press records only once it is a tap or a hold on its own; another key pressed with one is that key's shortcut (`docs/composer.md`, "Voice").
   Plain renderer keydown/keyup while the app is focused; **no uiohook, no macOS Input Monitoring permission, ever.**
+  On a Mac a mouse button past the fifth may dictate in place of the key:
+  Chromium hands the page no such button,
+  so the main process hears it with an AppKit local monitor,
+  which sees only the events macOS already delivers to the app and asks for no permission,
+  and tells the focused window (`src/main/dictationMouse.ts`).
   Settings → General combines the key picker and Dictation switch in one row.
-  Each computer stores `{ enabled, key }`, default on, with its first microphone check in `dictation.json` outside the record that moves (`docs/composer.md`, "Voice").
+  Each computer stores `{ enabled, key }` and,
+  when a mouse button dictates,
+  its `mouseButton`,
+  default on,
+  with its first microphone check in `dictation.json` outside the record that moves (`docs/composer.md`,
+  "Voice").
   Off passes the key through, blocks capture and main-process media permission checks (read late), suppresses voice notices, and discards capture/pending transcription.
   The model and macOS permission remain; an in-flight download may finish.
 - **Build gotchas** (verified): vendor ORT's asyncify wasm/mjs locally; never inline the capture worklet, which the renderer build's no-inlining rule covers (§4); CSP allowances as in §4.

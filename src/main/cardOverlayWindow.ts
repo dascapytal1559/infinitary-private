@@ -35,6 +35,7 @@ import {
   carriedKeys,
   type OverlayPanel,
 } from "./cardOverlay";
+import { followDictationMouse } from "./dictationMouse";
 import {
   followWindowCommands,
   type InstalledKeymap,
@@ -441,6 +442,7 @@ function followOverlayKeys(
     };
   }
   followWindowCommands(win, handlers, keymap);
+  followDictationMouse(win.webContents);
 }
 
 /**

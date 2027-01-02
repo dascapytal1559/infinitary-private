@@ -38,7 +38,7 @@ import {
   deviceViewSchema,
   thisMacSchema,
 } from "./devices";
-import { dictationSettingsSchema } from "./dictation";
+import { dictationSettingsSchema, mouseButtonPressSchema } from "./dictation";
 import { fmEventSchema } from "./events";
 import { firstMatesViewSchema } from "./firstMates";
 import { firstmateTurnSchema } from "./firstmateTurn";
@@ -470,6 +470,9 @@ export const pushContract = {
   // The window took a key for itself, which the page heard nothing of, nor any
   // key's release after it until the next goes down; which key stays unsaid.
   "inf:keyboard:taken": { payload: z.object({}), surface: "host" },
+  // A mouse button past the fifth went down or up while the window had focus,
+  // which Chromium never hands the page (docs/composer.md, "Voice").
+  "inf:keyboard:mouse-button": { payload: mouseButtonPressSchema, surface: "host" },
   // The window's keys, whole, after every install.
   "inf:keyboard:keymap": { payload: keymapSnapshotSchema, surface: "host" },
   // A key pressed while Keyboard settings records one.

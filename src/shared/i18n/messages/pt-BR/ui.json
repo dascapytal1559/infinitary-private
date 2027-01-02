@@ -13,6 +13,7 @@
   "uiCallMute": "Silenciar",
   "uiCallMuted": "Silenciado",
   "uiCallMutedKey": "Silenciado, o {key} direito abre o microfone",
+  "uiCallMutedMouse": "Silenciado, o botão {number} do mouse abre o microfone",
   "uiCallOtherDevice": "Há uma ligação em andamento em {device}",
   "uiCallOtherDeviceUnnamed": "Há uma ligação em andamento em outro dispositivo",
   "uiCallRelease": "Soltar minha mensagem",

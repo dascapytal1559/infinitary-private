@@ -13,6 +13,7 @@
   "uiCallMute": "كتم الصوت",
   "uiCallMuted": "الصوت مكتوم",
   "uiCallMutedKey": "الصوت مكتوم، {key} الأيمن يفتح الميكروفون",
+  "uiCallMutedMouse": "الصوت مكتوم، زر الماوس {number} يفتح الميكروفون",
   "uiCallOtherDevice": "هناك مكالمة جارية على {device}",
   "uiCallOtherDeviceUnnamed": "هناك مكالمة جارية على جهاز آخر",
   "uiCallRelease": "إنهاء تعليق رسالتي",

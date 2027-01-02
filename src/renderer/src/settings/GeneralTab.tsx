@@ -1,5 +1,10 @@
 import { isCustomApiProvider } from "@shared/customApi";
-import { type DictationSettings, dictationKeyCap, dictationKeySchema } from "@shared/dictation";
+import {
+  type DictationSettings,
+  dictationKeyCap,
+  dictationKeySchema,
+  FIRST_DICTATION_MOUSE_BUTTON,
+} from "@shared/dictation";
 import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import type { NotifyCards } from "@shared/notificationsSetting";
@@ -425,6 +430,7 @@ export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot 
 function DictationRow({ remote }: { remote: boolean }) {
   const desktop = thisDesktop();
   const key = useShellStore((s) => s.dictation?.key) ?? desktop.dictationKey;
+  const mouseButton = useShellStore((s) => s.dictation?.mouseButton);
   const dictation = useShellStore((s) => s.dictation);
   const picking = useShellStore((s) => s.pickingDictationKey);
   const save = useSettingSave(async () => {
@@ -463,11 +469,21 @@ function DictationRow({ remote }: { remote: boolean }) {
       const key = dictationKeySchema.safeParse(event.code);
       if (!key.success || event.repeat) return;
       useShellStore.setState({ pickingDictationKey: false });
-      write({ ...dictation, key: key.data });
+      // A key dictates in place of a mouse button.
+      write({ enabled: dictation.enabled, key: key.data });
     };
     // Capture before the app's dictation and Escape listeners.
     window.addEventListener("keydown", pick, true);
-    return () => window.removeEventListener("keydown", pick, true);
+    // A mouse button past the fifth, which only the main process hears.
+    const stopMouse = window.infinitary.keyboard.onMouseButton(({ button, down }) => {
+      if (!down || button < FIRST_DICTATION_MOUSE_BUTTON) return;
+      useShellStore.setState({ pickingDictationKey: false });
+      write({ ...dictation, mouseButton: button });
+    });
+    return () => {
+      window.removeEventListener("keydown", pick, true);
+      stopMouse();
+    };
   }, [picking, dictation, write]);
 
   return (
@@ -477,15 +493,28 @@ function DictationRow({ remote }: { remote: boolean }) {
       error={save.error}
       description={
         picking
-          ? m.settingsGeneralDictationPicking({
-              first: dictationKeyCap("AltRight", desktop.keys),
-              second: dictationKeyCap("MetaRight", desktop.keys),
-              third: dictationKeyCap("ControlRight", desktop.keys),
-              key: dictationKeyCap(key, desktop.keys),
-            })
+          ? mouseButton === undefined
+            ? m.settingsGeneralDictationPicking({
+                first: dictationKeyCap("AltRight", desktop.keys),
+                second: dictationKeyCap("MetaRight", desktop.keys),
+                third: dictationKeyCap("ControlRight", desktop.keys),
+                key: dictationKeyCap(key, desktop.keys),
+              })
+            : // Named only once a mouse button dictates, as few mice have one past the fifth.
+              m.settingsGeneralDictationPickingMouse({
+                first: dictationKeyCap("AltRight", desktop.keys),
+                second: dictationKeyCap("MetaRight", desktop.keys),
+                third: dictationKeyCap("ControlRight", desktop.keys),
+                lowest: String(FIRST_DICTATION_MOUSE_BUTTON),
+                number: String(mouseButton),
+              })
           : remote
-            ? m.settingsGeneralDictationOnView()
-            : m.settingsGeneralDictationDescription({ place: m.placeThisComputer() })
+            ? mouseButton === undefined
+              ? m.settingsGeneralDictationOnView()
+              : m.settingsGeneralDictationOnViewMouse()
+            : mouseButton === undefined
+              ? m.settingsGeneralDictationDescription({ place: m.placeThisComputer() })
+              : m.settingsGeneralDictationDescriptionMouse({ place: m.placeThisComputer() })
       }
       control={
         <div
@@ -500,6 +529,8 @@ function DictationRow({ remote }: { remote: boolean }) {
           >
             {picking ? (
               m.settingsGeneralDictationPickingKey()
+            ) : mouseButton !== undefined ? (
+              m.settingsGeneralDictationMouseButton({ number: String(mouseButton) })
             ) : (
               <>
                 {m.settingsGeneralDictationRight()}{" "}

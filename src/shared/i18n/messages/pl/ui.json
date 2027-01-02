@@ -13,6 +13,7 @@
   "uiCallMute": "Wycisz mikrofon",
   "uiCallMuted": "Mikrofon wyciszony",
   "uiCallMutedKey": "Mikrofon wyciszony, prawy {key} go włącza",
+  "uiCallMutedMouse": "Mikrofon wyciszony, przycisk myszy {number} go włącza",
   "uiCallOtherDevice": "Na urządzeniu {device} trwa połączenie",
   "uiCallOtherDeviceUnnamed": "Na innym urządzeniu trwa połączenie",
   "uiCallRelease": "Zwolnij moją wiadomość",

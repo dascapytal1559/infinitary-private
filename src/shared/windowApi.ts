@@ -559,6 +559,10 @@ export type FirstmateApi = SignInsApi & {
     ) => () => void;
     /** The window took a key before the page, which the dictation key counts as one pressed with it. */
     onTaken: (listener: () => void) => () => void;
+    /** A mouse button past the fifth went down or up while the window had focus, which the page never hears itself. */
+    onMouseButton: (
+      listener: (press: import("./dictation").MouseButtonPress) => void,
+    ) => () => void;
     /** Runs a window command the main process owns, chosen in command search. */
     run: (command: MainCommandId) => Promise<{ ok: true }>;
     /** The keys the window has installed, and what a person changed. */

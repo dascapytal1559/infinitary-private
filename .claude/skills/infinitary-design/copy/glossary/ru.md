@@ -222,6 +222,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Most added (an order of Community's Find) | Чаще всего добавляют | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | монтирование | "предел монтирований" for FUSE's limit. |
 | mounted (a disk or folder, inside another folder) | смонтирован | A disk or folder attached inside another folder. |
+| mouse button (one that dictates) | кнопка мыши | A mouse button past the fifth that dictates; "кнопка мыши 6", "кнопку мыши 6" as an object. |
 | move (a task or a project to another computer) | перенос / перенести | |
 | Move to a computer (the button on a task's record) | Перенести на компьютер | Opens the picker beside Перенести на; its confirm button is Перенести. |
 | Move without it (a task's move, when the computer it runs on is out of reach) | Перенести без этого | The record's button beside Cancel move; "it" is what stays behind on the other computer. |

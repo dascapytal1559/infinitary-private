@@ -13,6 +13,7 @@
   "uiCallMute": "静音",
   "uiCallMuted": "已静音",
   "uiCallMutedKey": "已静音，右侧 {key} 可打开麦克风",
+  "uiCallMutedMouse": "已静音，鼠标按键 {number} 可打开麦克风",
   "uiCallOtherDevice": "{device} 正在通话",
   "uiCallOtherDeviceUnnamed": "另一台设备正在通话",
   "uiCallRelease": "解除消息暂缓",
