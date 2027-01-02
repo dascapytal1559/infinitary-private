@@ -66,6 +66,8 @@ struct PhoneCards<Content: View>: View {
     @State var newRead: Set<String> = []
     /// The card updates "N new" came back to after showing every new card once, which it does not come back to again.
     @State private var newReturned: Set<String> = []
+    /// The card shown as Settings last came to the front, which comes back once Settings leaves Home.
+    @State private var settingsOver: String?
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     /// Home's row: the computer's cards, then the cards the panels put up on this phone, as the Mac's stack holds both,
     /// then Settings while it is up.
@@ -190,6 +192,9 @@ struct PhoneCards<Content: View>: View {
             panels?.shownCard = card?.panelEntryID
         }
         .onChange(of: card?.value["width"].text, initial: true) { _, width in messageContext.cardWidth = width }
+        .onChange(of: card?.id) { old, shown in
+            if shown == PhoneCard.settingsCardID, let old, old != shown { settingsOver = old }
+        }
         .onChange(of: stack.map(\.id), initial: true) { _, ids in
             if ids.isEmpty && CharacterCues.clearedByPress(known.previous) { CharacterCues.fidgetOnNextSight() } // The last-card fidget.
             let decks = swipeToDecide && past == nil
@@ -216,6 +221,9 @@ struct PhoneCards<Content: View>: View {
             if !typing, let marked = stack.first(where: { !known.previous.contains($0.id) && !known.held.contains($0.id) && $0.value["holdsPlace"].flag }) {
                 // INF-11143: while a finger or a throw holds the deck it waits, and shows once the deck rests.
                 if decks && deck.holdsDeck { deck.pendingShow = marked.id } else { selected = marked.id; past = nil }
+            } else if selected == PhoneCard.settingsCardID, !ids.contains(PhoneCard.settingsCardID), let over = settingsOver, ids.contains(over) {
+                // Closing Settings brings back the card it was opened over, as the Mac's Settings leaves its stack as it was.
+                selected = over
             } else if decks {
                 // INF-11143: the deck's one order: the shown card stays while it is on the deck, else the card drawn under
                 // it comes up, a new one first (INF-20538).

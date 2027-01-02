@@ -877,6 +877,8 @@ final class CardBodyView: PhoneTypingWebView {
 /// that shows it, so the view sits in a slot of its own, which a slot going away lets go only while it still holds it.
 final class CardWebSlot: UIView {
     let host: CardWebHost
+    /// The card shows in this place, open and at rest, as the card's own pane says; a slot beside the shown card never does.
+    var front = false { didSet { if front != oldValue, host.placedView?.superview === self { host.capture?.look() } } }
     init(host: CardWebHost) {
         self.host = host
         super.init(frame: .zero)
@@ -897,6 +899,8 @@ final class CardWebSlot: UIView {
         view.frame = bounds; view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         addSubview(view)
         setNeedsLayout()
+        // A move between places in one window is no move to a window, which the capture hears of.
+        host.capture?.look()
     }
 }
 
@@ -904,19 +908,24 @@ struct WeakSlot { weak var slot: CardWebSlot? }
 
 struct CardWebView: UIViewRepresentable {
     let host: CardWebHost
+    /// Whether the card shows here, open and at rest (`CardWebSlot.front`).
+    var front = false
     @Environment(\.colorScheme) private var scheme
     @Environment(\.phoneColorTheme) private var colorTheme
     @Environment(\.dynamicTypeSize) private var typeSize
     func makeUIView(context: Context) -> CardWebSlot {
         host.updateTextScale(PhoneTextSize.scale(for: typeSize))
         _ = host.makeView(theme: scheme == .dark ? "dark" : "light", colorTheme: PhoneDrawnTheme.shown(colorTheme, dark: scheme == .dark))
-        return CardWebSlot(host: host)
+        let slot = CardWebSlot(host: host)
+        slot.front = front
+        return slot
     }
     func updateUIView(_ slot: CardWebSlot, context: Context) {
         host.updateTheme(scheme == .dark ? "dark" : "light", colorTheme: PhoneDrawnTheme.shown(colorTheme, dark: scheme == .dark))
         host.updateTextScale(PhoneTextSize.scale(for: typeSize))
         host.updatePrivateSites(); host.updateAdvocate()
         host.revealIfShown()
+        slot.front = front
     }
     static func dismantleUIView(_ slot: CardWebSlot, coordinator: ()) {
         for view in slot.subviews { view.removeFromSuperview() }

@@ -167,6 +167,10 @@ struct PhoneCardRowProbeReading: View {
             Color.clear.frame(width: 1, height: 1)
                 .accessibilityElement().accessibilityIdentifier("card-row-edges")
                 .accessibilityLabel("\(Int(row.height.rounded()))") // i18n-exempt: a test probe the UI tests read, not shown
+            // The card the View menu's Allow and Not now speak to (`PhoneCaptures.front`).
+            Color.clear.frame(width: 1, height: 1)
+                .accessibilityElement().accessibilityIdentifier("card-capture-front")
+                .accessibilityLabel(PhoneCaptures.shared.front?.card ?? "none") // i18n-exempt: a test probe the UI tests read, not shown
         }
         .allowsHitTesting(false)
     }

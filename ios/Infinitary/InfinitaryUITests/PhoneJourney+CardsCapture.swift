@@ -10,7 +10,8 @@ extension PhoneJourney {
     /// arrives and the device's lock are left to a person with a device.
     /// Completion: nothing opens before Allow and iOS's own question; the card draws the pictures and records the sound; the
     /// row's menu changes the camera and the capture goes on; Stop, the page behind the app, another tab, a sheet and a
-    /// revised card each end it, and nothing but a press starts it again; a call takes the microphone and leaves the camera;
+    /// revised card each end it, and nothing but a press starts it again; the card Settings opened over is in front only
+    /// once Settings leaves; a call takes the microphone and leaves the camera;
     /// what a card heard leaves only from a press, and words typed on the keyboard or pasted are one; and a card's own Play plays;
     /// and a card that asks as it loads, beside the shown one or in front, draws its row.
     func testCardCapture() async throws {
@@ -80,11 +81,15 @@ extension PhoneJourney {
         chromeBackOnPhone(in: app)
         tapOnPhone(app.buttons["phone-settings"])
         XCTAssertTrue(app.buttons["close-phone-settings"].waitForPresence(timeout: 10), app.debugDescription)
-        // In this fork Settings is a card on Home, and taking it off leaves the row's last card in front, not the one it
-        // opened over. Bringing that card back moves its body, which ends a capture by itself, so this one is over first.
+        // In this fork Settings is a card on Home. The card it opened over waits beside it and is no card in front, so the
+        // View menu's Allow and Not now speak to no card, and taking Settings off brings that card back.
         XCTAssertTrue(chip.waitForAbsence(timeout: 10), "Something is still on behind Settings: \(app.debugDescription)")
+        let front = app.descendants(matching: .any).matching(identifier: "card-capture-front").firstMatch
+        try await staysTrue(2, "A card beside Settings is in front") { front.exists && front.label == "none" }
+        picture("capture-beside-settings")
         closeComputerDetails()
-        showCard(game)
+        XCTAssertTrue(cardHeading(game).waitForPresence(timeout: 10), "Settings left another card in front: \(app.debugDescription)")
+        picture("capture-settings-closed")
         captureIsOver(ended: 3)
         captureAgain()
         XCUIDevice.shared.press(.home)

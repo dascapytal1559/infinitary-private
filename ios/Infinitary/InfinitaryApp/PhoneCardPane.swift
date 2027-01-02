@@ -1047,7 +1047,8 @@ struct PhoneCardPane: View {
             } else {
                 if let capture = host.capture, capture.shows { CardCaptureRow(capture: capture, facing: shown && !showsBack).id(Self.captureRow) }
                 ZStack(alignment: .top) {
-                    CardWebView(host: host).frame(height: host.height).id(retry)
+                    CardWebView(host: host, front: shown && visible && !card.isPast && card.value["ended"] == .null)
+                        .frame(height: host.height).id(retry)
                         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.contentSpace)).minY } action: { _ in host.bodyMoved() }
                         .phoneCardDirection(host, shown: shown, opens: true)
                         // INF-3296's phone piece: where a note revealed from the thread sits, for the scroller to bring in.

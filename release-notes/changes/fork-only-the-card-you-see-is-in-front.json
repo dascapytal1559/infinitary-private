@@ -1,0 +1,29 @@
+{
+  "entries": [
+    {
+      "id": "fork-only-the-card-you-see-is-in-front",
+      "kind": "fix",
+      "title": "Only the card you see is in front on the phone",
+      "body": "On iPhone and iPad, a card waiting beside Settings or another card no longer counts as the one in front, so Allow and Not now in the View menu speak only to the card you see.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    },
+    {
+      "id": "fork-closing-settings-brings-back-your-card",
+      "kind": "fix",
+      "title": "Settings as one card on the phone's Home",
+      "body": "On iPhone and iPad, closing Settings now brings back the card you opened it over, as on your computer, instead of the last card in the row.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
