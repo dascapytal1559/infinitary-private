@@ -1,5 +1,6 @@
 import { type DictationSettings, dictationKeyCap } from "@shared/dictation";
 import { type FirstRunView, isFirstRunHint } from "@shared/firstRun";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { hasNotTypingKeys } from "@shared/keyboard";
 import { memo, type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -103,7 +104,7 @@ export function inputPlaceholder(input: {
   const desktop = thisDesktop();
   const key = dictationKeyCap(input.dictation?.key ?? desktop.dictationKey, desktop.keys);
   const mouseButton = input.dictation?.mouseButton;
-  const number = String(mouseButton);
+  const number = mouseButton === undefined ? "" : formatNumber(mouseButton);
   const voice =
     mouseButton === undefined
       ? {

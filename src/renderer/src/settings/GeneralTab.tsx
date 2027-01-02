@@ -6,6 +6,7 @@ import {
   FIRST_DICTATION_MOUSE_BUTTON,
 } from "@shared/dictation";
 import { FACT_GAP } from "@shared/factGap";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { NotifyCards } from "@shared/notificationsSetting";
 import { catalogEntry, catalogServesRole } from "@shared/providers";
@@ -505,8 +506,8 @@ function DictationRow({ remote }: { remote: boolean }) {
                 first: dictationKeyCap("AltRight", desktop.keys),
                 second: dictationKeyCap("MetaRight", desktop.keys),
                 third: dictationKeyCap("ControlRight", desktop.keys),
-                lowest: String(FIRST_DICTATION_MOUSE_BUTTON),
-                number: String(mouseButton),
+                lowest: formatNumber(FIRST_DICTATION_MOUSE_BUTTON),
+                number: formatNumber(mouseButton),
               })
           : remote
             ? mouseButton === undefined
@@ -530,7 +531,7 @@ function DictationRow({ remote }: { remote: boolean }) {
             {picking ? (
               m.settingsGeneralDictationPickingKey()
             ) : mouseButton !== undefined ? (
-              m.settingsGeneralDictationMouseButton({ number: String(mouseButton) })
+              m.settingsGeneralDictationMouseButton({ number: formatNumber(mouseButton) })
             ) : (
               <>
                 {m.settingsGeneralDictationRight()}{" "}
