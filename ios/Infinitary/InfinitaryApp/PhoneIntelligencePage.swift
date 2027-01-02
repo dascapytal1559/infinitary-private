@@ -126,6 +126,7 @@ struct PhoneIntelligenceView: View {
         .onChange(of: showsExpandedRow) { _, visible in
             if !visible { expanded = nil }
         }
+        .onDisappear { settings.leftIntelligence(showing: shown.map(\.id)) }
     }
 
     private var showsExpandedRow: Bool {

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-phone-saved-reset-waits",
+      "kind": "fix",
+      "title": "Saved Codex resets on iPhone and iPad",
+      "body": "On iPhone and iPad, using a saved Codex reset waits for Codex however long it takes, and what it came to leaves an account with no reset left once you leave Intelligence.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
