@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "fork-chart-option-pictures-keep-their-size",
+      "kind": "fix",
+      "title": "Pictures keep their size in a chart option's words",
+      "body": "On a card's tradeoff chart, a small picture inside an option's words now keeps its own size beside the words, instead of drawing tall on a line of its own.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

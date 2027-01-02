@@ -23,6 +23,12 @@ import { commands, page } from "vitest/browser";
  * only a <small> or a block, and emphasis inside a title stays in the title.
  * They asked again of a card whose options each wrap both in one <span>.
  *
+ * Intent: a card author who draws an option's look inside its label gets a
+ * chart that keeps it: only the chart's own radar drawing takes the chart's
+ * picture and type rules, so a small picture in a mark's words keeps the size
+ * and type the card's own style gave it, at a desktop card's width and at an
+ * iPhone's.
+ *
  * The phone's own card page (`cardHost.ts`) draws the body with the desktop's
  * chart and frame stylesheet, beside a stand-in for the phone's native code.
  */
@@ -325,5 +331,63 @@ test("a charted option's description with no line break before it starts under i
           expect(box.left, `${where}'s pill after the title`).toBeGreaterThanOrEqual(title.right);
       }
     }
+  }
+});
+
+/** A charted question whose options each draw a 12 px picture in their words, sized by the card's own style alone. */
+const PICTURES = `
+  <style>.mk{width:12px;height:12px} .count{font-size:9px}</style>
+  <fieldset><legend>How should a put-aside card look?</legend>
+    <label><input type="radio" name="aside" value="ring" required data-inf-recommended> <svg class="mk"><circle cx="6" cy="6" r="5"/></svg> Blue in its ring</label>
+    <label><input type="radio" name="aside" value="grey" required> <svg class="mk"><text class="count" x="1" y="10">2</text></svg> Grey with a count</label>
+    <table data-inf-tradeoff><tr><td></td><th>Calm</th><th>Clarity</th></tr>
+      <tr data-inf-option="ring"><td>Ring</td><td data-inf-level="low">loud</td><td data-inf-level="high">clear</td></tr>
+      <tr data-inf-option="grey"><td>Grey</td><td data-inf-level="high">quiet</td><td data-inf-level="low">muddled</td></tr></table>
+  </fieldset>`;
+
+/** Each picture in a mark's words, as drawn, and how the chart draws its own radars. */
+const readPictures = () =>
+  commands.evaluateInFrame(
+    { title: "Card body" },
+    (() => {
+      const type = (svg: Element) => {
+        const text = svg.querySelector("text");
+        return text ? getComputedStyle(text).fontSize : null;
+      };
+      return {
+        pictures: [...document.querySelectorAll("[data-inf-tradeoff-words] svg")].map((svg) => {
+          const box = svg.getBoundingClientRect();
+          return { width: box.width, height: box.height, type: type(svg) };
+        }),
+        radars: [...document.querySelectorAll("[data-inf-tradeoff-pick] > svg")].map((svg) => ({
+          display: getComputedStyle(svg).display,
+          type: type(svg),
+        })),
+      };
+    }).toString(),
+  ) as Promise<{
+    pictures: { width: number; height: number; type: string | null }[];
+    radars: { display: string; type: string | null }[];
+  }>;
+
+test("a picture in a charted option's words keeps the size and type its card gave it, at desktop and iPhone widths", async () => {
+  await mountBody();
+  await mount(PICTURES);
+  await expect.poll(async () => (await readPictures()).pictures.length).toBe(2);
+  for (const [where, width] of [
+    ["desktop", 800],
+    ["iPhone", 402],
+  ] as const) {
+    await page.viewport(width, 700);
+    await expect.poll(frameWidth).toBeLessThanOrEqual(width);
+    const { pictures, radars } = await readPictures();
+    expect(pictures, where).toEqual([
+      { width: 12, height: 12, type: null },
+      { width: 12, height: 12, type: "9px" },
+    ]);
+    expect(radars, where).toEqual([
+      { display: "block", type: "11px" },
+      { display: "block", type: "11px" },
+    ]);
   }
 });
