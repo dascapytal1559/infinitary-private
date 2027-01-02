@@ -101,7 +101,10 @@ extension PhoneJourney {
         XCTAssertTrue(app.webViews.staticTexts["Second round."].firstMatch.waitForPresence(timeout: 15), app.debugDescription)
         captureIsOver()
 
-        // A call has the microphone while it lasts, and only a press gives it back.
+        // A call has the microphone while it lasts, and only a press gives it back. The sender's card is read first, so no
+        // card is new by then.
+        showCard(try XCTUnwrap(cards["sender"] as? String))
+        showCard(game)
         captureAgain()
         _ = try await home("call-voice-picked")
         chromeBackOnPhone(in: app)
