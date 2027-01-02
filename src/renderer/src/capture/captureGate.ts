@@ -58,6 +58,7 @@ const MESSAGE_NEEDS: Record<Exclude<FrameMessage["type"], "request">, SendNeeds>
   pressed: "none",
   typing: "none",
   asking: "none",
+  "advocate-drawn": "none",
   escape: "none",
   "private-shown": "none",
   "private-hide": "none",

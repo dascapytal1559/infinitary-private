@@ -34,6 +34,7 @@ import {
 import type { CaptureAsk, CapturePermissions } from "@shared/plugins/capture";
 import { type FrameTheme, PANEL_SERVER_ACTION } from "@shared/plugins/frameDocument";
 import type { ReadGrant } from "@shared/plugins/frameReads";
+import { advocateMessage, type FrameAdvocateSpec } from "./frameAdvocate";
 import type { FrameBirthSpec } from "./frameBirth";
 import {
   captureAnswer,
@@ -87,7 +88,7 @@ export type FramePort = {
 /** A box the chrome holds over a document's top right (`FrameMountSpec.inset`). */
 export type FrameInset = { width: number; height: number };
 
-type DocumentSpec = FrameBirthSpec & FrameCaptureSpec;
+type DocumentSpec = FrameBirthSpec & FrameCaptureSpec & FrameAdvocateSpec;
 
 /** What starts cursor or visual mode in a document; `top` and `page` are what of it is in view. */
 export type VisualStart = {
@@ -228,8 +229,6 @@ export type FrameMountSpec = DocumentSpec & {
    * covers (src/shared/linkify.ts). Pushed after `keys` and on every change.
    */
   privateSites?: readonly string[];
-  /** The advocate's mark for the card's exact version (docs/card-authoring.md, "The advocate's mark"); absent, the body has none. */
-  advocate?: FrameAdvocate;
   /**
    * The one of those keys a rest elsewhere in the window lights (INF-237),
    * or null: pushed with the keys and again to every new document.
@@ -423,7 +422,6 @@ const browserTimers: WatchdogTimers = {
 };
 
 const V = FRAME_BRIDGE_VERSION;
-const NO_ADVOCATE: FrameAdvocate = { on: false, mark: null };
 
 /** How a maximized card's body lays out: a centered reading column, or a preview's own measure. */
 export type Maximized = "reading" | "preview";
@@ -651,7 +649,7 @@ export class FrameController {
   /** Pushes the advocate's mark; a document not yet born gets it on its `ready`. */
   setAdvocate(advocate: FrameAdvocate | undefined): void {
     this.spec = { ...this.spec, advocate };
-    if (this.ready) this.port.post({ fm: V, type: "advocate", ...(advocate ?? NO_ADVOCATE) });
+    if (this.ready) this.port.post(advocateMessage(advocate));
   }
 
   /** Pushes the key a rest elsewhere lights; a document not yet born gets it on its `ready`. */
@@ -790,9 +788,7 @@ export class FrameController {
         if (this.spec.taskKeys) {
           this.port.post({ fm: V, type: "tasks", keys: [...this.spec.taskKeys] });
         }
-        if (this.spec.advocate?.on) {
-          this.port.post({ fm: V, type: "advocate", ...this.spec.advocate });
-        }
+        if (this.spec.advocate?.on) this.port.post(advocateMessage(this.spec.advocate));
         if (this.spec.litKey) this.port.post({ fm: V, type: "lit", key: this.spec.litKey });
         if (this.spec.entryRefs) {
           this.port.post({ fm: V, type: "entries", entries: [...this.spec.entryRefs] });
@@ -951,6 +947,9 @@ export class FrameController {
         return;
       case "asking":
         if (message.document === this.documentId) this.spec.onAsking?.(message.asking);
+        return;
+      case "advocate-drawn":
+        if (message.document === this.documentId) this.spec.onAdvocateDrawn?.(message.percent);
         return;
       case "expand":
         this.spec.onExpand?.(message.index, message.state);

@@ -698,6 +698,7 @@ export function StackedCard({
                       settingsPlaceWords(action) ??
                       followsWords(action)),
                 advocate.mark,
+                advocate.counted,
                 action.id,
               )}
               // The notice shows the reason in place of the label; a
@@ -738,7 +739,12 @@ export function StackedCard({
             >
               {half?.words ?? words}
               <LinkButtonVotes cardId={card.id} actionId={action.id} />
-              <AdvocateButtonMark mark={advocate.mark} actionId={action.id} theme={theme} />
+              <AdvocateButtonMark
+                mark={advocate.mark}
+                counted={advocate.counted}
+                actionId={action.id}
+                theme={theme}
+              />
             </Button>
           );
           // Critique, Advise and Review carefully carry their model menu where the
@@ -1283,6 +1289,7 @@ export function StackedCard({
             cardId={cardTakesReplies(card) ? card.id : undefined}
             linkCardId={card.id}
             advocate={advocate.body}
+            onAdvocateDrawn={advocate.drawn}
             {...afterMergeParts(card)}
             body={body}
             reveal={bodyEntrance.reveal}

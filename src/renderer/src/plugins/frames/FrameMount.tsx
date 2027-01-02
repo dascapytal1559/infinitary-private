@@ -231,6 +231,7 @@ export function useFrameController(
             .catch(() => {});
         },
         onAsking: (asking) => specRef.current.onAsking?.(asking),
+        onAdvocateDrawn: (percent) => specRef.current.onAdvocateDrawn?.(percent),
         // A page's word that it draws a shown detail counts only from the frame that holds focus, where a press can
         // show one; a card's own script elsewhere cannot keep the window's Esc hiding (docs/live-prototype-security.md).
         onPrivateShown: (page, shown) => {

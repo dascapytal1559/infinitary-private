@@ -474,6 +474,8 @@ function heed(message: FrameMessage, held = false) {
       break;
     }
     case "point-exit": void native({ type: "point-exit" }).catch(() => {}); break;
+    // Whether a mark in the body carries the card's percent, for the guessed footer button to carry it when none does.
+    case "advocate-drawn": void native({ type: "advocate-drawn", percent: message.percent }).catch(() => {}); break;
     // A step's answer, or the body's own Enter or Shift+Enter on a question, which the card's scroller follows.
     case "questioned": {
       if (message.seq === undefined) { void native({ type: "questioned", where: questioned(message) }).catch(() => {}); break; }

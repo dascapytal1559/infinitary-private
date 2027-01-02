@@ -353,7 +353,7 @@ export function PastCardColumn({
           ? footerGroups(past.actions).map((group, index, all) => {
               const buttons = group.actions.map((action) => {
                 const chosen = past.ending.how === "chose" && past.ending.actionId === action.id;
-                const guess = advocateNote(undefined, advocate.mark, action.id);
+                const guess = advocateNote(undefined, advocate.mark, advocate.counted, action.id);
                 return (
                   <Button
                     key={action.id}
@@ -381,7 +381,12 @@ export function PastCardColumn({
                       ? `✓ ${wordedCardText(action.label, past.body, action.labelSaid)}`
                       : wordedCardText(action.label, past.body, action.labelSaid)}
                     <LinkButtonVotes cardId={past.id} actionId={action.id} />
-                    <AdvocateButtonMark mark={advocate.mark} actionId={action.id} theme={theme} />
+                    <AdvocateButtonMark
+                      mark={advocate.mark}
+                      counted={advocate.counted}
+                      actionId={action.id}
+                      theme={theme}
+                    />
                   </Button>
                 );
               });
@@ -400,6 +405,7 @@ export function PastCardColumn({
         <HtmlCardBody
           linkCardId={past.id}
           advocate={advocate.body}
+          onAdvocateDrawn={advocate.drawn}
           body={past.body}
           {...afterMergeParts(past)}
           theme={theme}

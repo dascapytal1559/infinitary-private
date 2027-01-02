@@ -2696,6 +2696,7 @@ The mark only shows a guess: it never presses, picks, fills in, reorders or hold
   `action`.
   A file that is missing, over 1 MB, not JSON, of another version or with one entry out of shape draws nothing (`advocateMarksIn`, `src/shared/advocateGuess.ts`).
   The app watches the folder only while the switch is on, and pushes `inf:advocate-guess` when the switch or the marks change.
+  A watch that cannot start or ends with an error is tried again ten seconds later, and the file is read again then.
 - **The exact version.**
   A mark is drawn only on the card version whose `offerId` it names, so a revised card shows none until that version has a guess.
   An answered card keeps its mark: a past card carries its `offerId` for it.
@@ -2706,7 +2707,13 @@ The mark only shows a guess: it never presses, picks, fills in, reorders or hold
   on a charted option's own mark too,
   and on a line under a select with the guessed option's words.
   On a footer button it lies over the top corner (`AdvocateButtonMark`; `PhoneAdvocateButtonMark` on the iPhone).
-  Every guessed option has its own mark, while the percent, which is for the whole card, shows once: on the first guessed option, or on the button when the body has none.
+  Every guessed option has its own mark,
+  while the percent,
+  which is for the whole card,
+  shows once:
+  on the first guessed option,
+  or on the button when the body has none,
+  as the body tells its host once it has drawn the mark (`advocate-drawn`).
   It reads out in words, which the app's label shows on a computer, on the pointer's rest and on the keyboard's focus of the choice or button that holds it (`docs/keyboard.md`, "Facts shown on rest").
   On a past card, whose choices take no focus, each mark is a Tab stop of its own, and a guessed button is marked off rather than disabled.
 - **Its room.**
