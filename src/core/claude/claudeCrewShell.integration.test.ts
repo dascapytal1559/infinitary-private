@@ -128,7 +128,7 @@ function runAsTheClient(
       stdout += chunk.toString("utf8");
     });
     child.on("error", fail);
-    child.on("exit", () => done({ stdout, clientPath: env.PATH ?? "" }));
+    child.on("close", () => done({ stdout, clientPath: env.PATH ?? "" }));
   });
 }
 

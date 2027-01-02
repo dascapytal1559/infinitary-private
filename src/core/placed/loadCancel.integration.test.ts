@@ -78,7 +78,7 @@ function run(
     child,
     output: () => output,
     errors: () => errors,
-    ended: once(child, "exit").then(([code]) => code as number | null),
+    ended: once(child, "close").then(([code]) => code as number | null),
   };
 }
 

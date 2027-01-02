@@ -26,7 +26,7 @@ import { vitestArgsSize } from "../scripts/vitest-run";
 import { AXI_ADDRESS_ENV, AXI_KEY_ENV, AXI_VERSION_ENV } from "../src/core/axi/channel";
 import { crewCeiling } from "../src/core/crewGroups";
 import { hostEnv } from "../src/core/hostEnv";
-import { loadGroupExists } from "../src/core/placed/loadLine";
+import { CANCEL_GRACE_MS, loadGroupExists } from "../src/core/placed/loadLine";
 import { emptyCapacity } from "../src/core/placed/resourceCapacity";
 import { LOAD_COMMAND } from "../src/shared/load";
 import type { ResourceObservation } from "../src/shared/resources";
@@ -1233,6 +1233,13 @@ function running(pid: number): boolean {
   return state !== "" && !state.startsWith("Z");
 }
 
+/** A process group's programs as `ps` lists them: number, parent, group, state and command. */
+const groupPrograms = (group: number) =>
+  spawnSync("ps", ["-A", "-o", "pid=,ppid=,pgid=,stat=,args="], { encoding: "utf8" })
+    .stdout.split("\n")
+    .filter((row) => row.trim().split(/\s+/)[2] === String(group))
+    .join("\n");
+
 /**
  * A self-placed run's program as `pnpm test:repeats` has it: the runner takes its
  * place, then waits blocked in `spawnSync` on a child that starts a child of its
@@ -1284,8 +1291,13 @@ describe("a self-placed run's place in this computer's load line", () => {
       if (!held) throw new Error("the run holds a place");
       // The line lets a place go once it finds the place's group ended.
       let stillRunning: number[] | undefined;
+      // A group still there near the kill names its programs, which the kill would hide.
+      let outlived: string | undefined;
+      const late = performance.now() + CANCEL_GRACE_MS - 1_000;
       groupExists.mockImplementation((group) => {
         const exists = loadGroupExists(group);
+        if (exists && group === held.pid && performance.now() > late)
+          outlived ??= groupPrograms(group);
         if (!exists && group === held.pid) stillRunning ??= pids.filter(running);
         return exists;
       });
@@ -1293,6 +1305,7 @@ describe("a self-placed run's place in this computer's load line", () => {
         env,
         encoding: "utf8",
       });
+      expect(outlived).toBeUndefined();
       expect(cancelled.stdout).toContain(`cancelled: ${held.id}\nwas: running\nsignal: TERM`);
       expect(stillRunning).toEqual([]);
       expect(runs()).toEqual([]);

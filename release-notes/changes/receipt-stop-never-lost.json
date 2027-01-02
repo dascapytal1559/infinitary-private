@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "receipt-stop-never-lost",
+      "reason": "A cancelled heavy run's launch receipt stops even when the signal comes as its request starts, so the run ends on the cancel's first signal; a person sees no difference, and the visible effect was a rare failed Linux test."
+    }
+  ]
+}
