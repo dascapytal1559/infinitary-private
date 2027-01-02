@@ -223,8 +223,14 @@ export class QueuedStarts {
    * answers it: true when it failed and the failure was told. It returns
    * without a start whenever the row still waits, and starts over when the
    * record changed what decides its model or its computer meanwhile.
+   * `began` is the start policy the row had when this attempt first read
+   * it, kept as it starts over (`movedToBacklog`).
    */
-  async dispatchOnce(taskId: string, options: DispatchOptions): Promise<boolean | undefined> {
+  async dispatchOnce(
+    taskId: string,
+    options: DispatchOptions,
+    began?: TaskRecord["startPolicy"],
+  ): Promise<boolean | undefined> {
     // The quit starts nothing; the next launch's sweep starts it.
     if (this.core.disposed()) return;
     // A Start waiting for the Firstmate's directions begins only through it.
@@ -243,6 +249,8 @@ export class QueuedStarts {
     // The ready sweep's start, or any other, on a task assigned to the first mate.
     if (assignedToFirstmate(record))
       return void handToFirstmate(this.core, record, options.requested ?? { by: "host" });
+    const from = began ?? record.startPolicy;
+    if (movedToBacklog(from, record)) return;
     if (heldForGo(this.core, record, options.requested)) return;
     // A start that lost a computer it needs waits for that computer to be
     // back, and its next start is a recovery nobody needs to hear of
@@ -268,19 +276,21 @@ export class QueuedStarts {
       // reach the first turn, not the earlier snapshot used to classify:
       // the row routes from its own shape as the record now holds it.
       record = this.core.options.tasks.get(taskId);
-      if (record?.status !== "open" || record.kind !== "work") return;
+      if (record?.status !== "open" || record.kind !== "work" || movedToBacklog(from, record))
+        return;
       const shape = this.queuedShape(record);
       this.restampGroundedTier(record.id, shape);
       // Placement and routing can wait on a computer, and a model or basis
       // named or cleared meanwhile (INF-83), or a move of where it runs
       // (INF-409), decides this start: it starts over from the record as it
-      // now stands.
+      // now stands. One moved to the backlog meanwhile starts over to stop.
       const routedFrom = record.shape;
       const startsAt = this.core.placement.startPlace(record);
       const moved = () => {
         const now = this.core.options.tasks.get(taskId);
         return (
           !now ||
+          movedToBacklog(from, now) ||
           routingAskMoved(routedFrom, now.shape) ||
           this.core.placement.startPlace(now) !== startsAt
         );
@@ -303,8 +313,8 @@ export class QueuedStarts {
       if (heldForSourceHome(this.core, taskId, record, ignoreAsk)) return;
       // Nor on a computer for one whose Runs on names a cloud sandbox that cannot take it now.
       if (cloud) {
-        if (await this.cloud.held(record, ignoreAsk)) return;
-        if (moved()) return this.dispatchOnce(taskId, options);
+        if (await this.cloud.held(record, ignoreAsk, moved)) return;
+        if (moved()) return this.dispatchOnce(taskId, options, from);
         this.core.options.tasks.placement.setPlacementWait(taskId, null);
       }
       const repo = record.repoId ? this.core.options.repos.get(record.repoId) : undefined;
@@ -353,7 +363,7 @@ export class QueuedStarts {
         if (this.core.disposed()) return;
         // Automatic declines a task that changed while computers were
         // compared, which is no wait for room.
-        if (moved()) return this.dispatchOnce(taskId, options);
+        if (moved()) return this.dispatchOnce(taskId, options, from);
         // A wait whose computers were compared says why; another keeps what was said.
         const waiting = choice && "wait" in choice ? choice : undefined;
         if (waiting?.useOnOnly && heldForUseOn(this.core, record, waiting, ignoreAsk)) return;
@@ -424,7 +434,7 @@ export class QueuedStarts {
       // tries nothing until that computer reports one.
       if (!selected && target !== null && ready && !this.core.tasks.has(taskId)) {
         const waitFor = await this.core.placement.placedWaitFor(target, record.repoId);
-        if (moved()) return this.dispatchOnce(taskId, options);
+        if (moved()) return this.dispatchOnce(taskId, options, from);
         if (waitFor) {
           this.core.placement.waitForSetup(taskId, target, waitFor);
           this.core.facts.broadcastCrewCounts();
@@ -442,7 +452,7 @@ export class QueuedStarts {
           : undefined);
       // From here to the claim nothing waits; a quit that came meanwhile starts nothing.
       if (this.core.disposed()) return;
-      if (moved()) return this.dispatchOnce(taskId, options);
+      if (moved()) return this.dispatchOnce(taskId, options, from);
       if (!routed?.choice && signInWait()) return;
       // A named model runs only where served, never silently as another; the first mate hears once.
       const named = shape.override_model_id?.trim();
@@ -664,6 +674,16 @@ export class QueuedStarts {
       record.id,
     );
   }
+}
+
+/**
+ * Whether a start that began on a queued row finds it moved to the backlog
+ * since: that move is the later word, so the start stops and writes no wait
+ * that would queue the row again (INF-1689). A start that began on the
+ * backlog, such as the captain's Start, goes on.
+ */
+function movedToBacklog(began: TaskRecord["startPolicy"], now: TaskRecord): boolean {
+  return began === "when-ready" && now.startPolicy === "on-request";
 }
 
 /**

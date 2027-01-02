@@ -18,6 +18,7 @@ import {
   placementSnapshotSchema,
   placementWait,
 } from "@shared/placement";
+import { recordBarOf } from "@shared/recordBarRule";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it, vi } from "vitest";
@@ -36,6 +37,7 @@ import { FIRSTMATE_RECIPIENT, INBOX_DEDUPE_WINDOW_MS } from "../storage/inboxSto
 import type { TaskRecord } from "../storage/taskRecords";
 import { queueWaitOf } from "../tasks/queueWait";
 import { seedTask } from "../tasks/seedTask";
+import { TaskProtocol } from "../tasks/taskProtocol";
 import { TaskService } from "../tasks/taskService";
 import { renderWake } from "./wakes";
 
@@ -173,6 +175,76 @@ describe("the task graph (R1)", () => {
     expect(
       events.some((event) => event.type === "firstmate_note" && event.taskId === task.id),
     ).toBe(false);
+  });
+
+  // Intent: INF-1689's goal - Back to backlog on a queued Automatic task
+  // stays put while the ready sweep's start of it is still comparing
+  // computers, and no wait that start found puts it back in the queue.
+  it("keeps an Automatic task in the backlog with Start when the captain moves it there while the ready sweep compares its computers (INF-1689)", async () => {
+    const dir = scratchDir("infinitary-automatic-backlog-");
+    execFileSync("git", ["-C", dir, "init", "--initial-branch=main"]);
+    execFileSync("git", ["-C", dir, "remote", "add", "origin", "https://github.com/o/ledger.git"]);
+    let compared!: () => void;
+    const comparing = new Promise<void>((resolve) => {
+      compared = resolve;
+    });
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    // The journey's wait: no room, with a computer Start now would take.
+    const room: PlacementWait = {
+      kind: "room",
+      words: "Waiting for a compatible computer with spare memory to start...",
+      said: { m: "placeSpareMemoryWait" },
+      start_now: { computer: "This Mac", short: "critical" },
+    };
+    const h = setup(fakeCrewmate(), {
+      automatic: {
+        choose: async () => {
+          compared();
+          await held;
+          return { wait: room };
+        },
+      },
+    });
+    const { supervisor, repos, tasks } = h;
+    const { repo } = await repos.setup({ kind: "adopt", path: dir, name: "ledger" });
+    repos.setRunsOn(repo.id, AUTOMATIC_COMPUTER);
+    const task = seedTask(tasks, {
+      id: "footer",
+      title: "Fix the ledger footer",
+      repoId: repo.id,
+      status: "queued",
+      startPolicy: "when-ready",
+    });
+    // The task record's own read, as the window draws its bar.
+    const protocol = new TaskProtocol({
+      tasks,
+      repos,
+      cards: {
+        listOpen: () => h.cardStore.listOpen(),
+        snapshot: () => supervisor.cards.snapshot(),
+      },
+      broadcastEvent: () => {},
+      emit: () => {},
+    });
+
+    const sweep = supervisor.starts.dispatchQueuedTask(task.id);
+    await comparing;
+    expect(supervisor.hostOps.runTaskOp(task.id, "unqueue-task")).toBeUndefined();
+    const moved = tasks.timeline(task.id).at(-1);
+    release();
+    await sweep;
+    await tick();
+
+    const after = tasks.get(task.id) as TaskRecord;
+    expect(after.startPolicy).toBe("on-request");
+    expect(after.shape?.placement_wait).toBeUndefined();
+    expect(tasks.timeline(task.id).at(-1)).toEqual(moved);
+    const detail = protocol.detail(task.id);
+    expect(detail.queueWait?.startNow).toBeUndefined();
+    expect(recordBarOf(detail)?.next).toBe("start");
   });
 });
 
