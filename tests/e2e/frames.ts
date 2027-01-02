@@ -221,3 +221,41 @@ export function warmBody(page: Page): FrameLocator {
 export function drawnFrameIn(scope: Scope): Locator {
   return frameElement(scope, `iframe${DRAWN}`);
 }
+
+/**
+ * A question step or a note's reveal lights the part or words it goes to for
+ * a second of the frame's own clock, which a read from outside the frame can
+ * miss on a busy computer. From this call on, the frame also keeps the last
+ * part it lit under `part` and the last words in `words`, each until the next
+ * light, for a journey to read.
+ */
+export async function keepLights(
+  frame: FrameLocator,
+): Promise<{ part: Locator; words: () => Promise<string[] | undefined> }> {
+  const body = frame.locator("body");
+  await body.evaluate(() => {
+    new MutationObserver((records) => {
+      for (const record of records) {
+        if (record.oldValue !== null) continue;
+        for (const kept of document.querySelectorAll("[data-e2e-lit]"))
+          kept.removeAttribute("data-e2e-lit");
+        (record.target as Element).setAttribute("data-e2e-lit", "");
+      }
+    }).observe(document.body, {
+      attributeFilter: ["data-inf-revision-highlight"],
+      attributeOldValue: true,
+      subtree: true,
+    });
+    const registry = CSS.highlights;
+    const set = registry.set.bind(registry);
+    registry.set = (name: string, highlight: Highlight) => {
+      if (name === "inf-point-reveal")
+        Object.assign(window, { keptWords: Array.from(highlight, (range) => range.toString()) });
+      return set(name, highlight);
+    };
+  });
+  return {
+    part: frame.locator("[data-e2e-lit]"),
+    words: () => body.evaluate(() => (window as { keptWords?: string[] }).keptWords),
+  };
+}

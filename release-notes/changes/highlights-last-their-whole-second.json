@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "fork-highlights-last-their-whole-second",
+      "kind": "fix",
+      "title": "Highlights that last their whole second",
+      "body": "When you step away from a card's question and back within a second, its highlight now stays for a whole second instead of going out early.",
+      "area": "fork",
+      "noPicture": "The build's note shows no pictures.",
+      "noDocsSite": "The fork publishes no help site.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

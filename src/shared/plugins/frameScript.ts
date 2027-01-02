@@ -377,6 +377,21 @@ ${FRAME_HOLD_SCRIPT}
     message.document = documentId;
     parent.postMessage(message, "*");
   }
+  // The part or words a question step or a note's reveal goes to stay lit for
+  // a second. A new light cancels the last one's timer, so stepping away and
+  // back within that second keeps the later light for its whole second.
+  var lights = { part: 0, range: 0 };
+  function lightPart(element) {
+    clearTimeout(lights.part);
+    document.querySelectorAll("[data-inf-revision-highlight]").forEach(function (el) { el.removeAttribute("data-inf-revision-highlight"); });
+    element.setAttribute("data-inf-revision-highlight", "");
+    lights.part = setTimeout(function () { element.removeAttribute("data-inf-revision-highlight"); }, 1000);
+  }
+  function lightRange(range) {
+    clearTimeout(lights.range);
+    CSS.highlights.set("inf-point-reveal", new Highlight(range));
+    lights.range = setTimeout(function () { CSS.highlights.delete("inf-point-reveal"); }, 1000);
+  }
   var pendingMarkup;
   function refreshMarkup(html) {
     // The initial refresh can arrive before the original parser finishes.
@@ -671,13 +686,8 @@ ${FRAME_CAPTURE_SCRIPT}  // A window this page is or made, however deep. A sende
         var rect = (range || target).getBoundingClientRect();
         if (!target.getClientRects().length) { post({type: "revealed", seq: data.seq, offerId: data.offerId}); return; }
         document.querySelectorAll("[data-inf-revision-highlight]").forEach(function (el) { el.removeAttribute("data-inf-revision-highlight"); });
-        if (range && globalThis.CSS && CSS.highlights) {
-          CSS.highlights.set("inf-point-reveal", new Highlight(range));
-          setTimeout(function () { CSS.highlights.delete("inf-point-reveal"); }, 1000);
-        } else {
-          target.setAttribute("data-inf-revision-highlight", "");
-          setTimeout(function () { target.removeAttribute("data-inf-revision-highlight"); }, 1000);
-        }
+        if (range && globalThis.CSS && CSS.highlights) lightRange(range);
+        else lightPart(target);
         if (data.keyboard) { if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1"); target.focus({preventScroll: true}); }
         // A note on a place opens the viewer at its picture: the host asks which pictures that is.
         var shown = caps.pictures && Number.isSafeInteger(data.picture) && data.picture >= 0 ? partPictureSet(target, data.picture) : null;
@@ -1247,4 +1257,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-E4KV3iEIhAwJJZhi52U+Z8fUkvt+idYWipvyLNgPXKA=";
+export const FRAME_BRIDGE_SHA256 = "sha256-Ej6i6qMSBYPGxNRCBHtzqWw5PPR8DVpg6+SS95ObPHM=";

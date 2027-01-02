@@ -34,6 +34,16 @@ export const useRevisionNavigation = () => useContext(Context);
 export const WaitingAuthor = createContext<Card["author"] | undefined>(undefined);
 
 const scrolling = new WeakMap<HTMLElement, () => void>();
+/** A place a revision step goes to stays lit for a second; going there again within it starts a new second. */
+const lit = new WeakMap<HTMLElement, number>();
+function lightPlace(place: HTMLElement): void {
+  window.clearTimeout(lit.get(place));
+  place.setAttribute("data-revision-highlight", "");
+  lit.set(
+    place,
+    window.setTimeout(() => place.removeAttribute("data-revision-highlight"), 1000),
+  );
+}
 /** The shell's height measurement preserves scrollTop; it cancels native smooth scrolling.
  * Drive this one deliberate scroll on the frame clock instead, using the surface duration. */
 function scrollRevision(
@@ -177,8 +187,7 @@ export function RevisionNavigation({
             }
             found = true;
             place.setAttribute("data-revision-destination", "");
-            place.setAttribute("data-revision-highlight", "");
-            window.setTimeout(() => place.removeAttribute("data-revision-highlight"), 1000);
+            lightPlace(place);
           }
         }
         if (attempt !== request.current || latest.current.offerId !== message.revisionShown.offerId)
