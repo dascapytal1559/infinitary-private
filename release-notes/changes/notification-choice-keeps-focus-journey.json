@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "notification-choice-keeps-focus-journey",
+      "reason": "Tests only: the notifications journey presses its second arrow key on the choice the first one left focused, with no focus put back by hand, so it proves the keyboard stays on the choice through its save; no app behavior changes."
+    }
+  ]
+}
