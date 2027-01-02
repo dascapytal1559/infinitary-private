@@ -76,7 +76,7 @@ Ne tapez un secret que dans un champ dessiné par Infinitary, jamais dans le cha
 
 Quand vous avez vous-même besoin d’une valeur, par exemple pour coller une clé dans un site web, ouvrez la ligne du secret et choisissez **Copier la valeur**.
 Sur l’ordinateur du second, macOS accepte Touch ID ou votre mot de passe, Linux demande votre mot de passe et Windows accepte Windows Hello ou votre mot de passe Windows.
-Sur un ordinateur lié et configuré pour approuver, utilisez Touch ID sur Mac ou Windows Hello sur PC. Un mot de passe seul ne suffit pas pour autoriser cette copie.
+Sur un ordinateur lié et configuré pour approuver, utilisez Touch ID ou votre mot de passe sur Mac, ou Windows Hello sur PC. Un mot de passe Windows seul ne suffit pas pour autoriser cette copie.
 
 La valeur va uniquement dans le presse-papiers de l’ordinateur où vous avez confirmé la copie.
 Sur un Mac et sous Windows, elle ne part pas vers vos autres appareils.

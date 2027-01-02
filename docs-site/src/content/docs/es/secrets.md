@@ -76,7 +76,7 @@ Escribe un secreto solo en un campo que dibuje Infinitary, nunca en el campo de 
 
 Cuando necesitas tú mismo un valor, por ejemplo para pegar una clave en un sitio web, abre la fila del secreto y elige **Copiar valor**.
 En la computadora del primer oficial, macOS acepta Touch ID o tu contraseña, Linux solicita tu contraseña y Windows acepta Windows Hello o tu contraseña de Windows.
-En una computadora vinculada configurada para aprobar, usa Touch ID en una Mac o Windows Hello en una PC. La contraseña por sí sola no autoriza esa copia.
+En una computadora vinculada configurada para aprobar, usa Touch ID o tu contraseña en una Mac, o Windows Hello en una PC. La contraseña de Windows por sí sola no autoriza esa copia.
 
 El valor va solo al portapapeles de la computadora en la que confirmaste la copia.
 En una Mac y en Windows, no viaja a tus otros dispositivos.

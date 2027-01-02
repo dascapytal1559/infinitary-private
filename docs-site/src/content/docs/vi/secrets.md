@@ -76,7 +76,7 @@ Chỉ nhập bí mật vào ô do Infinitary vẽ, không bao giờ nhập vào 
 
 Khi chính bạn cần một giá trị, chẳng hạn để dán một khóa vào một trang web, hãy mở hàng của bí mật và chọn **Sao chép giá trị**.
 Tại máy tính của thuyền phó, macOS chấp nhận Touch ID hoặc mật khẩu của bạn, Linux hỏi mật khẩu của bạn, còn Windows chấp nhận Windows Hello hoặc mật khẩu Windows của bạn.
-Trên máy đã liên kết và thiết lập để duyệt, hãy dùng Touch ID trên Mac hoặc Windows Hello trên PC. Chỉ mật khẩu thì không duyệt được lần sao chép đó.
+Trên máy đã liên kết và thiết lập để duyệt, hãy dùng Touch ID hoặc mật khẩu của bạn trên Mac, hoặc Windows Hello trên PC. Chỉ mật khẩu Windows thì không duyệt được lần sao chép đó.
 
 Giá trị chỉ được đưa vào bộ nhớ tạm của máy tính nơi bạn đã xác nhận việc sao chép.
 Trên Mac và trên Windows, giá trị không được chuyển sang các thiết bị khác của bạn.

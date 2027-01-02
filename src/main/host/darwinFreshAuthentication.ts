@@ -32,8 +32,6 @@ type LocalAuthentication = {
 };
 
 export type DarwinAuthenticationOptions = {
-  /** Copy to a paired Mac requires Touch ID without password or watch fallback. */
-  touchIdOnly?: boolean;
   /**
    * The person's answer to Never accept this Mac's password, which makes Touch
    * ID alone confirm here. Before they answer, a Mac with no Touch ID sensor
@@ -67,8 +65,7 @@ export function createDarwinFreshAuthentication(
     const chosen = store?.read();
     return chosen === undefined ? !bound.hasTouchId() : chosen === "never";
   };
-  const policy = () =>
-    options.touchIdOnly || (store && neverPassword()) ? BIOMETRICS : DEVICE_OWNER;
+  const policy = () => (store && neverPassword() ? BIOMETRICS : DEVICE_OWNER);
   return {
     available: async () => {
       try {

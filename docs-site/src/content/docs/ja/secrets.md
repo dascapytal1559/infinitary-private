@@ -76,7 +76,7 @@ Infinitary がカード上に表示する隠しフィールドに各値を入力
 
 Web サイトにキーを貼り付けるときなど、自分で値が必要なときは、シークレットの行を開いて **値をコピー** を選びます。
 一等航海士がいるコンピューターでは、macOS は Touch ID またはパスワード、Linux はパスワード、Windows は Windows Hello または Windows のパスワードで確認します。
-承認する連携済みの Mac では Touch ID、Windows PC では Windows Hello を使います。パスワードだけではコピーを承認できません。
+承認する連携済みの Mac では Touch ID またはパスワード、Windows PC では Windows Hello を使います。Windows のパスワードだけではコピーを承認できません。
 
 値はコピーを確認したコンピューターのクリップボードだけに入ります。
 Mac と Windows では、ほかのデバイスに渡ることはありません。

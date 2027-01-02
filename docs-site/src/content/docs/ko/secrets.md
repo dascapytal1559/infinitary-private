@@ -77,7 +77,7 @@ Infinitary가 카드에 그리는 숨겨진 칸에 각 값을 입력하거나 �
 
 웹사이트에 키를 붙여 넣을 때처럼 선장님이 직접 값이 필요하면, 비밀 정보의 줄을 열고 **값 복사**를 고르세요.
 일등항해사가 있는 컴퓨터에서는 macOS가 Touch ID 또는 암호를, Linux가 암호를, Windows가 Windows Hello 또는 Windows 암호를 사용해요.
-연결된 승인 기기에서 복사하려면 Mac에서는 Touch ID로, PC에서는 Windows Hello로 확인하세요. 암호만으로는 복사를 승인할 수 없어요.
+연결된 승인 기기에서 복사하려면 Mac에서는 Touch ID 또는 암호로, PC에서는 Windows Hello로 확인하세요. Windows 암호만으로는 복사를 승인할 수 없어요.
 
 값은 복사를 확인한 컴퓨터의 클립보드에만 들어가요.
 Mac과 Windows에서는 선장님의 다른 기기로 넘어가지 않아요.
