@@ -76,7 +76,7 @@ KWallet 和 KeePassXC 仍需在各自的螢幕上解鎖。
 
 當你自己需要某個值時，例如要把金鑰貼到某個網站，請打開那項機密的那一列，選擇 **複製值**。
 在大副所在的電腦上，macOS 接受 Touch ID 或密碼，Linux 要求輸入密碼，Windows 接受 Windows Hello 或 Windows 密碼。
-在已設定為可核准的連結電腦上，Mac 需要 Touch ID，Windows PC 需要 Windows Hello。只用密碼無法核准複製。
+在已設定為可核准的連結電腦上，Mac 需要 Touch ID 或密碼，Windows PC 需要 Windows Hello。只用 Windows 密碼無法核准複製。
 
 值只會進入你確認複製的那台電腦的剪貼簿。
 在 Mac 和 Windows 上，它不會傳到你的其他裝置。

@@ -74,9 +74,5 @@ export type ApproverSigner = {
  * Windows PC brings Windows Hello's signer.
  */
 export type MacApproverHost =
-  | {
-      custody: SecretCustody;
-      authentication: FreshAuthentication;
-      touchId?: FreshAuthentication;
-    }
+  | { custody: SecretCustody; authentication: FreshAuthentication }
   | { signer: ApproverSigner };

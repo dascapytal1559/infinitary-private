@@ -76,7 +76,7 @@ Digite um segredo só em um campo que o Infinitary desenha, nunca no campo de re
 
 Quando você mesmo precisar de um valor, por exemplo para colar uma chave em um site, abra a linha do segredo e escolha **Copiar valor**.
 No computador do imediato, o macOS aceita Touch ID ou sua senha, o Linux pede sua senha e o Windows aceita Windows Hello ou sua senha do Windows.
-Em um computador vinculado e configurado para aprovar, use o Touch ID no Mac ou o Windows Hello no PC. Só a senha não autoriza essa cópia.
+Em um computador vinculado e configurado para aprovar, use o Touch ID ou sua senha no Mac, ou o Windows Hello no PC. Só a senha do Windows não autoriza essa cópia.
 
 O valor vai apenas para a área de transferência do computador em que você confirmou a cópia.
 No Mac e no Windows, ele não passa para seus outros dispositivos.

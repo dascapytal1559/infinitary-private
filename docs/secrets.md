@@ -556,7 +556,13 @@ so it always writes itself.
 A value that is not UTF-8 text writes nothing on any of them.
 What the person pastes it into can keep it; the clipboard's time limits only how long it waits there.
 
-In an enrolled Mac window each copy needs Touch ID without password or watch fallback; in an enrolled Windows window it needs Windows Hello's signature, never a Windows password.
+In an enrolled Mac window each copy asks what an Allow there asks:
+Touch ID,
+a paired watch or that Mac's password,
+so a closed lid does not turn it off,
+or Touch ID alone where that Mac never accepts its password ("Trusted approvals");
+in an enrolled Windows window it needs Windows Hello's signature,
+never a Windows password.
 The home makes a single-use challenge for the shown version and revision, verifies it against the current key enrolled for that pairing, and journals the copy before opening the value.
 Only the signed request's reply carries the value, over the paired connection to the requesting computer's main process; the renderer and commands never receive it.
 That computer uses its concealed writer (`windowsSecretClipboard.ts` on Windows), not the home clipboard, and owns the 90-second clear and Clear now, even if the link drops.

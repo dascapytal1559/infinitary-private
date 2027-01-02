@@ -156,9 +156,7 @@ export function nativeApprover(input: {
     password: passwordChoiceIn(input.choice.dir),
   });
   if (!api || !authentication) return undefined;
-  const touchId = createDarwinFreshAuthentication({ touchIdOnly: true });
   return {
-    ...(touchId ? { touchId } : {}),
     custody: createDarwinSecretCustody(api, { service: name }),
     authentication,
   };
@@ -170,12 +168,7 @@ export function nativeApproverForView(
   choice: UserDataChoice,
 ): NativeApprover | undefined {
   const authentication = override?.authentication;
-  if (authentication)
-    return {
-      custody: override.approver ?? override.custody,
-      authentication,
-      touchId: authentication,
-    };
+  if (authentication) return { custody: override.approver ?? override.custody, authentication };
   return nativeApprover({ platform: hostPlatform(), choice });
 }
 

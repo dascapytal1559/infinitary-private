@@ -890,6 +890,44 @@ describe("a Mac that approves Secrets uses for another computer", () => {
   });
 });
 
+// Intent: INF-1678 - "i cant copy value from secrets after the macmini move";
+// the captain's pick: "Let ZM4's password copy, as before the move". The home
+// has no way to confirm the person, and the Mac's window confirms the copy as
+// it confirms an Allow.
+it("copies to an approving Mac after its usual confirmation, with the home unable to confirm", async () => {
+  const w = world(true);
+  await w.settings.put(INPUT);
+  const mac = w.approver(true, w.macCustody, (channel, args) =>
+    channel === "inf:secrets:paired-copy"
+      ? asAView(() => w.settings.pairedCopy(args[0] as never), {
+          view: PAIRED,
+          changes: [PAIRED_SECRET_COPY],
+        })
+      : w.invoke(channel, args),
+  );
+  await (await setUp(w, mac)).confirm();
+  await mac.refresh();
+  w.homeCanConfirm(false);
+  const view = await w.settings.view();
+  const row = view.entries[0];
+  if (!row) throw new Error("Missing calendar token");
+  const { ref, version, revision } = row;
+  const written: string[] = [];
+  const copy = () =>
+    mac.copy({ kind: "copy", ref, version, revision }, view, PAIRED, async (value) => {
+      written.push(value.toString("utf8"));
+      return null;
+    });
+  expect(await mac.canCopy(view, PAIRED)).toBe(true);
+  w.touchId(false);
+  expect(await copy()).toBe(SECRET_COPY_WORDS.refused);
+  expect(written).toEqual([]);
+  w.touchId(true);
+  expect(await copy()).toBeNull();
+  expect(written).toEqual([TOKEN]);
+  expect(w.reasons.at(-1)).toBe(SECRET_COPY_WORDS.reason(INPUT.label));
+});
+
 /**
  * Windows Hello as the PC's approver meets it: it holds a real RSA-2048 key
  * per name and signs RSASSA-PKCS1-v1_5 over SHA-256, as `KeyCredential`

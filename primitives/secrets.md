@@ -53,7 +53,12 @@ It keeps its brokered uses in `BrokeredUses` ([`../src/core/secrets/brokeredUses
 The crew's pre-check is in `UseChecks` ([`../src/core/secrets/useChecks.ts`](../src/core/secrets/useChecks.ts)).
 This computer's confirmations of waiting uses are in `UseConfirmations` ([`../src/core/secrets/useConfirmations.ts`](../src/core/secrets/useConfirmations.ts)).
 The host supplies custody (`SecretCustody`), fresh authentication (`FreshAuthentication`) and the clipboard writer behind the person's Copy value (`SecretClipboard`) through the adapters in `src/main/host/`.
-Copy value is the one way a value leaves the owner for a person: only the window's own Settings request starts it, each press asks the requesting computer's confirmation, with the enrolled key and Touch ID on a paired Mac or Windows Hello on a paired PC, and the copy is journaled before the value moves ([`../docs/secrets.md`](../docs/secrets.md), "Copying a value").
+Copy value is the one way a value leaves the owner for a person:
+only the window's own Settings request starts it,
+each press asks the requesting computer's confirmation,
+with the enrolled key and Touch ID or the password on a paired Mac or Windows Hello on a paired PC,
+and the copy is journaled before the value moves ([`../docs/secrets.md`](../docs/secrets.md),
+"Copying a value").
 For a copy or move, values leave sealed to the other computer’s own lock: to a copy's lock the captain confirmed on that computer, or, at a move, to the destination's lock through a one-use pass that this computer's own fresh confirmation gives the owner (`confirmMove`, `sealForMove`; [`../docs/devices.md`](../docs/devices.md), "Secrets in a move").
 A move's destination alone also starts with the approving devices the move sealed for its lock, and the old computer among them; saved decisions never leave ([`../docs/devices.md`](../docs/devices.md), "Approving devices in a move").
 The agent facade contains only metadata/receipt reads,

@@ -76,7 +76,7 @@ Type a secret only into a field Infinitary draws, never into a card's reply fiel
 
 When you need a value yourself, such as to paste a key into a website, open the secret's row and choose **Copy value**.
 At the first mate’s computer, macOS accepts Touch ID or your password, Linux asks for your password, and Windows accepts Windows Hello or your Windows password.
-On a linked computer set up to approve, use Touch ID on a Mac or Windows Hello on a PC. A password alone cannot approve that copy.
+On a linked computer set up to approve, use Touch ID or your password on a Mac, or Windows Hello on a PC. A Windows password alone cannot approve that copy.
 
 The value goes only onto the clipboard of the computer where you confirmed the copy.
 On a Mac and on Windows, it does not travel to your other devices.

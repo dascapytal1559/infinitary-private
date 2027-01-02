@@ -76,7 +76,7 @@ Gib ein Geheimnis nur in ein Feld ein, das Infinitary zeichnet, nie in das Antwo
 
 Wenn du einen Wert selbst brauchst, etwa um einen Schlüssel auf einer Website einzufügen, öffne die Zeile des Geheimnisses und wähl **Wert kopieren**.
 Am Computer des ersten Offiziers akzeptiert macOS Touch ID oder dein Passwort, Linux fragt nach deinem Passwort und Windows akzeptiert Windows Hello oder dein Windows-Passwort.
-Bestätige die Kopie auf einem verknüpften, für Freigaben eingerichteten Mac mit Touch ID oder auf einem solchen PC mit Windows Hello. Ein Passwort allein reicht nicht.
+Bestätige die Kopie auf einem verknüpften, für Freigaben eingerichteten Mac mit Touch ID oder deinem Passwort, auf einem solchen PC mit Windows Hello. Ein Windows-Passwort allein reicht nicht.
 
 Der Wert landet nur in der Zwischenablage des Computers, auf dem du das Kopieren bestätigt hast.
 Auf einem Mac und unter Windows wandert er nicht auf deine anderen Geräte.

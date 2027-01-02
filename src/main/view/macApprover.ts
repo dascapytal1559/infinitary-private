@@ -151,7 +151,6 @@ export class MacApprover {
   private readonly reads = new ReadDrain();
   private native: MacApproverHost | null | undefined;
   private signing: ApproverSigner | undefined;
-  private touchIdSigning: ApproverSigner | undefined;
   /** What this computer said it lacks before it can keep a key, as its last read found. */
   private lacks: ApproverNeed | undefined;
   /**
@@ -196,16 +195,6 @@ export class MacApprover {
     this.signing ??=
       "signer" in host ? host.signer : softwareSigner(host.custody, host.authentication);
     return this.signing;
-  }
-
-  /** Never fall back to a password for Copy value. */
-  private copySigner(): ApproverSigner | undefined {
-    const host = this.approver();
-    if (!host) return undefined;
-    if ("signer" in host) return host.signer.kind === "windows-hello" ? host.signer : undefined;
-    if (!host.touchId) return undefined;
-    this.touchIdSigning ??= softwareSigner(host.custody, host.touchId);
-    return this.touchIdSigning;
   }
 
   /** This computer's own words: a Windows PC's name Windows Hello, a Mac's say this Mac. */
@@ -935,7 +924,7 @@ export class MacApprover {
   }
 
   async canCopy(view: SecretsView, paired: string): Promise<boolean> {
-    const signer = this.copySigner();
+    const signer = this.signer();
     if (!signer || view.availability !== "available" || !this.approves) return false;
     const held = await this.key(false).catch(() => undefined);
     return (
@@ -951,7 +940,7 @@ export class MacApprover {
     paired: string,
     write: (value: Buffer) => Promise<string | null>,
   ): Promise<string | null> {
-    const signer = this.copySigner();
+    const signer = this.signer();
     const held = await this.key(false).catch(() => undefined);
     const device = view.devices.find(
       ({ device, paired: from }) => device === held?.device && from === paired,
