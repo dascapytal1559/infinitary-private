@@ -46,7 +46,7 @@ export const COLOR_TOKENS: readonly ColorToken[] = [
   { name: "--slot-premium", dark: "#ff6b52", light: "#cf4a2e" },
   { name: "--slot-high", dark: "#ffa257", light: "#d97a1f" },
   { name: "--slot-medium", dark: "#7fdcff", light: "#0e8fd0" },
-  { name: "--slot-low", dark: "#8a93a8", light: "#8b96ad" },
+  { name: "--slot-low", dark: "#8a93a8", light: "#8b95ac" },
   { name: "--wire-accent", dark: "#7fdcff", light: "#0a72a8" },
   { name: "--wire-hot", dark: "#ffa257", light: "#e8760a" },
   { name: "--wire-dim", dark: "#2e6a8c", light: "#82b4cf" },

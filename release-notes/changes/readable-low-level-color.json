@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "fork-readable-low-level-color",
+      "kind": "fix",
+      "title": "A readable Simple level",
+      "body": "The grey bars and word of the Simple intelligence level now stand out from the card behind them in Light and in every light color theme.",
+      "area": "fork",
+      "noPicture": "A fork build's note shows no pictures.",
+      "noDocsSite": "This fork publishes no help site.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
