@@ -7,6 +7,7 @@ import { app, BrowserWindow, screen } from "electron";
 import { hostDesktop, hostPlatform } from "../core/platform";
 import { installAppMenu, resetAllKeysAfterAsking } from "./appMenu";
 import { followWindowMenu } from "./browserMenu";
+import { followDictationMouse } from "./dictationMouse";
 import type { FrameMountRegistry } from "./frames/frameMounts";
 import { broadcast } from "./ipc";
 import { followWindowCommands, moveCommands, shellCommands } from "./keyboard";
@@ -125,6 +126,7 @@ function createMainWindow(start: MainWindowStart): BrowserWindow {
     if (!win.webContents.isDestroyed()) win.webContents.send("inf:window:parked", parked);
   });
   followWindowMenu(win);
+  followDictationMouse(win.webContents);
   const { panel: panelCommand, ...pageCommands } = shellCommands(win);
   followWindowCommands(
     win,

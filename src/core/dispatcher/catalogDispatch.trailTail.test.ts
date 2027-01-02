@@ -69,10 +69,12 @@ function genericTail(): ActionName[] {
 }
 
 /**
- * Keys a value leaves out on purpose: only a theme of the captain's own has a name, and the
- * voice model's status says whether it is ready, never that its download was requested.
+ * Keys a value leaves out on purpose: only a theme of the captain's own has a name, dictation
+ * names a mouse button only while one dictates, and the voice model's status says whether it
+ * is ready, never that its download was requested.
  */
 const LEFT_OUT: Partial<Record<ActionName, readonly string[]>> = {
+  dictation: ["mouseButton"],
   theme: ["name"],
   "voice-model": ["requested"],
 };

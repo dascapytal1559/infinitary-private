@@ -471,9 +471,23 @@ The computer at the microphone downloads, warms and runs its own speech model, e
 No dictation audio crosses that connection; a field takes the words as it takes typing.
 Dictation defaults on with right ⌥ on a Mac and right Ctrl on Linux and Windows, where right Alt types accented letters.
 Click the key and press right ⌥, right ⌘ or right ⌃ (right Alt, right Super or right Ctrl on Linux and Windows); Esc cancels.
-The hint follows the saved key.
+On a Mac the picker also takes a mouse button past the fifth, such as mouse button 6, which then dictates in place of the key and names itself on the button ("mouse button 6").
+The key stays saved beside it, and a key pressed in the picker dictates again in its place.
+Chromium hands a page no mouse button past the fifth,
+over its own document or any frame,
+so the main process hears them with an AppKit local monitor and tells the focused window's page of each press and release (`followDictationMouse`,
+`src/main/dictationMouse.ts`,
+`inf:keyboard:mouse-button`).
+The monitor sees only the events macOS already delivers to the app, hands each on unchanged and asks for no permission.
+Only a Mac offers one:
+on Windows a mouse message names no button past the fifth,
+and on Linux Chromium turns each button past the third into back or forward or drops it (`GetEventFlagsForButton` in its `ui/events/x/events_x_utils.cc`),
+so reaching one there would take a system-wide hook,
+which D-10 rules out;
+the fourth and fifth are back and forward on every system.
+The hint follows the saved key or mouse button: "type, or press/hold mouse button 6 to talk".
 A tap of the key starts talking and the next press stops it; a hold talks until it is released (`followDictationKey`, `src/renderer/src/app/dictationKey.ts`).
-Right ⌥ starts talking the moment it goes down.
+Right ⌥ starts talking the moment it goes down, and so does a saved mouse button, to which every key is another key.
 Right ⌘ and right ⌃ also hold shortcuts, so their press starts nothing until it is a tap, released within a quarter of a second, or a hold, held that long on its own.
 Another key pressed with one of them before then is that key's shortcut, and it runs with nothing recording: right ⌘+L goes to the main message, right ⌘+Enter sends, right ⌃+U deletes back to the start of the line.
 Another key pressed once a hold has started talking drops what the hold recorded, then does its own work; Escape drops it as it always does.
@@ -481,7 +495,7 @@ A key the window takes before the page, such as ⌘L or a size key, never reache
 The window losing focus ends a press too, so a right ⌘+Tab to another app records nothing.
 An update waits while a dictation records or becomes words, and until those words are sent or cleared (`docs/alpha.md`, "Words not yet sent").
 Off disables the picker but keeps its key, leaves key events alone, and changes the hint to "message your first mate".
-The computer keeps the key, switch and whether it has already asked for microphone access in `dictation.json` beside `models/` (`ComputerDictation`).
+The computer keeps the key, the mouse button that dictates in its place, the switch and whether it has already asked for microphone access in `dictation.json` beside `models/` (`ComputerDictation`).
 Its local core keeps them while running, even beside a command or while the window shows another first mate; with no local core the shell keeps them itself.
 Off discards capture and pending transcription,
 ends the speech model wherever it runs (the voice helper or the window's worker) so a pass still running frees the graphics card or processor,

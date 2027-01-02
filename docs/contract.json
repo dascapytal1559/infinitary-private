@@ -180472,6 +180472,11 @@
               "MetaRight",
               "ControlRight"
             ]
+          },
+          "mouseButton": {
+            "type": "integer",
+            "minimum": 6,
+            "maximum": 32
           }
         },
         "required": [
@@ -180499,6 +180504,11 @@
                   "MetaRight",
                   "ControlRight"
                 ]
+              },
+              "mouseButton": {
+                "type": "integer",
+                "minimum": 6,
+                "maximum": 32
               }
             },
             "required": [
@@ -180524,6 +180534,11 @@
               "MetaRight",
               "ControlRight"
             ]
+          },
+          "mouseButton": {
+            "type": "integer",
+            "minimum": 6,
+            "maximum": 32
           }
         },
         "required": [
@@ -248035,6 +248050,11 @@
               "MetaRight",
               "ControlRight"
             ]
+          },
+          "mouseButton": {
+            "type": "integer",
+            "minimum": 6,
+            "maximum": 32
           }
         },
         "required": [

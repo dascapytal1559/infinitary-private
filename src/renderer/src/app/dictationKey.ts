@@ -1,4 +1,8 @@
-import { dictationKeyHoldsShortcuts } from "@shared/dictation";
+import {
+  dictationKeyCode,
+  dictationKeyHoldsShortcuts,
+  type MouseButtonPress,
+} from "@shared/dictation";
 import { flushSync } from "react-dom";
 import { anyCallOn, canHoldMessage } from "../call/callController";
 import { CallKey } from "../call/callKey";
@@ -24,7 +28,7 @@ type Press = {
  */
 export function isDictationKey(event: Pick<KeyboardEvent, "code">): boolean {
   const dictation = useShellStore.getState().dictation;
-  return dictation?.enabled === true && event.code === dictation.key;
+  return dictation?.enabled === true && event.code === dictationKeyCode(dictation);
 }
 
 /** The press the dictation key is in, dropped when a click takes the key (`dictationKeyTakenByPointer`). */
@@ -55,6 +59,10 @@ export function dictationKeyTakenByPointer(): void {
  * which drops it itself (App.tsx). A key the window takes before the page
  * (`onTaken`) is another key too, and so is the window losing focus: the
  * page hears neither, nor the dictation key coming up after them.
+ *
+ * A saved mouse button past the fifth dictates in place of the key, heard
+ * from the main process (`onMouseButton`) and followed as right ⌥ is: it
+ * records the moment it goes down, and every key is another key to it.
  *
  * During a call the key is the call's (../call/callKey): a press begun on
  * the call never starts a recording, even one the call ends under.
@@ -91,19 +99,25 @@ export function followDictationKey(): () => void {
       forget();
       return;
     }
-    if (event.code !== store.dictation.key) return;
+    const key = dictationKeyCode(store.dictation);
+    if (event.code !== key) return;
     event.preventDefault();
+    begin(event.repeat, dictationKeyHoldsShortcuts(key));
+  };
+  /** The key or the saved mouse button went down. */
+  const begin = (repeat: boolean, holdsShortcuts: boolean) => {
+    const store = useShellStore.getState();
     if (anyCallOn()) {
       forget();
-      if (!event.repeat) callKey.down(dictationKeyHoldsShortcuts(store.dictation.key));
+      if (!repeat) callKey.down(holdsShortcuts);
       return;
     }
     if (callKey.pressed) return;
-    if (event.repeat || press !== null) return;
+    if (repeat || press !== null) return;
     press = {
       at: performance.now(),
       stoppingToggle: store.recording || store.voiceLimitStop,
-      holdsShortcuts: dictationKeyHoldsShortcuts(store.dictation.key),
+      holdsShortcuts,
       untilHold: null,
     };
     if (store.voiceLimitStop) store.endVoiceLimitStop();
@@ -120,7 +134,8 @@ export function followDictationKey(): () => void {
   // Before any field hears the other key, so it finds no recording there.
   const another = (event: KeyboardEvent) => {
     if (event.code === "AltRight" && canHoldMessage()) return;
-    if (event.code === useShellStore.getState().dictation?.key) return;
+    const dictation = useShellStore.getState().dictation;
+    if (dictation && event.code === dictationKeyCode(dictation)) return;
     callKey.drop();
     if (press) withAnotherKey(event.key !== "Escape");
   };
@@ -136,8 +151,13 @@ export function followDictationKey(): () => void {
       forget();
       return;
     }
-    if (event.code !== store.dictation.key) return;
+    if (event.code !== dictationKeyCode(store.dictation)) return;
     event.preventDefault();
+    end();
+  };
+  /** The key or the saved mouse button came up. */
+  const end = () => {
+    const store = useShellStore.getState();
     if (callKey.pressed) {
       callKey.up();
       return;
@@ -151,6 +171,21 @@ export function followDictationKey(): () => void {
       clearTimeout(ended.untilHold);
       store.startRecording();
     } else if (performance.now() - ended.at >= HOLD_MS) store.acceptRecording(true);
+  };
+  const mouse = ({ button, down: pressed }: MouseButtonPress) => {
+    const store = useShellStore.getState();
+    if (pressed) {
+      if (store.pickingDictationKey) return;
+      if (!store.dictation?.enabled) forget();
+      else if (button === store.dictation.mouseButton) begin(false, false);
+      return;
+    }
+    if (!store.dictation?.enabled || store.pickingDictationKey) {
+      callKey.drop();
+      forget();
+      return;
+    }
+    if (button === store.dictation.mouseButton) end();
   };
   const elsewhere = () => {
     callKey.drop();
@@ -168,6 +203,7 @@ export function followDictationKey(): () => void {
   window.addEventListener("keyup", up);
   window.addEventListener("blur", elsewhere);
   const stopTaken = window.infinitary.keyboard.onTaken(elsewhere);
+  const stopMouse = window.infinitary.keyboard.onMouseButton(mouse);
   return () => {
     callKey.drop();
     forget();
@@ -177,5 +213,6 @@ export function followDictationKey(): () => void {
     window.removeEventListener("keyup", up);
     window.removeEventListener("blur", elsewhere);
     stopTaken();
+    stopMouse();
   };
 }

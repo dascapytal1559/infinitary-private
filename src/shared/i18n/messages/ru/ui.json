@@ -13,6 +13,7 @@
   "uiCallMute": "Выключить микрофон",
   "uiCallMuted": "Микрофон выключен",
   "uiCallMutedKey": "Микрофон выключен, правый {key} включает его",
+  "uiCallMutedMouse": "Микрофон выключен, кнопка мыши {number} включает его",
   "uiCallOtherDevice": "На устройстве {device} идёт звонок",
   "uiCallOtherDeviceUnnamed": "На другом устройстве идёт звонок",
   "uiCallRelease": "Отпустить моё сообщение",

@@ -13,6 +13,7 @@
   "uiCallMute": "Mute",
   "uiCallMuted": "Muted",
   "uiCallMutedKey": "Muted, right {key} opens the microphone",
+  "uiCallMutedMouse": "Muted, mouse button {number} opens the microphone",
   "uiCallOtherDevice": "{device} is on a call",
   "uiCallOtherDeviceUnnamed": "Another device is on a call",
   "uiCallRelease": "Let go of my message",

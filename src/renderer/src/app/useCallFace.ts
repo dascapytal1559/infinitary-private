@@ -1,4 +1,5 @@
 import { dictationKeyCap } from "@shared/dictation";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
@@ -91,9 +92,11 @@ export function useMessageBoxCall(): NonNullable<VoiceInputProps["call"]> {
   const dictation = useShellStore((s) => s.dictation);
   const mutedWords = useMemo(
     () =>
-      dictation?.enabled && !(face?.holding !== undefined && dictation.key === "AltRight")
-        ? m.uiCallMutedKey({ key: dictationKeyCap(dictation.key, thisDesktop().keys) })
-        : m.uiCallMuted(),
+      dictation?.enabled && dictation.mouseButton !== undefined
+        ? m.uiCallMutedMouse({ number: formatNumber(dictation.mouseButton) })
+        : dictation?.enabled && !(face?.holding !== undefined && dictation.key === "AltRight")
+          ? m.uiCallMutedKey({ key: dictationKeyCap(dictation.key, thisDesktop().keys) })
+          : m.uiCallMuted(),
     [dictation, face?.holding],
   );
   const refused = useShellStore((s) => callRefusal(s) !== null);

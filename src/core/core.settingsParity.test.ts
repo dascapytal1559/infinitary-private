@@ -1404,6 +1404,14 @@ describe("the first mate's Settings actions, driven through the whole core", () 
           expect(theirs.dictation).toEqual({ enabled: false, key: "ControlRight" });
           expect(await core.dispatch("inf:settings:dictation:get", [])).toEqual(here);
         }
+        // A key named alone dictates again in place of a saved mouse button.
+        theirs.dictation = { enabled: false, key: "AltRight", mouseButton: 6 };
+        const [value, asker] = [{ key: "ControlRight" }, { view: "studio" }];
+        const device = async () => ({ deviceId: "studio", name: "Studio" });
+        const panel = () =>
+          panelChange(core.dispatch, () => "Speech", "speech", "dictation", value, asker, device);
+        await (via === "firstmate" ? request(value) : panel());
+        expect(theirs.dictation).toEqual({ enabled: false, key: "ControlRight" });
       }
       const area = await tool("app_state").run({ area: "general", computer: "Studio" });
       for (const [action, current] of [

@@ -13,6 +13,7 @@
   "uiCallMute": "Ztlumit",
   "uiCallMuted": "Ztlumeno",
   "uiCallMutedKey": "Ztlumeno, pravá klávesa {key} zapne mikrofon",
+  "uiCallMutedMouse": "Ztlumeno, tlačítko myši {number} zapne mikrofon",
   "uiCallOtherDevice": "Na zařízení {device} probíhá hovor",
   "uiCallOtherDeviceUnnamed": "Na jiném zařízení probíhá hovor",
   "uiCallRelease": "Uvolnit moji zprávu",

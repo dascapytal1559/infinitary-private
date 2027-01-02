@@ -1,5 +1,6 @@
 import { type DictationSettings, dictationKeyCap } from "@shared/dictation";
 import { type FirstRunView, isFirstRunHint } from "@shared/firstRun";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { hasNotTypingKeys } from "@shared/keyboard";
 import { memo, type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -64,7 +65,8 @@ function typedKeys(keys: string): string {
  * set that is longer still ends on the typed-only line, never on a sentence
  * cut off. The gated lines fit the disabled input whole, which
  * has no Add files button. A message names the dictation key by its cap
- * alone, so each language says "right" in its own word order.
+ * alone, so each language says "right" in its own word order, and a saved
+ * mouse button by its number.
  */
 export function inputPlaceholder(input: {
   firstRun: FirstRunView | null;
@@ -101,19 +103,37 @@ export function inputPlaceholder(input: {
   if (input.dictation?.enabled === false) return typeOnly;
   const desktop = thisDesktop();
   const key = dictationKeyCap(input.dictation?.key ?? desktop.dictationKey, desktop.keys);
+  const mouseButton = input.dictation?.mouseButton;
+  const number = mouseButton === undefined ? "" : formatNumber(mouseButton);
+  const voice =
+    mouseButton === undefined
+      ? {
+          firstTask: [
+            m.shellPromptFirstTaskVoice({ key }),
+            m.shellPromptFirstTaskVoiceShort({ key }),
+          ],
+          message: [
+            m.shellPromptVoice({ key }),
+            m.shellPromptVoiceShort({ key }),
+            m.shellPromptVoiceShortest({ key }),
+          ],
+        }
+      : {
+          firstTask: [
+            m.shellPromptFirstTaskVoiceMouse({ number }),
+            m.shellPromptFirstTaskVoiceMouseShort({ number }),
+          ],
+          message: [
+            m.shellPromptVoiceMouse({ number }),
+            m.shellPromptVoiceMouseShort({ number }),
+            m.shellPromptVoiceMouseShortest({ number }),
+          ],
+        };
   if (input.firstRun && isFirstRunHint(input.firstRun)) {
     const frame = [m.shellPromptFirstTask(), ...typeOnly];
-    return noVoice
-      ? frame
-      : [m.shellPromptFirstTaskVoice({ key }), m.shellPromptFirstTaskVoiceShort({ key }), ...frame];
+    return noVoice ? frame : [...voice.firstTask, ...frame];
   }
-  return noVoice
-    ? typeOnly
-    : [
-        m.shellPromptVoice({ key }),
-        m.shellPromptVoiceShort({ key }),
-        m.shellPromptVoiceShortest({ key }),
-      ];
+  return noVoice ? typeOnly : voice.message;
 }
 
 /**

@@ -109,6 +109,13 @@ describe("the core, driven with no Electron in the process", () => {
     await expect(
       core.dispatch("inf:settings:dictation:set", [{ enabled: true, key: "KeyA" }]),
     ).rejects.toThrow("malformed request");
+    // Only a Mac hears a mouse button past the fifth, and this host is no Mac.
+    await expect(
+      core.dispatch("inf:settings:dictation:set", [
+        { enabled: true, key: "AltRight", mouseButton: 6 },
+      ]),
+    ).rejects.toThrow("Only a Mac dictates with a mouse button");
+    expect(await core.dispatch("inf:settings:dictation:get", [])).toEqual(off);
     await core.dispatch("inf:settings:dictation:set", [{ enabled: true, key: "AltRight" }]);
     detach();
   });

@@ -7,3 +7,4 @@ before removing the old rows.
 `ComputerDictation` queues each file's opens, reads and writes in request order, including the first microphone check and the handoff from a local core to a view.
 A setting becomes current only after the asynchronous rename succeeds; the synchronous microphone permission check reads that committed choice from memory.
 A missing choice defaults to on with the platform's key; an unreadable file leaves the microphone off.
+A choice may carry a `mouseButton` beside its key; an older build drops the field it does not read and dictates with the saved key (`src/shared/contract-changes/dictation-mouse-button.md`).
