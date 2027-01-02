@@ -14,7 +14,11 @@ type AdvocateGuessDeps = {
   file: string;
   settings: Pick<SettingsStore, "getAdvocateGuess" | "setAdvocateGuess">;
   changed: (view: AdvocateGuessView) => void;
+  /** How long a watch that could not start or ended with an error waits to be tried again; a test shortens it. */
+  watchRetryMs?: number;
 };
+
+const WATCH_RETRY_MS = 10_000;
 
 /**
  * The Advocate's guess switch and the marks it shows (docs/card-authoring.md, "The advocate's
@@ -23,6 +27,7 @@ type AdvocateGuessDeps = {
  */
 export class AdvocateGuess {
   private watcher: FolderWatcher | undefined;
+  private retry: NodeJS.Timeout | undefined;
   private marks: AdvocateMark[] = [];
   private disposed = false;
   /** Reads end out of order; only the newest may stand, and each earlier one waits for it. */
@@ -85,14 +90,29 @@ export class AdvocateGuess {
       });
       this.watcher = watcher;
       watcher.on("error", () => {
-        if (this.watcher === watcher) this.unfollow();
+        if (this.watcher !== watcher) return;
+        this.unfollow();
+        this.followAgain();
       });
     } catch {
-      // Unwatched, a mark still arrives at the next read, which tries the watch again.
+      this.followAgain();
     }
   }
 
+  /** Tries the watch again on a timer, then reads, since the file may have changed while nothing watched it. */
+  private followAgain(): void {
+    clearTimeout(this.retry);
+    if (this.disposed || !this.on()) return;
+    this.retry = setTimeout(() => {
+      this.retry = undefined;
+      void this.follow().then(() => this.refresh());
+    }, this.deps.watchRetryMs ?? WATCH_RETRY_MS);
+    this.retry.unref();
+  }
+
   private unfollow(): void {
+    clearTimeout(this.retry);
+    this.retry = undefined;
     this.watcher?.close();
     this.watcher = undefined;
   }

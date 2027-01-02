@@ -2695,6 +2695,7 @@ The mark only shows a guess: it never presses, picks, fills in, reorders or hold
   `action`.
   A file that is missing, over 1 MB, not JSON, of another version or with one entry out of shape draws nothing (`advocateMarksIn`, `src/shared/advocateGuess.ts`).
   The app watches the folder only while the switch is on, and pushes `inf:advocate-guess` when the switch or the marks change.
+  A watch that cannot start or ends with an error is tried again ten seconds later, and the file is read again then.
 - **The exact version.**
   A mark is drawn only on the card version whose `offerId` it names, so a revised card shows none until that version has a guess.
   An answered card keeps its mark: a past card carries its `offerId` for it.

@@ -1,3 +1,4 @@
+import type { EventEmitter } from "node:events";
 import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { type AdvocateGuessView, advocateMarkFor } from "@shared/advocateGuess";
@@ -6,6 +7,20 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { openDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
 import { AdvocateGuess } from "./advocateGuess";
+
+/** Each folder watch the marks start, so a test can end one with an error. */
+const watches = vi.hoisted(() => [] as EventEmitter[]);
+vi.mock("../folderWatch", async (original) => {
+  const real = await original<typeof import("../folderWatch")>();
+  return {
+    ...real,
+    watchFolder: (...args: Parameters<typeof real.watchFolder>) => {
+      const watcher = real.watchFolder(...args);
+      watches.push(watcher as unknown as EventEmitter);
+      return watcher;
+    },
+  };
+});
 
 /**
  * The person's asks for the advocate's mark (docs/card-authoring.md, "The advocate's mark"): one
@@ -49,7 +64,12 @@ function home() {
   const db = openDatabase(scratchDir("advocate-settings"));
   const settings = new SettingsStore(db);
   const pushes: AdvocateGuessView[] = [];
-  const guess = new AdvocateGuess({ file, settings, changed: (view) => pushes.push(view) });
+  const guess = new AdvocateGuess({
+    file,
+    settings,
+    changed: (view) => pushes.push(view),
+    watchRetryMs: 50,
+  });
   open.push(guess);
   /** The saved switch as the program that guesses reads it, straight from its row. */
   const row = () => db.prepare("SELECT value FROM settings WHERE key = 'advocate-guess'").get();
@@ -112,6 +132,14 @@ describe("the advocate's marks", () => {
   it("reach every window when the file changes while the switch is on", async () => {
     const { file, pushes, guess } = home();
     await guess.set(true);
+    write(file, JSON.stringify(MARKS));
+    await vi.waitFor(() => expect(pushes.at(-1)?.marks).toHaveLength(2), { timeout: 10_000 });
+  });
+
+  it("reach every window again after the folder's watch ends with an error", async () => {
+    const { file, pushes, guess } = home();
+    await guess.set(true);
+    watches.at(-1)?.emit("error", new Error("The watch ended"));
     write(file, JSON.stringify(MARKS));
     await vi.waitFor(() => expect(pushes.at(-1)?.marks).toHaveLength(2), { timeout: 10_000 });
   });
